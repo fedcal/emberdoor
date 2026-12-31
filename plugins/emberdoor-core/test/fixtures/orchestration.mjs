@@ -36,6 +36,19 @@ export const uses = (name, input = {}, { failed = false, tokens = 0 } = {}) => {
 };
 export const handoff = (status, tokens) => uses('mcp__plugin_emberdoor-core_emberdoor__blackboard_write', { wave: 'w7', agent: 'scout', schema: 'handoff.v2', data: { status } }, { tokens });
 export const notice = (agentId, about) => ({ type: 'user', timestamp: new Date().toISOString(), origin: { kind: 'task-notification', ...about }, message: { role: 'user', content: `<task-id>${agentId}</task-id>` } });
+/** A command, or a subagent (`agent`), sent to the background: its id is in a field of the result, or only in its text. */
+export const background = (id, { field = true, agent = false } = {}) => {
+  const [call, result] = uses(agent ? 'Agent' : 'Bash', { run_in_background: true });
+  const content = agent ? 'launched' : `Command running in background with ID: ${id}. Output is being written to: x`;
+  const toolUseResult = agent ? { isAsync: true, status: 'async_launched', agentId: id } : { backgroundTaskId: id, backgroundOutputPath: 'x' };
+  return [call, { ...result, message: { content: [{ ...result.message.content[0], content }] }, ...(field && { toolUseResult }) }];
+};
+/** The runtime says how it goes: in the message that wakes the agent, or (`attached`) beside the work it is doing. */
+export const backgroundEnd = (id, { attached = false, status = 'completed' } = {}) => {
+  const text = `<task-notification><task-id>${id}</task-id><status>${status}</status></task-notification>`;
+  const origin = { kind: 'task-notification' };
+  return attached ? { type: 'attachment', attachment: { type: 'queued_command', prompt: text, origin } } : { type: 'user', origin, message: { role: 'user', content: text } };
+};
 export const lines = (records) => `${records.flat(3).map((r) => JSON.stringify(r)).join('\n')}\n`;
 
 /** A session of the runtime: the parent's transcript, and `agent(id, call, records)` for a subagent beside it. */
@@ -48,10 +61,10 @@ export function session(parent = [prompt()]) {
   return {
     file,
     add: (...records) => fs.appendFileSync(file, lines(records)),
-    agent: (id, call, records, type = 'scout') => {
+    agent: (id, call, records, type = 'scout', meta = {}) => {
       const own = path.join(subagents, `agent-${id}.jsonl`);
       fs.writeFileSync(own, lines(records));
-      fs.writeFileSync(path.join(subagents, `agent-${id}.meta.json`), JSON.stringify({ agentType: type, toolUseId: call }));
+      fs.writeFileSync(path.join(subagents, `agent-${id}.meta.json`), JSON.stringify({ agentType: type, toolUseId: call, ...meta }));
       return own;
     },
   };

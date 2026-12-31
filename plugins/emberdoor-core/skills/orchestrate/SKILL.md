@@ -55,8 +55,10 @@ gate nobody could ever execute.
    artifact *paths*, never artifact contents, its output contract id, and the instruction to write
    results with `blackboard_write` and return ≤300 tokens. To every agent that writes files, give its
    write set on a line of its own: `Writes: src/api/**, docs/api.md` (`Writes: none` for a reader).
-   A dispatch whose write set meets the one of an agent still running is refused, naming the files;
-   one that declares nothing is not looked at. Before the wave, `emberdoor orchestration check
+   A dispatch whose write set meets the one of an agent still running is refused, naming the files.
+   When nobody can tell whether that agent may still write (it closed its turn with background work
+   open, or was silent for `orchestration.silentMinutes`, 30), the person is asked: do not answer for them. One
+   that declares nothing is not looked at, and agents of another session are not seen. An agent may give part of its own set to one it sends out. Before the wave, `emberdoor orchestration check
    <plan.json>` finds the same in a `plan.v2`.
 4. **Gate.** When the wave's agents have reported, call `contract_validate` yourself for every
    artifact they name. Do not wait to be told by the `validate-contract` hook: it is a `PostToolUse`

@@ -12,17 +12,19 @@
  *  3. A file that an isolated subagent changed outside its worktree is reported with both paths, to
  *     the subagent, and kept for `emberdoor orchestration report`.
  *  4. Nothing is said of a limit that is not declared or a context window the runtime does not name.
- *  5. Silent before `emberdoor init` and under `enforcement: "off"`, and on any input it cannot read.
+ *  5. A worktree with no state folder of its own, because the project does not commit it, is watched with the
+ *     settings and the state of the main checkout.
+ *  6. Silent before `emberdoor init` and under `enforcement: "off"`, and on any input it cannot read.
  */
 import path from 'node:path';
-import { addContext, config, emberdoorInitialised, noOpinion, oneLine, paths, projectRoot, readHookInput, recordMetric } from '../lib/emberdoor.mjs';
+import { addContext, config, emberdoorInitialised, noOpinion, oneLine, paths, readHookInput, recordMetric } from '../lib/emberdoor.mjs';
 import { sessionDirName } from '../lib/read-ledger.mjs';
 import { safeAppend } from '../lib/safe-write.mjs';
 import { ESCAPES_FILE, escapesOf } from '../lib/orchestration/escapes.mjs';
 import { declaredTurns } from '../lib/orchestration/run.mjs';
 import { orchestrationSettings } from '../lib/orchestration/settings.mjs';
 import { mainCheckout, startIds } from '../lib/orchestration/stops.mjs';
-import { currentRun, keepRun, pressureOf, windowOf } from '../lib/orchestration/watch.mjs';
+import { currentRun, keepRun, pressureOf, stateHome, windowOf } from '../lib/orchestration/watch.mjs';
 
 const LAST_TURNS = 2;
 const HANDOFF = 'Call `blackboard_write` with schema `handoff.v2` and status `partial`: what is done, the paths and commits that hold it, and what is left, so that another run can take up only the rest. Commit what is worth keeping. Then go on.';
@@ -41,8 +43,8 @@ function turnNote(run, max, at) {
 }
 
 const input = await readHookInput();
-const root = projectRoot(input.cwd);
-if (!emberdoorInitialised(root) || !sessionDirName(input.session_id)) noOpinion();
+const root = stateHome(input.cwd);
+if (!root || !sessionDirName(input.session_id)) noOpinion();
 const cfg = config(root);
 if (cfg.enforcement === 'off') noOpinion();
 

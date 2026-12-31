@@ -151,9 +151,12 @@ describe('killed, resumed and run twice at once', () => {
     assert.deepEqual((await Promise.all([start(), start(), start()])).sort(), [0, 1, 1]);
   });
 
-  test('a line cut in half by a kill is no event, and does not swallow the next', () => {
+  test('a line cut in half by a kill grants nothing until it is repaired', () => {
     const root = started('--max-iterations', '2');
     fs.appendFileSync(path.join(folder(root), 'fix.jsonl'), '\n{"kind":"begin","id":"x');
+    assert.equal(loop(root, 'next', 'fix').code, 2);
+    const file = path.join(folder(root), 'fix.jsonl');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('{"kind":"begin","id":"x', ''));
     assert.match(loop(root, 'next', 'fix').out, /iteration 1 of 2/);
   });
 });

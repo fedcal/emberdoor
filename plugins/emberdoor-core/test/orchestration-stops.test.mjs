@@ -263,7 +263,8 @@ describe('emberdoor orchestration report', () => {
   test('prints the three rates of a wave, each with its two numbers', () => {
     const r = report(withLog(LOG), 'report');
     assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /wave w1: 6 subagent\(s\)\n {2}durable output {2}3 of 6 \(50%\)\n {2}turn limit {6}2 of 6 \(33%\)\n {2}salvage {9}2 of 3 \(67%\)/);
+    assert.match(r.stdout, /wave w1: 6 subagent\(s\)\n {2}durable output {2}3 of 6 \(50%\)\n {2}turn limit {6}2 of 6 \(33%\)\n {2}salvage {9}0 of 3 \(0%\)/, 'this log names no commit and no artifact, so none is counted');
+    assert.match(r.stdout, /1 more finished after the stop and left nothing on disk\n.*1 more finished after the stop; the log names no commit or artifact/);
     assert.match(r.stdout, /no return {7}1:/);
     assert.match(r.stdout, /wave w2[\s\S]*not recorded {4}1/);
     assert.match(r.stdout, /scout: 5 run\(s\), median 10, p90 40, most 40, limit 40, stopped at it 2/);
@@ -272,7 +273,7 @@ describe('emberdoor orchestration report', () => {
   test('work taken up in as many turns, by another type of agent or with no handoff is not salvaged', () => {
     const salvaged = (over, first = {}) => summariseWave('w1', runsOf([
       end('a', 'cut-off', { wave: 'w1', handoff: 'partial', turns: 40, ...first }), end('b', 'completed', { wave: 'w1', turns: 12, ...over }),
-    ].map((e) => JSON.stringify(e)))).salvaged;
+    ].map((e) => JSON.stringify(e))), () => 'there').salvaged;
     assert.equal(salvaged({}), 1);
     assert.equal(salvaged({ turns: 40 }), 0);
     assert.equal(salvaged({ agent: 'other' }), 0);
@@ -301,6 +302,6 @@ describe('emberdoor orchestration report', () => {
 
   test('--json carries the same numbers', () => {
     const { waves } = JSON.parse(report(withLog(LOG), 'report', '--wave', 'w1', '--json').stdout);
-    assert.deepEqual([waves[0].durable, waves[0].turnLimit, waves[0].salvaged, waves[0].interrupted], [3, 2, 2, 3]);
+    assert.deepEqual([waves[0].durable, waves[0].turnLimit, waves[0].notChecked, waves[0].interrupted], [3, 2, 1, 3]);
   });
 });

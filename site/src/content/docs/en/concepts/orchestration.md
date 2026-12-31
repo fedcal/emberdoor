@@ -165,6 +165,53 @@ The practical consequence: use `isolation: worktree` for agents that write **sou
 parallel, which is what it is for. Do not use it for agents whose whole job is to exchange
 artifacts through the blackboard — they would each be writing into a private copy.
 
+## Files that two subagents were given
+
+A dispatch prompt can declare what its subagent may write, on a line of its own: `Writes: src/api/**, docs/api.md`,
+or `Writes: none`. A path with a space goes in backticks. Before the subagent is sent out, the `fan-out-overlap` gate
+compares that line with those of the subagents still at work in the same session:
+
+| The other subagent | What happens |
+|---|---|
+| is at work on one of those files | the dispatch is refused and the files are named |
+| may still write them, and nobody can tell | you are asked |
+| is over | the dispatch goes |
+
+It cannot be told in four cases. The other one closed its turn, but a command or a subagent it left in the background
+has not ended, and its end wakes it. It has written nothing for 30 minutes (`orchestration.silentMinutes`).
+You were asked about it and it has not started. Its transcript cannot be read. In a run with nobody to
+answer, Claude Code takes the question as a no. A subagent may give a part of its own files to one it sends out.
+
+What this does not do:
+
+- **It covers one session.** Two sessions open on the same project do not see each other's subagents.
+- **It is a declaration, not a fence.** A subagent that writes elsewhere is not stopped, and a dispatch that declares
+  nothing is not looked at. A part of the line that is not understood is named and not compared.
+- **A dispatch that never became a subagent** holds its files for two minutes, because the gate is not told that you
+  refused it.
+- `orchestration.overlap` set to `"warn"` only says so, and `"off"` does not look.
+
+## Before the turns or the context run out
+
+A subagent is told at 70% of its turn limit (`orchestration.checkpointAt`) to write down what it has as a `partial` handoff, and
+again two turns before the end if it did not. When the context of a run passes 80% of its window
+(`orchestration.contextPressure.at`), it is told to write a handoff, and it cannot send out another subagent until it did. That
+refusal is the only thing that stops: a run that sends out nobody goes on with the note alone.
+
+The 80% is a share of the whole window. If you set a smaller limit for automatic compaction, the context may be
+compacted before that point, and then nothing is said. When Claude Code does not give the size of the window, nothing
+is measured.
+
+`emberdoor orchestration report` prints for each wave how many subagents left work on disk, how many were stopped at
+their limit, and how much interrupted work was salvaged. Work counts as salvaged only if the subagent, or a later one, finished
+it and a commit of it is on a branch or an artifact of it is on the blackboard when you run the report.
+
+## Loops with an end
+
+`emberdoor orchestration loop` counts the iterations of work repeated until a condition holds, and gives the loop a named end:
+the goal was met, somebody gave up, it failed, or it reached its limit. Whoever starts a loop sets the limit. If a line of its journal cannot be
+read, no further iteration is granted until you repair it, because that line may be the end of the loop.
+
 ## The procedure, end to end
 
 1. **Recall.** `memory_search` for prior decisions in this area. A plan that contradicts a recorded

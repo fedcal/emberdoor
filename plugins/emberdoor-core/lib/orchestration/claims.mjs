@@ -3,92 +3,149 @@
  *
  * One journal per session, `scratch/<session>/dispatches.jsonl`. Each dispatch with a declared write
  * set appends one line, in one write, and then reads the whole journal: the ORDER OF THE LINES
- * decides. A claim is granted when no claim granted before it, whose subagent is still running,
- * meets it. Everyone who reads the same journal comes to the same answer, so two dispatches of one
- * message cannot both pass, and a process killed at any point leaves nothing to clean up: there is
- * no lock and no release.
+ * decides, so of two dispatches of one message one goes. A second line then records the answer. What
+ * was refused holds nothing from that moment; what was let go holds its files while its subagent
+ * runs. A claim with no answer, because its process was killed or has not finished, is judged again
+ * by whoever reads it. There is no lock and no release. Another session has its own journal: two
+ * sessions in one project do not see each other.
  *
- * Whether a subagent is still running is read, not remembered. It is over when its transcript ends
- * with its report, its closing text or an error, when the runtime told the parent that it stopped,
- * or when nothing was written to it for STALE_MS. A dispatch whose subagent never appeared (the
- * person said no, the session was killed) counts for START_MS.
+ * Whether a subagent is still running is read, not remembered:
+ *
+ *   over      its transcript ends with its report, its closing text or an error, or the runtime told its
+ *             parent that it stopped, and no background work of its own is open. Also a dispatch
+ *             whose subagent did not appear in START_MS (the person said no, the session was killed)
+ *   running   it was written to in the last minutes of the setting, and is not over
+ *   unsure    it closed its turn, or was stopped, while background work of its own is open: that work can
+ *             write, and its end wakes the agent. Or nothing was written to it for longer than
+ *             that. Or its transcript cannot be read. Somebody has to say.
+ *
+ * A subagent may give a part of its files to one of its own: what it and its ancestors hold does not
+ * stand in the way, and while the child runs that part is the child's.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { advance, expandHome, MAX_TRANSCRIPT_BYTES, readSince, transcriptOf } from './run.mjs';
+import { advance, expandHome, MAX_TRANSCRIPT_BYTES, readSince } from './run.mjs';
 import { noticeOf } from './stops.mjs';
 import { overlaps } from './write-sets.mjs';
 
-export const STALE_MS = 30 * 60_000;
 export const START_MS = 2 * 60_000;
+export const ANSWERS = Object.freeze(['go', 'ask', 'refused']);
 
-/** The lines of the journal. One cut short by a kill is no claim. */
+const isClaim = (c) => typeof c?.id === 'string' && Array.isArray(c.writes) && c.writes.every((w) => typeof w === 'string') && Number.isFinite(c.at);
+const isAnswer = (c) => typeof c?.id === 'string' && ANSWERS.includes(c.answer);
+
+/** `{ claims, damaged }`: the claims in their order, each with its `answer`, and how many lines cannot be read. */
 export function parseJournal(text) {
-  return String(text ?? '').split('\n').flatMap((line) => {
-    let c;
-    try { c = JSON.parse(line); } catch { return []; }
-    return c && typeof c.id === 'string' && Array.isArray(c.writes) && c.writes.every((w) => typeof w === 'string') && Number.isFinite(c.at) ? [c] : [];
+  const lines = String(text ?? '').split('\n').filter((l) => l.trim()).map((l) => { try { return JSON.parse(l); } catch { return null; } });
+  const answers = new Map(lines.filter(isAnswer).map((a) => [a.id, a.answer]));
+  return {
+    claims: lines.filter(isClaim).map((c) => ({ ...c, answer: answers.get(c.id) ?? null })),
+    damaged: lines.filter((l) => !isClaim(l) && !isAnswer(l)).length,
+  };
+}
+
+/** Starts with a line end too: what a killed write left behind does not swallow the next line. */
+export const journalLine = (entry) => `\n${JSON.stringify(entry)}\n`;
+
+/** The folder of a session's subagents. Inside one, a hook may be given that subagent's own file. */
+function subagentsDir(transcript) {
+  const dir = path.dirname(transcript);
+  return path.basename(transcript).startsWith('agent-') && path.basename(dir) === 'subagents' ? dir : path.join(dir, path.basename(transcript, '.jsonl'), 'subagents');
+}
+
+/** The subagents of a session, as the runtime records them: `{ call, id, parent }`. */
+function agentsIn(dir) {
+  let names;
+  try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.meta.json')); } catch { return []; }
+  return names.flatMap((f) => {
+    try {
+      const meta = JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8'));
+      const id = /^agent-(.+)\.meta\.json$/.exec(f)?.[1];
+      return id && typeof meta.toolUseId === 'string' ? [{ call: meta.toolUseId, id, parent: typeof meta.parentAgentId === 'string' ? meta.parentAgentId : null }] : [];
+    } catch { return []; }
   });
 }
 
-/** Starts with a line end too: what a killed write left behind does not swallow the next claim. */
-export const claimLine = (claim) => `\n${JSON.stringify(claim)}\n`;
-
-/** The subagents of a session by the tool call that sent them out, as the runtime records them. */
-function agentsByCall(transcript) {
-  const dir = path.join(path.dirname(transcript), path.basename(transcript, '.jsonl'), 'subagents');
-  let names;
-  try { names = fs.readdirSync(dir).filter((f) => f.endsWith('.meta.json')); } catch { return new Map(); }
-  return new Map(names.flatMap((f) => {
-    try { return [[JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')).toolUseId, /^agent-(.+)\.meta\.json$/.exec(f)?.[1]]]; } catch { return []; }
-  }).filter(([call, id]) => typeof call === 'string' && id));
-}
-
-/** Was the parent told, after byte `offset`, that `agentId` stopped, with nothing sent to it since? */
+/** When was the parent told, after byte `offset`, that `agentId` stopped? null: not told, or not readable. */
 function toldItStopped(transcript, offset, agentId) {
   let from = Number.isSafeInteger(offset) && offset >= 0 ? offset : 0;
   try {
     const { size } = fs.statSync(transcript);
     if (from > size) from = 0;
     if (size - from > MAX_TRANSCRIPT_BYTES) from = size - MAX_TRANSCRIPT_BYTES;
-  } catch { return false; }
+  } catch { return null; }
   let when = null;
   readSince(transcript, from, (r) => { if (noticeOf(r)?.agentId === agentId) when = Date.parse(r.timestamp ?? '') || 0; });
   return when;
 }
 
-/** `(claim) => boolean`: is the subagent of this claim still running? */
-export function livenessOf({ transcriptPath, now = Date.now() }) {
-  const transcript = typeof transcriptPath === 'string' ? expandHome(transcriptPath) : null;
-  let agents = null;
-  return (claim) => {
-    agents ??= transcript ? agentsByCall(transcript) : new Map();
-    const agentId = agents.get(claim.id);
-    const own = agentId ? transcriptOf(transcript, agentId) : null;
+const is = (state, why = null) => ({ state, why });
+
+/** What the session's files say about its subagents: `{ stateOf(claim), ancestorsOf(claim) }`. */
+export function sessionOf({ transcriptPath, silentMinutes, claims, now = Date.now() }) {
+  const dir = typeof transcriptPath === 'string' && transcriptPath ? subagentsDir(expandHome(transcriptPath)) : null;
+  const agents = dir ? agentsIn(dir) : [];
+  const byCall = new Map(agents.map((a) => [a.call, a]));
+  const byId = new Map(agents.map((a) => [a.id, a]));
+  const byClaim = new Map(claims.map((c) => [c.id, c]));
+
+  function stateOf(claim) {
+    const agent = byCall.get(claim.id);
+    const own = agent ? path.join(dir, `agent-${agent.id}.jsonl`) : null;
     let stat = null;
     try { stat = own ? fs.statSync(own) : null; } catch { /* not there yet */ }
-    if (!stat) return now - claim.at < START_MS;
-    if (now - stat.mtimeMs > STALE_MS) return false;
+    const quiet = (since) => now - since > silentMinutes * 60_000;
+    if (!stat) {
+      // The person was asked about it, and may have said no or not yet answered.
+      if (claim.answer === 'ask') return quiet(claim.at) ? is('over') : is('unsure', 'the person was asked about it, and it has not started');
+      return now - claim.at < START_MS ? is('running') : is('over');
+    }
     const run = advance(own);
-    if (run && ['text', 'report', 'error'].includes(run.end)) return false;
-    const stopped = toldItStopped(transcript, claim.offset, agentId);
+    if (!run) return is('unsure', 'its transcript cannot be read');
+    const parent = agent.parent ? path.join(dir, `agent-${agent.parent}.jsonl`) : `${path.dirname(dir)}.jsonl`;
+    const told = toldItStopped(parent, agent.parent ? 0 : claim.offset, agent.id);
     // Written to after the notice: the agent was sent a message and goes on.
-    return stopped === false || stopped === null || stat.mtimeMs > stopped + 5000;
-  };
+    const stopped = told !== null && stat.mtimeMs <= told + 5000;
+    if (stopped || ['text', 'report', 'error'].includes(run.end)) {
+      return Object.keys(run.open).length ? is('unsure', 'it closed its turn, but background work it started has not been reported as ended') : is('over');
+    }
+    return quiet(stat.mtimeMs) ? is('unsure', `nothing was written to it for ${Math.floor((now - stat.mtimeMs) / 60_000)} minutes`) : is('running');
+  }
+
+  /** The ids of the calls that sent out the sender of `claim`, and the sender of that one, and so on up. */
+  function ancestorsOf(claim) {
+    const found = new Set();
+    const seen = new Set();
+    for (let id = claim.by ?? null; id && !seen.has(id);) {
+      seen.add(id);
+      const agent = byId.get(id);
+      if (!agent) break;
+      found.add(agent.call);
+      id = agent.parent ?? byClaim.get(agent.call)?.by ?? null;
+    }
+    return found;
+  }
+  return { stateOf, ancestorsOf };
 }
 
 /**
- * What stands in the way of the claim `id`: `[{ claim, pairs }]`, empty when it is granted.
- * A claim that was refused holds nothing; one that was only warned about runs, and holds.
+ * What stands in the way of the claim `id`: `[{ claim, pairs, state, why }]`, empty when nothing does.
+ * One that was only warned or asked about runs, and holds.
  */
-export function conflictsOf(claims, id, { isLive, roots = [] }) {
-  const alive = new Map();
-  const live = (c) => { if (!alive.has(c)) alive.set(c, isLive(c)); return alive.get(c); };
+export function conflictsOf(claims, id, { stateOf, ancestorsOf, roots = [] }) {
+  const states = new Map();
+  const state = (c) => { if (!states.has(c)) states.set(c, stateOf(c)); return states.get(c); };
   let held = [];
   for (const claim of claims) {
-    const against = held.map((h) => ({ claim: h, pairs: overlaps(claim.writes, h.writes, roots) })).filter((x) => x.pairs.length && live(x.claim));
+    if (claim.answer === 'refused' && claim.id !== id) continue;
+    const kin = ancestorsOf(claim);
+    const met = held.filter((h) => !kin.has(h.id)).map((h) => ({ claim: h, pairs: overlaps(claim.writes, h.writes, roots) }))
+      .filter((x) => x.pairs.length).map((x) => ({ ...x, ...state(x.claim) })).filter((x) => x.state !== 'over');
+    // While a child runs, the part its parent gave it is the child's: one of them is named, not both.
+    const given = (x, mine) => met.some((y) => y.state === 'running' && y.pairs.some(([m]) => m === mine) && ancestorsOf(y.claim).has(x.claim.id));
+    const against = met.map((x) => ({ ...x, pairs: x.pairs.filter(([mine]) => !given(x, mine)) })).filter((x) => x.pairs.length);
     if (claim.id === id) return against;
-    if (!against.length || claim.policy !== 'refuse') held = [...held, claim];
+    if (claim.answer || claim.policy !== 'refuse' || !against.some((x) => x.state === 'running')) held = [...held, claim];
   }
   return [];
 }

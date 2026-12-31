@@ -17,10 +17,14 @@
  *               cut-off     it stopped in the middle of its work, below its limit or with none known
  *               unknown     its transcript could not be read
  *
+ * `at` is the moment of the stop as the transcript has it, and `commits` and `artifacts` name the work the
+ * agent left, so that the report can look for it: neither depends on when the event was recorded.
+ *
  * Ids, counts and fixed words only. A fact that could not be read is absent, never false.
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { runGit } from '../safe-git.mjs';
 import { advance, declaredTurns, expandHome, MAX_TRANSCRIPT_BYTES, readSince, SLUG, transcriptOf } from './run.mjs';
 
 export const STOP_REASONS = Object.freeze(['completed', 'turn-limit', 'error', 'cut-off', 'unknown']);
@@ -40,10 +44,21 @@ export const startIds = (input) => ({
   ...(SLUG.test(input.session_id ?? '') && { session: input.session_id }),
 });
 
-const facts = (run) => ({
-  turns: run.turns, artifactWritten: run.artifactWritten,
-  ...(run.wave && { wave: run.wave }), ...(run.handoff && { handoff: run.handoff }),
-});
+/** The commits the run made: the ids git printed, else where the folder it committed in stands now. */
+function commitsOf(run) {
+  if (run.commits.length || !run.commitCwd) return run.commits;
+  try { return [runGit(run.commitCwd, ['rev-parse', '--verify', '--quiet', 'HEAD'], { timeoutMs: 1000 }).trim()].filter((h) => /^[0-9a-f]{7,64}$/.test(h)); } catch { return []; }
+}
+
+const facts = (run) => {
+  const commits = commitsOf(run);
+  return {
+    turns: run.turns, artifactWritten: run.artifactWritten,
+    ...(run.wave && { wave: run.wave }), ...(run.handoff && { handoff: run.handoff }),
+    ...(commits.length && { commits }), ...(run.artifacts.length && { artifacts: run.artifacts }),
+  };
+};
+const momentOf = (time) => (Number.isFinite(Date.parse(time ?? '')) ? { at: new Date(time).toISOString() } : {});
 
 /** The fields of the event for a SubagentStop. Never throws: a hook that records must not stop a session. */
 export function describeStop(input, options = {}) {
@@ -53,7 +68,7 @@ export function describeStop(input, options = {}) {
     const file = typeof input.agent_transcript_path === 'string' ? expandHome(input.agent_transcript_path) : null;
     const run = file ? advance(file) : null;
     if (!run) return { ...ids, maxTurns, stopReason: 'unknown' };
-    return { ...ids, maxTurns, stopReason: stopReasonOf(run, maxTurns), ...facts(run) };
+    return { ...ids, maxTurns, stopReason: stopReasonOf(run, maxTurns), ...momentOf(run.lastAt), ...facts(run) };
   } catch {
     return { ...ids, stopReason: 'unknown' };
   }
@@ -69,7 +84,7 @@ export function noticeOf(record) {
   const agentId = TASK.exec(JSON.stringify(record.message?.content ?? record.attachment?.prompt ?? ''))?.[1];
   if (!agentId) return null;
   const turns = origin.turnLimit?.turns;
-  return { agentId, stopReason: origin.turnLimit ? 'turn-limit' : 'error', maxTurns: Number.isInteger(turns) && turns > 0 ? turns : null };
+  return { agentId, stopReason: origin.turnLimit ? 'turn-limit' : 'error', maxTurns: Number.isInteger(turns) && turns > 0 ? turns : null, ...momentOf(record.timestamp) };
 }
 
 /** The type of a subagent, from the record the runtime keeps beside its transcript. */
@@ -97,13 +112,16 @@ export function stoppedAgents({ transcriptPath, session, offset = 0, root = '.',
     if (notice) found.set(notice.agentId, notice);
   });
   if (end === null) return null;
-  const events = [...found.values()].map(({ agentId, stopReason, maxTurns }) => {
+  const events = [...found.values()].map(({ agentId, stopReason, maxTurns, at }) => {
     const own = transcriptOf(file, agentId);
     const run = own ? advance(own) : null;
     const agent = own ? agentTypeOf(own) : '';
     return {
       kind: 'subagent_return', agent: agent || 'unnamed', agentId, ...(SLUG.test(session ?? '') && { session }), via: 'notice',
       maxTurns: maxTurns ?? declaredTurns(agent, { root, ...options }), stopReason,
+      ...(at && { at }),
+      // Sent a message after the notice, and done since: its own transcript says so, whatever else was recorded.
+      ...(at && run && ['text', 'report'].includes(run.end) && Date.parse(run.lastAt ?? '') > Date.parse(at) && { later: 'completed' }),
       // The runtime's own figure for a limit; the transcript may already hold what came after it.
       ...(run ? { ...facts(run), ...(maxTurns !== null && { turns: maxTurns }) } : maxTurns !== null && { turns: maxTurns }),
     };

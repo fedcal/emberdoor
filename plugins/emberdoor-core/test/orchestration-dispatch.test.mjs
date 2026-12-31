@@ -23,11 +23,12 @@ const send = (root, s, text, over) => hook('dispatch-gate.mjs', root, dispatch(r
 const journal = (root) => fs.readFileSync(path.join(root, '.emberdoor', 'scratch', 'session-1', 'dispatches.jsonl'), 'utf8');
 
 describe('the write set a prompt declares', () => {
+  const paths = (text) => declaredWrites(text)?.paths ?? null;
   test('on its line, as the list under it, none, or not at all', () => {
-    assert.deepEqual(declaredWrites('Do it.\nWrites: src/a.ts, `docs/b.md`.\nThen stop.'), ['src/a.ts', 'docs/b.md']);
-    assert.deepEqual(declaredWrites('**Write set:**\n- src/a.ts\n* docs/\n\n- not this'), ['src/a.ts', 'docs/']);
-    assert.deepEqual(declaredWrites('Writes: none'), []);
-    for (const text of ['It writes: nothing to see', 'Writes:', '', undefined]) assert.equal(declaredWrites(text), null, String(text));
+    assert.deepEqual(paths('Do it.\nWrites: src/a.ts, `docs/b.md`.\nThen stop.'), ['src/a.ts', 'docs/b.md']);
+    assert.deepEqual(paths('**Write set:**\n- src/a.ts\n* docs/\n\n- not this'), ['src/a.ts', 'docs/']);
+    assert.deepEqual(paths('Writes: none'), []);
+    for (const text of ['It writes: nothing to see', 'Writes:', '', undefined]) assert.equal(paths(text), null, String(text));
   });
 
   test('two sets meet on the same file, in a folder, through a pattern, and in another letter case', () => {
@@ -134,7 +135,7 @@ describe('two dispatches at the same moment', () => {
     const s = session();
     send(root, s, 'Writes: a.ts');
     fs.appendFileSync(path.join(root, '.emberdoor', 'scratch', 'session-1', 'dispatches.jsonl'), '\n{"id":"call-x","wri');
-    assert.equal(send(root, s, 'Writes: b.ts'), null);
+    assert.match(contextOf(send(root, s, 'Writes: b.ts')), /cannot be read/);
     assert.ok(denialOf(send(root, s, 'Writes: a.ts')));
     assert.ok(denialOf(send(root, s, 'Writes: b.ts')));
   });
@@ -169,9 +170,6 @@ describe('a write set is held as long as its subagent runs', () => {
     assert.ok(denialOf(other.again()), 'written to after the notice');
   });
 
-  test('a session killed with its subagents and resumed later is not held up by them', () => {
-    assert.equal(start([prompt(), uses('Read')], 31 * 60_000).again(), null);
-  });
 });
 
 describe('a context under pressure', () => {

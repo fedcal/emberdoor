@@ -9,7 +9,12 @@
  * gave one more. Counting replies over the
  * whole transcript is wrong, because a resumed agent carries the ones before.
  *
- * WHAT IS KEPT: counts, ids and fixed words. No text of the transcript leaves this module.
+ * BACKGROUND WORK. An agent can close its turn while a command or a subagent it sent to the background
+ * still runs, and the runtime wakes it when that ends: seen 134 times in 150 local runs (2026-12-31).
+ * `open` holds the ids of the background work whose end was not reported.
+ *
+ * WHAT IS KEPT: counts, ids, fixed words, and the folder of the last commit. No other text of the
+ * transcript leaves this module.
  */
 import fs from 'node:fs';
 import os from 'node:os';
@@ -71,9 +76,12 @@ export function readSince(file, offset, each) {
   } catch { return null; } finally { fs.closeSync(fd); }
 }
 
+/** Changes when a stored run would be missing something: it is then read again from the start. */
+export const RUN_FORMAT = 2;
 export const newRun = () => ({
-  offset: 0, turns: 0, ids: [], end: 'none', artifactWritten: false, wave: null, handoff: null,
+  format: RUN_FORMAT, offset: 0, turns: 0, ids: [], end: 'none', artifactWritten: false, wave: null, handoff: null,
   contextTokens: 0, handoffTokens: 0, handoffs: 0, starts: 0, pending: {},
+  open: {}, commits: [], artifacts: [], commitCwd: null, lastAt: null,
 });
 
 const SENDERS = new Set(['coordinator', 'peer', 'human']);
@@ -88,12 +96,15 @@ const startsRun = (r) => r.type === 'user' && !r.isCompactSummary && (!r.isMeta 
 function describeCall(block) {
   const input = isObject(block.input) ? block.input : {};
   if (block.name === 'SubagentHandback') return { what: 'report' };
+  if (block.name === 'TaskStop' || block.name === 'KillShell') return { what: 'stop', task: String(input.task_id ?? input.shell_id ?? '').slice(0, 64) };
   if (/(?:^|__)blackboard_write$/.test(String(block.name))) {
     const status = input.schema === 'handoff.v2' ? input.data?.status : null;
-    return { what: 'artifact', ...(SLUG.test(input.wave ?? '') && { wave: input.wave }), ...(HANDOFF_STATUS.has(status) && { handoff: status }) };
+    const named = SLUG.test(input.wave ?? '') && SLUG.test(input.agent ?? '');
+    return { what: 'artifact', ...(named && { artifact: `${input.wave}/${input.agent}` }), ...(SLUG.test(input.wave ?? '') && { wave: input.wave }), ...(HANDOFF_STATUS.has(status) && { handoff: status }) };
   }
-  if ((block.name === 'Bash' || block.name === 'PowerShell') && COMMITS.test(String(input.command ?? ''))) return { what: 'commit' };
-  return { what: 'other' };
+  const shell = block.name === 'Bash' || block.name === 'PowerShell';
+  if (shell && COMMITS.test(String(input.command ?? ''))) return { what: 'commit', shell };
+  return { what: 'other', ...(shell && { shell }) };
 }
 
 function takeReply(run, r) {
@@ -111,6 +122,32 @@ function takeReply(run, r) {
   }
 }
 
+const TASK_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const resultText = (b) => (typeof b.content === 'string' ? b.content : Array.isArray(b.content) ? b.content.map((x) => (typeof x?.text === 'string' ? x.text : '')).join('\n') : '');
+/** The runtime's own sentence, at the start of a line of a shell result, where the record has no field for the id. */
+const SENT_TO_BACKGROUND = /^Command (?:running in background with ID: |[^\n]{0,160}\bbackground \(ID: )([A-Za-z0-9]{2,40})\b/m;
+
+/** The id of the work this result says goes on in the background, or null. */
+function backgroundOf(call, b, r) {
+  const u = r.toolUseResult;
+  const known = isObject(u) ? u.backgroundTaskId ?? (u.isAsync || u.status === 'async_launched' ? u.agentId : null) : null;
+  const id = known ?? (call.shell && !isObject(u) ? SENT_TO_BACKGROUND.exec(resultText(b))?.[1] : null);
+  return TASK_ID.test(id ?? '') ? id : null;
+}
+
+/** What `git commit` prints: `[branch 1a2b3c4] subject`. Nothing with `--quiet`. */
+const COMMITTED = /^\[[^\]\n]{1,200} ([0-9a-f]{7,64})\]/gm;
+
+const ENDED = new Set(['completed', 'failed', 'stopped', 'killed', 'cancelled']);
+/** A notice of the runtime: background work that ended is closed, and one that comes as a message wakes the agent. */
+function takeNotice(run, r) {
+  const text = JSON.stringify(r.message?.content ?? r.attachment?.prompt ?? '');
+  const id = /<task-id>([A-Za-z0-9._-]{1,64})<\/task-id>/.exec(text)?.[1];
+  const origin = r.origin ?? r.attachment.origin;
+  if (id && (ENDED.has(/<status>([a-z]{1,20})<\/status>/.exec(text)?.[1]) || origin.turnLimit || origin.failure)) delete run.open[id];
+  if (r.type === 'user' && ['text', 'report'].includes(run.end)) run.end = 'work';
+}
+
 function takeResults(run, r) {
   for (const b of blocksOf(r)) {
     const call = b.type === 'tool_result' ? run.pending[b.tool_use_id] : undefined;
@@ -119,6 +156,11 @@ function takeResults(run, r) {
     // A text beside a tool call is not a closing text: the result came after it.
     if (call.what !== 'report' || b.is_error) run.end = 'work';
     if (b.is_error) continue;
+    const sent = backgroundOf(call, b, r);
+    if (sent) run.open[sent] = true;
+    if (call.what === 'stop') delete run.open[call.task];
+    if (call.what === 'commit') Object.assign(run, { commitCwd: typeof r.cwd === 'string' ? r.cwd : run.commitCwd, commits: [...run.commits, ...[...resultText(b).matchAll(COMMITTED)].map((m) => m[1])].slice(-KEEP_IDS) });
+    if (call.artifact) run.artifacts = [...new Set([...run.artifacts, call.artifact])].slice(-KEEP_IDS);
     if (call.what === 'commit' || call.what === 'artifact') run.artifactWritten = true;
     if (call.wave) run.wave = call.wave;
     if (call.handoff) { Object.assign(run, { handoff: call.handoff, handoffTokens: run.contextTokens, handoffs: run.handoffs + 1 }); }
@@ -126,6 +168,8 @@ function takeResults(run, r) {
 }
 
 function take(run, r) {
+  if (typeof r.timestamp === 'string' && Number.isFinite(Date.parse(r.timestamp))) run.lastAt = r.timestamp;
+  if ((r.origin ?? r.attachment?.origin)?.kind === 'task-notification') takeNotice(run, r);
   if (startsRun(r)) Object.assign(run, { turns: 0, ids: [], end: 'none', starts: run.starts + 1 });
   else if (r.isCompactSummary) Object.assign(run, { contextTokens: 0, handoffTokens: 0 });
   else if (r.type === 'assistant') takeReply(run, r);
@@ -134,7 +178,7 @@ function take(run, r) {
 
 /** `run` with what `file` holds after `run.offset`, or null when it cannot be read. `run` is not changed. */
 export function advance(file, run = newRun()) {
-  const next = { ...run, ids: [...run.ids], pending: { ...run.pending } };
+  const next = { ...run, ids: [...run.ids], pending: { ...run.pending }, open: { ...run.open } };
   const offset = readSince(file, run.offset, (r) => take(next, r));
   return offset === null ? null : { ...next, offset };
 }

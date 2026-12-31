@@ -11,13 +11,22 @@
  *   turn limit      subagents stopped at their turn limit at least once / dispatched
  *   salvage         interrupted subagents whose work was taken up without starting over / interrupted:
  *                   the same subagent was sent a message and completed, or it left a `partial` handoff
- *                   and a later one of the same type in the wave completed in fewer turns
+ *                   and a later one of the same type in the wave completed in fewer turns. And the work is
+ *                   there today: a commit of it is on a branch, or an artifact of it on the blackboard.
+ *                   Finished with nothing left on disk, gone since, and not checkable are said apart
+ *
+ * What came first is read from the moment of each stop, not from the order of the log, which has them
+ * as they were recorded.
  *
  * Every rate is printed with its two numbers. A run whose facts were not recorded is counted as such
  * and never as a success. Exit 0 measured, 1 usage, 2 could not measure.
  */
-import { oneLine } from '../emberdoor.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { oneLine, paths } from '../emberdoor.mjs';
 import { readGateLog } from '../gates-report.mjs';
+import { runGit } from '../safe-git.mjs';
+import { realInside } from '../safe-write.mjs';
 import { recordedEscapes } from './escapes.mjs';
 import { INTERRUPTED, STOP_REASONS } from './stops.mjs';
 
@@ -31,23 +40,37 @@ function parseEvents(lines) {
     try { e = JSON.parse(line); } catch { return []; }
     // SubagentStop also fires, with an empty agent type, for the summary of a context compaction
     // (observed on 2.1.358). That is not a subagent anyone dispatched.
-    return e && (e.kind === 'subagent_start' || e.kind === 'subagent_return') && e.agent && e.agent !== 'none' ? [{ ...e, order }] : [];
+    if (!e || (e.kind !== 'subagent_start' && e.kind !== 'subagent_return') || !e.agent || e.agent === 'none') return [];
+    const time = [e.at, e.ts].map((t) => (typeof t === 'string' ? Date.parse(t) : NaN)).find(Number.isFinite) ?? null;
+    return [{ ...e, order, time }];
   });
 }
 
+/** Earlier by its moment; an event with none, from an older log, keeps the place it was recorded in. */
+const byMoment = (a, b) => (a.time !== null && b.time !== null && a.time !== b.time ? a.time - b.time : a.order - b.order);
+
+const COMMIT = /^[0-9a-f]{7,64}$/;
+const ARTIFACT = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}\/[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
+const listOf = (v, shape) => (Array.isArray(v) ? v.filter((x) => typeof x === 'string' && shape.test(x)).slice(0, 8) : []);
+
 const newEntry = (e) => ({
   agent: name(e.agent) ?? '(unnamed)', session: name(e.session), wave: null, returned: false, recorded: false, stopReason: null,
-  durable: false, partial: false, turns: null, maxTurns: null, reasons: [], order: e.order,
+  durable: false, partial: false, turns: null, maxTurns: null, reasons: [], order: e.order, time: e.time,
+  stop: null, finished: false, claimed: false, commits: [], artifacts: [],
 });
 
 function applyReturn(run, e) {
   const reason = STOP_REASONS.includes(e.stopReason) ? e.stopReason : null;
   const turns = whole(e.turns);
+  const interrupted = INTERRUPTED.has(reason);
   return {
-    ...run, returned: true, recorded: run.recorded || reason !== null, stopReason: reason ?? run.stopReason, order: e.order,
+    ...run, returned: true, recorded: run.recorded || reason !== null, stopReason: reason ?? run.stopReason, order: e.order, time: e.time,
+    ...(interrupted && { stop: { order: e.order, time: e.time } }), finished: reason === 'completed' || (interrupted ? e.later === 'completed' : run.finished),
+    claimed: run.claimed || e.artifactWritten === true,
+    commits: [...new Set([...run.commits, ...listOf(e.commits, COMMIT)])], artifacts: [...new Set([...run.artifacts, ...listOf(e.artifacts, ARTIFACT)])],
     reasons: reason ? [...run.reasons, reason] : run.reasons, turns: turns ?? run.turns, maxTurns: whole(e.maxTurns) ?? run.maxTurns,
     // A second return of the same agent does not undo what the first one had put on disk.
-    durable: run.durable || e.artifactWritten === true, partial: e.handoff === 'partial', wave: name(e.wave) ?? run.wave,
+    durable: run.durable || e.artifactWritten === true, partial: e.handoff === undefined ? run.partial : e.handoff === 'partial', wave: name(e.wave) ?? run.wave,
   };
 }
 
@@ -55,7 +78,7 @@ function applyReturn(run, e) {
 export function runsOf(lines) {
   const at = new Map();
   const runs = [];
-  for (const e of parseEvents(lines)) {
+  for (const e of parseEvents(lines).sort(byMoment)) {
     const id = name(e.agentId);
     let i = id ? at.get(id) : undefined;
     if (i === undefined) {
@@ -75,24 +98,42 @@ export function runsOf(lines) {
 }
 
 const wasInterrupted = (r) => r.reasons.some((x) => INTERRUPTED.has(x));
-/** Was the interrupted run `r` taken up again without starting over? */
-const salvaged = (r, runs) => r.stopReason === 'completed'
-  || (r.partial && runs.some((later) => later.order > r.order && later.agent === r.agent && later.wave === r.wave
-    && later.stopReason === 'completed' && later.turns !== null && r.turns !== null && later.turns < r.turns));
+/** Was the interrupted run `r` taken up again without starting over, and finished? */
+const takenUp = (r, runs) => r.finished
+  || (r.partial && runs.some((later) => later !== r && byMoment(later, r.stop) > 0 && later.agent === r.agent && later.wave === r.wave
+    && later.finished && later.turns !== null && r.turns !== null && later.turns < r.turns));
+
+/**
+ * `(run) => 'there' | 'gone' | 'nothing' | 'unknown'`: is the work of this run in `root` now? `unknown`: it left some,
+ * and the log, from an earlier version, does not name it.
+ */
+export function workIn(root) {
+  const committed = (id) => {
+    try { return runGit(root, ['for-each-ref', '--count=1', '--format=%(refname)', `--contains=${id}`], { timeoutMs: 3000 }).trim() !== ''; } catch { return false; }
+  };
+  const stored = (name) => { const file = path.join(paths(root).blackboard, `${name}.json`); return fs.existsSync(file) && realInside(root, file) !== null; };
+  return (r) => {
+    if (!r.commits.length && !r.artifacts.length) return r.claimed ? 'unknown' : 'nothing';
+    return r.artifacts.some(stored) || r.commits.some(committed) ? 'there' : 'gone';
+  };
+}
 
 function spread(runs) {
   const n = runs.map((r) => r.turns).filter((v) => v !== null).sort((a, b) => a - b);
   return n.length ? { median: n[Math.ceil(n.length / 2) - 1], p90: n[Math.ceil(n.length * 0.9) - 1], max: n.at(-1) } : null;
 }
 
-export function summariseWave(wave, runs) {
+export function summariseWave(wave, runs, workOf) {
   const known = runs.filter((r) => r.recorded);
   const stopped = known.filter(wasInterrupted);
+  const works = stopped.filter((r) => takenUp(r, runs)).map(workOf);
+  const worksThat = (state) => works.filter((w) => w === state).length;
   return {
     wave, dispatched: runs.length, noReturn: runs.filter((r) => !r.returned).length, notRecorded: runs.filter((r) => r.returned && !r.recorded).length,
     ended: Object.fromEntries(STOP_REASONS.map((reason) => [reason, known.filter((r) => r.stopReason === reason).length])),
     durable: known.filter((r) => r.durable).length, turnLimit: known.filter((r) => r.reasons.includes('turn-limit')).length,
-    interrupted: stopped.length, salvaged: stopped.filter((r) => salvaged(r, runs)).length, turns: spread(known),
+    interrupted: stopped.length, salvaged: worksThat('there'),
+    lost: worksThat('gone'), nothingLeft: worksThat('nothing'), notChecked: worksThat('unknown'), turns: spread(known),
   };
 }
 
@@ -114,6 +155,9 @@ function renderWave(w) {
     `  durable output  ${rate(w.durable, w.dispatched)}`,
     `  turn limit      ${rate(w.turnLimit, w.dispatched)}`,
     `  salvage         ${w.interrupted ? rate(w.salvaged, w.interrupted) : 'nothing was interrupted'}`,
+    ...(w.lost ? [`                  ${w.lost} more finished after the stop, but its commit or artifact is not there any more`] : []),
+    ...(w.nothingLeft ? [`                  ${w.nothingLeft} more finished after the stop and left nothing on disk`] : []),
+    ...(w.notChecked ? [`                  ${w.notChecked} more finished after the stop; the log names no commit or artifact to look for`] : []),
     `  ended           ${STOP_REASONS.map((reason) => `${reason} ${w.ended[reason]}`).join(', ')}`,
     ...(w.noReturn ? [`  no return       ${w.noReturn}: still running, or stopped with no notice yet`] : []),
     ...(w.notRecorded ? [`  not recorded    ${w.notRecorded}: returned before this version kept the reason`] : []),
@@ -142,7 +186,8 @@ export function orchestrationReport(root, { wave = null, json = false } = {}) {
   const runs = runsOf(log.lines).filter((r) => wave === null || r.wave === wave);
   if (!runs.length) return unmeasured(wave === null ? 'no subagent is in the metrics log' : 'no subagent of that wave is in the metrics log');
   if (!runs.some((r) => r.recorded)) return unmeasured(`${runs.length} subagent(s) are in the log, and none has a recorded reason for stopping`);
-  const waves = [...new Set(runs.map((r) => r.wave))].map((w) => summariseWave(w, runs.filter((r) => r.wave === w)));
+  const workOf = workIn(root);
+  const waves = [...new Set(runs.map((r) => r.wave))].map((w) => summariseWave(w, runs.filter((r) => r.wave === w), workOf));
   const agents = turnsPerAgent(runs);
   if (json) return { code: 0, text: JSON.stringify({ status: 'measured', waves, agents, escapes }, null, 2) };
   return { code: 0, text: [...waves.flatMap(renderWave), 'turns per agent, for the last run of each subagent', ...agents.map(renderAgent), ...renderEscapes(escapes)].join('\n') };

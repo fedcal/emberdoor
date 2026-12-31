@@ -12,6 +12,9 @@
  * the last iteration one gets it. An iteration counts from the moment it was granted: one that was
  * killed used its place. `<name>.loop.json` beside it is the loop.v1 record, for reading.
  *
+ * A journal with a line that cannot be read grants nothing: what that line held, an iteration, an end or
+ * the limits, is not known. Every command says so and exits 2 until a person repairs or removes it.
+ *
  * A loop started with no limit has none, and its record says so. It is a counter that answers, not a
  * supervisor: a program that does not ask `next` is not stopped by it.
  */
@@ -30,9 +33,10 @@ export function statedLimits({ maxIterations, maxTokens }) {
   return `${one(maxIterations, 'iterations')}; ${one(maxTokens, 'tokens')}`;
 }
 
-const parseLines = (text) => String(text ?? '').split('\n').flatMap((line) => {
-  try { const e = JSON.parse(line); return e && typeof e === 'object' && typeof e.kind === 'string' ? [e] : []; } catch { return []; }
-});
+const parseLine = (line) => { try { const e = JSON.parse(line); return e && typeof e === 'object' && typeof e.kind === 'string' ? e : null; } catch { return null; } };
+const parseLines = (text) => String(text ?? '').split('\n').map(parseLine).filter(Boolean);
+/** The numbers of the lines that hold something this cannot read. */
+export const damagedLines = (text) => String(text ?? '').split('\n').flatMap((line, i) => (line.trim() && !parseLine(line) ? [i + 1] : []));
 
 const end = (loop, endState, e, endReason) => ({ ...loop, endState, endedAt: e.at, ...(endReason && { endReason }) });
 
@@ -91,11 +95,13 @@ export function loopFiles(root, name) {
   return { journal: path.join(dir, `${name}.jsonl`), record: path.join(dir, `${name}.loop.json`) };
 }
 
+const recordText = (name, loop) => `${JSON.stringify(loopRecord(name, loop), null, 2)}\n`;
+
 /** Write the record until it is that of the journal as it stands: of two writers the later state stays. */
 function keepRecord(root, name, files) {
   for (let i = 0; i < 20; i += 1) {
     const before = readInside(root, files.journal);
-    safeWrite(root, files.record, `${JSON.stringify(loopRecord(name, loopState(before)), null, 2)}\n`);
+    safeWrite(root, files.record, recordText(name, loopState(before)));
     if (readInside(root, files.journal) === before) return;
   }
 }
@@ -134,7 +140,9 @@ const COMMANDS = {
   next(root, name) {
     const { id, loop } = record(root, name, { kind: 'begin' });
     const mine = loop.iterations.find((i) => i.id === id);
-    if (mine) return { code: 0, text: `iteration ${mine.n}${loop.maxIterations === null ? ', no limit was set' : ` of ${loop.maxIterations}`}` };
+    const silent = waiting(loop).filter((i) => i !== mine).map((i) => i.n);
+    const note = silent.length ? `\niteration ${silent.join(', ')} was never reported: it may be at work, or was killed. Look at what it left before doing it again.` : '';
+    if (mine) return { code: 0, text: `iteration ${mine.n}${loop.maxIterations === null ? ', no limit was set' : ` of ${loop.maxIterations}`}${note}` };
     if (loop.endState) return { code: 1, text: said(loop) };
     return { code: 2, text: `could-not-measure: iteration ${waiting(loop).map((i) => i.n).join(', ')} has not said how many tokens it used, and this loop has a token limit. Record it with \`loop done\` first.` };
   },
@@ -153,7 +161,13 @@ const COMMANDS = {
     const { id, loop } = record(root, name, { kind: 'end', state: flags.state, ...(flags.reason && { reason: flags.reason }) });
     return { code: loop.endedBy === id ? 0 : 1, text: said(loop) };
   },
-  status: (root, name) => ({ code: 0, text: said(loopState(readInside(root, loopFiles(root, name).journal))) }),
+  status(root, name) {
+    const files = loopFiles(root, name);
+    const loop = loopState(readInside(root, files.journal));
+    // A kill between the journal and the record leaves an older record behind.
+    if (readInside(root, files.record) !== recordText(name, loop)) keepRecord(root, name, files);
+    return { code: 0, text: said(loop) };
+  },
 };
 
 /** loop.v1: an ended loop names its end state, a running one has none, and a bound it ended at was set. */
@@ -171,6 +185,11 @@ export function loopCommand(root, parsed) {
   if (!Object.hasOwn(COMMANDS, verb ?? '') || !NAME.test(name ?? '') || (rest.length && verb !== 'done')) return null;
   if (!emberdoorInitialised(root)) return { code: 2, text: 'could-not-measure: this project has no Emberdoor state folder; run `emberdoor init`' };
   try {
+    const { journal } = loopFiles(root, name);
+    const damaged = damagedLines(readInside(root, journal));
+    if (damaged.length) {
+      return { code: 2, text: `could-not-measure: line ${damaged.join(', ')} of ${path.relative(root, journal).split(path.sep).join('/')} cannot be read. It may hold an iteration, the end or the limits of this loop, so nothing is granted or recorded. Repair or remove the line, or start a loop with another name.` };
+    }
     if (verb !== 'start' && !loopState(readInside(root, loopFiles(root, name).journal))) return { code: 2, text: `could-not-measure: no loop named ${name}` };
     return COMMANDS[verb](root, name, { flags: parsed.flags, rest });
   } catch (err) {

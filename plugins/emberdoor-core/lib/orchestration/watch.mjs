@@ -6,12 +6,22 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { paths } from '../emberdoor.mjs';
+import { emberdoorInitialised, paths, projectRoot } from '../emberdoor.mjs';
 import { sessionDirName } from '../read-ledger.mjs';
 import { readInside, safeWrite } from '../safe-write.mjs';
-import { advance, expandHome, MAX_TRANSCRIPT_BYTES, newRun, SLUG, transcriptOf } from './run.mjs';
+import { advance, expandHome, MAX_TRANSCRIPT_BYTES, newRun, RUN_FORMAT, SLUG, transcriptOf } from './run.mjs';
+import { mainCheckout } from './stops.mjs';
 
 const TAIL = 32 * 1024 * 1024;
+
+/**
+ * The project whose settings and state count for work done in `cwd`: its own checkout, or the main one
+ * when the state folder is not committed and an isolated subagent has none. null before `emberdoor init`.
+ */
+export function stateHome(cwd) {
+  const own = projectRoot(cwd);
+  return [own, mainCheckout(own)].find(emberdoorInitialised) ?? null;
+}
 
 /** The transcript of the run a hook speaks for: the subagent's own, or the session's. */
 export function ownTranscript(input) {
@@ -28,7 +38,7 @@ export function runFile(root, input) {
 function stored(root, file) {
   try {
     const s = JSON.parse(readInside(root, file) ?? 'null');
-    const ok = s && Number.isSafeInteger(s.offset) && Number.isSafeInteger(s.turns) && Array.isArray(s.ids) && s.pending !== null && typeof s.pending === 'object';
+    const ok = s && s.format === RUN_FORMAT && Number.isSafeInteger(s.offset) && Number.isSafeInteger(s.turns) && Array.isArray(s.ids) && s.pending !== null && typeof s.pending === 'object';
     return ok ? { ...newRun(), ...s } : null;
   } catch { return null; }
 }

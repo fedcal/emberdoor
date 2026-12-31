@@ -175,6 +175,57 @@ La conseguenza pratica: usa `isolation: worktree` per gli agenti che scrivono **
 parallelo, che è ciò per cui serve. Non usarlo per agenti il cui compito è scambiarsi artefatti
 attraverso il blackboard — scriverebbero ciascuno in una copia privata.
 
+## File affidati a due subagenti
+
+Il prompt con cui si lancia un subagente può dichiarare che cosa può scrivere, su una riga a sé:
+`Writes: src/api/**, docs/api.md`, oppure `Writes: none`. Un percorso con uno spazio va tra apici inversi. Prima del
+lancio il gate `fan-out-overlap` confronta quella riga con quelle dei subagenti ancora al lavoro nella stessa
+sessione:
+
+| L'altro subagente | Che cosa succede |
+|---|---|
+| sta lavorando su uno di quei file | il lancio viene rifiutato e i file vengono nominati |
+| potrebbe ancora scriverli, e non si può sapere | viene chiesto a te |
+| ha finito | il lancio parte |
+
+Non si può sapere in quattro casi. L'altro ha chiuso il suo turno, ma un comando o un subagente che ha lasciato in
+background non è finito, e quando finisce lo risveglia. Non scrive nulla da 30 minuti (`orchestration.silentMinutes`). Ti
+è stato chiesto di lui e non è partito. La sua trascrizione non si può leggere. In un'esecuzione senza nessuno che
+risponda, Claude Code prende la domanda come un no. Un subagente può affidare una parte dei propri file a uno che
+lancia lui.
+
+Che cosa non fa:
+
+- **Vale per una sessione.** Due sessioni aperte sullo stesso progetto non vedono i subagenti l'una dell'altra.
+- **È una dichiarazione, non un recinto.** Un subagente che scrive altrove non viene fermato, e un lancio che non
+  dichiara nulla non viene guardato. Una parte della riga che non si capisce viene nominata e non confrontata.
+- **Un lancio mai diventato un subagente** tiene i suoi file per due minuti, perché il gate non viene a sapere che lo
+  hai rifiutato.
+- `orchestration.overlap` impostato a `"warn"` avvisa soltanto, e `"off"` non guarda.
+
+## Prima che finiscano i turni o il contesto
+
+Al 70% del suo limite di turni (`orchestration.checkpointAt`) un subagente viene invitato a mettere per iscritto ciò che ha, come
+handoff `partial`, e di nuovo due turni prima della fine se non l'ha fatto. Quando il contesto di un'esecuzione supera
+l'80% della sua finestra (`orchestration.contextPressure.at`), le viene chiesto di scrivere un handoff, e finché non lo fa non
+può lanciare altri subagenti. Quel rifiuto è l'unica cosa che ferma: un'esecuzione che non lancia nessuno va
+avanti con la sola nota.
+
+L'80% si riferisce all'intera finestra. Se imposti un limite più basso per la compattazione automatica, il contesto può
+essere compattato prima di quel punto, e allora non viene detto nulla. Quando Claude Code non comunica la dimensione
+della finestra, non viene misurato nulla.
+
+`emberdoor orchestration report` stampa per ogni ondata quanti subagenti hanno lasciato lavoro su disco, quanti sono stati
+fermati al loro limite e quanto lavoro interrotto è stato recuperato. Il lavoro conta come recuperato solo se il subagente, o uno
+successivo, lo ha finito e se, quando lanci il report, un suo commit è su un branch o un suo artefatto è sulla blackboard.
+
+## Cicli che hanno una fine
+
+`emberdoor orchestration loop` conta le iterazioni di un lavoro ripetuto finché vale una condizione, e dà al ciclo una fine con un
+nome: obiettivo raggiunto, rinuncia, fallimento o limite raggiunto. Il limite lo fissa chi avvia il ciclo. Se una riga
+del suo registro non si può leggere, non viene concessa nessun'altra iterazione finché non la ripari, perché quella
+riga può essere la fine del ciclo.
+
 ## La procedura, dall'inizio alla fine
 
 1. **Richiama.** `memory_search` per le decisioni precedenti su quest'area. Un piano che contraddice

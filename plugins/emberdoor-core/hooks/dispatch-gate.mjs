@@ -6,29 +6,34 @@
  *  1. `fan-out-overlap`. A dispatch whose prompt declares a write set (`Writes: a, b`, see
  *     lib/orchestration/write-sets.mjs) that meets the one of a subagent still running is refused, naming
  *     the files. `orchestration.overlap: "warn"` lets it go and says so; `"off"` does not look.
+ *     When it is not known whether the other one can still write (lib/orchestration/claims.mjs says when), the
+ *     person is asked instead. Without a person to answer, Claude Code takes a question as a no.
  *     Two dispatches of one message are judged in the order they were recorded: the first goes.
- *  2. A dispatch that declares nothing gets no opinion: what it will write is not known here.
+ *  2. A dispatch that declares nothing gets no opinion: what it will write is not known here. A part of a
+ *     declaration that names no path, a journal line that cannot be read and a session without ids are said.
  *  3. `context-checkpoint`. When the context of the sender is over `orchestration.contextPressure.at`
  *     and no handoff was written since, the dispatch is refused until one is. `"advised"` says so
- *     only. When the runtime names no context window, nothing is measured and nothing refused.
+ *     only. When the runtime names no context window, nothing is measured and nothing refused; when it does
+ *     and the transcript cannot be read, that is said.
  *  4. Silent before `emberdoor init` and under `enforcement: "off"`. `enforcement: "warn"` turns both
  *     refusals into a note. An unexpired override of the gate's id lets the dispatch go.
  *  5. An input that cannot be read is refused once the gate is on (fail closed).
- *  6. The journal of claims holds the declared paths, ids and times: no other text of the prompt.
+ *  6. The journal is kept where the state folder is, in the main checkout if that has one. None is created.
+ *  7. The journal of claims holds the declared paths, ids and times: no other text of the prompt.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import {
-  addContext, failClosed, failClosedOnCrash, gatePolicy, noOpinion, oneLine, payloadCwd, paths, policyOverride, projectRoot,
+  addContext, emberdoorInitialised, failClosed, failClosedOnCrash, gatePolicy, noOpinion, oneLine, payloadCwd, paths, policyOverride, projectRoot,
   readGateInput, recordMetric, setGateCwd, toolInputOf, decide,
 } from '../lib/emberdoor.mjs';
 import { sessionDirName } from '../lib/read-ledger.mjs';
 import { readInside, safeAppend } from '../lib/safe-write.mjs';
-import { claimLine, conflictsOf, livenessOf, parseJournal } from '../lib/orchestration/claims.mjs';
+import { conflictsOf, journalLine, parseJournal, sessionOf } from '../lib/orchestration/claims.mjs';
 import { expandHome } from '../lib/orchestration/run.mjs';
 import { orchestrationSettings } from '../lib/orchestration/settings.mjs';
 import { mainCheckout } from '../lib/orchestration/stops.mjs';
-import { currentRun, pressureOf, windowOf } from '../lib/orchestration/watch.mjs';
+import { currentRun, pressureOf, stateHome, windowOf } from '../lib/orchestration/watch.mjs';
 import { declaredWrites } from '../lib/orchestration/write-sets.mjs';
 
 const GATE = 'dispatch-gate';
@@ -40,7 +45,7 @@ failClosedOnCrash(GATE);
 const { input, problem } = await readGateInput();
 const cwd = payloadCwd(input);
 setGateCwd(cwd);
-const policy = gatePolicy(cwd);
+const policy = gatePolicy(cwd) ?? gatePolicy(stateHome(cwd)); // an isolated subagent may have no state folder of its own
 if (!policy || policy.cfg.enforcement === 'off') noOpinion();
 const log = policy.root;
 if (problem) failClosed(policy.root, GATE, problem, input);
@@ -51,10 +56,14 @@ const settings = orchestrationSettings(policy.cfg);
 const soft = policy.cfg.enforcement === 'warn';
 const notes = [];
 
-/** Refuse, note or let go, by the setting and the override of the rule. */
-function answer(rule, refuses, reason) {
+/** Refuse, ask, note or let go, by the setting and the override of the rule. */
+function answer(rule, refuses, reason, { unsure = false } = {}) {
   const override = policyOverride(policy, rule.id);
   if (override) { recordMetric(log, { kind: 'gate_override_used', gate: rule.id, reason: override.reason }); return; }
+  if (refuses && !soft && unsure) {
+    recordMetric(log, { kind: 'gate_escalated', gate: rule.id });
+    decide('PreToolUse', 'ask', [`Emberdoor gate \`${rule.id}\`: ${reason}`, ...notes].join('\n\n'));
+  }
   if (refuses && !soft) {
     recordMetric(log, { kind: 'gate_blocked', gate: rule.id });
     decide('PreToolUse', 'deny', `Emberdoor gate \`${rule.id}\`: ${reason}`);
@@ -66,7 +75,9 @@ function answer(rule, refuses, reason) {
 // 1. The context of the sender.
 const { at, checkpoint } = settings.contextPressure;
 if (checkpoint !== 'off') {
-  const pressure = pressureOf(currentRun(policy.root, input), windowOf(input), at);
+  const run = currentRun(policy.root, input);
+  if (!run && windowOf(input)) notes.push(`Emberdoor (\`${PRESSURE.id}\`): how full the context is could not be measured, because the transcript of this run cannot be read.`);
+  const pressure = pressureOf(run, windowOf(input), at);
   if (pressure.under && !pressure.checkpointed) {
     answer(PRESSURE, checkpoint === 'required',
       `the context is ${Math.round(pressure.share * 100)}% full, and what this run has done is not written down since it passed ${Math.round(at * 100)}%.\n`
@@ -75,24 +86,39 @@ if (checkpoint !== 'off') {
 }
 
 // 2. The write sets of the subagents still running.
-const writes = settings.overlap === 'off' ? null : declaredWrites(call.prompt);
-const root = mainCheckout(projectRoot(cwd));
+const declared = settings.overlap === 'off' ? null : declaredWrites(call.prompt);
 const session = sessionDirName(input.session_id);
-if (writes?.length && session && typeof input.tool_use_id === 'string' && input.tool_use_id) {
-  const policyWord = settings.overlap === 'refuse' && !soft && !policyOverride(policy, OVERLAP.id) ? 'refuse' : 'warn';
-  let offset = 0;
-  try { offset = fs.statSync(expandHome(input.transcript_path)).size; } catch { /* read from the start */ }
+const id = typeof input.tool_use_id === 'string' && input.tool_use_id ? input.tool_use_id : null;
+const say = (text) => notes.push(`Emberdoor (\`${OVERLAP.id}\`): ${text}`);
+if (declared?.unread.length) say(`these parts of the \`Writes:\` line were not understood and are not compared: ${declared.unread.slice(0, SHOWN).map((u) => oneLine(u).slice(0, 120)).join('; ')}. Name files and folders, separated by commas, one with a space in backticks.`);
+if (declared?.paths.length && !(session && id)) say('the write set of this subagent was not compared with the others: the input has no session id or no call id.');
+if (declared?.paths.length && session && id) {
+  const main = mainCheckout(projectRoot(cwd));
+  const root = [main, mainCheckout(policy.root), policy.root].find(emberdoorInitialised);
   const journal = path.join(paths(root).scratch, session, 'dispatches.jsonl');
-  const id = input.tool_use_id;
-  safeAppend(root, journal, claimLine({ id, agent: oneLine(call.subagent_type ?? 'general-purpose').slice(0, 80), writes, policy: policyWord, at: Date.now(), offset }));
-  const claims = parseJournal(readInside(root, journal));
+  const name = path.relative(root, journal).split(path.sep).join('/');
+  const put = (entry) => {
+    try { safeAppend(root, journal, journalLine(entry)); } catch { failClosed(policy.root, GATE, `${name} cannot be written: put a regular file there or remove it`, input); }
+  };
+  let offset = 0;
+  try { offset = fs.statSync(expandHome(input.transcript_path)).size; } catch { say('the transcript of this session cannot be read, so which subagents are over is not known: one that did not appear counts as running for two minutes only.'); }
+  put({
+    id, agent: oneLine(call.subagent_type ?? 'general-purpose').slice(0, 80), by: input.agent_id ?? null, writes: declared.paths,
+    policy: settings.overlap === 'refuse' && !soft && !policyOverride(policy, OVERLAP.id) ? 'refuse' : 'warn', at: Date.now(), offset,
+  });
+  const { claims, damaged } = parseJournal(readInside(root, journal));
   if (!claims.some((c) => c.id === id)) throw new Error('the claim was not recorded');
-  const found = conflictsOf(claims, id, { isLive: livenessOf({ transcriptPath: input.transcript_path }), roots: [cwd, root].filter(Boolean) });
+  if (damaged) say(`${damaged} line(s) of ${name} cannot be read. What they held is not compared.`);
+  const found = conflictsOf(claims, id, { ...sessionOf({ transcriptPath: input.transcript_path, silentMinutes: settings.silentMinutes, claims }), roots: [cwd, main, root].filter(Boolean) });
+  const unsure = found.length > 0 && found.every((x) => x.state === 'unsure');
+  const refuses = settings.overlap === 'refuse' && !soft && !policyOverride(policy, OVERLAP.id);
+  put({ id, answer: found.length && refuses ? (unsure ? 'ask' : 'refused') : 'go' });
   if (found.length) {
-    const lines = found.flatMap(({ claim, pairs }) => pairs.map(([mine, theirs]) => `- ${oneLine(mine)}${mine === theirs ? '' : ` meets ${oneLine(theirs)}`}, given to ${oneLine(claim.agent)}`));
-    answer(OVERLAP, settings.overlap === 'refuse',
-      `this subagent would write files that another one, still running, was given:\n${lines.slice(0, SHOWN).join('\n')}${lines.length > SHOWN ? `\n- and ${lines.length - SHOWN} more` : ''}\n`
-      + 'Give each its own files, or send this one out after the other has ended.');
+    const lines = found.flatMap(({ claim, pairs, why }) => pairs.map(([mine, theirs]) => `- ${oneLine(mine)}${mine === theirs ? '' : ` meets ${oneLine(theirs)}`}, given to ${oneLine(claim.agent)}${why ? ` (${why})` : ''}`));
+    const list = `${lines.slice(0, SHOWN).join('\n')}${lines.length > SHOWN ? `\n- and ${lines.length - SHOWN} more` : ''}\n`;
+    answer(OVERLAP, settings.overlap === 'refuse', unsure
+      ? `this subagent would write files that another one was given, and it is not known whether that one can still write them:\n${list}Let it go only if you know that the other one is over. Otherwise wait for it, or give this one other files.`
+      : `this subagent would write files that another one, still running, was given:\n${list}Give each its own files, or send this one out after the other has ended.`, { unsure });
   }
 }
 

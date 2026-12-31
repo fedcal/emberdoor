@@ -13,6 +13,9 @@
  * for part of one name, `**` for any number of folders. Two sets that MAY meet are said to meet: a
  * wrong "no" loses work, a wrong "yes" costs one sentence in a prompt.
  *
+ * A remark after a path, in brackets or after a dash or a colon, is left out. A path with a space is
+ * written in backticks. What cannot be read as a path is reported, not guessed.
+ *
  * It is a declaration, not a fence: nothing here stops an agent from writing elsewhere.
  */
 import path from 'node:path';
@@ -24,18 +27,45 @@ const MAX_SEGMENTS = 40;
 
 const bare = (text) => text.trim().replace(/^[`'"]+|[`'".;]+$/g, '').trim();
 
-/** The declared paths, `[]` for `none`, or null when the prompt declares nothing. */
+/** Split at the commas outside braces: `src/{a,b}.ts, c.ts` is two entries. */
+const entriesOf = (text) => text.split(/,(?![^{}]*\})/);
+
+/** `src/{a,b}.ts` as the two names it stands for. */
+function expand(file) {
+  const m = /^([^{}]*)\{([^{}]*,[^{}]*)\}(.*)$/.exec(file);
+  return m ? m[2].split(',').flatMap((x) => expand(`${m[1]}${x.trim()}${m[3]}`)).slice(0, MAX_PATHS) : [file];
+}
+
+/** `{ paths, unread }` of one entry. Names in backticks are taken as they are; elsewhere a space ends a path. */
+function readEntry(entry) {
+  const quoted = [...entry.matchAll(/`([^`]+)`/g)].map((m) => m[1].trim()).filter(Boolean);
+  if (quoted.length) return { paths: quoted.flatMap(expand), unread: [] };
+  const plain = entry.replace(/\s+\([^()]*\)\s*$/, '').replace(/(?:\s+[—–-]\s|:\s).*$/, '');
+  const names = plain.split(/\s+(?:and|e)\s+/).map(bare).filter(Boolean);
+  return names.some((n) => /\s/.test(n)) ? { paths: [], unread: [bare(entry)] } : { paths: names.flatMap(expand), unread: [] };
+}
+
+function read(entries) {
+  const all = entries.filter((e) => bare(e)).map(readEntry);
+  return { paths: all.flatMap((x) => x.paths).slice(0, MAX_PATHS), unread: all.flatMap((x) => x.unread) };
+}
+
+/**
+ * `{ paths, unread }`: the declared paths (none for `none`) and the parts of the declaration that name no
+ * path this can read. null when the prompt declares nothing.
+ */
 export function declaredWrites(prompt) {
   const lines = String(prompt ?? '').split(/\r?\n/);
   const at = lines.findIndex((l) => HEAD.test(l));
   if (at === -1) return null;
-  const inline = bare(HEAD.exec(lines[at])[1]);
-  if (/^none$/i.test(inline)) return [];
-  if (inline) return inline.split(',').map(bare).filter(Boolean).slice(0, MAX_PATHS);
-  const below = lines.slice(at + 1);
+  const inline = HEAD.exec(lines[at])[1];
+  if (/^none$/i.test(bare(inline))) return { paths: [], unread: [] };
+  if (bare(inline)) return read(entriesOf(inline));
+  const from = lines.findIndex((l, i) => i > at && l.trim());
+  const below = from === -1 ? [] : lines.slice(from);
   const end = below.findIndex((l) => !ITEM.test(l));
-  const items = (end === -1 ? below : below.slice(0, end)).map((l) => bare(ITEM.exec(l)[1])).filter(Boolean);
-  return items.length ? items.slice(0, MAX_PATHS) : null;
+  const items = (end === -1 ? below : below.slice(0, end)).map((l) => ITEM.exec(l)[1]);
+  return items.length ? read(items.flatMap(entriesOf)) : null;
 }
 
 const wild = (s) => /[*?]/.test(s);
