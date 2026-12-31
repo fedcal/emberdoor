@@ -1,7 +1,7 @@
 /**
  * One order for the open security risks and findings of every department.
  *
- *   openItems(artifacts)                 { items, unmeasured }: what the blackboard holds, once each
+ *   openItems(artifacts)                 { items, known, others, unmeasured }: what is open, once each, and how many were read
  *   judgeProgramme(items, rows)          findings: an item nobody planned, a place against the exposure, a row about nothing
  *   byExposure(items)                    the order the numbers give: risks by exposure, then findings by severity
  *
@@ -9,6 +9,9 @@
  */
 const LEVELS = ['critical', 'high', 'medium', 'low', 'info'];
 export const keyOf = (from, id) => `${from}/${id}`;
+/** The agents whose work is security, whatever word they write in "category". */
+const AUTHORS = new Set(['appsec-reviewer', 'security-architect', 'supply-chain-guardian', 'identity-engineer', 'alert-triager', 'write-engagement-rules', 'triage-vulnerabilities']);
+const ofSecurity = (a) => AUTHORS.has(String(a.producedBy).split(':').at(-1)) || /secur|vulnerab|crypto|authenti|authori[sz]|injection|secret/i.test(`${a.category ?? ''}`) || /\b(CWE-\d+|ASVS|OWASP)\b/.test(a.standard ?? '');
 const eur = (n) => `${Math.round(n)} EUR`;
 
 /** Findings stand alone or inside a review. */
@@ -20,7 +23,7 @@ export function openItems(artifacts) {
   for (const [file, a] of artifacts.flatMap(([f, doc]) => parts(doc).map((p) => [f, p]))) {
     const risk = a.schema === 'risk.v1';
     if (!risk && a.schema !== 'finding.v1') continue;
-    if (risk && a.category !== 'security') { others += 1; continue; }
+    if (risk ? a.category !== 'security' : !ofSecurity(a)) { others += 1; continue; }
     if (typeof a.id !== 'string' || typeof a.producedBy !== 'string') { unmeasured.push(`${file} holds a ${a.schema} with no id or no author`); continue; }
     const key = keyOf(a.producedBy, a.id);
     const same = JSON.stringify(a);
@@ -30,7 +33,7 @@ export function openItems(artifacts) {
     seen.set(key, { same, file, key, id: a.id, from: a.producedBy, title: String(a.title ?? ''), owner: a.owner ?? null, open: risk ? a.status !== 'closed' : a.verdict !== 'refuted',
       ...(risk ? { exposure: a.probability * a.impactEur, stated: a.exposureEur } : { severity: a.severity }) });
   }
-  return { items: [...seen.values()].map(({ same, ...i }) => i).filter((i) => i.open), others, unmeasured };
+  return { items: [...seen.values()].map(({ same, ...i }) => i).filter((i) => i.open), known: seen.size, others, unmeasured };
 }
 
 export const byExposure = (items) => [...items].sort((a, b) => (a.severity ? 1 : 0) - (b.severity ? 1 : 0)

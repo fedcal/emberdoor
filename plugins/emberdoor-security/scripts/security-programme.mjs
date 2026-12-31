@@ -41,18 +41,18 @@ export const run = checkScript({
   const base = path.join(kernel.stateBase(root), 'blackboard');
   if (args.wave !== undefined && !/^[\w.-]+$/.test(args.wave)) return { unmeasured: [`${args.wave} is not the name of a wave`] };
   const all = artifacts(args.wave ? path.join(base, args.wave) : base, base, unmeasured);
-  const { items, others, unmeasured: unclear } = openItems(all);
+  const { items, known, others, unmeasured: unclear } = openItems(all);
   unmeasured.push(...unclear);
-  if (!all.some(([, a]) => ['risk.v1', 'finding.v1', 'review.v1'].includes(a.schema))) unmeasured.push('the blackboard holds no risk and no finding');
+  if (!known && !unmeasured.length) unmeasured.push(`the blackboard holds no security risk and no finding${others ? `, only ${others} items of other kinds` : ''}`);
   const programme = read('security-programme');
   const wrong = wrongIn({ 'security-programme': programme });
   const rows = new Map(programme.rows.filter((r) => r.state === 'open').map((r) => [keyOf(r.from, r.item), r]));
   const order = byExposure(items);
   const planned = order.filter((i) => rows.has(i.key)).sort((a, b) => rows.get(a.key).rank - rows.get(b.key).rank);
   const lines = [...planned.map((i) => line(i, rows.get(i.key))), ...order.filter((i) => !rows.has(i.key)).map((i) => line(i)),
-    `${items.length} open items from ${new Set(items.map((i) => i.from)).size} authors${others ? `; ${others} risks of other kinds are not in this order` : ''}`];
+    `${items.length} open items from ${new Set(items.map((i) => i.from)).size} authors${others ? `; ${others} risks and findings of other kinds are not in this order` : ''}`];
   return { lines, findings: [...wrong.findings, ...(programme.unmeasured.length ? [] : judgeProgramme(items, programme.rows))], unmeasured: [...unmeasured, ...wrong.unmeasured],
-    extra: { items: [...planned, ...order.filter((i) => !rows.has(i.key))].map((i) => ({ ...i, rank: rows.get(i.key)?.rank ?? null, decision: rows.get(i.key)?.decision ?? null })), otherRisks: others } };
+    extra: { items: [...planned, ...order.filter((i) => !rows.has(i.key))].map((i) => ({ ...i, rank: rows.get(i.key)?.rank ?? null, decision: rows.get(i.key)?.decision ?? null })), otherItems: others } };
 });
 
 if (startedDirectly(import.meta.url)) process.exitCode = await startCheck(run);

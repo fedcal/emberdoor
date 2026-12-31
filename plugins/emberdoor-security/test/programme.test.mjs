@@ -1,5 +1,6 @@
 /** The programme, the cloud posture and the inventory of cryptography (ROADMAP M116). Every name and figure is invented. */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { test } from 'node:test';
 
 import { run as posture } from '../scripts/cloud-posture.mjs';
@@ -17,13 +18,13 @@ const ask = (root, more = [], opts = {}) => answer(programme, ['--root', root, .
 test('the open risks of three departments stand in one order, each with a person and a decision', async () => {
   const root = board({
     'w1/security-architect.json': [risk('R1', 0.5, 100000), risk('R2', 0.1, 900000)], 'w2/supplier.json': risk('S1', 0.2, 50000, { producedBy: 'supply-chain-guardian' }),
-    'w2/review.json': { schema: 'review.v1', producedBy: 'appsec-reviewer', findings: [finding('F1', 'critical'), finding('F2', 'low')] }, 'w2/cost.json': risk('C1', 0.9, 900000, { category: 'cost' }), 'w3/old.json': risk('R9', 1, 1e6, { status: 'closed' }),
+    'w2/review.json': { schema: 'review.v1', producedBy: 'appsec-reviewer', findings: [finding('F1', 'critical'), finding('F2', 'low')] }, 'w2/cost.json': risk('C1', 0.9, 900000, { category: 'cost' }), 'w2/docs.json': finding('D1', 'critical', { producedBy: 'technical-writer', category: 'documentation' }), 'w3/old.json': risk('R9', 1, 1e6, { status: 'closed' }),
   }, [row('R2', 2), row('R1', 3, { rankBecause: 'x' }), row('S1', 4, { from: 'supply-chain-guardian', decision: 'accept', dueOn: undefined, acceptedBy: 'Ada Example', acceptedUntil: '2027-03-31', acceptedBecause: 'The supplier leaves in March.' }), row('F1', 1, { from: 'appsec-reviewer' })]);
   const r = await ask(root);
   // 0.1 x 900000 is more than 0.5 x 100000, so R2 before R1 follows the numbers.
   assert.equal(r.code, 0, r.text);
   assert.deepEqual(r.report.items.map((i) => [i.rank, i.id]), [[1, 'F1'], [2, 'R2'], [3, 'R1'], [4, 'S1'], [null, 'F2']]);
-  assert.equal(r.report.otherRisks, 1);
+  assert.equal(r.report.otherItems, 2);
   const { text } = await ask(root, [], { json: false });
   assert.ok(text.indexOf('F1') < text.indexOf('R2') && text.indexOf('R2') < text.indexOf('R1'));
   assert.match(text, /accepted until 2027-03-31/);
@@ -43,6 +44,7 @@ test('what nobody planned, a wrong order, an ended acceptance and a late item ar
 
 test('no artifact, no programme, a broken file and two versions of one risk are not clean', async () => {
   assert.equal((await ask(board({}, [row('R1', 1)]))).code, 2);
+  assert.equal((await ask(board({ 'w1/a.json': risk('C1', 1, 9, { category: 'cost' }) }, [row('R1', 1, { state: 'done' })]))).code, 2);
   const none = await ask(board({ 'w1/a.json': [risk('R1', 0.5, 100), risk('R2', 0.5, 900)] }), [], { json: false });
   assert.equal(none.code, 2);
   assert.ok(none.text.indexOf('R2') < none.text.indexOf('R1'), 'the order to begin from');
@@ -91,6 +93,23 @@ test('no rules, an unknown form, one page of a list and a value known later are 
     const r = await look(doc, rows);
     assert.equal(r.code, 2, r.text);
   }
+});
+
+test('a rule that met nothing is not a clean answer, and the shipped example sees every port open to everybody', async () => {
+  const other = plan([{ address: 'aws_vpc_security_group_ingress_rule.a', type: 'aws_vpc_security_group_ingress_rule', values: { cidr_ipv4: '0.0.0.0/0', from_port: 22, to_port: 22 } }]);
+  const r = await look(other);
+  assert.equal(r.code, 2);
+  assert.match(r.text, /aws_vpc_security_group_ingress_rule/);
+  const { example } = JSON.parse(fs.readFileSync(new URL('../registers/cloud-policy.json', import.meta.url), 'utf8'));
+  const all = await look(plan([group('aws_security_group.a', [{ cidr_blocks: ['0.0.0.0/0'], protocol: '-1', from_port: 0, to_port: 0 }])]), example);
+  assert.deepEqual(rulesOf(all), ['everything-open-to-all']);
+});
+
+test('the export of security groups as the provider prints it', async () => {
+  const doc = { SecurityGroups: [{ GroupId: 'sg-1', GroupName: 'web', IpPermissions: [{ FromPort: 22, ToPort: 22, IpProtocol: 'tcp', IpRanges: [{ CidrIp: '0.0.0.0/0', Description: 'Ada Example, home' }] }] }] };
+  const r = await look(doc, [{ id: 'ssh', resourceType: 'SecurityGroups', within: 'IpPermissions', conditions: ['IpRanges.CidrIp is 0.0.0.0/0', 'FromPort at-most 22', 'ToPort at-least 22'], why: 'x' }]);
+  assert.deepEqual(r.report.findings.map((f) => f.id), ['SecurityGroups[0] sg-1']);
+  assert.doesNotMatch(r.text, /Ada/);
 });
 
 test('no value of a plan is printed', async () => {

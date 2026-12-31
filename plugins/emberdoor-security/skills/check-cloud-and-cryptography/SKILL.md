@@ -20,7 +20,8 @@ write only those the user agrees with.
 
 The user saves the file: `terraform show -json <plan>`, or a list printed as JSON by the command line of the provider. Such a file can
 hold secrets: it stays out of git, and you do not open it to read values aloud. Rules go in the register `cloud-policy`
-(`emberdoor.mjs register example cloud-policy`).
+(`emberdoor.mjs register example cloud-policy`). One intent often needs several rows: the same opening as IPv6 (`::/0`), as "every protocol", and as a
+separate resource type such as `aws_vpc_security_group_ingress_rule`. Look in the file for the types it uses, and ask about each.
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/cloud-posture.mjs" --file <file>

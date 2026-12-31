@@ -86,6 +86,16 @@
         "to_port at-least 22"
       ],
       "why": "Everybody can try to sign in to the machines."
+    },
+    {
+      "id": "everything-open-to-all",
+      "resourceType": "aws_security_group",
+      "within": "ingress",
+      "conditions": [
+        "cidr_blocks has 0.0.0.0/0",
+        "protocol is -1"
+      ],
+      "why": "Every port answers everybody. A rule about one port does not see it: the ports are then written as 0."
     }
   ]
 }
