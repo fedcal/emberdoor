@@ -15,6 +15,12 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Changed
+
+- The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only
+  ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
+  `node -e` that names a settings file there is still refused, also when it only reads.
+
 ## [0.3.9] — 2026-12-25
 
 ### Added

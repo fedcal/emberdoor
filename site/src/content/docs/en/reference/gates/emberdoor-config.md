@@ -3,7 +3,7 @@ title: emberdoor-config
 description: "Always asks before a Write, Edit or NotebookEdit touches .emberdoor/config.json, overrides.json, approvals.json or decisions.jsonl."
 sidebar:
   order: 19
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Always asks before a Write, Edit or NotebookEdit touches `.emberdoor/config.json`, `overrides.json`, `approvals.json` or `decisions.jsonl`.
