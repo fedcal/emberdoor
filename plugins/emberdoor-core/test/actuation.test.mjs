@@ -106,6 +106,19 @@ describe('the gate', () => {
     }
     for (const c of ['cat .emberdoor/compliance/profile.json', 'echo x > profile.json', 'jq . profile.json > out.json']) assert.equal(run(project(), c).decision, 'pass', c);
   });
+  test('a folder that lands on the answers of a person is asked as a write to them is', () => {
+    const ask = (root, c) => { const r = run(root, c); return [r.decision, /protected pattern/.test(r.why)]; };
+    const root = project({}, { 'mine/profile.json': '{}', 'mine/a.json': '{}', 'notes/a.md': 'x', 'report.md': 'x', 'clone/.emberdoor/compliance/profile.json': '{}', 'plain/README.md': 'x', '.emberdoor/compliance/old.md': 'x' });
+    const onto = ['mv mine .emberdoor/compliance', 'cp -r mine .emberdoor/compliance', 'cp -R mine/. .emberdoor/compliance/', 'cp mine/* .emberdoor/compliance/', 'cp -a mine/ .emberdoor/compliance', 'ln -s ../mine .emberdoor/compliance',
+      'ln -sfn "$PWD/mine" .emberdoor/compliance', 'rsync -a mine/ .emberdoor/compliance/', 'mv -t .emberdoor/industry decisions', 'mv mine .emberdoor/industry', 'mv mine .emberdoor/industry/decisions', 'ln -s ../mine .emberdoor/robotics', 'cd .emberdoor/compliance && mv ../../mine ../industry',
+      'D=.emberdoor/compliance; mv mine $D', 'mv .emberdoor/compliance old && mv mine .emberdoor/compliance', 'bash -c "mv mine .emberdoor/compliance"', 'tar xzf a.tgz -C .emberdoor/compliance', 'unzip a.zip -d .emberdoor/compliance', 'git mv mine .emberdoor/compliance',
+      'git --no-pager clone https://example.org/x .emberdoor/compliance', 'cp -r clone/. .', 'rsync -a clone/ ./', 'mv not-there .emberdoor/compliance'];
+    assert.deepEqual(onto.map((c) => [c, ...ask(root, c)]).filter(([, d, why]) => d !== 'ask' || !why), []);
+    const free = ['mv notes docs', 'cp -r mine /tmp/backup', 'cp -r .emberdoor/compliance /tmp/backup', 'cp -r notes .emberdoor/blackboard/', 'mv report.md .emberdoor/compliance/', 'cp notes/*.md .emberdoor/compliance/', 'cp -r plain/. .', 'mv .emberdoor/compliance/old.md .emberdoor/compliance/older.md',
+      'tar czf b.tgz -C .emberdoor/compliance .', 'cp mine/a.json out.json', 'mkdir -p .emberdoor/compliance', 'ln -s mine compliance'];
+    assert.deepEqual(free.map((c) => [c, run(root, c).decision]).filter(([, d]) => d !== 'pass'), []);
+    assert.match(run(root, onto[0]).why, /puts a folder where/);
+  });
   test('"deny" stops it, "allow" is not a value, and a typo beside it changes nothing', () => {
     assert.equal(run(project({ industry: { actuation: 'deny' } }), FLASH).decision, 'deny');
     assert.equal(run(project({ industry: { actuation: 'allow' } }), FLASH).decision, 'ask');

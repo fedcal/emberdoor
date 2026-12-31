@@ -57,6 +57,7 @@ import {
 } from './switchboard-write.mjs';
 import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
 import { newPlaces } from './real-place.mjs';
+import { placedFolders, recordsAt } from './placed-folders.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
@@ -266,6 +267,8 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
     contents.push(...stdin);
   }
   const skip = new Set(scriptArgs);
+  const placed = placedFolders(seg, state).flatMap((p) => [p, ...filledIn(p.to, state.values).map((to) => ({ ...p, to }))])
+    .flatMap((p) => (p.cwd === state.cwd ? [state.cwd, ...state.places].map((c) => ({ ...p, cwd: c })) : [p]));
   const everywhere = (t) => [state.cwd, ...state.places].map((c) => [t, c]);
   const targets = fileTargets(seg, state)
     .filter(([t]) => t && !skip.has(t))
@@ -275,7 +278,7 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
   // What `scratch$X` can be depends on whether `scratch` is a folder (lib/state-names.mjs): these can make one.
   const made = MAKES_FOLDERS.has(name) ? folders.flatMap(([t, c]) => [[t, c], ...filledIn(t, state.values).map((n) => [n, c])])
     : DEST_LAST.has(name) || name === 'mv' ? targets.map(([t, c]) => [t, c]) : [];
-  return { targets, contents, scripts, made, created: DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders] };
+  return { targets, contents, scripts, placed, made, created: DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders] };
 }
 
 /* ------------------------------------------------------------------ one command */
@@ -319,6 +322,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
       const own = { ...state, cwd: from, places: [] };
       const does = readSegment(words, inner, { meta: { literal: false }, bodies: [], dialect, state: own });
       group.targets.push(...does.targets.map(([t, c]) => [t, c, true]));
+      out.placed.push(...does.placed);
       const text = scriptWithArguments(inner, file);
       if (text !== null && depth >= MAX_DEPTH) out.overflow = true;
       else if (text !== null) collect(text, from, dialect, depth + 1, out, reading, state.values);
@@ -326,6 +330,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
     group.contents.push(...piece.contents);
     out.created.push(...piece.created);
     out.made.push(...piece.made);
+    out.placed.push(...piece.placed);
     out.notKnown.push(...piece.targets.filter(([t, , filled]) => !filled && notKnown(t, state.values)).map(([t]) => t));
     produced.push(...piece.contents);
     if (!seg.name && piece.targets.length) {
@@ -543,7 +548,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     return named?.files ?? [];
   });
   const found = {
-    groups: [], created: [], made: [], notKnown: [], open: [], scripts: [], overflow: false,
+    groups: [], created: [], made: [], notKnown: [], open: [], placed: [], scripts: [], overflow: false,
     files: stateFiles([...policy.chain, stateRoot]),
     where: (word, from) => foldersOf(JSON.stringify([word, from])),
   };
@@ -592,6 +597,16 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       const home = (s) => (s === '~' || s.startsWith('~/') ? `${toPosix(os.homedir())}${s.slice(1)}` : s);
       const n = spellings(word, dialect).flatMap((s) => possibleStateFiles(home(s), dir, ctx.fallback, view)).map(namesOf).find((x) => isAlwaysAsked(globOf(x)) || ALWAYS_PROTECTED.includes(globOf(x)));
       if (n) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit: globOf(n), possible: true }; break; }
+    }
+  }
+  // A folder that lands on the files no override covers (lib/placed-folders.mjs).
+  const kept = (hit) => isAlwaysAsked(hit) || ALWAYS_PROTECTED.includes(hit);
+  if (!kept(verdict.protected?.hit)) {
+    const roots = [...new Set([...policy.chain, stateRoot])];
+    for (const p of new Map(found.placed.map((x) => [JSON.stringify(x), x])).values()) {
+      const at = (word) => (word === null ? [] : resolveTarget(word, p.cwd, filledCtx)?.files ?? []);
+      const n = at(p.to).flatMap((folder) => recordsAt(folder, p, at(p.from), roots)).map(namesOf).find((x) => kept(globOf(x)));
+      if (n) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit: globOf(n), placed: true }; break; }
     }
   }
   if (dialect === 'bash') {

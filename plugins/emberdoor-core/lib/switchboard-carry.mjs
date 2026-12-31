@@ -15,6 +15,7 @@
  */
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
+import { GIT_VALUE } from './switchboard-write.mjs';
 
 const ASSIGNED = /^([A-Za-z_]\w*)\+?=/;
 const KEYWORDS = new Set(['if', 'then', 'else', 'elif', 'while', 'until', 'do', '!', 'fi', 'done', 'time', '{', '}']);
@@ -30,7 +31,6 @@ const DECIDES = /^(?:path|fpath|cdpath|manpath|env|bash_env|zdotdir|ifs|shell|ho
 const GIT_KEEPS = new Set(['fetch', 'push', 'archive', 'worktree', 'merge-base', 'diff-tree', 'for-each-ref', 'rev-list', 'rev-parse', 'branch', 'tag', 'remote', 'init',
   'describe', 'shortlog', 'reflog', 'status', 'diff', 'log', 'show', 'ls-files', 'ls-tree', 'ls-remote', 'cat-file', 'hash-object', 'add', 'commit', 'grep', 'blame', 'check-ignore',
   'check-attr', 'show-ref', 'show-branch', 'cherry', 'range-diff', 'count-objects', 'name-rev', 'update-ref', 'notes', 'merge-tree', 'config', 'clone', 'bundle', 'var', 'version', '--version']);
-const GIT_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree']);
 /** Programs that work on the files they are given and run none of them. */
 const RUNS_NOTHING = new Set(['cat', 'tee', 'echo', 'printf', 'cd', 'pwd', 'ls', 'mkdir', 'touch', 'cp', 'mv', 'rm', 'chmod', 'wc', 'head', 'tail', 'true', 'false', ':', 'test', '[',
   '[[', 'sleep', 'date', 'basename', 'dirname', 'sort', 'uniq', 'diff', 'cmp', 'cut', 'tr', 'grep', 'egrep', 'fgrep', 'rg', 'ugrep', 'stat', 'du', 'file', 'jq', 'git', 'gh', 'set', 'for',

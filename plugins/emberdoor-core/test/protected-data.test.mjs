@@ -113,8 +113,8 @@ describe('shell commands', () => {
       git('init', '-q'); git('add', 'src'); git('commit', '-qm', 'one');
       for (const c of ['git show', 'git diff', 'git log -p', 'git diff HEAD']) assert.equal(inCommand(c), null, `never committed: ${c}`);
       git('add', 'data'); git('commit', '-qm', 'two');
-      for (const c of ['git show', 'git show HEAD', 'git log -p', 'git log --patch -3', 'git diff HEAD~1', 'git diff HEAD~1 HEAD', 'git diff HEAD~1..HEAD -- data', 'git -C data show', 'git show HEAD | head -50', 'git archive HEAD', 'git format-patch -1 --stdout']) assert.equal(inCommand(c), 'data/patients', c);
-      for (const c of ['git show --stat', 'git show HEAD~1', 'git diff', 'git log', 'git log --oneline -5', 'git diff --name-only HEAD~1', 'git diff HEAD~1 -- src', "git show HEAD -- . ':!data/patients'", 'git status', 'git commit -m "git show"', 'git push']) assert.equal(inCommand(c), null, c);
+      for (const c of ['git show', 'git show HEAD', 'git log -p', 'git log --patch -3', 'git diff HEAD~1', 'git diff HEAD~1 HEAD', 'git diff HEAD~1..HEAD -- data', 'git -C data show', 'git --no-pager show HEAD', 'git -c x=y show HEAD', 'git --no-pager log -p', 'git -c color.ui=never --no-pager -C data diff HEAD~1', 'git --git-dir .git show', 'git --no-pager grep diagnosis', 'git -C data grep diagnosis', 'git -C data --no-pager show HEAD:data/patients/list.csv', 'git show HEAD | head -50', 'git archive HEAD', 'git format-patch -1 --stdout']) assert.equal(inCommand(c), 'data/patients', c);
+      for (const c of ['git show --stat', 'git --no-pager show --stat', 'git --no-pager ls-files', 'git -C src grep diagnosis', 'git --no-pager log --oneline', 'git show HEAD~1', 'git diff', 'git log', 'git log --oneline -5', 'git diff --name-only HEAD~1', 'git diff HEAD~1 -- src', "git show HEAD -- . ':!data/patients'", 'git status', 'git commit -m "git show"', 'git push']) assert.equal(inCommand(c), null, c);
     } finally { fs.rmSync(path.join(root, '.git'), { recursive: true, force: true }); fs.mkdirSync(path.join(root, '.git')); }
   });
   test('no benign command of the corpus is stopped', () => {

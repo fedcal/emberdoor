@@ -20,6 +20,7 @@ import { globToRegExp, matchFiles } from './check-kinds.mjs';
 import { baseName, commandsOf, programAt } from './command-words.mjs';
 import { config } from './emberdoor.mjs';
 import { gitPrints } from './protected-git.mjs';
+import { gitParts, toPosix } from './switchboard-write.mjs';
 import { readPlain } from './safe-write.mjs';
 import { stateBases } from './state-folders.mjs';
 import { shown } from './write-rules.mjs';
@@ -152,14 +153,15 @@ export function protectedInCommand({ texts, cwd, sets }) {
       if ((name === 'cd' || name === 'pushd') && words[1]) { here = path.resolve(here, home(words[1])); continue; }
       const read = reads.map((r) => wordHit(r, here, sets)).find(Boolean);
       if (read) return { declared: read, name };
-      const args = words.slice(1);
+      const { args, at } = name === 'git' ? gitCall(words.slice(1), here) : { args: words.slice(1), at: here };
       if (NO_CONTENT.has(name) || (name === 'git' && args.some((a) => GIT_NO_CONTENT.has(a)))) continue;
       if (LISTS.has(name) && LISTS.get(name)(args) && !args.some((a) => STARTS.test(a))) continue; // names, no content
-      const hit = args.map((w) => wordHit(w, here, sets)).find(Boolean);
+      // `git -C data show HEAD:data/a.csv`: a path after a commit starts at the top of the repository.
+      const hit = args.map((w) => wordHit(w, at, sets) ?? (at === here ? null : wordHit(w, here, sets))).find(Boolean);
       if (hit) return { declared: hit, name };
       const inText = list.filter((w) => w.quoted && /[\s(]/.test(w.text)).flatMap((w) => prefixes(sets).filter((p) => w.text.includes(p.start)))[0];
       if (inText && !['git', 'gh'].includes(name)) return { declared: inText.declared, name };
-      const through = searchesThrough(name, args, here, sets) ?? (name === 'git' ? printedByGit(args, here, sets) : null);
+      const through = searchesThrough(name, args, at, sets) ?? (name === 'git' ? gitPrints(args, at, (file) => protectedFile(file, sets)) : null);
       if (through) return { declared: through, name };
     }
     const handed = handedOn(text, cwd, sets);
@@ -168,9 +170,10 @@ export function protectedInCommand({ texts, cwd, sets }) {
   return null;
 }
 
-function printedByGit(args, cwd, sets) {
-  const at = args[0] === '-C' ? 2 : 0;
-  return gitPrints(args.slice(at), at ? path.resolve(cwd, home(args[1] ?? '.')) : cwd, (file) => protectedFile(file, sets));
+/** A call of git without the options that stand before its subcommand, and the folder it runs in. */
+function gitCall(words, cwd) {
+  const { sub, rest, cwd: at } = gitParts(words.map((w, i) => (words[i - 1] === '-C' ? home(w) : w)), { cwd: toPosix(cwd) });
+  return { args: [sub, ...rest], at: path.resolve(cwd, at ?? cwd) };
 }
 
 const STARTS = /^(?:-(?:exec|execdir|ok|okdir|x|X)|--exec(?:-batch)?)$/;

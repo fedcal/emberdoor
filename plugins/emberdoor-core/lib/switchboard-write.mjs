@@ -569,6 +569,9 @@ export function optionValues(args, opts) {
   return out;
 }
 
+/** The options of git itself that take the next word as their value. */
+export const GIT_VALUE = new Set(['-C', '-c', '--git-dir', '--work-tree', '--namespace', '--config-env', '--attr-source']);
+
 /** git: global -C, then the subcommand and its arguments. */
 export function gitParts(args, state) {
   step(args.length);
@@ -579,7 +582,7 @@ export function gitParts(args, state) {
       const d = toPosix(args[i + 1]);
       cwd = cwd === null && !isAbsolute(d) ? null : resolveAgainst(cwd, d);
       i += 2;
-    } else if (args[i] === '-c') i += 2;
+    } else if (GIT_VALUE.has(args[i])) i += 2;
     else i += 1;
   }
   const sub = args[i] || '';

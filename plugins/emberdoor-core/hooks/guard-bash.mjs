@@ -408,6 +408,8 @@ function protectedQuestion() {
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(asked === protectedWrite && asked && { file: asked.rel }), ...skillFields });
   const why = asked?.possible
     ? `This shell command writes to a file whose name cannot be told before it runs, and it can be a protected one: ${protectedReason(asked)}\nWrite the file's name out in the command, or confirm that it is another file.`
+    : asked?.placed
+    ? `This shell command puts a folder where a file of a person's answers is kept, so it is judged as a write to that file: the folder can hold one.\n${protectedReason(asked)}\nTo add other files there, name them one by one.`
     : asked && asked === protectedWrite
     ? `This shell command writes to a protected path, so it is judged as a Write to that file is.\n${protectedReason(protectedWrite)}`
     : asked && (always || !uncheckedWrite)
