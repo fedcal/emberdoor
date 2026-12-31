@@ -1,0 +1,92 @@
+{"id": "debug-root-cause-1", "lang": "en", "part": "tune", "expected": "debug-root-cause", "prompt": "The checkout test fails on CI but passes on my machine, can you look into it?"}
+{"id": "debug-root-cause-2", "lang": "en", "part": "held", "expected": "debug-root-cause", "prompt": "Orders over 1000 euro crash the export with a NullPointerException."}
+{"id": "debug-root-cause-3", "lang": "en", "part": "tune", "expected": "debug-root-cause", "prompt": "I already fixed this twice and the total is still wrong. Why?"}
+{"id": "debug-root-cause-4", "lang": "en", "part": "held", "expected": "debug-root-cause", "prompt": "npm run build stopped working after I pulled main this morning"}
+{"id": "debug-root-cause-5", "lang": "en", "part": "tune", "expected": "debug-root-cause", "prompt": "Users report that the login page hangs for a minute, find out why"}
+{"id": "debug-root-cause-6", "lang": "en", "part": "held", "expected": "debug-root-cause", "prompt": "This query returns duplicates and I do not understand where they come from."}
+{"id": "debug-root-cause-7", "lang": "it", "part": "tune", "expected": "debug-root-cause", "prompt": "Il test degli ordini fallisce una volta su tre, scopri il motivo"}
+{"id": "debug-root-cause-8", "lang": "it", "part": "held", "expected": "debug-root-cause", "prompt": "La build non parte più da ieri, cosa è successo?"}
+{"id": "debug-root-cause-9", "lang": "it", "part": "tune", "expected": "debug-root-cause", "prompt": "Il report dà un errore 500 quando il cliente non ha indirizzo"}
+{"id": "debug-root-cause-10", "lang": "it", "part": "held", "expected": "debug-root-cause", "prompt": "Ho già provato a correggerlo ma il bug è ancora lì"}
+{"id": "debug-root-cause-11", "lang": "it", "part": "tune", "expected": "debug-root-cause", "prompt": "Perché il carrello si svuota quando cambio lingua?"}
+{"id": "debug-root-cause-12", "lang": "it", "part": "held", "expected": "debug-root-cause", "prompt": "L'app si blocca appena apro le impostazioni"}
+{"id": "shape-change-1", "lang": "en", "part": "tune", "expected": "shape-change", "prompt": "I want customers to be able to split an invoice between two companies. How should we do it?"}
+{"id": "shape-change-2", "lang": "en", "part": "held", "expected": "shape-change", "prompt": "Let us add a loyalty programme to the shop"}
+{"id": "shape-change-3", "lang": "en", "part": "tune", "expected": "shape-change", "prompt": "We need a way for managers to approve holidays. I am not sure what it should look like."}
+{"id": "shape-change-4", "lang": "en", "part": "held", "expected": "shape-change", "prompt": "Build a notification centre for the app"}
+{"id": "shape-change-5", "lang": "en", "part": "tune", "expected": "shape-change", "prompt": "Think through how offline mode could work before we write anything"}
+{"id": "shape-change-6", "lang": "en", "part": "held", "expected": "shape-change", "prompt": "Add multi-tenant support to the API"}
+{"id": "shape-change-7", "lang": "it", "part": "tune", "expected": "shape-change", "prompt": "Vorrei aggiungere i pagamenti a rate, come lo impostiamo?"}
+{"id": "shape-change-8", "lang": "it", "part": "held", "expected": "shape-change", "prompt": "Aggiungiamo una chat di assistenza al sito"}
+{"id": "shape-change-9", "lang": "it", "part": "tune", "expected": "shape-change", "prompt": "Mi serve una nuova funzione per esportare i dati dei clienti, ragioniamoci prima"}
+{"id": "shape-change-10", "lang": "it", "part": "held", "expected": "shape-change", "prompt": "Dobbiamo progettare la gestione dei permessi"}
+{"id": "shape-change-11", "lang": "it", "part": "tune", "expected": "shape-change", "prompt": "Crea una sezione per le recensioni dei prodotti"}
+{"id": "shape-change-12", "lang": "it", "part": "held", "expected": "shape-change", "prompt": "Voglio che gli utenti possano invitare i colleghi"}
+{"id": "write-plan-1", "lang": "en", "part": "tune", "expected": "write-plan", "prompt": "The design is approved. Break it into tasks another developer can pick up."}
+{"id": "write-plan-2", "lang": "en", "part": "held", "expected": "write-plan", "prompt": "Write an implementation plan for the new search"}
+{"id": "write-plan-3", "lang": "en", "part": "tune", "expected": "write-plan", "prompt": "Turn this spec into steps with files and tests"}
+{"id": "write-plan-4", "lang": "en", "part": "held", "expected": "write-plan", "prompt": "Plan the migration to the new payment provider, task by task"}
+{"id": "write-plan-5", "lang": "it", "part": "tune", "expected": "write-plan", "prompt": "Il progetto è approvato, dividilo in attività"}
+{"id": "write-plan-6", "lang": "it", "part": "held", "expected": "write-plan", "prompt": "Scrivi il piano di implementazione per la nuova ricerca"}
+{"id": "write-plan-7", "lang": "it", "part": "tune", "expected": "write-plan", "prompt": "Fammi un piano a passi per spostare le immagini su un altro archivio"}
+{"id": "write-plan-8", "lang": "it", "part": "held", "expected": "write-plan", "prompt": "Prepara l'elenco delle attività con i file da toccare"}
+{"id": "request-review-1", "lang": "en", "part": "tune", "expected": "request-review", "prompt": "Review my branch before I merge it"}
+{"id": "request-review-2", "lang": "en", "part": "held", "expected": "request-review", "prompt": "Can someone check these commits with fresh eyes?"}
+{"id": "request-review-3", "lang": "en", "part": "tune", "expected": "request-review", "prompt": "Do a code review of the last three commits"}
+{"id": "request-review-4", "lang": "en", "part": "held", "expected": "request-review", "prompt": "Look over this diff for problems before it goes in"}
+{"id": "request-review-5", "lang": "it", "part": "tune", "expected": "request-review", "prompt": "Fai una revisione del codice di questo branch"}
+{"id": "request-review-6", "lang": "it", "part": "held", "expected": "request-review", "prompt": "Rivedi le mie modifiche prima del merge"}
+{"id": "request-review-7", "lang": "it", "part": "tune", "expected": "request-review", "prompt": "Controlla gli ultimi commit e dimmi se c'è qualcosa che non va"}
+{"id": "request-review-8", "lang": "it", "part": "held", "expected": "request-review", "prompt": "Mi fai una code review?"}
+{"id": "receive-review-1", "lang": "en", "part": "tune", "expected": "receive-review", "prompt": "Here are the review comments from Anna, please address them"}
+{"id": "receive-review-2", "lang": "en", "part": "held", "expected": "receive-review", "prompt": "The reviewer says the cache is never cleared. Handle the feedback."}
+{"id": "receive-review-3", "lang": "en", "part": "tune", "expected": "receive-review", "prompt": "Go through the comments on the pull request and fix what is right"}
+{"id": "receive-review-4", "lang": "en", "part": "held", "expected": "receive-review", "prompt": "CodeRabbit left nine findings, sort them out"}
+{"id": "receive-review-5", "lang": "it", "part": "tune", "expected": "receive-review", "prompt": "Ecco i commenti della revisione, sistemali"}
+{"id": "receive-review-6", "lang": "it", "part": "held", "expected": "receive-review", "prompt": "Il revisore ha lasciato quattro osservazioni sulla PR, valutale"}
+{"id": "receive-review-7", "lang": "it", "part": "tune", "expected": "receive-review", "prompt": "Rispondi ai commenti sulla pull request"}
+{"id": "receive-review-8", "lang": "it", "part": "held", "expected": "receive-review", "prompt": "Applica il feedback di Marco sulla PR"}
+{"id": "finish-branch-1", "lang": "en", "part": "tune", "expected": "finish-branch", "prompt": "This branch is done. Merge it or open a PR?"}
+{"id": "finish-branch-2", "lang": "en", "part": "held", "expected": "finish-branch", "prompt": "I think the feature is complete, wrap it up"}
+{"id": "finish-branch-3", "lang": "en", "part": "tune", "expected": "finish-branch", "prompt": "Open a pull request for this branch"}
+{"id": "finish-branch-4", "lang": "en", "part": "held", "expected": "finish-branch", "prompt": "Everything works, let us land this on main"}
+{"id": "finish-branch-5", "lang": "it", "part": "tune", "expected": "finish-branch", "prompt": "Il branch è finito, facciamo il merge"}
+{"id": "finish-branch-6", "lang": "it", "part": "held", "expected": "finish-branch", "prompt": "La funzione è completa, chiudiamo il lavoro"}
+{"id": "finish-branch-7", "lang": "it", "part": "tune", "expected": "finish-branch", "prompt": "Apri una pull request con queste modifiche"}
+{"id": "finish-branch-8", "lang": "it", "part": "held", "expected": "finish-branch", "prompt": "Porta questo branch su main"}
+{"id": "test-first-1", "lang": "en", "part": "tune", "expected": "test-first", "prompt": "Add a function that rounds to the nearest five cents, with tests"}
+{"id": "test-first-2", "lang": "en", "part": "held", "expected": "test-first", "prompt": "Use TDD to write the parser"}
+{"id": "test-first-3", "lang": "en", "part": "tune", "expected": "test-first", "prompt": "Write the failing test first, then make isLeapYear work"}
+{"id": "test-first-4", "lang": "it", "part": "held", "expected": "test-first", "prompt": "Scrivi prima il test e poi la funzione che calcola lo sconto"}
+{"id": "test-first-5", "lang": "it", "part": "tune", "expected": "test-first", "prompt": "Aggiungi un metodo che valida il codice fiscale, con i test"}
+{"id": "test-first-6", "lang": "it", "part": "held", "expected": "test-first", "prompt": "Sviluppa in TDD il convertitore di valute"}
+{"id": "none-1", "lang": "en", "part": "tune", "expected": "none", "prompt": "What does the resolveScale function return when the id is unknown?"}
+{"id": "none-2", "lang": "en", "part": "held", "expected": "none", "prompt": "Rename the variable tmp to total in cart.js"}
+{"id": "none-3", "lang": "en", "part": "tune", "expected": "none", "prompt": "Summarise the changes of the last release for the newsletter"}
+{"id": "none-4", "lang": "en", "part": "held", "expected": "none", "prompt": "How many users signed up in October?"}
+{"id": "none-5", "lang": "en", "part": "tune", "expected": "none", "prompt": "Translate the README into German"}
+{"id": "none-6", "lang": "en", "part": "held", "expected": "none", "prompt": "Explain the difference between a mutex and a semaphore"}
+{"id": "none-7", "lang": "en", "part": "tune", "expected": "none", "prompt": "Update the copyright year in the footer"}
+{"id": "none-8", "lang": "en", "part": "held", "expected": "none", "prompt": "List the files that import moment"}
+{"id": "none-9", "lang": "en", "part": "tune", "expected": "none", "prompt": "Which version of Node do we use?"}
+{"id": "none-10", "lang": "en", "part": "held", "expected": "none", "prompt": "Write an email to the supplier about the late delivery"}
+{"id": "none-11", "lang": "en", "part": "tune", "expected": "none", "prompt": "Show me the plan prices on our pricing page"}
+{"id": "none-12", "lang": "en", "part": "held", "expected": "none", "prompt": "What is the failure rate of our payment provider according to their status page?"}
+{"id": "none-13", "lang": "en", "part": "tune", "expected": "none", "prompt": "Run the tests"}
+{"id": "none-14", "lang": "en", "part": "held", "expected": "none", "prompt": "Where is the error handler defined?"}
+{"id": "none-15", "lang": "en", "part": "tune", "expected": "none", "prompt": "Format the code with prettier"}
+{"id": "none-16", "lang": "en", "part": "held", "expected": "none", "prompt": "Read docs/architecture.md and tell me who the audience is"}
+{"id": "none-17", "lang": "it", "part": "tune", "expected": "none", "prompt": "Che cosa fa il file resolver.js?"}
+{"id": "none-18", "lang": "it", "part": "held", "expected": "none", "prompt": "Traduci questa pagina in inglese"}
+{"id": "none-19", "lang": "it", "part": "tune", "expected": "none", "prompt": "Quanti test abbiamo in tutto?"}
+{"id": "none-20", "lang": "it", "part": "held", "expected": "none", "prompt": "Aggiorna la data nel piè di pagina"}
+{"id": "none-21", "lang": "it", "part": "tune", "expected": "none", "prompt": "Scrivi una mail al cliente per spiegare il ritardo"}
+{"id": "none-22", "lang": "it", "part": "held", "expected": "none", "prompt": "Dove viene definito il gestore degli errori?"}
+{"id": "none-23", "lang": "it", "part": "tune", "expected": "none", "prompt": "Lancia i test"}
+{"id": "none-24", "lang": "it", "part": "held", "expected": "none", "prompt": "Spiegami come funziona il merge in git"}
+{"id": "none-25", "lang": "it", "part": "tune", "expected": "none", "prompt": "Mostrami le recensioni ricevute questo mese"}
+{"id": "none-26", "lang": "it", "part": "held", "expected": "none", "prompt": "Riassumi il documento sui requisiti"}
+{"id": "none-27", "lang": "it", "part": "tune", "expected": "none", "prompt": "Quanto costa il piano annuale?"}
+{"id": "none-28", "lang": "it", "part": "held", "expected": "none", "prompt": "Cambia il colore del pulsante in blu"}
+{"id": "none-29", "lang": "it", "part": "tune", "expected": "none", "prompt": "Elenca le dipendenze del progetto"}
+{"id": "none-30", "lang": "it", "part": "held", "expected": "none", "prompt": "Che ore sono a Tokyo?"}
