@@ -11,12 +11,14 @@
  *
  * EXIT CODES  0 done, or nothing to change · 1 a document could not be converted or a conversion lost
  * something · 2 could not measure or refused: no inventory, no plan, disagreeing declarations.
- * Node >= 22, standard library only. git is not run and no file of the project is executed.
+ * Node >= 22, standard library only. No file of the project is executed. git is asked one question,
+ * whether it ignores a new name (`check-ignore`, which reads ignore files and runs nothing of the project).
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { stateBase, stateName } from '../../../lib/state-folders.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
@@ -65,6 +67,35 @@ function namedBy(root, inventory, documents, rel) {
     if (at >= 0) return `${e.path}:${at + 1}`;
   }
   return null;
+}
+
+const lstat = (file) => { try { return fs.lstatSync(file); } catch (e) { if (e.code === 'ENOENT') return null; throw e; } };
+
+/** The first folder on the way to `rel` that is a link or a file, or null. */
+function linkedParent(root, rel) {
+  const parts = rel.split('/').slice(0, -1);
+  for (let n = 1; n <= parts.length; n += 1) {
+    const dir = parts.slice(0, n).join('/');
+    const stat = lstat(path.join(root, dir));
+    if (stat && !stat.isDirectory()) return dir;
+  }
+  return null;
+}
+
+/** 'no' only when git says so; anything else is a doubt. */
+function ignored(root, rel) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_(DIR|WORK_TREE|CONFIG)/.test(k)));
+  const r = spawnSync('git', ['-C', root, '-c', 'core.fsmonitor=false', 'check-ignore', '-q', '--no-index', '--', rel], { cwd: os.tmpdir(), env, timeout: 20_000, shell: false });
+  return { 0: 'yes', 1: 'no' }[r.status] ?? 'unknown';
+}
+
+/** Why a new name cannot be taken, or null. A link counts as something there, dangling or not. */
+function blocked(root, to) {
+  if (linkedParent(root, to)) return `a folder on the way to ${to} is a link`;
+  if (lstat(path.join(root, to))) return `${to} already exists`;
+  const answer = ignored(root, to);
+  if (answer === 'yes') return `git ignores ${to}, so the next commit would lose the document`;
+  return answer === 'unknown' ? `git could not say whether it ignores ${to}` : null;
 }
 
 /** The target of a link after the documents in `moves` changed their name. */
@@ -145,6 +176,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
     else if (bytesOf.has(d.path) && !sources.has(d.path)) leave(d, 'it is not UTF-8 text, so it is never rewritten; save it as UTF-8 first', true);
     else if (d.ambiguous) leave(d, `ambiguous: ${d.evidence.join(', ')}`, true);
     else if (target !== 'markdown') { if (d.format !== target) leave(d, `the target of its scope is ${target}, not Markdown`); }
+    else if (d.entry.leftOut === 'credential') leave(d, 'it holds what looks like a secret, so it is neither shown nor rewritten', true);
     else if (d.format !== 'markdown' && !converters[d.format]) leave(d, `no converter for ${d.format}`, true);
     else return true;
     return false;
@@ -153,8 +185,9 @@ export function plan(root, { converters = CONVERTERS } = {}) {
   const moves = new Map();
   for (const d of candidates.filter((c) => renamed(c) !== c.path)) {
     const by = namedBy(root, inventory, documents, d.path);
+    const why = by ? null : blocked(root, renamed(d));
     if (by) leave(d, `a file of another kind names it, at ${by}`);
-    else if (fs.existsSync(path.join(root, renamed(d)))) leave(d, `${renamed(d)} already exists`, true);
+    else if (why) leave(d, why, true);
     else moves.set(d.path, renamed(d));
   }
 
@@ -215,6 +248,22 @@ function diff(a, b) {
 }
 
 const planFile = (root) => path.join(stateBase(root), 'inventory', 'doc-plan.json');
+
+/** The record of the plan, refused when it or a folder above it is a link: a repository can carry one. */
+function ownFile(root) {
+  const file = planFile(root);
+  const rel = path.relative(root, file).split(path.sep).join('/');
+  const stat = lstat(file);
+  if (linkedParent(root, rel) || (stat && !stat.isFile())) throw new CouldNotMeasure(`${rel} or a folder above it is a link, so it is not read or written`);
+  return file;
+}
+
+function writeWhole(file, text) {
+  const tmp = `${file}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  fs.writeFileSync(tmp, text, { flag: 'wx' });
+  fs.renameSync(tmp, file);
+}
+
 const record = (p) => p.changes.map(({ from, to, before, after }) => ({ from, to, before, after }));
 const exitOf = (p) => (p.conflicts.length ? 2 : p.lost.length || p.left.some((l) => l.unconvertible) ? 1 : 0);
 
@@ -232,7 +281,53 @@ function planLines(p) {
   return out;
 }
 
-export function apply(root, options = {}) {
+/** What stands in the way of writing one change, or null. Nothing is written while any change has one. */
+function obstacle(root, c) {
+  const stat = lstat(path.join(root, c.from));
+  if (!stat?.isFile() || linkedParent(root, c.from)) return `${c.from}: it is no longer a plain file`;
+  const why = c.to === c.from ? null : blocked(root, c.to);
+  if (why) return `${c.from}: ${why}`;
+  try {
+    fs.accessSync(path.join(root, c.from), fs.constants.W_OK);
+    fs.accessSync(path.dirname(path.join(root, c.to)), fs.constants.W_OK);
+  } catch { return `${c.from}: the file or its folder cannot be written`; }
+  return sha(fs.readFileSync(path.join(root, c.from))) === c.before ? null : `${c.from}: it changed since the plan`;
+}
+
+/** Every new text is written aside first; only when all of them are does a document change. */
+function writeAll(root, changes, rename) {
+  const staged = [];
+  const done = [];
+  try {
+    for (const c of changes) {
+      const tmp = path.join(root, `${c.to}.${crypto.randomBytes(6).toString('hex')}.tmp`);
+      staged.push({ c, tmp });
+      fs.writeFileSync(tmp, c.text, { flag: 'wx', mode: fs.lstatSync(path.join(root, c.from)).mode });
+    }
+    for (const { c, tmp } of staged) {
+      rename(tmp, path.join(root, c.to));
+      done.push(c);
+      if (c.to !== c.from) fs.unlinkSync(path.join(root, c.from));
+    }
+    return null;
+  } catch (e) {
+    for (const { tmp } of staged) fs.rmSync(tmp, { force: true });
+    return { code: /^[A-Z_0-9]{1,40}$/.test(e?.code ?? '') ? e.code : 'internal error', done };
+  }
+}
+
+function halfWay({ code, done }) {
+  if (!done.length) return { code: 2, lines: [`could-not-measure: a document could not be written (${code}).`, 'Nothing was written.'] };
+  const fresh = done.filter((c) => c.to !== c.from).map((c) => show(c.to));
+  return {
+    code: 1,
+    lines: [`stopped half way (${code}): some documents changed and some did not.`, `To go back: git restore -- ${done.map((c) => show(c.from)).join(' ')}`,
+      ...(fresh.length ? [`and new files to delete: ${fresh.join(' ')}`] : [])],
+  };
+}
+
+export function apply(root, { rename = fs.renameSync, ...options } = {}) {
+  ownFile(root);
   const planned = readJson(planFile(root), 'there is no plan; run `doc-normalise.mjs plan` and read it');
   const p = plan(root, options);
   const no = (code, lines) => ({ code, lines: [...lines, 'Nothing was written.'] });
@@ -241,14 +336,10 @@ export function apply(root, options = {}) {
   if (JSON.stringify(planned.changes) !== JSON.stringify(record(p))) return no(2, ['could-not-measure: a document or a setting changed since the plan; run plan again']);
   const dirty = p.changes.filter((c) => !c.committed);
   if (dirty.length) return no(2, dirty.map((c) => `refused: ${show(c.from)} is uncommitted or untracked; commit it and build the inventory again`));
-  for (const c of p.changes) {
-    const target = path.join(root, c.to);
-    const tmp = `${target}.${crypto.randomBytes(6).toString('hex')}.tmp`;
-    const { mode } = fs.lstatSync(path.join(root, c.from));
-    fs.writeFileSync(tmp, c.text, { flag: 'wx', mode });
-    fs.renameSync(tmp, target);
-    if (c.to !== c.from) fs.unlinkSync(path.join(root, c.from));
-  }
+  const obstacles = p.changes.map((c) => obstacle(root, c)).filter(Boolean);
+  if (obstacles.length) return no(2, obstacles.map((o) => `refused: ${show(o)}`));
+  const failed = writeAll(root, p.changes, rename);
+  if (failed) return halfWay(failed);
   return {
     code: exitOf(p),
     lines: [...p.changes.map((c) => `written ${show(c.to)}`), `${p.changes.length} document(s) changed. No commit was made.`, ...p.left.filter((l) => l.unconvertible).map((l) => `not converted ${show(l.path)}: ${show(l.reason)}`)],
@@ -275,7 +366,7 @@ export function main(argv, { out = console.log, errOut = console.error } = {}) {
       return 0;
     }
     if (p.conflicts.length) errOut(p.conflicts.map((c) => `could-not-measure: scope ${show(c.scope)}: ${c.declarations.map((d) => `${show(d.by)} declares ${d.format}`).join(' and ')}`).join('\n'));
-    fs.writeFileSync(planFile(root), `${JSON.stringify({ changes: record(p) }, null, 1)}\n`);
+    writeWhole(ownFile(root), `${JSON.stringify({ changes: record(p) }, null, 1)}\n`);
     out(args.values.json ? JSON.stringify({ ...p, documents: undefined, changes: record(p) }, null, 2) : planLines(p).join('\n'));
     return exitOf(p);
   } catch (e) {

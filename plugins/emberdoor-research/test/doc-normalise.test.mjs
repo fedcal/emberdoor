@@ -340,7 +340,7 @@ describe('what a plan never shows, and what measures nothing', () => {
     const root = project({ 'a.rst': `A\n=\n\ntoken ${secret}\n` }, CONVERT);
     const r = normalise(root, 'plan');
     assert.ok(!r.all.includes(secret), r.all);
-    assert.match(r.out, /diff not shown/);
+    assert.match(r.out, /looks like a secret/);
     assert.equal(normalise(root, 'apply').code, 2);
   });
 
