@@ -55,7 +55,7 @@ describe('the workspace', { skip }, () => {
     assert.equal(await moving(), 0);
   });
 
-  test('the button stops every movement, and its release starts none until there is news', async () => {
+  test('the button stops every movement, and after its release who is heard goes on', async () => {
     await tell([desk('desk-1', DEVELOPER, 'working', { at: now(1000), fresh: true })]);
     assert.ok(await moving() > 0);
     await s.page.locator('#workspace-motion').press('Enter');
@@ -63,7 +63,7 @@ describe('the workspace', { skip }, () => {
     assert.equal(await moving(), 0);
     await s.page.locator('#workspace-motion').press('Enter');
     await s.page.locator('main [data-motion=none]').waitFor({ state: 'detached' });
-    assert.equal(await moving(), 0);
+    assert.ok(await moving() > 0);
   });
 
   test('forty desks have no sideways scroll at 320 wide, and nothing that a program can find is wrong', async () => {
