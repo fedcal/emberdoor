@@ -5,7 +5,7 @@
  * command, and there is no third one. It counts nothing about anybody: not how fast, how well or how much, and not how many items they
  * have. It reads no record, so it could not. It writes nothing: a person assigns the item in the tracker.
  *
- * The file: { "format": 1, "rules": [{ "id", "account": { "provider", "accountId" }, "component"?, "role"?, "away"?: [{ "from": day, "to": day }] }] }
+ * The file: { format: 1, rules: [{ id, account: { provider, accountId }, component?, role?, away?: [{ from, to }] }] }, as JSON
  *   - The first rule that fits is taken, in the order in which the person wrote them.
  *   - A rule names a component, a role or both. `away` holds the days, both included and in UTC, that the person said they are away.
  *   - A key that is not one of these is refused and not skipped, so nobody can think that a rule on past results counts.
