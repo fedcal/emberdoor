@@ -130,6 +130,7 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
     /** A new version of the delivery file on the default branch, as a reviewed commit brings it. */
     changeTenant(edit) {
       const work = path.join(path.dirname(remote), 'seed');
+      git(work, ['pull', '-q', '--ff-only', remote, 'main']);
       const file = path.join(work, ...TENANT_FILE.split('/'));
       const next = JSON.parse(fs.readFileSync(file, 'utf8'));
       edit(next);

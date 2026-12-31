@@ -102,6 +102,7 @@ function acceptanceCheck({ release, cutAt }, environment) {
   const enforced = lastOf(words, (d) => d.enforcement === 'enforced');
   if (enforced) return check(id, 'pass', null, enforced.ref);
   if (words.length) return check(id, 'fail', 'the acceptance was only stated: no platform enforced it, and that does not open production', lastOf(words).ref);
+  if (environment.approval !== 'platform') return check(id, 'could-not-measure', `acceptance is manual: no platform holds ${environment.id}, so it is not enforced and does not open production`);
   return check(id, 'could-not-measure', `it waits for the acceptance in ${environment.id}`);
 }
 

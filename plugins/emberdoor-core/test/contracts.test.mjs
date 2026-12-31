@@ -196,7 +196,7 @@ const VALID = {
     schema: 'promotion.v1', tenant: 'orders', release: 'r-7', to: 'production', source: { commit: 'b'.repeat(40), tree: 'c'.repeat(40) },
     components: [{ id: 'api', digest: `sha256:${'a'.repeat(64)}` }], tasks: ['ORD-142'],
     checks: [{ id: 'unit', status: 'pass', reason: null, ref: 'run/1051' }, { id: 'receipt:ORD-142', status: 'pass', reason: 'no platform confirms a receipt', ref: null }],
-    provenance: 'not-checked', approval: { kind: 'enforced', state: 'approved', by: { provider: 'github', accountId: '1002' }, at: '2026-12-01T10:20:00Z' },
+    provenance: 'not-checked', approval: { kind: 'enforced', byAuthor: false, state: 'approved', by: { provider: 'github', accountId: '1002' }, at: '2026-12-01T10:20:00Z' },
     verdict: 'allowed', checkedAt: '2026-12-01T10:21:00Z',
   },
   'environment.v1': {

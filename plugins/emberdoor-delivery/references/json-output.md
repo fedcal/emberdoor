@@ -254,12 +254,16 @@ It answers whether one exact version may go to one environment, and deploys noth
 | `subject` | `{ kind, id }` or null | the release or the task |
 | `state` | string or null | the recorded state after the record was brought up to date |
 | `promotion` | object or null | `promotion.v1`: every check with `status`, `reason` and `ref`, the digests that were judged, and for production the approval. Null when the record or a platform already said no |
+| `changes[]` | `{ id, present, next }` or null | for a release: the digest that runs there now, as the platform says it, and the one that would. `present` is null when nobody saw one |
 | `reason` | string or null | the first thing that is in the way, or what is still awaited |
 
 With `--before-approval`, `allowed` means only that the evidence is complete. Say so, and never "approved".
+With `--page` the text is a list for the page of a run: a line with what looks like a credential is left out, nobody is mentioned, and markup is shown as text.
 With `--read-only` nothing is written, neither the record nor a check: for the job that holds the secrets of an environment.
 `promotion.approval.state` is the only place that says it. With `kind: manual` nobody approved on a platform. A receipt that passes says in its `reason` that no
 platform confirms it: show that sentence. `provenance` is always `not-checked` in this version.
+`promotion.approval.byAuthor` is true when the person who approved is the one a task of the release was assigned to last: say "approved by the author", and never
+"independent approval".
 
 ## `observe`
 

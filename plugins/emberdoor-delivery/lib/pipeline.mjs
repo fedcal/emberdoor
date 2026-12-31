@@ -101,7 +101,7 @@ function environmentJobs(tenant, environment, { on, needs, ask }) {
 /** The last job before production: what the person who approves sees, or what there is when nothing holds production. */
 const evidenceJob = (production, needs) => job({
   id: 'evidence', on: 'release', needs,
-  steps: [...TRUSTED, { id: 'evidence', when: 'good', emberdoor: ['promote', '--check', production.id, ...RELEASE, '--read-only', '--before-approval'], summary: true }],
+  steps: [...TRUSTED, { id: 'evidence', when: 'good', emberdoor: ['promote', '--check', production.id, ...RELEASE, '--read-only', '--before-approval', '--page'], summary: true }],
 });
 
 function jobsFor(tenant, builds) {

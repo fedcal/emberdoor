@@ -18,12 +18,13 @@ import { firstReason, judgeRelease, judgeTask, verdictOf } from './promotion.mjs
 import { reconcile } from './reconcile.mjs';
 import { opens } from './decisions.mjs';
 import { lastOf } from './facts.mjs';
+import { publishedList } from './publish.mjs';
 import { clean } from './text.mjs';
 
 const COMMIT = /^[a-f0-9]{40,64}$/;
 const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const EXIT = { allowed: 0, refused: 1, 'could-not-measure': 2, waits: 2 };
-const REPORT = { command: 'promote', format: 1, tenant: null, to: null, subject: null, state: null, promotion: null };
+const REPORT = { command: 'promote', format: 1, tenant: null, to: null, subject: null, state: null, promotion: null, changes: null };
 /** What each state of a release means for whoever wants to deploy it to production. Anything else has ended or never got there. */
 const ENDED = ['rejected', 'superseded', 'rolling_back', 'rolled_back', 'rollback_failed'];
 const APPROVED = ['deploying', 'verifying', 'live'];
@@ -31,12 +32,14 @@ const APPROVED = ['deploying', 'verifying', 'live'];
 const end = (base, verdict, reason, more = {}) => ({ ...REPORT, ...base, ...more, verdict, exitCode: EXIT[verdict], reason });
 const cutAt = (steps) => entries(counting(steps)).findLast((s) => s.to === 'cut')?.at ?? '';
 
+const keyOf = (account) => `${account.provider} ${account.accountId}`;
 /** Who approved production, and what stood behind it. `manual`: no platform held anything, so nobody approved. */
-function approvalOf(release, environment, state) {
-  if (environment.approval !== 'platform') return { kind: 'manual', state: 'not-enforced', by: null, at: null };
+function approvalOf(release, environment, state, tasks) {
+  if (environment.approval !== 'platform') return { kind: 'manual', byAuthor: false, state: 'not-enforced', by: null, at: null };
   const yes = lastOf(release.decisions, (d) => d.environment === environment.id && d.kind === 'approved' && d.enforcement === 'enforced' && opens(d, environment));
   const approved = APPROVED.includes(state) && yes;
-  return { kind: 'enforced', state: approved ? 'approved' : state === 'approval_expired' ? 'expired' : 'pending', by: approved ? yes.by : null, at: approved ? yes.at : null };
+  const authors = new Set([...tasks.values()].map((t) => lastOf(t?.items ?? [], (i) => i.assignee)?.assignee).filter(Boolean).map(keyOf));
+  return { kind: 'enforced', byAuthor: Boolean(approved && authors.has(keyOf(yes.by))), state: approved ? 'approved' : state === 'approval_expired' ? 'expired' : 'pending', by: approved ? yes.by : null, at: approved ? yes.at : null };
 }
 
 /** The answer as promotion.v1: what was asked, what was read, and what each check gave. */
@@ -50,7 +53,7 @@ const documentOf = ({ tenant, now, to, about, digests, source, tasks, checks, ap
 function productionVerdict(verdict, state, approval, beforeApproval) {
   if (ENDED.includes(state)) return ['refused', `the release is ${state}`];
   if (verdict !== 'allowed') return [verdict, null];
-  if (approval.state === 'approved') return ['allowed', null];
+  if (approval.state === 'approved') return ['allowed', approval.byAuthor ? 'approved by the author: this is no independent approval' : null];
   const asked = ['accepted', 'awaiting_approval'].includes(state);
   if (beforeApproval && asked) return ['allowed', approval.kind === 'manual' ? 'evidence complete, approval not enforced: no platform holds this environment' : 'evidence complete, a person still has to approve'];
   return ['waits', approval.kind === 'manual' ? 'evidence complete, approval not enforced: a person deploys by hand, and nothing here says yes for them' : `it waits: the release is ${state}, and nobody has approved it on the platform`];
@@ -65,10 +68,13 @@ function judgedRelease({ tenant, proofs, now, ledger }, result, { name, commit, 
   const same = commit && commit !== release.commit ? [{ id: 'asked-commit', status: 'fail', reason: 'the pipeline runs on another commit than the one of this release', ref: null }] : [];
   const checks = [...same, ...judgeRelease({ tenant, to, name: clean(name), release, tasks, candidates, at: now, cutAt: cutAt(steps) })];
   const found = verdictOf(checks);
-  const approval = to?.role === 'production' ? approvalOf(release, to, state) : null;
+  const approval = to?.role === 'production' ? approvalOf(release, to, state, tasks) : null;
   const [verdict, why] = approval ? productionVerdict(found, state, approval, beforeApproval) : ENDED.includes(state) ? ['refused', `the release is ${state}`] : [found, null];
   const promotion = documentOf({ tenant, now, to: name, about: { release: release.id }, digests: release.digests, source: { commit: release.commit, tree: release.tree }, tasks: release.items, checks, approval, verdict });
-  return { verdict, reason: why ?? firstReason(checks), state, promotion };
+  // What runs there now, as the platform says it: null for a component that nobody saw there.
+  const present = lastOf(release.observations, (o) => o.environment === name && o.at < now)?.digests ?? (to?.role === 'production' ? release.previous : null) ?? [];
+  const changes = release.digests.map(({ component, digest }) => ({ id: component, present: present.find((p) => p.component === component)?.digest ?? null, next: digest }));
+  return { verdict, reason: why ?? firstReason(checks), state, promotion, changes };
 }
 
 function judgedTask({ tenant, proofs, now, ledger }, result, { name, commit }) {
@@ -115,18 +121,26 @@ export async function promote(ctx, options) {
   if (own?.outcome === 'could-not-measure' && own.unconfirmed.length && result?.facts) return end({ ...base, state: own.state ?? null }, 'refused', `the record holds a step that nothing confirms: ${own.reason}`);
   const j = release ? judgedRelease(seen, result, { name, commit: options.commit, beforeApproval: options['before-approval'] }) : judgedTask(seen, result, { name, commit: options.commit });
   const unread = j.verdict === 'allowed' && own.outcome !== 'ok';
-  return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });
+  return end(base, unread ? 'could-not-measure' : j.verdict, unread ? own.reason ?? r.reason : j.reason, { state: j.state, changes: j.changes ?? null, promotion: unread ? { ...j.promotion, verdict: 'could-not-measure' } : j.promotion });
 }
 
 const MARK = { pass: 'yes', fail: 'NO', 'could-not-measure': 'not measured' };
 const WORDS = { allowed: 'Allowed', refused: 'Refused', waits: 'Not yet', 'could-not-measure': 'Could not measure: this is not a yes' };
-export function renderPromote(r) {
+/** What a person sees on the platform just before the approval (REQ-DELIV-063): the same answer, as a list that cannot carry markup, a mention or a secret. */
+const asPage = (r, { findSecret }) => publishedList([
+  ...(r.to ? [`Environment: ${r.to}`] : []),
+  ...(r.changes ?? []).map((c) => `${c.id}: ${c.present ?? 'not known'} -> ${c.next}`),
+  ...(r.promotion ? [`Tasks: ${r.promotion.tasks.join(', ') || 'none'}`] : []),
+  ...sentences(r).split('\n'),
+], { findSecret });
+export const renderPromote = (r, options = {}, kernel = null) => (options.page ? asPage(r, kernel) : sentences(r));
+function sentences(r) {
   const p = r.promotion;
   return [
     ...(r.subject ? [`${r.subject.kind} ${clean(r.subject.id)} to ${clean(r.to)}${r.state ? `: ${r.state} in the record` : ''}`] : []),
     ...(p ? [`  built from commit ${clean(p.source.commit)}`, ...p.components.map((c) => `  ${clean(c.id)}  ${c.digest}`),
       ...p.checks.map((c) => `  ${MARK[c.status].padEnd(14)}${clean(c.id)}${c.reason ? `: ${clean(c.reason, 300)}` : ''}${c.ref ? ` (${clean(c.ref)})` : ''}`)] : []),
-    ...(p?.approval ? [`  approval      ${p.approval.kind}, ${p.approval.state}${p.approval.by ? ` by ${clean(p.approval.by.provider)} ${clean(p.approval.by.accountId)} at ${p.approval.at}` : ''}`] : []),
+    ...(p?.approval ? [`  approval      ${p.approval.kind}, ${p.approval.state}${p.approval.by ? ` by ${clean(p.approval.by.provider)} ${clean(p.approval.by.accountId)} at ${p.approval.at}${p.approval.byAuthor ? ' (approved by the author)' : ''}` : ''}`] : []),
     `${WORDS[r.verdict]}${r.reason ? `: ${clean(r.reason, 400)}` : ''} (exit ${r.exitCode})`,
   ].join('\n');
 }

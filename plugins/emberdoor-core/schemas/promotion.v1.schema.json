@@ -56,10 +56,11 @@
     "approval": {
       "type": ["object", "null"],
       "additionalProperties": false,
-      "required": ["kind", "state", "by", "at"],
+      "required": ["kind", "byAuthor", "state", "by", "at"],
       "description": "Only for production; null for every other environment",
       "properties": {
         "kind": { "enum": ["enforced", "manual"], "description": "enforced: a platform holds the job until a person approves. manual: nothing holds it" },
+        "byAuthor": { "type": "boolean", "description": "Whether the person who approved is the one a task of this release was assigned to last. Then it is an approval by the author, and never an independent one" },
         "state": { "enum": ["approved", "pending", "expired", "not-enforced"], "description": "approved only with kind enforced" },
         "by": {
           "type": ["object", "null"],

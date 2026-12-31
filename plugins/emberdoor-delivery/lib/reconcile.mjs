@@ -42,6 +42,7 @@ import { deliveredBy } from './production.mjs';
 import { releaseRef } from './late.mjs';
 import { isSuccess } from './results.mjs';
 import { sentenceOf } from './messages.mjs';
+import { publishable } from './publish.mjs';
 
 const PUSHES = 5;
 const EXIT = { ok: 0, refused: 1, findings: 1, 'could-not-measure': 2, unsupported: 2 };
@@ -254,11 +255,12 @@ const NOT_RECORDED = 'not proven now: the last run could not write the record';
  * so it is written only when the record is. On the others `success` is never written, and is taken away when it is not
  * proven: each of them can be merged on its own. Once the task was replaced, every one of them says so.
  */
-async function writeChecks(adapter, r, recorded) {
+async function writeChecks(adapter, r, recorded, findSecret) {
   if (!r.facts || (recorded && !r.steps.length)) return { status: 'none' };
   const last = lastOf(r.facts.changes);
   const saidOf = (change, head) => {
-    const wanted = r.steps.length ? checkFor(r, { commit: head.commit, merged: Boolean(change.merged && head.at <= change.merged.at) }) : { conclusion: 'pending' };
+    const said = r.steps.length ? checkFor(r, { commit: head.commit, merged: Boolean(change.merged && head.at <= change.merged.at) }) : { conclusion: 'pending' };
+    const wanted = said.summary === undefined ? said : { ...said, summary: publishable(said.summary, { findSecret }) };
     return recorded ? wanted : { ...wanted, summary: NOT_RECORDED };
   };
   const done = [];
@@ -274,12 +276,12 @@ async function writeChecks(adapter, r, recorded) {
 }
 
 /** A record that nothing may be added to proves nothing either: no task that can still be merged keeps its `success`. */
-async function withoutRecord(adapter, readFacts, { outcome, reason }, ids) {
+async function withoutRecord(adapter, readFacts, { outcome, reason }, ids, findSecret) {
   const found = [];
   for (const id of ids) {
     const { facts = null } = await readFacts('task', id);
     const r = { kind: 'task', id, outcome, reason, facts, steps: [], added: [], results: [], problems: [], unconfirmed: [], canReconcile: null };
-    const check = await writeChecks(adapter, r, false);
+    const check = await writeChecks(adapter, r, false, findSecret);
     if (check.status !== 'none') found.push([r, check]);
   }
   return found;
@@ -296,7 +298,7 @@ async function withoutRemote(ctx, options, record, why) {
   if (!opened.adapter) return {};
   const { tip } = options.task ? { tip: null } : record.lastSeen();
   const ledger = tip ? readLedger(record.files(tip), { tenant: tenant.tenant, kernel: ctx.kernel }) : EMPTY;
-  const found = await withoutRecord(opened.adapter, factReader(opened.adapter, tenant), why, chosen(options, ledger).task);
+  const found = await withoutRecord(opened.adapter, factReader(opened.adapter, tenant), why, chosen(options, ledger).task, ctx.kernel.findSecret);
   return { tenant: tenant.tenant, subjects: found.map(([r, check]) => shown(r, check, tenant)), calls: opened.client.log() };
 }
 
@@ -341,11 +343,11 @@ export async function reconcile(ctx, options = {}) {
   ctx.inspect?.({ tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
   const subjects = [];
   for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {
-    const check = r.kind === 'task' && !ctx.readOnly ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
+    const check = r.kind === 'task' && !ctx.readOnly ? await writeChecks(opened.adapter, r, recorded, ctx.kernel.findSecret) : { status: 'none' };
     // What was not written is not shown as the state of the record.
     subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
   }
-  if (w.unusable && !ctx.readOnly) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task)) subjects.push(shown(r, check, tenant));
+  if (w.unusable && !ctx.readOnly) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task, ctx.kernel.findSecret)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
   // A release that was only read for a task counts through that task, as far as the one rule says so.
   const asked = subjects.filter((s) => s.asked);

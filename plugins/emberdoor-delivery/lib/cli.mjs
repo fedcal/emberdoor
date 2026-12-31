@@ -49,7 +49,7 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
         whether the record is as it was written, and what that proves
   emberdoor delivery promote --check <environment> (--release <id> | --task <key> --commit <id>)
-        [--branch <name>] [--before-approval] [--read-only] [--remote <name>] [--json]
+        [--branch <name>] [--before-approval] [--read-only] [--page] [--remote <name>] [--json]
         may this exact version go there? Every reason against it, and exit 1; exit 2 while it waits. For
         production exit 0 needs the approval of a person on the platform. It deploys nothing
   emberdoor delivery observe <environment> [--expect <file>] [--before <file>] [--json]
@@ -86,7 +86,7 @@ const COMMANDS = {
   reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
-  promote: { flags: ['before-approval', 'read-only'], values: ['check', 'release', 'task', 'branch', 'commit', 'remote'], run: promote, render: renderPromote },
+  promote: { flags: ['before-approval', 'read-only', 'page'], values: ['check', 'release', 'task', 'branch', 'commit', 'remote'], run: promote, render: renderPromote },
   results: { values: ['environment', 'commit', 'since'], key: 'required', run: results, render: renderResults },
   observe: { values: ['expect', 'before'], key: 'required', run: observe, render: renderObserve },
   artifact: { values: ['of'], key: 'required', run: artifact, render: renderArtifact },
@@ -97,6 +97,8 @@ const COMMANDS = {
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
 };
+
+export const USAGE_COMMANDS = Object.freeze(Object.keys(COMMANDS));
 
 /** The arguments of one command as options, or null when one of them is not known. */
 function parse(command, args) {
@@ -129,6 +131,6 @@ export async function run(args, { root, kernel, env = process.env, out = console
     else errOut(`emberdoor delivery ${name}: ${reason.text} (exit 2)`);
     return 2;
   }
-  out(json ? JSON.stringify(cleanDeep(report), null, 2) : command.render(report, options));
+  out(json ? JSON.stringify(cleanDeep(report), null, 2) : command.render(report, options, kernel));
   return report.exitCode;
 }
