@@ -5,13 +5,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
 import { SHELLS, WRAPPERS } from '../lib/test-authorization/starters.mjs';
+import { runsIn } from './authorization-fixture.mjs';
 
 const programs = loadPrograms();
-const runs = (command) => (mayStart(command, programs) ? findRuns(command, {}, programs, kernel) : []);
+const runs = (command) => runsIn(command, {}, programs, kernel);
 const outside = (r) => r.problem || r.targets.some((t) => t.includes('198.51.100.7'));
 const missed = (commands) => commands.filter((c) => !runs(c).some(outside));
 const refused = (commands) => commands.filter((c) => runs(c).length).map((c) => `${c}  ${runs(c)[0].problem}`);

@@ -63,9 +63,14 @@ const UNREAD = Object.freeze({ unread: true });
 /** By name, with or without the version some packages add to it: nmap-7.95. */
 const lookUp = (word, programs) => programs.get(plainName(word)) ?? programs.get(plainName(word).replace(/-\d[\d.]*$/, ''));
 const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/["'`\\^]/g, '').toLowerCase();
-/** Every listed program named in a text, its backslashes read as escapes and as folders. */
-const namedIn = (text, programs) => (step(text.length), [...new Set([text, ...(text.includes('\\') ? [text.replaceAll('\\', '/')] : [])]
-  .flatMap((t) => bare(t).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))]).map((w) => lookUp(w, programs)).filter(Boolean);
+/** The file of a script says the same name: `python3 sqlmap.py`. */
+const withoutEnding = (word) => word.replace(/\.(?:py|rb|pl|js|php)$/i, '');
+const scriptOrProgram = (word, programs) => lookUp(word, programs) ?? lookUp(withoutEnding(word), programs);
+/** The ways a name can stand in a text: escapes dropped, or folders, or a blank as in "\nnmap" and `"a "+"nmap"`; quotes dropped as in n''map, or an end as in -c'nmap'. */
+const WAYS = [(t) => t, (t) => t.replaceAll('\\', '/'), (t) => t.replace(/\\[nrtvf]|["'`+]/g, ' ')];
+/** Every listed program named in a text as a word of its own. The one reader of names: for what is read, and for what is too long to be read. */
+const namedIn = (text, programs) => (step(text.length), [...new Set(WAYS.flatMap((way) => bare(way(text)).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))])
+  .map((w) => scriptOrProgram(w, programs)).filter(Boolean);
 
 const HIDDEN = /\$['"]|-e[a-z]*\s+["']?[A-Za-z0-9+/=]{16,}/i;
 export function mayStart(command, programs) {
@@ -76,8 +81,7 @@ export function mayStart(command, programs) {
 }
 /** For a text that is not read further: the listed programs in it as whole words, or `hidden` when its letters are written as codes. */
 export function wholeNames(command, programs) {
-  const names = [command, command.replace(/\\[nrtvf]|\+/g, ' ')].flatMap((t) => namedIn(t, programs)).map((p) => p.name);
-  return { names: [...new Set(names)], hidden: HIDDEN.test(command) };
+  return { names: [...new Set(namedIn(command, programs).map((p) => p.name))], hidden: HIDDEN.test(command) };
 }
 
 /** The program a word names, read with its backslashes as folders and as escapes. */
@@ -125,7 +129,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   let dialect = pwsh;
   let late = 0;
   const isListed = (text) => namedIn(text, programs).length > 0;
-  const everywhere = [command, command.replace(/\\\n/g, '')].flatMap((t) => namedIn(t, programs));
+  const everywhere = namedIn(command, programs);
   /** A name that is also an ordinary word, such as john, says nothing when it only stands somewhere. */
   const somewhere = everywhere.find((p) => !p.ordinary);
   const vars = pwsh ? new Map() : literals(command);
@@ -411,7 +415,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   }
   /** `python3 sqlmap.py …` and `python3 -m sqlmap …` run it; in `node --test-name-pattern nmap` the name is a value. */
   function scriptNamed(args, plain, at, depth, input) {
-    const own = plain[at].replace(/\.(py|rb|pl|js|php)$/i, '');
+    const own = withoutEnding(plain[at]);
     const isScript = own !== plain[at] || at === 0 || /^-\w$/.test(plain[at - 1]);
     const spec = isScript ? programOf(plain[at], programs) ?? programOf(own, programs) : undefined;
     if (spec) add(spec, args.slice(at + 1)); else if (plain[at - 1] !== '-m') scriptOf([args[at]], input, depth);

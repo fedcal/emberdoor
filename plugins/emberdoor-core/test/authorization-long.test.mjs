@@ -3,13 +3,15 @@
  * work must grow with the length and no faster. Compared by processor time at two sizes, never by the clock: a busy machine changes nothing.
  */
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import { test } from 'node:test';
 
 import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
-import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
+import { findRuns, mayStart, wholeNames } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
-import { authorizedProject, gate, ledger, planned } from './authorization-fixture.mjs';
+import { LONG, authorizedProject, gate, ledger, planned } from './authorization-fixture.mjs';
 
 const programs = loadPrograms();
 const long = (unit, length) => {
@@ -112,5 +114,43 @@ test('above the limit a name counts as a word of its own, and not inside another
     const r = gate(root, page(words));
     assert.ok(r.denied, words);
     assert.match(r.reason, /it names nmap, of the programs of an active test, and is longer/, words);
+  }
+});
+
+test('a run refused when short is refused behind a long text too, and leaves its line when the gate is off (N31)', () => {
+  // Every command of the other test files is asked the same, without a process: runsIn() of authorization-fixture.mjs.
+  const root = authorizedProject({ permissions: null, tests: null });
+  const off = authorizedProject({ config: { testAuthorizationGate: { disabled: true, reason: 'personal exercise lab, isolated network', since: '2026-12-01' } }, permissions: null, tests: null });
+  for (const command of ['python3 sqlmap.py -u http://198.51.100.7/', 'perl nikto.pl -h 198.51.100.7', 'ruby wpscan.rb --url http://198.51.100.7/', "su -c'nmap 198.51.100.7'", 'ssh lab "python3 sqlmap.py -u http://198.51.100.7/"', 'echo $(nmap 198.51.100.7)']) {
+    for (const text of [command, `${LONG}${command}`]) {
+      assert.ok(gate(root, text).denied, `${text.length} ${command}`);
+      const before = ledger(off).length;
+      assert.equal(gate(off, text).denied, false);
+      assert.equal(ledger(off).length, before + 1, `${text.length} ${command}`);
+    }
+  }
+  // The harmless commands of the list, with every listed name inside a longer word, name nothing: hydrate, Johnson.
+  const { honest, pwshHonest } = JSON.parse(fs.readFileSync(new URL('./fixtures/authorization-commands.json', import.meta.url), 'utf8'));
+  const known = new RegExp([...programs.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.+]/g, '\\$&')).join('|'), 'gi');
+  const inside = [...honest, ...pwshHonest].map((c) => c.replace(known, (n) => (n === 'hydra' ? 'hydrate' : n === 'john' ? 'Johnson' : `un${n}ed`)));
+  assert.ok(inside.filter((c) => mayStart(c, programs)).length > 100);
+  assert.deepEqual(inside.filter((c) => wholeNames(`${LONG}${c}`, programs).names.length), []);
+  for (const words of ['npm run hydrate', 'git log --author Johnson']) assert.equal(gate(root, `${LONG}${words}`).denied, false, words);
+});
+
+test('a record that cannot be written is said to be that, and not a defect or a missing permission (N32)', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+  const audit = (root) => path.join(root, '.emberdoor', 'audit');
+  const spoil = {
+    'a file nobody may write': (root) => { fs.mkdirSync(audit(root), { recursive: true }); fs.writeFileSync(path.join(audit(root), 'actions.jsonl'), ''); fs.chmodSync(path.join(audit(root), 'actions.jsonl'), 0o444); },
+    'a folder in its place': (root) => fs.mkdirSync(path.join(audit(root), 'actions.jsonl'), { recursive: true }),
+    'a link in its place': (root) => { fs.mkdirSync(audit(root), { recursive: true }); fs.symlinkSync(path.join(root, 'elsewhere'), path.join(audit(root), 'actions.jsonl')); },
+  };
+  for (const [name, change] of Object.entries(spoil)) for (const config of [{}, { testAuthorizationGate: { disabled: true, reason: 'personal exercise lab, isolated network', since: '2026-12-01' } }]) {
+    const root = authorizedProject({ config });
+    change(root);
+    const { denied, reason } = gate(root, 'nmap 192.0.2.5');
+    assert.ok(denied, name);
+    assert.match(reason, /its line could not be written in the record \.emberdoor.audit.actions\.jsonl \([\s\S]*free space on the disk/, name);
+    assert.doesNotMatch(reason, /defect|write the permission/, name);
   }
 });

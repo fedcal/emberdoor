@@ -6,12 +6,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { test } from 'node:test';
 
-import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
+import { runsIn } from './authorization-fixture.mjs';
 
 const programs = loadPrograms();
-const runs = (command, opts = {}) => (mayStart(command, programs) ? findRuns(command, opts, programs, kernel) : []);
+const runs = (command, opts = {}) => runsIn(command, opts, programs, kernel);
 const outside = (r) => r.problem || r.targets.some((t) => t.includes('198.51.100.7'));
 /** Every wrong answer at once: one list says more than the first failure. */
 const wrong = (commands, isWrong, opts) => commands.filter((c) => isWrong(runs(c, opts))).map((c) => `${c}  ${JSON.stringify(runs(c, opts).map((r) => r.problem ?? r.targets))}`);

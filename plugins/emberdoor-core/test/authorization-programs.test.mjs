@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
+import { mayStart } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { CATEGORIES, loadPrograms, programProblems, readFile } from '../lib/test-authorization/programs.mjs';
+import { runsIn } from './authorization-fixture.mjs';
 
 const doc = readFile();
 const change = (edit) => { const copy = structuredClone(doc); edit(copy.categories); return programProblems(copy); };
@@ -20,9 +21,9 @@ test('every name in the list is found where a command stands, and nowhere else',
   for (const [name, { category }] of programs) {
     for (const command of [`${name} x y`, `sudo /opt/${name} x y`, `sh -c "${name} x y"`]) {
       assert.ok(mayStart(command, programs), command);
-      assert.deepEqual(findRuns(command, {}, programs, kernel).map((r) => [r.program, r.category]), [[name, category]], command);
+      assert.deepEqual(runsIn(command, {}, programs, kernel).map((r) => [r.program, r.category]), [[name, category]], command);
     }
-    for (const command of [`echo ${name} x`, `cat docs/${name}`, `x-${name} y`, `${name}-notes y`]) assert.deepEqual(findRuns(command, {}, programs, kernel), [], command);
+    for (const command of [`echo ${name} x`, `cat docs/${name}`, `x-${name} y`, `${name}-notes y`]) assert.deepEqual(runsIn(command, {}, programs, kernel), [], command);
   }
 });
 

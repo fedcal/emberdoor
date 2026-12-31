@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
+import { runsIn } from './authorization-fixture.mjs';
 
 const programs = loadPrograms();
-const runs = (command) => findRuns(command, {}, programs, kernel);
+const runs = (command) => runsIn(command, {}, programs, kernel);
 const refused = (command, why = /./) => {
   const got = runs(command);
   assert.ok(got.length && got.some((r) => r.problem), `every target was read: ${command} ${JSON.stringify(got)}`);

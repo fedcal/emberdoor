@@ -2,6 +2,7 @@
  * An invented test-authorization around the present moment, and the gate run as Claude Code runs it: a process, a payload on its
  * input, an exit code. Every address belongs to a range kept for documentation (RFC 5737) and nothing is ever started.
  */
+import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -9,6 +10,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { after } from 'node:test';
 import { fileURLToPath } from 'node:url';
+
+import { findRuns, mayStart, wholeNames } from '../lib/test-authorization/command-runs.mjs';
 
 const HOOK = fileURLToPath(new URL('../hooks/guard-test-authorization.mjs', import.meta.url));
 const HOUR = 3_600_000;
@@ -62,4 +65,20 @@ export function gate(root, command, { tool = 'Bash', event = 'PreToolUse', raw =
   const r = spawnSync(process.execPath, [HOOK], { input: payload, encoding: 'utf8', cwd: root, env: { ...process.env, ...env } });
   if (r.stdout !== '' || ![0, 2].includes(r.status) || (r.status === 2) !== (r.stderr !== '')) throw new Error(`the gate broke its contract: ${JSON.stringify({ status: r.status, stdout: r.stdout, stderr: r.stderr })}`);
   return { denied: r.status === 2, reason: r.stderr };
+}
+
+/** Harmless text that makes any command longer than the hook reads whole. */
+export const LONG = 'echo a line of text\n'.repeat(3_300);
+/**
+ * The runs of a command, as the gate finds them. What it finds when it reads a command it must also find when it only looks for
+ * names, or the same command passes behind a long text (N31): asked here of every command of every test that uses this.
+ */
+export function runsIn(command, opts, programs, kernel) {
+  if (!mayStart(command, programs)) return [];
+  const runs = findRuns(command, opts, programs, kernel);
+  if (runs.length) {
+    const { names, hidden } = wholeNames(`${LONG}${command}`, programs);
+    assert.ok(hidden || names.length, `refused when short, not seen behind a long text: ${command}`);
+  }
+  return runs;
 }

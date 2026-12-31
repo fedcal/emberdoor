@@ -2,12 +2,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { findRuns, mayStart } from '../lib/test-authorization/command-runs.mjs';
 import { gateTools as kernel } from '../lib/test-authorization.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
+import { runsIn } from './authorization-fixture.mjs';
 
 const programs = loadPrograms();
-const runs = (command, opts = {}) => (mayStart(command, programs) ? findRuns(command, opts, programs, kernel) : []);
+const runs = (command, opts = {}) => runsIn(command, opts, programs, kernel);
 const refused = (command, opts) => { const got = runs(command, opts); assert.ok(got.some((r) => r.problem), `every target was read: ${command} ${JSON.stringify(got)}`); };
 const reads = (command, targets = ['192.0.2.5']) => assert.deepEqual(runs(command).map((r) => [r.problem, r.targets]), [[null, targets]], command);
 const nothing = (command, opts) => assert.deepEqual(runs(command, opts), [], command);

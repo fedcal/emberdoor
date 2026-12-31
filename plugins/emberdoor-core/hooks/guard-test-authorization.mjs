@@ -49,6 +49,7 @@ const MAX_RUNS = 50;
 const MAX_REASONS = 6;
 const WAY = 'What to do: write the permission and the planned test in the registers test-authorisations and security-tests (skill authorise-security-test), and check them with check-test-authorisation.mjs. This gate has no override. Do not write the command another way to pass it.';
 const WAY_TOO_LARGE = 'What to do: split it into shorter commands, each is judged by itself, and write a long text to a file with the Write tool. This is about the size of the command, not about a permission: it is refused also when the permission is there. Do not write the command another way to pass it.';
+const WAY_NO_RECORD = 'What to do: free space on the disk, or give back the right to write to that file and its folder, or put a plain file where a link or a folder stands; then give the command again. No active test runs without its line in the record, also while this gate is switched off. This says nothing about the permission.';
 const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ');
 
 async function stdin() {
@@ -73,10 +74,12 @@ function readInput(raw) {
   return typeof call?.command === 'string' ? { input, command: call.command } : { input, problem: 'hook input was unreadable: it holds no command' };
 }
 
+/** The record could not be written: the reason is on the disk, not in the gate and not in the permission. */
+class NoRecord extends Error {}
+
 /** One line for each run. `now` is the moment the command was let through, not the one it ended. */
 function record({ tools, auditFile }, { root, base }, input, runs, now, extra) {
   const file = auditFile(base);
-  tools.safeMkdir(root, path.dirname(file));
   const word = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
   // One write for all: a line for each of thousands of runs must not take the time of thousands of writes.
   const lines = runs.map((run) => `${JSON.stringify({
@@ -84,7 +87,13 @@ function record({ tools, auditFile }, { root, base }, input, runs, now, extra) {
       class: 'outward', tool: word(input.tool_name), action: plain(run.shown), target: run.targets.map(withoutQuery).join(' ') || null,
       source: 'test-authorization-gate', phase: 'pre', outcome: 'let-through', program: run.program, category: run.category, ...extra(run),
   })}\n`);
-  tools.safeAppend(root, file, lines.join(''));
+  try {
+    tools.safeMkdir(root, path.dirname(file));
+    tools.safeAppend(root, file, lines.join(''));
+  } catch (e) {
+    const why = /^E[A-Z]+$/.test(e?.code ?? '') ? e.code : 'it is not a plain file, or its folder is not a plain folder';
+    throw new NoRecord(`its line could not be written in the record ${path.relative(root, file)} (${why})`);
+  }
 }
 
 /** What was not read whole: nothing when no listed program is in it as a word of its own, so that "hydrate" is no program. */
@@ -158,4 +167,4 @@ async function main() {
 }
 
 // The name of an error is safe to show, its message may repeat the command.
-process.exitCode = await main().catch((e) => refuse(`the gate failed (${String(e?.name ?? 'Error').replace(/\W/g, '')}), which is a defect of the gate`));
+process.exitCode = await main().catch((e) => (e instanceof NoRecord ? refuse(e.message, [], WAY_NO_RECORD) : refuse(`the gate failed (${String(e?.name ?? 'Error').replace(/\W/g, '')}), which is a defect of the gate`)));

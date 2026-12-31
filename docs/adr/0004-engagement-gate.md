@@ -9,6 +9,7 @@
 - **Supersedes:** —
 - **Superseded by:** —
 - **Renamed:** 2026-12-31, maintainer (Q151): the signed authorization is `test-authorization`; "engagement" names only the firm's work record (D94). Names in this file follow; the decision and its number do not change. The file keeps its published address
+- **Clarified:** 2026-12-31, review of M34: "does not block" has one exception. While the gate is disabled, a run whose audit row cannot be written (no space, no right to write, a link or a folder in the place of the file) is refused, because D2 wants no such run without a row. The message says that the record could not be written
 - **Review by:** M34 (`0.4.1`), when the gate and its D1 tests land
 
 ## Context
