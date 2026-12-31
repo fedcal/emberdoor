@@ -37,7 +37,7 @@ export async function openPage(url, { width = 1100, height = 900, motion = 'no-p
       }
       throw new Error(`the page never came to: ${expression}\n${problems.join('\n')}`);
     };
-    const key = async (name, code) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code }); };
+    const key = async (name, code) => { for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key: name, code: name, windowsVirtualKeyCode: code, ...(name === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) }); };
     const shot = async () => Buffer.from((await send('Page.captureScreenshot', { captureBeyondViewport: true })).data, 'base64');
     return { run, until, key, shot, requests, problems, close };
   } catch (e) { await close(); throw e; }

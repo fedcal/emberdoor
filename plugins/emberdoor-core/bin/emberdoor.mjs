@@ -60,6 +60,7 @@ import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import { removeOfficeRecords } from '../lib/office-record.mjs';
+import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
@@ -122,6 +123,8 @@ const commands = {
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
+  notify: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-office', module: 'lib/cli.mjs', args, root: ROOT }); },
+  statusline: async (args) => { process.exitCode = await statuslineCommand(args, { root: ROOT }); },
   validateCmd,
   profile,
   uninstall: () => installRecord('uninstall'),
@@ -348,6 +351,9 @@ async function doctor() {
   checks.push(...refusalChecks(ROOT));
   // M15: a signal nobody answered (lib/signals.mjs).
   checks.push(signalCheck(ROOT));
+
+  // M66: said only in a project that asked for notifications (lib/statusline.mjs).
+  checks.push(...await noticeChecks(ROOT));
 
   // M07: hook integrity, MCP health, hook coexistence, rule files (lib/doctor-checks.mjs).
   checks.push(...await coexistenceChecks({
@@ -1161,6 +1167,8 @@ function help() {
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor statusline            one line for the statusLine of Claude Code; --help prints the setting to add
+  emberdoor notify                tell me when an agent waits for me (needs emberdoor-office); --check looks at the notifier
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]

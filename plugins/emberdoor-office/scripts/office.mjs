@@ -10,6 +10,8 @@
 import { startedDirectly } from '../lib/entry.mjs';
 import { readInstalled } from '../lib/installed.mjs';
 import { liveRoute } from '../lib/live.mjs';
+import { noticeSettings } from '../lib/cli.mjs';
+import { watchRecord } from '../lib/notify.mjs';
 import { startServer } from '../lib/server.mjs';
 import { gone } from '../lib/still-on.mjs';
 
@@ -45,14 +47,17 @@ async function main(argv) {
   const options = readArguments(argv);
   if (options.problem) { console.error(options.problem); process.exitCode = 2; return; }
   let server;
+  let quiet = () => {};
   try {
     server = await startServer({
       host: options.host, port: options.port, idleMs: options.idle * 60_000, watch: gone(options),
       route: liveRoute({ data: options.data, project: options.project, streams: () => server.streams, inventory: () => readInstalled({ project: options.project }) }),
-      onStop: (reason) => console.log(`The office is closed: ${reason}.`),
+      onStop: (reason) => { quiet(); console.log(`The office is closed: ${reason}.`); },
     });
   } catch (e) { console.error(why(e, options.port)); process.exitCode = 2; return; }
   untilStopped(server);
+  const notice = options.project ? await noticeSettings(options.project) : { on: false };
+  if (notice.on) quiet = watchRecord({ data: options.data, afterMs: notice.afterMs, hours: notice.hours });
   console.log(`The office is open on this computer only: ${server.url}`);
   console.log(`Open the whole address in a browser. It closes by itself after ${options.idle} minutes with nobody looking.`);
 }

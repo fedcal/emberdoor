@@ -91,6 +91,18 @@ async function stateFolder(reader, root) {
   return set.at(-1) ?? bases[0] ?? null;
 }
 
+/** What the project's configuration says of the office; null for what it does not say or says wrongly. */
+export async function readSettings(reader, root) {
+  const base = await stateFolder(reader, root);
+  const said = base === null ? null : parse((await reader.text(reader.join(base, 'config.json')).catch(() => null)) ?? '')?.office;
+  const seconds = isObject(said) ? said.notifyAfterSeconds : null;
+  return {
+    notify: isObject(said) && said.notify === true,
+    notifyAfterSeconds: Number.isFinite(seconds) && seconds >= 5 && seconds <= 3600 ? seconds : null,
+    quietHours: isObject(said) && typeof said.quietHours === 'string' ? said.quietHours : null,
+  };
+}
+
 /** Everything the panels need about a project, with null for what could not be measured. */
 export async function readProject(reader, root) {
   const base = await stateFolder(reader, root);

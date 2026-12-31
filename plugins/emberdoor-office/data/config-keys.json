@@ -1,0 +1,26 @@
+{
+  "namespace": "office",
+  "keys": {
+    "notify": {
+      "type": "boolean",
+      "readBy": [
+        "lib/cli.mjs"
+      ],
+      "description": "Whether the page of the office, while it is open, tells you when an agent waits for you. Off by default."
+    },
+    "notifyAfterSeconds": {
+      "type": "number",
+      "readBy": [
+        "lib/cli.mjs"
+      ],
+      "description": "How long an agent waits before you are told: 5 to 3600, 60 when absent."
+    },
+    "quietHours": {
+      "type": "string",
+      "readBy": [
+        "lib/cli.mjs"
+      ],
+      "description": "Hours in which nothing is told, as \"22:00-07:00\", in the time of the computer."
+    }
+  }
+}

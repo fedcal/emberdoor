@@ -12,10 +12,10 @@ const MOST_AGENTS = 500;
 
 export const emptyOffice = () => Object.freeze({ sessions: Object.freeze({}) });
 
-const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, waitingFor: null, waitingTool: null, outcome: null, runs: 0, trouble: null, calledAt: null, tookMs: null });
+const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, waitingFor: null, waitingTool: null, outcome: null, runs: 0, trouble: null, calledAt: null, tookMs: null, askedAt: null, turnAt: null, stoppedAt: null });
 const without = (calls, id) => Object.fromEntries(Object.entries(calls).filter(([key]) => key !== id));
 const working = (calls) => ({ calls, state: Object.keys(calls).length > 0 ? 'tool' : 'active', waitingFor: null });
-const over = (state) => (agent, event) => ({ state, calls: {}, calledAt: null, waitingFor: null, outcome: event.outcome ?? null, endedAt: state === 'ended' ? event.ts : null });
+const over = (state) => (agent, event) => ({ state, calls: {}, calledAt: null, waitingFor: null, outcome: event.outcome ?? null, endedAt: state === 'ended' ? event.ts : null, stoppedAt: event.ts });
 
 function begin(agent, event) {
   // Told twice of the same start, the agent has still started once; after an end it has been called again.
@@ -31,7 +31,7 @@ const returned = (trouble) => (agent, event) => ({ ...goesOn(agent, event, witho
 /** What each event changes in the agent it is about. An event that is not here is only a sign of life. */
 const CHANGES = {
   SessionStart: () => ({ state: 'idle' }),
-  UserPromptSubmit: (agent) => ({ ...working(agent.calls), outcome: null, trouble: null }),
+  UserPromptSubmit: (agent, event) => ({ ...working(agent.calls), outcome: null, trouble: null, turnAt: event.ts, stoppedAt: null }),
   SubagentStart: begin,
   PreToolUse: call,
   PostToolUse: returned(null),
@@ -40,7 +40,8 @@ const CHANGES = {
   // A call that a gate or a person refused has no event of its own: the end of the batch is what closes it.
   PostToolBatch: (agent) => (agent.state === 'ended' ? {} : working({})),
   PermissionWithdrawn: (agent) => (agent.state === 'waiting' ? working(agent.calls) : {}),
-  PermissionRequest: (_agent, event) => ({ state: 'waiting', waitingFor: event.waiting_for ?? 'permission', waitingTool: event.tool_name ?? null }),
+  // `askedAt` is the first question still open; `turnAt` and `stoppedAt` are the last turn of the main conversation.
+  PermissionRequest: (agent, event) => ({ state: 'waiting', askedAt: agent.state === 'waiting' ? agent.askedAt : event.ts, waitingFor: event.waiting_for ?? 'permission', waitingTool: event.tool_name ?? null }),
   SubagentStop: over('ended'),
   Stop: over('idle'),
   StopFailure: over('idle'),

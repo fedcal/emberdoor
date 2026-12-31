@@ -18,7 +18,7 @@ const FILES = {
 export const SERVED = Object.freeze(Object.values(FILES).map(([file]) => file));
 
 /** The icon of the page is one of the figures, made when it is asked for: no picture file ships. */
-function icon() {
+export function icon() {
   const rows = spriteOf('emberdoor-office', 'working');
   const cells = rows.flatMap((row, y) => row.map((colour, x) => (colour ? `<rect x="${x}" y="${y}" width="1" height="1" fill="${colour}"/>` : '')));
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${rows[0].length} ${rows.length}">${cells.join('')}</svg>`;
