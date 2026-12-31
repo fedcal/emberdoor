@@ -1661,7 +1661,7 @@
     }
   },
   "programNames": {
-    "godot": "^(?:godot(?:[\\d._-][\\w.-]{0,80})?|\\$\\{?godot(?:_bin|_path|4)?\\}?)$"
+    "godot": "^(?!.*\\.(?:sh|bash|py|bat|cmd|ps1|js|mjs)$)(?:godot(?:[._-]?v?\\d[\\w.-]{0,80}|[._-](?:linux|macos|osx|windows|win\\d|web|mono|editor|stable|console|x11)[\\w.-]{0,80})?|\\$\\{?godot(?:_bin|_path|4)?\\}?)$"
   },
   "valueOptions": {
     "godot": ["--path", "--remote-debug", "--display-driver", "--audio-driver", "--rendering-driver", "--rendering-method", "--text-driver", "--gpu-index", "--log-file", "--fixed-fps", "--max-fps", "--quit-after", "--time-scale", "--resolution", "--position", "--screen", "-l", "--language", "-b", "--breakpoints"],

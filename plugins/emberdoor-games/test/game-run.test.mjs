@@ -174,6 +174,13 @@ describe('defects the exit code hides', () => {
     const imports = game({ files: { 'old.png.import': '[remap]\n' }, scenario: { import: { out: BANNER, removes: ['old.png.import'] } } });
     is(check(imports), 0, /removed by this run: old\.png\.import/);
   });
+  test('an import file that the run empties or deletes is a note, not a fault', () => {
+    const g = game({ files: { 'icon.png.import': 'x', 'main.gd.uid': 'uid://x' }, scenario: { run: out(`${MARKER}\n`, { writes: { 'icon.png.import': '' }, removes: ['main.gd.uid'] }) } });
+    const r = check(g);
+    is(r, 0, /emptied by this run: icon\.png\.import/);
+    assert.match(r.out, /removed by this run: main\.gd\.uid/);
+  });
+
   test('7. a run that empties a file of the project is the same fault', () => {
     for (const left of ['', '\n', ' \r\n\t', '\0\0\0']) {
       const g = game({ files: { 'save/levels.json': '{"level": 3}' }, scenario: { run: { out: `${BANNER}${MARKER}\n`, writes: { 'save/levels.json': left } } } });

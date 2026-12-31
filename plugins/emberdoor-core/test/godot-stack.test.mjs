@@ -47,7 +47,7 @@ describe('a Godot project', () => {
   });
 
   test('the common ways to start Godot are read as Godot', () => {
-    const programs = ['godot4', './Godot_v4.3-stable_linux.x86_64', 'Godot_v4.3-stable_win64_console.exe', '$GODOT_BIN', '"$GODOT_BIN"', '"${GODOT_BIN}"', '$GODOT', '/Applications/Godot.app/Contents/MacOS/Godot', 'xvfb-run --auto-servernum godot4'];
+    const programs = ['godot4', 'godot-4.3', 'godot.linuxbsd.editor.arm64', 'godot-mono', './Godot_v4.3-stable_linux.x86_64', 'Godot_v4.3-stable_win64_console.exe', '$GODOT_BIN', '"$GODOT_BIN"', '"${GODOT_BIN}"', '$GODOT', '/Applications/Godot.app/Contents/MacOS/Godot', 'xvfb-run --auto-servernum godot4'];
     for (const program of programs) {
       assert.deepEqual(runners(`${program} --headless -s addons/gut/gut_cmdln.gd -gexit`), [['test', 'gut']], program);
       assert.deepEqual(runners(`${program} --headless --import`), [], program);
@@ -65,7 +65,8 @@ describe('a Godot project', () => {
   });
 
   test('what is not the engine, or does not run the tests, is not a test run', () => {
-    for (const line of ['godotenv -s addons/gut/gut_cmdln.gd', '$GODOT_HOME_PAGE -s addons/gut/gut_cmdln.gd', '/tmp/x/godot -s addons/gut/gut_cmdln.gd', 'godot addons/gut/gut_cmdln.gd', 'bash other/runtest.sh']) {
+    for (const line of ['godotenv -s addons/gut/gut_cmdln.gd', '$GODOT_HOME_PAGE -s addons/gut/gut_cmdln.gd', '/tmp/x/godot -s addons/gut/gut_cmdln.gd', 'godot addons/gut/gut_cmdln.gd', 'bash other/runtest.sh',
+      'godot.sh -s addons/gut/gut_cmdln.gd', 'godot_cleanup.sh -s addons/gut/gut_cmdln.gd', 'godot-docs -s addons/gut/gut_cmdln.gd']) {
       assert.deepEqual(runners(line), [], line);
     }
     const checked = commandEvents('godot --headless --check-only -s addons/gut/gut_cmdln.gd', { data }).filter((e) => e.type === 'verify');

@@ -99,5 +99,9 @@ describe('the candidate of dataset.v2', () => {
     const r = spawnSync(process.execPath, [RUN, '--candidate', '--execute'], { encoding: 'utf8' });
     assert.equal(r.status, 2);
     assert.match(r.stderr, /not frozen/);
+    for (const words of [['--candidate=1'], ['--dataset', 'x.jsonl'], ['--candidate', '--analyse', 'x.json']]) {
+      const wrong = spawnSync(process.execPath, [RUN, ...words], { encoding: 'utf8' });
+      assert.deepEqual([wrong.status, wrong.stdout], [2, ''], words.join(' '));
+    }
   });
 });

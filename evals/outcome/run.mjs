@@ -457,6 +457,12 @@ function claudeVersion() {
   try { return execFileSync('claude', ['--version'], { encoding: 'utf8', env: claudeEnv(), timeout: 30000 }).trim(); } catch { return null; }
 }
 
+const WITH_VALUE = ['--analyse', '--arms', '--k', '--split', '--limit', '--model', '--pricing', '--superpowers-dir', '--out', '--resume', '--tokens-in', '--tokens-out', '--max-usd-per-run', '--max-usd-total'];
+const ALONE = ['--execute', '--self-check', '--candidate', '--isolation-verified', '--probe'];
+
+/** The words of the command line that nothing reads: a wrong option would otherwise print the plan of something else. */
+export const unknownWords = (argv) => argv.filter((word, i) => !ALONE.includes(word) && !WITH_VALUE.includes(word) && !WITH_VALUE.includes(argv[i - 1]));
+
 export function args(argv) {
   const opt = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
   const pair = (s, lo, hi) => { if (!s) return [lo, hi]; const [a, b] = s.split(':').map(Number); return [a, b]; };
@@ -474,7 +480,10 @@ export function args(argv) {
 }
 
 async function main(argv) {
+  const unknown = unknownWords(argv);
+  if (unknown.length) { console.error(`Not an option here: ${unknown.join(' ')}. An option and its value are two words.`); return 2; }
   const a = args(argv);
+  if (argv.includes('--candidate') && a.analyse) { console.error('--candidate goes with --self-check only.'); return 2; }
   if (a.analyse) { console.log(analyse(a.analyse)); return 0; }
   const candidate = argv.includes('--candidate');
   if (candidate && !a.selfCheck) { console.error('The candidate of dataset.v2 is not frozen: --candidate goes with --self-check only.'); return 2; }
