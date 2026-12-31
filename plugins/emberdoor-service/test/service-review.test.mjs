@@ -78,7 +78,20 @@ const PROBE = { id: 'home', service: 'shop', url: 'https://shop.example.com/', s
 const SERVICE = { id: 'shop', name: 'Shop', system: 's', owner: 'Ada Example', state: 'in-service', hours: 'x', objectives: ['a'], supportPath: 'x', restoreProcedure: 'a' };
 const probed = (rows, service) => project({ a: 'x', '.emberdoor/config.json': { service } }, { 'live-probes': rows, services: [SERVICE], landscape: [{ id: 's' }] });
 const ON = { liveVerify: { enabled: true }, targets: { production: ['shop.example.com'] } };
-const spy = (answer) => { const sent = []; return { sent, request: async (url) => { sent.push(String(url)); return answer; } }; };
+const spy = (answer, addresses = ['203.0.113.10']) => { const sent = []; const said = []; return { sent, said, warn: (t) => said.push(t), resolve: async () => addresses, request: async (url) => { sent.push(String(url)); return answer; } }; };
+
+test('a declared host that leads inside is not asked, unless the user says so, and the hosts are named before the first request', async () => {
+  for (const addresses of [['127.0.0.1'], ['10.1.2.3'], ['172.20.0.1'], ['192.168.1.1'], ['169.254.169.254'], ['100.64.0.1'], ['0.0.0.0'], ['::1'], ['fe80::1'], ['fd00::1'], ['::ffff:127.0.0.1'], ['64:ff9b::a00:1'], ['203.0.113.10', '10.0.0.1'], []]) {
+    const s = spy({ status: 200, ms: 1 }, addresses);
+    const r = await ask(live, ['--root', probed([PROBE], ON)], s);
+    assert.equal(r.code, 2, String(addresses));
+    assert.deepEqual([s.sent, s.said], [[], []], String(addresses));
+  }
+  const s = spy({ status: 200, ms: 1 }, ['10.0.0.1']);
+  assert.equal((await ask(live, ['--root', probed([PROBE], { ...ON, liveVerify: { enabled: true, allowPrivate: true } })], s)).code, 0);
+  assert.equal(s.sent.length, s.said.length);
+  assert.match(s.said[0], /shop\.example\.com/);
+});
 
 test('nothing is sent while it is off, to a host that is not declared, or with a password in the address', async () => {
   for (const service of [{}, { ...ON, liveVerify: { enabled: 'true' } }, { liveVerify: { enabled: true } }]) { const s = spy({ status: 200, ms: 1 }); assert.equal((await ask(live, ['--root', probed([PROBE], service)], s)).code, 2); assert.deepEqual(s.sent, []); }
@@ -109,7 +122,7 @@ test('a real request to a server of this test: one GET, no cookie, a redirection
   await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
   try {
     const host = `127.0.0.1:${server.address().port}`;
-    const root = probed([{ ...PROBE, url: `http://${host}/old`, maxMs: 5000 }], { ...ON, targets: { production: [host] } });
+    const root = probed([{ ...PROBE, url: `http://${host}/old`, maxMs: 5000 }], { liveVerify: { enabled: true, allowPrivate: true }, targets: { production: [host] } });
     let text = '';
     const code = await live(['--root', root], { out: (s) => { text += s; } });
     assert.equal(code, 1, text);

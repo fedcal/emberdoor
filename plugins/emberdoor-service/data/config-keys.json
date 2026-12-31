@@ -14,7 +14,7 @@
       "readBy": [
         "scripts/live-verify.mjs"
       ],
-      "description": "enabled: true lets live-verify send requests to the hosts of service.targets.production. Off when you write nothing."
+      "description": "enabled: true lets live-verify send requests to the hosts of service.targets.production. Off when you write nothing. allowPrivate: true lets it ask a host whose name leads to this computer or to a private network."
     },
     "targets": {
       "type": "object",
