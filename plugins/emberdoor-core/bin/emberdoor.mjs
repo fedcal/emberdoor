@@ -50,6 +50,7 @@ import { eolCommand } from '../lib/eol-cli.mjs';
 import { proposeStacks, stacksCommand } from '../lib/stacks-cli.mjs';
 import { gatesCommand } from '../lib/gates-report.mjs';
 import { doctorSecurityCheck, securityCommand } from '../lib/security-view.mjs';
+import { doctorDisciplineCheck } from '../lib/discipline-view.mjs';
 import { hooksCommand, loadHookRegistry } from '../lib/hook-registry.mjs';
 import { stdinFindings } from '../lib/stdin-limits.mjs';
 import { configCommand, layerReport, doctorLayerChecks } from '../lib/config-show.mjs';
@@ -288,6 +289,7 @@ async function doctor() {
   }
 
   checks.push(doctorSecurityCheck(ROOT));
+  checks.push(doctorDisciplineCheck(ROOT));
 
   // D66: the stdin limits the project moved. A name that is no hook moves nothing and is a failure.
   if (cfg.hookStdin) {
