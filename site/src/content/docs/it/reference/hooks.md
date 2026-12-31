@@ -32,6 +32,8 @@ registrano una metrica.
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s | — |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s | — |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s | — |
+| `PostToolUse` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | — | — |
+| `PostToolUseFailure` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | — | — |
 | `SubagentStart` | tutti | `lateral-inject.mjs` | 10 s | — |
 | `SubagentStop` | tutti | `subagent-firewall.mjs` | 15 s | — |
 | `SubagentStop` | tutti | `strike-check.mjs` | 10 s | — |
@@ -40,7 +42,7 @@ registrano una metrica.
 | `PreCompact` | tutti | `precompact-persist.mjs` | 20 s | — |
 | `SessionEnd` | tutti | `session-end.mjs` | 5 s | — |
 | `PostModelSwitch` | tutti | `model-switch.mjs` | 5 s | — |
-| `PermissionDenied` | tutti | `permission-denied.mjs` | 10 s | — |
+| `PermissionDenied` | tutti | `permission-outcome.mjs` | 10 s | — |
 <!-- /gen:events -->
 
 Ogni guardia legge `.emberdoor/config.json`. Quando `enforcement` è `off`, ogni guardia restituisce

@@ -67,9 +67,9 @@
     "en": "Appends one ledger row for each outward or irreversible action; records only, never gates, never prints.",
     "it": "Aggiunge una riga di registro per ogni azione outward o irreversibile; registra soltanto, non blocca e non stampa."
   },
-  "permission-denied.mjs": {
-    "en": "Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks.",
-    "it": "Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata a uno strumento (solo la categoria, mai il comando). Non stampa nulla e non blocca mai."
+  "permission-outcome.mjs": {
+    "en": "Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks.",
+    "it": "Registra come evento `gate_decision` che il classificatore della modalità auto ha negato una chiamata, o che una chiamata su cui un gate aveva fatto una domanda è stata eseguita (solo nomi, mai il comando). Non stampa nulla e non blocca mai."
   },
   "record.mjs": {
     "en": "Writes one line about the event for the agent office: names, time, result; never a text or a path. Runs in the background, never prints and never blocks.",

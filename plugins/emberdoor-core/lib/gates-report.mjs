@@ -44,6 +44,8 @@ export const WARNED_KIND = 'gate_warned';
 export const DECISION_KIND = 'gate_decision';
 export const REPORTED_KINDS = Object.freeze([...Object.keys(EVENT_COLUMNS), WARNED_KIND, DECISION_KIND]);
 const DECISIONS = Object.freeze(['denied', 'approved', 'timeout']);
+/** What is known after a gate's question: the call ran, or no run was seen (lib/gate-decisions.mjs). */
+const AFTER_QUESTION = Object.freeze(['approved', 'unknown']);
 
 /** A gate id: a lowercase slug, with at most one `prefix:` segment (`secret:<id>`). No flags. */
 export const RULE_ID = /^[a-z0-9][a-z0-9-]{0,63}(?::[a-z0-9][a-z0-9-]{0,63})?$/;
@@ -130,6 +132,9 @@ export function classifyLine(line) {
   const event = parseJson(line);
   if (!isRecord(event)) return MALFORMED;
   if (event.kind === WARNED_KIND) return { type: 'warned', rule: ruleOf(event.gate) };
+  if (event.kind === DECISION_KIND && event.decidedBy === 'not-recorded') {
+    return AFTER_QUESTION.includes(event.decision) ? { type: 'question', decision: event.decision, corrects: event.corrects === 'unknown' } : NOT_A_GATE_EVENT;
+  }
   if (event.kind === DECISION_KIND) return DECISIONS.includes(event.decision) ? { type: 'decision', decision: event.decision } : NOT_A_GATE_EVENT;
   const column = columnOf(event.kind);
   if (!column) return NOT_A_GATE_EVENT;
@@ -151,9 +156,15 @@ export function summarise(classified) {
   const warnedBy = new Map();
   let warnedOther = 0;
   const classifierDecisions = { denied: 0, approved: 0, timeout: 0 };
+  const afterQuestion = { approved: 0, unknown: 0 };
   for (const c of classified) {
     if (c.type === 'malformed') { malformedLines += 1; continue; }
     if (c.type === 'decision') { classifierDecisions[c.decision] += 1; continue; }
+    if (c.type === 'question') {
+      afterQuestion[c.decision] += 1;
+      if (c.corrects) afterQuestion.unknown = Math.max(0, afterQuestion.unknown - 1);
+      continue;
+    }
     if (c.type === 'warned') {
       if (c.rule === null) warnedOther += 1; else warnedBy.set(c.rule, (warnedBy.get(c.rule) ?? 0) + 1);
       continue;
@@ -166,7 +177,7 @@ export function summarise(classified) {
   const rules = [...byRule.keys()].sort().map((id) => ({ id, ...byRule.get(id) }));
   const warnedRules = [...warnedBy.keys()].sort().map((id) => ({ id, warned: warnedBy.get(id) }));
   const warned = { total: warnedRules.reduce((n, r) => n + r.warned, warnedOther), rules: warnedRules, other: warnedOther };
-  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines, warned, classifierDecisions };
+  return { rules, other, totals, gateEvents: eventsIn(totals), malformedLines, warned, classifierDecisions, afterQuestion };
 }
 
 /* ------------------------------------------------------------------- reading */
@@ -225,6 +236,7 @@ function renderText(summary) {
     ...summary.warned.rules.map((r) => `  ${r.id}: ${r.warned}`),
     ...(summary.warned.other ? [`  ${OTHER_BUCKET}: ${summary.warned.other}`] : []),
     `auto-mode classifier denied: ${summary.classifierDecisions.denied}, approved: ${summary.classifierDecisions.approved}, timeout: ${summary.classifierDecisions.timeout}`,
+    `after a question approved: ${summary.afterQuestion.approved}, unknown: ${summary.afterQuestion.unknown}`,
     `malformed lines: ${summary.malformedLines}`,
     LEGEND,
   ].join('\n');
