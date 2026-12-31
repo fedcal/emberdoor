@@ -6,22 +6,26 @@
  *
  * The case holds claims.json, in the format of the grade-evidence skill, and a folder `deliverables` with Markdown files.
  * A number with a unit, a currency or a percent sign has [[claim:<id>]] in its sentence or table row. The claim needs
- * dated evidence that was observed, told first-hand or intended (grades A, B, C). A claim may say `synthetic: true`, and
- * an `expires` day. Exit 0: each number is tied, which a person still has to review. 1: one is not. 2: not measured.
+ * evidence that was observed, told first-hand or intended (grades A, B, C), with a day that has been, and with a record:
+ * `ref`, or `record` when `ref` is a command or an address, names a file that is there, in the case or in the project.
+ * What somebody remembers has no such file. A claim may say `synthetic: true`, and an `expires` day.
+ * Exit 0: each number is tied, which a person still has to review. 1: one is not. 2: not measured.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { statements, statutoryValues } from '../lib/bound-text.mjs';
+import { projectRoot } from '../lib/emberdoor.mjs';
 import { readText, why } from '../lib/read-whole.mjs';
 import { brief, isDate, isFilled, isObject } from '../lib/register-values.mjs';
 import { today } from '../lib/registers.mjs';
+import { fingerprint } from '../lib/workpaper.mjs';
 
 const USAGE = 'usage: claims-bind.mjs <case folder> [--on YYYY-MM-DD]';
 const MARK = /\[\[claim:([^\]\s]+)\]\]/g;
 const GRADED = ['observed', 'account', 'intent'];
 /** A source that is somebody's memory, or a model's. */
-const REMEMBERED = /^\s*(?:recalled|remembered|(?:from\s+)?memory|general knowledge)\s*$/i;
+const REMEMBERED = /^\s*(?:as\s+)?(?:recalled|remembered|(?:from\s+)?memory|general knowledge)\s*$/i;
 /** A count of something, beside the rates and amounts of bound-text: "4 billion", "300 customers". */
 const COUNT = /(?<![\p{L}\p{N}.,])\d[\d.,\u00a0\u202f]{0,30}(?:\s?(?:thousand|million|billion|trillion|mila|milioni|miliardi|bn|mln)|\s?(?:km|kg|kWh|GB|TB|MB|ms|m²)|\s(?:people|users?|customers?|clients?|companies|firms|teams?|employees|developers|downloads|visits|orders|seats|units|hours?|persone|utenti|clienti|aziende|imprese|dipendenti|ordini|unità|ore))(?![\p{L}\p{N}])/giu;
 const unread = (s) => { console.error(`could not measure: ${brief(s)}`); return 2; };
@@ -34,14 +38,23 @@ function numbersIn(text) {
   return [...seen.map((v) => v.text), ...[...bare.matchAll(COUNT)].filter((m) => !inside(m.index)).map((m) => m[0])];
 }
 
-function claimProblem(id, claims, on) {
+/** Does the evidence name a file that is there? A line or a heading may follow the name: notes/a.md:12, notes/a.md#costs. */
+function onRecord(e, roots) {
+  const given = isFilled(e.record) ? e.record : e.ref;
+  if (!isFilled(given) || typeof given !== 'string') return false;
+  return [given, given.replace(/(#[^/]*|:\d+(-\d+)?)$/, '')].some((name) => roots.some((root) => Boolean(fingerprint(root, name).file)));
+}
+
+function claimProblem(id, claims, { on, roots }) {
   const c = claims.get(id);
   if (!c) return ['UNKNOWN_CLAIM', 'is not in claims.json'];
   if ([c.source, c.source?.title].some((x) => typeof x === 'string' && REMEMBERED.test(x))) return ['NO_SOURCE', 'was remembered, and nobody can open a memory'];
   const items = Array.isArray(c.evidence) ? c.evidence.filter(isObject) : [];
   const real = items.filter((e) => e.kind !== 'synthetic');
   if (c.synthetic === true || (items.length && !real.length)) return ['SYNTHETIC_EVIDENCE', 'rests on something a model made'];
-  if (!real.some((e) => GRADED.includes(e.kind) && isDate(e.date))) return ['WEAK_EVIDENCE', 'has no dated evidence that was observed, told first-hand or intended'];
+  const graded = real.filter((e) => GRADED.includes(e.kind) && isDate(e.date) && e.date <= on);
+  if (!graded.length) return ['WEAK_EVIDENCE', 'has no evidence that was observed, told first-hand or intended, on a day that has been'];
+  if (!graded.some((e) => onRecord(e, roots))) return ['NO_SOURCE', 'names no file that is there: save the page or the output of the command in the case, and name that file in "record"'];
   const until = c.expires ?? c.source?.expires;
   if (isFilled(until) && !isDate(until)) return ['EVIDENCE_EXPIRED', 'has a last day that is not written as YYYY-MM-DD'];
   return isFilled(until) && until < on ? ['EVIDENCE_EXPIRED', `was good until ${until}`] : null;
@@ -60,7 +73,7 @@ function documents(folder) {
 }
 
 /** What one document says that is not tied: [{ line, code, text }], and how many numbers it has. */
-function readDocument(file, claims, on) {
+function readDocument(file, claims, ctx) {
   const findings = [];
   let numbers = 0;
   for (const s of statements(readText(file))) {
@@ -68,7 +81,7 @@ function readDocument(file, claims, on) {
     const ids = [...s.text.matchAll(MARK)].map((m) => m[1]);
     numbers += found.length;
     if (!ids.length) findings.push(...found.map((text) => ({ line: s.line, code: 'UNBOUND_NUMBER', text })));
-    findings.push(...ids.map((id) => ({ id, bad: claimProblem(id, claims, on) })).filter((x) => x.bad).map(({ id, bad }) => ({ line: s.line, code: bad[0], text: `the claim ${id} ${bad[1]}` })));
+    findings.push(...ids.map((id) => ({ id, bad: claimProblem(id, claims, ctx) })).filter((x) => x.bad).map(({ id, bad }) => ({ line: s.line, code: bad[0], text: `the claim ${id} ${bad[1]}` })));
   }
   return { findings, numbers };
 }
@@ -83,7 +96,7 @@ function main([dir, flag, on = today(), ...rest]) {
   const claims = readClaims(path.join(base, 'claims.json'));
   const name = (file) => path.relative(base, file).split(path.sep).join('/');
   const other = files.filter((f) => path.extname(f).toLowerCase() !== '.md');
-  const read = files.filter((f) => !other.includes(f)).map((f) => ({ name: name(f), ...readDocument(f, claims, on) }));
+  const read = files.filter((f) => !other.includes(f)).map((f) => ({ name: name(f), ...readDocument(f, claims, { on, roots: [base, projectRoot(process.cwd())] }) }));
   for (const d of read) for (const f of d.findings) console.log(brief(`${d.name}:${f.line}  ${f.code}  ${f.text}`));
   for (const f of other) unread(`${name(f)} is not Markdown, so its numbers were not looked at`);
   if (other.length) return 2;

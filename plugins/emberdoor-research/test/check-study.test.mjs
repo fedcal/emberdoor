@@ -82,3 +82,24 @@ test('no register, no such study, no question, a report with no answers to look 
   assert.equal(run('check-study', project(ten, { 'a.txt': 'yes\nno\n', 'r.md': 'x' }), '--study', 'st-1', '--answers', 'a.txt', '--report', 'r.md').code, 2);
   assert.equal(run('check-study', project()).code, 2);
 });
+
+test('a report that says who the participant is: a name, a surname, an e-mail, a number, a short quotation; none is printed', () => {
+  const answers = 'participant,full name,e-mail,why\nP01,Maria Rossi,maria.rossi@example.com,"I could not pay"\nP02,Li Wei,li@example.com,no\n';
+  const dir = project(ten, { 'raw/a.csv': answers });
+  const go = (text, file = 'raw/a.csv') => { fs.writeFileSync(path.join(dir, 'r.md'), text); return run('check-study', dir, '--study', 'st-1', '--answers', file, '--report', 'r.md'); };
+  for (const [text, what] of [['Ms Maria Rossi agreed.', /name or contact/], ['Rossi agreed.', /name or contact/], ['Write to someone@example.org.', /e-mail/], ['Call +39 340 123 4567.', /telephone/], ['Call 02 1234 5678.', /telephone/],
+    ['She "could not" do it.', /word for word/], ['They said: I could not pay.', /word for word/]]) {
+    const r = go(`# Report\n\n${text}\n`);
+    assert.equal(r.code, 1, text);
+    assert.match(r.text, what);
+    assert.match(r.text, /r\.md:3/);
+    assert.doesNotMatch(r.text, /Maria|Rossi|example|could not pay|340|1234/);
+  }
+  const clean = go('# Report\n\nP01 did not finish. In 2026, 10 of 120 people paid 1.250,00 € on 2026-12-31.\n');
+  assert.equal(clean.code, 0, clean.text);
+  assert.match(clean.text, /Looked for in the report: .*full name, e-mail/);
+  assert.match(clean.text, /A person must still read the report/);
+  assert.doesNotMatch(clean.text, /[Nn]othing found/);
+  fs.writeFileSync(path.join(dir, 'raw/b.txt'), 'I could not pay at all\n');
+  assert.match(go('Maria was there.', 'raw/b.txt').text, /names were NOT looked for/);
+});

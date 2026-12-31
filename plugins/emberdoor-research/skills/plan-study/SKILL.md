@@ -46,8 +46,9 @@ emberdoor.mjs register check study-questions
 node "${CLAUDE_PLUGIN_ROOT}/scripts/check-study.mjs" --study <id> --answers <raw file> --report <report.md>
 ```
 
-The last one finds a question outside the objectives, raw answers that git keeps, and an answer copied word for word into a
-report. It names the line and never prints the answer. Leave out `--answers` and `--report` while there are none.
+The last one finds a question outside the objectives, raw answers that git keeps, and in a report: e-mail
+addresses, telephone numbers, names from a column of the answers, and answers copied word for word. It names the line and never
+prints what it found. It cannot see everything that tells who somebody is: a person reads the report before it leaves. Leave out `--answers` and `--report` while there are none.
 
 | Result | Meaning | Do |
 |---|---|---|

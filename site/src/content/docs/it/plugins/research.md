@@ -152,9 +152,10 @@ emberdoor.mjs register check study-questions
 node <plugin>/scripts/check-study.mjs --study st-1 --answers raw.csv --report report.md
 ```
 
-L'ultimo trova la domanda che non serve a nessun obiettivo, le risposte grezze tenute da git e una risposta di almeno cinque parole
-copiata nel rapporto. Indica la riga e non mostra mai la risposta. Non vede una persona riconoscibile da una risposta raccontata
-con altre parole, e una domanda che suggerisce la risposta la deve notare una persona.
+L'ultimo trova la domanda che non serve a nessun obiettivo e le risposte grezze tenute da git. Nel rapporto cerca indirizzi e-mail,
+numeri di telefono, i nomi scritti in una colonna del file delle risposte, le risposte di almeno tre parole e le parti di una risposta
+tra virgolette. Indica la riga e non mostra mai che cosa ha trovato. Dice che cosa ha cercato, mai che nessuno è riconoscibile: un nome
+che non sta in quella colonna, un mestiere, un luogo o una risposta raccontata con altre parole li deve notare una persona, come una domanda che suggerisce la risposta.
 
 ## Hook
 

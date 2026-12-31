@@ -16,6 +16,8 @@ const claim = (id, evidence, more) => ({ id, claim: 'x', evidence, ...more });
 function check(text, claims, { on = '2026-12-31', name = 'deck.md' } = {}) {
   const dir = path.join(tmp, `case-${n += 1}`);
   fs.mkdirSync(path.join(dir, 'deliverables'), { recursive: true });
+  fs.mkdirSync(path.join(dir, 'notes'));
+  fs.writeFileSync(path.join(dir, 'notes/a.md'), 'What we saw.\n');
   if (text !== null) fs.writeFileSync(path.join(dir, 'deliverables', name), text);
   if (claims) fs.writeFileSync(path.join(dir, 'claims.json'), typeof claims === 'string' ? claims : JSON.stringify({ claims }));
   const r = spawnSync(process.execPath, [SCRIPT, dir, '--on', on], { cwd: tmp, encoding: 'utf8', timeout: 30_000 });
@@ -71,4 +73,17 @@ test('a benchmark somebody remembered is not evidence, whatever is recorded besi
     assert.match(r.text, /NO_SOURCE/);
   }
   assert.equal(check(text, [claim('C-1', [item('observed')], { source: { title: 'Memory prices 2026', url: 'https://example.com/m' } })]).code, 0);
+});
+
+test('the record of the evidence is a file that is there: a memory, a model, an address or nothing is not', () => {
+  const text = 'The sector median is 12% [[claim:C-1]].';
+  const go = (more) => check(text, [claim('C-1', [item('observed', more)])]);
+  for (const ref of ['recalled', undefined, '', 'persona simulation, model output', 'https://example.com/report', 'sqlite3 a.db "select 1"', '../../secret.md', 'notes', 'notes/b.md', 3]) {
+    const r = go({ ref });
+    assert.equal(r.code, 1, String(ref));
+    assert.match(r.text, /NO_SOURCE/);
+  }
+  for (const more of [{}, { ref: 'notes/a.md:3' }, { ref: 'notes/a.md#costs' }, { ref: 'https://example.com/report', record: 'notes/a.md' }]) assert.equal(go(more).code, 0, JSON.stringify(more));
+  assert.match(go({ date: '2027-06-01' }).text, /WEAK_EVIDENCE/, 'a day that has not been');
+  assert.match(check(text, [claim('C-1', [item('observed', { ref: 'recalled' }), item('opinion')])]).text, /NO_SOURCE/, 'the record of an opinion does not back the observation');
 });

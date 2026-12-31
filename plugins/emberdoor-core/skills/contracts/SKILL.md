@@ -75,7 +75,7 @@ Any department can run these before work leaves its hands. Each exits 0, 1 for a
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-lint.mjs" <file>...                    # phrases only a professional may write (English)
-node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-bind.mjs" <case folder>                # a number with no claim, or no evidence
+node "${CLAUDE_PLUGIN_ROOT}/scripts/claims-bind.mjs" <case folder>                # a number with no claim, or evidence whose file is not there
 node "${CLAUDE_PLUGIN_ROOT}/scripts/dated-values-check.mjs" <workpaper.json>      # a rate or a legal day with no dated source
 node "${CLAUDE_PLUGIN_ROOT}/scripts/workpaper-verify.mjs" <workpaper.json>        # inputs that changed, a missing review
 node "${CLAUDE_PLUGIN_ROOT}/scripts/evidence-pack.mjs" --verify <folder>          # a pack that changed after it was made

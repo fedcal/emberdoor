@@ -152,9 +152,10 @@ emberdoor.mjs register check study-questions
 node <plugin>/scripts/check-study.mjs --study st-1 --answers raw.csv --report report.md
 ```
 
-The last one finds a question that serves no objective, raw answers that git keeps, and an answer of five words or more copied into
-the report. It gives the line and never prints the answer. It cannot see a person who can be recognised from an answer told in
-other words, and a leading question is for a person to notice.
+The last one finds a question that serves no objective and raw answers that git keeps. In the report it looks for e-mail addresses,
+telephone numbers, the names in a column of the answers file, answers of three words or more, and quoted parts of an answer. It gives
+the line and never prints what it found. It says what it looked for, and never that nobody can be recognised: a name in no such
+column, a job, a place or an answer told in other words is for a person to notice, as is a leading question.
 
 ## Hooks
 
