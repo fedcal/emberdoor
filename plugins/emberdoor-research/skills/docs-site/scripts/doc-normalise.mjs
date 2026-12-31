@@ -56,14 +56,23 @@ function isCommitted(entry, bytes) {
   return crypto.createHash(entry.id.length === 64 ? 'sha256' : 'sha1').update(`blob ${bytes.length}\0`).update(bytes).digest('hex') === entry.id;
 }
 
-/** The first line of another kind of file that names the document, or null. */
-function namedBy(root, inventory, documents, rel) {
-  const docs = new Set(documents.map((d) => d.path));
-  const re = new RegExp(`(?<![\\w.-])${posix.basename(rel).replace(/[.+*?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`);
-  for (const e of inventory.entries) {
-    if (e.state !== 'scanned' || docs.has(e.path)) continue;
-    const at = readText(root, e.path)?.toString('utf8').split('\n').findIndex((l) => re.test(l)) ?? -1;
-    if (at >= 0) return `${e.path}:${at + 1}`;
+const escaped = (text) => text.replace(/[.+*?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * The first line that still names the document, or null. `texts` are all the scanned files as they
+ * would be after the run. A name is the file's name, written plainly or percent-encoded; in a
+ * reStructuredText file also the bare name a `toctree` or a `:doc:` role writes.
+ */
+function namedBy(texts, rel) {
+  const name = posix.basename(rel);
+  const stem = name.slice(0, name.length - posix.extname(name).length);
+  const full = new RegExp(`(?<![\\w.-])(${escaped(name)}|${escaped(encodeURIComponent(name))})(?![\\w-])`);
+  const bare = new RegExp(`:doc:\`[^\`]*(?<![\\w-])${escaped(stem)}>?\`|^\\s+(?:[^<\\n]*<)?(?:[\\w./-]*/)?${escaped(stem)}>?\\s*$`);
+  for (const [file, text] of texts) {
+    if (file === rel) continue;
+    const toc = /\.rst$/i.test(file) && /^\.\. toctree::|:doc:`/m.test(text);
+    const at = text.split('\n').findIndex((l) => full.test(l) || (toc && bare.test(l)));
+    if (at >= 0) return `${file}:${at + 1}`;
   }
   return null;
 }
@@ -185,15 +194,15 @@ export function plan(root, { converters = CONVERTERS } = {}) {
   const renamed = (d) => (/\.mdx?$/i.test(d.path) ? d.path : `${d.path.slice(0, d.path.length - posix.extname(d.path).length)}.md`);
   const moves = new Map();
   for (const d of candidates.filter((c) => renamed(c) !== c.path)) {
-    const by = namedBy(root, inventory, documents, d.path);
-    const why = by ? null : blocked(root, renamed(d));
-    if (by) leave(d, `a file of another kind names it, at ${by}`);
-    else if (why) leave(d, why, true);
+    const why = blocked(root, renamed(d));
+    if (why) leave(d, why, true);
     else moves.set(d.path, renamed(d));
   }
 
   const texts = new Map(markdown.map((d) => [d.path, sources.get(d.path)]));
   const paths = inventory.entries.map((e) => e.path);
+  // What every scanned file says now; a changed document says something else after the run.
+  const now = new Map(inventory.entries.filter((e) => e.state === 'scanned').map((e) => [e.path, readText(root, e.path)?.toString('utf8') ?? '']));
   let changes;
   let lost;
   // A document that cannot be converted keeps its name, so the links to it are computed again.
@@ -207,6 +216,18 @@ export function plan(root, { converters = CONVERTERS } = {}) {
       if (result.lost) lost.push(result.lost);
       else if (result.left) { leave(d, result.left, true); again = moves.delete(d.path) || again; }
       else if (result.text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text: result.text, consumed: result.consumed, entry: d.entry });
+    }
+    if (again) continue;
+    // A document that any file still names, after the run, keeps its name: a doubt means it stays.
+    const then = new Map(now);
+    for (const c of changes) then.set(c.from, c.text);
+    for (const [from] of moves) {
+      const by = namedBy(then, from);
+      if (!by) continue;
+      const d = candidates.find((c) => c.path === from);
+      leave(d, `a file still names it, at ${by}`);
+      moves.delete(from);
+      again = true;
     }
     if (again) continue;
     const already = new Set(broken(paths, texts).map((f) => key(moves.get(f.file) ?? f.file, f.message)));

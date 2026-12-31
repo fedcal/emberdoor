@@ -30,7 +30,7 @@ export const ORG_CONSTRUCTS = Object.freeze([
   { id: 'numbered-list', what: 'Flat list numbered with digits and a period', line: /^(\d+\.) +(.+)$/, write: (m, text) => `${m[1]} ${text}`, list: true },
   { id: 'source-block', what: '`#+BEGIN_SRC` block with no header argument, to a fenced block', open: /^#\+(?:BEGIN_SRC|begin_src)(?: +([\w+-]+))? *$/, close: /^#\+(?:END_SRC|end_src) *$/, drop: ['BEGIN', 'SRC'], dropEnd: ['END', 'SRC'] },
   para,
-  { id: 'link', what: 'Link `[[address][text]]`', inline: /\[\[([^\s[\]]+)\]\[([^[\]]+)\]\]/g, write: (m, url, label) => link(label, url.replace(/^file:/, '')), link: { label: 2, target: 1 } },
+  { id: 'link', what: 'Link `[[address][text]]`', inline: /\[\[(https?:\/\/[^\s[\]]+|(?:file:)?[^\s[\]*#:]+\.\w+)\]\[([^[\]]+)\]\]/g, write: (m, url, label) => link(label, url.replace(/^file:/, '')), link: { label: 2, target: 1 } },
   { id: 'code', what: 'Code `=text=` and `~text~`', inline: /(?<![\w=~])([=~])(?=\S)([^=~`]*[^\s=~`])\1(?![\w=~])/g, write: (m, c, t) => `\`${t}\`` },
   { id: 'bold', what: 'Bold `*text*`', inline: /(?<![\w*])\*(?=[^\s*])([^*]*[^\s*])\*(?![\w*])/g, write: (m, t) => `**${t}**` },
   { id: 'italic', what: 'Italic `/text/`', inline: /(?<![\w/:.])\/(?=[^\s/])([^/]*[^\s/])\/(?![\w/])/g, write: (m, t) => `*${t}*` },
