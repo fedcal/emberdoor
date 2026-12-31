@@ -197,7 +197,8 @@ subagent takes its files again, or the message is refused, or you are asked, by 
 `Writes:` line is compared also when the subagent is still at work; without one, a message to a subagent at work is let through.
 
 The subagent can be addressed by its id or by the name it was sent out with. In a session where files were declared, you are asked
-about a name that no subagent was given, or that two were given.
+about a name that two were given. A name that no subagent was given gets a note, because it may be another session, and those are not
+looked at.
 
 Claude Code's documentation says that hooks see every built-in tool but one, and `SendMessage` is not that one. The hook was
 tested by itself. Neither a message nor a name has been seen going through it in a live session.
@@ -226,8 +227,14 @@ A commit is the subagent's only if all of this holds:
   pulled in does not count.
 
 After an amend, a squash or a rebase the report looks for the content instead of the id. When nobody can tell, the report says "not
-known" and leaves the subagent out of the percentage. That happens with `git commit --quiet` in a folder that others use too, with a
-commit in a repository inside this one, and when the worktree was removed before the stop was recorded.
+known" and leaves the subagent out of the percentage. That happens:
+
+- with a `git commit --quiet` or a merge in a folder that others use too;
+- when a commit is made in the main checkout, or in a worktree not created for a subagent, while a command of the subagent runs. The
+  subagent's own commits are then "not known" too, even in its own worktree. With parallel waves this is ordinary, so expect it;
+- when two commits changed the same file and were then squashed into one;
+- with a commit in a repository inside this one;
+- when the worktree was removed before the stop was recorded.
 
 One case is not seen at all: a quiet commit in a repository elsewhere on your disk, or in a worktree the subagent made and then removed
 together with its branch. The subagent then seems to have left nothing.

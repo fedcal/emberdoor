@@ -74,11 +74,17 @@ function added(cwd, from, old) {
 
 const parentsOf = (cwd, id) => runGit(cwd, ['rev-list', '--parents', '--max-count=1', id], BUFFER).trim().split(' ').slice(1);
 
-/** File -> the version this commit gave it, zeros for one it removed. Empty for a merge. */
+/**
+ * File -> the version this commit gave it, zeros for one it removed. Empty for a merge. null for a file whose mode it
+ * set as well: the version alone does not say that.
+ */
 function versionsOf(cwd, id) {
   const parts = runGit(cwd, ['diff-tree', '--root', '-r', '-z', '--raw', '--no-abbrev', '--no-commit-id', '--no-renames', '--no-ext-diff', '--no-textconv', id], BUFFER).split('\0');
   const versions = new Map();
-  for (let i = 0; i + 1 < parts.length; i += 2) versions.set(parts[i + 1], parts[i].split(' ')[3]);
+  for (let i = 0; i + 1 < parts.length; i += 2) {
+    const [before, after, , version] = parts[i].slice(1).split(' ');
+    versions.set(parts[i + 1], after === before || after === '000000' || (before === '000000' && after === '100644') ? version : null);
+  }
   return versions;
 }
 
@@ -99,7 +105,7 @@ function holds(cwd, id, wanted, without, skip = new Set()) {
   if (!others.length) return 'none';
   if (all.length > MAX_COMMITS || others.length * files.length > MAX_LOOKS) return 'unknown';
   const found = given(cwd, ['cat-file', '--batch-check=%(objectname)'], `${others.flatMap((c) => files.map((f) => `${c}:${f}`)).join('\n')}\n`);
-  const same = (at) => files.every((f, i) => { const v = versions.get(f); return /^0+$/.test(v) ? / missing$/.test(found[at * files.length + i]) : found[at * files.length + i] === v; });
+  const same = (at) => files.every((f, i) => { const v = versions.get(f); return v !== null && (/^0+$/.test(v) ? / missing$/.test(found[at * files.length + i]) : found[at * files.length + i] === v); });
   if (others.some((_, at) => same(at))) return 'yes';
   const patch = ['log', '-p', '--full-index', '--no-renames', '--no-ext-diff', '--no-textconv', '--format=commit %H'];
   const ids = (text) => given(cwd, ['patch-id', '--stable'], text).map((l) => l.split(' '));

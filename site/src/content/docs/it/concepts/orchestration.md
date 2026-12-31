@@ -210,7 +210,8 @@ la tabella qui sopra. Un messaggio con una riga `Writes:` viene confrontato anch
 senza quella riga, un messaggio a un subagente al lavoro passa.
 
 Il subagente si può indicare con il suo id o con il nome che gli è stato dato all'avvio. In una sessione in cui sono stati dichiarati dei
-file, viene chiesto a te quando nessun subagente ha quel nome, o quando lo hanno in due.
+file, viene chiesto a te quando lo stesso nome è di due subagenti. Un nome che nessun subagente ha produce una nota, perché può essere
+un'altra sessione, e quelle non vengono guardate.
 
 La documentazione di Claude Code dice che gli hook vedono tutti gli strumenti integrati tranne uno, che non è `SendMessage`.
 L'hook è stato provato da solo. In una sessione reale non si è ancora visto passare né un messaggio né un nome.
@@ -240,8 +241,14 @@ Un commit è del subagente solo se valgono tutte queste condizioni:
   scaricato da altri non conta.
 
 Dopo un amend, uno squash o un rebase il report cerca il contenuto invece dell'id. Quando nessuno può saperlo, il report scrive «not
-known» e lascia il subagente fuori dalla percentuale. Succede con `git commit --quiet` in una cartella usata anche da altri, con un commit
-in un repository dentro questo, e quando il worktree è stato rimosso prima che l'arresto fosse registrato.
+known» e lascia il subagente fuori dalla percentuale. Succede:
+
+- con un `git commit --quiet` o un merge in una cartella usata anche da altri;
+- quando viene fatto un commit nel checkout principale, o in un worktree non creato per un subagente, mentre gira un comando del
+  subagente. Allora diventano «not known» anche i commit del subagente, perfino nel suo worktree. Con ondate in parallelo è normale;
+- quando due commit hanno modificato lo stesso file e poi sono stati uniti in uno con uno squash;
+- con un commit in un repository dentro questo;
+- quando il worktree è stato rimosso prima che l'arresto fosse registrato.
 
 Un caso non si vede affatto: un commit silenzioso in un repository altrove sul disco, o in un worktree che il subagente ha creato e
 poi rimosso insieme al suo branch. In quel caso sembra che il subagente non abbia lasciato nulla.

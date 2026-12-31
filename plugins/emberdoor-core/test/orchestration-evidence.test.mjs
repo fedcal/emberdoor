@@ -180,6 +180,21 @@ describe('salvaged work', () => {
     }
   });
 
+  test('a change of mode that was thrown away is not found in a later commit that has the same text', { skip: process.platform === 'win32' }, () => {
+    const root = repository();
+    change(root, 'run.sh', 'a\n', 0);
+    start(root);
+    fs.chmodSync(path.join(root, 'run.sh'), 0o755);
+    git(root, 'add', 'run.sh');
+    gitAt(root, 3, 'commit', '-q', '-m', 'mode');
+    salvagedRun(root, ran(root, printed(git(root, 'rev-parse', '--short', 'HEAD'))));
+    assert.equal(counts(root).salvaged, 1);
+    git(root, 'reset', '-q', '--hard', 'HEAD~1');
+    change(root, 'run.sh', 'b\n', 20);
+    change(root, 'run.sh', 'a\n', 21);
+    assert.equal(counts(root).salvaged, 0);
+  });
+
   test('a commit it only pulled in is not its own', () => {
     const root = repository();
     const tree = worktree(root);

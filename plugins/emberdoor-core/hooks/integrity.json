@@ -4,7 +4,7 @@
   "files": {
     "data/outward-tools.json": "4d5b9d40d1bcccdfed6c8005e864f7f6b48328098f5bb0b86d7a6a095c233e0e",
     "hooks/connector-gate.mjs": "a294a9f150371fee2b9d1be2dbf517a166727e3c2a4c7d036ac135ca05e636ad",
-    "hooks/dispatch-gate.mjs": "42586c2ce34cd128c62304c81c9fa11c7865931d4ec26b590bb3377d54897fdc",
+    "hooks/dispatch-gate.mjs": "e4269d74641310d4ca986ab78aafa0d346ad8ce4bc1deda234ccf0cb4f3b4435",
     "hooks/guard-bash.mjs": "a20fd95cee689b7dcf662b1fd7ed50d024dcfca1acde37f7cc78876d5ac0bdb0",
     "hooks/guard-write.mjs": "4e46a8d85cc471909ce4d73a457f24157ae8218d8f52955898d5001696a8ade0",
     "hooks/hooks.json": "6e0d63d20ab53bdb3f19b59195d5d90d5f850d1ff34f1faf086dce218757c6a9",
@@ -74,7 +74,7 @@
     "lib/orchestration/settings.mjs": "e6d84fbc9213a0f8662057c0b068c8377972e9d158abab2c4c54e3290861fe2d",
     "lib/orchestration/stops.mjs": "7cfc831b6107d76d6bd34dedbf256259b7490437d001c6d8a58d3f96b3597c3a",
     "lib/orchestration/watch.mjs": "12d0167f8e4d1ec4dbcca952a6c6508f5a74d223cf3d44eff015c1af6c6cb9dc",
-    "lib/orchestration/work.mjs": "46924bee6ae016c8449595807955c0d897863817f6b946a45b7458db39363f18",
+    "lib/orchestration/work.mjs": "fcc57f7735e315544ad1bbfa242cc7a2a00f6b60d23da9e181c141f8d66eaa15",
     "lib/orchestration/write-sets.mjs": "0370ddd6346cf96eec9964ededbd2d37a46f27b9da700a57e9c86aa822c97b23",
     "lib/outward-tools.mjs": "1335a8aaecf9d78bb0beecc833eabc8a75d3d43501a4cb162c69f03ad2285567",
     "lib/own-entries.mjs": "8f98c767d9c89b1da19a1be92c9fedafc8d24e3b4612d652cc8fbc49a19d534e",

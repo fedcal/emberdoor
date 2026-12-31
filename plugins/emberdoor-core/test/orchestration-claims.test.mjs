@@ -268,12 +268,12 @@ describe('an agent that is sent a message again', () => {
     for (const to of ['reader', 'other-reader']) assert.equal(hook('dispatch-gate.mjs', root, send(s, to)), null, to);
   });
 
-  test('a name nobody was given, or that two were given, is a question; a dispatch that was refused gave no name', () => {
+  test('a name nobody was given is a note, one that two were given is a question; a dispatch that was refused gave no name', () => {
     const root = project();
     const s = over(root);
     const unknown = hook('dispatch-gate.mjs', root, send(s, 'nobody'));
-    assert.equal(decision(unknown), 'ask');
-    assert.match(unknown.hookSpecificOutput.permissionDecisionReason, /which subagent "nobody" is/);
+    assert.equal(decision(unknown), 'go');
+    assert.match(contextOf(unknown), /no subagent of this session is known as "nobody"/);
     hook('dispatch-gate.mjs', root, named(s, 'c2', 'twin', 'b.ts'));
     s.agent('t1', 'c2', [prompt(), uses('Read')]);
     assert.ok(denialOf(hook('dispatch-gate.mjs', root, named(s, 'c3', 'twin', 'b.ts'))));
@@ -281,6 +281,15 @@ describe('an agent that is sent a message again', () => {
     hook('dispatch-gate.mjs', root, named(s, 'c4', 'twin', 'c.ts'));
     s.agent('t2', 'c4', [prompt(), uses('Read')]);
     assert.equal(decision(hook('dispatch-gate.mjs', root, send(s, 'twin'))), 'ask');
+  });
+
+  test('a call with no message starts nobody and is let through in silence, whoever it names', () => {
+    const root = project();
+    const s = over(root);
+    hook('dispatch-gate.mjs', root, dispatch(s, 'c2', 'a.ts'));
+    s.agent('b1', 'c2', [prompt(), uses('Read')]);
+    for (const to of ['a1', 'nobody']) assert.equal(hook('dispatch-gate.mjs', root, send(s, to, { tool_input: { to, notify_when_idle: true } })), null, to);
+    assert.ok(denialOf(hook('dispatch-gate.mjs', root, send(s, 'a1'))));
   });
 
   test('a message that gives one at work a file of another one at work is refused, and a free file is then its own', () => {

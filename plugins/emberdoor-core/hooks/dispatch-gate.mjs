@@ -22,8 +22,9 @@
  *  6. The journal is kept where the state folder is, in the main checkout if that has one. None is created.
  *  7. A message to a subagent that is over starts it again: it is judged as in 1, with the files its dispatch declared
  *     and those the message declares. A message that declares files is judged also when the subagent is at work. It
- *     may be named by its id or by the name of its dispatch; a name nobody was given, or that two were given, is a
- *     question once the session has claims. Any other message gets no opinion, and 3 does not apply to messages.
+ *     may be named by its id or by the name of its dispatch. Once the session has claims, a name two were given is a
+ *     question, and one nobody was given a note: it may be another session, which is not looked at. A call with no
+ *     message starts nobody. Those and all others get no opinion, and 3 does not apply to messages.
  *  8. The journal of claims holds the declared paths, ids, times and the names given to subagents: no other text.
  */
 import fs from 'node:fs';
@@ -102,10 +103,11 @@ function journalPlace() {
 }
 /** The person who leads the session, not a subagent. */
 const LEAD = 'main';
-/** The dispatch a message is about, `{ origin, agent, paths, unread }`, or `{ unclear, paths, unread }`, or null: 7. */
+/** The dispatch a message is about, `{ origin, agent, paths, unread }`, or `{ unclear, twice, paths, unread }`, or null: 7. */
 function startedAgain() {
   const to = String(call.to ?? call.recipient ?? '');
-  if (!session || !to || to === LEAD) return null;
+  const message = call.message ?? call.content ?? '';
+  if (!session || !to || to === LEAD || message === '') return null;
   const { root, journal, name } = journalPlace();
   if (!fs.existsSync(journal)) return null;
   let text = null;
@@ -114,10 +116,10 @@ function startedAgain() {
   const { claims, names } = parseJournal(text);
   const { callsOf, stateOf } = sessionOf({ transcriptPath: input.transcript_path, silentMinutes: settings.silentMinutes, claims, names });
   const calls = callsOf(to);
-  if (calls.length !== 1) return claims.length ? { unclear: `nobody can tell which subagent "${oneLine(to).slice(0, 80)}" is: ${calls.length ? `${calls.length} were sent out with that name` : 'none of this session has that id or was sent out with that name'}`, paths: [], unread: [] } : null;
+  if (calls.length !== 1) return claims.length ? { unclear: oneLine(to).slice(0, 80), twice: calls.length, paths: [], unread: [] } : null;
   const [origin] = calls;
   const own = claims.filter((c) => c.answer !== 'refused' && (c.id === origin || c.again === origin));
-  const more = declaredWrites(String(call.message ?? call.content ?? ''));
+  const more = declaredWrites(String(message));
   if (!more?.paths.length && !more?.unread.length && (!own.length || stateOf(own.at(-1)).state === 'running')) return null;
   return { origin, agent: own[0]?.agent ?? to, paths: [...new Set([...own.flatMap((c) => c.writes), ...(more?.paths ?? [])])], unread: more?.unread ?? [] };
 }
@@ -127,11 +129,12 @@ const append = (entry) => {
   const { root, journal, name } = journalPlace();
   try { safeAppend(root, journal, journalLine(entry)); } catch { failClosed(policy.root, GATE, `${name} cannot be written: put a regular file there or remove it`, input); }
 };
-if (declared?.unclear) {
-  answer(OVERLAP, settings.overlap === 'refuse', `${declared.unclear}. It may start again on files another subagent was given since.\nLet the message go only if you know that it is not so. Otherwise address the subagent by its id.`, { unsure: true });
+if (declared?.twice) {
+  answer(OVERLAP, settings.overlap === 'refuse', `nobody can tell which subagent "${declared.unclear}" is: ${declared.twice} were sent out with that name. It may start again on files another subagent was given since.\nLet the message go only if you know that it is not so. Otherwise address the subagent by its id.`, { unsure: true });
 }
 if (!isMessage && settings.overlap !== 'off' && session && id && typeof call.name === 'string' && call.name) append({ call: id, name: call.name.slice(0, 200) });
 const say = (text) => notes.push(`Emberdoor (\`${OVERLAP.id}\`): ${text}`);
+if (declared?.unclear && !declared.twice) say(`no subagent of this session is known as "${declared.unclear}", so its files were not compared. If it is one, address it by its id.`);
 if (declared?.unread.length) say(`these parts of the \`Writes:\` line were not understood and are not compared: ${declared.unread.slice(0, SHOWN).map((u) => oneLine(u).slice(0, 120)).join('; ')}. Name files and folders, separated by commas, one with a space in backticks.`);
 if (declared?.paths.length && !(session && id)) say('the write set of this subagent was not compared with the others: the input has no session id or no call id.');
 if (declared?.paths.length && session && id) {
