@@ -38,7 +38,7 @@ function movements(subs) {
   });
 }
 
-program(import.meta.url, ['deals', 'history', 'subscriptions', 'on', 'backtest'], BOUNDARY, (args, out, config) => {
+program(import.meta.url, ['deals', 'history', 'subscriptions', 'on', '--backtest'], BOUNDARY, (args, out, config) => {
   const deals = csv(args, out, 'deals', ['deal', 'stage', 'amount', 'currency', 'closeDate']);
   const history = csv(args, out, 'history', ['period', 'category', 'amount', 'currency']);
   const subs = csv(args, out, 'subscriptions', ['period', 'account', 'amount', 'currency']);

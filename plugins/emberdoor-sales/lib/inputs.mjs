@@ -1,12 +1,11 @@
-// What the sales checks read, and how each answers (exit codes: report.mjs).
+// What the sales checks read, and how each answers (exit codes: check-program.mjs).
+import fs from 'node:fs';
 import path from 'node:path';
 
+import { program as runProgram } from './check-program.mjs';
 import { parseCsv } from './csv.mjs';
-import { startedDirectly } from './entry.mjs';
 import { isDay, isNumber, isObject, isText } from './plain-values.mjs';
-import { visibleLine, printJson } from './printable.mjs';
-import { finish, readJson, salesConfig } from './report.mjs';
-import fs from 'node:fs';
+import { readJson, salesConfig } from './report.mjs';
 
 export { isDay, isNumber, isText };
 /**
@@ -49,28 +48,6 @@ export function csv(args, out, name, columns) {
 }
 
 /** `work(args, out, config)` fills out.findings and out.unmeasured. Whatever stops it is not measured. */
-export function program(moduleUrl, names, boundary, work) {
-  if (!startedDirectly(moduleUrl)) return;
-  const args = { root: process.cwd(), json: false };
-  const out = { findings: [], unmeasured: [], lines: [], boundary, checked: 0 };
-  const argv = process.argv.slice(2);
-  for (let i = 0; i < argv.length; i += 1) {
-    const name = argv[i].startsWith('--') ? argv[i].slice(2) : null;
-    if (name === 'json' || (name === 'backtest' && names.includes(name))) args[name] = true;
-    else if (['root', ...names].includes(name) && argv[i + 1] !== undefined) args[name] = argv[(i += 1)];
-    else if (names.includes('_') && !name && !args._) args._ = argv[i];
-    else out.unmeasured.push(`unknown argument ${argv[i]}`);
-  }
-  try {
-    if (!out.unmeasured.length) work(args, out, salesConfig(args.root));
-  } catch (e) {
-    out.unmeasured.push(e.message);
-  }
-  if (!args.json) {
-    if (out.document) console.log(printJson(out.document));
-    for (const l of out.lines) console.log(visibleLine(l));
-  }
-  process.exitCode = finish(out, args.json);
-}
+export const program = (moduleUrl, names, boundary, work) => runProgram(moduleUrl, names, boundary, (args, out) => work(args, out, salesConfig(args.root)), { checked: 0 });
 
 export const registry = (stateDir) => new Set((readJson(path.join(stateDir, 'registers', 'metric-registry.json')).value?.rows ?? []).map((r) => r?.id));

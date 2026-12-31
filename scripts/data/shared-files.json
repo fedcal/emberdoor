@@ -13,6 +13,7 @@
     "plugins/emberdoor-marketing/lib/csv.mjs": "a CSV export with a header",
     "plugins/emberdoor-marketing/lib/plain-values.mjs": "is a value there, and of the right kind; a real day; today",
     "plugins/emberdoor-marketing/lib/statements.mjs": "prices, terms and dates in a text",
+    "plugins/emberdoor-sales/lib/check-program.mjs": "arguments, answer and exit code of a check, for sales and support",
     "plugins/emberdoor-sales/lib/contracts.mjs": "the fields of adr.v1 and change-impact.v1",
     "plugins/emberdoor-economics/lib/kernel.mjs": "the kernel found beside the plugin, for the scripts of the departments",
     "plugins/emberdoor-economics/lib/kernel-live.mjs": "the kernel found on the disk or on PATH, for economics and tax",

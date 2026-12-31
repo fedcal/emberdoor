@@ -8,7 +8,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
-import { finish, isObject, parseArgs, readJson, salesConfig } from '../lib/report.mjs';
+import { finish, parseArgs } from '../lib/check-program.mjs';
+import { isObject, readJson, salesConfig } from '../lib/report.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { stateBase, stateName } from '../lib/state-folders.mjs';
 
@@ -26,7 +27,7 @@ function readExport(file) {
 }
 
 export function run(argv) {
-  const args = parseArgs(argv);
+  const args = parseArgs(argv, ['on', 'export']);
   const findings = [];
   const unmeasured = args.unknown.map((a) => `unknown argument ${a}`);
   const book = readJson(path.join(stateBase(args.root), 'registers', 'price-book.json'));

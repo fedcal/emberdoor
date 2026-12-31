@@ -6,7 +6,8 @@
 // Exit 0 no offer goes under the floor, 1 one does, 2 something could not be measured.
 import path from 'node:path';
 import { lowest } from '../lib/floor.mjs';
-import { finish, isFile, isObject, parseArgs, readJson, salesConfig } from '../lib/report.mjs';
+import { finish, parseArgs } from '../lib/check-program.mjs';
+import { isFile, isObject, readJson, salesConfig } from '../lib/report.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { stateBase, stateName } from '../lib/state-folders.mjs';
 
@@ -28,7 +29,7 @@ function rows(root, id, unmeasured) {
 }
 
 export function run(argv, now = new Date()) {
-  const args = parseArgs(argv);
+  const args = parseArgs(argv, ['on', 'export']);
   const on = args.on ?? `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
   const findings = [];
   const unmeasured = args.unknown.map((a) => `unknown argument ${a}`);
