@@ -34,7 +34,7 @@ check '10. closing with a change unsaved asks, and going back keeps it open' run
 k 83 376 4; k 402 378 8; shot 11-github
 k 85 284 3; wheel 5 40; k 445 505 5; shot 12-claude
 k 85 694 3; shot 04-about
-k 94 602 3; k 638 311 3; wmctrl -c ' - Emberdoor'; sleep 3
+k 94 602 3; wheel 4 40; k 638 355 3; shot 05-dark; wmctrl -c ' - Emberdoor'; sleep 3
 # The form still holds the unsaved letter: the question comes again.
 if xdotool search --name 'Close without saving' > /dev/null; then k 794 490 3; fi
 check '5. the window closes' bash -c "! kill -0 $pid 2>/dev/null"

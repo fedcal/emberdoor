@@ -66,6 +66,6 @@ sudo DEBIAN_FRONTEND=noninteractive apt-get remove -y emberdoor > /out/remove.lo
 check 'no program, entry or command is left' bash -c '[ ! -e /opt/emberdoor ] && [ ! -e /usr/bin/emberdoor ] && [ ! -e /usr/share/applications/dev.federicocalo.emberdoor.desktop ]'
 listing > /tmp/after
 # What the display tools and the libraries brought is theirs; what names the app is what stayed behind.
-echo 'paths that name the app and are still there:'; comm -13 /tmp/never /tmp/after | grep -iE 'emberdoor|foundry' | grep -vE '^/home/person/(emberdoor_|trial-)' | tee /out/left.txt | head -30
+echo 'paths that name the app and are still there:'; comm -13 /tmp/never /tmp/after | grep -iE 'emberdoor|foundry' | grep -vE '^/home/person/(emberdoor_|trial-|prova-emberdoor|\.claude|\.npm)' | tee /out/left.txt | head -30
 [ "$wrong" -eq 0 ] && echo 'all as expected' || echo 'something is not as expected'
 exit "$wrong"
