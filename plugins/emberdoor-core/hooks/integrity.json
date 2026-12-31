@@ -148,7 +148,7 @@
     "lib/test-authorization/shell-text.mjs": "0897bc8b087a065cfb110eab27c62ea91b3b5440f2bb7d7952b5b1bd0a13e4c9",
     "lib/test-authorization/starters.mjs": "01ba206c9b653caee4e915bee21fcd17cc1224edcb4e3bd70bb90a3a030a5327",
     "lib/test-authorization/targets.mjs": "017294db86302108bdcbe046cfe6b384a7fb50d80f3ba99b70a98070a8c5711c",
-    "lib/test-authorization/words.mjs": "d7ecd82d32d01e6ac5bc0dc3c2ea99b41819c358132432c3072e265764aba6ec",
+    "lib/test-authorization/words.mjs": "6e620cc81d1cbc81263f7e779f0db179d403c772b6655b0e981c3c79b1ae606c",
     "lib/test-authorization/zones.mjs": "7a8ac4a85f04028e07e9026db768454d6becf0483fee4c810d490bb2cfc2f69b",
     "lib/test-order.mjs": "59c3f018be9e15c840b2c547270a68773983a88ad6b071b217ae904c41dd3960",
     "lib/test-reach.mjs": "4c4781eb97da96888ed859b11d6904012b7f773d1947bad2ad791781802e46b1",

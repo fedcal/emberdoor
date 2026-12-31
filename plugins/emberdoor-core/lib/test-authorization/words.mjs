@@ -15,7 +15,7 @@ const SYSTEMS = [/:\/\//, /(?<!\d)\d+\.\d+\.\d+/, /::|(?<![0-9a-f])([0-9a-f]+:){
 /** Parts and patterns of a system. None of them can be compared, so each is a doubt. */
 const HINTS = [
   /\S@\S/, // an account on a machine, or a mail address
-  /[\p{L}\p{N}.-]\*|\*[\p{L}\p{N}.-]/u, /[?\][%#]\S*\.\p{L}{2,}/u, // a pattern of names
+  /[\p{L}\p{N}.-]\*|\*[\p{L}\p{N}.-]/u, /(?:^|\s)[^\s?\][%#]*[?\][%#]\S*\.\p{L}{2,}/u, // a pattern of names
   /\d\.[x#?]/i, /(^|[\s(,])\.\d/, /\d\s+\.\s*\d|\d\.\s+\d/, /\b(1\d\d|2[0-5]\d)\.\d{1,3}\b/, // a part of an address, or one with spaces
   /\b\d{1,3}\/([89]|[12]\d|3[0-2])\b/, /\b0x[0-9a-f]+/i, /\b\d{8,10}\b/, /\b[0-9a-f]{3,4}:[0-9a-f]{3,4}\b/i, // a short block, one number, the head of version 6
   /[[(]\s*(\.|dot)\s*[\])]|\p{L}\s+dot\s+\p{L}|hxxp/iu, // written so that nobody clicks on it
