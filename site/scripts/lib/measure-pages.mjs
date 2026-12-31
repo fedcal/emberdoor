@@ -1,5 +1,6 @@
 // How long the lines of a built page are and which sizes its footer uses, measured in a hidden browser
-// already on the machine. Used by site/test/reading.test.mjs.
+// already on the machine, and which names on the home page lie over other text. Used by site/test/reading.test.mjs
+// and stage-labels.test.mjs.
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -53,7 +54,17 @@ const READ = `(async () => {
   }
   const footer = [...document.querySelectorAll('.emberdoor-footer, .emberdoor-footer *')]
     .filter((e) => e.checkVisibility() && [...e.childNodes].some((c) => c.nodeType === 3 && c.data.trim()));
+  const names = [...document.querySelectorAll('[data-department]')].map((e) => ({ name: e.textContent.trim(), box: e.getBoundingClientRect() }));
+  const over = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0.5 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 0.5;
+  const rows = [...document.querySelectorAll('.group li')].map((li) => [li.firstElementChild, li.querySelector('.group__ships')]);
+  // The letters, not the box: a long name sticks out of its box.
+  const letters = (e) => { range.selectNodeContents(e); return [...range.getClientRects()]; };
   return {
+    names: names.length,
+    meeting: [
+      ...names.flatMap((a, i) => names.slice(i + 1).filter((b) => over(a.box, b.box)).map((b) => a.name + ' and ' + b.name)),
+      ...rows.filter(([a, b]) => letters(a).some((r) => over(r, b.getBoundingClientRect()))).map(([a]) => a.textContent.trim() + ' and its status'),
+    ],
     longest,
     long,
     footerSizes: [...new Set(footer.map((e) => parseFloat(getComputedStyle(e).fontSize)))].sort((a, b) => a - b),
@@ -61,7 +72,7 @@ const READ = `(async () => {
   };
 })()`;
 
-/** Opens each page of the build at each width and returns `[{ page, width, longest, long, footerSizes, overflow }]`. */
+/** Opens each page of the build at each width and returns `[{ page, width, names, meeting, longest, long, footerSizes, overflow }]`. */
 export async function measurePages(dist, browser, pages, widths) {
   const server = await serve(dist);
   const running = await launch(browser);

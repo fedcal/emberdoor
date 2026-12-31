@@ -90,6 +90,7 @@
   --st-low: rgb(255 255 255 / 0.1);
   position: relative;
   min-width: 0;
+  container: stage / inline-size;
 }
 :root[data-theme='light'] .stage {
   --st-high: rgb(255 255 255 / 0.98);
@@ -218,22 +219,41 @@
   border-color: var(--lit);
   box-shadow: 0 0 0 1px var(--lit), 0 0 26px var(--glow);
 }
-@media (max-width: 40rem) {
-  .stage__space {
-    margin-inline: -0.375rem;
-  }
-  .stage__departments a {
-    padding: 0.1875rem 0.4375rem;
-    font-size: 0.75rem;
-  }
+/* Under 620 px the arches are too short for the names (NARROWEST in src/lib/arch-places.mjs): they stand under the
+   picture, and a dot keeps the place of each on its arch. */
+.stage__places {
+  display: none;
 }
-/* At 320 px the name furthest to the right reached past the window (WCAG 2.2 SC 1.4.10). */
-@media (max-width: 22rem) {
+@container stage (width < 620px) {
   .stage__space {
-    margin-inline: 0;
+    aspect-ratio: auto;
+  }
+  .stage__space svg {
+    position: static;
+    display: block;
+    height: auto;
+    aspect-ratio: 600 / 480;
+  }
+  .stage__places {
+    display: block;
+    fill: var(--lit);
+  }
+  .stage__departments {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-block: 0.5rem 1.75rem;
+  }
+  .stage__departments li {
+    position: static;
+    margin: 0;
+    transform: none;
   }
   .stage__departments a {
-    padding-inline: 0.3125rem;
+    padding: 0.1875rem 0.625rem;
+    font-size: 0.875rem;
   }
 }
 
@@ -472,8 +492,10 @@
 }
 .group li {
   position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  /* The status goes under the name where both do not fit on a line (#446). */
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
   gap: 0.125rem 0.75rem;
   align-content: start;
   align-items: baseline;
@@ -514,7 +536,7 @@
 .departments p,
 .group__line {
   max-width: var(--measure);
-  grid-column: 1 / -1;
+  flex-basis: 100%;
 }
 @media (min-width: 60rem) {
   .departments {

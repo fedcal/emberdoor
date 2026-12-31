@@ -83,6 +83,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- **No plugin name on the home page lies over other text (#446).** In the picture some names covered each other, at every
+  width. They now keep the same gap along the arches, and stand under the picture where the arches are too short. In the
+  list, a long name and its status no longer share a line that is too narrow for both.
 - **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
   was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
   be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
