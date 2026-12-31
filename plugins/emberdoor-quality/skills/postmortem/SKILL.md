@@ -1,6 +1,6 @@
 ---
 name: postmortem
-description: Run a blameless postmortem that produces a timestamped timeline, multiple contributing factors, and actions each with a named person and a due date — then writes an Emberdoor runbook so the second occurrence is faster than the first. Use after any SEV1, any SEV2 that ran long, any incident consuming more than 20% of an error budget, or any near miss worth learning from. Do not use to assign responsibility for an outage.
+description: Runs a blameless postmortem with a timeline, causes and dated actions. Use after a serious or long incident, or a near miss worth learning from.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[incident-id] [--sev 1]"
 user-invocable: true
@@ -21,6 +21,10 @@ they had at the time, and ask what made the wrong action look right.
 **"Human error" is never a cause.** It is a signal to keep looking: at the interface that made
 the mistake easy, the alert that did not fire, the runbook that was wrong, the guardrail that
 did not exist.
+
+## What it covers and when to use it
+
+Run a blameless postmortem that produces a timestamped timeline, multiple contributing factors, and actions each with a named person and a due date — then writes an Emberdoor runbook so the second occurrence is faster than the first. Use after any SEV1, any SEV2 that ran long, any incident consuming more than 20% of an error budget, or any near miss worth learning from. Do not use to assign responsibility for an outage.
 
 ## When to run one
 

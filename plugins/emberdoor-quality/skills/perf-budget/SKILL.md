@@ -1,6 +1,6 @@
 ---
 name: perf-budget
-description: Set, wire and enforce performance budgets in CI with real measured numbers and a gate that actually fails the build. Use before a launch, after a latency regression, when performance work keeps being given back, or when someone asks "is this fast enough" without a number to answer it. Produces budgets.json, a measured noise floor, and a failing gate you can demonstrate. Do not use to profile or to design a load test.
+description: Sets performance budgets from real measurements, with a CI gate. Use before a launch, after a slowdown or when asked if it is fast enough. Not to profile or load-test.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[--baseline] [--gate] [--service <name>]"
 user-invocable: true
@@ -18,6 +18,10 @@ A budget is a number, a percentile, a workload, a measurement point and a **cons
 Missing any of the five and it is not a budget, it is a preference.
 
 The deliverable is not a document. It is a CI job that fails, which you have watched fail.
+
+## What it covers and when to use it
+
+Set, wire and enforce performance budgets in CI with real measured numbers and a gate that actually fails the build. Use before a launch, after a latency regression, when performance work keeps being given back, or when someone asks "is this fast enough" without a number to answer it. Produces budgets.json, a measured noise floor, and a failing gate you can demonstrate. Do not use to profile or to design a load test.
 
 ## When not to use this
 

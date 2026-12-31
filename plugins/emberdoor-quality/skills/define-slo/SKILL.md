@@ -1,6 +1,6 @@
 ---
 name: define-slo
-description: Turn one user journey into SLIs, an SLO with a justified target, an error-budget policy with real consequences, and multi-window multi-burn-rate alerts. Use when reliability is discussed without numbers, before promising an availability figure, when alerts are noisy or ignored, or when an SLA is being drafted. Produces docs/slo/<journey>.md plus alert definitions and runbook stubs. Do not use for component-level SLOs nobody's journey depends on.
+description: Turns one user journey into SLIs, an SLO, an error-budget policy and alerts. Use when reliability has no numbers, before promising an SLA, or when alerts are noisy.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[journey-name] [--window 28]"
 user-invocable: true
@@ -19,6 +19,10 @@ on-call engineer will believe.
 
 Two positions held throughout: **100% is the wrong target**, and **an SLO with no consequence is
 decoration**.
+
+## What it covers and when to use it
+
+Turn one user journey into SLIs, an SLO with a justified target, an error-budget policy with real consequences, and multi-window multi-burn-rate alerts. Use when reliability is discussed without numbers, before promising an availability figure, when alerts are noisy or ignored, or when an SLA is being drafted. Produces docs/slo/<journey>.md plus alert definitions and runbook stubs. Do not use for component-level SLOs nobody's journey depends on.
 
 ## When not to use this
 

@@ -1,6 +1,6 @@
 ---
 name: quarantine-flaky
-description: Detect, quantify, quarantine and actually fix flaky tests. Use when CI is red for no reason, when people re-run builds to get them green, when retries are hiding instability, or before adding tests to a suite nobody trusts. Every quarantine entry gets a named owner, a 14-day deadline and one of exactly three exits. Do not use to make a build green by disabling tests.
+description: Finds, isolates and fixes flaky tests, each with an owner and a deadline. Use when CI is red for no reason or people re-run builds. Not to make a build green by disabling tests.
 allowed-tools: Read Grep Glob Bash Write Edit
 argument-hint: "[--detect] [--quarantine <spec>] [--audit]"
 user-invocable: true
@@ -20,6 +20,10 @@ real regression gets merged.
 
 Quarantine is a **loan against trust**. This skill makes sure every loan is recorded, owned and
 repaid.
+
+## What it covers and when to use it
+
+Detect, quantify, quarantine and actually fix flaky tests. Use when CI is red for no reason, when people re-run builds to get them green, when retries are hiding instability, or before adding tests to a suite nobody trusts. Every quarantine entry gets a named owner, a 14-day deadline and one of exactly three exits. Do not use to make a build green by disabling tests.
 
 ## When not to use this
 

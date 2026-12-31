@@ -1,6 +1,6 @@
 ---
 name: test-plan
-description: Build a risk-based test plan as a plan.v1 artifact, tied line by line to requirement.v1 acceptance criteria. Use when starting a test suite, when a release needs a defensible test scope, when coverage is being argued about without data, or when the suite is large but bugs still escape. Produces the not-tested list with a compensating control for every entry. Do not use for writing individual tests or for TDD discipline.
+description: Writes a risk-based test plan tied to acceptance criteria. Use when starting a suite or when a release needs a defensible scope. Not for writing the tests.
 allowed-tools: Read Grep Glob Bash Write
 argument-hint: "[requirements-path] [--area src/billing]"
 user-invocable: true
@@ -18,6 +18,10 @@ Produce a `plan.v1` that says what will be tested, at which level, in what order
 part everyone skips — **what will not be tested and what covers that risk instead**.
 
 A plan whose `outOfScope` is empty has not been thought about. Reject it, including your own.
+
+## What it covers and when to use it
+
+Build a risk-based test plan as a plan.v1 artifact, tied line by line to requirement.v1 acceptance criteria. Use when starting a test suite, when a release needs a defensible test scope, when coverage is being argued about without data, or when the suite is large but bugs still escape. Produces the not-tested list with a compensating control for every entry. Do not use for writing individual tests or for TDD discipline.
 
 ## When not to use this
 
