@@ -11,12 +11,13 @@ import { readBounded, decode } from './safe-fs.mjs';
 import { SEVERITIES, LIMITS } from './limits.mjs';
 import { safe } from './safe-text.mjs';
 import { STATE_DIRS } from '../names.mjs';
+import { isDay } from '../day.mjs';
 
 const DAY = 86_400_000;
 export const MAX_DAYS = 180;
 export const CREDENTIAL_MAX_DAYS = 90;
 export const FORMAT = 2;
-const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+const isDate = isDay;
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
 const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const rank = (s) => SEVERITIES.indexOf(s);

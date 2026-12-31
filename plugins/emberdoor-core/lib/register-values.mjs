@@ -25,11 +25,11 @@ import { confineTarget } from './check-kinds.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
 import { clean, cut } from './printable.mjs';
 import { readBytes, why } from './read-whole.mjs';
+import { isDay } from './day.mjs';
 
 export { clean };
 
 export const DAY_MS = 86_400_000;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const SHOW_MAX = 100;
 const PATTERN_VALUE_MAX = 200;
@@ -62,9 +62,7 @@ export function isFilled(v) {
 }
 
 export function isDate(v) {
-  if (typeof v !== 'string' || !DATE.test(v)) return false;
-  const t = Date.parse(`${v}T00:00:00Z`);
-  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
+  return isDay(v);
 }
 
 export function instant(v) {

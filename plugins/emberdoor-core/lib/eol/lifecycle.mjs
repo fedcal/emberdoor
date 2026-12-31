@@ -1,3 +1,5 @@
+import { isDay } from '../day.mjs';
+
 /**
  * The dated support table, data/stack-lifecycle.json, and the one question it answers:
  * is this version still supported, and until when? Node standard library only.
@@ -32,7 +34,7 @@ const URL_OK = /^https:\/\/[^\s"'<>`\\]{4,300}$/;
 const STATES = ['supported', 'ended', 'planned'];
 const DAY_MS = 86_400_000;
 
-export const isDay = (v) => typeof v === 'string' && DAY.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+export { isDay };
 const isDate = (v) => isDay(v) || (typeof v === 'string' && MONTH.test(v));
 export const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);

@@ -16,6 +16,7 @@ import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.
 import { OVERHEAD_BUDGET, strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
+import { isDay } from './day.mjs';
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
 import { looksSecret, secretIn, secretReason, shown, shownJson, textsOf } from './write-rules.mjs';
 
@@ -1124,7 +1125,7 @@ installHookTimer();
 /* ------------------------------------------------------ schema validation */
 
 const FORMATS = {
-  date: (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)),
+  date: isDay,
   'date-time': (v) => !Number.isNaN(Date.parse(v)),
   uri: (v) => /^[a-z][a-z0-9+.-]*:/i.test(v),
 };
