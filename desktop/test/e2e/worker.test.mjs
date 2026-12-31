@@ -48,7 +48,7 @@ describe('from a desk to its worker and to the passages', { skip }, () => {
     await s.app.evaluate(({ ipcMain }, data) => {
       ipcMain.removeHandler('workspace.read');
       ipcMain.handle('workspace.read', () => ({ ok: true, data }));
-    }, { desks, last: null });
+    }, { desks, last: null, programs: [], asks: [] });
     await send('workspace');
   }
   /** Presses Tab as a person does, until this control has the keyboard. */

@@ -18,14 +18,15 @@ describe('the workspace', { skip }, () => {
   let s;
   const refused = [];
   /** Answers with these desks from now on, and tells the window that something has changed, as the computer's side does. */
-  async function tell(desks) {
+  async function tell(desks, programs = []) {
     await s.app.evaluate(({ ipcMain, BrowserWindow }, data) => {
       ipcMain.removeHandler('workspace.read');
       ipcMain.handle('workspace.read', () => ({ ok: true, data }));
       globalThis.told = (globalThis.told ?? 0) + 1;
       BrowserWindow.getAllWindows()[0].webContents.send('news', 'workspace', globalThis.told);
-    }, { desks, last: null });
-    await s.page.locator(desks.length ? `[data-desk="${desks.at(-1).id}"][data-state="${desks.at(-1).state}"]` : '#workspace-empty-title').waitFor();
+    }, { desks, last: null, programs, asks: [] });
+    const shown = programs.length ? '#workspace-program' : '#workspace-empty-title';
+    await s.page.locator(desks.length ? `[data-desk="${desks.at(-1).id}"][data-state="${desks.at(-1).state}"]` : shown).waitFor();
   }
   const moving = () => s.script("document.getAnimations().filter((one) => one instanceof CSSAnimation && one.effect.target?.closest?.('.fg') && one.playState === 'running').length");
   before(async () => {
@@ -41,6 +42,18 @@ describe('the workspace', { skip }, () => {
   test('without desks the house is dark, and nothing moves', async () => {
     await s.page.locator('#workspace-empty-title').waitFor();
     assert.equal(await moving(), 0);
+  });
+
+  test('a program without an agent is a sentence with its phase and since when, and no figure', async () => {
+    await tell([], [{ taskId: 'github:example/orders#70', phase: 'analysis', since: now(125_000), state: 'running', agents: 'none-yet' }]);
+    const said = await s.page.locator('main').innerText();
+    assert.match(said, /Claude Code is working on the analysis, for 2 minutes\. No agent has a desk yet\./);
+    assert.doesNotMatch(said, /dark|Nobody is at work/);
+    assert.equal(await s.script("document.querySelectorAll('.fg-desk').length"), 0);
+    await loadAxe(s);
+    assert.deepEqual((await runAxe(s)).wrong, []);
+    if (process.env.PICTURES) await s.page.screenshot({ path: `${process.env.PICTURES}/workspace-program.png` });
+    await tell([]);
   });
 
   test('the sheet of the figures is accepted by the policy, and a worker that starts moves', async () => {
