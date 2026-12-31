@@ -131,6 +131,7 @@ export const MESSAGES = Object.freeze({
   'work-on-analysis-branch': ({ change }) => `change ${change} has work on the branch of the analysis, and when that began is not shown: put the work on a branch of its own`,
   'analysis-not-read': ({ file }) => `${file} could not be read as the analysis of a task: a link, a name that is not exact, two languages, or a file that is too large`,
   'versions-not-known': ({ item }) => `how many versions the analysis of ${item} had cannot be counted, so it is not known which one an answer is about`,
+  'author-not-known': ({ platform, item }) => `${platform} does not say who wrote a version of the analysis of ${item}, so it is not known whether the one who approved it wrote it`,
   'text-changed-after-yes': ({ platform, item }) => `the title or the text of ${item} is not the one that was approved with its analysis. ${platform} does not say when it changed: another yes is needed`,
   'credential-refused': ({ platform }) => `${platform} answered 401: the credential was refused`,
   'read-forbidden': ({ platform }) => `${platform} answered 403: the credential may not read this, or a rate limit was reached`,

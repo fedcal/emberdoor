@@ -118,11 +118,24 @@ steps:
 
 Here the step `unit` read the three numbers from the report of your test runner. Written by hand they prove nothing. One test skipped or none run is not a pass.
 
+**The counts are what somebody said.** Whoever can write a status on the repository can state any count, and Emberdoor does not look at who posted it. A kind of test cannot begin with `check-` or `status-`.
+
 **Not known from GitHub, and never guessed:** which build runs in an environment, who approved a deployment and when, a change that was linked to the issue by hand, and whether the target branch
 moved on after the checks. For the last one, turn on *Require branches to be up to date before merging*. A task with more than 25 pushes, or a list that is longer than one run reads, is
 exit code 2. One run makes at most 100 calls, so name one task at a time in a project with many.
 
-A check that failed is made up for by a later pass of the check with the same name. A check that you rename while it is red keeps the task back.
+A check that failed is made up for by a later pass of the check with the same name, in the same pipeline. A check that you rename while it is red keeps the task back.
+A pipeline of GitHub Actions that ended without a job, with an error or waiting for an approval, keeps it back too. After you run a red pipeline again, the task waits until the whole pipeline has ended.
+
+**What `mergeable` does not say:**
+
+- that GitHub lets the change be merged: a draft, or a change with conflicts, can reach it;
+- that the pipeline of another app has run: one that is queued and has shown no check is not waited for;
+- that somebody with the right to write opened the change. In a public repository of an organisation a member who can only read may open one from an existing branch, with `Closes #70` in it;
+- that the counts came before the merge: counts said after it give `mergeable` and `merged`, dated at the counts.
+
+With `tasks.json`, a credential that may not read the contents of the repository looks the same as a task without an analysis. A yes is not judged when GitHub names no account for who wrote the analysis
+and more than one person is known, and a document larger than 64 KiB is not read: both are exit code 2.
 
 ## Your own names
 

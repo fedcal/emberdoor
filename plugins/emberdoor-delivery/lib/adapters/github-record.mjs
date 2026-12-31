@@ -46,13 +46,21 @@ export function create({ tenant, client, kernel, now = null }) {
     if (project !== null && !same(project, repository)) unknown('items-in-another-repository');
   }
 
+  /** A list that comes with its own count: when the two differ, a part is missing. */
+  async function counted(path, field, what) {
+    let total = null;
+    const list = await ask.list('task.read', path, what, { pick: (d) => { total = d.total_count; return d[field]; } });
+    return list.length === total ? list : unknown('facts-not-whole', { what });
+  }
+
   const checked = new Map();
   /** What the platform says of one commit, and the candidate that it makes. */
   function commitClosely(commit) {
     if (!checked.has(commit)) checked.set(commit, (async () => {
       const at = `/commits/${commit}`;
-      const runs = await ask.list('task.read', `${at}/check-runs?filter=all`, `checks on ${commit}`, { pick: (d) => d.check_runs });
-      const suites = await ask.list('task.read', `${at}/check-suites`, `checks on ${commit}`, { pick: (d) => d.check_suites });
+      // The pipelines first: one that says it has ended then has all its jobs in the list that is read after it.
+      const suites = await counted(`${at}/check-suites`, 'check_suites', `checks on ${commit}`);
+      const runs = await counted(`${at}/check-runs?filter=all`, 'check_runs', `checks on ${commit}`);
       const statuses = await ask.list('task.read', `${at}/statuses`, `statuses on ${commit}`);
       const { tests, receipt } = checksOf({ runs, suites, statuses }, commit) ?? shape();
       if (!receipt) return { tests, candidates: [] };

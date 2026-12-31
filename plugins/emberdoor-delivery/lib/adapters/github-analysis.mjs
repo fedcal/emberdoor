@@ -21,7 +21,8 @@ import { accountOf, changeOf, isCommit, isObject, isTime } from './github-facts.
 import { unknown } from './github-ask.mjs';
 
 const FILES = Object.freeze({ en: 'analysis.md', it: 'analisi.md' });
-const MOST = Object.freeze({ versions: 30, answers: 50 });
+// The reader of the kernel takes a time that grows with the square of some lines, so the size of a document has a limit.
+const MOST = Object.freeze({ versions: 30, answers: 50, bytes: 65_536 });
 const NOTHING = Object.freeze({ analyses: [], texts: [], approvals: [] });
 
 const digestOf = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
@@ -77,6 +78,7 @@ async function versionsOf(ask, { key, folder, tip, document, kernel }) {
   for (const c of mine.toReversed()) {
     if (!isCommit(c?.sha) || !isTime(c.commit?.committer?.date)) unknown('answer-shape');
     const file = await fileAt(ask, document.path, c.sha);
+    if (file && file.bytes.length > MOST.bytes) unknown('analysis-not-read', { file: document.path });
     if (file) found.push({ ...file, at: c.commit.committer.date, author: accountOf(c.author) });
   }
   if (found.at(-1)?.id !== document.id) unknown('versions-not-known', { item: key });
@@ -107,6 +109,17 @@ function textsOf({ key, issue, rules, isBegun }, analyses, approvals) {
   return mine.filter((a) => a.answer === 'yes').map((a) => ({ digest: a.task, at: a.at, ref: `text/${key}/${a.number}` }));
 }
 
+/**
+ * A commit whose address is linked to no account has no author here. Where more than one person is known, the one who said yes
+ * may be the one who wrote it, so the yes cannot be judged.
+ */
+function authorsAreShown({ key, issue, rules }, analyses, approvals) {
+  const isListed = (by) => rules.approvers.some((who) => sameAccount(who, by));
+  if (analyses.every((a) => a.authors.length) || !approvals.some((a) => a.answer === 'yes' && isListed(a.by))) return;
+  const people = [...(rules.members ?? []), ...rules.approvers, ...(issue.assignees ?? []).map(accountOf), ...analyses.flatMap((a) => a.authors)].filter(Boolean);
+  if (people.some((a) => !sameAccount(a, people[0]))) unknown('author-not-known', { item: key });
+}
+
 export async function readAnalysis(given) {
   const { ask, key, repository, kernel } = given;
   const folder = `docs/tasks/${key}`;
@@ -117,5 +130,6 @@ export async function readAnalysis(given) {
   if (!tip) unknown('versions-not-known', { item: key });
   const analyses = await versionsOf(ask, { ...given, folder, tip, document });
   const approvals = await answersOf(ask, { ...given, folder, tip });
+  authorsAreShown(given, analyses, approvals);
   return { analyses, approvals, texts: textsOf(given, analyses, approvals) };
 }

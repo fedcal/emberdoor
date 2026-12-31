@@ -20,11 +20,13 @@ import { createHash } from 'node:crypto';
 import { isCommit, isId, isObject, isTime } from './github-facts.mjs';
 
 const COUNTS = /^ran (\d{1,7}), failed (\d{1,7}), skipped (\d{1,7})$/;
-const OWN = /^emberdoor\/tests\/([a-z0-9][a-z0-9-]{0,62})$/;
+// `check-` and `status-` begin the kinds that are made here: a status that could take one would hide a red check.
+const OWN = /^emberdoor\/tests\/(?!(?:check|status)-)([a-z0-9][a-z0-9-]{0,62})$/;
 const PIPELINE = 'github-actions';
 const RED = ['failure', 'timed_out', 'startup_failure', 'error'];
 /** These did not run. The platform lets a change be merged with them, and they prove nothing either way. */
 const NOT_RUN = ['skipped', 'neutral'];
+const isHarmless = (said) => said === 'success' || NOT_RUN.includes(said);
 
 const short = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 const byTime = (time) => (a, b) => (a[time] < b[time] ? -1 : a[time] > b[time] ? 1 : a.id - b.id);
@@ -64,7 +66,20 @@ function runOf(x) {
 
 function suiteOf(x) {
   if (!isObject(x) || !isId(x.id) || !isTime(x.created_at)) return null;
-  return { id: x.id, at: x.created_at, isDone: x.status === 'completed', isPipeline: x.app?.slug === PIPELINE };
+  return { id: x.id, at: x.created_at, isDone: x.status === 'completed', said: x.conclusion ?? null, isPipeline: x.app?.slug === PIPELINE };
+}
+
+/**
+ * A job that was not run again is listed once more: a new id, the same pipeline, name, times and conclusion. It is one check, and
+ * the first id is kept. A run that has not ended is never taken for another.
+ */
+function once(runs) {
+  const seen = new Map();
+  for (const run of [...runs].sort((a, b) => a.id - b.id)) {
+    const key = run.to ? JSON.stringify([run.suite, run.name, run.from, run.to, run.said]) : run.id;
+    if (!seen.has(key)) seen.set(key, run);
+  }
+  return [...seen.values()];
 }
 
 /**
@@ -102,14 +117,30 @@ function statusOf(x) {
 
 /* ------------------------------------------------------------------ the receipt */
 
-/** When a pipeline came to its end for the first time, or null while it has not. A run that is made again does not undo that. */
+/** The attempts of each job of one pipeline, the earliest first. */
+function attemptsIn(runs) {
+  const jobs = new Map();
+  for (const run of runs) jobs.set(run.kind, [...(jobs.get(run.kind) ?? []), run]);
+  return [...jobs.values()];
+}
+
+/**
+ * When a pipeline came to its end, or null while that is not shown. Between two jobs every check that is there has ended, and only
+ * the pipeline says that no more will come. When it works again, an end is shown only if the first attempt of each job was good:
+ * then it had ended, and that time stays. After a red one, the jobs that waited for it are not all there until the pipeline says so.
+ */
 function endOf(suite, runs) {
-  const mine = runs.filter((r) => r.suite === suite.id);
-  const first = [...new Map(mine.toReversed().map((r) => [r.name, r])).values()];
-  const isAgain = first.length < mine.length;
-  // Between two jobs every check that is there is done, and only the pipeline itself says that more will come.
-  if (!first.every((r) => r.to) || !(suite.isDone || isAgain)) return null;
-  return first.map((r) => r.to).sort().at(-1) ?? suite.at;
+  const jobs = attemptsIn(runs.filter((r) => r.suite === suite.id));
+  if (!jobs.length) return null;
+  const isFirstGood = jobs.every(([first]) => first.to && isHarmless(first.said));
+  if (!suite.isDone && !(isFirstGood && jobs.some((attempts) => attempts.length > 1))) return null;
+  // The end of each job: its first attempt that passed, so that a run made later does not move it, or one that did not have to run.
+  const ends = jobs.map((attempts) => {
+    if (isFirstGood) return attempts[0].to;
+    const last = attempts.at(-1);
+    return (attempts.find((r) => r.said === 'success') ?? (isHarmless(last.said) ? last : null))?.to ?? null;
+  });
+  return ends.includes(null) ? null : ends.sort().at(-1);
 }
 
 /** The last one of each kind among those that were there at `time`. */
@@ -117,8 +148,9 @@ const lastOfEach = (list, key) => [...new Map(list.map((x) => [x[key], x])).valu
 
 function receiptOf(runs, suites, statuses) {
   if (!runs.every((r) => suites.some((s) => s.id === r.suite))) return null;
-  // An app that is installed and has nothing to say keeps an empty suite for ever; a pipeline that has just begun is empty as well.
-  const pipelines = suites.filter((s) => runs.some((r) => r.suite === s.id) || (s.isPipeline && !s.isDone)).map((s) => ({ ...s, end: endOf(s, runs) }));
+  // An app that is installed and has nothing to say keeps an empty suite for ever. A pipeline without a job has just begun, never
+  // started or waits for an approval: only one that says that all went well, or that it had nothing to do, is left out.
+  const pipelines = suites.filter((s) => runs.some((r) => r.suite === s.id) || (s.isPipeline && !(s.isDone && isHarmless(s.said)))).map((s) => ({ ...s, end: endOf(s, runs) }));
   const isGood = (time) => {
     const begun = runs.filter((r) => !r.from || r.from <= time);
     const now = lastOfEach(begun, 'kind');
@@ -136,7 +168,7 @@ function receiptOf(runs, suites, statuses) {
 export function checksOf(given, commit) {
   const [read, suites, statuses] = [given.runs.map(runOf), given.suites.map(suiteOf), given.statuses.map(statusOf)];
   if ([read, suites, statuses].some((list) => list.includes(null))) return null;
-  const runs = placed(read);
+  const runs = placed(once(read));
   const said = [...statuses].sort((a, b) => (a.test.at < b.test.at ? -1 : a.test.at > b.test.at ? 1 : a.id - b.id));
   const tests = [...runs.filter((r) => r.to && !NOT_RUN.includes(r.said)).map(resultOf), ...said.filter((s) => !s.isPending).map((s) => s.test)];
   return { tests: tests.map((t) => ({ ...t, commit })), receipt: receiptOf(runs, suites, said) };

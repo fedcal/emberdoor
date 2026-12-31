@@ -26,7 +26,8 @@ export function createAsk({ repository, client }) {
   async function one(operation, path, { absent = false } = {}) {
     if (!kept.has(path)) kept.set(path, client.request(operation, `${base}${path}`));
     const r = await kept.get(path);
-    if (r.status === 'ok') return r.data;
+    // An answer with nothing in it says nothing, also where "not there" would be an answer.
+    if (r.status === 'ok') return r.data ?? unknown('answer-shape');
     if (r.status === 'not-found') return absent ? null : unknown('part-not-found');
     throw new Unknown(r.reason);
   }

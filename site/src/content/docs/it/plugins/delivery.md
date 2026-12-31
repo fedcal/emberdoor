@@ -118,11 +118,24 @@ steps:
 
 Qui il passo `unit` ha letto i tre numeri dal rapporto del programma che esegue i test. Scritti a mano non dimostrano nulla. Un test saltato o nessun test eseguito non valgono come superati.
 
+**I conteggi sono quello che qualcuno ha detto.** Chiunque possa scrivere uno stato sul repository può dichiarare qualsiasi conteggio, ed Emberdoor non guarda chi l'ha scritto. Un tipo di test non può cominciare con `check-` o `status-`.
+
 **Non noti da GitHub, e mai indovinati:** quale build gira in un ambiente, chi ha approvato un deployment e quando, una modifica collegata a mano alla issue, e se il branch di destinazione è
 andato avanti dopo i controlli. Per quest'ultimo attiva *Require branches to be up to date before merging*. Un'attività con più di 25 push, o un elenco più lungo di quanto una esecuzione
 legge, dà codice di uscita 2. Una esecuzione fa al massimo 100 chiamate, quindi in un progetto con molte attività indicane una alla volta.
 
-Un controllo fallito è compensato da un successo più recente del controllo con lo stesso nome. Se lo rinomini mentre è rosso, l'attività resta ferma.
+Un controllo fallito è recuperato da un successivo esito positivo del controllo con lo stesso nome, nella stessa pipeline. Un controllo che rinomini mentre è rosso trattiene l'attività.
+Anche una pipeline di GitHub Actions finita senza alcun job, per un errore o in attesa di un'approvazione, la trattiene. Se rilanci una pipeline rossa, l'attività aspetta che tutta la pipeline sia finita.
+
+**Che cosa `mergeable` non dice:**
+
+- che GitHub permetta di unire la modifica: una bozza, o una modifica con conflitti, può raggiungerlo;
+- che la pipeline di un'altra app sia stata eseguita: una in coda che non ha ancora mostrato controlli non viene aspettata;
+- che la modifica l'abbia aperta qualcuno con il diritto di scrivere. In un repository pubblico di un'organizzazione un membro che può solo leggere può aprirne una da un branch esistente, con `Closes #70`;
+- che i conteggi siano arrivati prima dell'unione: se arrivano dopo danno `mergeable` e `merged`, con la data dei conteggi.
+
+Con `tasks.json`, una credenziale che non può leggere il contenuto del repository appare come un'attività senza analisi. Un sì non viene giudicato quando GitHub non indica alcun account per chi ha scritto l'analisi
+e le persone note sono più di una, e un documento più grande di 64 KiB non viene letto: in entrambi i casi il codice di uscita è 2.
 
 ## I nomi del tuo progetto
 
