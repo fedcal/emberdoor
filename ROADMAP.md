@@ -1954,8 +1954,8 @@ its `class` and `certifiable` values are `[UNVERIFIED]` until M71 reads them.
 #### 4.14.5 Every domain, every standard: the catalogue seed
 
 These rows seed the catalogue. **Editions are given only where they were read on the publisher's
-page**: on 2026-11-29 by research-04 (S1, through committee.iso.org, because www.iso.org returns
-HTTP 403 to automated clients), or on 2026-12-05 for this revision (marked ‡, source register
+page**: on 2026-11-29 by research-04 (S1, on the ISO site; since 2026-12-31 ISO facts are read only
+in ISO Open Data and named by identifier), or on 2026-12-05 for this revision (marked ‡, source register
 below). Every other row carries a number only, and M71 reads it. Class codes: `mss`, `req`
 (requirements), `gui` (guidance), `fwk` (framework), `law`. Certifiable codes: **C** certification,
 **A** attestation or assessment, **S** self-declared, **—** none.
@@ -2001,16 +2001,16 @@ publisher's own page, not in a search summary.
 
 | Ref | Source | What was read | Tier |
 |---|---|---|---|
-| R2c-19011 | committee.iso.org/standard/19011 | ISO 19011:2026, ed. 4, stage 60.60 dated 2026-05-27; ISO 19011:2018 withdrawn | S1 |
-| R2c-10002 | committee.iso.org/standard/10002 | ISO 10002:2018, ed. 3, stage 90.93 (confirmed) dated 2023-12-11 | S1 |
-| R2c-30414 | committee.iso.org/standard/30414 | ISO 30414:2025, ed. 2, stage 60.60 dated 2025-08-25; 2018 edition withdrawn | S1 |
-| R2c-27031 | committee.iso.org/standard/27031 | ISO/IEC 27031:2025, ed. 2, stage 60.60 dated 2025-05-16; 2011 edition withdrawn | S1 |
+| R2c-19011 | ISO 19011:2026; edition and stage read again on 2026-12-31 in ISO Open Data, file of 2026-12-09 | ISO 19011:2026, ed. 4, stage 60.60 dated 2026-05-27; ISO 19011:2018 withdrawn | S1 |
+| R2c-10002 | ISO 10002:2018; edition and stage read again on 2026-12-31 in ISO Open Data, file of 2026-12-09 | ISO 10002:2018, ed. 3, stage 90.93 (confirmed) dated 2023-12-11 | S1 |
+| R2c-30414 | ISO 30414:2025; edition and stage read again on 2026-12-31 in ISO Open Data, file of 2026-12-09 | ISO 30414:2025, ed. 2, stage 60.60 dated 2025-08-25; 2018 edition withdrawn | S1 |
+| R2c-27031 | ISO/IEC 27031:2025; edition and stage read again on 2026-12-31 in ISO Open Data, file of 2026-12-09 | ISO/IEC 27031:2025, ed. 2, stage 60.60 dated 2025-05-16; 2011 edition withdrawn | S1 |
 | R2c-80053 | csrc.nist.gov/pubs/sp/800/53/r5/upd1/final | SP 800-53 Rev. 5; release 5.2.0 issued 2025-08-27 | S1 |
 | R2c-AIRMF | nist.gov/itl/ai-risk-management-framework | AI RMF 1.0 released 2023-01-26, "being revised"; NIST AI 600-1 released 2024-07-26 | S1 |
 | R2c-T10 | top10.owasp.org | the site redirects to "OWASP Top 10:2025"; no release date shown | S2 |
 | R2c-WCAG | w3.org/TR/WCAG22 | W3C Recommendation, version dated 12 December 2024 | S1 |
 
-Tried and **not** read: committee.iso.org shortlinks for ISO 20400, 37002, 56001, 26000, 38500,
+Tried and **not** read: short links of the ISO site for ISO 20400, 37002, 56001, 26000, 38500,
 29147, 15489 and 55001 returned HTTP 400; the OWASP MASVS page did not show a version in the part
 read. Those rows stay †.
 
@@ -4703,7 +4703,8 @@ partially covered** (this phase's baseline) to every catalogue row that meets th
 
 **Shared rules:**
 
-- Editions are as read in the ISO catalogue on 2026-11-29, through committee.iso.org (S1, `high`).
+- Editions are as read in the ISO catalogue on 2026-11-29 (S1, `high`). ISO Open Data is the source since
+  2026-12-31.
   Editions added by revision 2c were read on 2026-12-05 by the same route (§4.14.5).
 - Crosswalks carry a named, dated source. The AICPA 2018 mappings are never used for 27001:2022 or
   CSF 2.0 (FM-2).
@@ -4977,9 +4978,8 @@ certified.
 
 **Scope:**
 
-- A research task first, by `domain-researcher`, one row at a time, through committee.iso.org for
-  ISO (www.iso.org returns HTTP 403 to automated clients) and through each publisher's own page
-  otherwise. Every `certifiable` value is checked by `evidence-verifier`.
+- A research task first, by `domain-researcher`, one row at a time, through ISO Open Data for ISO
+  (no program opens the ISO site) and through each publisher's own page otherwise. Every `certifiable` value is checked by `evidence-verifier`.
 - `plugins/emberdoor-standards/data/standards-catalogue.json` **(new; data)** with the §4.14.1 fields,
   seeded from §4.14.5 and from the M55–M62 packs.
 - `plugins/emberdoor-standards/scripts/catalogue-lint.mjs` **(new)**, exits 0, 1 and 2.

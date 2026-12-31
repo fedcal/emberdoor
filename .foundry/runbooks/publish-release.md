@@ -631,8 +631,10 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     passing the directory reports `MODULE_NOT_FOUND`.
 17. **`base` matters for Pages project sites.** With `base: ''`, every internal link must
     include it. A link written as `/en/start/` 404s in production while working in `astro dev`.
-18. **Some official sources block automated checks** (403 from `hhs.gov`, `iso.org`). A 403 is not a
+18. **Some official sources block automated checks** (403 from `hhs.gov`). A 403 is not a
     dead link, but it is also not verification: annotate it rather than claiming the URL was checked.
+    The ISO site is never opened by a program and never linked: name a standard by its number, and take
+    its edition and dates from ISO Open Data (decided by the maintainer on 2026-12-31).
 19. **Writing the documentation from the source is a code review.** Drafting the reference pages
     against the implementation surfaced seven defects the test suite did not: an expired override still
     suppressing a gate, facts that failed their own schema, an index that exceeded the budget it
