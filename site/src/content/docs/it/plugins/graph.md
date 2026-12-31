@@ -62,13 +62,18 @@ Lo script del plugin dà le stesse risposte senza il kernel: `node scripts/graph
 | `build` | salva il grafo; `--check` non scrive nulla ed esce con 1 e il primo percorso diverso |
 
 `--budget <token>` limita la risposta e dice quante righe ha lasciato fuori. La cifra è una stima: caratteri diviso quattro.
-`--json` dà le stesse relazioni con le loro prove.
+`--json` dà le stesse relazioni con le loro prove, tutte: `--budget` non lo accorcia.
 
 | Uscita | Significato |
 |---|---|
 | 0 | risposta data; `status`: aggiornato |
 | 1 | nessun file con quel nome, o più di uno; un file modificato che non è nel grafo; `status`: vecchio |
-| 2 | non misurabile: nessun grafo, albero cambiato, un linguaggio di cui non si leggono gli import, una parte che non è stato possibile leggere |
+| 2 | non misurabile: nessun grafo, albero cambiato, un linguaggio di cui non si leggono gli import, una parte che non è stato possibile leggere, oppure nessun risultato mentre qualcosa che poteva contenerlo non è stato letto |
+
+"0 file(s) reached" e "no file in the graph imports it" compaiono solo quando ogni file che poteva contenere l'import è stato
+letto fino in fondo. Basta un import calcolato, un alias non indicato o una cartella esclusa perché una risposta vuota diventi
+uscita 2, con il motivo nelle note. Una lacuna in un linguaggio non tocca le domande su un altro: un import JavaScript non può
+nasconderne uno Python.
 
 ## Salvare il grafo, oppure no
 
@@ -83,8 +88,12 @@ l'albero produce non risponde e nomina i file cambiati. `--allow-stale` risponde
 `STALE`.
 
 Il grafo si può includere nel repository. Non contiene orari né percorsi del tuo computer, e i file ignorati da git non lo
-cambiano: `emberdoor graph build --check` nella CI trova un grafo non aggiornato. Per tenerlo fuori da git imposta
-`graph.artifact` su `ignored`.
+cambiano: `emberdoor graph build --check` nella CI trova un grafo non aggiornato. Un file nuovo che non hai ancora aggiunto a git
+è nel tuo grafo e in nessun clone, quindi lì il controllo fallirebbe: `build` nomina questi file. Per tenere il grafo fuori da
+git imposta `graph.artifact` su `ignored`.
+
+`emberdoor doctor` non legge nessun file dell'albero. Confronta dimensione e data dei file elencati nel grafo con quelle
+dell'ultima costruzione, quindi non vede i file aggiunti dopo; `emberdoor graph status` sì.
 
 ## Impostazioni
 
@@ -101,7 +110,7 @@ In `.emberdoor/config.json`, sotto `graph`:
 ## Che cosa non viene mai letto
 
 I file ignorati da git, i collegamenti simbolici, i repository annidati, `node_modules`, i file oltre il limite di dimensione
-e i nomi che di solito contengono segreti (`.env`, chiavi, file di credenziali, una cartella `secrets`). Un file con un nome
+e i nomi che di solito contengono segreti (`.env`, chiavi, file di password e di credenziali, una cartella `secret` o `secrets`). Un file con un nome
 sensibile non viene aperto e il suo nome non viene stampato.
 
 Il grafo contiene nomi, non contenuti: percorsi, titoli e nomi di pacchetti. Un titolo o un nome di pacchetto con la forma di
@@ -122,9 +131,9 @@ Ogni limite è mostrato da un test con quel nome in [`limits.test.mjs`](https://
 | Non esistono relazioni di simboli, chiamate o ereditarietà. | `there is no symbol, call or inheritance edge` |
 | La ricerca per nome non capisce il significato: `find authentication` non trova `login.mjs`. | `a name search has no notion of meaning` |
 | Un elenco di impatto dice dove guardare, non prova che il resto funzioni ancora. Il codice che apre un file con un nome calcolato non c'è. | `an impact list is a place to look, not proof that nothing else breaks` |
-| Un import calcolato, un alias che non hai indicato, un carattere jolly o un nome presente in due cartelle viene contato in una nota, non seguito. | `an import that cannot be proven is counted, not followed` |
-| Le classi Java dello stesso package si usano senza import, e quell'uso non si vede. | `Java classes of one package use each other without an import` |
-| Due percorsi diversi solo per maiuscole e minuscole sono due file. Un sistema che non le distingue ne tiene uno solo, quindi il suo grafo è diverso da quello di Linux. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
+| Un import calcolato, un alias che non hai indicato, un carattere jolly, un nome presente in due cartelle o un nome Python trovato solo dentro un package viene contato in una nota, non seguito. Una risposta che non trova nulla risulta allora non misurabile. | `an import that cannot be proven is counted, not followed` |
+| Le classi Java dello stesso package si usano senza import, e quell'uso non si vede: se accanto c'è un'altra classe, una risposta vuota risulta non misurabile. | `Java classes of one package use each other without an import` |
+| Due percorsi diversi solo per maiuscole e minuscole sono due file, e un import con le maiuscole sbagliate viene contato come `similar-name`. Un sistema che non le distingue ne tiene uno solo, quindi il suo grafo è diverso da quello di Linux. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | I fine riga fanno parte del file. Un checkout che li riscrive dà un altro grafo: se il grafo è nel repository, fissali in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
 | Fuori da un repository git non si applicano regole di esclusione. | `outside a git repository no ignore rules apply` |
 

@@ -62,13 +62,17 @@ The plugin's own script gives the same answers without the kernel: `node scripts
 | `build` | stores the graph; `--check` writes nothing and exits 1 with the first path that differs |
 
 `--budget <tokens>` caps an answer and says how many lines were left out. The figure is an estimate: characters divided by
-four. `--json` gives the same edges with their evidence.
+four. `--json` gives the same edges with their evidence, all of them: `--budget` does not shorten it.
 
 | Exit | Meaning |
 |---|---|
 | 0 | answered; `status`: fresh |
 | 1 | no file of that name, or several; a changed file that is not in the graph; `status`: stale |
-| 2 | could not measure: no graph, a changed tree, a language whose imports are not read, a scope that could not be read whole |
+| 2 | could not measure: no graph, a changed tree, a language whose imports are not read, a scope that could not be read whole, or nothing found while something that could hold the answer was not read |
+
+"0 files reached" and "no file imports it" are said only when every file that could hold the import was read to its end. One
+computed import, one unmapped alias or one excluded folder is enough to turn an empty answer into exit 2, with the reason in
+its notes. A gap in one language does not affect a question about another: a JavaScript import cannot hide a Python one.
 
 ## Store the graph, or do not
 
@@ -82,8 +86,12 @@ A stored graph is checked before every answer: the tree is read again, and a gra
 gives answers nothing and names the changed files. `--allow-stale` answers all the same, under a first line reading `STALE`.
 
 The graph can be committed. It holds no time and no path of your computer, and files that git ignores do not change it, so
-`emberdoor graph build --check` in CI finds a graph that is out of date. To keep it out of git, set `graph.artifact` to
-`ignored`.
+`emberdoor graph build --check` in CI finds a graph that is out of date. A new file you have not added to git is in your graph
+and in nobody's clone, so the check would fail there: `build` names such files. To keep the graph out of git, set
+`graph.artifact` to `ignored`.
+
+`emberdoor doctor` reads no file of the tree. It compares the size and time of the files the graph lists with those of the last
+build, so it does not see files added since; `emberdoor graph status` does.
 
 ## Settings
 
@@ -100,7 +108,7 @@ In `.emberdoor/config.json`, under `graph`:
 ## What is never read
 
 Files ignored by git, links, nested repositories, `node_modules`, files over the size limit, and names that usually hold
-secrets (`.env`, keys, credential files, a `secrets` folder). A file with a sensitive name is not opened and its name is not
+secrets (`.env`, keys, password and credential files, a `secret` or `secrets` folder). A file with a sensitive name is not opened and its name is not
 printed.
 
 The graph holds names, not contents: paths, headings and package names. A heading or package name shaped like a credential is
@@ -120,9 +128,9 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 | There is no symbol, call or inheritance edge. | `there is no symbol, call or inheritance edge` |
 | Name matching has no notion of meaning: `find authentication` does not find `login.mjs`. | `a name search has no notion of meaning` |
 | An impact list is a place to look, not proof that nothing else breaks. Code that opens a file by a computed name is not in it. | `an impact list is a place to look, not proof that nothing else breaks` |
-| A computed import, an alias you have not mapped, a wildcard or a name that two folders hold is counted in a note, not followed. | `an import that cannot be proven is counted, not followed` |
-| Java classes of one package use each other without an import, and that use is not seen. | `Java classes of one package use each other without an import` |
-| Two paths that differ only by case are two files. A system that ignores case keeps only one of them, so its graph differs from the one Linux gives. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
+| A computed import, an alias you have not mapped, a wildcard, a name that two folders hold or a Python name found only inside a package is counted in a note, not followed. An answer that finds nothing is then could-not-measure. | `an import that cannot be proven is counted, not followed` |
+| Java classes of one package use each other without an import, and that use is not seen: with another class beside it, an empty answer is could-not-measure. | `Java classes of one package use each other without an import` |
+| Two paths that differ only by case are two files, and an import with the wrong case is counted as `similar-name`. A system that ignores case keeps only one of them, so its graph differs from the one Linux gives. | `two paths that differ only by case are two files, and a system that ignores case keeps one` |
 | Line endings are part of a file. A checkout that rewrites them gives another graph, so with a tracked graph set them in `.gitattributes`. | `line endings are part of a file, so a checkout that rewrites them gives another graph` |
 | Outside a git repository no ignore rules apply. | `outside a git repository no ignore rules apply` |
 
