@@ -103,7 +103,9 @@ identificativi e numeri. La pagina aperta fa lo stesso se il progetto lo chiede 
 `emberdoor statusline` stampa una riga per la barra di stato di Claude Code: se i gate sono attivi, quanti
 agenti ti hanno chiesto qualcosa, quanto è pieno il contesto, quali budget di token sono stati superati, l'ultimo gate
 intervenuto. `emberdoor profile --statusline` mostra la modifica alle impostazioni del progetto e poi la esegue. La riga
-funziona anche senza questo plugin, e in quel caso non dice chi ti ha chiesto qualcosa.
+funziona anche senza questo plugin, e in quel caso non dice chi ti ha chiesto qualcosa. Quando un file di impostazioni
+di Claude Code non si può leggere, la riga riporta `not read:` con il nome del file, e anche allora non dice chi ti ha
+chiesto qualcosa.
 
 ## Scegliere tra bozze disegnate
 

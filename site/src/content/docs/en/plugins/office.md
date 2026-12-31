@@ -101,7 +101,8 @@ and numbers only. The open page does the same if the project asks for it in `.em
 `emberdoor statusline` prints one line for the status line of Claude Code: whether the gates are on, how many
 agents asked you, how full the context is, which token budgets were passed, the last gate that spoke.
 `emberdoor profile --statusline` shows the change to the project's settings and then makes it. The line works without this
-plugin too, and then leaves out who asked.
+plugin too, and then leaves out who asked. When a Claude Code settings file cannot be read, the line says
+`not read:` with its name, and also leaves out who asked.
 
 ## Choose between mockups
 
