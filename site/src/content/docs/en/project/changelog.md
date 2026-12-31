@@ -21,6 +21,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   footer too; tables and code keep their width. Thanks to
   [@riteshyadav33302111-cell](https://github.com/riteshyadav33302111-cell), who measured the problem in English and
   Italian and proposed the fix (#319).
+- **The home page no longer scrolls sideways in a window 320 px wide.**
 
 ## [0.3.9] — 2026-12-31
 

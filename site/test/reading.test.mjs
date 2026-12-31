@@ -1,5 +1,5 @@
 // The built pages stay readable (#313): no line of body text over 80 characters, one size in the footer or
-// two clearly apart. Needs the build (cd site && npm run build) and a Chromium browser already installed.
+// two clearly apart, no sideways scroll on the home page. Needs the build (cd site && npm run build) and a Chromium browser already installed.
 // Run: node --test site/test/reading.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -31,4 +31,11 @@ test('body lines stay within 80 characters and the footer sizes are not nearly t
   assert.deepEqual(rows.flatMap((r) => r.long.map((l) => `${r.page} at ${r.width}: ${l.length} in ${l.path}: ${l.text}`)), []);
   const near = rows.filter((r) => r.footerSizes.some((size, i) => i && size / r.footerSizes[i - 1] < APART));
   assert.deepEqual(near.map((r) => `${r.page} at ${r.width}: ${r.footerSizes.join(' and ')} px`), []);
+});
+
+test('the home page does not scroll sideways at 320 px (WCAG 2.2 SC 1.4.10)', { skip, timeout: 60_000 }, async () => {
+  assert.ok(built, 'site/dist is missing: build the site first');
+  assert.ok(!browser.error, browser.error);
+  const rows = await measurePages(dist, browser, ['/en/', '/it/'], [320]);
+  assert.deepEqual(rows.map((r) => `${r.page}: ${r.overflow}`), ['/en/: 0', '/it/: 0']);
 });
