@@ -1033,8 +1033,8 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
 
 - **Derives from:** episodic-memory and private-journal-mcp (local embeddings).
 - **Requirement:** a question finds a session that used other words for the same thing, on this computer only.
-- **State:** open, decided by D172 (2026-12-31): an optional module, off by default, with no dependency in the kernel and nothing
-  downloaded or sent without a yes. The design is `docs/adr/XXXX-search-past-sessions-by-meaning.md`, proposed, not built. **What it needs
+- **State:** open, decided by D172 (2026-12-31): an optional module, off by default. The kernel takes no dependency for it
+  (fact-0002). The design is `docs/adr/XXXX-search-past-sessions-by-meaning.md`, proposed, not built. **What it needs
   after that:** labelled questions from real sessions, to measure whether it finds more than words do.
 - **What the two plugins use** (read on 2026-12-31 in their source and on the model pages of huggingface.co):
 

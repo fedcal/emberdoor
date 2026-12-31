@@ -15,8 +15,8 @@
 <!-- adr.v1: context -->
 
 `emberdoor memory recall` compares words: a search for "invoice" does not find "bill" (REQ-SP-038). On 2026-12-31 the
-maintainer allowed search by meaning as an optional module, off by default, with no dependency in the kernel and nothing
-downloaded or sent without a yes (D172). Comparing meanings needs a model that turns text into numbers. The two sister
+maintainer allowed search by meaning as an optional module, off by default (D172). Two limits come from elsewhere: the kernel takes no
+runtime dependency (`fact-0002`), and nothing is downloaded or sent without the person's yes (the coordinator's condition). Comparing meanings needs a model that turns text into numbers. The two sister
 plugins use models for English only, and sessions here are partly in Italian.
 
 Not built yet. This page is the design to review first.
@@ -59,7 +59,7 @@ Nothing to build. The question that uses other words still finds nothing.
 | B | 4 | 4 | 2 | 2 | 330 |
 | C | 5 | 5 | 5 | 1 | 460 |
 
-C scores highest because it does nothing: it does not meet the requirement that the maintainer accepted. Between the two that
+C scores highest because it does nothing: it does not give the module that the maintainer allowed. Between the two that
 do, A is ahead. The scores are the author's judgement, not a measurement.
 
 ## Decision outcome
@@ -70,8 +70,20 @@ Option A. The strongest argument against it: few people have such a program, so 
 
 **Where it is declared.** In the person's own file, the one that holds the switch for the transcripts
 (`<Claude folder>/emberdoor/recall.json`), as a list: the absolute path of the program, then its arguments. No file of a project
-counts. A program inside the project is refused. It is started without a shell, with a short list of environment variables, only by
-`recall --meaning <words>`, never by a hook.
+counts. It is started without a shell, with a short list of environment variables, only by `recall --meaning <words>`, never by a hook.
+
+**So that a project cannot choose what runs.** `["python3", "search.py"]` started in the project would run the project's own
+`search.py`. Therefore:
+
+- The working folder is always the person's `<Claude folder>/emberdoor`, never the project.
+- The program and every argument that names a file are absolute paths. After links are followed, none may lead into a project: not the one
+  being searched, and not any folder that holds a state folder of ours. Otherwise nothing is started, exit 2.
+- An argument that is not an absolute path and names something that exists in the working folder is refused too.
+
+**Who may write the declaration.** Only a person, in an editor. The same file is the switch for the transcripts, and today no gate has an
+opinion when an agent writes it. Before anything is built, the write gates have to refuse that file to an agent, for every tool that writes
+and for the shell, and `recall --on` keeps asking for a terminal. A program that already runs as the person can still write it: the page
+has to say so.
 
 **What goes in** (`recall-question.v1`, JSON): the question, the number of results wanted, and the passages, each with an id and
 its text. The id is a digest of the text, so the program can keep its own numbers and not compute them again. The passages are the ones
@@ -105,7 +117,8 @@ longer than its time, or its answer does not satisfy the contract. The search by
 
 <!-- adr.v1: fitnessFunction -->
 
-Tests with stand-in programs, no model: a declaration in the project starts nothing; each row of the table above that says "refused"
+Tests with stand-in programs, no model: a declaration in the project starts nothing; a program, an argument or a link that
+leads into a project starts nothing; a file of the project with the name of an argument is not run; an agent cannot write the declaration; each row of the table above that says "refused"
 or "stopped" ends with 2 and prints none of the program's text; without a declaration nothing is started. Whether it finds more than words do is a
 separate measurement, not made, and no page may claim it before.
 
