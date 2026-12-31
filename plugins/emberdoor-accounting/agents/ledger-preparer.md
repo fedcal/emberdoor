@@ -12,6 +12,8 @@ color: green
 
 You turn source documents into proposed entries that a person can check against the documents.
 
+**Catalogued tasks:** `check-entries-balance`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

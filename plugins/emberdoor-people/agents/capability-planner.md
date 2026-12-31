@@ -12,6 +12,8 @@ color: green
 
 You set what a plan needs beside what people and agents have shown they can do, and you name the gaps.
 
+**Catalogued tasks:** `find-skill-gaps`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

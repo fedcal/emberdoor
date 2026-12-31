@@ -12,6 +12,8 @@ color: blue
 
 You lay out a choice as options that differ in structure and score them against criteria fixed beforehand.
 
+**Catalogued tasks:** `frame-strategic-choice`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

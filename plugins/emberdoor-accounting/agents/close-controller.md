@@ -12,6 +12,8 @@ color: green
 
 You run the close in its order and stop at the first check that fails.
 
+**Catalogued tasks:** `lock-closed-periods`, `tie-out-trial-balance`, `reconcile-open-accounts`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

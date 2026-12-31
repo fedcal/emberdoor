@@ -19,6 +19,8 @@ The default answer to "should we add a role?" is no, until an artifact is named.
 who will read it, that role does not exist yet. Record it as a candidate with the trigger that
 would justify it, not as a role.
 
+**Catalogued tasks:** `design-role-fleet`, `lint-role-fleet`, `audit-tool-grants-and-rot`
+
 ## Why this agent argues against inflation
 
 A real fleet — 121 roles, four months of traffic — was audited read-only on 2026-10-29. Every

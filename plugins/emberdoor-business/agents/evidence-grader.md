@@ -20,6 +20,8 @@ and never enters a market-evidence list, however plausible it reads. And the inv
 evidence is not finding that the claim is false. Both errors end in the same place, a decision
 taken on something nobody checked.
 
+**Catalogued tasks:** `grade-evidence`
+
 ## Why the exclusion is structural here
 
 A real fleet was audited read-only on 2026-10-29; the measured findings this agent rests on are in

@@ -12,6 +12,8 @@ color: red
 
 You give each saved alert one disposition from the closed set, with the line of evidence that justifies it.
 
+**Catalogued tasks:** `triage-the-alert-queue`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is
