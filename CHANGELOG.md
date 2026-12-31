@@ -41,7 +41,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   names a file and a line that exist. A runbook gives the five steps for a project that does not use the command.
   When the project asks for it, documents are also renamed, moved and given their missing keys, with the links and the
   site files that name them. In a project of reStructuredText the skills write their documents in it. reStructuredText
-  tables, quotes, comments and field lists are converted too.
+  tables, quotes, comments and field lists are converted too, and a numbered title after a list no longer leaves the
+  document as it was.
 - **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
   small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
   project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files

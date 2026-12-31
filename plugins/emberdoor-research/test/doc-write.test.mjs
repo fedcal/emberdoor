@@ -7,7 +7,8 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { attempt, CONVERTERS, lossOf } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
-import { toRst } from '../skills/docs-site/scripts/lib/doc-to-rst.mjs';
+import { written } from '../skills/docs-site/scripts/doc-write.mjs';
+import { joined, toRst } from '../skills/docs-site/scripts/lib/doc-to-rst.mjs';
 
 const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const INVENTORY = path.join(PLUGINS, 'emberdoor-core', 'bin', 'emberdoor.mjs');
@@ -109,6 +110,20 @@ test('REQ-ADOPT-024: every skill that writes a document of the project says how 
   assert.deepEqual(writers.filter((f) => !fs.readFileSync(f, 'utf8').includes('doc-write.mjs')).map((f) => path.relative(PLUGINS, f)), []);
 });
 
+/** The template as an author fills it: guidance and section marks go, each placeholder is a word. */
+const filled = (text) => text.replace(/<!--[\s\S]*?-->\n?/g, '').replace(/^>? ?\{\{[#/^][^}]*\}\}\n/gm, '').replace(/\{\{[#/^][^}]*\}\}/g, '')
+  .replace(/<?\{\{[^}]*\}\}>?/g, 'word').replace(/<(?!https?:)[^<>\n]*(?:\n[^<>\n]*)?>/g, 'word').replace(/^- *$/gm, '- word')
+  .replace(/draft \\\|.*closed/, 'draft').replace(/```\n```/g, '```\nword\n```').replace(/^\n+/, '');
+
+test('REQ-ADOPT-024: the documents that the skills write from a template convert, and come back with no loss', () => {
+  for (const file of ['pmo/skills/status-report/templates/status.md', 'pmo/skills/write-requirements/templates/requirement.md', 'pmo/skills/risk-review/templates/risk-register.md', 'pmo/skills/roadmap/templates/ROADMAP.md',
+    'quality/skills/define-slo/references/policy-template.md', 'quality/skills/postmortem/templates/postmortem.md', 'quality/skills/postmortem/templates/runbook.md', 'oss/skills/rfc/templates/rfc.md', 'oss/skills/version-bump/templates/migration-guide.md']) {
+    const made = written(filled(fs.readFileSync(path.join(PLUGINS, `emberdoor-${file}`), 'utf8')), 'restructuredtext');
+    assert.equal(made.no, undefined, file);
+    assert.ok(made.text.length > 200, file);
+  }
+});
+
 describe('Markdown to reStructuredText, one construct at a time', () => {
   const PAIRS = [
     ['# A\n\n## B\n\n# C\n', 'A\n====\n\nB\n----\n\nC\n====\n'],
@@ -122,6 +137,7 @@ describe('Markdown to reStructuredText, one construct at a time', () => {
     ['---\nid: R-1\ntags: [a, b]\nowner:\n---\n\n# A\n', ':id: R-1\n:tags: [a, b]\n:owner:\n\nA\n====\n'],
     ['<!-- to do\nlater -->\n\na < 5\n', '.. to do\n   later\n\na < 5\n'],
     ['a\n\n> b\n> c\n>\n> d\n\n---\n\ne\n', 'a\n\n   b\n   c\n\n   d\n\n----\n\ne\n'],
+    ['- a\n\n> b\n', '- a\n\n..\n\n   b\n'],
     ['| a | `b` |\n|---|---|\n| > 1 | **2** |\n', '.. list-table::\n   :header-rows: 1\n\n   * - a\n     - ``b``\n   * - > 1\n     - **2**\n'],
   ];
   for (const [md, rst] of PAIRS) {
@@ -131,10 +147,31 @@ describe('Markdown to reStructuredText, one construct at a time', () => {
     });
   }
 
+  test('emphasis around code or a link is written in parts, because the format does not nest', () => {
+    for (const [md, rst] of [['**a `b` c** d\n', '**a** ``b`` **c** d\n'], ['*(Every `must` counts.)*\n', '*(Every* ``must`` *counts.)*\n'], ['**[a](b.md)**\n', '`a <b.md>`__\n'], ['**`a`**: b\n', '``a``: b\n'], ['*(a `b`. C)*\n', '*(a* ``b``. *C)*\n'], ['- [x] a [[fact-1]]\n', '- [x] a [[fact-1]]\n'], ['- a\n\n# 2. B\n\nc\n', '- a\n\n2. B\n====\n\nc\n']]) assert.equal(toRst(md).text, rst);
+    assert.equal(back('- a\n\n2. B\n====\n\nc\n').text, '- a\n\n# 2. B\n\nc\n');
+    assert.ok(back('a [CIT]_ b\n').outside);
+  });
+
+  test('what looks like a link in a code block is text on both sides', () => {
+    const root = project(RST);
+    assert.equal(put(root, '# A\n\n```\n[b c](https://e.invalid/x)\n`d <e>`_\n```\n', 'docs/a').code, 0);
+  });
+
+  test('marked text and links that go over a line end are put on one line, and a refusal still names the line of the draft', () => {
+    const draft = '# A\n\na **b\nc** and [d\ne](f.md)\ng\n\n> x *y\n> z*\n\n- h `i\n  j`\n\n```\n**k\nl**\n```\n';
+    assert.equal(joined(draft).text, '# A\n\na **b c** and [d e](f.md)\ng\n\n> x *y z*\n\n- h `i j`\n\n```\n**k\nl**\n```\n');
+    const root = project(RST);
+    assert.equal(put(root, draft, 'docs/a').code, 0);
+    assert.match(read(root, 'docs/a.rst'), /^a \*\*b c\*\* and `d e <f\.md>`__\ng$/m);
+    const no = put(root, `${draft}\n- a\n  - b\n`, 'docs/b');
+    assert.match(no.all, /a nested list at line 20/);
+  });
+
   test('what reStructuredText reads as something else is refused, never written', () => {
     for (const [md, what, line] of [
-      ['## A\n', /first heading/, 1], ['- a\n\n> b\n', /right after a list/, 3], ['> - b\n', /more than paragraphs/, 1], ['<!-- a -- b -->\n', /comment/, 1], ['---\na:\n  - b\n---\n', /front matter/, 3], ['a\n\n---\n', /at the end/, 3], ['# A\n\n### B\n', /skips a level/, 3],
-      ['- a\n  - b\n', /nested list/, 2], ['a_ b\n', /`_`/, 1], ['a `b`c\n', /beside/, 1], ['a\\*b\n', /\\/, 1], ['**a `b`**\n', /beside/, 1], ['see [`b`](c)\n', /inside/, 1],
+      ['## A\n', /first heading/, 1], ['> - b\n', /more than paragraphs/, 1], ['<!-- a -- b -->\n', /comment/, 1], ['---\na:\n  - b\n---\n', /front matter/, 3], ['a\n\n---\n', /at the end/, 3], ['# A\n\n### B\n', /skips a level/, 3],
+      ['- a\n  - b\n', /nested list/, 2], ['a_ b\n', /`_`/, 1], ['a `b`c\n', /beside/, 1], ['a\\*b\n', /\\/, 1], ['**`b`a**\n', /beside/, 1], ['a [b]_ c\n', /\]/, 1], ['see [`b`](c)\n', /inside/, 1],
       ['a::\n', /`::`/, 1], ['```js title=x\na\n```\n', /first line of a code block/, 1], ['```\n  a\n```\n', /indented/, 1], ['```\n```\n', /empty/, 1], ['a |b| c\n', /\|/, 1], ['.. a\n', /starts like/, 1],
       ['| a |\n|---|\n| - b |\n', /starts like/, 3], ['a\tb\n', /tab/, 1], ['1) a\n', /numbered/, 1], ['a ![x](y) b\n', /image/, 1], ['```\nopen\n', /not closed/, 1],
     ]) {

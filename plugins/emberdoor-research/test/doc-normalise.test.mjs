@@ -219,6 +219,7 @@ describe('REQ-ADOPT-015 and -016: the list of constructs', () => {
     image: ['.. image:: a.png\n', '![](a.png)\n'], emphasis: ['*a* and **b**\n', '*a* and **b**\n'], 'inline-literal': ['``a_b*``\n', '`a_b*`\n'],
     metadata: [':id: R-1\n:owner:\n\nA\n====\n', '---\nid: R-1\nowner:\n---\n\n# A\n'], comment: ['.. to do\n   later\n\na\n', '<!-- to do\nlater -->\n\na\n'],
     'block-quote': ['a\n\n   b\n\n   c\n', 'a\n\n> b\n>\n> c\n'], transition: ['a\n\n----\n\nb\n', 'a\n\n---\n\nb\n'],
+    separator: ['- a\n\n..\n\n   b\n', '- a\n\n> b\n'],
     'task-item': ['- [ ] a\n', '- [ ] a\n'], 'list-table': ['.. list-table::\n   :header-rows: 1\n\n   * - a\n     - b\n   * - c\n     -\n', '| a | b |\n|---|---|\n| c | |\n'],
     'external-link': ['`a <https://e.invalid>`_\n', '[a](https://e.invalid)\n'],
   };

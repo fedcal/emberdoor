@@ -3,7 +3,11 @@
  * through its row of RST_CONSTRUCTS: the row is what the reference page prints, what the tests pin
  * and what the parser reads, so that a construct with no row is left whole. Pure; no I/O.
  */
-import { fenced, inline, outside, wordsIn } from './doc-shared.mjs';
+import { fenced, inline as running, outside, wordsIn } from './doc-shared.mjs';
+
+/** As for every format, but a bracket is text in both unless a link, a note or a citation can start with it. */
+const MARKS = /`|<(?![\s=\d])|\](?=[[(:_])|\[\^|\||\\|\*|~~|&#?\w+;|__|\{[A-Za-z][\w-]*\}|(?<=[\p{L}\p{N}])_(?![\p{L}\p{N}_])/u;
+const inline = (text, i, rules) => running(text, i, rules, [], MARKS);
 
 export const RST_CONSTRUCTS = Object.freeze([
   { id: 'section', what: 'Section title with an underline, or an overline and underline, to a `#` heading', adornment: /^([!-/:-@[-`{-~])\1*\s*$/ },
@@ -11,6 +15,7 @@ export const RST_CONSTRUCTS = Object.freeze([
   { id: 'metadata', what: 'Field list of one-line values at the top of the file, to front matter', field: /^:([A-Za-z][\w-]*):(?: (\S.*))?$/ },
   { id: 'comment', what: 'Comment, to an HTML comment', comment: /^\.\. (?![\w-]+::|_|\[|\|)(\S.*)$/ },
   { id: 'block-quote', what: 'Indented paragraphs with one margin, to a `>` quote', quote: true },
+  { id: 'separator', what: 'Empty comment `..` before a quote, which keeps it apart from the block above', separator: /^\.\.\s*$/ },
   { id: 'transition', what: 'Line of four or more marks between blank lines, to a line across the page', transition: true },
   { id: 'bullet-list', what: 'Flat bullet list (`-`, `*`, `+`)', marker: /^([-*+])( +)(\S.*)$/ },
   { id: 'numbered-list', what: 'Flat list numbered with digits and a period', marker: /^(\d+\.)( +)(\S.*)$/ },
@@ -47,6 +52,9 @@ export function rstConverter(table = RST_CONSTRUCTS) {
   const section = row('section');
   const adorned = (line) => section?.adornment.test(line) ?? false;
   const itemOf = (line) => lists.map((c) => c.marker.exec(line ?? '')).find(Boolean);
+
+  /** A line with an underline is a title, also when it starts with a number after a list. */
+  const titled = (lines, i) => Boolean(lines[i]?.trim()) && !adorned(lines[i]) && adorned(lines[i + 1] ?? '') && lines[i + 1].trimEnd().length >= lines[i].trimEnd().length;
 
   function directive(lines, i, out, consumed) {
     const [, name, arg] = /^\.\. ([a-z-]+)::\s*(.*)$/.exec(lines[i]) ?? outside('a comment, a target or another `..` block', i);
@@ -127,6 +135,7 @@ export function rstConverter(table = RST_CONSTRUCTS) {
       const item = itemOf(lines[at]);
       if (!item) break;
       const margin = item[1].length + item[2].length;
+      if (!row('task-item') && /^\[[ xX]\] /.test(item[3])) outside('a list item with a box', at);
       const [, task, words] = row('task-item')?.task.exec(item[3]) ?? [null, '', item[3]];
       out.push(`${item[1]} ${task}${inline(words, at, inlines)}`);
       for (at += 1; at < lines.length && lines[at].trim() && indentOf(lines[at]) > 0; at += 1) {
@@ -136,7 +145,7 @@ export function rstConverter(table = RST_CONSTRUCTS) {
       let next = at;
       while (next < lines.length && lines[next].trim() === '') next += 1;
       if (next < lines.length && indentOf(lines[next]) > 0) outside('a nested list or a block inside a list item', next);
-      if (!itemOf(lines[next])) break;
+      if (!itemOf(lines[next]) || titled(lines, next)) break;
       if (next > at) out.push('');
       at = next;
     }
@@ -192,7 +201,8 @@ export function rstConverter(table = RST_CONSTRUCTS) {
       else if (adorned(line) && line.trim().length > 3 && !next.trim() && !(lines[i - 1] ?? '').trim() && out.length && row('transition')) { out.push('---', ''); i += 1; }
       else if (adorned(line) && line.trim().length > 3) outside('a transition or a table', i);
       else if (indentOf(line) > 0) i = quote(lines, i, out);
-      else if (adorned(next) && !adorned(line) && next.trimEnd().length >= line.trimEnd().length) { heading(next[0], '', line, i); i += 2; }
+      else if (titled(lines, i)) { heading(next[0], '', line, i); i += 2; }
+      else if (row('separator')?.separator.test(line) && !next.trim() && indentOf(lines.slice(i + 1).find((l) => l.trim()) ?? '') > 0) i += 1;
       else if (row('comment')?.comment.test(line)) i = comment(lines, i, out);
       else if (/^\.\.(\s|$)/.test(line)) i = directive(lines, i, out, consumed);
       else if (/^:[^:]+:(\s|$)/.test(line)) i = out.length ? outside('a field list', i) : metadata(lines, i, out);

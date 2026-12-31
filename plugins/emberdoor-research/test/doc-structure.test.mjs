@@ -64,6 +64,22 @@ describe('REQ-ADOPT-023: names and layout', () => {
     assert.equal(read(root, 'docs/guides/setup-guide.md'), '# Setup guide\n\n## First step\n\nBack to [home](../index.md), ![logo](../img/logo.png), [site](https://example.invalid/SetupGuide.md).\n');
   });
 
+  test('a name that differs only by case is moved where the disk tells the two apart, and named with `git mv` where it does not', () => {
+    const root = project({ 'README.md': '# R\n', 'docs/Setup.md': '# Setup\n\ntext\n' }, { format: 'markdown', names: 'kebab-case' });
+    const same = has(root, 'docs/setup.md');
+    const plan = run(root, 'plan');
+    if (same) {
+      assert.match(plan.all, /only the case of docs\/setup\.md differs.*`git mv`/);
+      run(root, 'apply');
+      assert.deepEqual(fs.readdirSync(path.join(root, 'docs')), ['Setup.md']);
+    } else {
+      assert.match(plan.all, /move +docs\/Setup\.md -> docs\/setup\.md/);
+      assert.equal(run(root, 'apply').code, 0);
+      assert.deepEqual(fs.readdirSync(path.join(root, 'docs')), ['setup.md']);
+    }
+    assert.match(read(root, same ? 'docs/Setup.md' : 'docs/setup.md'), /text/);
+  });
+
   test('the path map is written, and a second move of the same document keeps the first name', () => {
     const root = project(SITE, LAYOUT);
     assert.equal(run(root, 'plan').code, 0); assert.equal(run(root, 'apply').code, 0);

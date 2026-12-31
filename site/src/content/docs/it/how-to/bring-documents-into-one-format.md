@@ -84,7 +84,8 @@ node scripts/doc-write.mjs draft.md --to docs/adr/0007-outbox
 
 La bozza è in Markdown. Dove il progetto usa reStructuredText, il risultato è un file `.rst`. Prima di scriverlo, lo
 script lo rilegge: ogni parola, link e blocco di codice deve esserci. Ciò che non si può scrivere senza perdite è
-indicato con la sua riga, e non viene scritto nulla. Non c'è uno strumento che scriva AsciiDoc.
+indicato con la sua riga, e non viene scritto nulla. Il grassetto o il corsivo intorno a del codice è scritto in più
+parti, perché reStructuredText non può mettere l'uno dentro l'altro. Non c'è uno strumento che scriva AsciiDoc.
 
 ## Limiti
 

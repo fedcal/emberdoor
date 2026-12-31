@@ -13,7 +13,7 @@ const MARKDOWN_MARKS = /`|<(?![\s=\d])|\[|\]|\||\\|\*|~~|&#?\w+;|__|\{[A-Za-z][\
  * One line of running text. `rules` are the inline rows of a construct table: each takes what its
  * pattern matches, and whatever is left over must mean nothing to Markdown.
  */
-export function inline(text, i, rules, consumed = []) {
+export function inline(text, i, rules, consumed = [], marks = MARKDOWN_MARKS) {
   const kept = [];
   let rest = text;
   for (const rule of rules) {
@@ -22,7 +22,7 @@ export function inline(text, i, rules, consumed = []) {
       return `\u0000${kept.push(rule.write(...m)) - 1}\u0000`;
     });
   }
-  const bad = MARKDOWN_MARKS.exec(rest);
+  const bad = marks.exec(rest);
   if (bad) outside(`the character \`${bad[0]}\` in running text`, i);
   // Once for each rule: what one took can lie inside what a later one took.
   for (let n = 0; n <= rules.length; n += 1) rest = rest.replace(/\u0000(\d+)\u0000/g, (_, k) => kept[Number(k)]);

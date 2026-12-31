@@ -84,7 +84,8 @@ node scripts/doc-write.mjs draft.md --to docs/adr/0007-outbox
 
 The draft is Markdown. In a scope of reStructuredText the result is a `.rst` file. It is read back before it is
 written, and every word, link and code block has to be there. What cannot be written without loss is named with its
-line, and nothing is written. There is no writer for AsciiDoc.
+line, and nothing is written. Bold or slanted text around code is written in parts, because reStructuredText cannot put
+one inside the other. There is no writer for AsciiDoc.
 
 ## Limits
 

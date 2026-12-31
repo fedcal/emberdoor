@@ -20,7 +20,7 @@ import { startedDirectly } from '../../../lib/entry.mjs';
 import { blocked, linkedParent, targetFor } from './doc-normalise.mjs';
 import { CONVERTERS, attempt, lossOf } from './lib/doc-convert.mjs';
 import { CouldNotMeasure } from './lib/doc-detect.mjs';
-import { toRst } from './lib/doc-to-rst.mjs';
+import { joined, toRst } from './lib/doc-to-rst.mjs';
 
 const USAGE = 'usage: node doc-write.mjs <draft.md>|- --to <path> [--root <dir>]';
 const ENDINGS = { markdown: '.md', restructuredtext: '.rst' };
@@ -30,12 +30,16 @@ const show = (s) => String(s).replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
 export function written(draft, format) {
   if (format === 'markdown') return { text: draft };
   if (format !== 'restructuredtext') return { no: `there is no writer for ${format}; write this document by hand in that format` };
-  const made = attempt(() => toRst(draft));
-  if (made.outside) return { no: `the draft holds ${made.outside.construct} at line ${made.outside.line}; say it in another way` };
+  const { text: source, lineOf } = joined(draft);
+  const lineIn = (line) => (lineOf[line - 1] ?? lineOf.at(-1)) + 1;
+  const made = attempt(() => toRst(source));
+  if (made.outside) return { no: `the draft holds ${made.outside.construct} at line ${lineIn(made.outside.line)}; say it in another way` };
   const read = attempt(() => CONVERTERS.restructuredtext(made.text));
   if (read.outside) return { no: `the converted text does not read back: ${read.outside.construct} at line ${read.outside.line} of it` };
-  const loss = lossOf(made.text, read, 'restructuredtext') ?? lossOf(draft.replace(/\r\n?/g, '\n'), { text: read.text, consumed: [] }, 'markdown');
-  return loss ? { no: `content would be lost at line ${loss.line}: ${loss.what}` } : { text: made.text };
+  const wrong = lossOf(made.text, read, 'restructuredtext');
+  if (wrong) return { no: `the converted text would lose content at line ${wrong.line} of it: ${wrong.what}` };
+  const loss = lossOf(source, { text: read.text, consumed: [] }, 'markdown');
+  return loss ? { no: `content would be lost at line ${lineIn(loss.line)}: ${loss.what}` } : { text: made.text };
 }
 
 function draftOf(from) {

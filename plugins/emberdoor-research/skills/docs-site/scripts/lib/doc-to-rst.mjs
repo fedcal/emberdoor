@@ -14,33 +14,79 @@ const OPENS = /^(\.\.(\s|$)|__(\s|$)|:[^:\s][^:]*:(\s|$)|>>>|[|>=]|\+[-=]|(?<mar
 /** What may stand before and after a marked word, so that the mark is read as one. */
 const BEFORE = /(?:^|[\s'"([{</:-]|[\p{Ps}\p{Pi}\p{Pf}\p{Pd}])$/u;
 const AFTER = /^(?:$|[\s'")\]}>/\\:.,;!?-]|[\p{Pe}\p{Pi}\p{Pf}\p{Pd}\u2026])/u;
-const LEFT = /`|\\|\*|\||<(?![\s=\d])|\[|\]|~~|&#?\w+;|(?<=[\p{L}\p{N}_])_(?![\p{L}\p{N}_])/u;
+const LEFT = /`|\\|\*|\||<(?![\s=\d])|\](?=[[(:_])|\[\^|~~|&#?\w+;|(?<=[\p{L}\p{N}_])_(?![\p{L}\p{N}_])/u;
+
+const PIECE = /\u0000(\d+)\u0000/;
+/** Marked text around pieces already taken, such as code: the format does not nest, so each part gets its own marks. */
+const marked = (text, mark, keep, i) => text.split(/(\u0000\d+\u0000)/).map((part, k, all) => {
+  if (!part.trim() || PIECE.test(part)) return part;
+  if (/[`*\\]/.test(part)) outside('markup inside marked text', i);
+  // Punctuation that touches a piece stays outside the marks, or the marks would touch it.
+  const before = (k > 0 ? /^[\s.,:;!?)'"]*/ : /^\s*/).exec(part)[0];
+  const after = (k < all.length - 1 ? /[\s('"]*$/ : /\s*$/).exec(part.slice(before.length))[0];
+  const words = part.slice(before.length, part.length - after.length);
+  if (!words) return part;
+  return `${before}${keep(`${mark}${words}${mark}`)}${after}`;
+}).join('');
 
 const RULES = [
-  [/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g, (m) => (/^\s|\s$|`|\\/.test(m[2]) ? null : `\`\`${m[2]}\`\``)],
-  [/!\[[^\]]*\]\([^)]*\)/g, (m, i) => outside('an image inside a line', i)],
-  [/<(https?:\/\/[^\s<>]+)>/g, (m) => m[1]],
-  [/\[([^[\]]+)\]\(([^\s()<>`]+)\)/g, (m, i) => (/[`*<>\\\u0000]/.test(m[1]) ? outside('markup inside the text of a link', i) : `\`${m[1]} <${m[2]}>\`__`)],
-  [/(\*\*|__)(?=\S)([^*]*?\S)\1/g, (m, i) => (/[`*_\\\u0000]/.test(m[2]) ? outside('markup inside strong text', i) : `**${m[2]}**`)],
-  [/(?<![\p{L}\p{N}_])([*_])(?=\S)([^*]*?\S)\1(?![\p{L}\p{N}_])/gu, (m, i) => (/[`*\\\u0000]/.test(m[2]) ? outside('markup inside slanted text', i) : `*${m[2]}*`)],
+  [/(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g, (m, keep) => (/^\s|\s$|`|\\/.test(m[2]) ? m[0] : keep(`\`\`${m[2]}\`\``))],
+  [/!\[[^\]]*\]\([^)]*\)/g, (m, keep, i) => outside('an image inside a line', i)],
+  [/<(https?:\/\/[^\s<>]+)>/g, (m, keep) => keep(m[1], true)],
+  [/\[([^[\]]+)\]\(([^\s()<>`]+)\)/g, (m, keep, i) => (/[`*<>\\\u0000]/.test(m[1]) ? outside('markup inside the text of a link', i) : keep(`\`${m[1]} <${m[2]}>\`__`))],
+  [/(\*\*|(?<![\p{L}\p{N}_])__)(?=\S)([^*]*?\S)\1/gu, (m, keep, i) => marked(m[2], '**', keep, i)],
+  [/(?<![\p{L}\p{N}_*])([*_])(?=[^\s*])([^*]*?\S)\1(?![\p{L}\p{N}_*])/gu, (m, keep, i) => marked(m[2], '*', keep, i)],
 ];
 
 function inline(text, i) {
   const kept = [];
+  const keep = (out, free = false) => `\u0000${kept.push({ out, free }) - 1}\u0000`;
   let rest = text;
-  for (const [re, write] of RULES) {
-    rest = rest.replace(re, (...m) => {
-      const [at, whole] = [m.at(-2), m.at(-1)];
-      const out = write(m, i);
-      if (out === null) return m[0];
-      if (!out.startsWith('http') && !(BEFORE.test(whole.slice(0, at)) && AFTER.test(whole.slice(at + m[0].length)))) outside('a letter or a mark beside marked text', i);
-      return `\u0000${kept.push(out) - 1}\u0000`;
-    });
+  for (const [re, write] of RULES) rest = rest.replace(re, (...m) => write(m, keep, i));
+  for (const m of rest.matchAll(/\u0000(\d+)\u0000/g)) {
+    if (!kept[Number(m[1])].free && !(BEFORE.test(rest.slice(0, m.index)) && AFTER.test(rest.slice(m.index + m[0].length)))) outside('a letter or a mark beside marked text', i);
   }
   const bad = LEFT.exec(rest);
   if (bad) outside(`the character \`${bad[0]}\` in running text`, i);
-  for (let n = 0; n <= RULES.length; n += 1) rest = rest.replace(/\u0000(\d+)\u0000/g, (_, k) => kept[Number(k)]);
-  return rest;
+  return rest.replace(/\u0000(\d+)\u0000/g, (_, k) => kept[Number(k)].out);
+}
+
+const WHOLE = [/(?<!`)(`+)(?!`)[\s\S]+?(?<!`)\1(?!`)/g, /!?\[[^[\]]*\]\([^\s()]*\)/g, /\*\*(?=\S)[^*]*?\S\*\*/g, /(?<![\p{L}\p{N}_*])([*_])(?=[^\s*])[^*]*?\S\1(?![\p{L}\p{N}_*])/gu];
+/** Whether marked text, code or a link starts on this line and does not end on it. */
+const isOpen = (line) => /`|\*(?=\S)|\[[^\]]*$|\]\([^)]*$|(?<![\p{L}\p{N}_])_(?=\S)/u.test(WHOLE.reduce((t, re) => t.replace(re, 'x'), line));
+
+/**
+ * The draft with every marked text on one line, because the reader works line by line: `{ text, lineOf }`, where
+ * `lineOf[k]` is the line of the draft that line k came from. Only a line break and the margin after it change.
+ */
+export function joined(source) {
+  const lines = source.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').split('\n');
+  const text = [];
+  const lineOf = [];
+  let fence = null;
+  let i = lines[0].trimEnd() === '---' ? Math.max(0, lines.findIndex((l, k) => k > 0 && l.trimEnd() === '---') + 1) : 0;
+  for (let k = 0; k < i; k += 1) { text.push(lines[k]); lineOf.push(k); }
+  while (i < lines.length) {
+    const from = i;
+    let line = lines[i];
+    const step = fenceStep(fence, line);
+    const skip = fence || step.mark || headingOf(line) || /^\s*(\||<!--)/.test(line);
+    fence = step.fence;
+    if (!skip && isOpen(line)) {
+      const quoted = /^ {0,3}>/.test(line);
+      let whole = line;
+      for (let k = i + 1; k < lines.length; k += 1) {
+        const next = quoted ? lines[k].replace(/^ {0,3}> ?/, '') : lines[k];
+        if (!next.trim() || quoted !== /^ {0,3}>/.test(lines[k]) || headingOf(next) || fenceStep(null, next).mark || LIST.test(next.trim()) || /^\s*\|/.test(next)) break;
+        whole = `${whole.trimEnd()} ${next.trim()}`;
+        if (!isOpen(whole)) { line = whole; i = k; break; }
+      }
+    }
+    text.push(line);
+    lineOf.push(from);
+    i += 1;
+  }
+  return { text: text.join('\n'), lineOf };
 }
 
 /** Columns a title takes: a wide character takes two. */
@@ -62,7 +108,7 @@ export function toRst(source) {
   if (close > 0) {
     for (i = 1; i < close; i += 1) {
       const [, key, value = ''] = /^([A-Za-z][\w-]*):(?:[ ]+(\S.*?))?\s*$/.exec(lines[i]) ?? outside('front matter with more than one line for a key', i);
-      if (/[`*|\\]|_(?![\p{L}\p{N}_])|^>|::$/u.test(value)) outside('a mark in the value of front matter', i);
+      if (/[`*\\]|\|(?=\S)|_(?![\p{L}\p{N}_])|^>|::$/u.test(value)) outside('a mark in the value of front matter', i);
       out.push(`:${key}:${value ? ` ${value}` : ''}`);
     }
     if (close === 1) outside('empty front matter', 0);
@@ -131,7 +177,8 @@ export function toRst(source) {
   };
 
   const quote = () => {
-    if (last === 'list' || last === 'comment') outside('a block quote right after a list or a comment', i);
+    // An indented block belongs to the list, the directive or the quote above it, unless an empty comment stands between.
+    if (/^(\s|\.\.|::|[-*+] |\d+\. )/.test(out.findLast((l) => l) ?? '')) out.push('..', '');
     for (; i < lines.length && /^ {0,3}>/.test(lines[i]); i += 1) {
       const line = lines[i].replace(/^ {0,3}> ?/, '').trimEnd();
       if (/^\s/.test(line) || LIST.test(line) || headingOf(line) || fenceStep(null, line).mark || line.startsWith('--') || line.endsWith('::')) outside('a block quote that holds more than paragraphs', i);
@@ -157,7 +204,7 @@ export function toRst(source) {
       out.push(title, UNDERLINES[level - 1].repeat(Math.max(4, width(title))), '');
       i += 1;
     } else if (/^ {0,3}([-*_])( *\1){2,} *$/.test(line)) {
-      if (!out.length || (lines[i + 1] ?? '').trim() || !lines.slice(i + 1).some((l) => l.trim()) || last === 'line') outside('a line across the page at the start, at the end, or beside text', i);
+      if (!out.length || !lines.slice(i + 1).some((l) => l.trim()) || last === 'line') outside('a line across the page at the start, at the end, or twice', i);
       out.push('----', '');
       i += 1;
       last = 'line';

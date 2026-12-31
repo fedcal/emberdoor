@@ -119,6 +119,20 @@ export function lineEnds(text) {
   return crlf === text.split('\n').length - 1 ? '\r\n' : null;
 }
 
+/** The code blocks of reStructuredText: `[{ body, from, next }]`, from the line under the one that opens each. */
+function rstBlocks(lines) {
+  const found = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    if (!/^\.\. (code-block|code|sourcecode)::/.test(lines[i]) && !(indentOf(lines[i]) === 0 && !lines[i].startsWith('..') && lines[i].trimEnd().endsWith('::'))) continue;
+    const block = indented(lines, i + 1);
+    found.push({ body: block.body, from: block.at, next: block.next });
+    i = block.next - 1;
+  }
+  return found;
+}
+/** What looks like a link there is text, as it is in a fenced block. */
+const rstCodeLines = (lines) => new Set(rstBlocks(lines).flatMap((b) => b.body.map((_, k) => b.from + k)));
+
 /** `{ words: [[word, line]], targets }`: link targets are taken out of the text and listed apart. */
 function measure(text, format) {
   const words = [];
@@ -128,10 +142,11 @@ function measure(text, format) {
   // A tag is markup and not a word; its line breaks stay, so that the numbers of the lines do.
   const lines = source.split(/\r?\n/);
   const code = format === 'markdown' ? readDocument(source).prose.split('\n') : [];
+  const inCode = format === 'restructuredtext' ? rstCodeLines(lines) : new Set();
   for (const [i, raw] of lines.entries()) {
     const found = [];
     let line = raw;
-    for (const { re, take } of rules) {
+    for (const { re, take } of inCode.has(i) ? [] : rules) {
       const one = (...m) => { const [kept, target] = take(m); found.push([m.at(-2), target.replace(/^<|>$/g, '')]); return kept; };
       // In Markdown a link written inside code is text, so it stays among the words.
       line = line.replace(re, (...m) => (format !== 'markdown' || code[i]?.slice(m.at(-2)).startsWith(m[1]) ? one(...m) : m[0]));
@@ -172,13 +187,7 @@ export function codeBlocks(text, format) {
     }
     return out;
   }
-  for (let i = 0; i < lines.length; i += 1) {
-    if (!/^\.\. (code-block|code|sourcecode)::/.test(lines[i]) && !(indentOf(lines[i]) === 0 && !lines[i].startsWith('..') && lines[i].trimEnd().endsWith('::'))) continue;
-    const block = indented(lines, i + 1);
-    out.push(block.body.join('\n'));
-    i = block.next - 1;
-  }
-  return out;
+  return rstBlocks(lines).map((b) => b.body.join('\n'));
 }
 
 const cells = (text) => text.split('\n').filter((l) => /^\s*\|/.test(l)).join('\n').split('|').length;

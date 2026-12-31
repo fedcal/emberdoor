@@ -12,6 +12,7 @@ any other construct is left whole, and the plan names it and its line.
 | metadata | Field list of one-line values at the top of the file, to front matter |
 | comment | Comment, to an HTML comment |
 | block-quote | Indented paragraphs with one margin, to a `>` quote |
+| separator | Empty comment `..` before a quote, which keeps it apart from the block above |
 | transition | Line of four or more marks between blank lines, to a line across the page |
 | bullet-list | Flat bullet list (`-`, `*`, `+`) |
 | numbered-list | Flat list numbered with digits and a period |
