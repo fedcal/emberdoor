@@ -81,6 +81,39 @@ describe('what a commit adds', () => {
     denied(await commit(root, 'cd sub && git commit -m x'), 'line 1');
     denied(await commit(root, `git -C ${root} commit -m x`), 'line 1');
   });
+  test('a file that git is told not to compare, or that is UTF-16, is read all the same', async () => {
+    const root = repo({ '.gitattributes': '*.lock -diff\n*.dat binary\n' });
+    for (const [file, text] of [['a.lock', `x\n${KEY}\n`], ['b.dat', `${KEY}\n`], ['c.ps1', Buffer.from(`\ufeffx\r\n$k = '${KEY}'\r\n`, 'utf16le')]]) {
+      put(root, file, text);
+      git(root, 'add', file);
+      denied(await commit(root), `\`${file}\``);
+      git(root, 'rm', '-q', '--cached', file);
+      fs.rmSync(path.join(root, file));
+    }
+    put(root, 'picture.png', Buffer.from([0x89, 0x50, 0x4e, 0x47, 0, 1, 2, 3, 0, 10, 0]));
+    git(root, 'add', 'picture.png');
+    assert.equal((await commit(root)).decision, 'none');
+  });
+  test('a folder that the command does not tell is taken to be the one of the session; short options of `git add` in one word', async () => {
+    const root = repo();
+    put(root, 'k.js', `${KEY}\n`);
+    denied(await commit(root, 'git add -Av && git commit -m x'), 'line 1');
+    git(root, 'add', 'k.js');
+    for (const command of ['cd "$(git rev-parse --show-toplevel)" && git commit -m x', 'git --git-dir=.git commit -m x']) denied(await commit(root, command), 'line 1');
+  });
+  test('30 ordinary commits pass with no question', async () => {
+    const root = repo({ 'a.txt': 'one\n', 'src/app.js': 'let a;\n' });
+    put(root, 'src/app.js', 'let token = process.env.API_TOKEN;\n');
+    put(root, 'docs/new.md', 'Set `AWS_ACCESS_KEY_ID` in the environment.\n');
+    git(root, 'add', '.');
+    const ordinary = ['git commit -m x', 'git commit -am x', 'git commit -a -m x', 'git commit --all -m "fix: a"', 'git commit -m x a.txt', 'git commit -m x -- src', 'git commit --amend --no-edit', 'git commit --amend -m y', 'git commit -F msg.txt', 'git commit --fixup HEAD',
+      'git commit --squash HEAD', 'git commit -s -m x', 'git commit -S -m x', 'git commit --allow-empty -m x', 'git commit -v', 'git commit -q -m x', 'git commit -p', 'git commit --author="A <a@b.c>" -m x', 'git commit --date=now -m x', 'git commit -C HEAD', 'git commit --reuse-message=HEAD',
+      'git add . && git commit -m x', 'git add -A && git commit -m x', 'git add -u && git commit -m x', 'git add src/app.js docs && git commit -m x', 'git add -Av; git commit -qm x', 'cd src && git commit -m x', 'git -C . commit -m x', 'git commit -m "add password rules"', 'git commit -m x && git log -1', 'git commit --trailer "A: b" -m x', 'git commit --dry-run', 'git commit -m "secret: rotate keys" | cat'];
+    assert.ok(new Set(ordinary).size >= 30);
+    const stopped = [];
+    for (const command of ordinary) { const r = await commit(root, command); if (r.decision !== 'none') stopped.push([command, r.reason]); }
+    assert.deepEqual(stopped, []);
+  });
   test('a skill cannot commit it either, and no override opens it', async () => {
     const root = repo();
     put(root, 'k.js', `${KEY}\n`);

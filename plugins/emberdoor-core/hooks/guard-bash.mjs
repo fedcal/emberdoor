@@ -64,7 +64,7 @@ import { PWSH_TWINS, normalisePwsh, isPwshMentionOnly } from '../lib/shell-pwsh.
 import { writesAnyLayer, writesOwnConfig } from '../lib/config-write-rule.mjs';
 import { UNCHECKED } from '../lib/layer-command.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
-import { HOOKS_OFF_WHY, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
+import { HOOKS_OFF_WHY, endsPlugin, settingsHere, shellSwitchesOff, textOf } from '../lib/hooks-off.mjs';
 import { ALWAYS_PROTECTED, isAlwaysAsked, isSwitchboardFile, secretReason, secretsScanned, protectedReason, shown } from '../lib/write-rules.mjs';
 import { secondFolderReason } from '../lib/state-folder-rules.mjs';
 import { hasState, stateName } from '../lib/state-folders.mjs';
@@ -77,7 +77,7 @@ import { placedCommands } from '../lib/placed-commands.mjs';
 import { BYPASS, BYPASS_WHY, hookBypass } from '../lib/hook-bypass.mjs';
 import { applyUserRules } from '../lib/user-rules-gate.mjs';
 import { RECORD_STATE, isRecordFile, recordStateReason, strangeState } from '../lib/record-states.mjs';
-import { SECRET_READ, SECRET_READ_WHY, secretRead } from '../lib/secret-paths.mjs';
+import { SECRET_READ, SECRET_READ_WHY, secretRead, fromProject } from '../lib/secret-paths.mjs';
 import { WORKTREE_FILES, sparedNote, worktreeLoss, worktreeWhy } from '../lib/worktree-files.mjs';
 import { COMMIT_SECRET, UNSCANNED, UNSCANNED_WHY, commitScan } from '../lib/commit-scan.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
@@ -470,7 +470,7 @@ for (const { rel, contents } of writeVerdicts.flatMap((v) => v.watched).filter((
 let placedOnce = null;
 const placed = () => (placedOnce ??= placedCommands(text, sessionCwd, { pwsh: tool === POWERSHELL }));
 
-const commit = secretsScanned(cfg) ? commitScan(text, placed) : null;
+const commit = secretsScanned(cfg) ? commitScan(text, placed, sessionCwd) : null;
 if (commit?.secret) {
   const { detector, file, line } = commit.secret;
   recordMetric(root, { kind: 'gate_blocked', gate: `secret:${detector.id}`, tool, file: shown(file), ...skillFields });
@@ -481,7 +481,7 @@ let spared = null; // a worktree whose files are all on the project's list: said
 /** The checks whose answer is the level of their category, also where the project sets none (ADR-0005, answer 2). */
 function levelledQuestions() {
   const bypass = hookBypass(text, placed);
-  const read = secretsScanned(cfg) ? secretRead(text, placed, { more: cfg.secretPaths }) : null;
+  const read = secretsScanned(cfg) ? secretRead(text, placed, { more: fromProject(cfg.secretPaths, policy.chain) }) : null;
   const loss = worktreeLoss(text, placed, cfg.rebuildablePaths);
   spared = loss?.spared ? sparedNote(loss) : null;
   const checks = [
@@ -541,7 +541,7 @@ function personQuestion() {
 
 /** A write to the settings of Claude Code that switches the hooks off, or does not say what it writes, or null. */
 function hooksOffQuestion() {
-  const [first] = writeVerdicts.flatMap((v) => v.watched).filter((w) => w.what !== RECORD_STATE).flatMap(({ target, rel, contents, what }) => {
+  const [first = endsPlugin(text, placed) ? { off: 'program', rel: 'claude plugin' } : undefined] = writeVerdicts.flatMap((v) => v.watched).filter((w) => w.what !== RECORD_STATE).flatMap(({ target, rel, contents, what }) => {
     const off = shellSwitchesOff(command, what === 'file' ? textOf(target) : '', contents, what);
     return off ? [{ off, rel }] : [];
   });

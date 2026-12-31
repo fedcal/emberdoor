@@ -10,7 +10,7 @@
  */
 import path from 'node:path';
 import { readGateInput, failClosedOnCrash, setGateCwd, toolInputOf, payloadCwd, failClosed, gatePolicy, policyOverride, decide, noOpinion, recordMetric } from '../lib/emberdoor.mjs';
-import { SECRET_READ, SECRET_READ_WHY, isSecretPath } from '../lib/secret-paths.mjs';
+import { SECRET_READ, SECRET_READ_WHY, isSecretPath, fromProject } from '../lib/secret-paths.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { UNWATCHED } from '../lib/shell-questions.mjs';
 import { secretsScanned, shown } from '../lib/write-rules.mjs';
@@ -30,7 +30,7 @@ const missing = !ti ? 'tool_input is missing or not an object'
     : typeof file !== 'string' ? 'tool_input.file_path is missing or not a string' : null;
 if (problem || missing) failClosed(policy.root, 'guard-read', problem || missing, input);
 
-const more = policy.cfg.secretPaths;
+const more = fromProject(policy.cfg.secretPaths, policy.chain);
 // Names only, or a count: no line of the file comes back.
 const namesOnly = tool === 'Grep' && ti.output_mode !== 'content';
 const folder = tool === 'Grep' ? path.resolve(cwd, file || '.') : cwd;

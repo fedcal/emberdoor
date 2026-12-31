@@ -21,7 +21,7 @@ export const BYPASS_WHY = Object.freeze({
   files: 'It takes away a hook of this repository, or its right to run, so its check no longer runs. If the hook fails, fix what it reports, or let the person change it.',
 });
 
-const WORTH_READING = /no-ver|hookspath|GIT_CONFIG|HUSKY|SKIP|LEFTHOOK|hooks[\\/]|\s-[A-Za-z]*n/i;
+const WORTH_READING = /no-ver|hookspath|GIT_CONFIG|HUSKY|SKIP|LEFTHOOK|[\\/]hooks\b|\s-[A-Za-z]*n/i;
 /** The subcommands that take `--no-verify`, each with the options whose next word is their value. */
 const SKIPS = new Map([
   ['commit', /^(?:-[A-Za-z]*[mFCct]|--(?:message|file|author|date|template|reuse-message|reedit-message|fixup|squash|trailer|cleanup|pathspec-from-file))$/],
@@ -68,10 +68,10 @@ function skipsHooks(sub, args) {
 }
 
 const CONFIG_VALUE = /^(?:-f|--file|--blob|--type|--default|--comment|--value|--url)$/;
-const CONFIG_READS = /^(?:--get|--get-all|--get-regexp|--get-urlmatch|-l|--list|get|list)$/;
+const CONFIG_READS = /^(?:--get|--get-all|--get-regexp|--get-urlmatch|-l|--list)$/;
 /** `git config`: does it set or remove a setting that skips the hooks? */
 function configures(args) {
-  if (args.some((a) => CONFIG_READS.test(a))) return null;
+  if (args.some((a) => CONFIG_READS.test(a)) || /^(?:get|list)$/.test(args.find((a) => !a.startsWith('-')) ?? '')) return null;
   const words = args.filter((a, i) => !a.startsWith('-') && !CONFIG_VALUE.test(args[i - 1] ?? ''));
   const verb = ['set', 'unset'].includes(words[0]) ? words.shift() : null;
   const [key = '', ...value] = words;

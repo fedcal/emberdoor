@@ -56,6 +56,23 @@ export function addedLines(diff) {
   return files;
 }
 
+/** Largest file, and how many, of those git calls binary that are looked through as text. */
+const MAX_UNCOMPARED = 200;
+/**
+ * The added lines of the files that git does not compare: it takes them for binary, or an attribute such as `-diff`
+ * says so. A text in UTF-16 is one of them: without its zero bytes a credential in it reads as any other.
+ */
+function uncompared(cwd, args) {
+  const listed = git(cwd, [...args.filter((a) => a !== '--'), '--no-renames', '--numstat', '-z', '--']);
+  const names = (listed.text ?? '').split('\0').filter((l) => l.startsWith('-\t-\t')).map((l) => l.slice(4)).filter((f) => {
+    try { return fs.statSync(path.join(top(cwd), f)).size <= MAX_FILE; } catch { return true; }
+  }).slice(0, MAX_UNCOMPARED);
+  if (!names.length) return [];
+  const { text } = git(cwd, [...args.filter((a) => a !== '--'), '--no-renames', '--text', '--', ...names.map((f) => `:(top,literal)${f}`)]);
+  return text ? addedLines(text.replaceAll('\0', '')) : [];
+}
+const top = (cwd) => git(cwd, ['rev-parse', '--show-toplevel']).text?.trim() ?? cwd;
+
 /** The credentials among the added lines, at most one for each file: `[{ detector, file, line }]`. */
 function secretsIn(files) {
   const found = [];
@@ -114,9 +131,10 @@ function scanCommit({ cwd, args }, added) {
   if (born.problem && born.status !== 1) return { problem: 'failed' };
   const base = born.problem ? [] : ['HEAD'];
   // Without a first commit there is nothing to compare the working tree with: the index is, and the tree against the index.
-  const diffs = [[...DIFF, '--cached'], ...(fromTree ? [[...DIFF, ...base]] : [])].map((a) => git(cwd, [...a, '--']));
+  const asked = [[...DIFF, '--cached'], ...(fromTree ? [[...DIFF, ...base]] : [])];
+  const diffs = asked.map((a) => git(cwd, [...a, '--']));
   const failed = diffs.find((d) => d.problem);
-  const files = diffs.flatMap((d) => (d.text ? addedLines(d.text) : []));
+  const files = diffs.flatMap((d, i) => (d.text ? [...addedLines(d.text), ...(/^Binary files /m.test(d.text) ? uncompared(cwd, asked[i]) : [])] : []));
   const fresh = added?.length ? newFiles(cwd, added) : {};
   let secrets = secretsIn([...files, ...(fresh.files ?? [])]);
   // A merge brings in lines that are in the history already, on the other side: only what is new to both counts.
@@ -132,20 +150,22 @@ function scanCommit({ cwd, args }, added) {
 
 /**
  * The first commit of the command that would add a credential, or that could not be looked through.
+ * A folder that the command does not tell (`cd "$(git rev-parse --show-toplevel)"`) is taken to be `session`, where it runs.
  * @returns {{ secret: { detector: object, file: string, line: number } } | { problem: 'large'|'filters'|'failed' } | null}
  */
-export function commitScan(command, placed) {
+export function commitScan(command, placed, session = null) {
   if (!/commit/.test(command.replace(/["'\\]/g, ''))) return null;
   let added = null;
   let problem = null;
   for (const at of placed()) {
     if (commandName(at.name) !== 'git') continue;
-    const call = gitCall(at);
+    const read = gitCall(at);
+    const call = read && { ...read, cwd: read.cwd ?? session };
     if (call?.sub === 'add' || call?.sub === 'stage') {
       const names = call.args.filter((a) => a && !a.startsWith('-'));
-      added = [...(added ?? []), ...(names.length ? names.map((n) => (call.cwd ? path.resolve(call.cwd, n) : n)) : call.args.some((a) => /^(?:-A|--all|--no-ignore-removal)$/.test(a)) && call.cwd ? [call.cwd] : [])];
+      added = [...(added ?? []), ...(names.length ? names.map((n) => (call.cwd ? path.resolve(call.cwd, n) : n)) : call.args.some((a) => /^(?:-[A-Za-z]*A[A-Za-z]*|--all|--no-ignore-removal)$/.test(a)) && call.cwd ? [call.cwd] : [])];
     }
-    // In a folder that is not told, or that is no folder yet, there is nothing to read.
+    // In a folder that is no folder yet there is nothing to read.
     if (call?.sub !== 'commit' || !call.cwd || !path.isAbsolute(call.cwd) || !fs.existsSync(call.cwd)) continue;
     const found = scanCommit(call, added);
     if (found.secret) return found;

@@ -11,6 +11,7 @@ import { makeRoot, overrideFor, runShell, outcome } from './shell-corpus.mjs';
 const found = (command, pwsh = false) => hookBypass(command, () => placedCommands(command, '/w', { pwsh }));
 
 const BYPASSES = [
+  ['git config core.hooksPath list', 'path'], ['git config core.hooksPath get', 'path'], ['mv .git/hooks aside', 'files'], ['rm -r .git/hooks', 'files'],
   ['git commit --no-verify -m x', 'option'], ['git commit -m x --no-verify', 'option'], ['git commit -n -m x', 'option'], ['git commit -anm x', 'option'],
   ['git commit --no-verif -m x', 'option'], ['git -C sub commit -nm x', 'option'], ['cd sub && git commit -n', 'option'], ['git push --no-verify', 'option'],
   ['git push origin main --no-verify', 'option'], ['git merge --no-verify topic', 'option'], ['git am -n < a.patch', 'option'], ['git rebase --no-verify main', 'option'],
@@ -25,6 +26,7 @@ const BYPASSES = [
 
 /** Ordinary commands: none may be taken for a bypass (at least 30, ROADMAP M97). */
 const BENIGN = [
+  'git config list', 'git config get core.hooksPath',
   'git commit -m "Add the export"', 'git commit -am "never use --no-verify here"', 'git commit -m "docs: core.hooksPath explained"', 'git commit -m -n', 'git commit --message --no-verify', 'git commit -F notes.txt',
   'git commit --amend --no-edit', 'git commit -C HEAD', 'git commit -mn', 'git commit -Sn12 -m x', 'git commit --no-verbose -m x', 'git commit -- -n', 'git commit -uno -m x', 'git commit --verify -m x',
   'git push', 'git push -n origin main', 'git push --dry-run', 'git push --no-thin', 'git merge -n topic', 'git merge --no-verify-signatures topic', 'git merge --no-ff topic', 'git rebase -n main', 'git rebase main',
