@@ -96,7 +96,7 @@ function status(root, read, args, { out }) {
     out(`  ${differ ? `they differ${unread ? ', and a version was not read' : ''}` : unread ? 'could not measure: a version was not read' : 'they agree'}`);
     results.push(differ ? 1 : unread ? 2 : 0);
   }
-  // A finding wins over what was not measured (AUTHORING.md 1.9).
+  // A finding wins over what was not measured.
   return results.includes(1) ? 1 : Math.max(0, ...results);
 }
 
