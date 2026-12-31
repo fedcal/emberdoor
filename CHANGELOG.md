@@ -92,8 +92,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   the ISO/IEC 27001 family, SOC 2, PCI DSS, NIST CSF, quality and engineering, continuity and risk, artificial
   intelligence, environment, safety, energy and integrity. The texts of the ISO standards were not read, and every such
   control says so. `check-card-numbers.mjs` finds numbers like a payment card number that pass the Luhn check digit;
-  `check-nfr-targets.mjs` finds non-functional requirements with no measurable target. The dated list of standards has
-  31 more entries.
+  `check-nfr-targets.mjs` finds non-functional requirements with no measurable target, and exits 1 for a hedged number
+  too, such as "about 300 ms" or "2 steps or so". The dated list of standards has 31 more entries.
 - **Standards: catalogue, flows and evidence (M55, M71 to M81).** `emberdoor-standards` adds a dated catalogue of 165
   standards, a secure development pack built on NIST SSDF, checks of one management system shared by the ISO standards
   adopted, checks of the flows of work F09 to F41, gap analysis, statement of applicability and evidence set, and
