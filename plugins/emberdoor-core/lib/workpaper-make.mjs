@@ -7,6 +7,8 @@
  * where they apply: folder (inside the state folder, for the document), sources, limitations, reservedAct, engagement,
  * intendedUsers, computed ([{ label, figure, formula, input }], `input` being one of the paths).
  *
+ * `text` may be a function of `mark`: mark(path) is the reference of a figure from that input, [computed:<fingerprint>].
+ *
  * The caller gives figures that a script calculated; nothing is calculated here. The notice of the act is put on the
  * document, the review is asked for when the act or a reader needs it, and nobody is ever named as the reviewer.
  * CODES: 0 made, or already there with the same content; 1 the work says or lacks something, and nothing was written;
@@ -24,6 +26,8 @@ import { fingerprint, keepWorkpaper, needsReview, readersProblems, workpaperProb
 
 const SCHEMAS = fileURLToPath(new URL('../schemas/', import.meta.url));
 const VERSIONS = 99;
+/** What scripts/dated-values-check.mjs asks for at least. */
+const MARK_SIGNS = 12;
 const slashes = (p) => p.split(path.sep).join('/');
 const nothing = (code, lists) => ({ code, findings: [], unmeasured: [], paper: null, body: null, id: null, ...lists });
 
@@ -49,7 +53,9 @@ export function makeWorkpaper(root, spec, { on = today() } = {}) {
   if (bad.length) return nothing(2, { unmeasured: bad.map((x) => `${x.path} ${x.problem}`) });
   const { acts } = loadActs();
   const act = acts.find((a) => a.id === spec.reservedAct);
-  const text = act ? stampNotices(spec.text, [act.id], '.md', acts) : spec.text;
+  const mark = (p) => `[computed:${inputs.find((x) => x.path === slashes(p)).sha256.slice(0, MARK_SIGNS)}]`;
+  const written = typeof spec.text === 'function' ? spec.text(mark) : spec.text;
+  const text = act ? stampNotices(written, [act.id], '.md', acts) : written;
   const said = claimsInFile(text, '.md', acts).map((c) => `line ${c.line}: "${c.phrase}" is for ${acts.find((a) => a.id === c.act).profession} to say (${c.act})`);
   if (said.length) return nothing(1, { findings: said });
   const { base } = paths(root);
@@ -60,9 +66,9 @@ export function makeWorkpaper(root, spec, { on = today() } = {}) {
     const wrong = [...validate(loadSchema('workpaper.v1', SCHEMAS).schema, doc), ...workpaperProblems(doc), ...readersProblems(root, doc)];
     if (wrong.length) return nothing(1, { findings: wrong });
     const kept = same(path.join(base, 'workpapers', `${id}.json`), `${JSON.stringify(doc, null, 2)}\n`);
-    const written = same(file, text);
-    if (kept === false || written === false) continue; // this id is taken by other work, which stays as it is
-    if (written === null) safeWrite(root, file, text, { exclusive: true });
+    const there = same(file, text);
+    if (kept === false || there === false) continue; // this id is taken by other work, which stays as it is
+    if (there === null) safeWrite(root, file, text, { exclusive: true });
     const { file: paper } = keepWorkpaper(root, doc);
     return { code: 0, findings: [], unmeasured: [], id, paper: slashes(path.relative(root, paper)), body: doc.body };
   }

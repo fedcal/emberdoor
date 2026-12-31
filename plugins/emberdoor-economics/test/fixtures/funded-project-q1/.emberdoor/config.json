@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "accounting": {
+    "currency": "EUR",
+    "decimals": 2
+  },
+  "finance": {
+    "grants": {
+      "dailyCapacityHours": "7.5"
+    }
+  }
+}

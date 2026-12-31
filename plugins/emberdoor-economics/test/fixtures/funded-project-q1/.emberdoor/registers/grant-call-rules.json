@@ -1,0 +1,10 @@
+{
+  "register": "grant-call-rules",
+  "rows": [
+    {"id": "services", "call": "EXAMPLE-2026", "kind": "category", "name": "services", "eligible": "yes", "budget": "5000.00", "words": "An invented sentence about services.", "source": {"title": "Example call, section 2", "url": "https://example.org/call", "checkedOn": "2026-01-02", "expires": "2026-12-31"}},
+    {"id": "licences", "call": "EXAMPLE-2026", "kind": "category", "name": "licences", "eligible": "yes", "words": "An invented sentence about licences.", "source": {"title": "Example call, section 2", "url": "https://example.org/call", "checkedOn": "2026-01-02", "expires": "2026-12-31"}},
+    {"id": "size", "call": "EXAMPLE-2026", "kind": "condition", "name": "Size", "words": "The applicant employs fewer than 250 people.", "source": {"title": "Example call, section 2", "url": "https://example.org/call", "checkedOn": "2026-01-02", "expires": "2026-12-31"}},
+    {"id": "age", "call": "EXAMPLE-2026", "kind": "condition", "name": "Age", "words": "The applicant was founded after 1 January 2020.", "source": {"title": "Example call, section 2", "url": "https://example.org/call", "checkedOn": "2026-01-02", "expires": "2026-12-31"}},
+    {"id": "partners", "call": "EXAMPLE-2026", "kind": "condition", "name": "Partners", "words": "At least two partners from two Member States take part.", "source": {"title": "Example call, section 2", "url": "https://example.org/call", "checkedOn": "2026-01-02", "expires": "2026-12-31"}}
+  ]
+}

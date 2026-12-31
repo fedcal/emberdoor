@@ -1,0 +1,7 @@
+{
+  "register": "grant-timesheets",
+  "rows": [
+    {"id": "a", "person": "Ada Example", "day": "2026-01-12", "hours": "7.5", "project": "EXAMPLE-2026", "activity": "WP2: first prototype", "approvedBy": "Bruno Example", "approvedOn": "2026-01-31"},
+    {"id": "b", "person": "Bruno Example", "day": "2026-02-03", "hours": "6", "project": "EXAMPLE-2026", "activity": "WP2: tests", "approvedBy": "Ada Example", "approvedOn": "2026-02-28"}
+  ]
+}

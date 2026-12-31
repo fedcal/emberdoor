@@ -1,0 +1,8 @@
+{
+  "register": "grant-screening",
+  "rows": [
+    {"id": "size", "rule": "size", "answer": "met", "fact": "Four people work here.", "document": "documents/company.txt", "answeredBy": "Ada Example"},
+    {"id": "age", "rule": "age", "answer": "not-met", "fact": "The company was founded on 2019-03-01.", "document": "documents/company.txt", "answeredBy": "Ada Example"},
+    {"id": "partners", "rule": "partners", "answer": "undetermined", "question": "Does a partner outside the Union count?"}
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "register": "grant-costs",
+  "rows": [
+    {"id": "hosting", "call": "EXAMPLE-2026", "category": "services", "description": "Hosting in January", "amount": "120.50", "entry": "2", "document": "documents/hosting.txt"},
+    {"id": "licence", "call": "EXAMPLE-2026", "category": "licences", "description": "Licence", "amount": "300.00", "entry": "4", "document": "documents/licence.txt"},
+    {"id": "hosting-april", "call": "EXAMPLE-2026", "category": "services", "description": "Hosting in April", "amount": "99.00", "entry": "9", "document": "documents/hosting-april.txt"}
+  ]
+}

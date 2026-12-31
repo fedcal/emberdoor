@@ -1,0 +1,25 @@
+{
+  "format": "register.1",
+  "id": "grant-screening",
+  "title": "The conditions of a call against what the project is",
+  "purpose": "For each condition of the call, which fact of the project answers it, where is it written, and who said that it does?",
+  "boundary": "A clean check says each answer has a fact, a document and a person. It never says that the project is eligible: only the funder does.",
+  "requirements": ["REQ-CONS-FIN-042"],
+  "regulated": ["financial-advice"],
+  "fields": {
+    "rule": { "type": "text", "about": "The id of the condition in grant-call-rules, where its words and its page are.", "required": true },
+    "answer": { "type": "choice", "about": "met or not-met only when a fact with a document answers the words of the call. Everything else is undetermined.", "required": true, "values": ["met", "not-met", "undetermined"] },
+    "fact": { "type": "text", "about": "What is true of the project, in one sentence. A fact, never a ruling: \"the company was founded on 2025-03-01\", not \"the project is eligible\"." },
+    "document": { "type": "evidence", "about": "The file of the project that shows the fact." },
+    "answeredBy": { "type": "person", "about": "The person who compared the fact with the words." },
+    "question": { "type": "text", "about": "What to ask the funder, or who knows, when it is undetermined. It ends with a question mark.", "pattern": ".*[?]" }
+  },
+  "rules": [
+    { "id": "answer-without-a-fact", "kind": "need", "when": { "answer": ["met", "not-met"] }, "fields": ["fact", "document", "answeredBy"], "why": "An answer that nobody can look up is a guess." },
+    { "id": "nobody-asked", "kind": "need", "when": { "answer": "undetermined" }, "fields": ["question"], "why": "What is not known stays unknown until somebody is asked." },
+    { "id": "condition-twice", "kind": "unique", "fields": ["rule"], "why": "Two answers to one condition can disagree." }
+  ],
+  "example": [
+    { "id": "seat", "rule": "seat", "answer": "undetermined", "question": "Does a branch count as a seat in the country?" }
+  ]
+}
