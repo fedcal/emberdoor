@@ -218,6 +218,18 @@ that has not ended and at the release that went live last. While the review rule
 | `canConfirm` | `{ task, release: { id, commit }, laterCommits[] }` or null | the fields that an entry of `confirmations` in the delivery file has to begin with. A person adds `meaning`, `replacedBy`, `by`, `at` and `reason`. Never write the entry for them |
 | `blocked` | string or null | why nobody can confirm it: `cause` (it is not other work on the lines, or no commit could be named), `results` (a result stands against that release too), `approvers` (production lists nobody), `review-not-seen` (it could not be seen whether the platform asks an approver of production for a yes to every change of the delivery file), `review-not-enforced` (it does not, or somebody else can say it, or go around it) or `later-release` |
 
+## `results`
+
+What the tests of one kind left behind, in one form for every stack. `verdict` is `pass`, `fail`, `could-not-measure` or `refused`.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `kind`, `environment` | string, string or null | what was asked |
+| `evidence` | object or null | `{ kind, commit, status, ran, passed, failed, skipped, suites, problems }`. `ran` counts what passed or failed |
+| `evidence.suites[]` | `{ name, passed, failed, skipped }` | the name comes from the test runner: show it as text |
+| `evidence.problems[]` | `{ file, message }` | why something was not read. `file` may be null |
+| `reason` | string or null | why nothing was read |
+
 ## `start`
 
 It starts a paid run of Claude Code on one item. What it will use is printed first, on standard error with `--json`, and then it

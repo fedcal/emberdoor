@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<testsuites>
+	<testsuite name="OrderService" time="0.001747" disabled="0" errors="0" tests="4" failures="1" skipped="1" timestamp="2026-12-31T16:23:12.995Z" hostname="runner">
+		<testcase name="totals an order" time="0.000274" classname="OrderService" file="/home/runner/work/order.test.mjs"/>
+		<testcase name="refuses an empty order" time="0.000060" classname="OrderService" file="/home/runner/work/order.test.mjs"/>
+		<testcase name="rounds half up" time="0.000865" classname="OrderService" file="/home/runner/work/order.test.mjs" failure="Expected values to be strictly equal:&#10;&#10;'10.00' !== '10.01'&#10;">
+			<failure type="testCodeFailure" message="Expected values to be strictly equal:&#10;&#10;'10.00' !== '10.01'">
+[Error [ERR_TEST_FAILURE]: Expected values to be strictly equal:
+
+'10.00' !== '10.01'
+] {
+  code: 'ERR_TEST_FAILURE',
+  failureType: 'testCodeFailure',
+  cause: AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  '10.00' !== '10.01'
+  
+      at TestContext.&lt;anonymous> (file:///home/runner/work/order.test.mjs:5:41)
+      at Test.runInAsyncScope (node:async_hooks:226:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Suite.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Suite.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '10.00',
+    expected: '10.01',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+}
+			</failure>
+		</testcase>
+		<testcase name="sends an invoice" time="0.000047" classname="OrderService" file="/home/runner/work/order.test.mjs">
+			<skipped type="skipped" message="needs a mail server"/>
+		</testcase>
+	</testsuite>
+	<!-- tests 4 -->
+	<!-- suites 1 -->
+	<!-- pass 2 -->
+	<!-- fail 1 -->
+	<!-- cancelled 0 -->
+	<!-- skipped 1 -->
+	<!-- todo 0 -->
+	<!-- duration_ms 59.4895 -->
+</testsuites>

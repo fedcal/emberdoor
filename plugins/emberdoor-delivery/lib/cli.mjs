@@ -18,6 +18,7 @@ import { renderStart } from './render-start.mjs';
 import { renderCheck, renderReconcile, renderStatus, renderVerify, renderWhy } from './render.mjs';
 import { atTerminal } from './person.mjs';
 import { start } from './start.mjs';
+import { renderResults, results } from './results-command.mjs';
 import { status } from './status.mjs';
 import { verifyLedger } from './verify-ledger.mjs';
 import { why } from './why.mjs';
@@ -40,6 +41,8 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         how it got where it is: each fact with its link, or missing
   emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
         whether the record is as it was written, and what that proves
+  emberdoor delivery results <kind> [--environment <id>] [--commit <id>] [--since <time>] [--json]
+        the result files of one kind of test, in one form. With no test that ran: exit 2, never a pass
   emberdoor delivery start <item> [--model <id>] [--json]
         start Claude Code on one item without a person, on your account. First it prints what that will
         use, then waits for a yes. With nobody there it starts only when the delivery file sets a limit
@@ -57,6 +60,7 @@ const COMMANDS = {
   reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
+  results: { values: ['environment', 'commit', 'since'], key: 'required', run: results, render: renderResults },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
   'verify-ledger': { flags: ['fetch'], values: ['remote'], run: verifyLedger, render: renderVerify },
 };

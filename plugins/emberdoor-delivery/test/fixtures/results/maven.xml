@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="com.example.orders.OrderServiceTest" time="0.412" tests="4" errors="0" skipped="1" failures="1">
+  <properties>
+    <property name="user.name" value="somebody"/>
+    <property name="java.vm.name" value="a &lt;VM&gt;"/>
+  </properties>
+  <testcase name="totalsAnOrder" classname="com.example.orders.OrderServiceTest" time="0.021"/>
+  <testcase name="refusesAnEmptyOrder" classname="com.example.orders.OrderServiceTest" time="0.004">
+    <system-out><![CDATA[<testcase name="printed by the test, not a result"><failure/></testcase>]]></system-out>
+  </testcase>
+  <testcase name="roundsHalfUp" classname="com.example.orders.OrderServiceTest" time="0.010">
+    <failure message="expected: &lt;10.01&gt; but was: &lt;10.00&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[at com.example.orders.OrderServiceTest.roundsHalfUp(OrderServiceTest.java:41)]]></failure>
+  </testcase>
+  <testcase name="sendsAnInvoice" classname="com.example.orders.OrderServiceTest" time="0.000">
+    <skipped message="needs a mail server"/>
+  </testcase>
+</testsuite>
