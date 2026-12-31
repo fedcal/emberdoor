@@ -17,20 +17,8 @@ const stop = (why) => { console.error(`gen-notices: ${why}`); process.exit(2); }
 const VITE_TOOL = '\n# Licenses of bundled dependencies\n';
 /** Works of others that a package contains with their notice inside a file: the comment at the head of the file. */
 const WITHIN = [{ name: 'Night Owl VS Code Theme', licence: 'MIT', file: '@astrojs/starlight/dist/integrations/expressive-code/themes/night-owl-dark.js' }];
-/**
- * What Pagefind contains by its own build files, and has no notice for in its installed files. Read on `read` in pagefind_web/Cargo.toml
- * and pagefind_ui/default/package.json of that version, with the licence that crates.io and npm give. Another version: read them again.
- */
-const PAGEFIND = {
-  version: '1.6.0', read: '2026-12-31',
-  parts: [
-    ['Svelte', '^4.2.1', 'MIT', 'https://github.com/sveltejs/svelte'], ['bcp-47', '^2.1.2', 'MIT', 'https://github.com/wooorm/bcp-47'],
-    ['wasm-bindgen', '0.2.122', 'MIT OR Apache-2.0', 'https://github.com/wasm-bindgen/wasm-bindgen'], ['bit-set', '0.11', 'Apache-2.0 OR MIT', 'https://github.com/contain-rs/bit-set'],
-    ['pagefind_stem', '1.0.0', 'MIT', 'https://crates.io/crates/pagefind_stem'], ['minicbor', '2.2.2', 'BlueOak-1.0.0', 'https://github.com/twittner/minicbor'],
-    ['hifijson', '0.5', 'MIT', 'https://github.com/01mf02/hifijson'], ['write-json', '0.1.4', 'MIT OR Apache-2.0', 'https://github.com/matklad/write-json'],
-  ],
-};
-
+/** What Pagefind compiled into its files, taken from the published sources by fetch-pagefind-notices.mjs. */
+const PAGEFIND = 'site/src/data/pagefind-notices.json';
 const day = (date, lang) => new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : lang, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(date));
 
 const WORDS = {
@@ -43,10 +31,10 @@ file, so the licences of what is inside the Vite tool are left out.
 This page is only about the website. The desktop app has
 [its own notices](https://github.com/fedcal/emberdoor/blob/main/desktop/THIRD-PARTY-NOTICES.md).`,
     packages: 'Packages', within: 'Inside Starlight', pagefind: 'Inside Pagefind',
-    about: (p) => `The search of this site is made by Pagefind ${p.version}. Its build files name the software below, and its installed
-files have no notice for it. The licence is the one that each project states, read on ${day(p.read, 'en')}.
-The list has what Pagefind names itself, and not what these projects need in turn.`,
-    head: ['Software', 'Version asked for', 'Licence'],
+    about: (p) => `The search of this site is made by Pagefind ${p.pagefind}. The software below is compiled into its files, and
+its npm packages have no notice for it. These notices come from the published source of each one, at the
+versions that Pagefind names, read on ${day(p.read, 'en')}. The file of hifijson is one that its project
+added after that version.`,
   },
   it: {
     title: 'Avvisi di terze parti', description: 'Il codice di altri che questo sito invia al tuo browser, con l\'avviso di licenza di ogni pacchetto.',
@@ -58,11 +46,10 @@ scritti gli autori.
 Questa pagina riguarda solo il sito. L'app desktop ha
 [i suoi avvisi](https://github.com/fedcal/emberdoor/blob/main/desktop/THIRD-PARTY-NOTICES.md).`,
     packages: 'Pacchetti', within: 'Dentro Starlight', pagefind: 'Dentro Pagefind',
-    about: (p) => `La ricerca di questo sito è fatta con Pagefind ${p.version}. I suoi file di costruzione nominano il software qui
-sotto, e i suoi file installati non hanno avvisi che lo riguardino. La licenza è quella che ogni progetto
-dichiara, letta il ${day(p.read, 'it')}. L'elenco ha ciò che Pagefind nomina, e non ciò di cui questi progetti hanno
-bisogno a loro volta.`,
-    head: ['Software', 'Versione richiesta', 'Licenza'],
+    about: (p) => `La ricerca di questo sito è fatta con Pagefind ${p.pagefind}. Il software qui sotto è compilato dentro i suoi
+file, e i suoi pacchetti npm non hanno avvisi che lo riguardino. Questi avvisi vengono dai sorgenti
+pubblicati di ognuno, nelle versioni che Pagefind nomina, letti il ${day(p.read, 'it')}. Il file di hifijson è stato
+aggiunto dal suo progetto dopo quella versione.`,
   },
 };
 
@@ -82,9 +69,10 @@ function noticeWithin({ file }) {
 }
 
 const packages = JSON.parse(readRepo(LIST)).map(installed);
+const inside = JSON.parse(readRepo(PAGEFIND));
 const pagefind = packages.find((p) => p.name === 'pagefind');
-if (pagefind && pagefind.version !== PAGEFIND.version) stop(`Pagefind is ${pagefind.version}, and what it contains was read for ${PAGEFIND.version}: read it again and correct PAGEFIND`);
-const date = reviewDate([LIST, 'site/package-lock.json', 'site/scripts/gen-notices.mjs']);
+if (pagefind && pagefind.version !== inside.pagefind) stop(`Pagefind is ${pagefind.version}, and the notices of what it contains are for ${inside.pagefind}: run node site/scripts/fetch-pagefind-notices.mjs`);
+const date = reviewDate([LIST, PAGEFIND, 'site/package-lock.json', 'site/scripts/gen-notices.mjs']);
 const within = WITHIN.map((w) => `### ${w.name} (${w.licence})\n\n\`\`\`text\n${noticeWithin(w)}\n\`\`\`\n`).join('\n');
 
 const page = (w) => `---
@@ -107,11 +95,8 @@ ${packages.map(noticeBlock).join('\n')}
 ${within}
 ## ${w.pagefind}
 
-${w.about(PAGEFIND)}
+${w.about(inside)}
 
-| ${w.head.join(' | ')} |
-|---|---|---|
-${PAGEFIND.parts.map(([name, version, licence, url]) => `| [${name}](${url}) | \`${version}\` | ${licence} |`).join('\n')}
-`;
+${inside.parts.map(noticeBlock).join('\n')}`;
 
 emit('gen-notices', Object.fromEntries(Object.entries(WORDS).map(([lang, w]) => [`site/src/content/docs/${lang}/project/notices.md`, page(w)])), process.argv.slice(2));

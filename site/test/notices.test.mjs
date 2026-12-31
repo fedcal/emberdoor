@@ -7,7 +7,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { gzipSync } from 'node:zlib';
 import { noticeBlock, noticeOf, packageOf } from '../../scripts/lib/notices.mjs';
+import { cratesOf, filesIn, headNotice, licenceText } from '../scripts/fetch-pagefind-notices.mjs';
 import { originOf, shippedPackages } from '../scripts/lib/shipped.mjs';
 
 const site = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -115,4 +117,27 @@ test('a notice is the licence file, a folder of them, or what the package states
 test('the check runs after every build', () => {
   const { scripts } = JSON.parse(fs.readFileSync(path.join(site, 'package.json'), 'utf8'));
   assert.match(scripts.postbuild, /check-notices\.mjs/);
+});
+
+test('a package is read without writing it: its licence file, or the notice at the head of its code', () => {
+  const entry = (name, body) => {
+    const head = Buffer.alloc(512);
+    head.write(name, 0); head.write(body.length.toString(8).padStart(11, '0'), 124); head.write('0', 156);
+    return Buffer.concat([head, Buffer.from(body.padEnd(Math.ceil(body.length / 512) * 512, '\0'))]);
+  };
+  const tgz = gzipSync(Buffer.concat([entry('kit-1/LICENSE-APACHE', 'Apache'), entry('kit-1/LICENSE-MIT', 'x'.repeat(600)), entry('kit-1/deep/LICENSE', 'not this'), Buffer.alloc(1024)]));
+  const files = filesIn(tgz, () => true);
+  assert.deepEqual(Object.keys(files), ['kit-1/LICENSE-APACHE', 'kit-1/LICENSE-MIT', 'kit-1/deep/LICENSE']);
+  assert.equal(licenceText(files), 'x'.repeat(600));
+  assert.equal(licenceText({ 'kit-1/deep/LICENSE': 'x' }), undefined);
+  assert.equal(headNotice('/// words\n/**\n * MIT License\n *\n * Copyright (c) A\n */\ncode'), 'MIT License\n\nCopyright (c) A');
+  assert.equal(headNotice('/** no notice */ fn copyright() {}'), undefined);
+  assert.deepEqual(cratesOf('version = 4\n\n[[package]]\nname = "kit"\nversion = "1.0.0"\nchecksum = "ab"\n'), { kit: { version: '1.0.0', sha256: 'ab' } });
+});
+
+test('the notices of what Pagefind contains are for the Pagefind in use, and each one is there', () => {
+  const json = (rel) => JSON.parse(fs.readFileSync(path.join(site, rel), 'utf8'));
+  const { pagefind, parts } = json('src/data/pagefind-notices.json');
+  assert.equal(pagefind, json('package-lock.json').packages['node_modules/pagefind'].version);
+  for (const p of parts) assert.ok(p.version && p.licence && p.from.startsWith('https://') && p.text.length > 500, p.name);
 });
