@@ -1,7 +1,8 @@
 /**
  * The team of the open task: read from the analysis and from the team file, judged by the program of the plugin, and changed
  * only by what the person presses, and only while the task is assigned. A change is a commit on the branch of the analysis on
- * this computer; sending it is the step of the analysis. It also tells the engine what the team file says, so a worker is moved only by a written choice.
+ * this computer; sending it is the step of the analysis. `team.read` gives `seen`, the version that is shown, and a press that does
+ * not bring that back is refused: nobody agrees to what they were not shown. It also tells the engine what the team file says, so a worker is moved only by a written choice.
  */
 import { createTeamFile } from '../../computer/engine/team-file.mjs';
 import { giveTeamReader } from '../../computer/engine/team-of.mjs';
@@ -33,21 +34,18 @@ const analysisTeamOf = (ask, folder) => ask(folder, { ask: 'analysis-team', dept
   .then(({ agents }) => plainAll(agents.map(({ id, available }) => ({ id, available }))), () => null);
 
 /** `{ view }` alone when there is nothing to judge, or all that a change needs. */
-function createLook({ branch, file, ask, stageFor }) {
+function createLook({ file, ask, stageFor }) {
   return async function look({ folder, task }) {
     const [stage, analysisTeam] = [await stageFor(task), await analysisTeamOf(ask, folder)];
     const shown = { stage, analysisTeam };
     if (stage === 'before') return { view: { ...shown, state: 'before' } };
-    const found = await branch.read(folder, task.key);
-    if (found.state !== 'found') {
-      if (!['absent', 'no-repository'].includes(found.state)) throw new CommandError('team-not-read');
-      return { view: { ...shown, state: 'no-analysis' } };
-    }
-    const saved = await file.read(folder, task.key);
-    const facts = { touches: touchesIn(found.text).touches };
+    const { analysis, ...saved } = await file.read(folder, task.key);
+    if (!analysis) return { view: { ...shown, state: 'no-analysis' } };
+    const facts = { touches: touchesIn(analysis.text).touches };
     const judge = (choice) => ask(folder, { ask: 'proposal', facts, choice });
     const answer = await judge(choiceFor(saved));
-    return { view: { ...plainAll(viewOf({ answer, saved, analysis: found.document })), ...shown }, saved, answer, judge, digest: found.document };
+    const seen = { tip: saved.tip, analysis: analysis.document };
+    return { view: { ...plainAll(viewOf({ answer, saved, analysis: analysis.document })), ...shown, seen }, saved, answer, judge, seen };
   };
 }
 
@@ -62,35 +60,39 @@ function createAccount({ delivery, githubRead }) {
 }
 
 /** The choice as it would be saved, or why it cannot be: the program of the plugin has the last word on every name. */
-async function choiceAfter(seen, task, what, stamp) {
-  const { proposal } = seen.answer;
-  const changes = nextChanges(changesOf(seen.saved.saved), what, stamp, { team: proposal.team, reader: proposal.standIn.reader });
+async function choiceAfter(there, task, what, stamp) {
+  const { proposal } = there.answer;
+  const changes = nextChanges(changesOf(there.saved.saved), what, stamp, { team: proposal.team, reader: proposal.standIn.reader });
   if (changes.length > MOST_CHANGES) return { reason: 'too-many' };
-  const choice = choiceFile(task.key, seen.digest, changes);
-  const { change } = await seen.judge(choice);
+  const choice = choiceFile(task.key, there.seen.analysis, changes);
+  const { change } = await there.judge(choice);
   return change?.state === 'refused' ? { reason: 'not-allowed' } : { choice };
 }
 
-/** One press, written as one commit. */
+/** Whether the person had this version on the page: the commit of the branch, and the analysis that the team comes from. */
+const isWhatWasShown = (shown, { tip, analysis }) => shown?.tip === tip && shown?.analysis === analysis;
+
+/** One press, written as one commit after the version that was on the page, and never after another one. */
 function createChange({ look, branch, file, meOf, project, tell, now }) {
   return async function change({ folder, task }, request) {
     const { act, agent = null, kind = null } = request;
     if (!ACTS.includes(act)) throw new CommandError('team-not-read');
-    const seen = await look({ folder, task });
-    if (seen.view.stage !== 'assigned') return refused('not-assigned');
-    if (!seen.saved) return refused('no-analysis');
-    if (seen.saved.state === 'unreadable') return refused('team-file-not-read');
+    const there = await look({ folder, task });
+    if (there.view.stage !== 'assigned') return refused('not-assigned');
+    if (!there.saved) return refused('no-analysis');
+    if (there.saved.state === 'unreadable') return refused('team-file-not-read');
+    if (!isWhatWasShown(request.seen, there.seen)) return refused('branch-moved');
     const me = await meOf(folder).catch(() => null);
     if (!me?.accountId) return refused('no-account');
     const author = await branch.author(folder);
     if (!author) return refused('no-author');
     const at = atOf(now());
-    const { choice, reason } = await choiceAfter(seen, task, { act, agent, kind }, { by: { provider: me.provider, accountId: me.accountId }, at });
+    const { choice, reason } = await choiceAfter(there, task, { act, agent, kind }, { by: { provider: me.provider, accountId: me.accountId }, at });
     if (reason) return refused(reason);
     // The person may have opened another project while all this was read.
     project.seen(request);
     const made = await file.write(folder, {
-      key: task.key, choice, seen: seen.saved.commit, tip: seen.saved.tip, author, at,
+      key: task.key, choice, seen: there.saved.commit, tip: there.saved.tip, author, at,
       message: `Team of ${task.key}: ${act}${agent ? ` ${agent}` : ''}`,
     });
     if (!made.ok) return refused(made.detail);
@@ -105,7 +107,7 @@ function createReader({ project, file }) {
     const folder = project.folder();
     if (!folder) throw new CommandError('no-project');
     const { state, saved } = await file.read(folder, task.key);
-    if (state === 'unreadable') throw new CommandError('team-not-read');
+    if (['unreadable', 'no-repository'].includes(state)) throw new CommandError('team-not-read');
     return state === 'absent' ? null : changesOf(saved);
   };
 }
@@ -115,7 +117,7 @@ export function commands(given, adapters = {}) {
   const branch = adapters.branch ?? createAnalysisBranch(given);
   const file = adapters.file ?? createTeamFile(given);
   const ask = adapters.ask ?? createTeamProgram({ describe: (about) => given.workbench.describe(about) });
-  const look = createLook({ branch, file, ask, stageFor: createStage({ tasks }) });
+  const look = createLook({ file, ask, stageFor: createStage({ tasks }) });
   const meOf = createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) });
   const change = createChange({ look, branch, file, meOf, project, tell, now: adapters.now ?? (() => new Date()) });
   giveTeamReader(createReader({ project, file }));

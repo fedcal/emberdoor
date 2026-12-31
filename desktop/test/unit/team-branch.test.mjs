@@ -42,9 +42,13 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     const githubRead = { abilities: async () => ({ state: 'ok', value: { account: { provider: 'github', accountId: '583231' } } }) };
     const made_ = commands(given, { ask, delivery, githubRead, now: () => new Date('2026-12-25T10:00:00Z') });
     const request = (more) => ({ project: repo.folder, id: task.id, ...more });
+    const read = () => made_['team.read'](request());
+    /** What a page that is drawn now has shown, read without what the test lets happen meanwhile. */
+    const shown = async () => { const { meanwhile } = now; now.meanwhile = null; const { seen } = await read(); now.meanwhile = meanwhile; return seen; };
+    const change = async (act, more) => made_['team.change'](request({ act, seen: await shown(), ...more }));
     const tip = () => repo.git('rev-parse', 'analysis/70');
     const all = () => repo.git('for-each-ref', '--format=%(refname) %(objectname)');
-    return { ...repo, task, now, ask, given, tip, all, read: () => made_['team.read'](request()), change: (act, more) => made_['team.change'](request({ act, ...more })), commands: made_ };
+    return { ...repo, task, now, ask, given, tip, all, read, shown, change, commands: made_ };
   }
 
   test('a press is one commit on the branch of the analysis that changes the team file and nothing else', async () => {
@@ -86,6 +90,33 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     assert.equal(s.tip(), theirs);
   });
 
+  test('a press counts only for the version that was on the page: another analysis is not confirmed unseen', async () => {
+    const s = await open();
+    await s.change('add', { agent: ADDED });
+    const seen = await s.shown();
+    const theirs = await s.commit('analysis/70', { 'docs/tasks/70/analysis.md': whole({ goal: 'Another goal.' }) });
+    for (const [act, more] of [['confirm', {}], ['add', { agent: 'emberdoor-quality:performance-engineer' }]]) assert.deepEqual(await s.change(act, { ...more, seen }), { outcome: 'refused', reason: 'branch-moved' }, act);
+    assert.equal(s.tip(), theirs);
+    assert.deepEqual(await s.change('confirm'), { outcome: 'saved' }, 'once it was shown it can be confirmed');
+  });
+
+  test('going back to the proposal does not take away a choice of another person that was never shown', async () => {
+    const s = await open();
+    await s.change('add', { agent: ADDED });
+    const seen = await s.shown();
+    const other = { agent: 'emberdoor-quality:performance-engineer', change: 'added', by: { provider: 'github', accountId: '9' }, at: '2026-12-25T10:30:00Z' };
+    const theirs = await s.commit('analysis/70', { [FILE]: JSON.stringify({ schema: 'task-team.v1', task: '70', analysis: seen.analysis, changes: [other] }) });
+    assert.deepEqual(await s.change('reset', { seen }), { outcome: 'refused', reason: 'branch-moved' });
+    assert.equal(s.tip(), theirs);
+  });
+
+  test('a press that does not say what was shown, or says only half of it, writes nothing', async () => {
+    const s = await open();
+    const [at, seen] = [s.tip(), await s.shown()];
+    for (const said of [undefined, null, {}, { tip: seen.tip }, { analysis: seen.analysis }, { ...seen, analysis: DIGEST }]) assert.deepEqual(await s.change('add', { agent: ADDED, seen: said }), { outcome: 'refused', reason: 'branch-moved' });
+    assert.equal(s.tip(), at);
+  });
+
   test('a team file that is a link, or that cannot be read, is never written over', async () => {
     const s = await open();
     const blob = s.git('rev-parse', 'main:README.md');
@@ -110,7 +141,7 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
   test('another project on the page is refused, before and while the choice is made', async () => {
     const s = await open();
     const at = s.tip();
-    await assert.rejects(s.commands['team.change']({ project: '/elsewhere', id: s.task.id, act: 'add', agent: ADDED }), { code: 'other-project' });
+    await assert.rejects(s.commands['team.change']({ project: '/elsewhere', id: s.task.id, act: 'add', agent: ADDED, seen: await s.shown() }), { code: 'other-project' });
     await assert.rejects(s.commands['team.read']({ project: '/elsewhere', id: s.task.id }), { code: 'other-project' });
     let folder = s.folder;
     s.given.project.folder = () => folder;

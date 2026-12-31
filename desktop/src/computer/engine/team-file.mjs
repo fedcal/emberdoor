@@ -3,11 +3,13 @@
  * analysis. The path is made from the key and from nothing else, so this can write no other file, and no approval.
  * Whoever can push can write the file: it is read as a stranger's, and the program of the plugin checks it again.
  *
- *   read(project, key)     { state: 'absent' | 'found' | 'unreadable', saved, commit, tip }. It throws when nobody can say
+ *   read(project, key)     { state: 'absent' | 'found' | 'unreadable' | 'no-repository', saved, commit, tip, analysis }. It
+ *                          throws when nobody can say. `analysis` is `{ text, document }` as it is at that `tip`, or null:
+ *                          both come from one look, so nobody is shown a team of one version and the file of another
  *   write(project, { key, choice, seen, tip, message, author, at })
  *                          one commit on the branch of this computer: `{ ok }` as `put` of analysis-branch.mjs answers.
  *                          `seen` is the version of the analysis and `tip` the commit that the file was read at: when
- *                          the branch is elsewhere by now, nothing is written
+ *                          the branch is elsewhere by now, nothing is written: `branch-moved`
  *
  * Who signs it is `author` of analysis-branch.mjs.
  */
@@ -20,6 +22,8 @@ const MAX_BYTES = 64 * 1024;
 const PLAIN = ['100644', '100755'];
 const NAME = 'team.json';
 
+/** `put` compares the analysis before it asks for the files. For the person both are one thing: the branch went on. */
+const OTHER_VERSION = 'other-version';
 const MOVED = Symbol('the branch moved');
 /** Where the file of the branch is read, and where the next commit goes on from. */
 const tipOf = (found) => (found.relation === 'behind' ? found.there : found.here ?? found.there ?? found.start);
@@ -43,12 +47,12 @@ export function createTeamFile(given, options) {
 
   async function read(project, key) {
     const found = await work.read(project, key);
-    if (found.state === 'absent') return { state: 'absent', saved: null, commit: null, tip: null };
+    if (['absent', 'no-repository'].includes(found.state)) return { state: found.state, saved: null, commit: null, tip: null, analysis: null };
     if (found.state !== 'found') throw new CommandError('team-not-read');
     const tip = tipOf(found);
     const { prefix } = await work.known(project);
     const file = await textAt(project, tip, `${prefix}${folderOf(key)}/${NAME}`);
-    const at = { commit: found.commit, tip };
+    const at = { commit: found.commit, tip, analysis: { text: found.text, document: found.document } };
     if (file.state !== 'found') return { state: file.state, saved: null, ...at };
     const saved = parsed(file.text);
     return saved?.task === key ? { state: 'found', saved, ...at } : { state: 'unreadable', saved: null, ...at };
@@ -61,7 +65,8 @@ export function createTeamFile(given, options) {
       return [{ path: `${prefix}${folderOf(key)}/${NAME}`, text: `${JSON.stringify(choice, null, 2)}\n` }];
     };
     try {
-      return await work.put(project, { ...version, key, filesFor });
+      const made = await work.put(project, { ...version, key, filesFor });
+      return made.detail === OTHER_VERSION ? { ...made, detail: 'branch-moved' } : made;
     } catch (error) {
       if (error === MOVED) return { ok: false, detail: 'branch-moved' };
       throw error;
