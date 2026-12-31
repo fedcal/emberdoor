@@ -19,7 +19,7 @@
  */
 import { step } from './judge-budget.mjs';
 import path from 'node:path';
-import { SECRETS, DOCUMENTED_EXAMPLES, secretMatches } from './secrets.mjs';
+import { SECRETS, holdsSecret } from './secrets.mjs';
 import { foldName } from './fold-name.mjs';
 import { newPlaces, realPlace, realRoot } from './real-place.mjs';
 import { STATE_DIRS } from './names.mjs';
@@ -131,8 +131,7 @@ export function findSecret(content) {
   step(content.length * SECRETS.length);
   return detectorOf(content);
 }
-const detectorOf = (content) =>
-  SECRETS.find((s) => secretMatches(s, content).some((m) => !DOCUMENTED_EXAMPLES.some((example) => m.includes(example)))) ?? null;
+const detectorOf = (content) => SECRETS.find((s) => holdsSecret(s, content)) ?? null;
 
 /**
  * Every text that `value` holds, one to a line, for findSecret(): each name of a field and each string as they are, a
@@ -167,6 +166,8 @@ export const secretIn = (cfg, text) => (cfg.enforcement !== 'off' && cfg.secretS
 const SECRET_ADVICE =
   'Move the value to an environment variable or a secret manager and reference it by name.\n' +
   'If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .example file.';
+/** An address of a database needs its form shown: only a placeholder that is the whole password counts (#314). */
+const URL_ADVICE = `\nIn a database address the placeholder must be the whole password, such as \`${['postgres', '//app:REDACTED@localhost/shop'].join(':')}\`.`;
 
 /**
  * `a` or `an` before a detector label. Every label of lib/secrets.mjs that starts with a vowel
@@ -177,7 +178,7 @@ const article = (label) => (/^[aeiou]/i.test(label) ? 'an' : 'a');
 
 /** The reason for a secret deny. `subject` says what was blocked (`this write`, a shell command). */
 export const secretReason = (detector, subject = 'this write') =>
-  `Emberdoor blocked ${subject}: it contains what looks like ${article(detector.label)} ${detector.label}.\n${SECRET_ADVICE}`;
+  `Emberdoor blocked ${subject}: it contains what looks like ${article(detector.label)} ${detector.label}.\n${SECRET_ADVICE}${detector.id === 'connection-string' ? URL_ADVICE : ''}`;
 
 /**
  * Files whose writes are always asked: a project's own `protectedPaths` cannot leave them out, and an

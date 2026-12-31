@@ -192,7 +192,9 @@ If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .exa
 ```
 
 Questo gate **non ha override**. Se il valore è un segnaposto, rendilo palesemente finto o spostalo
-in un file `.example`; se è reale, non dovrebbe stare in un file tracciato.
+in un file `.example`; se è reale, non dovrebbe stare in un file tracciato. Nell'indirizzo di un
+database il segnaposto deve essere l'intera password: `REDACTED`, `<your-password>`, `${DB_PASSWORD}` o
+`$DB_PASSWORD`. In quel caso il messaggio dà un esempio che passa.
 
 ### Percorsi protetti — escalation
 

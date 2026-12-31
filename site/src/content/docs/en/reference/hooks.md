@@ -189,7 +189,9 @@ If this is a placeholder, make it obviously fake (e.g. "REDACTED") or use a .exa
 ```
 
 This gate has **no override**. If the value is a placeholder, make it obviously fake or move it to
-a `.example` file; if it is real, it should not be in a tracked file at all.
+a `.example` file; if it is real, it should not be in a tracked file at all. In a database
+address the placeholder must be the whole password: `REDACTED`, `<your-password>`, `${DB_PASSWORD}` or
+`$DB_PASSWORD`. The message then gives an example that passes.
 
 ### Protected paths — escalate
 
