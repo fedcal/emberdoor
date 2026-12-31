@@ -118,3 +118,14 @@ test('one that waits for a permission goes on waiting while its other calls star
     assert.notEqual(person(replay([...others, end]), 'a-1', 5).shown, 'waiting', end.event);
   }
 });
+
+test('a name is not a place on disk, and a time is written in one form', () => {
+  for (const place of ['/Users/someone/notes', '~/notes', 'C:/work/notes']) {
+    const kept = readEvent(line(0, 'PreToolUse', { tool_name: place, agent_type: place }));
+    assert.equal(kept.tool_name, undefined, place);
+    assert.equal(kept.agent_type, undefined, place);
+    assert.equal(readEvent({ ...line(0, 'Stop'), session_id: place }), null, place);
+  }
+  assert.equal(readEvent(line(0, 'PreToolUse', { agent_type: 'emberdoor-dev:spring-engineer' })).agent_type, 'emberdoor-dev:spring-engineer');
+  assert.equal(readEvent({ ...line(0, 'Stop'), ts: '2026-12-25 (after the call with a client)' }), null);
+});

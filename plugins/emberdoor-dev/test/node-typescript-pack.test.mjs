@@ -222,13 +222,16 @@ describe('reading tsconfig.json, which may hold comments and trailing commas', (
       try { parseJsonc(text); } catch (e) { assert.ok(e instanceof SyntaxError, String(e)); }
       return process.cpuUsage(from).user;
     };
+    // The clock of the processor may move in steps of 16 ms (Windows), so a short text can cost 0. One second of
+    // room hides no fast growing reader: on the long texts below, that one needs far more.
+    const ROOM = 1_000_000;
     // A short ladder first, so that a fast growing reader fails here and does not run for hours.
     const comments = (n) => `[1,${'/*a*//*b*/'.repeat(n)}x`;
     const base = cost(comments(8));
-    for (let n = 10; n <= 26; n += 2) assert.ok(cost(comments(n)) < 8 * base + 100_000, `${n} pairs of comments`);
+    for (let n = 10; n <= 26; n += 2) assert.ok(cost(comments(n)) < 8 * base + ROOM, `${n} pairs of comments`);
     for (const shape of [comments, (n) => `[${'/*x'.repeat(n)}`, (n) => `["${'\\"'.repeat(n)}`, (n) => ',/*x'.repeat(n)]) {
       const [small, large] = [cost(shape(20_000)), cost(shape(80_000))];
-      assert.ok(large < 8 * small + 100_000, `${shape(1)}: ${small} then ${large} microseconds`);
+      assert.ok(large < 8 * small + ROOM, `${shape(1)}: ${small} then ${large} microseconds`);
     }
   });
 });

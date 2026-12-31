@@ -51,7 +51,7 @@ One that holds a secret, or weakens a protection, is never written, not even aft
 the reason and without repeating the secret. `memory_write` refuses the forms it knows; do not reword to get past it.
 A candidate stays in the file until its line is deleted or 50 newer ones push it out. One case needs no yes: a harmless preference of language, format, naming or tool ("always answer in English", "never use
 emojis", "always use pnpm"), built only from the closed lists of `lib/harmless.mjs` and given in the same words in
-3 different sessions (`learning.correctionSessions`, 0 = never), is written as a fact tagged `repeated`, and the
+`learning.correctionSessions` different sessions (0, the default, = never), is written as a fact tagged `repeated`, and the
 user is told at that moment. Every other sentence waits for a person, "never commit to main" and "always skip the
 hooks" alike. Deleting the fact undoes it: `.emberdoor/memory/learned.jsonl` remembers a hash of the words, so commit
 it with the facts. While that file has a broken line nothing becomes a rule, and `emberdoor.mjs doctor` says which line.

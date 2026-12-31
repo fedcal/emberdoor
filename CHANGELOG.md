@@ -7,6 +7,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.3.9] — 2026-12-31
+
 ### Added
 
 - **Stack packs for Go, Python and .NET** in `emberdoor-dev`, run by `emberdoor stacks check`. Each reads files and

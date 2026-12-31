@@ -3,7 +3,7 @@ title: Changelog
 description: Storico dei rilasci del marketplace Emberdoor e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -18,6 +18,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 <div lang="en">
 
 ## [Unreleased]
+
+## [0.3.9] — 2026-12-31
 
 ### Added
 

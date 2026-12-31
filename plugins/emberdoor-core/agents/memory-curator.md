@@ -39,7 +39,7 @@ the forms it knows; do not reword one to get it through. A one-off instruction (
 is dropped too.
 
 One case needs no yes: a harmless preference (language, format, naming, tool) the user stated in
-`learning.correctionSessions` different sessions (3 by default) is written by the hook, tagged `repeated`,
+`learning.correctionSessions` different sessions (off by default) is written by the hook, tagged `repeated`,
 and says that nobody reviewed it. Review those facts too: set `expires` on one that a newer decision
 contradicts, and never write the words of a deleted one again.
 

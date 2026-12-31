@@ -183,6 +183,8 @@ nessuno lo ha revisionato.
 `emberdoor memory candidates` mostra quante sessioni ha raggiunto ognuna. Il numero di sessioni è
 [`learning.correctionSessions`](/it/reference/configuration/#learning); con `0`, il valore predefinito, la funzione è spenta.
 Una sessione conta solo se l'ha vista questo computer: ciò che un progetto porta con sé non conta.
+Per distinguerle Emberdoor tiene `emberdoor/corrections.key`, 32 byte casuali, nella cartella di impostazioni di Claude
+Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`). Viene creato anche a funzione spenta. Cancellarlo fa solo ripartire il conteggio.
 
 Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono
 finché non la togli.

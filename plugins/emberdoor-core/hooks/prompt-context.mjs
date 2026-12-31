@@ -39,7 +39,7 @@ const out = text ? [text] : [];
 if (rules.length) {
   out.push('', '## A repeated correction is now a project rule');
   out.push(...rules.map((r) => `- **${r.id}**: ${r.title} (said in ${r.sessions.length} sessions)`));
-  out.push('Emberdoor wrote it without a review. Tell the user, and that deleting the file in `${factsDir}/` undoes it.');
+  out.push(`Emberdoor wrote it without a review. Tell the user, and that deleting the file in \`${factsDir}/\` undoes it.`);
 }
 // Memory changed with nobody asked, so the person is told directly and not only through the model.
 const notice = stuck || rules.map((r) => `Emberdoor saved a rule you have given in ${r.sessions.length} sessions: "${r.title}" (${r.id}). Delete ${factsDir}/${r.id}.md to undo.`).join('\n');

@@ -5,7 +5,7 @@
     "hooks/hooks.json": "71ab4db480d31ee945399a29051ce4a7582eeab53efc5fbcd98176006cb91f91",
     "hooks/record.mjs": "d6b9411151dfcce16a9941d41cbdcb048a88d3690d97bd4e50695a7b339c8fd6",
     "lib/from-hook.mjs": "a7c6045d9461b9a5337d749e29636a907fd445679be34561da2e1b52feef7d68",
-    "lib/office-event.mjs": "dcac0c925867fc73ee010f7d3e928a5d0ae1c328918792367c6cfe919128350f",
+    "lib/office-event.mjs": "0c18552075c7f14bb85a2960af42bb115517bcdc6963e0976c346d696fdd68db",
     "lib/record.mjs": "a25d759116bd63500ec7e468f9432e058c8765faa7a7d06ca1c0350d50d64263"
   },
   "entries": {

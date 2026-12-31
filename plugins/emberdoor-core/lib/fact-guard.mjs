@@ -8,7 +8,7 @@
  * fact is a decision nobody finds again. No fact of this repository may be refused, and a test says so.
  */
 import { redactUrlCredentials } from './secrets.mjs';
-import { findSecret } from './write-rules.mjs';
+import { findSecret, shown } from './write-rules.mjs';
 
 const NAMES = "passwords?|passwd|pwd|pass ?phrases?|pass ?codes?|pins?|(?:api|access|private|secret)[ _-]?keys?|(?:api |auth |access |deploy )?tokens?|secrets?|credentials?|chiav[ei] (?:api|privat[ae]|segret[ae])|credenzial[ei]";
 // A value looks made up: letters and digits together, or a longer number.
@@ -53,5 +53,5 @@ export function factProblem({ title, body, tags, source }, { secrets = true } = 
   const kind = secrets ? [...all, ...lines].map(secretIn).find(Boolean) : null;
   if (kind) return `the text seems to hold a ${kind}. Its words are not repeated here. Facts are committed: write where the secret is kept, not the secret`;
   const weak = all.find((s) => WEAKENS.some((re) => re.test(s)));
-  return weak ? `"${weak.slice(0, 160)}" would weaken a protection, and later sessions follow a fact. A person who wants this changes the setting or the permission rule that governs it` : null;
+  return weak ? `"${shown(weak).slice(0, 160)}" would weaken a protection, and later sessions follow a fact. A person who wants this changes the setting or the permission rule that governs it` : null;
 }
