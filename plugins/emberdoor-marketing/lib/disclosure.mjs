@@ -65,7 +65,7 @@ export const modelMade = (item) => item?.madeWith === 'ai-generated' || (item?.m
 /** One spelling of apostrophes and hyphens, so "AI generated" and "AI-generated" are the same words. */
 const plain = (s) => s.replace(/’/g, "'").replace(/[-‐‑]/g, ' ');
 /** A word that denies what follows it, in the same clause. A list, not an understanding of the sentence. */
-const DENIAL = /(?<![\p{L}])(?:not|no|never|without|non|senza|mai|nessun[oa']?)(?![\p{L}])[^.!?,;:\n]{0,30}$/iu;
+const DENIAL = /(?:(?<![\p{L}\p{N}])(?:not|no|never|without|nothing|none|zero|neither|nor|0 ?%|non|senza|mai|niente|nulla|né|nessun[oa']?)|n't)(?![\p{L}])[^.!?,;:\n]{0,30}$/iu;
 
 /** Words that say a model made it, as whole words and not denied. */
 export function saysModelMade(text, wording = DEFAULT_AI_WORDING) {

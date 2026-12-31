@@ -62,7 +62,7 @@ export function exceeds(ctx, row, where, message) {
 const stated = (row) => `limit ${row.value} ${row.unit}, read ${row.readOn}, ${row.url}`;
 
 /** Type, weight, size, ratio and duration of one file against the rows of one channel. */
-export function checkMedia(ctx, channel, media, name, where) {
+export function checkMedia(ctx, channel, media, name, where, { photos = 1 } = {}) {
   const { report } = ctx;
   if (media.type && !extensionFits(media.type, name)) defect(report, where, `${name} is a ${media.type} file under another extension`);
   if (media.error) return unmeasured(report, where, `${name}: ${media.error}`);
@@ -83,6 +83,11 @@ export function checkMedia(ctx, channel, media, name, where) {
   for (const [key, actual, side, unit, required] of tests) {
     const row = limit(ctx, channel, key, { required });
     if (!row) continue;
+    if (row.singlePhoto && photos > 1) {
+      const said = `${channel}: its figures for one photo were not applied to a post with ${photos} (${row.url})`;
+      if (!report.notes.includes(said)) note(report, said);
+      continue;
+    }
     const bad = side === 'max' ? actual > row.value : actual < row.value;
     if (bad) exceeds(ctx, row, where, `${name} (${media.width}x${media.height}) is ${Number(actual.toFixed(3))} ${unit}; ${stated(row)}`);
   }

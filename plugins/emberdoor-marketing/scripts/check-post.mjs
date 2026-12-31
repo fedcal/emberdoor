@@ -95,15 +95,15 @@ function checkOnePost(ctx, { dir, pack, post, media, channelsUsed }) {
   checkClaims(report, where, text, pack.claims);
   checkPaid(report, where, { paid: pack.paid, text, wording: ctx.wording });
   const used = (post.media ?? []).map((id) => media.get(id) ?? defect(report, where, `media "${id}" is not listed in media`)).filter(Boolean);
+  const images = used.filter((e) => e.media?.type && !isVideo(e.media.type)).length;
   for (const entry of used) {
     if (!entry.media) continue;
     channelsUsed.get(entry.item.id)?.push({ channel, aiLabel: post.aiLabel });
     const m = entry.media;
     if (!m.error) note(report, `${entry.item.file}: ${m.type}, ${m.width}x${m.height}, ${m.bytes} bytes${m.seconds === undefined ? '' : `, ${m.seconds.toFixed(1)} s, ${m.audio ? 'with' : 'no'} sound`}`);
-    checkMedia(ctx, channel, m, entry.item.file, entry.where);
+    checkMedia(ctx, channel, m, entry.item.file, entry.where, { photos: images });
     if (entry.media.type && !isVideo(entry.media.type)) checkAlt(ctx, channel, entry.item, entry.where);
   }
-  const images = used.filter((e) => e.media?.type && !isVideo(e.media.type)).length;
   const most = limit(ctx, channel, 'image.maxCount', { required: false });
   if (most && images > most.value) defect(report, where, `${images} images, over ${most.value}; read ${most.readOn}, ${most.url}`);
   for (const step of post.platformSettings ?? []) note(report, `to set by hand on ${channel}: ${step}`);
