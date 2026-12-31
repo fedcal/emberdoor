@@ -218,7 +218,7 @@ function read(root, [what = 'status', ...args], { out, errOut }) {
   const c = coverage(inv, done, marks);
   if (what === 'next') out([`Next to read (${c.left.length} left):`, ...c.left.slice(0, counted ? Number(args[1]) : SHOWN).map((p) => `    ${show(p)}`)].join('\n'));
   else out(coverageLines(c).join('\n'));
-  return c.state === 'complete' ? 0 : 1;
+  return { complete: 0, 'not measured': 2 }[c.state] ?? 1;
 }
 
 function historyLines(h) {

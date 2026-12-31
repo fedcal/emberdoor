@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { cleanup } from './scan-helpers.mjs';
 import { project, run, stored, git } from './inventory-helpers.mjs';
+import { coverage } from '../lib/inventory/pass.mjs';
 
 after(cleanup);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -92,4 +93,9 @@ describe('REQ-ADOPT-006: the assets that use the inventory', () => {
     assert.match(init, /inventory build/);
     assert.match(init, /cite[^\n]*inventory entry/);
   });
+});
+
+test('a reading pass with nothing on the list measured nothing', () => {
+  const c = coverage({ entries: [], reading: { read: [] } }, {}, new Map());
+  assert.equal(c.state, 'not measured');
 });

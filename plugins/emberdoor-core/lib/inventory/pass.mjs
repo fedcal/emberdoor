@@ -11,7 +11,7 @@ export function coverage({ entries, reading }, done, marks) {
   const read = listed.filter((p) => Object.hasOwn(done, p) && done[p] === marks.get(p));
   const scanned = entries.filter((e) => e.state === 'scanned').length;
   const left = listed.filter((p) => !read.includes(p));
-  const state = left.length === 0 ? 'complete' : read.length === 0 ? 'not started' : 'partial';
+  const state = listed.length === 0 ? 'not measured' : left.length === 0 ? 'complete' : read.length === 0 ? 'not started' : 'partial';
   return { state, scanned, skipped: entries.length - scanned, entries: entries.length, listed: listed.length, read: read.length, notRead: scanned - read.length, left, neverListed: scanned - listed.length };
 }
 
