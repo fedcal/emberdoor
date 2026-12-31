@@ -78,12 +78,19 @@ function unlisted(group, files) {
   return [];
 }
 
+/** The imports of a text, read once: the same files are compared again for every change that is tried. */
+const importsRead = new Map();
+function importsOf(text) {
+  if (!importsRead.has(text)) importsRead.set(text, readModule(text).imports ?? []);
+  return importsRead.get(text);
+}
+
 /** The copies that a file imports and that are not there. */
 function missingCopies(files, sourceOf, namesakes) {
   const missing = new Map();
   for (const [file, text] of files) {
     if (!file.endsWith('.mjs')) continue;
-    for (const { from } of readModule(text).imports ?? []) {
+    for (const { from } of importsOf(text)) {
       const target = targetOf(file, from);
       const source = /^\.\.?\//.test(from) && !files.has(target) && !Object.hasOwn(namesakes, target) ? sourceOf.get(nameOf(target)) : undefined;
       if (source && source !== target && !missing.has(target)) missing.set(target, { file: target, source, drifted: true, message: `is missing, and ${file} imports it: run node scripts/sync-shared.mjs to copy ${source}` });

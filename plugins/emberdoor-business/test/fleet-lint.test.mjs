@@ -331,6 +331,8 @@ describe('check 6: roster drift', () => {
     assert.equal(named.code, 2, named.out);
     assert.deepEqual(named.json.violations, [], 'an agent behind a link is not missing from the disk');
     saysNo('b-two.md');
+    link('../shared/b-two.md', 'x.txt');
+    saysNo('x.txt');
     link('../shared', 'team');
     saysNo('team');
     link('../nowhere', 'lost');

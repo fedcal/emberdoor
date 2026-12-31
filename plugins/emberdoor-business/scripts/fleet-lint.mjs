@@ -199,7 +199,7 @@ const isMarkdown = (name) => name.toLowerCase().endsWith('.md');
 /** Can an agent be behind this link? Not when it leads to a file of another kind. */
 function mayHoldAgent(link) {
   if (isMarkdown(link)) return true;
-  try { return !fs.statSync(link).isFile(); } catch { return true; }
+  try { return isMarkdown(fs.realpathSync(link)) || !fs.statSync(link).isFile(); } catch { return true; }
 }
 
 function listMarkdown(dir, depth, found, unmeasured) {
