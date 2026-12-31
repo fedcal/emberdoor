@@ -48,3 +48,4 @@ const { outcome } = await writer.confirm(project, shown.id, (facts) => ({ title,
 - `wrong` has `problems`, each with a place and a code: those of the contract, and `unseen`, `hidden`, `secret`, `size` and `too-long` for a text that the difference could not show as it is.
 - The new text is written beside the file and takes its place in one step. If the computer stops in between, the file is whole and `tasks.json.<id>.part` stays beside it. It is not removed at the next writing, because another window could be writing it: the person deletes it, and does not commit it.
 - `confirm` asks in the dialog of the system and writes only the last difference that was shown. While the example is open that dialog refuses, and nothing is written.
+- A fourth argument of `confirm`, a function, looks once more after the yes at something outside the folder, such as the main branch. When it answers false nothing is written, and the outcome is `held`.

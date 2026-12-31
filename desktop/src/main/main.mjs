@@ -168,6 +168,8 @@ async function start() {
     contributors: await loadOwn((text) => readContributors(JSON.parse(text)), 'data/contributors.json', 'data/contributors.fixture.json'),
     notices: await loadOwn(noticesInside, '../THIRD-PARTY-NOTICES.md'),
     openPage: (page) => shell.openExternal(page),
+    /** The window itself may not (hardening.mjs). A part gives only a text that it made here. */
+    copyText: (text) => electron.clipboard.writeText(text),
     showFile: (file) => shell.showItemInFolder(file),
     async chooseFolder() {
       const chosen = await dialog.showOpenDialog(window, { title: translate()('project.choose'), properties: ['openDirectory'] });

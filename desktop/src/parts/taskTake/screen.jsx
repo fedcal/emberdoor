@@ -25,6 +25,8 @@ function Answer({ answer }) {
   const { t, session } = useInterface();
   if (!answer || ['done', 'why', 'stale'].includes(answer.outcome)) return null;
   const half = answer.done?.length > 0;
+  // Written there and not kept here: the notice says that, and the panel only what was left out.
+  if (answer.outcome === 'not-kept') return answer.left.length > 0 ? <Half answer={answer} /> : null;
   if (answer.outcome === 'cancelled') return half ? <Half answer={answer} /> : null;
   if (answer.outcome === 'unknown') {
     return (

@@ -291,7 +291,7 @@ test('the dialog of the system can say each question, in both languages', async 
   assert.equal(all.length, 4);
   for (const language of ['en', 'it']) {
     const shown = [];
-    const askToConfirm = createAskToConfirm({ dialog: { showMessageBox: async (_, box) => { shown.push(box); return { response: 0 }; } }, window: () => null, translate: () => (key, values) => (values ? speak(language)(key, values) : approvalWords[language][key]) });
+    const askToConfirm = createAskToConfirm({ dialog: { showMessageBox: async (_, box) => { shown.push(box); return { response: 0 }; } }, window: () => null, translate: () => (key, values) => (values ? speak(language)(key, values) : approvalWords[language][key] ?? key) });
     for (const one of all) await askToConfirm(one);
     assert.ok(shown.some(({ detail }) => detail.includes('w'.repeat(200)) && !detail.includes('…')), 'the reason is seen whole');
   }

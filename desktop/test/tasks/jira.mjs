@@ -20,7 +20,7 @@ const PRINTED = { code: 0, stderr: '', reason: null };
  * `given` is what the adapters get. `list` is what Claude Code says of the plugins, or null for no answer; `has` are the programs
  * of this computer. `ends(answer, input)` changes how one run ends: what it printed, its code, or why it was stopped.
  */
-export async function jiraApp({ file = fileOf(), signIn = SIGN_IN, list = [INSTALLED], has = ['node', 'claude'], faults, ends = (answer) => answer, folder = '/work/orders' } = {}) {
+export async function jiraApp({ file = fileOf(), signIn = SIGN_IN, list = [INSTALLED], has = ['node', 'claude'], faults, ends = (answer) => answer, folder = '/work/orders', platform = 'linux' } = {}) {
   const site = await stand(faults);
   const memory = createMemoryStore();
   if (signIn) await memory.store.write('jira', SITE, { format: 1, id: SITE, value: signIn });
@@ -35,7 +35,7 @@ export async function jiraApp({ file = fileOf(), signIn = SIGN_IN, list = [INSTA
   };
   const given = {
     env: {}, project: { folder: () => folder }, dataStore: memory.store, delivery: { text: async () => file, read: async () => ({ state: 'found', repository: 'example/orders' }) },
-    workbench: { describe: async () => ({ env: { PATH: '/bin-of-the-person' }, searchPath: '/bin-of-the-person', platform: 'linux', home: '/home/person', files, run, pluginsDirectory: '/home/person/.claude/plugins' }) },
+    workbench: { describe: async () => ({ env: { PATH: '/bin-of-the-person' }, searchPath: '/bin-of-the-person', platform, home: '/home/person', files, run, pluginsDirectory: '/home/person/.claude/plugins' }) },
   };
   async function startProgram(program, args, { input, started = () => {}, ...how }) {
     asked.push({ program, args, input: JSON.parse(input), how });

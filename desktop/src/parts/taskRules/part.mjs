@@ -34,6 +34,8 @@ async function chooseMine(kit, name, how) {
 async function preview(kit) {
   const { project, taskRules } = kit.get();
   await kit.act('taskRules.preview', { project: project.path, choice: changedIn(taskRules) }, (review) => {
+    // A choice made meanwhile: the difference is of another one.
+    if (kit.get().taskRules?.choice !== taskRules.choice) return;
     if (review.outcome === 'shown') merged(kit, { review });
     else sayOutcome(kit, review.outcome);
   });
@@ -55,6 +57,7 @@ async function save(kit) {
 export default definePart({
   id: 'taskRules', place: 'page', from: 'tasks', words, screen: () => import('./screen.jsx'),
   commands: ['taskRules.read', 'taskRules.choose', 'taskRules.preview', 'taskRules.save'],
+  heading: () => ({ title: ['taskRules.title'], lead: ['taskRules.lead'] }),
   perProject: { taskRules: null },
   // A rule may have stopped since, so it is read again, unless a difference is waiting for its yes.
   onShow: (kit) => (kit.get().taskRules?.review ? undefined : load(kit)),

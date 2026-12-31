@@ -15,6 +15,7 @@ import { createGithubProduction } from './github-production.mjs';
 import { createGithubRead } from './github-read.mjs';
 import { createGithubWrite } from './github-write.mjs';
 import { createJiraProgram } from './jira-program.mjs';
+import { createJiraSeen } from './jira-seen.mjs';
 import { createMainBranchFile } from './main-branch-file.mjs';
 import { createProjectFileWriter } from './project-file-writer.mjs';
 import { createRecordBranch } from './record-branch.mjs';
@@ -22,10 +23,11 @@ import { createRecordBranch } from './record-branch.mjs';
 /** The record is read with the delivery file of the main branch, so it gets the reader of those files. */
 const recordOf = (given) => createDeliveryRecord({ ...given, mainBranchFile: createMainBranchFile(given) });
 
-export const createAdapters = (given) => Object.freeze({
+export const createAdapters = (given, jiraSeen = createJiraSeen(given)) => Object.freeze({
   digest: createDigest(given),
   githubRead: createGithubRead(given),
-  jiraProgram: createJiraProgram(given),
+  jiraSeen,
+  jiraProgram: createJiraProgram({ ...given, jiraSeen }),
   gitObjects: createGitObjects(given),
   githubWrite: createGithubWrite(given),
   githubMerge: createGithubMerge(given),

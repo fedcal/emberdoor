@@ -18,7 +18,7 @@ function setup(answers = {}, parts = PARTS) {
   const asked = [];
   const defaults = {
     'app.state': { settings: { language: 'en', theme: 'system' }, person: 'maria', project: null }, 'guides.read': null, 'about.read': null, 'contributors.read': null, 'log.read': [], 'cycle.read': { promotions: [] },
-    'project.choose': { name: 'payments', path: '/work/payments' }, 'config.open': openForm(null), 'project.inspect': { claude: { state: 'absent' } }, 'config.check': NOT_CHECKED,
+    'project.choose': { name: 'payments', path: '/work/payments' }, 'config.open': openForm(null), 'project.inspect': { claude: { state: 'absent' } }, 'config.check': NOT_CHECKED, 'jira.read': { state: 'none' },
     'config.review': { outcome: 'shown', review: { id: 1, creates: true, added: 1, removed: 0, lines: [], lost: [] } }, 'config.write': { outcome: 'written', form: openForm(null), delivery: null },
   };
   const heard = new Map();

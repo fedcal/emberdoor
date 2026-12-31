@@ -52,7 +52,7 @@ export function Review() {
   const { account, change: { place }, calls, done } = prepared.preview;
   return (
     <Section id="sync-review" level={3} focusable title={say('review')}>
-      <WriteReview id="sync-write" title={say('review.where', { place: visibleLine(place), account: visibleLine(account.name) })} columns={['field', 'before', 'write'].map((name) => say(`column.${name}`))} rows={rowsOf(calls, say)}
+      <WriteReview id="sync-write" title={say('review.where', { place: visibleLine(place), account: visibleLine(account) })} columns={['field', 'before', 'write'].map((name) => say(`column.${name}`))} rows={rowsOf(calls, say)}
         what={done > 0 ? say('review.done', { count: done }) : undefined} unknown={say('unknown')} blank={say('nothing')} note={say('review.note')}
         facts={[[say('review.undo'), say('review.undo.say')], [say('review.stays'), say('review.stays.say')]]} />
       <Row>

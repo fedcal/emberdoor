@@ -14,9 +14,10 @@ import { answerOn, lackingFor } from '../../core/tasks/step-of.mjs';
 import { APPROVE } from '../../core/tasks/steps.mjs';
 import { shared } from './shared.mjs';
 
+/** How a record names a part of the text that has no words, such as a picture on Jira. */
+const PART_OF_TEXT = 'text: ';
+
 export const isLocal = ({ source }) => source.provider === 'local';
-/** Whether the text can be read on the platform again before a yes. Of the others the last reading counts, and the page has its time. */
-export const isReadAgain = ({ source }) => source.provider === 'github';
 export const isSame = (one, other) => Boolean(one && other) && one.provider === other.provider && one.accountId === other.accountId;
 /** A name is only for the eye. An account that the record has no name for keeps its number. */
 const nameIn = (task, { provider, accountId }) => (provider === task.source.provider && task.names?.[accountId]) || null;
@@ -107,7 +108,7 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
       const right = mayApprove(given);
       const person = (account) => ({ name: nameIn(task, account), account: account.accountId, isMe: isSame(account, given.me) });
       return {
-        state: 'found', isLocal: isLocal(task), version: found.versions.length, document: found.document, taskNow: facts.taskNow, path: found.path, folder: `${folderOf(task.key)}/approvals`, branch: branchOf(task.key), readsAgain: isReadAgain(task), readAt: task.readAt ?? null, brief: briefOf(found),
+        state: 'found', isLocal: isLocal(task), version: found.versions.length, document: found.document, taskNow: facts.taskNow, path: found.path, folder: `${folderOf(task.key)}/approvals`, branch: branchOf(task.key), hasUnseen: task.unread.some((one) => one.startsWith(PART_OF_TEXT)), readAt: task.readAt ?? null, brief: briefOf(found),
         stop: whyNotYes({ facts, found, right, isHeld: Boolean(held) }),
         gaps: facts.analysis && { open: facts.analysis.blocking, missing: facts.analysis.missing }, letting: lettingGo(touchesIn(found.text).touches),
         right, me: given.me && person(given.me), approvers: given.rules.wasRead ? given.rules.approvers.map(person) : null, rules: given.rules.state,

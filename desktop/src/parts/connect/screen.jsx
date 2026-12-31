@@ -6,6 +6,8 @@ import { mayBeRepeated, titleOf } from '../../core/form-places.mjs';
 import { dayOf, when } from '../../core/when.mjs';
 import { Badge, Button, Code, Facts, Frame, Heading, Link, List, Message, Panel, Panels, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
+import { useConfigField } from '../../ui/config-link.jsx';
+import { LinkedCard } from './linked-card.jsx';
 
 const TONE = { connected: 'success', 'not-connected': 'warning', unchecked: 'neutral' };
 
@@ -73,15 +75,14 @@ function GuideBody({ guide }) {
 
 /** What the project's configuration has for this platform. It is what somebody wrote, and proves no connection. */
 function Written({ guide, name }) {
-  const { t, session, state: { form, delivery } } = useInterface();
+  const { t, state: { form, delivery } } = useInterface();
+  const toField = useConfigField();
   // What was read before the folder went away is no fact any more.
   if (delivery?.state === 'gone') return null;
   const setup = writtenFor(guide, form?.draft);
   if (!setup) return form?.draft && guide !== FIRST ? <Words quiet>{t('connect.not-named')}</Words> : null;
   const { written, missing } = setup;
   const nameOf = (field) => titleOf(t, field);
-  /** The difference takes the place of the form, so it is closed first: what was typed stays. */
-  const complete = async () => { if (form.review) session.closeReview(); await session.show('config'); session.moveTo(missing[0] ?? written[0].field); };
   const pairs = [
     ...written.map(({ field, value }) => [nameOf(field), mayBeRepeated(field, value) ? value : t('connect.not-repeated')]),
     ...(missing.length > 0 ? [[t('connect.missing'), missing.map(nameOf).join(', ')]] : []),
@@ -90,7 +91,7 @@ function Written({ guide, name }) {
     <Frame well data={{ setup: guide, missing: String(missing.length) }}>
       <Words label>{t(form.unsaved ? 'connect.written.unsaved' : 'connect.written')}</Words>
       <Facts pairs={pairs} />
-      <Link id={`complete-${guide}`} name={t('connect.complete.name', { name })} onPress={complete}>{t('connect.complete')}</Link>
+      <Link id={`complete-${guide}`} name={t('connect.complete.name', { name })} onPress={() => toField(missing[0] ?? written[0].field)}>{t('connect.complete')}</Link>
     </Frame>
   );
 }
@@ -117,9 +118,16 @@ function PlatformCard({ guide }) {
   const { t, session, state, parts } = useInterface();
   const say = useSay();
   const open = state.openGuide === guide.id;
-  const { state: connection, why, checkedAt } = connectionOf(guide.id, state);
   const name = say(guide.name);
   const verb = open ? 'connect.hide' : 'connect.show';
+  const toggle = (
+    <Button id={`toggle-${guide.id}`} expanded={open} name={t(`${verb}.name`, { name })} meaning={{ controls: open ? `guide-${guide.id}` : undefined }}
+      onPress={() => session.toggleGuide(guide.id)}>{t(verb)}</Button>
+  );
+  const body = open && <GuideBody guide={guide} />;
+  // A platform with a page of its own is connected there, and its card says how that went.
+  if (state.project && parts.some(({ id, from, screen }) => id === guide.id && from === 'connect' && screen)) return <LinkedCard id={guide.id} name={name} summary={say(guide.summary)} toggle={toggle}>{body}</LinkedCard>;
+  const { state: connection, why, checkedAt } = connectionOf(guide.id, state);
   return (
     <Frame role="article" labelledBy={`platform-${guide.id}`} data={{ platform: guide.id, connection }}>
       <Heading level={3} id={`platform-${guide.id}`}>{name}</Heading>
@@ -128,9 +136,8 @@ function PlatformCard({ guide }) {
       <Words>{say(guide.summary)}</Words>
       <Check guide={guide} name={name} checkedAt={checkedAt} />
       <Written guide={guide.id} name={name} />
-      <Button id={`toggle-${guide.id}`} expanded={open} name={t(`${verb}.name`, { name })} meaning={{ controls: open ? `guide-${guide.id}` : undefined }}
-        onPress={() => session.toggleGuide(guide.id)}>{t(verb)}</Button>
-      {open && <GuideBody guide={guide} />}
+      {toggle}
+      {body}
     </Frame>
   );
 }

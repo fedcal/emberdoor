@@ -12,7 +12,7 @@ const NO_TASKS = new Proxy(() => NO_TASKS, { get: (_, name) => (name === 'then' 
  */
 export const testHost = (more = {}) => ({
   ...noEngine,
-  tasks: NO_TASKS, electron: {}, dataStore: createMemoryStore().store, source: '/app', checking: false, translate: () => (key) => key,
+  tasks: NO_TASKS, jiraSeen: { asking: () => () => {}, of: async () => ({ last: null, answeredAt: null }), clear: async () => {} }, copyText: () => {}, electron: {}, dataStore: createMemoryStore().store, source: '/app', checking: false, translate: () => (key) => key,
   window: () => null, tell: () => {}, onQuit: () => {}, onClosed: () => {}, isWorking: () => false,
   about: { version: '0.0.0', person: 'maria' }, recovery: { takeNews: () => false }, guides: null, contributors: null, notices: null,
   settings: { get: () => ({ language: 'it', theme: 'system' }), change: async (c) => c }, onSettings: () => {},
@@ -30,6 +30,6 @@ export const testHost = (more = {}) => ({
 
 /** The same for `assemble`, which joins the engine itself (src/main/wiring.mjs), and the tasks: it is given neither. */
 export function hostToAssemble(more) {
-  const { engine, runs, tasks, ...host } = testHost(more);
+  const { engine, runs, tasks, jiraSeen, ...host } = testHost(more);
   return host;
 }
