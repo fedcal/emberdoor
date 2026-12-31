@@ -11,6 +11,7 @@ import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
 import { KINDS, round } from '../lib/metrics.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { oneLine, printJson } from '../lib/printable.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const BOUNDARY = 'Boundary: each figure describes the people who answered in that window. It says nothing about those who did not answer, and no change between two windows is tested here.';
@@ -112,10 +113,10 @@ function compute(opts, out) {
 }
 
 function print(out, json) {
-  if (json) { console.log(JSON.stringify(out, null, 2)); return; }
-  for (const f of out.figures) console.log(`${f.question}: ${f.value}${f.unit === '%' ? '%' : f.unit ? ` ${f.unit}` : ''} (${f.definition}), n=${f.n}, ${f.window.from} to ${f.window.to}, response rate ${f.responseRate}% of ${f.asked}`);
-  for (const f of out.findings) console.log(`finding: ${f}`);
-  for (const u of out.unmeasured) console.log(`could not measure: ${u}`);
+  if (json) { console.log(printJson(out)); return; }
+  for (const f of out.figures) console.log(oneLine(`${f.question}: ${f.value}${f.unit === '%' ? '%' : f.unit ? ` ${f.unit}` : ''} (${f.definition}), n=${f.n}, ${f.window.from} to ${f.window.to}, response rate ${f.responseRate}% of ${f.asked}`));
+  for (const f of out.findings) console.log(`finding: ${oneLine(f)}`);
+  for (const u of out.unmeasured) console.log(`could not measure: ${oneLine(u)}`);
   if (out.outside) console.log(`${out.outside} row(s) outside the window were left out`);
   console.log(out.boundary);
 }

@@ -3,6 +3,7 @@ import path from 'node:path';
 
 import { parseCsv } from './csv.mjs';
 import { startedDirectly } from './entry.mjs';
+import { oneLine, printJson } from './printable.mjs';
 import { finish, isObject, readJson, salesConfig } from './report.mjs';
 import fs from 'node:fs';
 
@@ -67,7 +68,10 @@ export function program(moduleUrl, names, boundary, work) {
   } catch (e) {
     out.unmeasured.push(e.message);
   }
-  if (!args.json) for (const l of out.lines) console.log(l);
+  if (!args.json) {
+    if (out.document) console.log(printJson(out.document));
+    for (const l of out.lines) console.log(oneLine(l));
+  }
   process.exitCode = finish(out, args.json);
 }
 

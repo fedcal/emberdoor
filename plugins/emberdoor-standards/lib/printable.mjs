@@ -4,3 +4,21 @@ const UNSAFE = /[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]+/gu;
 /** Without control or direction characters: they could redraw what a person reads before saying yes. */
 export const clean = (v) => String(v).replace(UNSAFE, ' ').trim();
 export const cut = (s, max) => (s.length <= max ? s : `${s.slice(0, max - 1)}…`);
+
+const HIDDEN = /[\p{Cc}\p{Cf}\p{Cs}\u2028\u2029]/gu;
+const ESCAPES = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
+/**
+ * Text that came from outside, as (part of) one line of a report. Every such text is printed through this, or
+ * a line break in it makes a line that reads like the result of the check. Characters that break, redraw or
+ * hide are written out (`\n`, `\u{1b}`), a run of spaces is shortened because it can wrap to a row of its own,
+ * and a long text loses its middle, not its end, where the check says what is wrong.
+ */
+export function oneLine(v, max = 1_000) {
+  const s = String(v).replace(HIDDEN, (c) => ESCAPES[c] ?? `\\u{${c.codePointAt(0).toString(16)}}`).replace(/\p{Zs}{3,}/gu, '  ');
+  if (s.length <= max) return s;
+  const head = Math.floor((max * 2) / 3);
+  return `${s.slice(0, head)} … ${s.slice(s.length - (max - head - 3))}`;
+}
+/** JSON for a program that a person may also look at: the same characters, written as \u escapes. */
+export const printJson = (v) => JSON.stringify(v, null, 2).replace(/[^\n]/gu, (c) => (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(c)
+  ? Array.from({ length: c.length }, (_, i) => `\\u${c.charCodeAt(i).toString(16).padStart(4, '0')}`).join('') : c));

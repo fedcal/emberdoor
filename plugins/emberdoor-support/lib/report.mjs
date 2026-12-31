@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { startedDirectly } from './entry.mjs';
+import { oneLine, printJson } from './printable.mjs';
 
 export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 export const isText = (v) => typeof v === 'string' && v.trim() !== '';
@@ -49,11 +50,11 @@ export function program(moduleUrl, names, boundary, work) {
     out.unmeasured.push(e.message);
   }
   const code = out.unmeasured.length ? 2 : out.findings.length ? 1 : 0;
-  if (args.json) console.log(JSON.stringify({ code, ...out, boundary }, null, 2));
+  if (args.json) console.log(printJson({ code, ...out, boundary }));
   else {
-    for (const l of out.lines) console.log(l);
-    for (const f of out.findings) console.log(`finding: ${f}`);
-    for (const u of out.unmeasured) console.log(`could not measure: ${u}`);
+    for (const l of out.lines) console.log(oneLine(l));
+    for (const f of out.findings) console.log(`finding: ${oneLine(f)}`);
+    for (const u of out.unmeasured) console.log(`could not measure: ${oneLine(u)}`);
     console.log(`${out.findings.length} finding(s), ${out.unmeasured.length} not measured`);
     console.log(boundary);
   }

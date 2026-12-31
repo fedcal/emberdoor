@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { oneLine, printJson } from './printable.mjs';
 import { stateBase, stateName } from './state-folders.mjs';
 
 export const createReport = ({ unmeasuredWins = false } = {}) => ({ findings: [], unmeasured: [], notes: [], unmeasuredWins });
@@ -22,13 +23,13 @@ export function print(report, { title, notCovered, json = false }) {
   const code = exitCode(report);
   if (json) {
     const { unmeasuredWins, ...found } = report;
-    process.stdout.write(`${JSON.stringify({ code, ...found, notCovered }, null, 2)}\n`);
+    process.stdout.write(`${printJson({ code, ...found, notCovered })}\n`);
     return code;
   }
-  const lines = [title];
-  for (const f of report.findings) lines.push(`  DEFECT      ${f.where}: ${f.message}`);
-  for (const u of report.unmeasured) lines.push(`  UNMEASURED  ${u.where}: ${u.message}`);
-  for (const n of report.notes) lines.push(`  note        ${n}`);
+  const lines = [oneLine(title)];
+  for (const f of report.findings) lines.push(`  DEFECT      ${oneLine(`${f.where}: ${f.message}`)}`);
+  for (const u of report.unmeasured) lines.push(`  UNMEASURED  ${oneLine(`${u.where}: ${u.message}`)}`);
+  for (const n of report.notes) lines.push(`  note        ${oneLine(n)}`);
   lines.push(code === 0 ? 'result 0: the checks that ran passed.'
     : `result ${code}: ${report.findings.length} defect(s), ${report.unmeasured.length} item(s) not measured.`);
   lines.push(`Not covered: ${notCovered}`);
@@ -60,7 +61,7 @@ export function program(work) {
   try {
     process.exitCode = work();
   } catch (e) {
-    process.stderr.write(`could not measure: ${e.message}\n`);
+    process.stderr.write(`could not measure: ${oneLine(e.message)}\n`);
     process.exitCode = 2;
   }
 }
