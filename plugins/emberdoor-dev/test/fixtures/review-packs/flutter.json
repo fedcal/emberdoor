@@ -19,7 +19,9 @@
         {
           "tool": "dart",
           "args": [
-            "analyze"
+            "analyze",
+            "--cache",
+            "{temp}"
           ],
           "code": 0,
           "stdout": "Analyzing clean...\nNo issues found!\n",
@@ -38,7 +40,9 @@
         {
           "tool": "dart",
           "args": [
-            "analyze"
+            "analyze",
+            "--cache",
+            "{temp}"
           ],
           "code": 3,
           "stdout": "Analyzing faulty...\n\n  error - lib/a.dart:5:10 - A value of type 'String' can't be returned from the function 'count' because it has a return type of 'int'. - return_of_invalid_type\nwarning - lib/a.dart:1:8 - Unused import: 'dart:async'. Try removing the import directive. - unused_import\nwarning - lib/a.dart:4:7 - The value of the local variable 'unused' isn't used. Try removing the variable or using it. - unused_local_variable\n\n3 issues found.\n",
@@ -57,7 +61,9 @@
         {
           "tool": "dart",
           "args": [
-            "analyze"
+            "analyze",
+            "--cache",
+            "{temp}"
           ],
           "code": 2,
           "stdout": "Analyzing warning...\n\nwarning - lib/a.dart:1:8 - Unused import: 'dart:async'. Try removing the import directive. - unused_import\n\n1 issue found.\n",
@@ -76,10 +82,35 @@
         {
           "tool": "dart",
           "args": [
-            "analyze"
+            "analyze",
+            "--cache",
+            "{temp}"
           ],
           "code": 3,
           "stdout": "Analyzing missing-package...\n\n  error - lib/a.dart:1:8 - Target of URI doesn't exist: 'package:http/http.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist. - uri_does_not_exist\n\n1 issue found.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "all-excluded": {
+      "files": {
+        "pubspec.yaml": "name: hidden\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "analysis_options.yaml": "include: conf/base.yaml\n",
+        "conf/base.yaml": "analyzer:\n  exclude:\n    - lib/** # for now\n",
+        "lib/a.dart": "int count() => 'three';\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "Analyzing all-excluded...\nNo issues found!\n",
           "stderr": ""
         }
       ],

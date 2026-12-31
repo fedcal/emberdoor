@@ -53,4 +53,8 @@ from another plugin: installed plugins live in separate folders.
   the core plugin learns that the pack exists. A test compares the two.
 - Test each check three ways: the defect is there (1), it is not (0), it cannot be told (2). Use a stand-in for the
   tool, as `test/node-typescript-pack.test.mjs` does, and try the real one by hand.
+- Record what the real tool prints and replay it: `test/review-pack-helpers.mjs` runs a pack on the recordings of
+  `test/fixtures/review-packs/`.
+- Ask what the tool answers when it read no file: no source at all, and a configuration that excludes everything. When
+  it says that all is well, add a check that answers could-not-measure, as `scripts/flutter/exclusions.mjs` does.
 - Run `node site/scripts/run-gen.mjs`: the limits page lists every stack with no pack, and changes by itself.

@@ -14,7 +14,7 @@
       "takes a package that was not fetched for a defect of the code: it is could-not-measure"
     ],
     "notCovered": [
-      "Files that analysis_options.yaml excludes: dart analyze does not say which files it read, so a project that excludes everything looks clean",
+      "Files that analysis_options.yaml excludes. dart analyze does not say which files it read, so the pack reads the exclusions itself: when they leave no file, or cannot be read, the answer is could-not-measure",
       "flutter analyze and the Flutter SDK, which were not tried: the pack was tried with the Dart SDK only",
       "The support dates of Flutter itself, which most projects do not declare: emberdoor eol check reads them where they do",
       "The native code under android and ios, and the rules of the stores"
@@ -30,14 +30,27 @@
       { "kind": "test", "command": "{tool} test" }
     ],
     "lifecycle": ["dart"],
-    "checks": [],
+    "checks": [
+      {
+        "id": "analysed",
+        "title": "Whether the analyzer has a file to read",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/flutter/check.mjs",
+        "args": ["analysed"],
+        "needs": [{ "kind": "glob", "target": "**/*.dart" }],
+        "failureMode": "analysis_options.yaml excludes every Dart file: dart analyze says that it found no issue, and it read nothing.",
+        "remedy": "Remove from exclude what is not generated code.",
+        "source": { "title": "Dart: customizing static analysis", "url": "https://dart.dev/tools/analysis", "checkedOn": "2026-12-31" }
+      }
+    ],
     "tools": [
       {
         "id": "analyze",
         "title": "The Dart analyzer reports a problem",
         "from": "path",
         "name": "dart",
-        "args": ["analyze"],
+        "args": ["analyze", "--cache", "{temp}"],
         "needs": [{ "kind": "glob", "target": "**/*.dart" }],
         "exit": { "clean": [0], "findings": [1, 2, 3] },
         "output": {
