@@ -118,6 +118,7 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
     ['a refusal of the second call', { outcome: 'refused', done: ['assignee'], left: ['state'], reason: 'no-right', detail: null }, 'taskTake.said.half', ['Half done. Written: Who has it. Not written: State.', 'This account may not do it.']],
     ['no answer to the second call', { outcome: 'unknown', done: ['assignee'], left: ['state'], writeId: 'w' }, 'taskTake.said.half', ['Half done. Written: Who has it. Not known whether written: State.', 'Look again']],
     ['a first write that was not kept here', { outcome: 'not-kept', done: ['assignee'], alone: ['assignee'], left: ['state'] }, 'error.take-not-kept', ['Half done. Written: Who has it. Not written: State.']],
+    ['a last write that was not kept here', { outcome: 'not-kept', done: ['assignee', 'state'], alone: ['assignee', 'state'], left: [] }, 'error.take-not-kept', []],
     ['no answer to the first call', { outcome: 'unknown', done: [], left: ['assignee', 'state'], writeId: 'w' }, 'taskTake.said.unknown', ['The app does not know whether it was written.', 'Look again']],
     ['a no to the first question', { outcome: 'cancelled', done: [], left: ['assignee', 'state'] }, 'taskTake.said.cancelled', []],
   ];
@@ -129,7 +130,8 @@ describe('the panel drawn', { skip: !ON.tasks }, () => {
       assert.equal(host.session.getState().status.key, status);
       const drawn = bundled.drawing.draw(host.session, host.ask);
       for (const sentence of sentences) assert.ok(drawn.includes(sentence), sentence);
-      if (answer.done.length === 0) assert.ok(!drawn.includes('Half done'));
+      if (answer.done.length === 0 || answer.left.length === 0) assert.ok(!drawn.includes('Half done'));
+      if (answer.outcome === 'not-kept') assert.ok(!drawn.includes('id="take-failed"'), 'the platform refused nothing');
     });
   }
   test('a program that is missing, a key without a name and a key that is refused are three sentences', async () => {
