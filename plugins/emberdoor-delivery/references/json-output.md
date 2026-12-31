@@ -257,8 +257,25 @@ It answers whether one exact version may go to one environment, and deploys noth
 | `reason` | string or null | the first thing that is in the way, or what is still awaited |
 
 With `--before-approval`, `allowed` means only that the evidence is complete. Say so, and never "approved".
+With `--read-only` nothing is written, neither the record nor a check: for the job that holds the secrets of an environment.
 `promotion.approval.state` is the only place that says it. With `kind: manual` nobody approved on a platform. A receipt that passes says in its `reason` that no
 platform confirms it: show that sentence. `provenance` is always `not-checked` in this version.
+
+## `observe`
+
+It runs the project's own `observe` command and says what runs in one environment. It deploys nothing.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `verdict` | string | without `--expect`: `observed` (0), `mixed` (1: the targets of one component differ) or `could-not-measure` (2). With it: `deployed` (0), `not-deployed` (1: the digests of before are still there), `mixed` (1) or `unknown` (2: nobody can say, so a person has to look before anything is deployed) |
+| `components[]` | `{ id, targets[], status, reason }` | the digest of every target. No target: nothing runs there |
+| `at` | string or null | when it was looked at |
+| `reason` | string or null | why it is not good |
+
+## `artifact`
+
+`artifact` is `name@sha256:...` of one component, from an answer of `promote` that is `allowed` or of `observe`. `verdict` is `found` (0), `none` (1:
+nothing ran there before, or the promotion was not allowed) or `could-not-measure` (2). Without `--json` the output is that one word.
 
 ## `one-build`
 

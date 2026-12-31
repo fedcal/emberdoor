@@ -175,7 +175,7 @@ function readRecord(record, tip, tenant, kernel) {
 }
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
-async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seamsFor, actor, look, touched, now }, firstTip) {
+async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seamsFor, actor, look, touched, now, readOnly }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
   for (;;) {
@@ -184,7 +184,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams: seamsFor(ledger), actor, look, touched });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes, ledger });
-    if (!files.length) return done('ok', null);
+    if (!files.length || readOnly) return done('ok', null);
     const commit = record.commit(tip, files);
     pushes += 1;
     const pushed = record.push(commit);
@@ -336,16 +336,16 @@ export async function reconcile(ctx, options = {}) {
   const tenantAt = pastFiles({ record, head: from.commit, kernel: ctx.kernel });
   const look = createLook(git);
   const w = unusableTip(first, (tip) => readRecord(record, tip, tenant, ctx.kernel).ledger)
-    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now }, first.tip);
+    ?? await writeRecord({ record, tenant, fileOf: tenantAt, kernel: ctx.kernel, options, readFacts, review: createReview({ adapter: opened.adapter, tenant, file: from.file }), seamsFor: (ledger) => ctx.seams ?? proofs.seams(ledger), actor, look, touched: createTouched(git, look), now, readOnly: ctx.readOnly }, first.tip);
   const recorded = w.outcome === 'ok';
   ctx.inspect?.({ tenant, proofs, now, ledger: w.ledger ?? w.unusable ?? EMPTY, results: w.results });
   const subjects = [];
   for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {
-    const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
+    const check = r.kind === 'task' && !ctx.readOnly ? await writeChecks(opened.adapter, r, recorded) : { status: 'none' };
     // What was not written is not shown as the state of the record.
     subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
   }
-  if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task)) subjects.push(shown(r, check, tenant));
+  if (w.unusable && !ctx.readOnly) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
   // A release that was only read for a task counts through that task, as far as the one rule says so.
   const asked = subjects.filter((s) => s.asked);

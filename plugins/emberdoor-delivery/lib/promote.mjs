@@ -5,6 +5,9 @@
  * (lib/reconcile.mjs), so a step that a hand added is refused there, and then judges the promotion (lib/promotion.mjs). It
  * deploys nothing. Its answer names the digests that were judged: a pipeline deploys those and no others.
  *
+ * `--read-only` computes the same and writes nothing: neither the record nor a check. It is for the job that deploys: that one
+ * holds the secrets of an environment, so it must not be able to write to the repository.
+ *
  * Exit: 0 allowed. 1 refused: something is wrong, or the release was rejected. 2 it waits for a person, or something could
  * not be read. For production 0 is given only once a person approved on the platform. `--before-approval` asks the same
  * before that person is asked, so that they see what they approve: then a release that waits only for them is a 0.
@@ -78,6 +81,13 @@ function judgedTask({ tenant, proofs, now, ledger }, result, { name, commit }) {
   return { verdict, reason: firstReason(checks), state: counting(result.steps).at(-1)?.to ?? null, promotion };
 }
 
+/** The key of the item that a branch is for: `feature/ORD-142`, `hotfix/ORD-142`, `ORD-142-text`. Null when it names none, or more than one. */
+export function itemIn(branch) {
+  if (typeof branch !== 'string') return undefined;
+  const found = [...new Set(branch.match(/(?<![A-Za-z0-9])[A-Z][A-Z0-9_]{1,30}-\d{1,9}(?![A-Za-z0-9])/g) ?? (/(?:^|\/)(\d{1,9})(?=-|$)/.exec(branch) ?? []).slice(1))];
+  return found.length === 1 ? found[0] : null;
+}
+
 const problemWith = ({ check: name, release, task, commit }) => {
   if (!name || !ID.test(name)) return 'name the environment: --check <environment>';
   if (Boolean(release) === Boolean(task)) return 'name one release or one task';
@@ -87,12 +97,13 @@ const problemWith = ({ check: name, release, task, commit }) => {
 };
 
 export async function promote(ctx, options) {
-  const { release, task, remote, check: name } = options;
-  const wrong = problemWith(options);
+  const { release, remote, check: name } = options;
+  const task = options.task ?? itemIn(options.branch);
+  const wrong = problemWith({ ...options, task });
   if (wrong) return end({}, 'could-not-measure', wrong);
   const about = { kind: release ? 'release' : 'task', id: release ?? task };
   let seen = null;
-  const r = await reconcile({ ...ctx, inspect: (x) => { seen = x; } }, { [about.kind]: about.id, remote });
+  const r = await reconcile({ ...ctx, readOnly: Boolean(options['read-only']), inspect: (x) => { seen = x; } }, { [about.kind]: about.id, remote });
   const base = { tenant: r.tenant, to: name, subject: about };
   const own = r.subjects.find((s) => s.kind === about.kind && s.id === about.id);
   const result = seen?.results.find((x) => x.kind === about.kind && x.id === about.id);

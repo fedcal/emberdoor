@@ -1,0 +1,57 @@
+/**
+ * What the job that deploys to one environment does, step by step, for any platform. Node standard library only. Pure.
+ *
+ *   deployJob(tenant, environment, { ask }) -> { id, environment, steps }
+ *     ask    the arguments of `promote` that name the release or the task
+ *   step = { id, when, emberdoor: [argument], into }          a command of Emberdoor; its JSON goes to the file `into`
+ *        | { id, when, command: [argument], component, artifactFrom, minutes, mayFail }   a command of the project
+ *   when = 'good'                 everything before it went well (the default of every platform)
+ *        | { after: id }          the step `id` went well, whatever happened since
+ *        | { bad: [id], after }   as `after`, and one of these steps did not go well with exit 1
+ *
+ * The order is the design (REQ-DELIV-045, -046, -049):
+ *   before    what runs there now. When nobody can say, nothing is deployed
+ *   decide    may it go there? Asked again in this job, so after a person approved, and without writing anything
+ *   deploy    each component, one after the other, each with a limit of time. Its exit code decides nothing:
+ *             a command that was stopped says nothing about what it did
+ *   settled   what runs there is looked at. Only this says whether it was deployed
+ *   verify    the project's own test of the environment
+ *   back      where the delivery file says so: the digests of before, in the opposite order, when the new ones are not
+ *             there or do not pass. Never when nobody could look: then a person has to
+ *   returned  what runs there is looked at again
+ * No step deploys twice, and none deploys before the environment was looked at.
+ */
+const DEFAULT_MINUTES = 30;
+export const FILES = Object.freeze({ before: 'emberdoor-before.json', decided: 'emberdoor-promotion.json', after: 'emberdoor-after.json', returned: 'emberdoor-returned.json' });
+
+/** The components of an environment that have something to deploy. */
+export const componentsOf = (tenant, environment) => tenant.components.filter((c) => c.artifact && (environment.components ?? [c.id]).includes(c.id));
+
+const deployStep = (environment, id, component, artifactFrom, when) => ({
+  id, when, command: environment.commands.deploy, component: component.id, artifactFrom, minutes: environment.timeoutMinutes ?? DEFAULT_MINUTES, mayFail: true,
+});
+
+/** Back to the digests of before, the last component first. */
+function wayBack(environment, components) {
+  if (environment.rollback?.strategy !== 'previous-digest') return [];
+  const bad = environment.commands.verify ? ['settled', 'verify'] : ['settled'];
+  const steps = [...components].reverse().map((c) => deployStep(environment, `back-${c.id}`, c, FILES.before, { after: 'decide', bad }));
+  return [...steps, { id: 'returned', when: { after: 'decide', bad }, emberdoor: ['observe', environment.id, '--expect', FILES.before, '--json'], into: FILES.returned }];
+}
+
+export function deployJob(tenant, environment, { ask }) {
+  const components = componentsOf(tenant, environment);
+  const deploys = components.map((c, i) => deployStep(environment, `deploy-${c.id}`, c, FILES.decided, i === 0 ? 'good' : { after: `deploy-${components[i - 1].id}` }));
+  const verify = environment.commands.verify ? [{ id: 'verify', when: 'good', command: environment.commands.verify, minutes: environment.timeoutMinutes ?? DEFAULT_MINUTES }] : [];
+  return {
+    id: `deploy-${environment.id}`, environment,
+    steps: [
+      { id: 'before', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.before },
+      { id: 'decide', when: 'good', emberdoor: ['promote', '--check', environment.id, ...ask, '--read-only', '--json'], into: FILES.decided },
+      ...deploys,
+      { id: 'settled', when: { after: 'decide' }, emberdoor: ['observe', environment.id, '--expect', FILES.decided, '--before', FILES.before, '--json'], into: FILES.after },
+      ...verify,
+      ...wayBack(environment, components),
+    ],
+  };
+}

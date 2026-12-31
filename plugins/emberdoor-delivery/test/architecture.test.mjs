@@ -75,8 +75,9 @@ function reached(from) {
 }
 const WRITES = /writeFile|appendFile|mkdir|\brmSync|\bunlink|createWriteStream|renameSync|O_WRONLY|O_RDWR|O_CREAT/;
 
-test('M153 · programs are started in two files: git and gh, two more ways to the network; and Claude Code in one, after its cost was said', () => {
-  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/github-cli.mjs', 'lib/start.mjs']);
+test('M153 · programs are started in two files, git and gh, two more ways to the network; Claude Code in one, after its cost was said; and the project own `observe` in one, which never starts `deploy`', () => {
+  assert.deepEqual(holding(/node:child_process/).sort(), ['lib/adapters/github-cli.mjs', 'lib/observe.mjs', 'lib/start.mjs']);
+  assert.deepEqual(files.filter((f) => f.rel === 'lib/observe.mjs' && /commands\??\.(?!observe\b)/.test(f.text)), []);
   assert.deepEqual(holding(/planSpawn\(/), ['lib/start.mjs']);
   const pushes = holding(/'push'/);
   assert.deepEqual(pushes, ['lib/record-git.mjs']);

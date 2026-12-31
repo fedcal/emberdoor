@@ -11,6 +11,8 @@ import { clean, cleanDeep } from './text.mjs';
 import { check } from './check.mjs';
 import { evidence, renderEvidence } from './evidence-command.mjs';
 import { say } from './messages.mjs';
+import { artifact, renderArtifact } from './artifact.mjs';
+import { observe, renderObserve } from './observe.mjs';
 import { oneBuild, renderOneBuild } from './one-build.mjs';
 import { promote, renderPromote } from './promote.mjs';
 import { read } from './read.mjs';
@@ -45,9 +47,14 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery verify-ledger [--fetch] [--remote <name>] [--json]
         whether the record is as it was written, and what that proves
   emberdoor delivery promote --check <environment> (--release <id> | --task <key> --commit <id>)
-        [--before-approval] [--remote <name>] [--json]
+        [--branch <name>] [--before-approval] [--read-only] [--remote <name>] [--json]
         may this exact version go there? Every reason against it, and exit 1; exit 2 while it waits. For
         production exit 0 needs the approval of a person on the platform. It deploys nothing
+  emberdoor delivery observe <environment> [--expect <file>] [--before <file>] [--json]
+        what runs there now, as your own observe command says. With the digests that were deployed and
+        the ones of before: 0 the new ones run, 1 they do not, 2 nobody knows
+  emberdoor delivery artifact <component> --of <file>
+        name@sha256:... of one component, from the answer of promote or observe, for your deploy command
   emberdoor delivery results <kind> [--environment <id>] [--commit <id>] [--since <time>] [--json]
         the result files of one kind of test, in one form. With no test that ran: exit 2, never a pass
   emberdoor delivery one-build <folder or file> [--json]
@@ -72,8 +79,10 @@ const COMMANDS = {
   reconcile: { values: ['task', 'release', 'remote'], run: reconcile, render: renderReconcile },
   status: { flags: ['fetch'], values: ['remote'], key: 'optional', run: status, render: renderStatus },
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
-  promote: { flags: ['before-approval'], values: ['check', 'release', 'task', 'commit', 'remote'], run: promote, render: renderPromote },
+  promote: { flags: ['before-approval', 'read-only'], values: ['check', 'release', 'task', 'branch', 'commit', 'remote'], run: promote, render: renderPromote },
   results: { values: ['environment', 'commit', 'since'], key: 'required', run: results, render: renderResults },
+  observe: { values: ['expect', 'before'], key: 'required', run: observe, render: renderObserve },
+  artifact: { values: ['of'], key: 'required', run: artifact, render: renderArtifact },
   'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },
