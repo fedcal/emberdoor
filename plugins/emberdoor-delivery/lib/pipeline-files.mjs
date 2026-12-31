@@ -53,7 +53,7 @@ export function pipelineFiles(root, tenant, kernel) {
 const end = (exitCode, reason, more = {}) => ({ command: 'pipeline', format: 1, verdict: ['made', 'refused', 'could-not-measure'][exitCode], exitCode, reason, file: null, lines: [], notes: [], ...more });
 
 export async function pipeline(ctx, { at = null, address = null }) {
-  if (address !== null && !ADDRESS.test(address)) return end(2, 'the address has to be https, with no user, password or query: --address https://host/path');
+  if (address !== null && !ADDRESS.test(address)) return end(2, 'the address has to be https, with no user, password or query: --address https://<host>/<path>');
   const made = pipelineAt(ctx, { at, address });
   if (made.exitCode !== 0) return made;
   const answer = await openVersions(ctx).at(at);

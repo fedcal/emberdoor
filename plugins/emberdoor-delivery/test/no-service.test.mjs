@@ -26,10 +26,12 @@ test('every address in the released files is a vendor\'s, a placeholder or a lin
 
 // `check` and `read` call the first. The second is called by nothing here: it is printed in the pipeline for GitHub Actions, whose
 // runner fetches Emberdoor's public source from there. Such a project is on github.com already, so no other company is added.
-test('the code itself holds two addresses, both of a platform of the tenant file', () => {
+// The page of this project is a link that a person is told to read while the cycle is off. No code opens it.
+const PRINTED_ONLY = ['lib/experimental.mjs emberdoor.federicocalo.dev'];
+test('the code itself holds two addresses, both of a platform of the tenant file, and one link that it prints', () => {
   const inCode = shipped((rel) => rel.endsWith('.mjs'))
     .flatMap(({ rel, text }) => hostsOf(text.replace(/\/\*[\s\S]*?\*\//g, '')).map((host) => `${rel} ${host}`));
-  assert.deepEqual([...new Set(inCode)], ['lib/adapters/github-pipeline.mjs github.com', 'lib/adapters/github.mjs api.github.com']);
+  assert.deepEqual([...new Set(inCode)].sort(), ['lib/adapters/github-pipeline.mjs github.com', 'lib/adapters/github.mjs api.github.com', ...PRINTED_ONLY].sort());
 });
 
 test('no shared key, client secret or account identifier is shipped', () => {
