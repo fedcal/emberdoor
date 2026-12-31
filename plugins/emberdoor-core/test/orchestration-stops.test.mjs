@@ -171,7 +171,7 @@ describe('the turns of a run', () => {
 
   test('the limit of a shipped agent is read from its own file', () => {
     assert.equal(declaredTurns('emberdoor-core:memory-curator') > 0, true);
-    assert.equal(declaredTurns(['emberdoor-core', 'nobody'].join(':')), null);
+    assert.equal(declaredTurns('another-plugin:nobody'), null);
     assert.equal(declaredTurns('../../etc/passwd'), null);
   });
 });
