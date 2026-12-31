@@ -27,6 +27,9 @@ work whatever the priority of one of its rows says. Nothing here is a commitment
 [`2026-12-17-refresh.md`](../research/parity/2026-12-17-refresh.md) §9.1, and corrected five homes that
 revision 2i had moved out of §9.
 
+**On 2026-12-31** the 12 rows `REQ-SP-035` to `-046` were added for D59. `ROADMAP.md` §5.14.3 names, for each, the
+asset that replaces it and what is still missing.
+
 **The consulting-department requirements (D38)** are not in this register. Their research merged
 in revision 2g, and the 276 `REQ-CONS-…` requirements are in
 [`consulting-register.md`](consulting-register.md), with homes on M110 to M134.
@@ -35,7 +38,7 @@ in revision 2g, and the 276 `REQ-CONS-…` requirements are in
 
 | Family | Source (path under `docs/research/` unless stated) | Ids |
 |---|---|---|
-| REQ-SP | `parity/superpowers.md` §4 (ids 007–009 were never issued) | 31 |
+| REQ-SP | `parity/superpowers.md` §4 (ids 007–009 were never issued). Ids 035–046 were issued by this register on 2026-12-31 for the supporting files and sister plugins that the analysis declined and D59 made requirements | 43 |
 | REQ-ECCA | `parity/ecc-agents-commands-rules.md` §4 | 17 |
 | REQ-ECCS | `parity/ecc-skills.md` §4 (ids 009, 013, 027, 028 were never issued) | 25 |
 | REQ-ECCP | `parity/ecc-platform.md` §4 | 36 |
@@ -78,12 +81,12 @@ Home types:
 
 ## 1. Counts (computed by the generator; re-check with the commands in §6)
 
-- Requirement rows: **338** (14 from the second comparison of 2026-12-17 (revision 2l), and the 324 of revisions 2e and 2f: 234 from the eight parity and competitor documents and the measurement benchmark, 8 from the performance benchmark, 33 from the graphify analysis and 29 issued by this register for the capabilities that analysis declined and the maintainer accepted (D32), 14 REQ-EXT including REQ-EXT-CFG-001, 3 REQ-DOC and 3 REQ-ORCH).
-- Clusters after deduplication: **74**.
-- By home type: new milestone **252** (added since revision 2e), existing milestone extended **74**, declined (§9) **12**. Revision 2o moved REQ-ECCS-029 from §9 to M148.
-- By priority: P0 59, P1 148, P2 131 (source priorities kept verbatim; "planner-assigned" marks the ones the roadmap revisions set).
-- By id family: REQ-SP 31, REQ-ECCA 17, REQ-ECCS 25, REQ-ECCP 36, REQ-ECCX 32, REQ-K410E 27, REQ-K410B 33, REQ-MKT 15, REQ-BENCH-E 18, REQ-GRAPH 62, REQ-EXT 13, REQ-DOC 3, REQ-ORCH 3, REQ-BENCH-P 8, REQ-EXT-CFG 1, REQ-CMP 14.
-- By home: M109 29, M93 28, M103 20, M108 19, M96 19, M101 17, M100 16, M107 14, M97 13, §9 12, M94 12, M95 11, M25 10, M84 10, M102 9, M66 9, M105 8, M98 8, M88 7, M104 6, M89 6, M106 5, M92 5, M140 4, M24 4, M32 4, M90 3, M91 3, M99 3, M115 2, M136 2, M27 2, M28 2, M31 2, M83 2, M85 2, E1 1, E2 1, M112 1, M148 1, M26 1, M29 1, M33 1, M39 1, M60 1, M71 1.
+- Requirement rows: **350** (12 for the supporting files and sister plugins of superpowers (D59, 2026-12-31), 14 from the second comparison of 2026-12-17 (revision 2l), and the 324 of revisions 2e and 2f: 234 from the eight parity and competitor documents and the measurement benchmark, 8 from the performance benchmark, 33 from the graphify analysis and 29 issued by this register for the capabilities that analysis declined and the maintainer accepted (D32), 14 REQ-EXT including REQ-EXT-CFG-001, 3 REQ-DOC and 3 REQ-ORCH).
+- Clusters after deduplication: **75**.
+- By home type: new milestone **264** (added since revision 2e), existing milestone extended **74**, declined (§9) **12**. Revision 2o moved REQ-ECCS-029 from §9 to M148.
+- By priority: P0 59, P1 148, P2 143 (source priorities kept verbatim; "planner-assigned" marks the ones the roadmap revisions set).
+- By id family: REQ-SP 43, REQ-ECCA 17, REQ-ECCS 25, REQ-ECCP 36, REQ-ECCX 32, REQ-K410E 27, REQ-K410B 33, REQ-MKT 15, REQ-BENCH-E 18, REQ-GRAPH 62, REQ-EXT 13, REQ-DOC 3, REQ-ORCH 3, REQ-BENCH-P 8, REQ-EXT-CFG 1, REQ-CMP 14.
+- By home: M93 39, M109 29, M103 20, M108 19, M96 19, M101 17, M100 16, M107 14, M97 13, §9 12, M94 12, M95 11, M25 10, M84 10, M102 10, M66 9, M105 8, M98 8, M88 7, M104 6, M89 6, M106 5, M92 5, M140 4, M24 4, M32 4, M90 3, M91 3, M99 3, M115 2, M136 2, M27 2, M28 2, M31 2, M83 2, M85 2, E1 1, E2 1, M112 1, M148 1, M26 1, M29 1, M33 1, M39 1, M60 1, M71 1.
 
 ## 2. Clusters
 
@@ -165,6 +168,7 @@ A cluster groups requirements that state the same need, or interlocking parts of
 | CL-72 | A change of payment details is held for a person | M112 | 1 | CMP-007 | — |
 | CL-73 | Old and new code compared on the same inputs | M115 | 1 | CMP-002 | extends REQ-CONS-TECH-011 of the consulting register |
 | CL-74 | Prohibited AI practices listed with their dates | M60 | 1 | CMP-005 | the missing text is a defect, fixed without waiting for M60 |
+| CL-75 | The supporting files and the sister plugins of superpowers that the analysis declined (D59) | M93 (SP-046: M102) | 12 | SP-035 to SP-046 | the two sister plugins it did not decline have their rows already: SP-030 (transcript recall) and SP-020 (when to go on without asking) |
 
 ## 3. Rows
 
@@ -203,6 +207,18 @@ Source paths are under `docs/research/` unless stated. "§9" homes carry the all
 | REQ-SP-032 | Test-quality checks (mirror assertions, mock assertions) | parity/superpowers.md | P2 | CL-11 | M94 |
 | REQ-SP-033 | Contribution policy for agent-authored PRs to Emberdoor | parity/superpowers.md | P2 | CL-01 | M92 |
 | REQ-SP-034 | Published limits name what the disciplines cannot enforce | parity/superpowers.md | P0 | CL-34 | M89 |
+| REQ-SP-035 | What a discipline says is tested under pressure, not made persuasive | `parity/superpowers.md` §3.2 row 21; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-036 | Guidance of a vendor is cited with its address and the day it was read, never copied | `parity/superpowers.md` §3.2 row 22; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-037 | The flow of a skill can be read as a diagram that needs no program to draw | `parity/superpowers.md` §3.2 row 24; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-038 | A shell script that a change touches is checked before the change is called done | `parity/superpowers.md` §3.2 row 32; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-039 | A logo or an icon is exported from its source and has its rights written down | `parity/superpowers.md` §3.2 row 34; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-040 | A page is looked at in a real browser before it is called done | `parity/superpowers.md` §3.4, read from the marketplace description only; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-041 | Prose follows a stated house style | `parity/superpowers.md` §3.4, read from the marketplace description only; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-042 | Code that does the same job twice is found, even under other names | `parity/superpowers.md` §3.4, read from the marketplace description only; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-043 | A person who writes a plugin or a skill has current rules and a procedure to follow | `parity/superpowers.md` §3.4, read from the marketplace description only; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-044 | A version that is not released yet can be installed on purpose | `parity/superpowers.md` §3.4, read from the marketplace description only; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-045 | Several agents work on one task and somebody sees how each is doing | `parity/superpowers.md` §3.4, read from the marketplace description only; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M93 |
+| REQ-SP-046 | What an agent learns in a project is kept, on the machine, and can be read back | `parity/superpowers.md` §3.4, read from the marketplace description only; declined there, a requirement by D59 (revision 2i); id issued by this register | P2 (planner-assigned) | CL-75 | M102 |
 | REQ-ECCA-001 | Language review packs on one review engine | parity/ecc-agents-commands-rules.md | P1 | CL-30 | M104 |
 | REQ-ECCA-002 | Bounded, stack-aware build and type-error repair | parity/ecc-agents-commands-rules.md | P1 | CL-06 | M93 |
 | REQ-ECCA-003 | Multi-dimension diff review with dedup and adversarial verification | parity/ecc-agents-commands-rules.md | P0 | CL-05 | M93 |
@@ -529,8 +545,8 @@ benchmark was dropped.
 ## 6. Re-checking the counts
 
 ```bash
-grep -c '^| REQ-[A-Z0-9-]*[0-9] |' docs/requirements/parity-register.md          # 338 rows
+grep -c '^| REQ-[A-Z0-9-]*[0-9] |' docs/requirements/parity-register.md          # 350 rows
 grep '^| REQ-' docs/requirements/parity-register.md | awk -F'|' '{print $6}' | sort | uniq -c   # rows per cluster
 grep '^| REQ-' docs/requirements/parity-register.md | awk -F'|' '{print $7}' | sed 's/:.*//' | sort | uniq -c   # rows per home
-grep '^| CL-' docs/requirements/parity-register.md | wc -l                                         # 74 clusters
+grep '^| CL-' docs/requirements/parity-register.md | wc -l                                         # 75 clusters
 ```

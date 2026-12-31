@@ -6489,10 +6489,10 @@ product must be user-first, usable and configurable, "with no limits and no weak
 day eight parity and competitor analyses, two benchmarks and an external review were written
 (Input ledger). A ninth analysis, of graphify, was merged while the revision was open, and
 revision 2f added the 29 capabilities it had declined (D32), and revision 2l the 14 of the second
-comparison. The 338 requirement ids are
-deduplicated into 74 clusters in
+comparison, and D59 the 12 of §5.14.3. The 350 requirement ids are
+deduplicated into 75 clusters in
 [`docs/requirements/parity-register.md`](docs/requirements/parity-register.md), and every id has
-one home: an existing milestone extended (74 rows), a milestone added since revision 2e (252 rows), or
+one home: an existing milestone extended (74 rows), a milestone added since revision 2e (264 rows), or
 an explicit decline in §9 (12 rows). "No weak points" is not a claim this roadmap makes: §7.4 lists
 every weakness found, with the milestone that removes it or the limit that is published instead.
 
@@ -6861,6 +6861,28 @@ plugins was open (Q32): **D59 (revision 2i) says it does**, and the five support
 **D74** puts raw-transcript recall in M102, local only; the sentence above that declines it is
 superseded.
 
+**The five supporting files and the nine sister plugins, one row each (D59, 2026-12-31).** "Now" is what
+exists in this repository on that day; "Missing" is what the source does and Emberdoor does not. Eight of the
+nine sister plugins were read from their marketplace description only, so a row says what that description says. No asset
+below invokes or requires superpowers or a sister plugin (D33).
+
+| Source | Requirement | Emberdoor asset that replaces it | Now | Missing |
+|---|---|---|---|---|
+| persuasion principles (row 21) | REQ-SP-035 | the pressure scenarios in `evals/assets/`, one file for each discipline of `emberdoor-workflow` | exists | no run with a model has measured them |
+| vendored vendor guidance (row 22) | REQ-SP-036 | rule 2 of `AUTHORING.md` §0: cite, never copy | exists | nothing |
+| graphviz flowcharts (row 24) | REQ-SP-037 | the text diagram in `emberdoor-workflow`, `references/pipeline.md` | exists, one diagram for all seven skills | nothing draws a picture from it |
+| shell lint (row 32) | REQ-SP-038 | a `shell` entry in `plugins/emberdoor-core/data/stacks.json`, so that the completion gate knows such a check | to build | all of it. The reason given in the table above, that Emberdoor ships no shell script, is no longer true: `emberdoor-infra` ships one |
+| logo rendering (row 34) | REQ-SP-039 | `emberdoor-marketing:design-image-set` for exports, and `scripts/check-brand-kit.mjs` for the rights in this repository | exists | the skill does not design a logo, and says so |
+| `episodic-memory` | REQ-SP-030 | recall over the transcripts of past sessions, local only (D74) | to build, M102 | all of it |
+| `superpowers-chrome` | REQ-SP-040 | `emberdoor-dev:check-rendered-page` | exists | it opens a page and looks; it does not click through a site |
+| `elements-of-style` | REQ-SP-041 | the house style of `emberdoor-research:technical-writer` | exists | nothing |
+| `superpowers-lab` | REQ-SP-042 | `emberdoor-dev:find-existing-code --copies` | exists, for duplicated code | driving interactive terminal programs and a Windows machine with no screen |
+| `superpowers-developing-for-claude-code` | REQ-SP-043 | `AUTHORING.md`, `emberdoor-ai:design-agent-tools` and the `author-new-plugin` runbook | exists | no copy of the vendor's documentation that updates itself, on purpose (REQ-SP-036) |
+| `superpowers-dev` | REQ-SP-044 | `scripts/install.mjs --mode local`, from a checkout of any branch | exists | no channel in the marketplace for versions not released |
+| `claude-session-driver` | REQ-SP-045 | `emberdoor-core:emberdoor-orchestrator` and the workflow `emberdoor-execute-plan` | exists, with subagents | separate Claude Code sessions started and watched from one place |
+| `private-journal-mcp` | REQ-SP-046 | `emberdoor-core:memory` | exists | search by meaning; the kernel has no dependency to do it with |
+| `double-shot-latte` | REQ-SP-020 | `emberdoor-execute-plan`, which stops by rules written in code | exists | it holds for a plan, not for every reply |
+
 #### M92 · Independence from superpowers · target: unassigned (D26: starts now) · P0
 
 **Revision 2i (D62, D59).** `fact-0004` is deleted, not kept as superseded: a named exception to "a
@@ -7081,7 +7103,7 @@ together; each key name is fixed when the milestone ships it):
 until then); M68 for model tiers in the fix loop; M16 for profile defaults; M100 for the replay
 corpus that moves a gate from `warn` to `gate`.
 
-**Carries:** CL-02 to CL-09, and REQ-SP-024 of CL-27 (25 rows plus one).
+**Carries:** CL-02 to CL-09, REQ-SP-024 of CL-27, and CL-75 less REQ-SP-046 (25 rows, plus one, plus 11).
 
 #### M94 · Verification receipts and the stack-aware completion gate · target: unassigned (D26: starts now) · P0
 
@@ -12953,7 +12975,7 @@ response within 7 days. Everything else is best effort. The policy is `SECURITY.
 | T14 | Harness behaviour (revision 2d) | a Claude Code release changes the shell-first instruction, which tool a write is routed through, or when path-scoped rules and nested CLAUDE.md files load | the M83 deterministic replay in CI; the R1-auto arm re-run on every validator-pin bump; #89251 and its successors | re-run M82's corpus and M83's R1-auto arm; withdraw any public claim the new figures do not support before the next release |
 | T15 | Token overhead (revision 2d) | a release raises a budgeted M88 figure above budget | `emberdoor tokens --budget` in CI | the release waits; trim first, or raise the budget only by a revision entry |
 | T16 | Parallel load (revision 2e) | two consecutive releases in which a box of §5.14 or of Phases 2–5 is ticked and no Track V box is, while Track V still has an unticked box that needs no other person | the checkbox recount at each release, §5.13 against §5.14 | pause every Phase 2–5 milestone and every §5.14 milestone except M92's normative boxes, M94 and M95's preflight until a Track V box is ticked; the maintainer decides whether D26 stands |
-| T17 | Parity scope (revision 2e) | the parity register grows by more than 10% of its rows (33 of 324; since revision 2l, 34 of 338) without a §11 entry, or a §5.14 milestone trips T2 | `grep -c '^\| REQ-' docs/requirements/parity-register.md` against 338; the T2 diff | a new revision before any new row is worked on; the lowest value-density cluster moves to §9 with a reason |
+| T17 | Parity scope (revision 2e) | the parity register grows by more than 10% of its rows (33 of 324; since revision 2l, 34 of 338; since 2026-12-31, 35 of 350) without a §11 entry, or a §5.14 milestone trips T2 | `grep -c '^\| REQ-' docs/requirements/parity-register.md` against 350; the T2 diff | a new revision before any new row is worked on; the lowest value-density cluster moves to §9 with a reason |
 | T18 | False blocks (revision 2e) | a gate's false-block rate on its benign corpus, or in a tester's pasted `emberdoor gates report`, exceeds the rate the maintainer sets (Q34, closed by D63); or any tester reports a block on text that was never executed | M100's corpora in CI; V3 and V4 records | that gate returns to `warn` in the next patch; no other gate default is raised until it is fixed |
 | T19 | First-party overlap (revision 2e) | the platform ships a first-party equivalent of a §5.14 milestone, or M83's comparator arm shows the first-party example rule denying the same cases Emberdoor denies | the quarterly watch (M91); the M83 run file | re-run V5's substitution test; revise the milestone or the headline as Q73, answered as proposed decides, before more is built on it |
 | T20 | Receipt derivation (revision 2e) | a Claude Code release changes the transcript shape that receipts or usage ingest read, so that a fixture transcript of that version fails to parse | the M83 replay and the M88 golden fixture in CI, on every validator-pin bump | fix-forward first (as T3); until fixed, the receipt gate reports "cannot derive" and falls back to the level its configuration names, never silently to allow |
@@ -13113,7 +13135,7 @@ Asset counts stay excluded, as below.
   shipped check or a flow reporting a state. A catalogued standard with neither is not counted, and
   neither is a control count.
   **Narrowed by revision 2d:** the count is secondary to the validation signals of §10.0.
-- **A number of requirements absorbed (revision 2e).** The parity register holds 338 rows
+- **A number of requirements absorbed (revision 2e).** The parity register holds 350 rows
   (295 when this line was written). That
   is scope, not progress: a row counts only when the box that carries it is ticked. Parity with
   another catalogue is not a criterion either; the requirements are Emberdoor's own, and several
@@ -14310,6 +14332,23 @@ the reading that D157 replaces a part of D134, of §5.22 and, later, of the appr
 measured (Input ledger), so there is no length for the path of §5.27. The drafts of the requirements are not in this repository.
 
 **The start-now table.** M187 to M194 enter it: 7 as `now` and 1 as `open`. M177 moves from `later` to `now` (D165). Counts: `now` 164, `later` 14, `open` 11, `after-m107-measurement` 1.
+
+### 2026-12-31: requirement ids for the supporting files and the sister plugins (D59)
+
+**What caused it.** The box of M93 that D59 added asks for a requirement id and a named asset for each of them, and none
+had been written. No trigger of §8 fired: 12 rows are under the 34 of T17. This entry has no letter, so that it does not
+take one from a revision written on another branch.
+
+| What | Count |
+|---|---|
+| Requirements added | **12** (`REQ-SP-035` to `-046`), all P2, set by the planner. The parity register goes from 338 to 350 rows and from 74 to 75 clusters |
+| Homes | 11 in M93, 1 in M102 |
+| Decisions, questions, milestones, boxes, risks | none |
+
+**What the maintainer has not seen.** The words of the 12 requirements, their priority, and which asset stands for which source.
+
+**What this entry did not do.** It ticks no box and builds nothing. Two of the 14 sources have no asset yet: the shell lint and
+the recall over transcripts.
 
 ### Revision 1, 2026-09-03
 
