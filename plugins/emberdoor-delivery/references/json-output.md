@@ -353,6 +353,7 @@ that has not ended and at the release that went live last. While the review rule
 | `work-on-analysis-branch` | `change` | change &lt;change> has work on the branch of the analysis, and when that began is not shown: put the work on a branch of its own |
 | `analysis-not-read` | `file` | &lt;file> could not be read as the analysis of a task: a link, a name that is not exact, two languages, or a file that is too large |
 | `versions-not-known` | `item` | how many versions the analysis of &lt;item> had cannot be counted, so it is not known which one an answer is about |
+| `author-not-known` | `platform`, `item` | &lt;platform> does not say who wrote a version of the analysis of &lt;item>, so it is not known whether the one who approved it wrote it |
 | `text-changed-after-yes` | `platform`, `item` | the title or the text of &lt;item> is not the one that was approved with its analysis. &lt;platform> does not say when it changed: another yes is needed |
 | `facts-not-supported` | `platform` | this version cannot read tasks and releases from &lt;platform> |
 | `client-only-reads` | `program` | this version only reads through &lt;program> |

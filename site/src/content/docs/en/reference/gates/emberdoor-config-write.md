@@ -3,7 +3,7 @@ title: emberdoor-config-write
 description: "Blocks a shell command that writes Emberdoor's own files: .emberdoor/config.json, overrides.json, approvals.json, decisions.jsonl, or the .emberdoor directory."
 sidebar:
   order: 2
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 Blocks a shell command that writes Emberdoor's own files: `.emberdoor/config.json`, `overrides.json`, `approvals.json`, `decisions.jsonl`, or the `.emberdoor` directory.
