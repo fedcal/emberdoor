@@ -57,8 +57,20 @@ export function compareIso(row, byNumber) {
   return inForce(ours.stage) ? {} : { finding: `${row.id}: ${ours.reference} is at stage ${ours.stage}, and no newer edition is there` };
 }
 
-/** One other row against its publisher's page. The page must still name the edition; nothing else is concluded. */
-export function comparePage(row, text) {
-  const has = text.replace(/<[^>]+>|\s+/g, ' ').includes(row.edition.value);
-  return has ? {} : { finding: `${row.id}: the page of the publisher no longer names "${row.edition.value}". Read it` };
+/** The highest version among the folders of a listing, such as 04.01.01_60 at ETSI. */
+const newestIn = (text) => [...text.matchAll(/\b(\d{2}\.\d{2}\.\d{2})_/g)].map((m) => m[1]).sort().at(-1) ?? null;
+
+/**
+ * One other row against its publisher's page. The page must still name the edition, in the words of `onPage` when the page
+ * writes it another way. A listing of versions says more: `newestOnPage` is the highest one we read. Nothing else is concluded.
+ */
+export function comparePage(row, page) {
+  const text = page.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const { value, onPage = value, newestOnPage } = row.edition;
+  if (newestOnPage) {
+    const newest = newestIn(page);
+    if (!newest) return { why: `${row.id}: the listing of the publisher names no version` };
+    return newest === newestOnPage ? {} : { finding: `${row.id}: the newest version in the listing is ${newest}, and the row was read at ${newestOnPage}` };
+  }
+  return text.includes(onPage) ? {} : { finding: `${row.id}: the page of the publisher no longer names "${onPage}". Read it` };
 }

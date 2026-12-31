@@ -7,6 +7,7 @@ import { test } from 'node:test';
 
 import { loadPacks } from '../../emberdoor-core/lib/packs.mjs';
 import { loadSchema, validate } from '../../emberdoor-core/lib/emberdoor.mjs';
+import { comparePage } from '../lib/edition-watch.mjs';
 import { PLUGIN, folder, json, read } from './search.mjs';
 
 const REPO = path.resolve(PLUGIN, '..', '..');
@@ -49,6 +50,14 @@ test('a page that cannot be read ends with 2, changes no row, and never says tha
     assert.doesNotMatch(JSON.stringify([r.findings, r.unmeasured, r.boundary]), /still current|up to date/i);
   }
   assert.match(watch({ page: '<h1>WCAG 3.0</h1>' }).findings.join(), /no longer names/, 'a page that names another edition is a finding');
+});
+
+test('a listing of versions shows a newer one, and an empty listing shows nothing', () => {
+  const etsi = row('en-301549');
+  const listing = (...v) => v.map((x) => `<a href="/${x}_60/">${x}_60</a>`).join('<br>');
+  assert.deepEqual(comparePage(etsi, listing('03.02.01', '04.01.01')), {});
+  assert.match(comparePage(etsi, listing('04.01.01', '04.02.01')).finding, /newest version in the listing is 04\.02\.01/);
+  assert.match(comparePage(etsi, '<html></html>').why, /names no version/);
 });
 
 test('a draft of a new edition is not a new edition', () => assert.equal(watch({ lines: [...NOW, iso(2031, 4060, null)] }).exit, 0));
