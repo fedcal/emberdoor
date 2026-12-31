@@ -64,7 +64,7 @@ can check is worse than writing none: it reads as a guarantee and behaves as a c
 
 **A key that an agent answers needs that agent in the wave, told to sign.** `data/playbook-gates.json`
 says which keys are computed, which are answered by a script of a plugin, and which by a named agent. A script
-is run by `playbook-gate.mjs` itself; with its plugin missing or off, the key is not measured. For a key of an agent, that agent has
+is run by `playbook-gate.mjs` itself; with its plugin missing or off, the key is not measured. A key with `everyWaveWith` also holds for plans that do not name it, while its plugin is on; with it off, no wave waits, and a line `note` says once for each plan which register was not checked: pass it on to the user. For a key of an agent, that agent has
 a task in the same wave with `signs: [<key>]`. It judges after the work is there, so when others do the
 work it goes under `then`. The asset check refuses a playbook where nobody signs. A key that is in neither
 list, such as a limit of your own plan, is a question to the person: it stops nothing by itself.

@@ -113,6 +113,27 @@ test('a key that a script of a plugin answers: its own words, and not measured w
   assert.equal(projectGates(off).problems.length, 1, 'a project cannot name a script to run');
 });
 
+test('a plugin that is off holds no wave: one note for each plan names its registers, and a plan that names the key is told it is not measured', () => {
+  const root = newCountry(false);
+  put(root, '.emberdoor/registers/tax-positions.json', { register: 'tax-positions', rows: [] });
+  const run = (goal, gate = { all_artifacts_valid: true }) => {
+    const plan = { schema: 'plan.v1', producedBy: 'x', goal, waves: [{ id: 'w', gate, tasks: [{ id: 't', agent: 'a', description: 'Written for the test.' }] }] };
+    const r = spawnSync(process.execPath, [path.join(CORE, 'scripts/playbook-gate.mjs'), put(root, 'plan.json', plan), 'w'], { cwd: root, encoding: 'utf8', timeout: 30_000, env: { ...process.env, CLAUDE_PROJECT_DIR: root, EMBERDOOR_PROJECT_DIR: root } });
+    return { code: r.status, out: `${r.stdout}${r.stderr}` };
+  };
+  assert.equal(run('on').code, 1, 'while it is on, the new country holds the wave');
+  put(root, '.claude/settings.json', { enabledPlugins: { 'emberdoor-tax@emberdoor': false } });
+  const first = run('one');
+  assert.equal(first.code, 0, first.out);
+  assert.deepEqual(first.out.match(/^note .*$/gm), ['note  the project keeps the registers cross-border-facts, tax-positions, and emberdoor-tax is not enabled here: they were not checked, and no wave waits for them']);
+  assert.doesNotMatch(first.out, /could-not-measure/);
+  const again = run('one');
+  assert.deepEqual([again.code, /note/.test(again.out)], [0, false], again.out);
+  assert.match(run('another plan').out, /^note /m);
+  assert.equal(run('named', { all_artifacts_valid: true, legal_knows_every_new_country: true }).code, 2);
+  assert.equal(run('named off', { all_artifacts_valid: true, legal_knows_every_new_country: false }).code, 0);
+});
+
 test('no evidence is not a pass: an empty wave, no receipt, a receipt of another commit, a file that is not JSON', () => {
   for (const key of Object.keys(gateRules())) assert.equal(evaluate(wave([]), key).state, 'could-not-measure', key);
   assert.equal(evaluate(tested(0, { otherCommit: true }), 'project_test_command_passes').state, 'could-not-measure');

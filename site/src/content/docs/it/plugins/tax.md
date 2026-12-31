@@ -70,6 +70,8 @@ node scripts/uncovered-papers-check.mjs --wave <ondata> --root /percorso/del/pro
 Risponde **1** finché manca qualcosa, e scrive che cosa. La regola vale per ogni documento dell'ondata, anche se parla di un altro paese. Non vede un
 documento che l'agente non consegna, né il lavoro fatto fuori da un'ondata.
 
+Se questo plugin è spento, nessuna ondata di un altro piano aspetta questi controlli. `playbook-gate.mjs` dice allora, una volta per piano, quali registri ci sono ancora e non sono stati controllati.
+
 ## Preparare le cifre e i documenti
 
 `prepare-tax-workpapers` prende le cifre che il tuo consulente chiede dalla contabilità chiusa, o da un documento che indichi tu:

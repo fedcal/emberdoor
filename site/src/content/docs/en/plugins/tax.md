@@ -70,6 +70,8 @@ node scripts/uncovered-papers-check.mjs --wave <wave> --root /path/to/project
 It answers **1** while something is missing, and prints what. The rule holds for every paper of the wave, also one about another country. It does not see a
 paper that the agent does not hand over, nor work done outside a wave.
 
+With this plugin off, no wave of another plan waits for these checks. `playbook-gate.mjs` then says once for each plan which registers are still there and were not checked.
+
 ## Prepare the figures and the records
 
 `prepare-tax-workpapers` takes the figures your adviser asks for from the closed books, or from a document you name:

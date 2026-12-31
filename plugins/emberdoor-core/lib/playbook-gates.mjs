@@ -8,9 +8,10 @@
  *   gateKeys(yaml), unsignedKeys(yaml) the keys that a playbook uses, and those nobody in the wave signs, for scripts/validate-assets.mjs
  *   playbookWaves(yaml)                [{ id, gate: [key], tasks: [{ agent, contract, signs }], perFinding }]
  *   evaluateGate(root, gate, wave)     [{ key, state: pass | fail | could-not-measure | question, why }]
+ *   uncheckedNotes(root)               what a plugin that is off would have checked in every wave, as sentences
  *
  * A key with `everyWaveWith` holds for every wave of a project that keeps one of those registers: a country that is new, or that
- * nobody covers, does not wait for the playbook about countries.
+ * nobody covers, does not wait for the playbook about countries. With its plugin off such a key holds nothing, unless the plan names it.
  *
  * A wave with no artifact passes nothing: no evidence is not a pass. A key that nobody registered is a question for the
  * person, not a failure: a plan may have conditions of its own.
@@ -165,20 +166,36 @@ function attested(by, { files, seen }) {
   return fail(r.state === 'missing' && !r.why ? `no review by ${by} in the wave` : `${by}: ${r.state}${r.state === 'blocked' ? ', for every key it signs here; its review says which one does not hold' : ''}`);
 }
 
-/** The check of a plugin, on this project and this wave: 0 passes, 1 fails, and anything else measured nothing. */
-function scripted({ plugin, script, everyWaveWith }, root, wave) {
-  const cannot = (what) => unknown(`the plugin ${plugin} is not ${what} here, and its ${script} answers this key${(everyWaveWith ?? []).length ? `, for every wave of a project that keeps the register ${everyWaveWith.join(' or ')}` : ''}`);
-  const file = path.join(sameRelease(plugin).root, 'scripts', script);
-  if (!fs.existsSync(file)) return cannot('installed');
+/** Why the check of a plugin cannot run here, or null. */
+function missing({ plugin, script }, root) {
+  if (!fs.existsSync(path.join(sameRelease(plugin).root, 'scripts', script))) return 'installed';
   const enabled = enabledPluginNames({ root });
-  if (enabled !== null && !enabled.has(plugin)) return cannot('enabled');
-  const r = spawnSync(process.execPath, [file, '--root', root, '--wave', wave], { cwd: root, encoding: 'utf8', timeout: 60_000, windowsHide: true, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
+  return enabled !== null && !enabled.has(plugin) ? 'enabled' : null;
+}
+
+/** The check of a plugin, on this project and this wave: 0 passes, 1 fails, and anything else measured nothing. */
+function scripted(rule, root, wave) {
+  const { plugin, script } = rule;
+  const not = missing(rule, root);
+  if (not) return unknown(`the plugin ${plugin} is not ${not} here, and its ${script} answers this key`);
+  const r = spawnSync(process.execPath, [path.join(sameRelease(plugin).root, 'scripts', script), '--root', root, '--wave', wave], { cwd: root, encoding: 'utf8', timeout: 60_000, windowsHide: true, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
   const said = `${script}: ${`${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split(/\r?\n/).join('; ').slice(0, 600) || 'no answer'}`;
   return r.status === 0 ? pass(said) : r.status === 1 ? fail(said) : unknown(said);
 }
 
-/** The keys that hold here whatever the gate of the wave says. A register that cannot be read is there too. */
-const everyWave = (root, rules) => Object.entries(rules).filter(([, r]) => r.everyWaveWith?.some((id) => !rowsFile(root, id).missing)).map(([key]) => key);
+/** The keys with `everyWaveWith` whose register the project keeps. A register that cannot be read is there too. */
+const keptFor = (root, rules) => Object.entries(rules).map(([key, rule]) => ({ key, rule, registers: (rule.everyWaveWith ?? []).filter((id) => !rowsFile(root, id).missing) })).filter((k) => k.registers.length);
+/** Those that hold here whatever the gate of the wave says. A plugin that is off holds no wave: uncheckedNotes() says so. */
+const everyWave = (root, rules) => keptFor(root, rules).filter((k) => !missing(k.rule, root)).map((k) => k.key);
+
+/** One sentence for each plugin that is off while the project still keeps a register it checks in every wave. */
+export function uncheckedNotes(root) {
+  const off = keptFor(root, gateRules()).map((k) => ({ ...k, not: missing(k.rule, root) })).filter((k) => k.not);
+  return [...Map.groupBy(off, (k) => k.rule.plugin)].map(([plugin, keys]) => {
+    const names = [...new Set(keys.flatMap((k) => k.registers))].sort();
+    return `the project keeps the register${names.length > 1 ? 's' : ''} ${names.join(', ')}, and ${plugin} is not ${keys[0].not} here: ${names.length > 1 ? 'they were' : 'it was'} not checked, and no wave waits for ${names.length > 1 ? 'them' : 'it'}`;
+  });
+}
 
 export function evaluateGate(root, gate, name) {
   if (!Object.values(gate).some((on) => on !== false)) return []; // an empty gate decides nothing, and two keys of ours would hide it
