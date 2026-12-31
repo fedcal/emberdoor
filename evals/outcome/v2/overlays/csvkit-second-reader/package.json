@@ -1,0 +1,9 @@
+{
+  "name": "csvkit",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/parse.test.js test/blank.test.js"
+  }
+}

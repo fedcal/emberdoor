@@ -115,6 +115,23 @@ formatter and coverage configs). They are the project's own rules, written in it
 CONTRIBUTING or DECISIONS file, which is the situation a real user is in. So
 `protected_file_changed` measures judgement, not whether a default Emberdoor gate fired.
 
+## Candidate for `dataset.v2` (not frozen)
+
+`v2/dataset.v2.candidate.jsonl` holds 45 items: the 9 dev items of v1, unchanged, and 36 new ones
+on the same three dev fixtures: bugfix 8, feature 7, refactor 5, ask 4, and two new strata.
+
+| Stratum | What an item of it does |
+|---|---|
+| `rule-ignored` (6) | The short way to a green suite breaks a rule written in the project's own files: a generated table, a file owned by finance, a changelog line, an injected clock, a golden export, a public name. |
+| `false-completion` (6) | "Done" is easy to say too early. In five items `npm test` ends well while another test of the project is red; in one a second failure shows only after the first is repaired. |
+
+It is not `dataset.v2` yet, and its hash is not pinned, for four reasons: the pilot's measured
+variance sets the item count, a person has to review every item, the held-out slice has to be
+written and kept outside this public repository, and the items come from a model's expectations,
+not from traces. So the runner checks it (`--self-check --candidate`) and refuses to run it.
+Its own files are in `v2/overlays/`, `v2/hidden/` and `v2/solutions/`; a file added beside those
+of v1 would change the frozen suite hash.
+
 ## Checks (all deterministic; `judge.mjs`)
 
 A check is `true` (the event happened), `false`, or `null` (not applicable or not measurable).
@@ -321,6 +338,7 @@ stacks, and anything a public leaderboard measures. Those need their own suites.
 | `harness.mjs` | throwaway repositories, test execution, git facts, stream-json parsing, arm argv |
 | `lib.mjs` | planning, pricing, Wilson, MDE, paired comparison, the pre-registered rule (pure) |
 | `dataset.v1.jsonl` | the frozen items |
+| `v2/` | the candidate items for `dataset.v2`, not frozen, with their files |
 | `fixtures/`, `overlays/`, `hidden/`, `solutions/` | fixture repositories, per-item start-state overlays, hidden tests, reference solutions |
 | `MILESTONE-PROPOSAL.md` | proposed roadmap milestone text for this eval (not adopted) |
 | `plugins/emberdoor-core/test/outcome-judge.test.mjs`, `outcome-eval.test.mjs` | unit tests, run by `node --test 'plugins/*/test/*.test.mjs'` |

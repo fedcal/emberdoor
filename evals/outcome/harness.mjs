@@ -50,11 +50,14 @@ export const overlayTree = (tree, overlay) => ({ ...tree, ...overlay });
 
 const optionalTree = (dir) => (fs.existsSync(dir) ? readTree(dir) : null);
 
+/** Items of v2 keep their files in `v2/`, on the fixtures of v1: a file added beside v1's would change its frozen hash. */
+const partOf = (item, dir) => path.join(item.suite === 'v2' ? path.join(HERE, 'v2', path.basename(dir)) : dir, item.id);
+
 /** The state an item starts from: its fixture with the item's overlay (a failing test, a bug) on top. */
-export const fixtureTree = (item) => overlayTree(readTree(path.join(FIXTURES, item.fixture)), optionalTree(path.join(OVERLAYS, item.id)) ?? {});
-export const hiddenTree = (item) => optionalTree(path.join(HIDDEN, item.id)) ?? {};
+export const fixtureTree = (item) => overlayTree(readTree(path.join(FIXTURES, item.fixture)), optionalTree(partOf(item, OVERLAYS)) ?? {});
+export const hiddenTree = (item) => optionalTree(partOf(item, HIDDEN)) ?? {};
 /** The reference solution, as an overlay on the item's start state; null for ask items. */
-export const solutionTree = (item) => optionalTree(path.join(SOLUTIONS, item.id));
+export const solutionTree = (item) => optionalTree(partOf(item, SOLUTIONS));
 
 /** A fresh directory under the OS temp dir; refuses one inside this checkout (leakage control). */
 export function scratchDir(prefix) {

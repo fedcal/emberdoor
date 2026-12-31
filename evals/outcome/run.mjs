@@ -5,6 +5,7 @@
  *
  *   node evals/outcome/run.mjs                      # dry run: the plan, its size and cost envelope; spawns nothing
  *   node evals/outcome/run.mjs --self-check         # grade every reference solution and start state (no model)
+ *   node evals/outcome/run.mjs --self-check --candidate   # the same for the items proposed for dataset.v2
  *   node evals/outcome/run.mjs --analyse <run.json> # report a finished run (no model)
  *   node evals/outcome/run.mjs --probe --model <full id> --max-usd-per-run <n> --max-usd-total <n>   # isolation (2 runs)
  *   node evals/outcome/run.mjs --execute --model <full id> --isolation-verified --max-usd-per-run <n> --max-usd-total <n>
@@ -42,6 +43,8 @@ import { planSpawn } from '../../plugins/emberdoor-core/scripts/win-spawn.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATASET = path.join(HERE, 'dataset.v1.jsonl');
+/** The next dataset, not frozen: the pilot sets its item count (ROADMAP M84). It can be checked, never run. */
+export const CANDIDATE = path.join(HERE, 'v2', 'dataset.v2.candidate.jsonl');
 const SUITE_DIRS = ['fixtures', 'overlays', 'hidden', 'solutions'];
 
 export function loadDataset(file = DATASET) {
@@ -473,7 +476,9 @@ export function args(argv) {
 async function main(argv) {
   const a = args(argv);
   if (a.analyse) { console.log(analyse(a.analyse)); return 0; }
-  const items = loadDataset();
+  const candidate = argv.includes('--candidate');
+  if (candidate && !a.selfCheck) { console.error('The candidate of dataset.v2 is not frozen: --candidate goes with --self-check only.'); return 2; }
+  const items = loadDataset(candidate ? CANDIDATE : DATASET);
   if (a.selfCheck) {
     const problems = selfCheck(items);
     console.log(problems.length ? problems.join('\n') : `self-check: ${items.length} items, judge sound on every start state and reference solution.`);
