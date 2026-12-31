@@ -199,7 +199,8 @@ Ogni limite è mostrato da un test con quel nome in [`limits.test.mjs`](https://
 | Un test si riconosce dal nome o dalla cartella. Un controllo chiamato in altro modo compare come un file qualsiasi. | `a test is known by its name, not by what it runs` |
 | Fuori da un repository git non si applicano regole di esclusione. | `outside a git repository no ignore rules apply` |
 
-Non affermiamo nulla su quanto spende una sessione con il grafo: nessuna esecuzione con un modello lo ha misurato.
+Nessun risparmio di token è stato misurato. Non affermiamo nulla su quanto spende una sessione con il grafo, perché nessuna
+esecuzione con un modello ha confrontato una sessione che lo usa e una che non lo usa.
 
 ## Agenti
 

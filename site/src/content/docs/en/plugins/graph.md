@@ -193,7 +193,8 @@ Each limit is shown by a test of that name in [`limits.test.mjs`](https://github
 | A test is known by its name or folder. A check called otherwise is listed as any other file. | `a test is known by its name, not by what it runs` |
 | Outside a git repository no ignore rules apply. | `outside a git repository no ignore rules apply` |
 
-Nothing is claimed about what a session spends with the graph: no model run has measured it.
+No token saving has been measured. Nothing is claimed about what a session spends with the graph, because no model run has compared
+a session with it and one without.
 
 ## Agents
 
