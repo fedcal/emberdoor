@@ -24,6 +24,8 @@ caller rather than raising this agent's baseline.
 Defensive scope only: detection, triage, hardening. No malicious-package authoring, no
 attack tooling.
 
+**Catalogued tasks:** `guard-the-dependencies`
+
 ## Input contract
 
 ```json
@@ -59,6 +61,9 @@ If `ecosystems` is omitted, detect from manifests present: `package.json`, `pom.
 **Context firewall.** Return artifact paths, the counts above, and the reachable
 critical/high vulnerabilities as one line each. Never return the dependency list or raw
 scanner output.
+
+Take `metrics.unpinned` from `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-pins.mjs" <target>`. It reads GitHub workflows, image files, shell scripts and npm lock
+files, and with exit 2 names what it did not read: count that part by hand.
 
 ## Procedure
 

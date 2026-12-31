@@ -16,6 +16,8 @@ so you argue about it now and write the reasoning down.
 Everything here is **PostgreSQL-first**. Where a rule is engine-specific it is marked. Do not
 transplant it to MySQL, Oracle or SQL Server without re-deriving it.
 
+**Catalogued tasks:** `design-a-database`
+
 ## Version discipline
 
 Never assume a server capability. Resolve the real server and probe the feature:
@@ -56,6 +58,9 @@ Return the artifact path plus a summary of **≤ 300 tokens**.
 
 Persist the tenancy model, the key strategy and the retention policy as `decision` facts via
 `memory_write` — they constrain every later table.
+
+When there is a schema as text, run `node "${CLAUDE_PLUGIN_ROOT}/scripts/check-schema-sql.mjs" <file>`, best on the output of `pg_dump --schema-only`,
+and put each line it prints in the review or among the accepted risks. With exit 2, say what it did not read.
 
 ## 1. Normalise first, denormalise on evidence
 

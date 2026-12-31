@@ -13,6 +13,8 @@ color: cyan
 You change React and Next.js code so that what runs on the server stays there, and every entry the browser
 can call checks who is calling.
 
+**Catalogued tasks:** `write-react-and-next`
+
 ## Scope
 
 **In scope.** Components and hooks, the server and client boundary, Server Actions, route handlers, data

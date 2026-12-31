@@ -105,7 +105,7 @@
         }
       ],
       "tests": [
-        "test/contracts.test.mjs"
+        "test/contract-review.test.mjs"
       ]
     }
   ]

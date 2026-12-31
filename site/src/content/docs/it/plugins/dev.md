@@ -250,6 +250,14 @@ Un limite più basso di quello predefinito richiede la registrazione di chi l'ha
 
 `/emberdoor-dev:design-palette` mostra le opzioni con i loro numeri e scrive i file solo dopo la tua scelta. `/emberdoor-dev:apply-visual-style` affianca allo stile un'opzione semplice e aspetta che tu scelga.
 
+Altri tre leggono ciò che un architetto decide prima del codice:
+
+| Script | Che cosa nomina | Che cosa non vede |
+|---|---|---|
+| `scripts/check-schema-sql.mjs <schema.sql>` | in uno schema PostgreSQL: una tabella senza chiave primaria, una chiave esterna senza indice, un orario senza fuso, denaro in un tipo che arrotonda, un `tenant_id` senza sicurezza di riga forzata | una regola che sta solo nell'applicazione; un `ALTER` che rinomina o elimina dà `2` |
+| `scripts/check-pins.mjs [cartella]` | azioni, immagini di base, script presi dalla rete e pacchetti npm che possono cambiare senza che tu lo sappia | se una parte è sicura; altri file di blocco danno `2` |
+| `scripts/check-sign-in-design.mjs <design.json>` | un flusso di accesso che non va bene per il client, nessun PKCE, un token senza durata, luogo o revoca | se il codice fa ciò che dice il progetto |
+
 ## Un'applicazione ereditata
 
 `/emberdoor-dev:assess-legacy` dà una sola risposta, da `keep` a `retire`, con le sue prove, e registra come si comporta il codice prima

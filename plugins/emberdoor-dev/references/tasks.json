@@ -504,36 +504,68 @@
       "title": "Choose how people and machines sign in, and who may do what",
       "driver": "H",
       "source": "agents/identity-engineer.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-sign-in-design.mjs"
+        }
+      ],
+      "tests": [
+        "test/design-checks.test.mjs"
+      ],
+      "notes": "The check reads the design as data. Whether the code does it is judged by the agent."
     },
     {
       "id": "design-a-database",
       "title": "Design tables, keys, indexes and what separates one customer from another",
       "driver": "H",
       "source": "agents/database-architect.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-schema-sql.mjs"
+        }
+      ],
+      "tests": [
+        "test/design-checks.test.mjs"
+      ],
+      "notes": "The check reads a PostgreSQL schema: keys, indexes on foreign keys, zones, money, row security. Volumes, partitions and retention are judged by the agent."
     },
     {
       "id": "write-a-python-library",
       "title": "Write Python code that is no web service: types, packaging and tests",
       "driver": "H",
       "source": "agents/python-engineer.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/python/check.mjs"
+        }
+      ],
+      "tests": [
+        "test/phase4-stacks.test.mjs"
+      ],
+      "notes": "The checks read packaging, versions, unsafe loading and publishing. Types and tests are run with the tools of the project."
     },
     {
       "id": "guard-the-dependencies",
       "title": "Check what a build depends on: pinned versions, known weaknesses that can be reached, origin",
       "driver": "H",
       "source": "agents/supply-chain-guardian.md",
-      "covered": false,
-      "reason": "Agent only: no check and no skill.",
-      "assets": []
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-pins.mjs"
+        }
+      ],
+      "tests": [
+        "test/design-checks.test.mjs"
+      ],
+      "notes": "The check counts what is not fixed to one content. Known weaknesses, their reach and the origin of a build are judged by the agent."
     },
     {
       "id": "hold-a-page-speed-budget",
@@ -543,6 +575,23 @@
       "covered": false,
       "reason": "Agent only: no check and no skill.",
       "assets": []
+    },
+    {
+      "id": "write-react-and-next",
+      "title": "Change React and Next.js code without showing the browser what belongs to the server",
+      "driver": "H",
+      "source": "agents/react-next-engineer.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/react-next/check.mjs"
+        }
+      ],
+      "tests": [
+        "test/phase4-stacks.test.mjs"
+      ],
+      "notes": "The checks are those of the react-next pack. Whether the code is right is judged by the agent and by the tests of the project."
     }
   ]
 }

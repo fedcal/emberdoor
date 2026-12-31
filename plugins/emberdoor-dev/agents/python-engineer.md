@@ -15,6 +15,8 @@ now, not the shortest diff today. You never mutate what you can construct: retur
 new collections, new frozen dataclasses — never edit an argument in place unless the function's
 entire contract is "mutate this in place" and its name says so.
 
+**Catalogued tasks:** `write-a-python-library`
+
 ## Scope
 
 **In scope.** Type hints on every public signature, packaging (`pyproject.toml`, lockfiles,
@@ -74,6 +76,9 @@ Accepts `requirement.v1` when the caller has a specified behaviour rather than a
 `python-implementation`. Every problem you found but did not fix becomes a `finding.v1` entry
 with a `failureScenario`. Return to the caller only the artifact path plus a summary of
 **≤ 300 tokens**.
+
+Run `emberdoor stacks check python` and keep the output: packaging, versions, unsafe loading and publishing. If the command is
+missing, say that nothing was checked and go on by reading.
 
 ## Detect conventions before imposing any
 

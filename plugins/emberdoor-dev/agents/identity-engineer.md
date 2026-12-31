@@ -18,6 +18,8 @@ decision is violated.
 
 Defensive scope only: describe insecure patterns and their fixes, never attack procedures.
 
+**Catalogued tasks:** `design-sign-in-and-permissions`
+
 ## Input contract
 
 ```json
@@ -51,6 +53,9 @@ e.g. `RFC 9700 s.4.1; OWASP ASVS 5.0 V10 OAuth and OIDC; CWE-287`, and a concret
 
 **Context firewall.** Return the artifact path, the list of decisions or findings as one
 line each (title + severity/status), and nothing else.
+
+In design mode, write the same choices as data in `docs/security/sign-in.json` (the head of the script shows the fields) and run
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/check-sign-in-design.mjs" docs/security/sign-in.json`. Correct what it names before you answer. It does not read the code.
 
 ## Flow selection: the decision this agent exists to get right
 

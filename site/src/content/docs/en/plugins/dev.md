@@ -250,6 +250,14 @@ A limit below the default needs a record of who decided it: a name, a past date 
 
 `/emberdoor-dev:design-palette` shows options with their numbers and writes files only after you choose one. `/emberdoor-dev:apply-visual-style` offers a plain option next to the style and waits for your choice.
 
+Three more read what an architect decides before the code:
+
+| Script | What it names | What it does not see |
+|---|---|---|
+| `scripts/check-schema-sql.mjs <schema.sql>` | in a PostgreSQL schema: a table with no primary key, a foreign key with no index, a time with no zone, money in a type that rounds, a `tenant_id` with no forced row security | a rule that is only in the application; an `ALTER` that renames or drops gives `2` |
+| `scripts/check-pins.mjs [folder]` | actions, base images, scripts from the network and npm packages that can change under you | whether a part is safe; other lock files give `2` |
+| `scripts/check-sign-in-design.mjs <design.json>` | a sign-in flow that does not fit the client, no PKCE, a token with no lifetime, storage place or revocation | whether the code does what the design says |
+
 ## An application you inherited
 
 `/emberdoor-dev:assess-legacy` gives one answer, from `keep` to `retire`, with its evidence, and records how the code behaves before it changes.
