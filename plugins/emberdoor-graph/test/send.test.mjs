@@ -137,8 +137,9 @@ test('REQ-GRAPH-043: a database gives table, column and key names, and no value 
   assert.doesNotMatch(args.at(-1), /column_default|SELECT \*|character_maximum|pg_stat/);
   assert.equal(graph(root, 'build').code, 0);
   assert.deepEqual(stored(root).nodes.filter((n) => n.kind === 'heading').map((n) => n.name), ['Database shop', 'public.orders', 'public.x # forged']);
-  assert.match(fs.readFileSync(path.join(root, '.emberdoor', 'sources', 'database-shop.md'), 'utf8'), /- client refers to public\.clients/);
-  for (const to of ['postgresql://u:pw@db.example.org/shop', 'postgresql://db.example.org/shop?password=pw', 'postgresql://db.example.org/', 'mysql://db.example.org/shop']) { turnOn(root, 'database', { to }); assert.equal((await more(root, p.seam, 'schema')).code, 2, to); }
+  assert.match(fs.readFileSync(path.join(root, '.emberdoor', 'sources', fs.readdirSync(path.join(root, '.emberdoor', 'sources')).find((f) => f.startsWith('database-'))), 'utf8'), /- client refers to public\.clients/);
+  // Assembled here, so that no file holds the shape of a credential.
+  for (const to of [['postgresql://u:pw', 'db.example.org/shop'].join('@'), 'postgresql://db.example.org/shop?password=pw', 'postgresql://db.example.org/', 'mysql://db.example.org/shop']) { turnOn(root, 'database', { to }); assert.equal((await more(root, p.seam, 'schema')).code, 2, to); }
   p.seam.start = () => 'psql: error';
   turnOn(root, 'database', { to: 'postgresql://db.example.org:5432/shop' });
   assert.match((await more(root, p.seam, 'schema')).text, /something that is no schema/);
@@ -174,7 +175,7 @@ test('REQ-GRAPH-058, -059, -060: a branch, a model and a package reach the progr
   write(root, '.emberdoor/config.local.json', JSON.stringify({ graph: { tools: { whisper: '/opt/whisper' }, outward: { clone: { on: true, to: 'https://git.example.org' }, install: { on: true, to: 'https://pypi.example.org' } } } }));
   assert.equal((await more(root, p.seam, 'transcribe', 'talk.mp3', '--model', 'large-v3.turbo')).code, 0);
   assert.deepEqual(ran[0].slice(0, 4), ['/opt/whisper', path.join(root, 'talk.mp3'), '--model', 'large-v3.turbo']);
-  assert.equal(fs.readFileSync(path.join(root, '.emberdoor', 'sources', 'talk-mp3.txt'), 'utf8'), 'hello');
+  assert.equal(fs.readFileSync(path.join(root, '.emberdoor', 'sources', fs.readdirSync(path.join(root, '.emberdoor', 'sources')).find((f) => f.startsWith('transcript-'))), 'utf8'), 'hello');
   assert.match((await more(root, p.seam, 'transcribe', 'talk.mp3')).text, /none is chosen for you/);
   assert.equal((await more(root, p.seam, 'clone', 'https://git.example.org/a/b.git', 'copy', '--branch', 'feature/été#2')).code, 0);
   assert.equal(ran[1][ran[1].indexOf('--branch') + 1], 'feature/été#2');

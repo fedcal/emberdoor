@@ -94,8 +94,10 @@ test('building leaves the memory of the project as it was, and an incremental bu
   assert.equal(git('diff', '--name-only', '--', '.emberdoor/memory'), '');
 });
 
+/** Assembled here, so that no file holds the shape of a credential. */
+const TOKEN = ['ghp', '0123456789abcdefghijABCDEFGHIJ012345'].join('_');
 test('hostile records: a secret in a title is not kept, an endless line ends, a repeated id is two records', () => {
-  const root = project({ 'a.mjs': '', 'docs/adr/0001-x.md': '# token: ghp_0123456789abcdefghijABCDEFGHIJ012345\n`a.mjs`\n', 'docs/r.md': '# REQ-1\na.mjs\n# REQ-1\na.mjs\n', 'docs/adr/0002-y.md': `${'a/'.repeat(300_000)}\n` });
+  const root = project({ 'a.mjs': '', 'docs/adr/0001-x.md': `# token: ${TOKEN}\n\`a.mjs\`\n`, 'docs/r.md': '# REQ-1\na.mjs\n# REQ-1\na.mjs\n', 'docs/adr/0002-y.md': `${'a/'.repeat(300_000)}\n` });
   const started = performance.now();
   assert.equal(graph(root, 'build').code, 0);
   assert.ok(performance.now() - started < 3000);

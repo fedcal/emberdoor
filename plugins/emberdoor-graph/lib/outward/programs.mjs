@@ -2,7 +2,7 @@
  * The programs this plugin can start for a person, none of which it needs or brings. Which program runs is decided
  * by the person's PATH outside the project or by their own layers, never by a file of the project. No shell is used.
  */
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,11 +11,12 @@ import { askPerson } from '../ask.mjs';
 import { readLayers } from '../layers.mjs';
 import { clean } from '../query.mjs';
 import { redact } from '../redact.mjs';
-import { needsState, saveSource, slug } from '../sources.mjs';
+import { needsState, saveSource } from '../sources.mjs';
 import { authorise, credential, destination, isHere, NotSent, setting } from './consent.mjs';
-import { inPrivateFolder } from './personal.mjs';
+import { follow, inPrivateFolder, wasInterrupted } from './personal.mjs';
 
 const TIMEOUT_MS = 30 * 60 * 1000;
+const MAX_OUTPUT_BYTES = 64 * 1024 * 1024;
 
 /** The program a person chose for `name`, or `name` itself to be looked for on PATH. */
 export function chosen(root, name, seam) {
@@ -39,17 +40,36 @@ function environment(root, from, dir, extra) {
   return { ...Object.fromEntries(kept.map(([k, v]) => [k, k.toUpperCase() === 'PATH' ? folders(v) : v])), TMPDIR: dir, TEMP: dir, TMP: dir, ...extra };
 }
 
+/** Waits for the program without blocking, so that an interruption reaches it: `{ failed, text }`, failed null when it ended well. */
+const ended = (child) => new Promise((done) => {
+  const kept = [];
+  let size = 0;
+  let why = null;
+  const stop = (reason) => { why ??= reason; child.kill('SIGKILL'); };
+  const timer = setTimeout(stop, TIMEOUT_MS, 'ETIMEDOUT');
+  const finish = (code, signal) => { clearTimeout(timer); done({ failed: why ?? (code === 0 ? null : `exit code ${code ?? signal}`), text: Buffer.concat(kept).toString('utf8') }); };
+  child.stdout?.on('data', (d) => { size += d.length; if (size > MAX_OUTPUT_BYTES) stop('ENOBUFS'); else kept.push(d); });
+  child.stderr?.resume();
+  child.on('error', (err) => { why ??= err.code; finish(); });
+  child.on('close', finish);
+  // A program of its own that it left behind can hold the output open: once stopped, its end is enough.
+  child.on('exit', (code, signal) => { if (why || wasInterrupted()) finish(code, signal); });
+});
+
 /** Starts it in a new empty folder of the person and returns what it wrote. Its error text is not passed on: it can hold an address with a password. */
-export function start(root, program, args, { env = {}, home = null, seam, show = false }) {
+export async function start(root, program, args, { env = {}, home = null, seam, show = false }) {
   if (seam.start) return seam.start(program, args, env);
   if (path.isAbsolute(program) && [program, path.dirname(program)].some((p) => isInside(root, p))) throw new NotSent(`${program} is inside the project and was not started`);
-  return inPrivateFolder(seam, (dir) => {
+  return inPrivateFolder(seam, async (dir) => {
     const given = environment(root, seam.env ?? process.env, dir, home === 'empty' ? { ...env, HOME: dir, USERPROFILE: dir, GIT_CEILING_DIRECTORIES: path.dirname(dir) } : env);
     let plan;
     try { plan = path.isAbsolute(program) && !/\.(?:cmd|bat)$/i.test(program) ? { command: program, args, options: {} } : planCommand(program, args, { env: given, cwd: dir, avoid: root }); } catch (err) { throw new NotSent(err.message); }
-    const r = spawnSync(plan.command, plan.args, { ...plan.options, cwd: dir, env: given, encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 64 * 1024 * 1024, windowsHide: true, stdio: ['ignore', show ? 'inherit' : 'pipe', show ? 'inherit' : 'pipe'] });
-    if (r.error || r.status !== 0) throw new NotSent(`${path.basename(program)} ended with ${r.error?.code ?? `exit code ${r.status}`}; run it yourself to see why`);
-    return r.stdout ?? '';
+    const child = spawn(plan.command, plan.args, { ...plan.options, cwd: dir, env: given, windowsHide: true, stdio: ['ignore', show ? 'inherit' : 'pipe', show ? 'inherit' : 'pipe'] });
+    follow(child);
+    const { failed, text } = await ended(child);
+    if (wasInterrupted()) throw new NotSent(`${path.basename(program)} was interrupted, and nothing was kept`);
+    if (failed) throw new NotSent(`${path.basename(program)} ended with ${failed}; run it yourself to see why`);
+    return text;
   });
 }
 const shown = (program, args) => clean([program, ...args].map((a) => (/^[\w./:@%+=,-]+$/.test(a) ? a : `'${a.replaceAll("'", "'\\''")}'`)).join(' '));
@@ -72,19 +92,19 @@ export async function schema(root, args, options, { out, seam }) {
   const url = destination(conf.to, ['postgresql:', 'postgres:']);
   const name = decodeURIComponent(url.pathname.slice(1));
   if (!/^[\w-]{1,63}$/.test(name)) throw new NotSent('"to" must end with the name of the database');
-  needsState(root);
+  needsState(root, seam);
   const [user, password] = [credential(conf, 'userEnv'), credential(conf, 'passwordEnv')];
   const program = chosen(root, 'psql', seam) ?? 'psql';
   const argv = ['--no-psqlrc', '--no-password', '--quiet', '--no-align', '--tuples-only', '--dbname', url.href, '--command', SCHEMA_QUERY];
   await authorise({ root, id: 'database', to: url.href, sends: 'one read-only question about the names of tables, columns and keys and about data types; no row is read', details: [password.name ? `signs in with the value of ${password.name}, which is not shown` : 'signs in with your psql password file, if you have one'], out, seam });
   const from = seam.env ?? process.env;
   const signIn = { ...(user.name ? { PGUSER: user.read(from) } : {}), ...(password.name ? { PGPASSWORD: password.read(from) } : {}) };
-  const text = start(root, program, argv, { env: { ...signIn, ...(isHere(url.hostname) ? {} : { PGSSLMODE: 'require' }), PGOPTIONS: '-c default_transaction_read_only=on' }, seam });
+  const text = await start(root, program, argv, { env: { ...signIn, ...(isHere(url.hostname) ? {} : { PGSSLMODE: 'require' }), PGOPTIONS: '-c default_transaction_read_only=on' }, seam });
   let found;
   try { found = JSON.parse(text); } catch { /* below */ }
   if (!Array.isArray(found?.columns) || !Array.isArray(found.keys)) throw new NotSent('psql answered with something that is no schema');
   if (!found.columns.length) throw new NotSent('no table is visible to this sign-in, and nothing was kept');
-  out(saveSource(root, `database-${slug(name)}.md`, schemaPage(name, found), { seam }));
+  out(saveSource(root, { kind: 'database', ext: 'md', name: `${url.host}/${name}`, seam }, schemaPage(name, found)));
   out(`${new Set(found.columns.map((c) => `${c.s}.${c.t}`)).size} table(s)`);
   return 0;
 }
@@ -99,7 +119,7 @@ export async function exportShortcut(root, [file], options, { out, seam }) {
   if (!good || !EXPORTED.includes(as)) throw new NotSent(`workspace needs "program", "args" with {id} and {out} in them, and "as" (${EXPORTED.join(', ')})`);
   const names = conf.env ?? [];
   if (!Array.isArray(names) || !names.every((n) => typeof n === 'string' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(n))) throw new NotSent('"env" must be a list of names of variables your program needs');
-  needsState(root);
+  needsState(root, seam);
   const full = path.resolve(root, file);
   let link;
   try { if (fs.statSync(full).size > 100_000) throw new Error(); link = JSON.parse(fs.readFileSync(full, 'utf8')); } catch { throw new NotSent(`${file} is not a shortcut file`); }
@@ -112,10 +132,10 @@ export async function exportShortcut(root, [file], options, { out, seam }) {
     const args = conf.args.map((a) => a.replaceAll('{id}', id).replaceAll('{out}', target));
     await authorise({ root, id: 'workspace', to: to.origin, sends: `the id of the document of ${file}`, details: [`runs: ${shown(conf.program, args)}`, ...(names.length ? [`gives it from your environment: ${names.join(', ')}`] : [])], out, seam });
     const from = seam.env ?? process.env;
-    start(root, conf.program, args, { env: Object.fromEntries(names.filter((n) => from[n] !== undefined).map((n) => [n, from[n]])), seam });
+    await start(root, conf.program, args, { env: Object.fromEntries(names.filter((n) => from[n] !== undefined).map((n) => [n, from[n]])), seam });
     if (!fs.existsSync(target)) throw new NotSent('the program wrote no document, and nothing was kept');
     if (fs.statSync(target).size > 20 * 1024 * 1024) throw new NotSent('the document is larger than 20 MB and was not kept');
-    out(saveSource(root, `${slug(path.basename(file, path.extname(file)))}.${as}`, fs.readFileSync(target), { url: `${to.origin}/document/d/${id}`, seam }));
+    out(saveSource(root, { kind: 'document', ext: as, name: path.relative(root, full), url: `${to.origin}/document/d/${id}`, seam }, fs.readFileSync(target)));
     return 0;
   });
 }
@@ -131,7 +151,7 @@ export async function clone(root, [address, folder], { branch }, { out, seam }) 
   const args = ['-c', 'core.hooksPath=/dev/null', '-c', 'http.followRedirects=false', 'clone', '--no-recurse-submodules', ...(branch === undefined ? [] : ['--branch', branch]), '--', url.href, target];
   await authorise({ root, id: 'clone', to: to.origin, sends: `a request for ${url.pathname}${branch === undefined ? '' : `, branch ${branch}`}`, details: [`runs: ${shown('git', args)}`], out, seam });
   // An empty home and no settings file: one can send an address elsewhere (`insteadOf`) or name a program. So there is no sign-in either.
-  start(root, chosen(root, 'git', seam) ?? 'git', args, { env: { GIT_ALLOW_PROTOCOL: 'https', GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' }, home: 'empty', seam });
+  await start(root, chosen(root, 'git', seam) ?? 'git', args, { env: { GIT_ALLOW_PROTOCOL: 'https', GIT_TERMINAL_PROMPT: '0', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: '/dev/null' }, home: 'empty', seam });
   out(`cloned into ${folder}. To see it beside this project: emberdoor graph together . ${folder}`);
   return 0;
 }
@@ -144,17 +164,17 @@ export async function transcribe(root, [file], { model }, { out, seam }) {
   if (typeof name !== 'string' || !name || name.startsWith('-')) throw new NotSent('name the model with --model: none is chosen for you');
   const full = path.resolve(root, file);
   if (!fs.existsSync(full)) throw new NotSent(`${file} is not there`);
-  needsState(root);
+  needsState(root, seam);
   return inPrivateFolder(seam, async (dir) => {
     const args = [full, '--model', name, '--output_format', 'txt', '--output_dir', dir];
     out(`runs: ${shown(program, args)}`);
     out('this plugin sends nothing here. What your program does is up to it: it may download the model when it does not have it');
     const { yes, why } = await (seam.ask ?? askPerson)('Start it?');
     if (!yes) throw new NotSent(`nothing was started: ${why ?? 'the answer was no'}`);
-    start(root, program, args, { seam, show: true });
+    await start(root, program, args, { seam, show: true });
     const made = path.join(dir, `${path.basename(file, path.extname(file))}.txt`);
     if (!fs.existsSync(made)) throw new NotSent('the program wrote no text');
-    out(saveSource(root, `${slug(path.basename(file))}.txt`, fs.readFileSync(made), { seam }));
+    out(saveSource(root, { kind: 'transcript', ext: 'txt', name: path.relative(root, full), seam }, fs.readFileSync(made)));
     out('a machine wrote it down: check a sentence before you quote it');
     return 0;
   });
@@ -177,7 +197,7 @@ export async function install(root, [, name], options, { out, seam }) {
     if (!yes) throw new NotSent(`nothing was installed: ${why ?? 'the answer was no'}`);
   }
   // os.devNull there switches every settings file of pip off, the ones --isolated still reads included.
-  start(root, program, args, { env: { PIP_CONFIG_FILE: os.devNull }, seam, show: true });
+  await start(root, program, args, { env: { PIP_CONFIG_FILE: os.devNull }, seam, show: true });
   out(`installed ${PACKAGES[name]}. Next: emberdoor graph tools find`);
   return 0;
 }

@@ -24,11 +24,16 @@ for (const inGit of [true, false]) {
     const { s, root, p } = await withPage(t, { git: inGit });
     const r = await more(root, p.seam, 'add', `${s.origin}/hr/letter?who=mario.rossi@example.com`);
     assert.equal(r.code, 0, r.text);
-    assert.match(r.text, /git does not take it, and the graph holds its name only/);
-    if (inGit) { git(root, 'add', '-A'); assert.doesNotMatch(git(root, 'ls-files'), /letter|addresses/); }
+    assert.match(r.text, /git does not take it, and the graph holds this name only/);
+    assert.match(text(root, '.emberdoor', 'sources', 'addresses.json'), /127\.0\.0\.1:\d+\/hr\/letter/, 'the real name is here only');
+    const list = JSON.parse(text(root, '.emberdoor', 'sources', 'sources.json')).sources;
+    assert.equal(list.length, 1);
+    assert.deepEqual(Object.keys(list[0]), ['file']);
+    assert.match(list[0].file, /^web-[0-9a-f]{12}\.md$/);
+    if (inGit) { git(root, 'add', '-A'); assert.deepEqual(git(root, 'ls-files', '.emberdoor/sources').trim().split('\n'), ['.emberdoor/sources/.gitignore', '.emberdoor/sources/sources.json']); }
     assert.equal(graph(root, 'build').code, 0);
-    assert.doesNotMatch(JSON.stringify(stored(root)), /Carla|mario|\?who|sourceUrl/);
-    const [n, ...others] = stored(root).nodes.filter((x) => /letter/.test(x.name));
+    assert.doesNotMatch(JSON.stringify(stored(root)), /Carla|mario|\?who|sourceUrl|letter|127[.-]0/);
+    const [n, ...others] = stored(root).nodes.filter((x) => /^web-/.test(x.name));
     assert.equal(others.length, 0);
     assert.deepEqual(Object.keys(n).sort(), ['id', 'kind', 'name', 'path']);
     assert.ok(!stored(root).edges.some((e) => e.from === n.id));
@@ -71,8 +76,8 @@ test('the text enters the graph only when the person says so in their own settin
   assert.match(r.text, /git and the graph see it/);
   assert.equal(fs.existsSync(ignore), false);
   assert.equal(graph(root, 'build').code, 0);
-  const three = stored(root).nodes.find((n) => /three/.test(n.name));
-  assert.equal(three.sourceUrl, `${s.origin}/three`, 'REQ-GRAPH-034: the node records its address');
+  const three = stored(root).nodes.find((n) => n.sourceUrl === `${s.origin}/three`);
+  assert.ok(three, 'REQ-GRAPH-034: the node records its address');
   assert.ok(stored(root).nodes.some((n) => n.name === TITLE));
   write(root, '.emberdoor/sources/.gitignore', 'mine\n');
   on();
@@ -80,6 +85,45 @@ test('the text enters the graph only when the person says so in their own settin
   const no = await more(root, p.seam, 'add', `${s.origin}/four`);
   assert.equal(no.code, 2, 'a file of the person is not replaced');
   assert.equal(s.seen.length, seen, 'and that is found before anything is sent');
+});
+
+test('the name of a recording is in no file that git takes, nor in the graph or a push; the same source is replaced', async () => {
+  const root = project({ 'a.mjs': '', 'hr/Colloquio Carla Verdi malattia.m4a': 'x', '.gitignore': 'hr/\n.emberdoor/config.local.json\n' }, { git: true });
+  const p = person();
+  p.seam.start = (program, args) => { fs.writeFileSync(path.join(args[args.indexOf('--output_dir') + 1], 'Colloquio Carla Verdi malattia.txt'), 'words'); return ''; };
+  settings(root, 'config.local', { tools: { whisper: '/opt/whisper' }, outward: { neo4j: { on: true, to: 'https://db.example.org', project: 'p' } } });
+  for (let i = 0; i < 2; i += 1) {
+    const r = await more(root, p.seam, 'transcribe', 'hr/Colloquio Carla Verdi malattia.m4a', '--model', 'm');
+    assert.equal(r.code, 0, r.text);
+    assert.match(r.text, /kept \.emberdoor\/sources\/transcript-[0-9a-f]{12}\.txt/);
+  }
+  assert.equal(fs.readdirSync(path.join(root, '.emberdoor', 'sources')).filter((f) => f.startsWith('transcript-')).length, 1);
+  assert.equal(graph(root, 'build').code, 0);
+  git(root, 'add', '-A');
+  const taken = git(root, 'ls-files').trim().split('\n');
+  for (const f of taken) assert.doesNotMatch(`${f}\n${text(root, f)}`, /carla|verdi|malattia/i, f);
+  assert.match(text(root, '.emberdoor', 'sources', 'addresses.json'), /Carla Verdi/);
+  assert.doesNotMatch(graph(root, 'cypher').text, /carla/i);
+});
+
+test('git is asked first: where it already takes these files, or cannot say, nothing is sent', async (t) => {
+  const { s, root, on, p } = await withPage(t, { git: true });
+  write(root, '.emberdoor/sources/addresses.json', '{"sources":[]}');
+  git(root, 'add', '-f', '.emberdoor/sources/addresses.json');
+  const no = await more(root, p.seam, 'add', `${s.origin}/x`);
+  assert.equal(no.code, 2);
+  assert.match(no.text, /nothing was sent: git already tracks 1 file\(s\) in \.emberdoor\/sources\/.*git rm --cached/);
+  on({ sources: 'tracked' });
+  assert.equal((await more(root, p.seam, 'add', `${s.origin}/x`)).code, 0, 'the person let them in');
+  on();
+  git(root, 'rm', '-q', '-r', '-f', '--cached', '.emberdoor/sources');
+  assert.equal((await more(root, p.seam, 'add', `${s.origin}/x`)).code, 0);
+  const seen = s.seen.length;
+  fs.writeFileSync(path.join(root, '.git', 'index'), 'broken');
+  const unknown = await more(root, p.seam, 'add', `${s.origin}/x`);
+  assert.equal(unknown.code, 2);
+  assert.match(unknown.text, /nothing was sent: git could not say/);
+  assert.equal(s.seen.length, seen);
 });
 
 test('a push says what is in it, how to read it first and how to delete it there, and needs a name', async (t) => {

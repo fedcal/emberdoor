@@ -1,7 +1,10 @@
 /** The yes of a person: what it covers, when it is asked again, how it is taken back. Then clear text, and answers that never end. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
 import net from 'node:net';
+import path from 'node:path';
 import { project, write } from './helpers.mjs';
 import { more, person, server, turnOn } from './outward-helpers.mjs';
 import { request } from '../lib/outward/net.mjs';
@@ -72,6 +75,47 @@ test('an earlier yes needs a person at a terminal, covers one setting, says so, 
   assert.match((await more(root, p.seam, 'revoke')).text, /withdrawn: fetch/);
   assert.match((await more(root, p.seam, 'revoke')).text, /no yes is on record/);
   assert.equal((await more(root, p.seam, 'revoke', 'nonsense')).code, 2);
+});
+
+test('a damaged record of a yes is taken back in words', async () => {
+  const root = project({ 'a.mjs': '' });
+  const p = person();
+  const dir = path.join(p.home, ...(process.platform === 'win32' ? ['AppData', 'Local'] : ['.local', 'state']), 'emberdoor', 'layer-records', 'graph');
+  const id = crypto.createHash('sha256').update(fs.realpathSync(root)).digest('hex');
+  const put = (value) => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, `${id}.json`), value); };
+  for (const [value, says] of [['[null, {}, 7, {"capability":"fetch"}]', /4 damaged/], ['{"capability":"fetch"}', /1 damaged/], ['not json', /1 damaged/]]) {
+    put(value);
+    const r = await more(root, p.seam, 'revoke');
+    assert.equal(r.code, 0, r.text);
+    assert.doesNotMatch(r.text, /undefined|null|NaN/);
+    assert.match(r.text, says, value);
+    assert.match((await more(root, p.seam, 'revoke')).text, /no yes is on record/, 'and it is gone');
+  }
+  put('[{"capability":"fetch"}, {"capability":"clone","to":"https://git.example.org","setting":"x","at":"2026-12-31T00:00:00.000Z"}]');
+  assert.match((await more(root, p.seam, 'revoke', 'fetch')).text, /1 damaged/);
+  assert.match((await more(root, p.seam, 'revoke')).text, /withdrawn: clone to https:\/\/git\.example\.org, given 2026-12-31/, 'a good one of another name stays');
+});
+
+test('revoke says what it does not remove', async () => {
+  const root = project({ 'a.mjs': '' });
+  const p = person();
+  assert.doesNotMatch((await more(root, p.seam, 'revoke')).text, /still here/);
+  turnOn(root, 'fetch', { to: 'https://docs.example.org' });
+  write(root, '.emberdoor/sources/sources.json', '{"sources":[]}');
+  write(root, '.emberdoor/sources/web-1.md', 'x');
+  write(root, '.emberdoor/scratch/graph-concepts.json', '{}');
+  const { text } = await more(root, p.seam, 'revoke');
+  assert.match(text, /still here, until you remove it yourself: the setting of fetch, which is on; 1 document\(s\) in \.emberdoor\/sources\/; \.emberdoor\/scratch\/graph-concepts\.json/);
+});
+
+test('a settings file of the person that git would take is told before the question', async () => {
+  const root = project({ 'a.mjs': '' }, { git: true });
+  const p = person(false);
+  turnOn(root, 'fetch', { to: 'https://docs.example.org' });
+  const go = async () => (await more(root, p.seam, 'add', 'https://docs.example.org/x')).text;
+  assert.match(await go(), /warning: git does not ignore \.emberdoor\/config\.local\.json/);
+  write(root, '.gitignore', '.emberdoor/config.local.json\n');
+  assert.doesNotMatch(await go(), /warning/);
 });
 
 test('nothing leaves this machine unencrypted, with or without a credential', async () => {

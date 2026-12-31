@@ -7,10 +7,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { build, cmp, serialise } from './build.mjs';
-import { slug } from './sources.mjs';
 import { readSettings, CouldNotMeasure } from './scope.mjs';
 import { readInside, safeWrite } from './safe-write.mjs';
 import { stateBase, stateName, hasState } from './state-folders.mjs';
+
+/** A folder name as part of a file name: lower case letters, digits, `-`. */
+const slug = (text) => text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'folder';
 
 const moved = (id, root) => id.replace(/^([a-z]+):root\//, `$1:${root}/`);
 

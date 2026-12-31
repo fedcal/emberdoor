@@ -1,15 +1,16 @@
 /**
  * Documents that came from outside the project: `<state folder>/sources/`. They can hold what nobody meant to share
- * (a letter, a transcript, the tables of a database), so git ignores them and the graph holds their name and kind only:
+ * (a letter, a transcript, the tables of a database), so git ignores them and the graph holds a neutral name and the kind only:
  *
  *  - `.gitignore`, written with the folder, hides everything but itself and `sources.json`;
- *  - `sources.json` lists the file names. It is tracked, so a clone, which has no document, gives the same graph;
- *  - `addresses.json` says where each document came from, and is hidden with them.
+ *  - `sources.json` lists the file names, each a kind and a random number. It is tracked, so a clone, which has no document, gives the same graph;
+ *  - `addresses.json` holds the real name of each document and where it came from, and is hidden with them.
  *
  * To let them in, a person sets `graph.sources` to "tracked" in their own settings and deletes that `.gitignore`. Then
  * they are ordinary files of the tree, and the node of one carries the address it was fetched from. A project cannot
  * do it for them: with no such setting the ignore file is written again before the next document is kept.
  */
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { STATE_DIRS } from './names.mjs';
@@ -18,6 +19,7 @@ import { readInside, safeWrite } from './safe-write.mjs';
 import { CouldNotMeasure } from './scope.mjs';
 import { readLayers } from './layers.mjs';
 import { redact } from './redact.mjs';
+import { trackedIn } from './git-keeps.mjs';
 import { IGNORE_FILE, IGNORE_TEXT, LIST } from './kept-out.mjs';
 
 const ADDRESSES = 'addresses.json';
@@ -40,35 +42,49 @@ export function sourceMap(rel, text) {
 /** The paths the list names, whether the document is here or not. */
 export const listedSources = (rel, text) => [...new Set(entries(text).slice(0, MAX_LISTED).filter((s) => !redact(s.file).redacted).map((s) => `${path.posix.dirname(rel)}/${s.file}`))];
 
-/** A file name from any text: lower case letters, digits, `-`. */
-export const slug = (text) => text.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 100).replace(/-+$/, '') || 'document';
-
 const ignoreText = (root) => { const file = path.join(stateBase(root), 'sources', IGNORE_FILE); return fs.existsSync(file) ? readInside(root, file) ?? '' : null; };
+const letIn = (root, seam) => readLayers(root, seam).own('graph.sources') === 'tracked';
+/** Does git leave the documents out, now or once saveSource() has written the ignore file? */
+const isHidden = (root, seam) => !letIn(root, seam) || ignoreText(root) !== null;
 
-/** Refuses before anything is sent, when the result would have no place to go. */
-export function needsState(root) {
+/** Refuses before anything is sent, when the result would have no place to go or git would take what it should not. */
+export function needsState(root, seam) {
   if (!hasState(root)) throw new CouldNotMeasure('this project has no state folder to keep the document in; run `emberdoor init` first');
   const text = ignoreText(root);
-  if (text !== null && text !== IGNORE_TEXT) throw new CouldNotMeasure(`nothing was sent: ${stateName(root)}/sources/${IGNORE_FILE} is not the one this plugin writes, so whether git would take the document is unknown. Move it away first`);
+  const at = `${stateName(root)}/sources/`;
+  if (text !== null && text !== IGNORE_TEXT) throw new CouldNotMeasure(`nothing was sent: ${at}${IGNORE_FILE} is not the one this plugin writes, so whether git would take the document is unknown. Move it away first`);
+  if (!isHidden(root, seam)) return;
+  const taken = trackedIn(root, at).filter((f) => ![IGNORE_FILE, LIST].includes(path.posix.basename(f)));
+  if (taken.length) throw new CouldNotMeasure(`nothing was sent: git already tracks ${taken.length} file(s) in ${at}, and an ignore file does not cover those, so the next commit could hold names and texts. Run git rm --cached on them, or let the documents in with "sources": "tracked" in your own settings`);
 }
 
-/** Writes a document and where it came from. The same name is replaced. Returns what to tell the person. */
-export function saveSource(root, file, data, { url, seam }) {
-  needsState(root);
-  if (!NAME.test(file)) throw new CouldNotMeasure('that name cannot be a file name here');
+/** How many documents are kept here. */
+export function keptCount(root) {
+  try { return fs.readdirSync(path.join(stateBase(root), 'sources')).filter((f) => ![IGNORE_FILE, LIST, ADDRESSES].includes(f)).length; } catch { return 0; }
+}
+
+/**
+ * Writes a document, and returns what to tell the person. Its file is called after its kind and a random number: a
+ * name can say who and what, and the list of files is in git and in the graph. The real name goes beside the address, in
+ * the list that git ignores. What came from the same place replaces the earlier one, unless `apart` says it may differ.
+ */
+export function saveSource(root, { kind, ext, name, url, apart = false, seam }, data) {
+  needsState(root, seam);
   const dir = path.join(stateBase(root), 'sources');
-  const wanted = readLayers(root, seam).own('graph.sources') === 'tracked';
-  if (!wanted && ignoreText(root) === null) safeWrite(root, path.join(dir, IGNORE_FILE), IGNORE_TEXT);
-  const hidden = ignoreText(root) !== null;
-  const list = (name, entry) => {
-    const before = entries(readInside(root, path.join(dir, name)) ?? '').filter((s) => s.file !== file).map((s) => (typeof s.url === 'string' ? { file: s.file, url: s.url } : { file: s.file }));
-    safeWrite(root, path.join(dir, name), `${JSON.stringify({ sources: [...before, ...(entry ? [entry] : [])].sort((a, b) => (a.file < b.file ? -1 : 1)) }, null, 2)}\n`);
+  if (!letIn(root, seam) && ignoreText(root) === null) safeWrite(root, path.join(dir, IGNORE_FILE), IGNORE_TEXT);
+  const real = redact(name).text;
+  const listed = (list) => entries(readInside(root, path.join(dir, list)) ?? '');
+  const before = apart ? undefined : listed(ADDRESSES).find((s) => s.name === real && s.file.startsWith(`${kind}-`) && s.file.endsWith(`.${ext}`));
+  const file = before?.file ?? `${kind}-${crypto.randomBytes(6).toString('hex')}.${ext}`;
+  const put = (list, keys, entry) => {
+    const rest = listed(list).filter((s) => s.file !== file).map((s) => Object.fromEntries(keys.filter((k) => typeof s[k] === 'string').map((k) => [k, s[k]])));
+    safeWrite(root, path.join(dir, list), `${JSON.stringify({ sources: [...rest, entry].sort((a, b) => (a.file < b.file ? -1 : 1)) }, null, 2)}\n`);
   };
+  put(ADDRESSES, ['file', 'name', 'url'], { file, name: real, ...(url === undefined ? {} : { url }) });
   safeWrite(root, path.join(dir, file), data);
-  list(LIST, { file });
-  if (url !== undefined || fs.existsSync(path.join(dir, ADDRESSES))) list(ADDRESSES, url === undefined ? null : { file, url });
+  put(LIST, ['file'], { file });
   const at = `${stateName(root)}/sources/`;
-  const why = !hidden ? 'git and the graph see it, with its headings and address'
-    : `git does not take it, and the graph holds its name only${wanted ? `, until you also delete ${at}${IGNORE_FILE}` : ''}`;
-  return `kept ${at}${file}: ${why}. It stays until you delete it and its line in ${at}${LIST}`;
+  const why = !isHidden(root, seam) ? 'git and the graph see it, with its headings, its real name and its address'
+    : `git does not take it, and the graph holds this name only${letIn(root, seam) ? `, until you also delete ${at}${IGNORE_FILE}` : ''}`;
+  return `kept ${at}${file}: ${why}. Its real name is in ${at}${ADDRESSES}. It stays until you delete it and its lines in ${ADDRESSES} and ${LIST}`;
 }

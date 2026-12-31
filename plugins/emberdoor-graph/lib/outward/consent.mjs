@@ -19,11 +19,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CouldNotMeasure } from '../scope.mjs';
 import { askPerson, atTerminal } from '../ask.mjs';
-import { readLayers } from '../layers.mjs';
+import { isIgnored } from '../git-keeps.mjs';
+import { LOCAL_FILE, readLayers } from '../layers.mjs';
 import { clean } from '../query.mjs';
 import { redact } from '../redact.mjs';
 import { classifyTool, compileToolClasses, findApproval, loadOutwardTools, readApprovals } from '../outward-tools.mjs';
-import { stateFiles, stateName } from '../state-folders.mjs';
+import { keptCount } from '../sources.mjs';
+import { stateBase, stateFiles, stateName } from '../state-folders.mjs';
 import { personalState } from './personal.mjs';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
@@ -74,15 +76,36 @@ function writeAnswers(file, answers) {
   fs.renameSync(next, file);
 }
 
+/** What a withdrawal does not touch, so that nobody takes it for a clean-up. */
+function leftOver(root, seam, id) {
+  const stays = [];
+  try {
+    const layers = readLayers(root, seam);
+    const on = Object.keys(CAPABILITIES).filter((k) => (id === undefined || k === id) && layers.value(`graph.outward.${k}`).value?.on === true);
+    if (on.length) stays.push(`the setting of ${on.join(', ')}, which is on`);
+  } catch { stays.push('the settings, which could not be read'); }
+  const documents = keptCount(root);
+  if (documents) stays.push(`${documents} document(s) in ${stateName(root)}/sources/`);
+  if (fs.existsSync(path.join(stateBase(root), 'scratch', 'graph-concepts.json'))) stays.push(`${stateName(root)}/scratch/graph-concepts.json`);
+  return stays;
+}
+
 /** `revoke [name]`: the next use asks again. */
 export function revoke(root, [id], options, { out, seam }) {
   if (id !== undefined && !Object.hasOwn(CAPABILITIES, id)) throw new NotSent(`revoke takes one of ${Object.keys(CAPABILITIES).join(', ')}, or nothing for all of them`);
   const file = recordFile(root, seam);
-  const all = readAnswers(file);
+  // A file that holds no list is one damaged record: it counts for nothing, and goes too.
+  let all = [];
+  if (fs.existsSync(file)) try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); all = Array.isArray(v) ? v : [null]; } catch { all = [null]; }
+  const readable = (a) => ['capability', 'to', 'at'].every((k) => typeof a?.[k] === 'string');
   const gone = all.filter((a) => id === undefined || a?.capability === id);
   if (gone.length) writeAnswers(file, all.filter((a) => !gone.includes(a)));
-  gone.forEach((a) => out(`withdrawn: ${a?.capability} to ${a?.to}, given ${a?.at}`));
+  gone.filter(readable).forEach((a) => out(clean(`withdrawn: ${a.capability} to ${a.to}, given ${a.at}`)));
+  const damaged = gone.filter((a) => !readable(a)).length;
+  if (damaged) out(`withdrawn: ${damaged} damaged record(s)`);
   if (!gone.length) out('no yes is on record for this project');
+  const stays = leftOver(root, seam, id);
+  if (stays.length) out(`still here, until you remove it yourself: ${stays.join('; ')}`);
   out('what was sent before cannot be called back');
   return 0;
 }
@@ -122,8 +145,11 @@ export async function authorise({ root, id, to, sends, details = [], out, seam }
   out(clean(`destination: ${to}`));
   out(clean(`sends: ${redact(sends).text}${kind ? ` [connector rules: ${kind}]` : ''}`));
   details.forEach((d) => out(clean(`  ${d}`)));
+  const conf = setting(root, id, seam);
+  const local = `${stateName(root)}/${LOCAL_FILE}`;
+  if (conf.layer === 'local' && !isIgnored(root, local)) out(`warning: git does not ignore ${local}, which holds your own settings: add that line to .gitignore`);
   const once = ask === 'once';
-  const answer = { capability: id, to, setting: crypto.createHash('sha256').update(JSON.stringify(setting(root, id, seam))).digest('hex') };
+  const answer = { capability: id, to, setting: crypto.createHash('sha256').update(JSON.stringify(conf)).digest('hex') };
   const file = recordFile(root, seam);
   if (once && readAnswers(file).some((a) => Object.entries(answer).every(([k, v]) => a?.[k] === v))) {
     if (seam.terminal ?? atTerminal()) return;

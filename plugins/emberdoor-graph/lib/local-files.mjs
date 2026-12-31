@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { askPerson } from './ask.mjs';
 import { serialise } from './build.mjs';
+import { isIgnored } from './git-keeps.mjs';
 import { LOCAL_FILE } from './layers.mjs';
 import { clean } from './query.mjs';
 import { readInside, safeWrite } from './safe-write.mjs';
@@ -79,8 +80,7 @@ export async function find(root, args, options, io) {
   const ignore = path.join(root, '.gitignore');
   const rules = textOf(root, ignore);
   const line = `${stateName(root)}/${LOCAL_FILE}`;
-  const ignored = !fs.existsSync(path.join(root, '.git')) || git(root, ['check-ignore', '-q', line]).status === 0;
-  const changes = [...(ignored ? [] : [{ name: '.gitignore', file: ignore, before: rules, after: `${rules}${rules && !rules.endsWith('\n') ? '\n' : ''}${line}\n` }]), { name: line, file, before, after }];
+  const changes = [...(isIgnored(root, line) ? [] : [{ name: '.gitignore', file: ignore, before: rules, after: `${rules}${rules && !rules.endsWith('\n') ? '\n' : ''}${line}\n` }]), { name: line, file, before, after }];
   if (await propose(root, changes, io, 'Keep these paths in your local settings?')) io.out(`wrote ${line}. It is yours alone: keep it out of git`);
   return 0;
 }

@@ -261,10 +261,12 @@ Sono tutte spente. Per accenderne una, scrivila con una sola destinazione in `.e
 { "graph": { "outward": { "fetch": { "on": true, "to": "https://docs.example.org" } } } }
 ```
 
+Git non ignora quel file da solo. Aggiungi `.emberdoor/config.local.json` a `.gitignore`; il comando ti avvisa finché manca.
+
 - **L'impostazione non basta.** Il comando mostra la destinazione e che cosa invia, e aspetta la parola intera `yes` in un terminale. Con un no non parte nulla. La destinazione viene mostrata a ogni uso.
 - **Quando te lo chiede.** A ogni uso per un modello, un invio a un database a grafo, un documento di lavoro, un database e un'installazione: per ora è una nostra scelta. Per `fetch`, `updates` e `clone` un sì vale anche per gli usi successivi nello stesso progetto, e la domanda lo dice. Se l'impostazione cambia, lo chiede di nuovo.
 - **Senza un terminale non parte nulla**, nemmeno dopo un sì precedente. La shell di un agente non ne ha uno. Non è una sandbox: un programma eseguito con il tuo utente può aprire un terminale proprio e scrivere quella parola.
-- **Ritirare un sì.** Esegui `emberdoor graph revoke`, o `revoke fetch` per uno solo. Spegnere una funzione la ferma, ma il sì resta se riaccendi la stessa impostazione. Le risposte stanno in `.local/state/emberdoor/layer-records/graph/` nella tua cartella personale (`AppData\Local\emberdoor` su Windows). Un programma eseguito con il tuo utente può scrivere quel file.
+- **Ritirare un sì.** Esegui `emberdoor graph revoke`, o `revoke fetch` per uno solo. Spegnere una funzione la ferma, ma il sì resta se riaccendi la stessa impostazione. `revoke` non toglie impostazioni, documenti o il file dei concetti, ed elenca quelli che ci sono ancora. Le risposte stanno in `.local/state/emberdoor/layer-records/graph/` nella tua cartella personale (`AppData\Local\emberdoor` su Windows). Un programma eseguito con il tuo utente può scrivere quel file.
 - **Nulla lascia questa macchina in chiaro.** `http://` e `redis://` sono rifiutati verso ogni altro host, e a psql viene detto di pretendere la cifratura.
 - **Ciò che è stato inviato non si può richiamare.** Il fornitore di un modello o un sito conserva il testo o la richiesta secondo le proprie condizioni, e questo plugin non può cancellarli da lì. Nomi e indirizzi e-mail in un file partono con lui: solo una riga con la forma di una credenziale ferma l'invio.
 - **Una chiave non sceglie nulla.** Una chiave o una password nell'ambiente non viene guardata finché non indichi la sua variabile nell'impostazione (`keyEnv`, `passwordEnv`) e non dici sì.
@@ -284,15 +286,18 @@ Sono tutte spente. Per accenderne una, scrivila con una sola destinazione in `.e
 
 `transcribe <file> --model <nome>` avvia il programma di trascrizione che hai indicato in `graph.tools.whisper`, dopo un sì a ogni uso. Lì questo plugin non invia nulla; che cosa fa il tuo programma dipende da lui, e può scaricare il suo modello.
 
-Un programma viene avviato in una cartella tua, nuova e vuota, con un elenco breve e fisso di variabili come `PATH` e `HOME`. Le altre non passano, quindi un proxy, `PGHOSTADDR` o `PIP_EXTRA_INDEX_URL` nel tuo ambiente non cambiano nulla.
+Un programma viene avviato in una cartella tua, nuova e vuota, sotto `.local/state/emberdoor/run/` nella tua cartella personale (`AppData\Local\emberdoor\run` su Windows), con un elenco breve e fisso di variabili come `PATH` e `HOME`. Le altre non passano, quindi un proxy, `PGHOSTADDR` o `PIP_EXTRA_INDEX_URL` nel tuo ambiente non cambiano nulla. Python legge comunque la tua cartella personale dei pacchetti, come ogni Python che avvii: un `pip.py` o un `usercustomize.py` lì dentro viene eseguito.
+
+Quella cartella può contenere una trascrizione o un documento mentre il programma lavora. Viene tolta alla fine e quando interrompi il comando. Se il processo viene chiuso a forza o il computer si ferma, resta fino al prossimo avvio di un programma: se non vuoi aspettare, cancellala tu.
 
 ### Documenti che vengono da fuori
 
 Pagine web, documenti di lavoro, trascrizioni e schemi di database restano in `.emberdoor/sources/` finché non li cancelli.
 
-- **Git non li prende**: la cartella ha un suo `.gitignore`. È tracciato solo `sources.json`, l'elenco dei nomi dei file.
-- **Il grafo contiene un nodo con il nome e il tipo.** Nessun titolo o testo vi entra, e un invio non li manda. Il nome di una pagina web è fatto con l'host e il percorso del suo indirizzo, quindi git, il grafo e un invio li mostrano; una trascrizione o un documento di lavoro ha il nome del suo file.
-- **Per lasciarli entrare**, imposta `"sources": "tracked"` sotto `graph` nelle tue impostazioni locali o globali, e cancella `.emberdoor/sources/.gitignore`. Da quel momento git e il grafo vedono ogni documento di quella cartella, con i titoli e l'indirizzo da cui viene. Le impostazioni di un progetto non possono farlo per te.
+- **Ogni file ha un nome neutro**: il tipo e un numero casuale, per esempio `transcript-3f9a0c71b2de.txt`. Un nome può dire chi e che cosa. Il nome vero e l'indirizzo stanno in `addresses.json`.
+- **Git non li prende**: la cartella ha un suo `.gitignore`. È tracciato solo `sources.json`, l'elenco dei nomi neutri. Se git traccia già un altro file di quella cartella, o non sa dirlo, il comando si ferma prima di inviare qualcosa.
+- **Il grafo contiene un nodo con il nome neutro.** Nessun titolo, testo, nome vero o indirizzo vi entra, e un invio non li manda.
+- **Per lasciarli entrare**, imposta `"sources": "tracked"` sotto `graph` nelle tue impostazioni locali o globali, e cancella `.emberdoor/sources/.gitignore`. Da quel momento git e il grafo vedono ogni documento di quella cartella, con i titoli, il nome vero e l'indirizzo da cui viene. Le impostazioni di un progetto non possono farlo per te.
 - **Per cancellarne uno**, cancella il file e la sua riga in `sources.json` e `addresses.json`, poi costruisci di nuovo. Se era in un commit, è ancora nella storia di git.
 
 Non esiste un servizio ospitato. Non ancora costruiti: la guardia in lettura (un hook che suggerisce il grafo prima di leggere molti file) e gli installatori per altri assistenti.

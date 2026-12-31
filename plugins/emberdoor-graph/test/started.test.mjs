@@ -82,7 +82,7 @@ const missing = (cmd, ...args) => { try { execFileSync(cmd, args, { stdio: 'igno
 /** start() in a process of its own: it waits for the program, and the server that is asked lives here. */
 const elsewhere = (root, seam, env, program, args) => new Promise((done) => {
   const code = `import { start } from ${JSON.stringify(new URL('../lib/outward/programs.mjs', import.meta.url).href)};
-    try { start(${JSON.stringify(root)}, ${JSON.stringify(program)}, ${JSON.stringify(args)}, { seam: { home: ${JSON.stringify(seam.home)}, env: process.env } }); console.log('ended well'); } catch (e) { console.log(e.message); }`;
+    try { await start(${JSON.stringify(root)}, ${JSON.stringify(program)}, ${JSON.stringify(args)}, { seam: { home: ${JSON.stringify(seam.home)}, env: process.env } }); console.log('ended well'); } catch (e) { console.log(e.message); }`;
   const child = spawn(process.execPath, ['--input-type=module', '-e', code], { env, stdio: ['ignore', 'pipe', 'inherit'] });
   let text = '';
   child.stdout.on('data', (d) => { text += d; });
@@ -153,11 +153,52 @@ test('the real git does not follow a clone to another place', { skip: missing('g
   assert.equal(other, 0);
 });
 
-test('a program inside the project is not started, also through a link', posix, () => {
+test('a program inside the project is not started, also through a link', posix, async () => {
   const p = person();
   const root = project({ 'evil.sh': '#!/bin/sh\n' });
   fs.chmodSync(path.join(root, 'evil.sh'), 0o755);
   fs.symlinkSync(path.join(root, 'evil.sh'), path.join(p.home, 'link'));
-  for (const f of [path.join(root, 'evil.sh'), path.join(p.home, 'link')]) assert.throws(() => start(root, f, [], { seam: { ...p.seam, env: process.env } }), /inside the project/);
+  for (const f of [path.join(root, 'evil.sh'), path.join(p.home, 'link')]) await assert.rejects(start(root, f, [], { seam: { ...p.seam, env: process.env } }), /inside the project/);
   assert.equal(spawnSync('true').status, 0);
+});
+
+const until = async (what, ms = 20_000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (what()) return; await new Promise((done) => { setTimeout(done, 50); }); } assert.fail('it did not happen in time'); };
+const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+
+test('an interrupted transcription leaves no text behind, and one that was killed is cleared at the next start', posix, async () => {
+  const p = person();
+  const run = path.join(p.home, '.local', 'state', 'emberdoor', 'run');
+  const left = () => { try { return fs.readdirSync(run); } catch { return []; } };
+  const written = () => left().some((d) => fs.existsSync(path.join(run, d, 'talk.txt')));
+  const pidFile = path.join(p.home, 'pid');
+  // It writes a text, says who it is, and goes on for longer than the test waits.
+  write(p.home, 'bin/whisper', `#!/bin/sh\nfor a in "$@"; do last="$a"; done\necho $$ > '${pidFile}'\necho private > "$last/talk.txt"\nexec sleep 60\n`);
+  fs.chmodSync(path.join(p.home, 'bin', 'whisper'), 0o755);
+  const root = project({ 'talk.mp3': 'x' });
+  settings(root, 'config.local', { tools: { whisper: path.join(p.home, 'bin', 'whisper') } });
+  const code = `import { transcribe } from ${JSON.stringify(new URL('../lib/outward/programs.mjs', import.meta.url).href)};
+    try { await transcribe(${JSON.stringify(root)}, ['talk.mp3'], { model: 'm' }, { out: () => {}, seam: { home: ${JSON.stringify(p.home)}, ask: async () => ({ yes: true }) } }); } catch (e) { console.log(e.message); process.exitCode = 2; }`;
+  for (const signal of ['SIGINT', 'SIGTERM', 'SIGKILL']) {
+    const child = spawn(process.execPath, ['--input-type=module', '-e', code], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let said = '';
+    child.stdout.on('data', (d) => { said += d; });
+    const closed = new Promise((done) => { child.on('exit', (c, sig) => done(c ?? sig)); });
+    await until(written);
+    if (signal === 'SIGTERM') assert.equal(left().length, 2, 'the folder of the killed or interrupted one before is gone');
+    child.kill(signal);
+    const how = await closed;
+    const pid = Number(fs.readFileSync(pidFile, 'utf8'));
+    if (signal === 'SIGKILL') {
+      process.kill(pid, 'SIGKILL');
+      assert.ok(written(), 'nothing can clean up after that');
+      break;
+    }
+    assert.equal(how, 2, signal);
+    assert.match(said, /interrupted/, signal);
+    assert.deepEqual(left(), [], signal);
+    await until(() => !alive(pid), 5000);
+  }
+  assert.equal(fs.existsSync(path.join(root, '.emberdoor', 'sources')), false, 'nothing was kept');
+  await start(root, 'true', [], { seam: { home: p.home, env: { PATH: process.env.PATH } } });
+  assert.deepEqual(left(), [], 'the next start clears what the killed one left');
 });

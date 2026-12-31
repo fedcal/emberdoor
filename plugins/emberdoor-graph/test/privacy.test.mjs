@@ -16,6 +16,25 @@ const NETWORK = /(?:from|import|import\(|require\()\s*['"](?:node:)?(?:http2?|ht
 
 /** An import that runs when the file is loaded, on one line or several; `import('...')` runs when it is asked for. */
 const STATIC = /^(?:import|export)\b(?!\s*\()[^'"();]*['"][^'"]*outward\//m;
+/** Functions that send and do not ask: the one that calls them did. Their number of sends is held too. */
+const HELPERS = ['neo4j', 'falkordb', 'start'];
+/** Reads each function of a file from top to bottom: a question allows one send after it, and only one. */
+function unasked(text) {
+  const out = { unasked: [], helpers: {} };
+  for (const body of text.replace(/^\s*(?:\/\/|\/?\*).*$/gm, '').split(/^(?=(?:export )?(?:async )?function |(?:export )?const )/m)) {
+    const name = /^(?:export )?(?:async )?function (\w+)/.exec(body)?.[1];
+    let asked = false;
+    let sends = 0;
+    for (const [call] of body.replace(/function \w+\(/, '').matchAll(/await authorise\(|\baskPerson\)\(|\b(?:request|connect|spawnSync|spawn|execFileSync|start|send|neo4j|falkordb)\(/g)) {
+      if (/authorise|askPerson/.test(call)) { asked = true; continue; }
+      sends += 1;
+      if (!asked && !HELPERS.includes(name)) out.unasked.push(`${name ?? body.slice(0, 40)}: ${call}`);
+      asked = false;
+    }
+    if (sends && HELPERS.includes(name)) out.helpers[name] = sends;
+  }
+  return out;
+}
 const sources = () => ['lib', 'scripts', 'mcp'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true }).map((f) => path.join(PLUGIN, d, String(f)))).filter((f) => f.endsWith('.mjs'));
 
 test('no source outside lib/outward names a network module or loads that folder before it is asked to', () => {
@@ -34,9 +53,19 @@ test('no source outside lib/outward names a network module or loads that folder 
   assert.doesNotMatch("import a from './a.mjs';\nconst b = () => import('./outward/b.mjs');", STATIC);
   const network = sources().filter((f) => inside(f) && NETWORK.test(fs.readFileSync(f, 'utf8')));
   assert.deepEqual(network.map((f) => path.basename(f)), ['net.mjs'], 'one file opens every connection');
-  const senders = sources().filter((f) => inside(f) && /\b(?:request|connect|spawnSync)\(/.test(fs.readFileSync(f, 'utf8')) && !f.endsWith('net.mjs'));
-  for (const f of senders) assert.match(fs.readFileSync(f, 'utf8'), /await authorise\(/, f);
+  const found = sources().filter((f) => inside(f) && !f.endsWith('net.mjs')).map((f) => unasked(fs.readFileSync(f, 'utf8')));
+  assert.deepEqual(found.flatMap((x) => x.unasked), [], 'every send has a question of its own just before it');
+  assert.deepEqual(Object.assign({}, ...found.map((x) => x.helpers)), { neo4j: 1, falkordb: 1, start: 2 }, 'the functions that send for the one that asked');
   for (const bad of ["import http from 'node:http'", "await import('dns/promises')", 'fetch (url)']) assert.match(bad, NETWORK);
+});
+
+test('a second send in a file that asks once is noticed, in the same function or another', () => {
+  const web = fs.readFileSync(path.join(OUTWARD, 'web.mjs'), 'utf8');
+  assert.deepEqual(unasked(web).unasked, []);
+  const twice = web.replace(/^( *const res = await request\(url.*)$/m, "$1\n  await request(new URL('/again', url));");
+  assert.notEqual(twice, web);
+  assert.deepEqual(unasked(twice).unasked, ['add: request(']);
+  assert.deepEqual(unasked(`${web}\nexport async function more(url) {\n  return request(url);\n}\n`).unasked, ['more: request(']);
 });
 
 const flag = ['--permission', '--experimental-permission'].find((f) => process.allowedNodeEnvironmentFlags.has(f));

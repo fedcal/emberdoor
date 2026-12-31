@@ -255,10 +255,12 @@ Each one is off. To turn one on, write it with one destination in `.emberdoor/co
 { "graph": { "outward": { "fetch": { "on": true, "to": "https://docs.example.org" } } } }
 ```
 
+Git does not ignore that file by itself. Add `.emberdoor/config.local.json` to `.gitignore`; the command warns you while it is missing.
+
 - **The setting is not enough.** The command shows the destination and what it sends, and waits for the whole word `yes` in a terminal. A no sends nothing. The destination is shown again at each use.
 - **When you are asked.** At every use for a model, a push, a workspace document, a database and an installation: this is our choice for now. For `fetch`, `updates` and `clone` one yes covers later uses in the same project, and the question says so. A change of the setting asks again.
 - **Without a terminal nothing is sent**, also after an earlier yes. An agent's shell has none. This is not a sandbox: a program that runs as you can open a terminal of its own and type the word.
-- **Taking a yes back.** Run `emberdoor graph revoke`, or `revoke fetch` for one. Turning a capability off stops it, but the yes is still there if you turn the same setting on again. The answers are in `.local/state/emberdoor/layer-records/graph/` in your home folder (`AppData\Local\emberdoor` on Windows). A program that runs as you can write that file.
+- **Taking a yes back.** Run `emberdoor graph revoke`, or `revoke fetch` for one. Turning a capability off stops it, but the yes is still there if you turn the same setting on again. `revoke` removes no setting, document or concepts file, and lists those that are still here. The answers are in `.local/state/emberdoor/layer-records/graph/` in your home folder (`AppData\Local\emberdoor` on Windows). A program that runs as you can write that file.
 - **Nothing leaves this machine unencrypted.** `http://` and `redis://` are refused for any other host, and psql is told to require encryption.
 - **What was sent cannot be called back.** A model provider or a site keeps the text or the request under its own terms, and this plugin cannot delete it there. Names and e-mail addresses in a file go with it: only a line shaped like a credential stops a send.
 - **A key chooses nothing.** A key or password in the environment is not looked at until you name its variable in the setting (`keyEnv`, `passwordEnv`) and say yes.
@@ -278,15 +280,18 @@ Each one is off. To turn one on, write it with one destination in `.emberdoor/co
 
 `transcribe <file> --model <name>` starts the speech-to-text program you named in `graph.tools.whisper`, after a yes at every use. This plugin sends nothing there; what your program does is up to it, and it may download its model.
 
-A program is started in a new empty folder of yours, with a short fixed list of variables such as `PATH` and `HOME`. Others do not pass, so a proxy, `PGHOSTADDR` or `PIP_EXTRA_INDEX_URL` in your environment changes nothing.
+A program is started in a new empty folder of yours, under `.local/state/emberdoor/run/` in your home folder (`AppData\Local\emberdoor\run` on Windows), with a short fixed list of variables such as `PATH` and `HOME`. Others do not pass, so a proxy, `PGHOSTADDR` or `PIP_EXTRA_INDEX_URL` in your environment changes nothing. Python still reads your own packages folder, as every Python you start does: a `pip.py` or `usercustomize.py` there runs.
+
+That folder can hold a transcript or a document while the program works. It is removed at the end and when you interrupt the command. If the process is killed or the computer stops, it stays until the next program is started: delete it yourself if you do not want to wait.
 
 ### Documents from outside
 
 Web pages, workspace documents, transcripts and database schemas are kept in `.emberdoor/sources/`, until you delete them.
 
-- **Git does not take them**: the folder gets its own `.gitignore`. Only `sources.json`, the list of file names, is tracked.
-- **The graph holds a node with the name and kind.** No heading or text enters it, and a push does not send them. The name of a web page is made from the host and path of its address, so git, the graph and a push show those; a transcript or a workspace document has the name of its file.
-- **To let them in**, set `"sources": "tracked"` under `graph` in your local or global settings, and delete `.emberdoor/sources/.gitignore`. From then on git and the graph see every document of that folder, with its headings and the address it came from. The settings of a project cannot do this for you.
+- **Each file has a neutral name**: its kind and a random number, for example `transcript-3f9a0c71b2de.txt`. A name can say who and what. The real name and the address are in `addresses.json`.
+- **Git does not take them**: the folder gets its own `.gitignore`. Only `sources.json`, the list of the neutral names, is tracked. If git already tracks another file of that folder, or cannot say, the command stops before anything is sent.
+- **The graph holds a node with the neutral name.** No heading, text, real name or address enters it, and a push does not send them.
+- **To let them in**, set `"sources": "tracked"` under `graph` in your local or global settings, and delete `.emberdoor/sources/.gitignore`. From then on git and the graph see every document of that folder, with its headings, its real name and the address it came from. The settings of a project cannot do this for you.
 - **To delete one**, delete the file and its line in `sources.json` and `addresses.json`, then build again. If it was committed, it is still in the history of git.
 
 There is no hosted service. Not built yet: the read guard (a hook that suggests the graph before many files are read) and the installers for other assistants.
