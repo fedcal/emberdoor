@@ -3,6 +3,7 @@
  *
  *   loadNodeLts      parse and validate the data file; throws a message that names the broken field.
  *   matrixOf         the CI matrix input: { node: ['22','24','26'], newest: '26' }.
+ *   legsOf           the legs of the unit tests: [{ os, node, part, parts }], one for each part.
  *   floorOf          the oldest supported line, as a string. This is the documented floor.
  *   checkNodeFloor   every statement of the floor in the docs equals floorOf(), and the data has not expired.
  *
@@ -43,6 +44,17 @@ const majors = (data) => data.lines.map((l) => Number(l.node)).sort((a, b) => a 
 export function matrixOf(data) {
   const sorted = majors(data).map(String);
   return { node: sorted, newest: sorted[sorted.length - 1] };
+}
+
+/**
+ * In how many parts each system runs the unit tests (node --test-shard deals the sorted files out in turn).
+ * One part more is one job more for each Node line. Linux stays whole: its coverage floor needs every test.
+ */
+const PARTS = { 'ubuntu-latest': 1, 'windows-latest': 2, 'macos-latest': 1 };
+
+export function legsOf(data) {
+  return Object.entries(PARTS).flatMap(([os, parts]) => matrixOf(data).node.flatMap((node) => (
+    Array.from({ length: parts }, (_, i) => ({ os, node, part: i + 1, parts })))));
 }
 
 export function floorOf(data) { return String(majors(data)[0]); }

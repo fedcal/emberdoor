@@ -7,11 +7,11 @@ import { test } from 'node:test';
 const workflow = (name) => fs.readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const job = (text, name) => new RegExp(`^  ${name}:\\n(?:(?:    .*|\\s*)\\n)+`, 'm').exec(text)?.[0] ?? '';
 
-test('every leg of the test matrix times the measured hooks and keeps the file, with no budget', () => {
+test('every system and Node line times the measured hooks once and keeps the file, with no budget', () => {
   const legs = job(workflow('validate.yml'), 'test');
   const step = /- name: Time the hooks[\s\S]*?(?=\n      - )/.exec(legs)?.[0] ?? '';
   assert.match(step, /bench hooks --n 50/);
-  assert.doesNotMatch(step, /^\s+if:/m, 'no leg is left out');
+  assert.deepEqual(step.match(/^\s+if: .*$/gm)?.map((l) => l.trim()), ['if: matrix.part == 1'], 'only the other parts of a divided leg are left out');
   assert.doesNotMatch(step, /--threshold|--budget|bench compare/);
   assert.match(legs, /upload-artifact@[0-9a-f]{40}/);
 });
