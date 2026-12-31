@@ -199,7 +199,7 @@ function asks(rel, text) {
     return format && Number(format[1]) > 1 ? [{ what: format[0], file: `plugins/${CORE}/schemas/${format[0]}.schema.json`, holds: () => true }] : [];
   }
   const within = Array.isArray(doc?.rules) && doc.rules.some((r) => r?.within !== undefined);
-  return within ? [{ what: 'the register rule "within"', file: `plugins/${CORE}/lib/register-description.mjs`, holds: (code) => /\bwithin\b/.test(code) }] : [];
+  return within ? [{ what: 'the register rule "within"', file: `plugins/${CORE}/lib/register-description.mjs`, holds: (code) => /^\s*due:.*\bwithin\b/m.test(code) }] : [];
 }
 
 const byVersion = (a, b) => a.split('.').map(Number).reduce((d, n, i) => d || n - Number(b.split('.')[i]), 0);

@@ -147,12 +147,12 @@ describe('--check, what the lowest allowed core can read', () => {
     market('1.2.3');
     write(root, 'plugins/emberdoor-core/.claude-plugin/plugin.json', plugin('emberdoor-core', '1.2.3'));
     write(root, 'plugins/emberdoor-core/schemas/pack.v3.schema.json', '{}');
-    write(root, RULES, 'due: [when]');
+    write(root, RULES, '/** A day within reach. */\n  due: [when],\n');
     git(root, 'add', '-A');
     git(root, 'commit', '-q', '-m', 'core 1.2.3');
     if (tag) git(root, 'tag', '-a', 'emberdoor-core--v1.2.3', '-m', 'x');
     write(root, 'plugins/emberdoor-core/schemas/pack.v4.schema.json', '{}');
-    write(root, RULES, 'due: [when, within]');
+    write(root, RULES, '/** A day within reach. */\n  due: [when, within],\n');
     if (pack) write(root, 'plugins/beta/packs/deep/eu.json', JSON.stringify({ schema: pack }));
     write(root, 'plugins/beta/registers/r.json', JSON.stringify({ rules: [{ kind: 'due', field: 'x', ...(within && { within: { field: 'n' } }) }] }));
     for (const name of ['alpha', 'emberdoor-core']) write(root, `plugins/${name}/.claude-plugin/plugin.json`, plugin(name, version));
