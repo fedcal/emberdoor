@@ -270,7 +270,9 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
       const reads = [];
       const [told, tell] = [s.told, p.tell];
       complete(s);
-      for (let i = 0; i < 12; i += 1) { await calm(); const news = told.splice(0).filter((name) => name === 'analysisRun').length; reads.push(news); if (news > 0) await tell('analysisRun'); }
+      // How long git takes is not what is looked at: the quiet is counted from when the end was given up.
+      const isSaid = () => /could not write down how it ended/.test(p.words());
+      for (let i = 0, left = 7; i < 200 && left > 0; i += 1) { if (isSaid()) left -= 1; await calm(); const news = told.splice(0).filter((name) => name === 'analysisRun').length; reads.push(news); if (news > 0) await tell('analysisRun'); }
       assert.deepEqual(reads.slice(-6), [0, 0, 0, 0, 0, 0], `it is quiet, from write ${from}`);
       assert.equal((await s.read()).run.state, 'not-closed');
       assert.match(p.words(), /could not write down how it ended/);
@@ -291,8 +293,7 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
     await s.start();
     await writeFile(fileOf(s), text);
     complete(s);
-    await calm(); await calm();
-    assert.equal((await s.read()).run.state, 'not-closed');
+    assert.equal((await s.settled()).run.state, 'not-closed');
     isFull = false;
     return { again: await open({ repo: s.repo, store: s.store }), fill: (is) => { isFull = is; } };
   }
@@ -319,8 +320,7 @@ describe('the analysis made by the team', { skip: process.platform === 'win32' &
     const { again, fill } = await reopened(whole());
     fill(true);
     await again.all['analysisRun.read'](again.request({ save: true }));
-    await calm(); await calm();
-    assert.equal((await again.read()).run.state, 'not-closed');
+    assert.equal((await again.settled()).run.state, 'not-closed');
     fill(false);
     await again.all['analysisRun.read'](again.request({ retry: true }));
     assert.deepEqual([(await again.settled()).run.number, again.orders], [1, []]);
