@@ -86,20 +86,25 @@ const release = (text, code, pattern, extra = []) => {
 describe('release plans for store builds', () => {
   test('a plan with a kill switch and a hotfix lane has no defect', () => {
     release(plan(GOOD), 0);
-    release(plan(GOOD, { rollback: 'There is no store rollback: halt the rollout and ship a new build.' }), 0);
+    release(plan(GOOD, { rollback: 'halt-rollout, forward-fix' }), 0);
     release(plan([...GOOD, 'A store build cannot be rolled back']), 0);
     release(plan([...GOOD, 'Roll back the server API if the error rate rises']), 0);
   });
 
-  test('the rollback field of a store plan is judged by what it names', () => {
-    for (const rollback of ['Republish the previous APK to every user', 'Reinstate version 2.3 for all users', { trigger: 'crash rate', action: 'restore the older build' }, 'Ripubblicare la versione precedente']) {
-      release(plan(GOOD, { rollback }), 1, /rollback/i);
-    }
-    for (const rollback of ['Rollback: not possible on the store, halt the staged rollout and ship a hotfix', 'Not possible: a new build fixes forward', 'Halt the staged rollout and disable the feature flag', 'none', 'Non possibile: nuova versione', 'Roll back the server API']) {
+  test('the rollback field of a store plan takes a closed list, with an optional note', () => {
+    for (const rollback of ['halt-rollout', 'forward-fix', 'halt-rollout, forward-fix, server-switch', 'halt-rollout; note: a store build cannot be rolled back, the flag turns the feature off']) {
       release(plan(GOOD, { rollback }), 0);
     }
-    release(plan([...GOOD, 'Rollback: not possible on the store, halt the staged rollout']), 0);
-    release(plan([...GOOD, 'Rollback is impossible; ship a new build']), 0);
+    for (const rollback of ['Halt the rollout and roll back', 'Stop the rollout. Restore 2.3 for everyone', 'Halt the staged rollout, then re-upload the old AAB', 'Republish the previous APK to every user', 'halt-rollout, rollback', 'none', '', { action: 'halt-rollout' }]) {
+      release(plan(GOOD, { rollback }), 1, /halt-rollout, forward-fix, server-switch/);
+    }
+    release(plan(GOOD, { rollback: 'halt-rollout; note: then roll back to 2.3' }), 1, /counts on a rollback/);
+    release(plan(GOOD, { rollback: 'forward-fix; note: republish the previous APK' }), 1);
+  });
+
+  test('a denial after the word is no rollback step, unless the sentence then goes back', () => {
+    for (const step of ['A rollback cannot be done on the App Store', 'Rollback of a store build does not exist', 'Il rollback non è disponibile sullo store', "Rolling back isn't possible"]) release(plan([...GOOD, step]), 0);
+    release(plan([...GOOD, 'Rollback: not possible on the store, so reinstall the previous APK by hand']), 1);
   });
 
   test('past the day the rules expire the answer is 2', () => {

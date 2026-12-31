@@ -13,14 +13,15 @@ const DENIED = /\b(no|not|never|without|cannot|can't|nor|nessun|senza|mai|non (e
 // Only what is rolled back excuses the word: a server named elsewhere in the sentence does not.
 const SERVER = '(server|backend|back-end|api|database|migration|feature flag|flag|web)';
 const SERVER_SIDE = new RegExp(`\\b${SERVER}\\b[ \\w-]{0,20}\\brollback\\b|\\broll(s|ed|ing)?[\\s-]?back\\b[^.,;:]{0,30}\\b${SERVER}\\b`, 'i');
-// The denial after the word: "Rollback: not possible on the store".
-const DENIED_AFTER = /\b(roll(ing|ed)?[\s-]?back|downgrad\w*|revert\w*)\b\s*(:|-|—|is|are)?\s*(not (possible|available|supported|an option)|impossible|none\b|n\/a\b|non (è )?possibile|impossibile)/i;
+// The denial after the word: "Rollback of a store build does not exist".
+const DENIED_AFTER = /\b(roll(ing|ed)?[\s-]?back|downgrad\w*|revert\w*)\b[^.;,:]{0,30}?\s*(:|-|—)?\s*(not (possible|available|supported|an option)|impossible|none\b|n\/a\b|cannot be done|does(n't| not) exist|isn't (possible|available)|non (è )?(possibile|disponibile)|non esiste|impossibile)/i;
 // Going back to an older build, said without the word.
-const OLDER = /\b(re-?publish\w*|reinstat\w*|restor\w*|redeploy\w*|re-?releas\w*|go(ing)? back|switch\w* back|promot\w*|ripubblic\w*|ripristin\w*|reinstall\w*|torn\w*)\b[^.;]{0,40}\b(previous|older|earlier|prior|last|precedente|version\s+\d|versione\s+\d)/i;
-// What a rollback field may say instead of going back.
-const FORWARD = /\bhalt|\bpause|\bstop(s|ping)? the\b|\bdisabl\w+|\bswitch(es)? off|turns? off|hot[\s-]?fix|fix(es)?[\s-]forward|new (build|release|version|bundle)|kill[\s-]?switch|feature[\s-]?flag|interruttore|si ferma|nuova (build|versione)|correzione urgente/i;
-const NOTHING = /^\s*(none|n\/a|no|nessuno|nessuna)\b|\b(no|without|nessun|senza)\b[^.;]{0,20}\broll[\s-]?back|\b(not (possible|available|supported)|impossible|non (è )?possibile)\b/i;
+const OLDER = /\b(re-?publish\w*|reinstat\w*|restor\w*|redeploy\w*|re-?releas\w*|re-?upload\w*|go(ing)? back|switch\w* back|promot\w*|ripubblic\w*|ripristin\w*|reinstall\w*|torn\w*)\b[^.;]{0,40}\b(previous|older|old|earlier|prior|last|precedente|version\s+\d|versione\s+\d|\d+\.\d+)/i;
 const FIELD = /(^|\.)rollback(?=\.|$)/i;
+// What a `rollback` field may hold: what the store pages in data/rules.json describe (halting a Play
+// rollout, pausing an Apple phased release, a new release), and a switch on the server side.
+export const ROLLBACK_VALUES = ['halt-rollout', 'forward-fix', 'server-switch'];
+const NOTED = /^\s*([a-z-]+(?:\s*,\s*[a-z-]+)*)\s*(?:;\s*note:([\s\S]*))?$/;
 const KILL_SWITCH = /kill[\s-]?switch|feature[\s-]?flag|remote config|interruttore di (spegnimento|emergenza)/i;
 const HOTFIX = /hot[\s-]?fix|expedited review|new (build|release|version|bundle)|fix[\s-]forward|correzione urgente|nuova (build|versione)/i;
 const NOT_STEPS = new Set(['outOfScope', 'reuseSearch', 'schema', 'producedBy', 'agent']);
@@ -45,23 +46,30 @@ function load(report, file) {
   return null;
 }
 
-/** Every `rollback` field of the plan, its texts joined. */
-function fields(all) {
-  const out = new Map();
-  for (const { at, text } of all) {
-    const found = FIELD.exec(at);
-    if (!found) continue;
-    const key = at.slice(0, found.index + found[0].length);
-    out.set(key, [...(out.get(key) ?? []), text]);
+/** Every `rollback` field of the plan, as written. */
+function* fields(value, at) {
+  if (!value || typeof value !== 'object') return;
+  for (const [key, item] of Object.entries(value)) {
+    const here = `${at}${at ? '.' : ''}${key}`;
+    if (key.toLowerCase() === 'rollback') yield [here, item];
+    else if (!NOT_STEPS.has(key)) yield* fields(item, here);
   }
-  return [...out].map(([at, list]) => [at, list.join('. ')]);
 }
 
-function countsOnOlder(text) {
-  if (!text.trim()) return false;
-  if (SERVER_SIDE.test(text) && !STORE.test(text) && !OLDER.test(text)) return false;
-  const goingBack = text.split(/[.;]\s+/).some((s) => OLDER.test(s) && !/\b(no|not|never|cannot|non)\b/i.test(s));
-  return goingBack || !(NOTHING.test(text) || DENIED.test(text) || DENIED_AFTER.test(text) || FORWARD.test(text));
+/** The free note of a field that holds listed values; null when the field is anything else. */
+function noteOf(value) {
+  const read = typeof value === 'string' ? NOTED.exec(value) : null;
+  return read && read[1].split(',').every((v) => ROLLBACK_VALUES.includes(v.trim())) ? read[2] ?? '' : null;
+}
+
+const sentences = (text) => text.split(/(?<=[.;!?])\s+|\n+/);
+const goesBack = (sentence) => sentence.split(/[,;]\s+/).some((s) => OLDER.test(s) && !/\b(no|not|never|cannot|non)\b/i.test(s));
+
+function countsOnRollback(sentence) {
+  if (!ROLLBACK.test(sentence)) return false;
+  // A denial does not excuse what the same sentence then tells to do.
+  if (DENIED.test(sentence) || DENIED_AFTER.test(sentence)) return goesBack(sentence);
+  return !SERVER_SIDE.test(sentence) || STORE.test(sentence);
 }
 
 export function checkReleasePlan(report, file, { store }) {
@@ -71,17 +79,14 @@ export function checkReleasePlan(report, file, { store }) {
   if (!store && !all.some((t) => STORE.test(t.text))) return void unmeasured(report, 'plan', file, 'no store build is named in the plan: pass --store if it releases one');
   report.heuristic = true;
   const source = RULES.storeRelease.sources[0];
+  const refused = (at, sentence) => defect(report, 'plan', at, `counts on a rollback ("${sentence.slice(0, 120)}"): no store page read describes moving installed apps back, the remedy is a new release (${source.url}, read ${source.checkedOn})`);
   for (const { at, text } of all) {
-    for (const sentence of text.split(/(?<=[.;!?])\s+|\n+/)) {
-      if (FIELD.test(at)) continue;
-      if (!ROLLBACK.test(sentence) || DENIED.test(sentence) || DENIED_AFTER.test(sentence)) continue;
-      if (SERVER_SIDE.test(sentence) && !STORE.test(sentence)) continue;
-      defect(report, 'plan', at, `counts on a rollback ("${sentence.slice(0, 120)}"): no store page read describes moving installed apps back, the remedy is a new release (${source.url}, read ${source.checkedOn})`);
-    }
+    if (!FIELD.test(at)) for (const sentence of sentences(text).filter(countsOnRollback)) refused(at, sentence);
   }
-  for (const [at, text] of fields(all)) {
-    if (!countsOnOlder(text)) continue;
-    defect(report, 'plan', at, `its rollback ("${text.slice(0, 120)}") is not shown to be a way forward: no store page read describes moving installed apps back, the remedy is a new release (${source.url}, read ${source.checkedOn})`);
+  for (const [at, value] of fields(plan, '')) {
+    const free = noteOf(value);
+    if (free === null) defect(report, 'plan', at, `a store release takes one or more of ${ROLLBACK_VALUES.join(', ')} here, comma separated, then "; note: ..." for free text. Found ${JSON.stringify(value).slice(0, 120)}`);
+    else for (const sentence of sentences(free.trim()).filter((s) => countsOnRollback(s) || goesBack(s))) refused(at, sentence);
   }
   const whole = all.map((t) => t.text).join('\n');
   if (!KILL_SWITCH.test(whole)) defect(report, 'plan', file, 'names no kill switch for what the release turns on');

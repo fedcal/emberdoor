@@ -121,20 +121,29 @@ const EE_PACKAGES = /^import\s+(?:static\s+)?javax\.(persistence|servlet|ws\.rs|
 
 const folderOf = (rel) => rel.slice(0, rel.lastIndexOf('/') + 1);
 
+/** What one POM names itself: [{ major }] or [{ problem }]. */
+function eeOf(pom) {
+  const out = [];
+  const lists = [child(pom.project, 'dependencies'), child(pom.project, 'dependencyManagement', 'dependencies')];
+  for (const d of lists.flatMap((l) => l?.children ?? [])) {
+    const [group, artifact] = [value(child(d, 'groupId')), value(child(d, 'artifactId')) ?? ''];
+    const javaee = group === 'javax' && /^javaee(-web)?-api$/.test(artifact);
+    if (!javaee && !(group === 'jakarta.platform' && EE_API.test(artifact))) continue;
+    const version = resolve(value(child(d, 'version')) ?? '${version}', [pom]);
+    out.push(version === null ? { problem: `${pom.rel}: the Jakarta EE version is not set in this file` } : { major: Number.parseInt(version, 10) });
+  }
+  return out;
+}
+
 /** The Jakarta EE (or Java EE) major each build file names: [{ dir, major | problem }]. */
 function declaredEE(dir) {
-  const out = [];
-  for (const file of sources(dir, (name) => name === 'pom.xml').files) {
-    const pom = readPom(file);
-    if (pom.problem) { out.push({ dir: folderOf(file.rel), problem: pom.problem }); continue; }
-    const lists = [child(pom.project, 'dependencies'), child(pom.project, 'dependencyManagement', 'dependencies')];
-    for (const d of lists.flatMap((l) => l?.children ?? [])) {
-      const [group, artifact] = [value(child(d, 'groupId')), value(child(d, 'artifactId')) ?? ''];
-      const javaee = group === 'javax' && /^javaee(-web)?-api$/.test(artifact);
-      if (!javaee && !(group === 'jakarta.platform' && EE_API.test(artifact))) continue;
-      const version = resolve(value(child(d, 'version')) ?? '${version}', [pom]);
-      out.push(version === null ? { dir: folderOf(file.rel), problem: `${file.rel}: the Jakarta EE version is not set in this file` } : { dir: folderOf(file.rel), major: Number.parseInt(version, 10) });
-    }
+  const read = sources(dir, (name) => name === 'pom.xml').files.map(readPom);
+  const out = read.filter((p) => p.problem).map((p) => ({ dir: folderOf(p.rel), problem: p.problem }));
+  const own = new Map(read.filter((p) => !p.problem).map((p) => [p, eeOf(p)]));
+  for (const pom of own.keys()) {
+    // A parent can stand in a sibling folder: what it names holds for the module too.
+    const from = chainOf(pom, [...own.keys()]).chain.find((p) => own.get(p).length);
+    out.push(...(own.get(from) ?? []).map((said) => ({ ...said, dir: folderOf(pom.rel) })));
   }
   // A version catalogue belongs to the whole build above its `gradle` folder.
   for (const file of sources(dir, (name) => /\.gradle(\.kts)?$|\.versions\.toml$/.test(name)).files) {

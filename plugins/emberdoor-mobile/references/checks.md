@@ -80,7 +80,17 @@ and finding nothing does not show that there are no accounts. No source: 2.
 
 Reads a `plan.v1` or `plan.v2` artifact that releases a store build (named in its text, or `--store`).
 Defect: a sentence that counts on a rollback or a downgrade, unless it denies one or what is rolled
-back is named as server side; no kill switch; no hotfix lane. What the store pages say (dates in
+back is named as server side; a `rollback` field that holds anything but the values below; no kill switch;
+no hotfix lane.
+
+| Value of `rollback` | What it means | Where it comes from |
+|---|---|---|
+| `halt-rollout` | halt the Play staged rollout or pause the Apple phased release | the store pages in `data/rules.json` |
+| `forward-fix` | a new build with a higher version, through review | the Play page on halting a rollout |
+| `server-switch` | turn the feature off on the server or with a remote flag | the app's own design, not a store feature |
+
+Several are comma separated; free text goes after `; note:` and is read like any other sentence.
+Example: `"rollback": "halt-rollout, forward-fix; note: the remote flag hides the new screen"`. What the store pages say (dates in
 `data/rules.json`): halting a Play rollout leaves what is installed, and the remedy is a new release;
 halting a full Play release gives new users the previous version; an Apple phased release can be
 paused. None describes moving an installed app back. A plan that names no

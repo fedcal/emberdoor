@@ -124,3 +124,9 @@ test('Angular: the configuration that builds decides, and project configurations
   assert.equal(run({ 'tsconfig.json': off, 'tsconfig.app.json': '{"extends":"./tsconfig.json","angularCompilerOptions":{"strictTemplates":true}}' }).code, 0);
   assert.equal(run({ 'tsconfig.json': '{}', 'projects/a/tsconfig.app.json': off }).code, 1);
 });
+
+test('a module inherits the Jakarta version of a parent POM in a sibling folder', () => {
+  const parent = `<project><groupId>g</groupId><artifactId>bom</artifactId><dependencyManagement><dependencies><dependency><groupId>jakarta.platform</groupId><artifactId>jakarta.jakartaee-bom</artifactId><version>10.0.0</version></dependency></dependencies></dependencyManagement></project>`;
+  const childPom = pom('', '<parent><groupId>g</groupId><artifactId>bom</artifactId><version>1</version></parent>');
+  assert.equal(script('jvm', 'javax-namespace', { 'bom/pom.xml': parent, 'app/pom.xml': childPom, 'app/src/A.java': 'import javax.persistence.Entity;\n' }).code, 1);
+});

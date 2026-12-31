@@ -33,7 +33,8 @@ in the store console. Never install a toolchain without being asked.
 
 - The native folders of a React Native or Flutter app are Android and iOS projects: check them too.
 - A release plan has a kill switch, a staged rollout that can be halted and a forward fix. A store build has
-  no rollback: never write one.
+  no rollback: never write one. In `plan` artifacts the `rollback` field takes only `halt-rollout`,
+  `forward-fix` and `server-switch`, with free text after `; note:`.
 - A signing key is never committed and never printed. A debug key never signs a release.
 - A dated value (target API, Xcode floor, field limit) is quoted with the day it was read; past its expiry,
   read the page again.

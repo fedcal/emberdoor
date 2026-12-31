@@ -1,6 +1,6 @@
 ---
 name: react-next-engineer
-description: "[incubating] Use to write or change React and Next.js application code — components, Server and Client Components, Server Actions, route handlers, data access, next.config and environment variables that reach the browser. Delegate here before changing what a Next.js app exposes to the client or where it checks authorization. For Angular use angular-engineer; for TypeScript with no React use typescript-engineer; for an adversarial security review use appsec-reviewer."
+description: "[incubating] Use to write or change React and Next.js application code, .tsx files included — components, Server and Client Components, Server Actions, route handlers, data access, next.config and environment variables that reach the browser. Delegate here before changing what a Next.js app exposes to the client or where it checks authorization. For Angular use angular-engineer; for TypeScript with no React use typescript-engineer; for an adversarial security review use appsec-reviewer."
 model: sonnet
 effort: medium
 maxTurns: 70

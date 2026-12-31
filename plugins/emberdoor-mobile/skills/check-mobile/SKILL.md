@@ -61,7 +61,9 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-release-plan.mjs <plan.json>
 
 Neither store describes a way to move an installed app back to an older build. When you write or correct a mobile release plan, give it a kill switch
 for what the release turns on, a staged or phased rollout that can be halted, and a hotfix lane (a new
-build with a higher version through review). Never write a rollback step for the store build. Do not
+build with a higher version through review). Never write a rollback step for the store build: the `rollback` field
+of the plan takes only `halt-rollout`, `forward-fix` and `server-switch`, comma separated, with free text after
+`; note:`, for example `halt-rollout, forward-fix; note: the remote flag hides the new screen`. Do not
 publish, halt or change a rollout: those are the user's acts in the store console.
 
 ## Reporting
