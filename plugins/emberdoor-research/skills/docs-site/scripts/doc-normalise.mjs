@@ -13,6 +13,8 @@
  * something · 2 could not measure or refused: no inventory, no plan, disagreeing declarations.
  * With `names`, `layout` or `frontMatter` in research.documents, documents are also renamed, moved and given
  * their missing keys, with the links and the build and site files that name them (REQ-ADOPT-023).
+ * With `converter` or `modelPass`, a document that is left whole gets a second try by pandoc or by a model, off by default;
+ * the plan says who made each text, and `plan --model` is the only call that sends a document (REQ-ADOPT-022).
  * Node >= 22, standard library only. No file of the project is executed. git is asked one question,
  * whether it ignores a new name (`check-ignore`, which reads ignore files and runs nothing of the project).
  */
@@ -26,10 +28,11 @@ import { startedDirectly } from '../../../lib/entry.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { checkAnchors, checkLinks, readLinks, treeOf } from './lib/consistency-checks.mjs';
 import { CouldNotMeasure, detect, protection, readText } from './lib/doc-detect.mjs';
+import { assistSettings, estimateLines, helpers } from './lib/doc-assist.mjs';
 import { foundByName, isSiteFile, movesOf, namedWithoutEnding, pathMap, referencesIn, retarget, structureOf, tiedToFolder, withKeys } from './lib/doc-structure.mjs';
 import { CONVERTERS, TABLES, attempt, headingStyle, lineEnds, lossOf, outsideCode, restyleHeadings } from './lib/doc-convert.mjs';
 
-const USAGE = 'usage: node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json] | constructs';
+const USAGE = 'usage: node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json] [--model] | constructs';
 const posix = path.posix;
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const show = (s) => String(s).replace(/[\x00-\x1f\x7f-\x9f]/g, '?');
@@ -50,7 +53,7 @@ function settingsOf(root) {
   for (const [key, allowed] of [['format', ['markdown', 'restructuredtext', 'asciidoc']], ['headings', ['atx', 'setext']]]) {
     if (d[key] !== undefined && !allowed.includes(d[key])) throw new CouldNotMeasure(`research.documents.${key} must be one of ${allowed.join(', ')}`);
   }
-  return { format: d.format, headings: d.headings, scopes: d.scopes ?? {}, never: strings(d.never), protectedPaths: strings(cfg.protectedPaths), structure: structureOf(d) };
+  return { format: d.format, headings: d.headings, scopes: d.scopes ?? {}, never: strings(d.never), protectedPaths: strings(cfg.protectedPaths), structure: structureOf(d), assist: assistSettings(d) };
 }
 
 /** Whether the file is the one the last commit holds, judged from the id the inventory kept. */
@@ -133,8 +136,22 @@ function broken(paths, texts) {
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 
+/** The same document by the helpers the project turned on, the first whose output holds everything; else `result`. */
+function assisted(result, helps, doc, source, finish) {
+  const said = [];
+  let waits = false;
+  for (const h of helps) {
+    const made = h.make(doc, source.replaceAll('\r\n', '\n'));
+    if (made.waits) { waits = true; continue; }
+    const out = made.no ? { no: made.no } : finish(made);
+    if (out.text !== undefined) return { ...out, by: h.by };
+    said.push(out.no ?? `the output of ${h.by} was discarded: content would be lost at ${out.lost}`);
+  }
+  return { left: [result.left, ...said].join('; '), waits };
+}
+
 /** One document converted: `{ text }`, `{ left }` with the reason, or `{ lost }`. */
-function convert(doc, source, style, moves, converters) {
+function convert(doc, source, style, moves, converters, helps = []) {
   const run = doc.format === 'markdown' ? () => ({ text: restyleHeadings(source, style), consumed: [] }) : () => converters[doc.format](source);
   // A converted document takes the heading style of the project, so that a second plan is empty,
   // and keeps its line ends.
@@ -145,8 +162,14 @@ function convert(doc, source, style, moves, converters) {
     const out = converters[doc.format](source.replaceAll('\r\n', '\n'));
     return { ...out, text: restyleHeadings(out.text, style).replaceAll('\n', ends) };
   });
-  if (result.outside) return { left: `outside the published list: ${result.outside.construct} at line ${result.outside.line}` };
   const map = retarget(doc.path, moves);
+  const left = result.outside && { left: `outside the published list: ${result.outside.construct} at line ${result.outside.line}` };
+  if (left) return assisted(left, helps, doc, source, (made) => finished({ ...made, text: restyleHeadings(made.text, style).replaceAll('\n', ends) }, doc, source, map));
+  return finished(result, doc, source, map);
+}
+
+/** The links of a converted text led to their new places, and the text measured against the document. */
+function finished(result, doc, source, map) {
   const text = rewriteLinks(result.text, map);
   const loss = lossOf(source, { ...result, text }, doc.format, map);
   // The text without the links that were rewritten: what is left may still name a moved document.
@@ -205,7 +228,7 @@ function inventoryOf(root) {
 export const targetFor = (root, rel) => detect(root, inventoryOf(root), settingsOf(root)).targetFor(rel);
 
 /** Everything a run would do. Reads only. */
-export function plan(root, { converters = CONVERTERS } = {}) {
+export function plan(root, { converters = CONVERTERS, send = false } = {}) {
   const inventory = inventoryOf(root);
   const settings = settingsOf(root);
   const { documents, scopes, conflicts } = detect(root, inventory, settings);
@@ -216,6 +239,8 @@ export function plan(root, { converters = CONVERTERS } = {}) {
   const style = settings.headings ?? (styles.filter((s) => s === 'setext').length * 2 > styles.length ? 'setext' : 'atx');
   const styleStep = settings.headings ? 'setting' : styles.length ? 'majority' : 'default';
 
+  const helps = helpers(root, settings.assist, { send, folder: (name) => ownFile(root, path.join(path.dirname(planFile(root)), name)) });
+  const waiting = new Map();
   const left = new Map();
   const leave = (doc, reason, unconvertible = false) => left.set(doc.path, { path: doc.path, format: doc.format, reason, unconvertible });
   const candidates = documents.filter((d) => {
@@ -261,14 +286,15 @@ export function plan(root, { converters = CONVERTERS } = {}) {
     let again = false;
     for (const d of candidates.filter((c) => !left.has(c.path))) {
       const source = sources.get(d.path);
-      const result = convert(d, source, style, moves, converters);
+      const result = convert(d, source, style, moves, converters, helps);
+      if (result.waits) waiting.set(d.path, { path: d.path, tokens: d.entry.tokens ?? 0 });
       if (result.lost) lost.push(result.lost);
       else if (result.left) { leave(d, result.left, true); again = moves.delete(d.path) || again; }
       else {
         const keyed = settings.structure.frontMatter.length && !foundByName(d.path) ? withKeys(result.text, settings.structure.frontMatter) : { text: result.text, added: [] };
         if (keyed.left) stays.set(d.path, `no key was added: ${keyed.left}`);
         const { text = result.text, added = [] } = keyed;
-        if (text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text, rest: result.rest, added, moved: structural.has(d.path), consumed: result.consumed, entry: d.entry });
+        if (text !== source || moves.has(d.path)) changes.push({ from: d.path, to: moves.get(d.path) ?? d.path, format: d.format, source, text, rest: result.rest, by: result.by, added, moved: structural.has(d.path), consumed: result.consumed, entry: d.entry });
       }
     }
     if (again) continue;
@@ -317,7 +343,7 @@ export function plan(root, { converters = CONVERTERS } = {}) {
   }
   if (!documents.length) throw new CouldNotMeasure('the inventory lists no document, so nothing was measured');
   for (const c of changes) Object.assign(c, { before: sha(c.source), after: sha(c.text), committed: isCommitted(c.entry, bytesOf.get(c.from)) });
-  return { documents, conflicts, changes, lost, moves, stays, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
+  return { waiting: [...waiting.values()], documents, conflicts, changes, lost, moves, stays, left: [...left.values()], scopes: Object.fromEntries(scopes), headings: { style, step: styleStep } };
 }
 
 /** `password: value` and its like, which the scanner may not know: the value is not printed. */
@@ -374,13 +400,14 @@ const record = (p) => p.changes.map(({ from, to, before, after }) => ({ from, to
 const exitOf = (p) => (p.conflicts.length ? 2 : p.lost.length || p.left.some((l) => l.unconvertible) ? 1 : 0);
 
 function planLines(p) {
-  const out = Object.entries(p.scopes).map(([scope, t]) => `scope ${show(scope)}: ${t.format ?? 'no target'} (step: ${t.step}; ${show(t.evidence)})`);
+  const out = estimateLines(p.waiting.map((w) => ({ ...w, path: show(w.path) })), false);
+  out.push(...Object.entries(p.scopes).map(([scope, t]) => `scope ${show(scope)}: ${t.format ?? 'no target'} (step: ${t.step}; ${show(t.evidence)})`));
   out.push(`headings: ${p.headings.style} (step: ${p.headings.step})`);
   for (const c of p.changes) {
     if (c.format === 'reference') out.push(`update  ${show(c.from)}: ${c.count} reference${c.count === 1 ? '' : 's'}`);
     if (c.moved) out.push(`move    ${show(c.from)} -> ${show(c.to)}`);
     for (const a of c.added) out.push(`add key ${a.key} to ${show(c.from)}: ${a.value === null ? 'no value, for a person to write' : `${JSON.stringify(show(a.value))}, its first heading`}`);
-    if (c.format !== 'markdown' && c.format !== 'reference') out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)`);
+    if (c.format !== 'markdown' && c.format !== 'reference') out.push(`convert ${show(c.from)} (${c.format}) -> ${show(c.to)} (markdown)${c.by ? ` BY ${c.by.toUpperCase()}: read it before you apply it` : ''}`);
     else if (!c.moved && !c.added.length && c.format === 'markdown') out.push(`convert ${show(c.from)} (markdown) -> ${show(c.to)} (markdown)`);
     if (!c.committed) out.push(`  NOT COMMITTED: apply will refuse ${show(c.from)}`);
     if (c.format !== 'reference') out.push(`consumed markup: ${c.consumed.join(', ') || 'no word'}`);
@@ -494,9 +521,10 @@ export function apply(root, { rename = fs.renameSync, ...options } = {}) {
 
 export function main(argv, { out = console.log, errOut = console.error } = {}) {
   let args;
-  try { args = parseArgs({ args: argv, allowPositionals: true, options: { root: { type: 'string' }, json: { type: 'boolean' } } }); } catch { errOut(USAGE); return 2; }
+  try { args = parseArgs({ args: argv, allowPositionals: true, options: { root: { type: 'string' }, json: { type: 'boolean' }, model: { type: 'boolean' } } }); } catch { errOut(USAGE); return 2; }
   const [what, ...extra] = args.positionals;
   if (extra.length || !['detect', 'plan', 'apply', 'constructs'].includes(what)) { errOut(USAGE); return 2; }
+  if (args.values.model && what !== 'plan') { errOut(USAGE); return 2; }
   if (what === 'constructs') { out(constructsPage().trimEnd()); return 0; }
   const root = path.resolve(args.values.root ?? '.');
   try {
@@ -505,7 +533,12 @@ export function main(argv, { out = console.log, errOut = console.error } = {}) {
       (result.code === 2 ? errOut : out)(result.lines.join('\n'));
       return result.code;
     }
-    const p = plan(root);
+    let p = plan(root);
+    if (args.values.model) {
+      if (!settingsOf(root).assist.model) throw new CouldNotMeasure('the model pass is off; the owner turns it on with "research": { "documents": { "modelPass": true } }');
+      (args.values.json ? errOut : out)(estimateLines(p.waiting.map((w) => ({ ...w, path: show(w.path) })), true).join('\n') || 'model pass: no document waits for it');
+      p = plan(root, { send: true });
+    }
     if (what === 'detect') {
       const rows = p.documents.map(({ path: file, format, evidence, ambiguous, scope }) => ({ path: file, format: ambiguous ? 'ambiguous' : format, evidence, scope }));
       out(args.values.json ? JSON.stringify(rows, null, 2) : rows.map((r) => `${r.format.padEnd(16)} ${show(r.path)}  (${show(r.evidence.join(', '))})`).join('\n'));

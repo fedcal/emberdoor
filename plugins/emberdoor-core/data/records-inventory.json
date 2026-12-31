@@ -75,7 +75,8 @@
     "core/lib/bench-inventory.mjs", "core/lib/gate-corpus.mjs", "core/lib/token-overhead.mjs", "core/lib/stack-packs/tools.mjs", "dev/skills/check-rendered-page/scripts/browser.mjs", "games/lib/engine.mjs", "workflow/scripts/review-package.mjs"],
   "onRequest": ["core/lib/diagnose-session.mjs", "core/lib/notice-cli.mjs", "core/lib/render-html.mjs", "core/lib/scan/cli.mjs", "core/lib/scan/decisions.mjs", "core/scripts/fanout.mjs", "dev/skills/check-rendered-page/scripts/check-page.mjs", "dev/skills/check-rendered-page/scripts/page.mjs", "dev/skills/design-palette/scripts/check-palette.mjs", "dev/skills/design-palette/scripts/generate-palette.mjs", "dev/skills/design-tokens/scripts/check-token-contrast.mjs", "economics/scripts/cash-forecast.mjs", "games/scripts/check-assets.mjs", "marketing/scripts/check-image-set.mjs", "marketing/scripts/check-post.mjs", "pmo/scripts/jira-read.mjs",
     "research/skills/docs-site/scripts/doc-normalise.mjs",
-    "research/skills/docs-site/scripts/doc-write.mjs"
+    "research/skills/docs-site/scripts/doc-write.mjs",
+    "research/skills/docs-site/scripts/lib/doc-assist.mjs"
   ],
   "writeHelpers": ["business/hooks/safe-write.mjs", "core/lib/safe-write.mjs", "growth/hooks/safe-write.mjs", "workflow/lib/safe-write.mjs"],
   "maintainerOnly": ["core/lib/integrity.mjs", "standards/scripts/find-old-editions.mjs"],
@@ -98,6 +99,7 @@
     "games/lib/engine.mjs": "engine",
     "marketing/lib/loudness.mjs": "ffmpeg",
     "people/lib/safe-git.mjs": "git",
+    "research/skills/docs-site/scripts/lib/doc-assist.mjs": "pandoc or claude",
     "standards/lib/safe-git.mjs": "git",
     "workflow/lib/safe-git.mjs": "git"
   }

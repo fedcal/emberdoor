@@ -208,6 +208,11 @@ of an old file name inside another document is not rewritten; only links are.
 them only to what the owner said. The plan lists each `move`, `update` and `add key`, and says for each `stay` why. An
 added key has no value unless the document states its title: ask the owner for the others, never fill them in.
 
+Two settings, off by default, give a second try to a document that stays whole. Turn them on only when the owner says
+so. `"converter": "pandoc"` uses a pandoc that is already installed. `"modelPass": true` lets `plan --model` send
+documents to a model with the user's own account: show the owner the estimated tokens that `plan` prints, and wait for a
+yes. An output that lost or added anything is discarded. The plan marks each of these files `BY PANDOC` or `BY A MODEL`.
+
 ## A new document in the project's own format
 
 Write the draft in Markdown, outside the project's documents, then:

@@ -42,7 +42,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   When the project asks for it, documents are also renamed, moved and given their missing keys, with the links and the
   site files that name them. In a project of reStructuredText the skills write their documents in it. reStructuredText
   tables, quotes, comments and field lists are converted too, and a numbered title after a list no longer leaves the
-  document as it was.
+  document as it was. For a document that stays whole, a project can allow pandoc or a model; both are off by default.
 - **`emberdoor bench inventory --files <n>`** prints the time, the peak memory and the size of an inventory. With
   `inventory.maxFiles`, a build that stops at the limit is marked partial and lists what it left out.
 - **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,

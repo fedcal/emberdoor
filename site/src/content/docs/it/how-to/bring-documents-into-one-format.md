@@ -8,7 +8,7 @@ last_reviewed: "2026-12-31"
 
 Usa questa pagina quando un progetto ha documenti in più formati, o con nomi e cartelle senza una regola. Servono
 Node.js 22 o successivo, il plugin `emberdoor-research` e un [inventario](/it/how-to/inventory-a-repository/). Non viene
-installato nulla, non viene chiamato alcun modello e non viene eseguito nulla del progetto.
+installato nulla e non viene eseguito nulla del progetto. Nessun modello viene chiamato, se non lo attivi tu.
 
 Lo script è nella skill `docs-site`. Chiedi a Claude Code di usare quella skill, oppure eseguilo tu dalla sua cartella.
 
@@ -74,6 +74,25 @@ documento: usalo per i reindirizzamenti del tuo sito.
 - **Due documenti prenderebbero lo stesso nome.**
 - **Cambiano solo le maiuscole del nome** e il tuo disco non distingue i due. Usa `git mv`.
 
+## Quando un documento resta com'è
+
+`plan` indica che cosa non ha potuto convertire, con la riga. Due impostazioni permettono un secondo tentativo. Sono
+entrambe spente, e non viene mai installato nulla:
+
+```json
+{ "research": { "documents": { "format": "markdown", "converter": "pandoc", "modelPass": true } } }
+```
+
+- **`converter`** avvia [pandoc](https://pandoc.org/), se è già sul tuo computer. Lavora nella sua sandbox, quindi
+  un'inclusione in un documento non legge altri file. Se pandoc manca, il comando termina con uscita 2 e lo dice.
+- **`modelPass`** permette a un modello di convertire il documento. `plan` stampa prima quanti token servirebbero circa, e
+  non invia nulla. `plan --model` invia i documenti tramite `claude`, con il tuo account e a tue spese. Il modello non ha
+  strumenti e non vede altro del progetto. Un documento che sembra contenere un segreto non viene mai inviato.
+
+Il piano segna questi file con `BY PANDOC` o `BY A MODEL`: leggili prima di applicare. Per entrambi decide lo stesso
+controllo. Se una parola, un link o un blocco di codice manca, è cambiato o è nuovo, il risultato viene scartato e il
+documento resta com'è.
+
 ## Documenti nuovi
 
 Le skill che scrivono un documento lo mettono al suo posto con `doc-write.mjs`:
@@ -93,4 +112,5 @@ parti, perché reStructuredText non può mettere l'uno dentro l'altro. Non c'è 
 - Il controllo confronta parole, link, codice e celle delle tabelle. L'aspetto di una pagina lo devi guardare tu.
   L'allineamento delle colonne non si conserva in reStructuredText.
 - Il reStructuredText convertito è stato letto dal convertitore di Emberdoor, non da Sphinx o docutils.
+- pandoc e il passaggio con un modello sono stati provati con programmi sostitutivi, non con quelli veri.
 - Una skill è un'istruzione per un modello. Non è stato misurato se un modello la segue.

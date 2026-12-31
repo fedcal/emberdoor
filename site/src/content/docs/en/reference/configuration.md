@@ -214,7 +214,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `people.accessReviewDays` | `number` | `emberdoor-people` | `scripts/access-review.mjs` | `config.json: "people.accessReviewDays" must be a number, got null — declared by emberdoor-people` |
 | `procurement.categories` | `array` | `emberdoor-procurement` | `scripts/vendor-score.mjs` | `config.json: "procurement.categories" must be an array, got null — declared by emberdoor-procurement` |
 | `research.survey` | `object` | `emberdoor-research` | `scripts/report-survey.mjs` | `config.json: "research.survey" must be an object, got null — declared by emberdoor-research` |
-| `research.documents` | `object` | `emberdoor-research` | `skills/docs-site/scripts/doc-normalise.mjs`, `skills/docs-site/scripts/doc-write.mjs` | `config.json: "research.documents" must be an object, got null — declared by emberdoor-research` |
+| `research.documents` | `object` | `emberdoor-research` | `skills/docs-site/scripts/doc-normalise.mjs`, `skills/docs-site/scripts/doc-write.mjs`, `skills/docs-site/scripts/lib/doc-assist.mjs` | `config.json: "research.documents" must be an object, got null — declared by emberdoor-research` |
 | `research.insights` | `object` | `emberdoor-research` | `scripts/insight-lint.mjs` | `config.json: "research.insights" must be an object, got null — declared by emberdoor-research` |
 | `risk.exerciseIntervalDays` | `number` | `emberdoor-risk` | `registers/critical-activities.json` | `config.json: "risk.exerciseIntervalDays" must be a number, got null — declared by emberdoor-risk` |
 | `sales.promotions` | `object` | `emberdoor-sales` | `scripts/check-price-floor.mjs` | `config.json: "sales.promotions" must be an object, got null — declared by emberdoor-sales` |

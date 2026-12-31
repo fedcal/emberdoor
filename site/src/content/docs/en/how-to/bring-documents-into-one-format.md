@@ -8,7 +8,7 @@ last_reviewed: "2026-12-31"
 
 Use this page when a project has documents in several formats, or with names and folders that follow no rule. You need
 Node.js 22 or later, the `emberdoor-research` plugin and an [inventory](/en/how-to/inventory-a-repository/). Nothing is
-installed, no model is called and nothing of the project is run.
+installed and nothing of the project is run. No model is called unless you turn that on.
 
 The script is in the `docs-site` skill. Ask Claude Code to use that skill, or run it yourself from its folder.
 
@@ -74,6 +74,24 @@ the redirects of your site.
 - **Two documents would take one name.**
 - **Only the case of the name differs** and your disk does not tell the two apart. Use `git mv`.
 
+## When a document stays whole
+
+`plan` names what it could not convert, with its line. Two settings allow a second try. Both are off, and nothing is
+ever installed:
+
+```json
+{ "research": { "documents": { "format": "markdown", "converter": "pandoc", "modelPass": true } } }
+```
+
+- **`converter`** starts [pandoc](https://pandoc.org/), if it is already on your computer. It runs in its sandbox, so an
+  include in a document reads no other file. If pandoc is missing, the command ends with exit 2 and says so.
+- **`modelPass`** lets a model convert the document. `plan` first prints about how many tokens that would take, and
+  sends nothing. `plan --model` sends the documents through `claude`, with your account and at your cost. The model has no
+  tools and sees nothing else of the project. A document that seems to hold a secret is never sent.
+
+The plan marks these files `BY PANDOC` or `BY A MODEL`: read them before you apply. The same check decides for both. If a
+word, a link or a code block is missing, changed or new, the output is discarded and the document stays as it is.
+
 ## New documents
 
 The skills that write a document put it in place with `doc-write.mjs`:
@@ -93,4 +111,5 @@ one inside the other. There is no writer for AsciiDoc.
 - The check compares words, links, code and table cells. How a page looks is for you to see. The alignment of table
   columns is not kept in reStructuredText.
 - The converted reStructuredText was read by the converter of Emberdoor, and not by Sphinx or docutils.
+- pandoc and the model pass were tested with stand-in programs, not with the real ones.
 - A skill is an instruction to a model. That a model follows it was not measured.
