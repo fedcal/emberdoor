@@ -3,7 +3,7 @@ title: CLI
 description: Every emberdoor subcommand, its flags and arguments, and the exact shape of what it prints.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-31"
 ---
 
 The CLI is a Node.js script shipped as `plugins/emberdoor-core/bin/emberdoor.mjs`. It has zero runtime
@@ -789,6 +789,21 @@ A marketplace-mode install copies no files, so its record lists none and `uninst
 the settings entries.
 
 ---
+
+A last part has nothing to do with the project: when the agent office ([`emberdoor-office`](/en/plugins/office/)) has
+left its record in Claude Code's folder for plugin data, `uninstall` lists those files, and `--apply` removes them. They
+hold the sessions of every project. This happens even without an install record, and the exit code is then still 2.
+
+## `emberdoor statusline` and `emberdoor notify`
+
+`statusline` reads the session Claude Code gives a status line and prints one line of at most 120 characters: the
+enforcement level, who waits for you (with `emberdoor-office` enabled), how full the context is, the last gate that
+stopped or asked something in this session, and the lessons to look at. A part that does not fit is left out whole. It
+exits 0 always, and writes the share of the context in the project's metrics when it changes. `statusline --help`
+prints the setting to add; Emberdoor never adds it for you.
+
+`notify` belongs to [`emberdoor-office`](/en/plugins/office/) and exits 2 when that plugin is not enabled. It runs until
+you stop it. `notify --check` says which notifier this system has: 0 one was found, 1 the bell is used instead.
 
 ## `emberdoor migrate`
 

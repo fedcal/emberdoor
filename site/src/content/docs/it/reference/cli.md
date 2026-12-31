@@ -3,7 +3,7 @@ title: CLI
 description: Ogni sottocomando di emberdoor, con i suoi flag e argomenti reali e la forma esatta di ciò che stampa.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor` è uno script Node.js distribuito in `plugins/emberdoor-core/bin/emberdoor.mjs`. Claude Code aggiunge la directory `bin/` di un plugin al PATH, ma non crea alias e non toglie l'estensione: sul PATH c'è `emberdoor.mjs`, mai `emberdoor`. L'invocazione che funziona sempre è quella esplicita:
@@ -797,6 +797,22 @@ Un'installazione in modalità marketplace non copia file, quindi il suo registro
 `uninstall` annulla soltanto le voci in settings.
 
 ---
+
+Un'ultima parte non riguarda il progetto: quando l'ufficio degli agenti ([`emberdoor-office`](/it/plugins/office/)) ha
+lasciato il suo registro nella cartella dati dei plugin di Claude Code, `uninstall` elenca quei file e `--apply` li
+rimuove. Contengono le sessioni di tutti i progetti. Succede anche senza un registro di installazione, e in quel caso il
+codice di uscita resta 2.
+
+## `emberdoor statusline` ed `emberdoor notify`
+
+`statusline` legge la sessione che Claude Code passa a una barra di stato e stampa una riga di 120 caratteri al massimo: il
+livello di applicazione dei gate, chi ti aspetta (con `emberdoor-office` abilitato), quanto è pieno il contesto, l'ultimo
+gate che in questa sessione ha fermato o chiesto qualcosa, e le lezioni da guardare. Una parte che non ci sta viene tolta
+per intero. Esce sempre con 0 e scrive nelle metriche del progetto quanto è pieno il contesto, quando cambia.
+`statusline --help` stampa l'impostazione da aggiungere; Emberdoor non la aggiunge mai al posto tuo.
+
+`notify` appartiene a [`emberdoor-office`](/it/plugins/office/) ed esce con 2 quando quel plugin non è abilitato. Gira
+finché non lo fermi. `notify --check` dice quale sistema di notifica c'è: 0 ne ha trovato uno, 1 usa il segnale acustico.
 
 ## `emberdoor migrate`
 

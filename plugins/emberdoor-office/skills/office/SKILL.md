@@ -1,9 +1,9 @@
 ---
 name: office
-description: Show which agents are working in Claude Code sessions on this computer, on which tool, for how long, and which one waits for a permission, read from the local record of emberdoor-office. Also checks that the record holds no text, and exports one session for a bug report. Use when someone asks who is working, whether an agent is stuck or waiting, or what a past session did. Not for judging the work of an agent, and not for commanding one.
-allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *)
+description: Show which agents are working in Claude Code sessions on this computer, on which tool, for how long, and which one waits for a permission, read from the local record of emberdoor-office. Also opens the same office as a page on this computer, shows the mockups of a design record to choose from, checks that the record holds no text, and exports one session for a bug report. Use when someone asks who is working, whether an agent is stuck or waiting, what a past session did, or to see mockups side by side. Not for judging the work of an agent, and not for commanding one.
+allowed-tools: Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *) Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office.mjs *) Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/companion.mjs *)
 disallowed-tools: mcp__* Write Edit NotebookEdit
-argument-hint: "[show | check | export <session>]"
+argument-hint: "[show | open | mockups | check | export <session>]"
 user-invocable: true
 model: haiku
 effort: low
@@ -43,6 +43,26 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs export <session> --data "${
 Print it and let the user read it before they send it anywhere: it holds the names of their agents and
 tools. Never send it for them.
 
+To open the office as a page, only when the user asked to see it. Run it in the background, because it stays
+open until nobody looks for ten minutes:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/office.mjs --data "${CLAUDE_PLUGIN_DATA}" --project "${CLAUDE_PROJECT_DIR}"
+```
+
+Give the user the whole address it prints, once, and do not open it yourself: the address holds the key of that
+run. The pane beside the chat is the user's own command, `/office-pane`; you cannot type it for them.
+
+To let the user choose between the approaches of a `design.v1` record, write one HTML file for each approach
+(inline styles only, no script), then run in the background:
+
+```bash
+node ${CLAUDE_PLUGIN_ROOT}/scripts/companion.mjs --design <record.json> --mockups <folder>
+```
+
+It prints the file names it looks for. The user chooses on the page, and the choice is written in the record as
+theirs. Never choose for them, never send a request to that page, and never call the design approved because of it.
+
 | Exit | Meaning | Say |
 |---|---|---|
 | 0 | shown, or every line is clean | what it says |
@@ -64,4 +84,6 @@ the user asks what is stored about them, or why something is missing.
 
 ## Not covered
 
-A page or a pane that draws the office, which gate refused a call, tokens and cost, and who called whom.
+Who called whom, and how an agent ended: no hook says it. Which gate refused a call, tokens and cost are on the
+page and in the pane, not in the text of `show`. Notifications and the status line are commands of the kernel,
+`emberdoor notify` and `emberdoor statusline`, which the user starts or sets.

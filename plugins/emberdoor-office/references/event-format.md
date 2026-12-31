@@ -46,7 +46,9 @@ In the plugin's own data folder, which Claude Code gives as `${CLAUDE_PLUGIN_DAT
 every project. When `events.jsonl` reaches about 2 MB it becomes `events.1.jsonl`, and the one before is
 deleted: two files at most, with all sessions in them.
 
-Disabling the plugin stops the recording and leaves the files. Claude Code deletes the folder when you
+Switching the plugin off inside a running session raises an event that the pane's module answers by deleting
+both files. Switched off in any other way, the recording stops and the files stay; `emberdoor uninstall --apply`
+removes them. Claude Code deletes the folder when you
 [uninstall the plugin's last installation](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall)
 without `--keep-data`. To delete the record alone, delete `events.jsonl` and `events.1.jsonl`.
 
@@ -57,7 +59,8 @@ without `--keep-data`. To delete the record alone, delete `events.jsonl` and `ev
 - **How an agent ended**, only that it ended.
 - **Who called an agent.**
 - **That a gate or a person refused a call.** The call is seen to start, and its batch to end. The gate
-  itself is not named.
+  itself is not named here: the page and the pane take it from the metrics Emberdoor writes in the project, a second
+  source that they only read, and join the two by `tool_use_id`.
 - **Which call a permission is for**, when an agent makes several calls of the same tool at once: the event
   names the tool and has no `tool_use_id`. If another of them returns first, the agent is shown at work
   although it still waits.
@@ -70,3 +73,9 @@ without `--keep-data`. To delete the record alone, delete `events.jsonl` and `ev
 - **The last moments of `claude -p`.** Background hooks still running at the end are stopped by Claude Code.
 
 Transcripts are not read to fill these gaps, because their format belongs to Claude Code and changes.
+
+## Who reads it
+
+The text view, the page and the pane, all three through the same modules: `lib/office-event.mjs` reads a line and
+`lib/office.mjs` turns the lines into the state. A program elsewhere that reads this record takes a copy of those two
+files and a test that the copies are equal. A second format is never written.
