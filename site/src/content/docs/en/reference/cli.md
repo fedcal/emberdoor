@@ -208,6 +208,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 | MCP server health | a declared MCP server starts but does not answer `tools/list` (`FAIL`); `CNM` when it cannot be probed at all |
 | hook coexistence | never fails: a `note` lists hook events that another installed plugin or settings layer also handles. Each runs; the note is the list. A plugin whose folder is missing or closed is `CNM` |
 | refused rules | never fails: `CNM` when a line of `.emberdoor/memory/learned.jsonl` cannot be read, a `note` for a refusal with no trace of the rule it refuses. No line when the project has no such file |
+| repeated corrections | never fails: `CNM` when the key that tells the sessions of this computer apart cannot be read or made, a `note` when git could take that key or when `CLAUDE_CONFIG_DIR` is a relative path. While `learning.correctionSessions` is `0`, only the note about git |
 | rule files | never fails: a `note` lists agents named in `~/.claude/rules/` or `.claude/rules/` that are not installed |
 | `name-collision` | never fails: one `note` for each Emberdoor skill or agent whose name another installed skill, command or agent also has, with the full name that picks Emberdoor's. Commands built into Claude Code are not compared. `CNM` when an installed plugin cannot be read or its folder is missing |
 | scale (M16) | `scale` names no scale in `profiles/scales.json` (it is then treated as the strictest). An unset scale is a `note`; a set one is `ok` and lists the eight dimensions it drives |
@@ -243,7 +244,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 111 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 112 files, 20 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -379,7 +380,7 @@ Exit codes: `0` all declared models match their class, `1` findings, `2` could n
 
 ## `emberdoor memory candidates`
 
-Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory: the `memory-curator` agent sorts them, and one becomes a fact only after your explicit yes to it. The exception, off until you turn it on with `learning.correctionSessions`: a harmless preference (language, format, naming or tool) you state in that many different sessions [becomes a fact by itself](/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached. `0 candidates pending.` when there are none. See the captured output below.
+Lists pending correction candidates, the sentences `prompt-context` captured from your prompts. They are not memory: the `memory-curator` agent sorts them, and one becomes a fact only after your explicit yes to it. The exception, off until you turn it on with `learning.correctionSessions`: a harmless preference (language, format, naming or tool) you state in that many different sessions [becomes a fact by itself](/en/concepts/memory/#a-correction-you-repeat). Each line says how many sessions it has reached, or that they could not be counted, with the reason. `0 candidates pending.` when there are none. See the captured output below.
 
 ## `emberdoor usage ingest`
 

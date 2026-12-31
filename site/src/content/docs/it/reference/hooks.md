@@ -3,7 +3,7 @@ title: Hook e gate
 description: Ogni hook di Emberdoor — evento, matcher, che cosa blocca, il messaggio esatto che restituisce e il percorso di override documentato.
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 <!-- gen:summary -->
@@ -422,8 +422,8 @@ caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quel
 
 | Script | Legge | Scrive |
 |---|---|---|
-| `session-start.mjs` | `.emberdoor/memory/INDEX.md`, i runbook, il numero di candidati di correzione (e `emberdoor/corrections.key`, che crea quando manca e l'elenco contiene sessioni), `profiles/scales.json` (per la riga di override del modello), branch, stato e ultimo commit di `git` | `INDEX.md` solo se manca; contesto su stdout |
-| `prompt-context.mjs` | il prompt (ignorato sotto i 12 caratteri), i fatti di memoria, i trigger dei runbook | candidati di correzione in `.emberdoor/scratch/corrections/candidates.jsonl` (la frase corrispondente, o solo il tipo di segreto che sembrava contenere, e gli id delle sessioni che l'hanno detta); un fatto, quando la stessa preferenza innocua è stata espressa in `learning.correctionSessions` sessioni, e un hash delle sue parole in `.emberdoor/memory/learned.jsonl`; `emberdoor/corrections.key` nella cartella di impostazioni di Claude Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`), creato quando manca e una correzione viene catturata o ne viene letta una già salvata; contesto su stdout |
+| `session-start.mjs` | `.emberdoor/memory/INDEX.md`, i runbook, il numero di candidati di correzione, `profiles/scales.json` (per la riga di override del modello), branch, stato e ultimo commit di `git` | `INDEX.md` solo se manca; contesto su stdout |
+| `prompt-context.mjs` | il prompt (ignorato sotto i 12 caratteri), i fatti di memoria, i trigger dei runbook | candidati di correzione in `.emberdoor/scratch/corrections/candidates.jsonl` (la frase corrispondente, o solo il tipo di segreto che sembrava contenere, e gli id delle sessioni che l'hanno detta); un fatto, quando la stessa preferenza innocua è stata espressa in `learning.correctionSessions` sessioni, e un hash delle sue parole in `.emberdoor/memory/learned.jsonl`; `emberdoor/corrections.key` nella cartella di impostazioni di Claude Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`), con un `.gitignore` accanto, creato quando una correzione viene catturata, `learning.correctionSessions` è attivo e la chiave manca o è rimasta tronca; contesto su stdout |
 | `guard-bash.mjs` | il comando, `.emberdoor/config.json` e `overrides.json` di ogni `.emberdoor/` che governa | metriche `gate_blocked`, `gate_override_used` |
 | `guard-write.mjs` | il testo scritto, il percorso di destinazione, `.emberdoor/config.json` e `overrides.json`, il registro di lettura della sessione | metriche `gate_blocked`, `gate_escalated`, `gate_override_used` |
 | `connector-gate.mjs` | il nome dello strumento MCP (mai il suo input), `data/outward-tools.json`, `profiles/scales.json`, `.emberdoor/approvals.json` | metriche `gate_escalated`, `gate_blocked` |

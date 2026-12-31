@@ -20,6 +20,7 @@ import { declaredServers, probeServer } from './mcp-probe.mjs';
 import { installedPlugins, isEmberdoor, hookOverlaps, ruleFileAgents, nameCollisions, isOwnPlugin } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
 import { learnedName, refusals, unexplained } from './learning.mjs';
+import { keyStatus, relativeSetting } from './corrections-key.mjs';
 import { connectorDoctorChecks } from './connectors.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -90,6 +91,23 @@ export function refusalChecks(root) {
     status: 'note', label: `${plural(odd.length, 'refused rule', 'refused rules')} with no trace of the rule: not in the facts, not written on this machine, not in the git history`,
     detail: `${odd.map((e) => `${shown(e.fact ?? 'no fact named')}, ${shown(e.on ?? 'no date')}, ${e.words.slice(0, 12)}`).join('\n')}\nIf nobody here refused it, remove the line from ${learnedName(root)}.`,
   }];
+}
+
+/**
+ * The key that tells the sessions of this computer (lib/corrections-key.mjs). While the learning is off nothing
+ * depends on it, so only a key that git could take is named.
+ */
+export function learningKeyChecks({ learning } = {}) {
+  const k = keyStatus();
+  const out = [];
+  if (!k.ignored) out.push({ status: 'note', label: `repeated corrections: ${k.file} has no .gitignore beside it: if that folder is kept in git, the key can reach a commit`, detail: 'The next correction writes one. If the key was already committed, delete the key: the count starts again.' });
+  if (!(learning?.correctionSessions > 0)) return out;
+  const relative = relativeSetting();
+  if (relative) out.push({ status: 'note', label: `CLAUDE_CONFIG_DIR is a relative path (${shown(relative)}), so the learning from corrections keeps its key in ~/.claude instead` });
+  if (k.status === 'ok') return [...out, { status: 'ok', label: 'the sessions of this computer can be counted for repeated corrections' }];
+  if (k.status === 'absent') return [...out, { status: 'ok', label: 'repeated corrections: no session counted yet on this computer; the first correction makes the key' }];
+  const then = k.status === 'short' ? 'the next correction replaces it, and the count starts again' : 'until it is repaired no session counts; the sessions already stored are kept';
+  return [...out, { status: 'cnm', label: `repeated corrections: could-not-measure — ${k.reason}; ${then}` }];
 }
 
 function ruleCheck(ctx) {

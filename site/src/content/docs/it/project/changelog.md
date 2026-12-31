@@ -24,12 +24,26 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - The shell check on Emberdoor's own settings is stricter, so a harmless call can be refused more often. The refusal says
   how to go on with a copy such as `config.json.bak`. It is still a guard, not a wall
   ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
+- `emberdoor/corrections.key`, which the learning from corrections keeps in your Claude Code settings folder, now has a
+  `.gitignore` beside it, so a settings folder kept in git does not take it. A key that is already there gets one at the
+  next correction; if yours is already in a commit, delete it, and only the count of sessions starts again. A relative
+  `CLAUDE_CONFIG_DIR` is no longer followed for this key: it is kept in `~/.claude`, and that count starts again too.
 
 ### Changed
 
+- The key is made only by a correction, and only while `learning.correctionSessions` is on. Before, reading the list of
+  candidates made it too, also with the learning off. A key you already have keeps working, with what it counted
+  ([memory](https://emberdoor.federicocalo.dev/en/concepts/memory/#a-correction-you-repeat)).
 - The refusal of `emberdoor-config-write` now also says how to read a file in another program's folder whose name only
   ends in `.emberdoor`, such as `com.example.emberdoor`: with the Read tool or a plain `cat` (#408). A `python3 -c` or
   `node -e` that names a settings file there is still refused, also when it only reads.
+
+### Fixed
+
+- A `corrections.key` that cannot be read or made is no longer silent: Emberdoor says so when you give a preference that
+  would have counted, and `emberdoor doctor` and `emberdoor memory candidates` give the reason. The sessions already
+  stored are kept, where the next correction used to empty them. A key cut short is replaced; before, it switched the
+  learning off for good.
 
 ## [0.3.9] — 2026-12-31
 
