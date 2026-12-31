@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 `emberdoor-workflow` accompagna una modifica dall'idea al branch unito: concordare che cosa costruire, pianificarlo, scrivere prima il test, trovare la causa di un errore, ottenere una revisione e chiudere il branch. Funziona con qualsiasi linguaggio ed è adatto anche a chi sviluppa da solo. Contiene 1 agente e 7 skill ed è in incubazione (`incubating`).
 
-Queste skill sono consigli. Il plugin non registra alcun hook, quindi nessuna di esse blocca una chiamata a uno strumento.
+Queste skill sono consigli, a livello `warn`. Il plugin non registra alcun hook, quindi nessuna di esse blocca una chiamata a uno strumento.
 
 ## Abilitarlo
 

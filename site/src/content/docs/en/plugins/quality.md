@@ -8,7 +8,7 @@ last_reviewed: "2026-12-08"
 
 `emberdoor-quality` is for engineers who own a test suite, a pipeline or an on-call rota and need to decide what to test and what to leave untested, keep suites green for real reasons, fail the build on a performance regression, and turn user journeys into SLOs with an error-budget policy that has consequences. It ships 6 agents and 5 skills.
 
-Test-first, debugging and completion discipline are Emberdoor's own: each agent and skill states the rule it applies in its own text. No other plugin is needed.
+Test-first, debugging and completion discipline are Emberdoor's own: each agent and skill states the rule it applies in its own text. Test-first and debugging are advice, at `warn`: no gate stops a session that skips them. No other plugin is needed.
 
 ## Enable it
 

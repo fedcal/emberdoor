@@ -8,7 +8,7 @@ last_reviewed: "2026-12-24"
 
 `emberdoor-workflow` takes a change from an idea to a merged branch: agree what to build, plan it, write the test first, find the cause of a failure, get a review and close the branch. It works on any language and suits a developer working alone. It ships 1 agent and 7 skills and is `incubating`.
 
-These skills are advice. The plugin registers no hook, so none of them blocks a tool call.
+These skills are advice, at `warn`. The plugin registers no hook, so none of them blocks a tool call.
 
 ## Enable it
 

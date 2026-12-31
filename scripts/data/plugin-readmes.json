@@ -864,7 +864,7 @@
     }
   },
   "emberdoor-workflow": {
-    "summary": "emberdoor-workflow is a plugin with engineering habits for any stack: shaping a change, planning, test-first work, root-cause debugging, code review and finishing a branch.",
+    "summary": "emberdoor-workflow is a plugin with engineering habits for any stack: shaping a change, planning, test-first work, root-cause debugging, code review and finishing a branch. The skills are advice, at `warn`: none of them blocks a tool call.",
     "forWho": [
       "A solo developer wants an agent that agrees what to build before writing it.",
       "A team wants review findings recorded with what happened to each one.",

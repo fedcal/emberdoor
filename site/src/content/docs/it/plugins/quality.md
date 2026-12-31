@@ -8,7 +8,7 @@ last_reviewed: "2026-12-08"
 
 `emberdoor-quality` serve a chi possiede una suite di test, una pipeline o un turno di reperibilità e deve decidere che cosa testare e che cosa lasciare non testato, mantenere le suite verdi per motivi reali, far fallire la build su una regressione di prestazioni e trasformare i percorsi utente in SLO con una policy di error budget che ha conseguenze. Contiene 6 agenti e 5 skill.
 
-La disciplina di test-first, debug e verifica è propria di Emberdoor: ogni agente e ogni skill scrive nel proprio testo la regola che applica. Non serve nessun altro plugin.
+La disciplina di test-first, debug e verifica è propria di Emberdoor: ogni agente e ogni skill scrive nel proprio testo la regola che applica. Test prima del codice e debug sono consigli, a livello `warn`: nessun gate ferma una sessione che li salta. Non serve nessun altro plugin.
 
 ## Abilitarlo
 

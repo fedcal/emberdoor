@@ -57,3 +57,23 @@ test('no README, home or plugin page presents tdd, design or debug as enforced',
     }
   }
 });
+
+/** The pages that say what the disciplines are, and not only name them in a list. */
+const DESCRIBE = ['README.md', 'README.it.md', 'plugins/emberdoor-workflow/README.md',
+  ...['en', 'it'].flatMap((l) => ['quality', 'workflow'].map((p) => `site/src/content/docs/${l}/plugins/${p}.md`))];
+
+test('where the disciplines are described, they are called advice at `warn`', () => {
+  for (const rel of DESCRIBE) {
+    assert.ok(read(rel).split('\n').some((l) => /\b(advice|consigli)\b/i.test(l) && l.includes('`warn`')), rel);
+  }
+});
+
+test('"rules applied, not suggested" stands only beside the gates that block', () => {
+  for (const rel of PAGES) {
+    for (const section of read(rel).split(/^(?=## )/m)) {
+      if (/^## (The gates|I gate|Rules applied|Regole applicate)/.test(section)) {
+        assert.doesNotMatch(section, /`(tdd|design|debug)`|test-first|\bTDD\b|disciplin/i, rel);
+      } else assert.doesNotMatch(section, /rules applied, not suggested|regole applicate, non suggerite/i, rel);
+    }
+  }
+});
