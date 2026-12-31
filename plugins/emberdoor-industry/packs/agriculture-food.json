@@ -31,7 +31,7 @@
       "fact": "product.physical-actuation",
       "question": "Does it open a valve, start a pump, steer or drop anything?",
       "whoAnswers": "the engineering lead",
-      "changes": "A command that writes to equipment is asked every time."
+      "changes": "A listed command that writes to equipment is asked every time; one that is not on the list is not."
     }
   ],
   "references": [
@@ -74,7 +74,8 @@
       "edition": "unknown",
       "searched": [
         "https://www.fao.org/fao-who-codexalimentarius/codex-texts/codes-of-practice/en/: page read, it states no edition"
-      ]
+      ],
+      "note": "Not established: on 2026-12-31 the address led to the home page of codex.fao.org, so the reading cannot be repeated."
     },
     {
       "id": "iso22000",

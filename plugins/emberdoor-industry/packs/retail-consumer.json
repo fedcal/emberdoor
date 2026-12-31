@@ -65,36 +65,30 @@
     },
     {
       "id": "gs1",
-      "designation": "GS1 standards",
+      "designation": "GS1 General Specifications",
       "publisher": "GS1",
-      "source": "https://www.gs1.org/standards",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://www.gs1.org/standards: page read, it states no edition"
-      ]
+      "source": "https://ref.gs1.org/standards/genspecs/",
+      "checkedOn": "2026-12-31",
+      "edition": "Release 26.0, ratified January 2026",
+      "note": "Section 7.9.1 has the rule of the check digit, used by the check of GTIN and SSCC codes."
     },
     {
       "id": "gpsr",
-      "designation": "General Product Safety Regulation (Commission page)",
-      "publisher": "European Commission",
-      "source": "https://commission.europa.eu/business-economy-euro/product-safety-and-requirements/product-safety/general-product-safety-regulation_en",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://commission.europa.eu/business-economy-euro/product-safety-and-requirements/product-safety/general-product-safety-regulation_en: not found (HTTP 404)"
-      ]
+      "designation": "General Product Safety Regulation",
+      "publisher": "European Union",
+      "source": "http://publications.europa.eu/resource/celex/32023R0988",
+      "checkedOn": "2026-12-31",
+      "edition": "Regulation (EU) 2023/988, 10 May 2023, as published",
+      "note": "The text as published, not a consolidated version. The Commission page of 2026-12-08 answered 404."
     },
     {
       "id": "espr",
-      "designation": "Ecodesign for Sustainable Products Regulation (Commission page)",
-      "publisher": "European Commission",
-      "source": "https://commission.europa.eu/energy-climate-change-environment/standards-tools-and-labels/products-labelling-rules-and-requirements/ecodesign-sustainable-products-regulation_en",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://commission.europa.eu/energy-climate-change-environment/standards-tools-and-labels/products-labelling-rules-and-requirements/ecodesign-sustainable-products-regulation_en: not found (HTTP 404)"
-      ]
+      "designation": "Ecodesign for Sustainable Products Regulation",
+      "publisher": "European Union",
+      "source": "http://publications.europa.eu/resource/celex/32024R1781",
+      "checkedOn": "2026-12-31",
+      "edition": "Regulation (EU) 2024/1781, 13 June 2024, as published",
+      "note": "The text as published, not a consolidated version. The Commission page of 2026-12-08 answered 404."
     }
   ],
   "records": [

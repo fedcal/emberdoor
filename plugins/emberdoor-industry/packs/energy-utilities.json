@@ -35,7 +35,7 @@
       "fact": "product.physical-actuation",
       "question": "Can it switch, charge, open or close anything, or only read?",
       "whoAnswers": "the engineering lead",
-      "changes": "A command that writes to equipment is asked every time."
+      "changes": "A listed command that writes to equipment is asked every time; one that is not on the list is not."
     }
   ],
   "references": [

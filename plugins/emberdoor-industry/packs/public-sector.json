@@ -144,11 +144,9 @@
       "designation": "FedRAMP",
       "publisher": "US General Services Administration",
       "source": "https://www.fedramp.gov/",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://www.fedramp.gov/: page read, it states no edition"
-      ]
+      "checkedOn": "2026-12-31",
+      "edition": "Consolidated Rules for 2026 (June 2026); Rev. 5 baselines (May 2023)",
+      "note": "The site names both. Which one a service follows is a fact of its authorisation."
     },
     {
       "id": "eidas",

@@ -6,8 +6,11 @@
  *   containerProblem(text)  ISO 6346 freight-container number, four letters and seven digits
  *
  * A right check digit says that the code was typed without a slip. It does not say who the code belongs to.
- * Container rule read on 2026-12-31 at https://www.bic-code.org/check-digit-calculator/.
- * The GS1 page answered 403 to this reader, so its rule is written from common knowledge and tested on public codes.
+ * GTIN and SSCC: GS1 General Specifications, Release 26.0 (ratified January 2026), section 7.9.1, tables 7-8 and 7-9,
+ * read on 2026-12-31 at https://ref.gs1.org/standards/genspecs/.
+ * Containers: https://www.bic-code.org/check-digit-calculator/ gives the format and says that a check digit exists. The
+ * arithmetic (letter values, powers of 2, modulo 11) is not established: no official text that can be read was found.
+ * Secondary sources agree with it, and it is tested on public codes.
  */
 const digits = (s) => String(s ?? '').replace(/[\s-]/g, '');
 const mod10 = (code) => { const sum = [...code.slice(0, -1)].reverse().reduce((n, d, i) => n + Number(d) * (i % 2 ? 1 : 3), 0); return (10 - (sum % 10)) % 10; };

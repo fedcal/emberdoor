@@ -44,7 +44,7 @@ describe('exchange, code systems, validator (REQ-CONS-IND-031 to -033)', () => {
   test('another version than the rule names gives both versions and both sources, and chooses none', async () => {
     const r = await row(make({ 'docs/exchange-standards.csv': 'context,standard,version\nUS-certified,HL7 FHIR,R5\n' }), 'h19');
     assert.equal(r.state, 'present');
-    assert.match(texts(r), /implements 5\.0\.0; the rule for this context names HL7 FHIR Release 4\.0\.1 \(https:\/\/www\.ecfr\.gov[\s\S]*hl7\.org\/fhir/);
+    assert.match(texts(r), /implements 5\.0\.0; the rule for this context names HL7 FHIR Release 4\.0\.1 \(https:\/\/www\.govinfo\.gov[\s\S]*hl7\.org\/fhir/);
     assert.equal(texts(await row(make({ 'docs/exchange-standards.csv': 'context,standard,version\nUSA,FHIR,4.0.1\n' }), 'h19')), '');
   });
   test('a market the pack knows nothing about is said, not passed over', async () => {

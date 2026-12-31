@@ -25,7 +25,7 @@
       "fact": "product.physical-actuation",
       "question": "Can it write to a vehicle bus, or only read?",
       "whoAnswers": "the engineering lead",
-      "changes": "A command that writes to a bus is asked every time."
+      "changes": "A listed command that writes to a bus is asked every time; one that is not on the list is not."
     },
     {
       "fact": "product.safety-function",
@@ -168,14 +168,12 @@
     },
     {
       "id": "unece",
-      "designation": "UN vehicle regulations on cybersecurity and software update",
+      "designation": "UN Regulations No 155 (cybersecurity) and No 156 (software update)",
       "publisher": "UNECE",
-      "source": "https://unece.org/transport/vehicle-regulations",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://unece.org/transport/vehicle-regulations: refused (HTTP 403)"
-      ]
+      "source": "http://publications.europa.eu/resource/celex/42021X0387",
+      "checkedOn": "2026-12-31",
+      "edition": "as published in OJ L 82, 9.3.2021 (No 155 p. 30, No 156 p. 60)",
+      "note": "No 156 is CELEX 42021X0388. The Official Journal says that only the UN texts have legal effect and that their status is in document TRANS/WP.29/343; later amendments were not read."
     }
   ],
   "records": [

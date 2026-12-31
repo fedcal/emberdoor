@@ -27,7 +27,7 @@
       "fact": "product.physical-actuation",
       "question": "Can this software cause motion, force, heat or electrical energy in the physical world?",
       "whoAnswers": "the engineering lead",
-      "changes": "Commands that can reach a machine are asked every time; the test, hazard and simulation records apply."
+      "changes": "The listed commands that can reach a machine are asked every time, and one that is not on the list is not; the test, hazard and simulation records apply."
     },
     {
       "fact": "product.safety-function",
@@ -112,7 +112,7 @@
       "title": "Regulation (EU) 2023/1230 on machinery, as published",
       "source": "http://publications.europa.eu/resource/celex/32023R1230",
       "checkedOn": "2026-12-08",
-      "note": "Read with its corrigendum: the published text gives other dates."
+      "note": "Read with its corrigendum: the published text gives other dates. Changed since by Regulations (EU) 2026/1744 and 2026/2810, which leave the application date as it is; some articles applied earlier (Article 54)."
     },
     {
       "id": "machinery-corrigendum",
@@ -267,7 +267,8 @@
       "edition": "unknown",
       "searched": [
         "https://www.osha.gov/robotics/standards: read only as ANSI/ISO 12100-2012, the US adoption OSHA names; ISO refused (HTTP 403)"
-      ]
+      ],
+      "note": "Not established: a second reading on 2026-12-31 was refused (HTTP 403), so what OSHA says here was read once."
     },
     {
       "id": "iso-10218",
@@ -278,7 +279,8 @@
       "edition": "unknown",
       "searched": [
         "https://www.osha.gov/robotics/standards: named by OSHA without an edition; ISO refused (HTTP 403)"
-      ]
+      ],
+      "note": "Not established: a second reading on 2026-12-31 was refused (HTTP 403), so what OSHA says here was read once."
     },
     {
       "id": "iso-13849-1",
@@ -297,8 +299,11 @@
       "publisher": "ISO",
       "source": "https://www.osha.gov/robotics/standards",
       "checkedOn": "2026-12-08",
-      "edition": "2016",
-      "note": "As named by OSHA; ISO's own page was not read."
+      "edition": "unknown",
+      "note": "Not established: no page that can be read again states the edition.",
+      "searched": [
+        "https://www.osha.gov/robotics/standards: named by OSHA as the 2016 text on 2026-12-08; a second reading on 2026-12-31 was refused (HTTP 403); ISO refused (HTTP 403)"
+      ]
     },
     {
       "id": "misra",
@@ -1213,11 +1218,11 @@
     "never": [
       "certifies that a machine is safe",
       "states a performance level, an integrity level or a conformity",
-      "moves a physical system without a person's answer",
+      "starts a listed command that can reach a machine without a person's answer",
       "proposes a stop time, a force or a speed limit"
     ],
     "notCovered": [
-      "Aviation law: no source could be read.",
+      "Aviation law. The EU texts can be read (Regulations (EU) 2018/1139, 2019/945 and 2019/947, CELEX 32018R1139, 32019R0945 and 32019R0947 at the Publications Office), and no control was made from them.",
       "Electrical installation.",
       "The behaviour of hardware: only files and results are seen."
     ]

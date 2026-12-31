@@ -89,14 +89,12 @@
     },
     {
       "id": "gs1",
-      "designation": "GS1 standards",
+      "designation": "GS1 General Specifications",
       "publisher": "GS1",
-      "source": "https://www.gs1.org/standards",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://www.gs1.org/standards: page read, it states no edition"
-      ]
+      "source": "https://ref.gs1.org/standards/genspecs/",
+      "checkedOn": "2026-12-31",
+      "edition": "Release 26.0, ratified January 2026",
+      "note": "Section 7.9.1 has the rule of the check digit, used by the check of GTIN and SSCC codes."
     },
     {
       "id": "imo",

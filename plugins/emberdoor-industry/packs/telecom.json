@@ -68,11 +68,9 @@
       "designation": "3GPP releases",
       "publisher": "3GPP",
       "source": "https://www.3gpp.org/specifications-technologies/releases",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://www.3gpp.org/specifications-technologies/releases: page read, it states no edition"
-      ]
+      "checkedOn": "2026-12-31",
+      "edition": "Release 18 frozen, Releases 19 and 20 open",
+      "note": "The page lists every release with its status. The release a product follows is a fact of that product."
     },
     {
       "id": "etsi",

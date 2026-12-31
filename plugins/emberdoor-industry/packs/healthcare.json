@@ -25,7 +25,7 @@
   "questions": [
     {
       "fact": "product.medical-purpose",
-      "question": "Do you, as the party placing this software on the market, intend it for a medical purpose: diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease?",
+      "question": "Do you, as the party placing this software on the market, intend it for a medical purpose: diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease; the same, or compensation, for an injury or a disability; the study or change of the body or of a process in it; information from samples of the body?",
       "whoAnswers": "the product owner",
       "changes": "Yes or unknown: the device-software records apply and decisions D1 to D3 are open. No, decided by a named person: they do not apply."
     },
@@ -140,26 +140,26 @@
     {
       "id": "cfr-21-11",
       "title": "21 CFR Part 11, Electronic Records; Electronic Signatures",
-      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-21.xml?part=11",
-      "checkedOn": "2026-12-08"
+      "source": "https://www.govinfo.gov/bulkdata/ECFR/title-21/ECFR-title21.xml",
+      "checkedOn": "2026-12-31"
     },
     {
       "id": "cfr-21-820",
       "title": "21 CFR Part 820, Quality Management System Regulation",
-      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-21.xml?part=820",
-      "checkedOn": "2026-12-08"
+      "source": "https://www.govinfo.gov/bulkdata/ECFR/title-21/ECFR-title21.xml",
+      "checkedOn": "2026-12-31"
     },
     {
       "id": "cfr-45-170",
       "title": "45 CFR § 170.215, standards for health-information exchange",
-      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-45.xml?part=170&section=170.215",
-      "checkedOn": "2026-12-08"
+      "source": "https://www.govinfo.gov/bulkdata/ECFR/title-45/ECFR-title45.xml",
+      "checkedOn": "2026-12-31"
     },
     {
       "id": "cfr-45-164",
       "title": "45 CFR Part 164, Security and Privacy; de-identification in § 164.514(a) and (b)",
-      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-45.xml?part=164",
-      "checkedOn": "2026-12-08"
+      "source": "https://www.govinfo.gov/bulkdata/ECFR/title-45/ECFR-title45.xml",
+      "checkedOn": "2026-12-31"
     },
     {
       "id": "mhra",
@@ -282,8 +282,8 @@
       "id": "iec-tr-80002-1",
       "designation": "IEC TR 80002-1",
       "publisher": "IEC",
-      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=14971",
-      "checkedOn": "2026-12-08",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=80002",
+      "checkedOn": "2026-12-31",
       "edition": "Edition 1.0, 2009-09",
       "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
     },
@@ -291,8 +291,8 @@
       "id": "aami-cr34971",
       "designation": "AAMI CR34971",
       "publisher": "AAMI",
-      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=14971",
-      "checkedOn": "2026-12-08",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=34971",
+      "checkedOn": "2026-12-31",
       "edition": "2022",
       "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
     },
@@ -309,8 +309,8 @@
       "id": "aami-tir57",
       "designation": "AAMI TIR57",
       "publisher": "AAMI",
-      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/search.cfm",
-      "checkedOn": "2026-12-08",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=TIR57",
+      "checkedOn": "2026-12-31",
       "edition": "2016",
       "note": "Edition as listed in the FDA database of recognised consensus standards; the publisher's own page was not read."
     },
@@ -318,8 +318,8 @@
       "id": "iso-iec-29147",
       "designation": "ISO/IEC 29147",
       "publisher": "ISO and IEC",
-      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/search.cfm",
-      "checkedOn": "2026-12-08",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=29147",
+      "checkedOn": "2026-12-31",
       "edition": "First edition, 2014-02-15",
       "note": "The edition the FDA recognises; whether a later one exists was not read."
     },
@@ -327,8 +327,8 @@
       "id": "iso-iec-30111",
       "designation": "ISO/IEC 30111",
       "publisher": "ISO and IEC",
-      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/search.cfm",
-      "checkedOn": "2026-12-08",
+      "source": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfStandards/results.cfm?start_search=1&referencenumber=30111",
+      "checkedOn": "2026-12-31",
       "edition": "First edition, 2013-11-01 (R2019)",
       "note": "The edition the FDA recognises; whether a later one exists was not read."
     },
@@ -376,11 +376,9 @@
       "designation": "International Classification of Diseases",
       "publisher": "World Health Organization",
       "source": "https://www.who.int/standards/classifications/classification-of-diseases",
-      "checkedOn": "2026-12-08",
-      "edition": "unknown",
-      "searched": [
-        "https://www.who.int/standards/classifications/classification-of-diseases: page read, it states no edition"
-      ]
+      "checkedOn": "2026-12-31",
+      "edition": "ICD-11, in effect from January 2022",
+      "note": "WHO names ICD-11 as the current revision. The revision a system codes in is a fact of that system."
     },
     {
       "id": "loinc",
@@ -1069,7 +1067,7 @@
   "decisions": [
     {
       "id": "d1",
-      "question": "What is this software intended for? Is it a medical purpose: diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease?",
+      "question": "What is this software intended for? Is it a medical purpose: diagnosis, prevention, monitoring, prediction, prognosis, treatment or alleviation of disease; the same, or compensation, for an injury or a disability; the study or change of the body or of a process in it; information from samples of the body?",
       "ownerRole": "product owner",
       "answers": [
         "no-medical-purpose",
@@ -1373,8 +1371,8 @@
       "title": "US medical-device route",
       "decision": "d3",
       "answer": "us-device-route",
-      "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-21.xml?part=820",
-      "checkedOn": "2026-12-08",
+      "source": "https://www.govinfo.gov/bulkdata/ECFR/title-21/ECFR-title21.xml",
+      "checkedOn": "2026-12-31",
       "note": "Labels only. FDA guidance pages answered 404 to this reader, so the content of a submission is not listed.",
       "documents": [
         {
@@ -1508,8 +1506,8 @@
           "standard": "fhir",
           "version": "4.0.1",
           "wording": "HL7 FHIR Release 4.0.1",
-          "source": "https://www.ecfr.gov/api/versioner/v1/full/2026-12-04/title-45.xml?part=170&section=170.215",
-          "checkedOn": "2026-12-08"
+          "source": "https://www.govinfo.gov/bulkdata/ECFR/title-45/ECFR-title45.xml",
+          "checkedOn": "2026-12-31"
         }
       ],
       "publisher": [
@@ -1622,6 +1620,7 @@
       "says that software is safe, validated or compliant"
     ],
     "notCovered": [
+      "The addresses that mark ICD-10, ICD-11 and ATC codes: not established, the terminology pages opened on 2026-12-31 did not show them. A data set that uses another address is not recognised.",
       "US healthcare rules (HIPAA): the legal pack holds three controls; the research toward a full pack is not finished.",
       "Rules on promoting medicines and devices.",
       "Prices, reimbursement and procurement of health services.",
