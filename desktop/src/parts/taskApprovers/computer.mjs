@@ -11,7 +11,7 @@ import { CommandError } from '../../core/command-error.mjs';
 import { readText, valueOf } from '../../core/json-text.mjs';
 import { limited } from '../../core/limit.mjs';
 import { plain } from '../../core/plain.mjs';
-import { approversIn, comparedWith, nextApproversText } from '../../core/tasks/approvers-file.mjs';
+import { approversIn, comparedWith, isToTell, nextApproversText } from '../../core/tasks/approvers-file.mjs';
 import { RULES_NAME, SHAPES } from '../../core/tasks/rules.mjs';
 
 /** A reading, and a difference, ask the remote and sign in as the person. */
@@ -92,15 +92,28 @@ const questionOf = (asked) => ({ file, added, removed }) => ({
     asked.approvers.length > 0 ? ['confirm.taskApprovers.approvers', { people: called(asked.rows, asked.approvers) }]
       : [asked.others > 0 ? 'confirm.taskApprovers.nobody-here' : 'confirm.taskApprovers.nobody'],
     ...(asked.others > 0 ? [['confirm.taskApprovers.others', { count: asked.others }]] : []),
-    ...(['other', 'damaged'].includes(asked.says) ? [[`confirm.taskApprovers.main.${asked.says}`]] : []),
+    ...(isToTell(asked.says) ? [[`confirm.taskApprovers.main.${asked.says}`]] : []),
     ['confirm.taskApprovers.counts'],
   ],
 });
 
+/**
+ * Writes the difference `asked` after a yes: `{ outcome, main }`, with the main branch as it was last read. The difference may
+ * have been there for hours, and then the question as well, so that branch is read once more.
+ */
+async function written({ mainBranchFile, projectFileWriter }, asked) {
+  let main = asked.main;
+  const { outcome } = await projectFileWriter.confirm(asked.folder, asked.id, questionOf(asked), async () => {
+    main = await mainBranchFile.read(asked.folder, RULES_NAME);
+    return isUnchanged(asked.main, main);
+  });
+  return { outcome, main };
+}
+
 function createPage(given, used) {
   const { mainBranchFile, projectFileWriter } = used;
   /** What the last page was made from, what was last shown of it, and what was last written. */
-  let [seen, shown, written] = [null, null, null];
+  let [seen, shown, saved] = [null, null, null];
 
   async function read(folder) {
     seen = null;
@@ -131,21 +144,16 @@ function createPage(given, used) {
   async function save(folder, id) {
     const asked = shown;
     if (!asked || asked.id !== id || asked.folder !== folder) return { outcome: 'stale' };
-    let main = asked.main;
-    // The difference, and then the question, may have been there for hours.
-    const { outcome } = await projectFileWriter.confirm(folder, id, questionOf(asked), async () => {
-      main = await mainBranchFile.read(folder, RULES_NAME);
-      return isUnchanged(asked.main, main);
-    });
+    const { outcome, main } = await written(used, asked);
     if (outcome === 'held') { if (shown === asked) shown = null; return { outcome, main: shownOf(main, asked.before) }; }
-    if (outcome === 'written') written = { folder, text: asked.next };
+    if (outcome === 'written') saved = { folder, text: asked.next };
     return { outcome };
   }
 
   /** Whether what was written here has arrived on the main branch. */
   async function look(folder) {
     const main = await mainBranchFile.read(folder, RULES_NAME);
-    const same = main.state === 'read' && written?.folder === folder ? main.text === written.text : null;
+    const same = main.state === 'read' && saved?.folder === folder ? main.text === saved.text : null;
     return { state: main.state, branch: main.branch ?? null, same };
   }
 

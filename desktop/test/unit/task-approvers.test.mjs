@@ -145,6 +145,17 @@ describe('who approves, on the side of the computer', () => {
     }
   });
 
+  test('another difference made while the first waits for its yes: the first writes nothing, the second can be saved', async () => {
+    let second = null;
+    const it = await app({ during: async () => { second ??= await it.run('preview', { members: ['2'], approvers: ['2'] }); } });
+    await it.run('read');
+    const first = await it.run('preview', { members: ['1'], approvers: ['1'] });
+    assert.deepEqual(await it.run('save', { id: first.id }), { outcome: 'not-shown' });
+    assert.equal(await it.written(), null);
+    assert.deepEqual(await it.run('save', { id: second.id }), { outcome: 'written' });
+    assert.deepEqual(JSON.parse(await it.written()).members, [github('2')]);
+  });
+
   test('a no asks the remote nothing', async () => {
     const it = await app({ answer: false });
     await it.run('read');

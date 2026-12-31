@@ -2,7 +2,9 @@ import { definePart } from '../../core/part.mjs';
 import words from './words.mjs';
 
 const merged = (kit, next) => kit.change({ taskApprovers: { ...kit.get().taskApprovers, ...next } });
-const sayOutcome = (kit, outcome) => kit.say(`taskApprovers.said.${['cancelled', 'nothing', 'stale', 'held'].includes(outcome) ? outcome : 'refused'}`);
+const SAID = Object.freeze({ cancelled: 'cancelled', nothing: 'nothing', stale: 'stale', held: 'held', 'not-shown': 'stale', changed: 'stale' });
+/** `not-shown`: another difference was made meanwhile. `changed` is said only while there is no page to show it on. */
+const sayOutcome = (kit, outcome) => kit.say(`taskApprovers.said.${SAID[outcome] ?? 'refused'}`);
 /** The page with the main branch as it is now. A file there and none in the folder: the folder is behind. */
 const withMain = (page, main) => ({ ...page, main, behind: !page.exists && main.state === 'read' });
 const FRESH = Object.freeze({ review: null, stored: false, refused: false, looked: null });
@@ -13,7 +15,8 @@ async function load(kit, keep = null) {
   if (!project) return;
   kit.change({ taskApprovers: null });
   const reply = await kit.request('taskApprovers.read', { project: project.path });
-  if (kit.get().project !== project) return;
+  // What was saved during the reading stays on the page: this may be the file from before.
+  if (kit.get().project !== project || kit.get().taskApprovers?.stored) return;
   const page = reply.ok ? reply.data : { state: 'failed', error: reply.error };
   const listed = (ids) => ids.filter((id) => page.rows?.some((row) => row.id === id));
   const chosen = keep ? { members: listed(keep.members), approvers: listed(keep.approvers) } : page.chosen ?? { members: [], approvers: [] };
@@ -31,9 +34,10 @@ export function ticked({ members, approvers }, id, { isIn, isOk }) {
 async function preview(kit) {
   const { project, taskApprovers: { chosen } } = kit.get();
   await kit.act('taskApprovers.preview', { project: project.path, members: chosen.members, approvers: chosen.approvers }, (review) => {
-    // A tick made meanwhile: the difference is of another choice than the one on the page.
-    if (kit.get().taskApprovers?.chosen !== chosen) return;
-    const { page } = kit.get().taskApprovers;
+    const now = kit.get().taskApprovers;
+    // A tick, or a save, made meanwhile: the difference is of another choice than the one on the page.
+    if (now?.chosen !== chosen || now.stored) return;
+    const { page } = now;
     if (review.outcome === 'held') merged(kit, { page: withMain(page, review.main) });
     else if (review.outcome === 'shown') merged(kit, { review, page: withMain(page, review.main) });
     else if (review.outcome === 'changed') merged(kit, { refused: true });
@@ -41,13 +45,16 @@ async function preview(kit) {
   });
 }
 
+/** The page can be used while this goes on: what is shown as saved is what the difference was made of, and never a later tick. */
 async function save(kit) {
-  const { project, taskApprovers: { review } } = kit.get();
+  const { project, taskApprovers: { page, chosen, review } } = kit.get();
   await kit.act('taskApprovers.save', { project: project.path, id: review.id }, ({ outcome, main }) => {
-    if (outcome === 'written') merged(kit, { stored: true });
-    else if (outcome === 'changed') merged(kit, { refused: true });
-    else if (outcome === 'held') { merged(kit, { review: null, page: withMain(kit.get().taskApprovers.page, main) }); sayOutcome(kit, outcome); }
-    else sayOutcome(kit, outcome);
+    if (outcome === 'written') { kit.change({ taskApprovers: { ...FRESH, page, chosen, stored: true } }); return; }
+    const now = kit.get().taskApprovers;
+    if (now && outcome === 'changed') { merged(kit, { refused: true }); return; }
+    // While the page is read again there is none to change, and the reading shows how things are.
+    if (now && outcome === 'held') merged(kit, { review: null, page: withMain(now.page, main) });
+    sayOutcome(kit, outcome);
   });
 }
 

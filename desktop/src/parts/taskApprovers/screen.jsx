@@ -1,4 +1,4 @@
-import { isListedPlatform } from '../../core/tasks/approvers-file.mjs';
+import { isListedPlatform, isToTell } from '../../core/tasks/approvers-file.mjs';
 import { PLATFORM_NAMES } from '../../core/tasks/write-dialog.mjs';
 import { Badge, Button, Code, Difference, ExampleNote, Facts, List, Message, OpenProject, Panel, Panels, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -148,7 +148,7 @@ function Review({ page, chosen, review }) {
       </NextBand>
       <Panels>
         <Panel as="main">
-          {['other', 'damaged'].includes(page.main.says) && <MainBranch page={page} />}
+          {isToTell(page.main.says) && <MainBranch page={page} />}
           {chosen.approvers.length === 0 && <Message tone="warning">{meaning({ rows: page.rows, chosen, count: page.otherApprovers }, t)[1]}</Message>}
           <Section id="approvers-file" title={t(review.creates ? 'taskApprovers.file.new' : 'taskApprovers.file.changes')}>
             <Code framed>{`${review.folder}/tasks.json`}</Code>

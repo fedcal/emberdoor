@@ -45,6 +45,9 @@ export function comparedWith(text, onMain) {
   return here && ['members', 'approvers'].every((list) => keysOf(here[list]) === keysOf(there[list])) ? 'same' : 'other';
 }
 
+/** Whether that is something to tell the person about, over the difference and in the question of the system. */
+export const isToTell = (says) => ['other', 'damaged'].includes(says);
+
 /** What was there and is still chosen keeps its place; what is new comes after. */
 function merged(before, chosen) {
   const staying = before.filter((one) => !isGithub(one) || chosen.includes(one.accountId));

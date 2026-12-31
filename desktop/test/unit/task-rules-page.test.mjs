@@ -13,12 +13,14 @@ const RULES = ANSWERS['taskRules.read'];
 const PEOPLE = ANSWERS['taskApprovers.read'];
 const SHOWN = { outcome: 'shown', id: 4, main: { state: 'absent', branch: 'main', says: null }, folder: '.emberdoor', creates: true, added: 3, removed: 0, lines: [{ kind: 'added', text: '"accountId": "1001"', line: 2 }] };
 
-async function open(page, answers = {}, language = 'en') {
+/** `inOrder`: answers given one after the other, for a command that is asked more than once. */
+async function open(page, answers = {}, language = 'en', inOrder = {}) {
   const asked = [];
+  const turns = Object.fromEntries(Object.entries(inOrder).map(([command, all]) => [command, [...all]]));
   const replies = { 'app.state': { settings: defaultPreferences(language), person: '', version: '0.0.0', project: null }, 'project.choose': { name: 'orders', path: '/work/orders' }, ...ANSWERS, ...answers };
   const ask = async (command, input) => {
     asked.push([command, input]);
-    const data = replies[command];
+    const data = turns[command]?.length > 0 ? await turns[command].shift() : replies[command];
     return data?.error ? { ok: false, error: data.error } : { ok: true, data: command === 'settings.change' ? input : data };
   };
   const session = createSession({ ask, parts: EVERY_PART });
@@ -112,6 +114,55 @@ describe('the window of who approves', () => {
     session.tickApprover('1001', { isIn: true, isOk: false });
     await session.previewApprovers();
     assert.deepEqual([view().review, view().page.behind], [null, true]);
+  });
+  test('going back while the save is still going on: what is shown as saved are the people of the file, not later ticks', async () => {
+    const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'written' } });
+    session.tickApprover('1001', { isIn: true, isOk: true });
+    await session.previewApprovers();
+    const going = session.saveApprovers();
+    session.leaveApprovers();
+    session.tickApprover('1001', { isIn: false, isOk: false });
+    session.tickApprover('1002', { isIn: true, isOk: true });
+    await going;
+    assert.deepEqual([view().stored, view().chosen], [true, { members: ['1001'], approvers: ['1001'] }]);
+  });
+  test('an answer about another difference does not take the place of what was saved', async () => {
+    for (const late of [{ ...SHOWN, id: 5 }, { outcome: 'changed' }, { outcome: 'held', main: { state: 'not-fetched', branch: 'main', says: null } }]) {
+      let answer;
+      const answers = { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'written' } };
+      const { session, view } = await open('taskApprovers', answers, 'en', { 'taskApprovers.preview': [SHOWN, new Promise((resolve) => { answer = resolve; })] });
+      session.tickApprover('1001', { isIn: true, isOk: true });
+      await session.previewApprovers();
+      const saving = session.saveApprovers();
+      session.leaveApprovers();
+      const showing = session.previewApprovers();
+      await saving;
+      answer(late);
+      await showing;
+      assert.deepEqual([view().stored, view().review, view().refused, view().page.main], [true, null, false, SHOWN.main], late.outcome);
+    }
+  });
+  test('a save that ends while the page is read again leaves a page that can be drawn', async () => {
+    for (const [reply, stored] of [[{ outcome: 'written' }, true], [{ outcome: 'changed' }, false], [{ outcome: 'held', main: { state: 'read', branch: 'main', says: 'other' } }, false]]) {
+      let answer;
+      const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': reply }, 'en', { 'taskApprovers.read': [PEOPLE, new Promise((resolve) => { answer = resolve; })] });
+      session.tickApprover('1001', { isIn: true, isOk: true });
+      await session.previewApprovers();
+      const saving = session.saveApprovers();
+      const reading = session.readApproversAgain();
+      await saving;
+      assert.ok(view() === null || view().page, `${reply.outcome}: nothing is drawn without a page`);
+      answer(PEOPLE);
+      await reading;
+      assert.deepEqual([view().stored, view().page.state], [stored, 'read'], reply.outcome);
+    }
+  });
+  test('a save of a difference that is not the last one any more says that the page is out of date', async () => {
+    const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'not-shown' } });
+    session.tickApprover('1001', { isIn: true, isOk: false });
+    await session.previewApprovers();
+    await session.saveApprovers();
+    assert.deepEqual([session.getState().status.key, view().stored], ['taskApprovers.said.stale', false]);
   });
   test('a file that appeared is said, and reading it keeps the ticks', async () => {
     const { session, view } = await open('taskApprovers', { 'taskApprovers.preview': SHOWN, 'taskApprovers.save': { outcome: 'changed' } });
