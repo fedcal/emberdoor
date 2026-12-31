@@ -95,5 +95,10 @@ export function readLayers(root, seam = {}) {
       const [layer, value] = order.find(([, v]) => v !== undefined) ?? [null, undefined];
       return { value, layer, locked };
     },
+    /** What the person said, whatever the project says: for a choice about their own documents and questions. A lock leaves it unset. */
+    own(key) {
+      const mine = team.some((raw) => locks(raw.locks, key)) ? [layers.managed] : [layers.managed, layers.local, layers.global];
+      return mine.map((l) => at(l, key)).find((v) => v !== undefined);
+    },
   };
 }

@@ -12,7 +12,7 @@
  * https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create
  */
 import path from 'node:path';
-import { authorise, destination, NotSent, setting } from './consent.mjs';
+import { authorise, credential, destination, NotSent, setting } from './consent.mjs';
 import { request } from './net.mjs';
 import { needsState } from '../sources.mjs';
 import { conceptGraph, writeConcepts } from '../concepts.mjs';
@@ -67,14 +67,12 @@ export async function read(root, files, options, { out, seam }) {
   if (!provider) throw new NotSent(`"provider" must be one of ${Object.keys(PROVIDERS).join(', ')}`);
   if (typeof conf.model !== 'string' || !/^[\w.:/@-]{1,120}$/.test(conf.model)) throw new NotSent('"model" must name the model to ask: none is chosen for you');
   if (conf.cachePrompt && !provider.cache) throw new NotSent(`"cachePrompt" has no effect with ${conf.provider} here: remove it`);
-  if (conf.keyEnv !== undefined && !/^[A-Za-z_][A-Za-z0-9_]*$/.test(conf.keyEnv)) throw new NotSent('"keyEnv" must be the name of an environment variable, not the key');
+  const secret = credential(conf, 'keyEnv');
   needsState(root);
   const found = texts(root, files);
   const size = found.reduce((n, f) => n + f.text.length, 0);
-  await authorise({ root, id: 'model', to: url.origin, sends: `the whole text of ${found.length} file(s), ${size} characters, to the model ${conf.model}`, details: [...found.map((f) => f.rel), conf.keyEnv ? `signs in with the value of ${conf.keyEnv}, which is not shown; the provider may charge for it` : 'signs in with no key'], out, seam });
-  const key = conf.keyEnv ? (seam.env ?? process.env)[conf.keyEnv] : null;
-  if (conf.keyEnv && !key) throw new NotSent(`nothing was sent: the variable ${conf.keyEnv} is not set`);
-  if (key && url.protocol === 'http:' && !/^(?:localhost|127(?:\.\d+){3}|\[::1\])$/.test(url.hostname)) throw new NotSent('nothing was sent: http would carry the key in clear text');
+  await authorise({ root, id: 'model', to: url.origin, sends: `the whole text of ${found.length} file(s), ${size} characters, to the model ${conf.model}`, details: [...found.map((f) => `${f.rel} (${f.text.length} characters, sha256 ${f.sha256.slice(0, 12)})`), 'names and addresses of people in the text go too, and what was sent cannot be called back', conf.keyEnv ? `signs in with the value of ${conf.keyEnv}, which is not shown; the provider may charge for it` : 'signs in with no key'], out, seam });
+  const key = secret.read(seam.env ?? process.env);
   const read1 = [];
   for (const f of found) {
     const res = await request(new URL(provider.path(conf.model), url), { method: 'POST', headers: { 'content-type': 'application/json', ...provider.headers(key) }, body: JSON.stringify(provider.body(conf.model, f.text, conf.cachePrompt === true)), allowed: () => true, ms: 120_000 });

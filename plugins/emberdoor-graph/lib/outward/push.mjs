@@ -8,25 +8,15 @@
  *
  * Every statement is a MERGE, so running a push again is safe. A batch whose answer never came may or may not be in
  * the database, and the message says so. Nothing is retried here. The credential is read from the variables the
- * setting names, after the capability is on, and is never printed or written.
+ * setting names, after the person said yes, and is never printed or written.
  */
-import { authorise, destination, NotSent, setting } from './consent.mjs';
+import { authorise, credential, destination, NotSent, setting } from './consent.mjs';
 import { connect, LIMITS, request } from './net.mjs';
 import { currentGraph } from '../current.mjs';
 import { literal, projectName, statements } from '../notes.mjs';
 
 const NAME = /^[A-Za-z][A-Za-z0-9._-]{0,63}$/;
-const secret = (conf, key, env) => {
-  const name = conf[key];
-  if (name === undefined) return null;
-  if (typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new NotSent(`"${key}" must be the name of an environment variable, not the value`);
-  if (!env[name]) throw new NotSent(`nothing was sent: the variable ${name}, named in "${key}", is not set`);
-  return env[name];
-};
-/** A password in clear text goes to this machine alone. */
-const noClearText = (url, credential) => {
-  if (credential && ['http:', 'redis:'].includes(url.protocol) && !/^(?:localhost|127(?:\.\d+){3}|\[::1\])$/.test(url.hostname)) throw new NotSent(`nothing was sent: ${url.protocol}// would carry the password in clear text to ${url.host}`);
-};
+const MAX_NESTING = 64;
 
 async function neo4j(url, conf, { user, password }, list, done) {
   const database = conf.database ?? 'neo4j';
@@ -44,7 +34,8 @@ async function neo4j(url, conf, { user, password }, list, done) {
 /** One command as the Redis protocol writes it, and the first line of its answer once the whole of it arrived. */
 const command = (...parts) => Buffer.concat([Buffer.from(`*${parts.length}\r\n`), ...parts.flatMap((p) => [Buffer.from(`$${Buffer.byteLength(p)}\r\n`), Buffer.from(p), Buffer.from('\r\n')])]);
 /** Where the value that starts at `at` ends, or -1 while it is not complete. */
-export function endOfReply(buf, at = 0) {
+export function endOfReply(buf, at = 0, depth = 0) {
+  if (depth > MAX_NESTING) throw new NotSent('the answer is nested too deeply');
   const line = buf.indexOf('\r\n', at);
   if (line < 0) return -1;
   const kind = String.fromCharCode(buf[at]);
@@ -52,7 +43,7 @@ export function endOfReply(buf, at = 0) {
   if (kind === '$' || kind === '=' || kind === '!') { const end = n < 0 ? line + 2 : line + 4 + n; return end <= buf.length ? end : -1; }
   if (!'*%~>'.includes(kind)) return line + 2;
   let end = line + 2;
-  for (let i = 0; i < n * (kind === '%' ? 2 : 1); i += 1) { end = endOfReply(buf, end); if (end < 0) return -1; }
+  for (let i = 0; i < n * (kind === '%' ? 2 : 1); i += 1) { end = endOfReply(buf, end, depth + 1); if (end < 0) return -1; }
   return end;
 }
 
@@ -64,7 +55,7 @@ function exchange(socket, bytes, signal) {
     const data = (d) => {
       got = Buffer.concat([got, d]);
       if (got.length > LIMITS.bytes) { stop(new NotSent('the answer is too large')); return; }
-      if (endOfReply(got) >= 0) stop();
+      try { if (endOfReply(got) >= 0) stop(); } catch (err) { stop(err); }
     };
     socket.on('data', data); socket.once('error', lost); socket.once('close', lost); signal.addEventListener('abort', lost, { once: true });
     socket.write(bytes);
@@ -81,6 +72,8 @@ async function falkordb(url, conf, { user, password }, list, done) {
   } finally { socket.destroy(); }
 }
 
+/** The headings of a schema page below its title: one a table (lib/outward/programs.mjs). */
+const SCHEMA = /(?:^|\/)sources\/database-[^/]*\.md$/;
 const PUSH = { neo4j: [neo4j, ['https:', 'http:']], falkordb: [falkordb, ['rediss:', 'redis:']] };
 
 export async function push(root, [id], options, { out, seam }) {
@@ -88,14 +81,25 @@ export async function push(root, [id], options, { out, seam }) {
   const conf = setting(root, id, seam);
   const [send, schemes] = PUSH[id];
   const url = destination(conf.to, schemes);
-  const project = projectName(String(conf.project ?? 'project'));
+  if (typeof conf.project !== 'string') throw new NotSent('"project" must name this project in the database: without it two projects there would become one');
+  const project = projectName(conf.project);
   if (conf.graph !== undefined && !NAME.test(conf.graph)) throw new NotSent('"graph" is not a graph name');
-  const env = seam.env ?? process.env;
-  const who = { user: secret(conf, 'userEnv', env), password: secret(conf, 'passwordEnv', env) };
-  noClearText(url, who.password);
+  const [user, password] = [credential(conf, 'userEnv'), credential(conf, 'passwordEnv')];
   const graph = currentGraph(root);
   const list = statements(graph, project);
-  await authorise({ root, id, to: `${url.protocol}//${url.host}`, sends: `${graph.nodes.length} nodes and ${graph.edges.length} edges of project ${project}: paths, headings, package names, evidence`, details: [who.password ? `signs in with the value of ${conf.passwordEnv}, which is not shown` : 'signs in with no credential'], out, seam });
+  const addresses = graph.nodes.filter((n) => n.sourceUrl).length;
+  const tables = graph.nodes.filter((n) => n.kind === 'heading' && n.line > 1 && SCHEMA.test(n.path)).length;
+  await authorise({
+    root, id, to: `${url.protocol}//${url.host}`, out, seam,
+    sends: `${graph.nodes.length} nodes and ${graph.edges.length} edges of project ${project}: paths, headings, package names, evidence, ${addresses} web address(es), ${tables} table name(s)`,
+    details: [
+      password.name ? `signs in with the value of ${password.name}, which is not shown` : 'signs in with no credential',
+      `to read it first: emberdoor graph cypher --name ${project}`,
+      `to delete it there later: MATCH (n:Emberdoor {project: '${project}'}) DETACH DELETE n (its backups and logs keep what they have)`,
+    ],
+  });
+  const env = seam.env ?? process.env;
+  const who = { user: user.read(env), password: password.read(env) };
   let batches = 0;
   try { await send(url, conf, who, list, () => { batches += 1; }); } catch (err) {
     if (!(err instanceof NotSent)) throw err;

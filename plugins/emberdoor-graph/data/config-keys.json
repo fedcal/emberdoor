@@ -11,7 +11,8 @@
     "deadlineSeconds": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A build or freshness check that takes longer is not measured (exit 2). 60, which the project cannot raise." },
     "queryBudget": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "Estimated tokens an answer may take; --budget wins. Default: no limit." },
     "queryDepth": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "How many steps impact and neighbours go; --depth wins. Default: impact without a limit, neighbours one step." },
-    "queryLog": { "type": "boolean", "readBy": ["lib/metrics.mjs"], "description": "true keeps a log of the questions asked, on this machine, in the metrics folder of the state folder. Off by default." },
+    "queryLog": { "type": ["boolean", "string"], "readBy": ["lib/metrics.mjs"], "description": "true keeps a log of the questions asked, on this machine, without what was typed; \"text\" keeps the words too. Off by default, and read from the local, global and managed settings only." },
+    "sources": { "type": "string", "readBy": ["lib/sources.mjs"], "description": "\"tracked\" lets documents from outside into git and the graph, once the ignore file of their folder is deleted. Read from the local, global and managed settings only." },
     "outward": { "type": "object", "readBy": ["lib/outward/consent.mjs"], "description": "The capabilities that send something, each off until a person writes { \"on\": true, \"to\": \"<address>\" } under its name. data/outward.json lists them." },
     "tools": { "type": "object", "readBy": ["lib/outward/programs.mjs"], "description": "Name of a program to its whole path. Read from the local, global and managed settings only: a project may not choose a program." },
     "transcriptionModel": { "type": "string", "readBy": ["lib/outward/programs.mjs"], "description": "The model passed to the transcription program when --model is not given." }

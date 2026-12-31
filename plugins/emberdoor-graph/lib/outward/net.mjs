@@ -8,7 +8,7 @@ import dns from 'node:dns/promises';
 import http from 'node:http';
 import net from 'node:net';
 import tls from 'node:tls';
-import { NotSent } from './consent.mjs';
+import { isClear, isHere, NotSent } from './consent.mjs';
 
 export const LIMITS = Object.freeze({ bytes: 20 * 1024 * 1024, ms: 30_000, redirects: 5 });
 
@@ -39,10 +39,12 @@ const bare = (host) => host.replace(/^\[|\]$/g, '');
  * A connected socket to the host of `url`. `allowed(address)` decides on the address: for the fetcher isPublic, for
  * a destination a person named and confirmed, everything. A host with one refused address is refused whole.
  */
-export async function connect(url, { allowed, signal }) {
+export async function connect(url, { allowed: may, signal }) {
+  // Clear text goes to this machine alone, whatever a name resolves to.
+  const allowed = (address) => may(address) && (!isClear(url) || isHere(address));
   const host = bare(url.hostname);
   let found;
-  try { found = net.isIP(host) ? [{ address: host }] : await dns.lookup(host, { all: true }); } catch (err) { throw new NotSent(`nothing was sent: ${host} was not found (${err.code})`); }
+  try { found = net.isIP(host) ? [{ address: host }] : await inTime(signal, dns.lookup(host, { all: true })); } catch (err) { signal.throwIfAborted(); throw new NotSent(`nothing was sent: ${host} was not found (${err.code})`); }
   signal.throwIfAborted();
   const bad = found.find((f) => !allowed(f.address));
   if (bad) throw new NotSent(`nothing was sent: ${host} is ${bad.address}, a private, local or reserved address`);
@@ -54,6 +56,15 @@ export async function connect(url, { allowed, signal }) {
   signal.addEventListener('abort', () => secure.destroy(), { once: true });
   await opened(secure, 'secureConnect', host);
   return secure;
+}
+
+/** `work`, or the end of the time limit, whichever comes first: some waits (a name server, a changed protocol) end no other way. */
+function inTime(signal, work) {
+  return new Promise((done, fail) => {
+    const stop = () => fail(signal.reason);
+    if (signal.aborted) stop(); else signal.addEventListener('abort', stop, { once: true });
+    work.then(done, fail).finally(() => signal.removeEventListener('abort', stop));
+  });
 }
 
 function opened(socket, event, host) {
@@ -86,9 +97,12 @@ async function once(url, { method, headers, body, allowed, signal, bytes }) {
         headers: { host: url.host, 'user-agent': 'emberdoor-graph', 'accept-encoding': 'identity', connection: 'close', ...headers, ...(body === undefined ? {} : { 'content-length': Buffer.byteLength(body) }) },
       }, done);
       req.on('error', fail);
+      req.on('upgrade', (_res, s) => { s.destroy(); fail(new NotSent('the server wants to go on in another protocol, and the connection was closed')); });
       req.end(body);
     });
     if (![undefined, 'identity'].includes(res.headers['content-encoding'])) { res.destroy(); throw new NotSent('the answer is compressed, which was not asked for, and was not read'); }
+    // With neither, the end of the connection ends the answer, and a cut one looks whole.
+    if (res.statusCode < 300 && res.statusCode !== 204 && res.headers['content-length'] === undefined && res.headers['transfer-encoding'] === undefined) { res.destroy(); throw new NotSent('the answer does not say how long it is, so a cut one could not be told from a whole one; nothing was kept'); }
     return { status: res.statusCode, headers: res.headers, body: await bodyOf(res, bytes) };
   } finally { socket.destroy(); }
 }
@@ -106,9 +120,9 @@ export async function request(address, { method = 'GET', headers = {}, body, fol
     if (url.username || url.password) throw new NotSent('refused: the address holds a user name or a password');
     if (url.origin !== first.origin) throw new NotSent(`refused: ${first.origin} sends on to ${url.origin}, which is not the destination you turned on`);
     let res;
-    try { res = await once(url, { method, headers, body, allowed, signal, bytes }); } catch (err) {
-      if (err instanceof NotSent) throw err;
+    try { res = await inTime(signal, once(url, { method, headers, body, allowed, signal, bytes })); } catch (err) {
       if (signal.aborted) throw Object.assign(new NotSent(`no answer within ${ms / 1000} seconds`), { sent: true });
+      if (err instanceof NotSent) throw err;
       throw Object.assign(new NotSent(`the connection ended before an answer (${err.code ?? err.name})`), { sent: true });
     }
     if (!follow || ![301, 302, 303, 307, 308].includes(res.status) || !res.headers.location) return { ...res, url: url.href };

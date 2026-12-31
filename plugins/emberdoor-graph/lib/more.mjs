@@ -21,6 +21,7 @@ export const MORE = Object.freeze({
   clone: [programs, 'clone', 2, 2, ['branch']],
   transcribe: [programs, 'transcribe', 1, 1, ['model']],
   // never do
+  revoke: [() => import('./outward/consent.mjs'), 'revoke', 0, 1],
   cypher: [() => import('./notes.mjs'), 'cypher', 0, 0, ['name']],
   vault: [() => import('./notes.mjs'), 'vault', 1, 1],
   together: [() => import('./together.mjs'), 'together', 2, 20, ['every'], ['watch']],
@@ -32,7 +33,7 @@ export const MORE = Object.freeze({
   'merge-files': [local, 'mergeFiles', 3, 3],
   'hook-check': [() => import('./more.mjs'), 'hookCheck', 0, 0],
 });
-export const LOCAL_ONLY = Object.freeze(['cypher', 'vault', 'together', 'save', 'lessons', 'instructions', 'merge-driver', 'merge-files', 'hook-check']);
+export const LOCAL_ONLY = Object.freeze(['revoke', 'cypher', 'vault', 'together', 'save', 'lessons', 'instructions', 'merge-driver', 'merge-files', 'hook-check']);
 
 export function hookCheck(root, args, options, { out }) {
   out('hook-check does nothing: it is here so that a script written for another tool does not fail');

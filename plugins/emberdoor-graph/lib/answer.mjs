@@ -244,6 +244,7 @@ export function answer(graph, command, texts, { budget, depth = Infinity, dangli
   }
   const { node, refusal } = one(graph, texts[0]);
   if (refusal) return refusal;
+  if (node.sha256 === undefined && ['outline', 'imports'].includes(command)) return { code: 2, lines: [clean(`could not measure: ${node.path} is a document from outside, and its text is kept out of the graph`)], results: [] };
   if (command === 'outline') return outline(graph, node, budget);
   if (command === 'neighbours') {
     const steps = neighbours(graph, node, Number.isFinite(depth) ? depth : 1);

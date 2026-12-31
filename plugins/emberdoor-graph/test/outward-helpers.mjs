@@ -10,7 +10,7 @@ export const none = path.join(os.tmpdir(), 'no-managed-settings-here.json');
 export const person = (yes = true) => {
   const home = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'graph-person-')));
   const asked = [];
-  return { asked, home, seam: { home, env: {}, managedFile: none, isPublic: () => true, ask: async (q) => { asked.push(q); return yes ? { yes } : { yes, why: 'the test said no' }; } } };
+  return { asked, home, seam: { home, env: {}, terminal: true, managedFile: none, isPublic: () => true, ask: async (q) => { asked.push(q); return yes ? { yes } : { yes, why: 'the test said no' }; } } };
 };
 export async function more(root, seam, command, ...args) {
   const out = [];
@@ -18,7 +18,9 @@ export async function more(root, seam, command, ...args) {
   return { code, text: out.join('\n') };
 }
 export const settings = (root, name, graph, extra = {}) => write(root, `.emberdoor/${name}.json`, JSON.stringify({ graph, ...extra }));
-export const turnOn = (root, id, value) => settings(root, 'config.local', { outward: { [id]: { on: true, ...value } } });
+export const turnOn = (root, id, value, extra = {}) => settings(root, 'config.local', { outward: { [id]: { on: true, ...value } }, ...extra });
+/** The person lets documents from outside into git and the graph (lib/sources.mjs). */
+export const LET_IN = { sources: 'tracked' };
 
 /** `{ origin, seen, close }`; `answer(req, res, body)` writes the answer. */
 export async function server(answer) {

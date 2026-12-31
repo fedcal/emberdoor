@@ -54,6 +54,7 @@ also, with the command first on the line:
                                      keep an answer, and what several teach, as memory candidates
   instructions, merge-driver [--remove]
                                      show a change to CLAUDE.md, or to the git settings of this clone, and ask
+  revoke [<name>]                    take back a yes you gave for sending
   tools find                         look for the programs below and keep their paths
 off until a person turns each on for one destination (graph.outward in the settings), and asked:
   add <address>   check-update   read <file>...   push neo4j|falkordb   schema   export-shortcut <file>
@@ -274,7 +275,7 @@ function ask(root, settings, command, o, out) {
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
   const result = answer(graph, command, texts, { places, search: searchCommand(graph, root), maybe: possibleOnes(state, o), budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
-  logQuery(root, command, texts, result);
+  logQuery(root, graph, command, texts, result);
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
   return result.code;

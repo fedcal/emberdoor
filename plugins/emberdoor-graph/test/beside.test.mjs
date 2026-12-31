@@ -192,7 +192,7 @@ test('REQ-GRAPH-062: the support link is in the help and in no answer', () => {
   assert.equal(OWN.endsWith('graph.mjs'), true);
 });
 
-test('REQ-GRAPH-048: the query log is off, holds the question and no content, and doctor says where it is', async () => {
+test('REQ-GRAPH-048: the query log is off, holds the question and no content or free text, and doctor says where it is', async () => {
   const root = project({ 'a.mjs': 'const inside = 1;\n', 'b.mjs': "import './a.mjs';\n" });
   const log = path.join(root, '.emberdoor', 'metrics', 'graph-queries.jsonl');
   graph(root, 'build');
@@ -204,7 +204,7 @@ test('REQ-GRAPH-048: the query log is off, holds the question and no content, an
   graph(root, 'importers', 'a.mjs');
   graph(root, 'find', 'password=hunter22x');
   const rows = text(log).trim().split('\n').map((l) => JSON.parse(l));
-  assert.deepEqual(rows.map(({ ts, ...r }) => { assert.ok(Date.parse(ts)); return r; }), [{ question: 'importers', names: ['a.mjs'], code: 0, results: 1 }, { question: 'find', names: ['password=[redacted]'], code: 1, results: 0 }]);
+  assert.deepEqual(rows.map(({ day: _day, ...r }) => r), [{ question: 'importers', names: ['a.mjs'], code: 0, results: 1 }, { question: 'find', names: ['(text)'], code: 1, results: 0 }]);
   assert.doesNotMatch(text(log), /inside/);
   assert.match(node(root, KERNEL, 'doctor').out, /query log: ON, in \.emberdoor\/metrics\/graph-queries\.jsonl/);
   write(root, '.emberdoor/config.json', '{"locks":{"graph.queryLog":"locked"}}');

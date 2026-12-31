@@ -14,6 +14,8 @@ const SCRIPT = path.join(PLUGIN, 'scripts', 'graph.mjs');
 const OUTWARD = path.join(PLUGIN, 'lib', 'outward');
 const NETWORK = /(?:from|import|import\(|require\()\s*['"](?:node:)?(?:http2?|https|net|tls|dgram|dns|undici|inspector)(?:\/[a-z]+)?['"]|\bfetch\s*\(|\bWebSocket\b|\bEventSource\b/;
 
+/** An import that runs when the file is loaded, on one line or several; `import('...')` runs when it is asked for. */
+const STATIC = /^(?:import|export)\b(?!\s*\()[^'"();]*['"][^'"]*outward\//m;
 const sources = () => ['lib', 'scripts'].flatMap((d) => fs.readdirSync(path.join(PLUGIN, d), { recursive: true }).map((f) => path.join(PLUGIN, d, String(f)))).filter((f) => f.endsWith('.mjs'));
 
 test('no source outside lib/outward names a network module or loads that folder before it is asked to', () => {
@@ -22,8 +24,14 @@ test('no source outside lib/outward names a network module or loads that folder 
   for (const f of sources().filter((x) => !inside(x))) {
     const text = fs.readFileSync(f, 'utf8');
     assert.doesNotMatch(text, NETWORK, f);
-    assert.doesNotMatch(text, /^(?:import|export)\b[^\n]*outward\//m, f);
+    assert.doesNotMatch(text, STATIC, f);
   }
+  // Who starts a program: git for the graph and the merge driver, and the programs of the person, each after a yes.
+  const starters = sources().filter((f) => /child_process/.test(fs.readFileSync(f, 'utf8'))).map((f) => path.relative(PLUGIN, f).split(path.sep).join('/'));
+  assert.deepEqual(starters.sort(), ['lib/local-files.mjs', 'lib/outward/programs.mjs', 'lib/safe-git.mjs']);
+  for (const f of starters.filter((x) => !x.includes('outward'))) assert.deepEqual([...new Set([...fs.readFileSync(path.join(PLUGIN, f), 'utf8').matchAll(/findProgram\('([^']+)'/g)].map((m) => m[1]))], ['git'], f);
+  for (const bad of ["import { a } from './outward/net.mjs';", "import {\n  a,\n} from './outward/net.mjs';", "export * from '../lib/outward/net.mjs';", "import './outward/net.mjs';"]) assert.match(bad, STATIC);
+  assert.doesNotMatch("import a from './a.mjs';\nconst b = () => import('./outward/b.mjs');", STATIC);
   const network = sources().filter((f) => inside(f) && NETWORK.test(fs.readFileSync(f, 'utf8')));
   assert.deepEqual(network.map((f) => path.basename(f)), ['net.mjs'], 'one file opens every connection');
   const senders = sources().filter((f) => inside(f) && /\b(?:request|connect|spawnSync)\(/.test(fs.readFileSync(f, 'utf8')) && !f.endsWith('net.mjs'));

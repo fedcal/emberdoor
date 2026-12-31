@@ -23,7 +23,7 @@ Twenty-four limits, each with where to check it. They were checked against the c
 7. **No claim about results.** Nobody has measured whether sessions with Emberdoor give better results. The evaluation is designed and has not been run. [The evaluation](https://github.com/fedcal/emberdoor/blob/main/evals/outcome/README.md), [#111](https://github.com/fedcal/emberdoor/issues/111)
 8. **Claude Code only.** Emberdoor is a marketplace of Claude Code plugins; other coding agents are not supported. [The marketplace file](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json), [roadmap, section 9](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md)
 9. **One maintainer**, and no succession plan. [Who reviews changes](https://github.com/fedcal/emberdoor/blob/main/.github/CODEOWNERS), [governance](https://github.com/fedcal/emberdoor/blob/main/GOVERNANCE.md)
-10. **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira reader (`jira-read.mjs`), to the Jira site you name; and the page check, which opens in your browser the address you give it. Claude Code and the commands you run have their own network use. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
+10. **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira reader (`jira-read.mjs`), to the Jira site you name; the [project graph](#what-the-project-graph-does-not-see), only for a capability you turned on; and the page check, which opens in your browser the address you give it. Claude Code and the commands you run have their own network use. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
 11. **Disciplines are not proven by a gate.** Whether a test is good or a review is deep enough is a judgement. Routing a request to a discipline is planned and not built. [Milestone M93 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md), [#140](https://github.com/fedcal/emberdoor/issues/140)
 12. **Some domains and stacks are not covered.** What was declined is [listed below](#asked-for-and-declined). Most stacks have no pack of their own: [this table](#stacks-with-no-pack) shows which ones do. Emberdoor gives no legal advice, holds no licence to practise and ships no personal-productivity tools. [What was asked for, with its decision](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151)
 13. **The security checks are partial.** There is no egress firewall: the network rule matches the text of a command, and in headless mode (`claude -p`) a question cannot be shown, so it becomes a denial. `emberdoor scan` reads configuration and runs no hook and no server. On Windows its rule on file permissions reports that it could not measure. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/scan.test.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/connector-gate.test.mjs), [#144](https://github.com/fedcal/emberdoor/issues/144)
@@ -301,18 +301,18 @@ what its pages say. That is for the tests, the reviews and your own reading.
 
 - The [project graph](/en/plugins/graph/#limits) (`emberdoor-graph`, incubating) reads imports with patterns: an edge can be wrong in both directions, and there is no symbol or call edge.
 - Its list of what a change touches is a place to look, not proof that nothing else breaks. Each of its limits names the test that shows it.
-- With this plugin nothing leaves the machine unless you turned on a named capability that sends, listed here. None was tried on the real service. [How to turn one on](/en/plugins/graph/#sending).
+- With this plugin nothing leaves the machine unless you turned on a named capability that sends, listed here. None was tried on the real service. [How to turn one on](/en/plugins/graph/#what-can-send-something).
 
 | Name | Command | What it sends |
 |---|---|---|
 | `fetch` | `add` | one GET request for the address you give, and your IP address |
-| `model` | `read` | the whole text of the files you name, with their paths, and your key |
-| `neo4j` | `push neo4j` | every node and edge of the graph: paths, headings, package names, and your database credential |
-| `falkordb` | `push falkordb` | every node and edge of the graph: paths, headings, package names, and your database credential |
+| `model` | `read` | the whole text of the files you name, and your key |
+| `neo4j` | `push neo4j` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential |
+| `falkordb` | `push falkordb` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential |
 | `workspace` | `export-shortcut` | the id of the document, through the command-line tool you configured and with its own sign-in |
-| `database` | `schema` | a question about table, column and key names, through psql and with its own credential |
+| `database` | `schema` | a question about the names of tables, columns and keys and about data types, through psql, and your database credential |
 | `updates` | `check-update` | one GET request that says nothing about your project, and your IP address |
-| `clone` | `clone` | the repository address and the branch, through git and with its own sign-in |
+| `clone` | `clone` | the repository address and the branch, through git and with no sign-in |
 | `install` | `tools install` | the name of the package, through pip, which may contact other hosts for the files |
 
 ## What a department never does

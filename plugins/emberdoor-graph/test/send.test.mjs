@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { graph, KERNEL, node, project, stored, write } from './helpers.mjs';
-import { more, person, server, turnOn } from './outward-helpers.mjs';
+import { LET_IN, more, person, server, turnOn } from './outward-helpers.mjs';
 import { endOfReply } from '../lib/outward/push.mjs';
 
 const everything = (root) => fs.readdirSync(root, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'latin1')).join('\n');
@@ -75,7 +75,8 @@ test('REQ-GRAPH-039: a push to Neo4j sends each node and edge, signs in, and tel
   const root = project(JS);
   turnOn(root, 'neo4j', { to: s.origin, passwordEnv: 'DB_PASSWORD', database: 'shop', project: 'shop' });
   const p = person();
-  assert.match((await more(root, p.seam, 'push', 'neo4j')).text, /the variable DB_PASSWORD, named in "passwordEnv", is not set/);
+  assert.match((await more(root, person().seam, 'push', 'neo4j')).text, /nothing was sent: the variable DB_PASSWORD, named in "passwordEnv", is not set/);
+  assert.equal(s.seen.length, 0);
   p.seam.env = { DB_PASSWORD: 'pw-9' };
   const r = await more(root, p.seam, 'push', 'neo4j');
   assert.equal(r.code, 0, r.text);
@@ -93,7 +94,7 @@ test('REQ-GRAPH-039: a push to Neo4j sends each node and edge, signs in, and tel
   assert.match(bad.text, /refused a batch \(status 202, Neo\.ClientError\.Statement\.SyntaxError\)\. 1 of 2 batches are in the database; it is safe to push again/);
   assert.doesNotMatch(bad.text, /secret text/);
   turnOn(root, 'neo4j', { to: 'http://db.example.org:7474', passwordEnv: 'DB_PASSWORD' });
-  assert.match((await more(root, p.seam, 'push', 'neo4j')).text, /would carry the password in clear text/);
+  assert.match((await more(root, p.seam, 'push', 'neo4j')).text, /would travel unencrypted/);
 });
 
 test('REQ-GRAPH-040: a push to FalkorDB speaks its protocol, also when an answer comes in pieces, and an error is one', async (t) => {
@@ -103,7 +104,7 @@ test('REQ-GRAPH-040: a push to FalkorDB speaks its protocol, also when an answer
   await new Promise((done) => { db.listen(0, '127.0.0.1', done); });
   t.after(() => db.close());
   const root = project(JS);
-  turnOn(root, 'falkordb', { to: `redis://127.0.0.1:${db.address().port}`, passwordEnv: 'P', graph: 'shop' });
+  turnOn(root, 'falkordb', { to: `redis://127.0.0.1:${db.address().port}`, passwordEnv: 'P', graph: 'shop', project: 'project' });
   const p = person();
   p.seam.env = { P: 'pw-9' };
   const r = await more(root, p.seam, 'push', 'falkordb');
@@ -123,7 +124,7 @@ test('REQ-GRAPH-040: a push to FalkorDB speaks its protocol, also when an answer
 
 test('REQ-GRAPH-043: a database gives table, column and key names, and no value or credential', async () => {
   const root = project({ 'a.mjs': '' });
-  turnOn(root, 'database', { to: 'postgresql://db.example.org:5432/shop' });
+  turnOn(root, 'database', { to: 'postgresql://db.example.org:5432/shop' }, LET_IN);
   const p = person();
   let ran;
   p.seam.start = (...a) => { ran = a; return JSON.stringify({ columns: [{ s: 'public', t: 'orders', n: 'id', d: 'integer' }, { s: 'public', t: 'orders', n: 'client', d: 'integer' }, { s: 'public', t: 'x\n# forged', n: 'a', d: 'text' }], keys: [{ s: 'public', t: 'orders', n: 'client', rs: 'public', rt: 'clients' }] }); };
@@ -152,7 +153,7 @@ test('REQ-GRAPH-042: a shortcut is exported by the program of the person, and no
   p.seam.start = (program, args) => { ran = [program, ...args]; fs.writeFileSync(args[2].slice(5), '# Plan\n'); return ''; };
   assert.match((await more(root, p.seam, 'export-shortcut', 'plan.gdoc')).text, /names a program, so it must be in your local or global settings/);
   assert.equal(ran, null, 'the project may not choose a program');
-  turnOn(root, 'workspace', conf);
+  turnOn(root, 'workspace', conf, LET_IN);
   const r = await more(root, p.seam, 'export-shortcut', 'plan.gdoc');
   assert.equal(r.code, 0, r.text);
   assert.deepEqual(ran.slice(0, 3), ['exporter', 'get', 'abcdefghij1234']);
@@ -182,7 +183,7 @@ test('REQ-GRAPH-058, -059, -060: a branch, a model and a package reach the progr
 
   p.asked.length = 0;
   const r = await more(root, p.seam, 'tools', 'install', 'whisper');
-  assert.match(r.text, /runs: python3 -m pip install --user --index-url https:\/\/pypi\.example\.org\/simple openai-whisper\n/, 'the command is shown');
+  assert.match(r.text, /runs: python3 -I -m pip --isolated install --disable-pip-version-check --user --index-url https:\/\/pypi\.example\.org\/simple openai-whisper\n/, 'the command is shown');
   assert.equal(p.asked.length, 1);
   assert.ok(!ran[2].includes('--break-system-packages'));
   p.asked.length = 0;

@@ -35,8 +35,8 @@ async function bench(id, t) {
   const at = {
     fetch: [{ to: web.origin }, 'add', `${web.origin}/x`],
     model: [{ to: web.origin, provider: 'openai-chat', model: 'm' }, 'read', 'a.md'],
-    neo4j: [{ to: web.origin }, 'push', 'neo4j'],
-    falkordb: [{ to: `redis://127.0.0.1:${redis.address().port}` }, 'push', 'falkordb'],
+    neo4j: [{ to: web.origin, project: 'p' }, 'push', 'neo4j'],
+    falkordb: [{ to: `redis://127.0.0.1:${redis.address().port}`, project: 'p' }, 'push', 'falkordb'],
     workspace: [{ to: 'https://docs.example.org', program: 'exporter', args: ['{id}', '{out}'] }, 'export-shortcut', 'doc.gdoc'],
     database: [{ to: 'postgresql://db.example.org:5432/shop' }, 'schema'],
     updates: [{ to: web.origin }, 'check-update'],
@@ -200,7 +200,7 @@ test('REQ-GRAPH-037: with keys in the environment and no setting, every command 
     assert.match(r.stdout, / is off/, args.join(' '));
   }
   const pass = [['build'], ['status'], ['importers', 'a.mjs'], ['imports', 'b.mjs'], ['impact', 'a.mjs'], ['path', 'b.mjs', 'a.mjs'], ['neighbours', 'a.mjs'], ['show', 'a.mjs'], ['outline', 'a.md'], ['find', 'a.mjs'], ['stats', '--html', '--confidence'], ['help'],
-    ['cypher'], ['vault', 'notes'], ['together', '.', 'two'], ['save', '--question', 'q', '--answer', 'x', '--file', 'a.mjs'], ['save', '--question', 'q2', '--answer', 'x', '--file', 'a.mjs'], ['lessons'], ['hook-check'], ['merge-files', '.emberdoor/graph/graph.json', '.emberdoor/graph/graph.json', '.emberdoor/graph/graph.json']];
+    ['cypher'], ['vault', 'notes'], ['together', '.', 'two'], ['save', '--question', 'q', '--answer', 'x', '--file', 'a.mjs'], ['save', '--question', 'q2', '--answer', 'x', '--file', 'a.mjs'], ['lessons'], ['revoke'], ['hook-check'], ['merge-files', '.emberdoor/graph/graph.json', '.emberdoor/graph/graph.json', '.emberdoor/graph/graph.json']];
   for (const args of pass) { const r = go(...args); assert.equal(r.status, 0, `${args.join(' ')}: ${r.stdout}${r.stderr}`); }
   // These two show a change and wait for a person: with none, nothing is written.
   spawnSync('git', ['init', '-q'], { cwd: root });
@@ -229,5 +229,18 @@ test('both pages list every capability with what it sends, in both languages, an
     });
     assert.deepEqual(said[0], said[1], loc);
     if (loc === 'en') assert.deepEqual(said[0], Object.values(CAPABILITIES).map((c) => c.sends));
+  }
+});
+
+test('every link to a heading of the two graph pages finds it', { skip: fs.existsSync(DOCS) ? false : 'not a source checkout' }, () => {
+  // As the site makes them: lower case, no punctuation, a dash for each space.
+  const anchor = (h) => h.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu, '').replace(/\s/g, '-');
+  for (const loc of ['en', 'it']) {
+    const pages = { graph: path.join(DOCS, loc, 'plugins', 'graph.md'), limits: path.join(DOCS, loc, 'start', 'limits.md') };
+    const texts = Object.fromEntries(Object.entries(pages).map(([k, f]) => [k, fs.readFileSync(f, 'utf8')]));
+    const heads = Object.fromEntries(Object.entries(texts).map(([k, t]) => [k, [...t.matchAll(/^#{2,4} (.+?)\r?$/gm)].map((m) => { assert.doesNotMatch(m[1], /\{#/, 'the site knows no such mark'); return anchor(m[1]); })]));
+    for (const [, id] of texts.graph.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(heads.graph.includes(id), `${loc}: #${id}`);
+    for (const [, id] of texts.limits.matchAll(new RegExp(`\\]\\(/${loc}/plugins/graph/#([^)]+)\\)`, 'g'))) assert.ok(heads.graph.includes(id), `${loc} limits: #${id}`);
+    for (const [, id] of texts.limits.matchAll(/\]\(#([^)]+)\)/g)) assert.ok(heads.limits.includes(id), `${loc} limits: #${id}`);
   }
 });

@@ -20,11 +20,13 @@ import { INSIDE, readGraph, readManifestText, readText } from './store.mjs';
 const sha = (text) => crypto.createHash('sha256').update(text).digest('hex');
 const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const readBy = (rel) => Object.fromEntries(EXTRACTORS.filter((x) => x.handles(rel)).map((x) => [x.id, x.version]));
+/** A document that is only listed has a node and no hash (lib/sources.mjs). */
+const wasRead = (n) => n.kind === 'file' && n.sha256 !== undefined;
 const isPackageManifest = (rel) => EXTRACTORS.find((x) => x.id === 'json-manifest').handles(rel);
 
 /** Everything the import of one file is resolved against, except the file itself. */
 function contextOf(graph, settings) {
-  const files = graph.nodes.filter((n) => n.kind === 'file');
+  const files = graph.nodes.filter(wasRead);
   return sha(JSON.stringify([
     files.map((n) => (isPackageManifest(n.path) ? [n.path, n.sha256] : n.path)),
     RESOLVER, EXTRACTORS.map((x) => [x.id, x.version]), Object.entries(settings.aliases).sort(),
@@ -36,7 +38,7 @@ const settingsHash = (s) => sha(JSON.stringify([s.includes, s.exclude, Object.en
 
 /** The text of `manifest.json` for a finished build. One file per line. */
 export function manifestOf({ graph, parts, times }, text, settings) {
-  const rows = graph.nodes.filter((n) => n.kind === 'file').map((n) => {
+  const rows = graph.nodes.filter(wasRead).map((n) => {
     const { weight, redacted } = parts.get(n.path);
     return `    ${JSON.stringify(n.path)}: ${JSON.stringify({ sha256: n.sha256, bytes: n.bytes, mtimeMs: times.get(n.path), extractors: readBy(n.path), weight, redacted })}`;
   });

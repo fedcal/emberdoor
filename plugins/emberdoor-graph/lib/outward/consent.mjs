@@ -4,25 +4,27 @@
  *  1. The capability is on in a configuration layer, for one named destination. Off is the default, and nothing in
  *     the environment is read to decide it.
  *  2. The destination and what is sent are printed, at every send.
- *  3. A person says yes at a terminal: once per project and destination, or at every use for the capabilities that
- *     act on another system. Those also follow the connector rules of the kernel: its table names them, and where the
- *     project's scale asks for two people, `approvals.json` must name an approver.
+ *  3. A person says yes at a terminal. At every use for the capabilities whose content differs each time (a model) or
+ *     that act on another system; those also follow the connector rules of the kernel: its table names them, and where
+ *     the project's scale asks for two people, `approvals.json` must name an approver. For the others a yes covers one
+ *     project, one destination and one text of the setting, and it counts only while a person is at a terminal: an
+ *     agent's shell never sends on a yes that was given before.
  *
  * The yes is recorded in the person's own folder, never in the project: a project that arrives with its settings
- * file must not arrive with an answer. A new destination is a new question.
+ * file must not arrive with an answer. `revoke` takes it back. The record is a plain file: a program that runs as the person can write it, which the page says.
  */
 import crypto from 'node:crypto';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CouldNotMeasure } from '../scope.mjs';
-import { askPerson } from '../ask.mjs';
+import { askPerson, atTerminal } from '../ask.mjs';
 import { readLayers } from '../layers.mjs';
 import { clean } from '../query.mjs';
 import { redact } from '../redact.mjs';
 import { classifyTool, compileToolClasses, findApproval, loadOutwardTools, readApprovals } from '../outward-tools.mjs';
 import { stateFiles, stateName } from '../state-folders.mjs';
+import { personalState } from './personal.mjs';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'data');
 export const { capabilities: CAPABILITIES } = JSON.parse(fs.readFileSync(path.join(DATA, 'outward.json'), 'utf8'));
@@ -32,30 +34,57 @@ export const ONE_PERSON = Object.freeze([undefined, null, 'solo', 'sme']);
 /** Nothing was sent, and why. Exit code 2. */
 export class NotSent extends CouldNotMeasure {}
 
+const CLEAR = ['http:', 'redis:'];
+const HOST = /^(?:[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?|\[[0-9a-f:.]+\])$/i;
+/** Is this host name or address this machine? */
+export const isHere = (host) => /^(?:localhost|127(?:\.\d+){3}|\[?::1\]?)$/i.test(host);
+/** Does this address travel in clear text? net.mjs then lets it reach this machine alone. */
+export const isClear = (url) => CLEAR.includes(url.protocol);
+
 /** `to` as one destination: scheme, host, port, and a path only for a database. Never a user name or a password. */
 export function destination(to, schemes) {
   let url;
   try { url = new URL(to); } catch { throw new NotSent('"to" must be one address, for example "https://docs.example.org"'); }
   if (!schemes.includes(url.protocol)) throw new NotSent(`"to" must start with ${schemes.map((s) => `${s}//`).join(' or ')}`);
   if (url.username || url.password || url.search || url.hash) throw new NotSent('"to" must hold no user name, password, query or fragment');
-  if (!url.hostname) throw new NotSent('"to" names no host');
+  if (!HOST.test(url.hostname)) throw new NotSent('"to" must name one host');
+  if (isClear(url) && !isHere(url.hostname)) throw new NotSent(`nothing was sent: ${url.protocol}// to ${url.host} would travel unencrypted, which is allowed to this machine only`);
   return url;
+}
+
+/** A credential named by the setting: its name is checked before the question, its value read after the yes. */
+export function credential(conf, key) {
+  const name = conf[key];
+  if (name === undefined) return { name: null, read: () => null };
+  if (typeof name !== 'string' || !/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new NotSent(`"${key}" must be the name of an environment variable, not the value`);
+  return { name, read: (env) => { if (!env[name]) throw new NotSent(`nothing was sent: the variable ${name}, named in "${key}", is not set`); return env[name]; } };
 }
 
 /** Where the person's answers are kept, by project. The gates of the kernel guard this folder against agents. */
 function recordFile(root, seam) {
-  const home = seam.home ?? os.homedir();
-  const base = process.platform === 'win32' ? path.join(home, 'AppData', 'Local') : path.join(home, '.local', 'state');
   const id = crypto.createHash('sha256').update(fs.realpathSync(root)).digest('hex');
-  return path.join(base, 'emberdoor', 'layer-records', 'graph', `${id}.json`);
+  return path.join(personalState(seam), 'layer-records', 'graph', `${id}.json`);
 }
 const readAnswers = (file) => { try { const v = JSON.parse(fs.readFileSync(file, 'utf8')); return Array.isArray(v) ? v : []; } catch { return []; } };
 
-function remember(file, answer) {
+function writeAnswers(file, answers) {
   fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const next = `${file}.${process.pid}`;
-  fs.writeFileSync(next, `${JSON.stringify([...readAnswers(file), answer], null, 2)}\n`, { mode: 0o600 });
+  fs.writeFileSync(next, `${JSON.stringify(answers, null, 2)}\n`, { mode: 0o600 });
   fs.renameSync(next, file);
+}
+
+/** `revoke [name]`: the next use asks again. */
+export function revoke(root, [id], options, { out, seam }) {
+  if (id !== undefined && !Object.hasOwn(CAPABILITIES, id)) throw new NotSent(`revoke takes one of ${Object.keys(CAPABILITIES).join(', ')}, or nothing for all of them`);
+  const file = recordFile(root, seam);
+  const all = readAnswers(file);
+  const gone = all.filter((a) => id === undefined || a?.capability === id);
+  if (gone.length) writeAnswers(file, all.filter((a) => !gone.includes(a)));
+  gone.forEach((a) => out(`withdrawn: ${a?.capability} to ${a?.to}, given ${a?.at}`));
+  if (!gone.length) out('no yes is on record for this project');
+  out('what was sent before cannot be called back');
+  return 0;
 }
 
 /** The connector rules for a tool: refused where two people are needed and nobody approved. */
@@ -93,9 +122,14 @@ export async function authorise({ root, id, to, sends, details = [], out, seam }
   out(clean(`destination: ${to}`));
   out(clean(`sends: ${redact(sends).text}${kind ? ` [connector rules: ${kind}]` : ''}`));
   details.forEach((d) => out(clean(`  ${d}`)));
+  const once = ask === 'once';
+  const answer = { capability: id, to, setting: crypto.createHash('sha256').update(JSON.stringify(setting(root, id, seam))).digest('hex') };
   const file = recordFile(root, seam);
-  if (ask === 'once' && readAnswers(file).some((a) => a?.capability === id && a.to === to)) return;
-  const { yes, why } = await (seam.ask ?? askPerson)(`Send this to ${clean(to)}?`);
+  if (once && readAnswers(file).some((a) => Object.entries(answer).every(([k, v]) => a?.[k] === v))) {
+    if (seam.terminal ?? atTerminal()) return;
+    throw new NotSent('nothing was sent: an earlier yes does not count without a person at a terminal, so run it yourself in one');
+  }
+  const { yes, why } = await (seam.ask ?? askPerson)(once ? `Send this to ${clean(to)}, this and every later use of ${id} in this project?` : `Send this to ${clean(to)}?`);
   if (!yes) throw new NotSent(`nothing was sent: ${why ?? 'the answer was no'}`);
-  if (ask === 'once') remember(file, { capability: id, to, at: new Date().toISOString() });
+  if (once) writeAnswers(file, [...readAnswers(file).filter((a) => a?.capability !== id || a.to !== to), { ...answer, at: new Date().toISOString() }]);
 }

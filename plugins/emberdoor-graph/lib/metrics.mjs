@@ -21,16 +21,27 @@ export function record(root, kind, counts = {}) {
 
 const QUERIES = 'graph-queries.jsonl';
 
-/** Is the log of questions kept, and where (REQ-GRAPH-048)? Off unless a layer says `graph.queryLog: true`; unreadable settings are "off". */
+/**
+ * Is the log of questions kept, and where (REQ-GRAPH-048)? Off unless the person's own settings say so: true, or "text"
+ * for what they typed as well. A project cannot turn it on for them; its lock can hold it off. Unreadable settings are "off".
+ */
 export function queryLog(root) {
-  let on = false;
-  try { on = hasState(root) && readLayers(root).value('graph.queryLog').value === true; } catch { /* off */ }
-  return { on, where: `${stateName(root)}/metrics/${QUERIES}` };
+  let said;
+  try { said = hasState(root) ? readLayers(root).own('graph.queryLog') : undefined; } catch { /* off */ }
+  return { on: said === true || said === 'text', text: said === 'text', where: `${stateName(root)}/metrics/${QUERIES}` };
 }
 
-/** The question as it was asked, and what came of it: never a line of a file. Kept on this machine, in the project's own state folder. */
-export function logQuery(root, question, names, { code, results }) {
-  if (!queryLog(root).on) return;
-  const row = { ts: new Date().toISOString(), question, names: names.slice(0, 50).map((n) => redact(n).text), code, results: Array.isArray(results) ? results.length : results?.files?.length ?? 0 };
+/** Which command, on which day, about which files of the graph, and what came of it. Never a line of a file. */
+export function logQuery(root, graph, question, names, { code, results }) {
+  const { on, text } = queryLog(root);
+  if (!on) return;
+  const known = new Set(graph.nodes.filter((n) => n.kind === 'file').map((n) => n.path));
+  const name = (typed) => {
+    const rel = path.relative(root, path.resolve(root, typed)).split(path.sep).join('/');
+    if (known.has(rel)) return rel;
+    if (rel.startsWith('..') || path.isAbsolute(typed) || path.isAbsolute(rel)) return '(outside the project)';
+    return text ? redact(typed).text : '(text)';
+  };
+  const row = { day: new Date().toISOString().slice(0, 10), question, names: names.slice(0, 50).map(name), code, results: Array.isArray(results) ? results.length : results?.files?.length ?? 0 };
   try { safeAppend(root, path.join(stateBase(root), 'metrics', QUERIES), `${JSON.stringify(row)}\n`, { maxBytes: MAX_BYTES, rolled: 'graph-queries.1.jsonl' }); } catch { /* as record() */ }
 }

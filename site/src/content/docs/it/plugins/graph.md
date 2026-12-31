@@ -9,7 +9,7 @@ last_reviewed: "2026-12-31"
 `emberdoor-graph` risponde a due domande su un repository: che cosa dipende da questo file, e che cosa tocca questa modifica.
 Ogni riga della risposta porta il file e la riga da cui è stata letta, e le note sotto dicono che cosa non è stato possibile leggere.
 
-Appena installato non usa modelli, non esegue codice del progetto e non invia nulla. [Che cosa può inviare qualcosa](#invio) è spento finché non lo accendi. Gli bastano Node e git.
+Appena installato non usa modelli, non esegue codice del progetto e non invia nulla. [Che cosa può inviare qualcosa](#invio-di-dati-fuori-dal-computer) è spento finché non lo accendi. Gli bastano Node e git.
 
 :::caution[In incubazione]
 Questo plugin è spento per impostazione predefinita. Prima di fidarti di una risposta leggi [che cosa non vede](#limiti).
@@ -137,8 +137,9 @@ In `.emberdoor/config.json`, sotto `graph`:
 | `aliases` | dal prefisso di un import a una cartella, per esempio `{ "@/": "src/" }`, per JavaScript e TypeScript. Rende certo un import che un tsconfig rende solo possibile |
 | `artifact` | `tracked` (predefinito) oppure `ignored` |
 | `queryBudget`, `queryDepth` | il valore predefinito di `--budget` e `--depth` |
-| `queryLog` | `true` tiene il [registro delle domande](#registro-delle-domande) |
-| `outward` | [che cosa può inviare qualcosa](#invio) |
+| `queryLog` | `true` o `"text"` tiene il [registro delle domande](#registro-delle-domande). Non dalle impostazioni del progetto |
+| `sources` | `"tracked"` lascia entrare in git e nel grafo i [documenti che vengono da fuori](#documenti-che-vengono-da-fuori). Non dalle impostazioni del progetto |
+| `outward` | [che cosa può inviare qualcosa](#invio-di-dati-fuori-dal-computer) |
 | `tools`, `transcriptionModel` | i percorsi interi dei tuoi programmi, e il modello per `transcribe`. Un percorso nelle impostazioni del progetto viene rifiutato |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | i limiti: 1000000 byte per file, 20000 file, 60 secondi. Un progetto può abbassarli, non alzarli |
 
@@ -155,20 +156,20 @@ Un checkout è trattato come non fidato. Le sue impostazioni git non possono far
 file, una cartella del grafo che è un collegamento non viene né scritta né letta, e un albero oltre un limite risulta non
 misurato invece che tagliato.
 
-## Che cosa può inviare qualcosa {#invio}
+## Invio di dati fuori dal computer
 
 Nulla lascia la macchina, a meno che tu non abbia acceso una funzione con un nome che invia, elencata qui:
 
 | Nome | Comando | Che cosa invia | Te lo chiede |
 |---|---|---|---|
 | `fetch` | `add` | una richiesta GET per l'indirizzo che indichi, e il tuo indirizzo IP | al primo uso |
-| `model` | `read` | tutto il testo dei file che nomini, con i loro percorsi, e la tua chiave | al primo uso |
-| `neo4j` | `push neo4j` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, e la tua credenziale del database | a ogni uso |
-| `falkordb` | `push falkordb` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, e la tua credenziale del database | a ogni uso |
+| `model` | `read` | tutto il testo dei file che nomini, e la tua chiave | a ogni uso |
+| `neo4j` | `push neo4j` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database | a ogni uso |
+| `falkordb` | `push falkordb` | ogni nodo e relazione del grafo: percorsi, titoli, nomi di pacchetti, gli indirizzi web e i nomi di tabelle che hai lasciato entrare, e la tua credenziale del database | a ogni uso |
 | `workspace` | `export-shortcut` | l'id del documento, attraverso lo strumento a riga di comando che hai configurato e con il suo accesso | a ogni uso |
-| `database` | `schema` | una domanda su nomi di tabelle, colonne e chiavi, attraverso psql e con la sua credenziale | a ogni uso |
+| `database` | `schema` | una domanda sui nomi di tabelle, colonne e chiavi e sui tipi di dato, attraverso psql, e la tua credenziale del database | a ogni uso |
 | `updates` | `check-update` | una richiesta GET che non dice nulla del tuo progetto, e il tuo indirizzo IP | al primo uso |
-| `clone` | `clone` | l'indirizzo del repository e il branch, attraverso git e con il suo accesso | al primo uso |
+| `clone` | `clone` | l'indirizzo del repository e il branch, attraverso git e senza alcun accesso | al primo uso |
 | `install` | `tools install` | il nome del pacchetto, attraverso pip, che per i file può contattare altri host | a ogni uso |
 
 **Nessuna è stata provata sul servizio reale.** Sono state collaudate con server e programmi sostitutivi su una sola macchina. Considera il primo uso una prova, su qualcosa che puoi perdere.
@@ -179,22 +180,39 @@ Sono tutte spente. Per accenderne una, scrivila con una sola destinazione in `.e
 { "graph": { "outward": { "fetch": { "on": true, "to": "https://docs.example.org" } } } }
 ```
 
-- **L'impostazione non basta.** Il comando mostra la destinazione e che cosa invia, e aspetta la parola intera `yes` in un terminale. Con un no non parte nulla. La destinazione viene mostrata a ogni uso, e una destinazione nuova è una domanda nuova. La shell di un agente non ha un terminale, quindi lì la risposta è no. Non è una sandbox: un programma che apre un terminale proprio può scrivere quella parola.
+- **L'impostazione non basta.** Il comando mostra la destinazione e che cosa invia, e aspetta la parola intera `yes` in un terminale. Con un no non parte nulla. La destinazione viene mostrata a ogni uso.
+- **Quando te lo chiede.** A ogni uso per un modello, un invio a un database a grafo, un documento di lavoro, un database e un'installazione: per ora è una nostra scelta. Per `fetch`, `updates` e `clone` un sì vale anche per gli usi successivi nello stesso progetto, e la domanda lo dice. Se l'impostazione cambia, lo chiede di nuovo.
+- **Senza un terminale non parte nulla**, nemmeno dopo un sì precedente. La shell di un agente non ne ha uno. Non è una sandbox: un programma eseguito con il tuo utente può aprire un terminale proprio e scrivere quella parola.
+- **Ritirare un sì.** Esegui `emberdoor graph revoke`, o `revoke fetch` per uno solo. Spegnere una funzione la ferma, ma il sì resta se riaccendi la stessa impostazione. Le risposte stanno in `.local/state/emberdoor/layer-records/graph/` nella tua cartella personale (`AppData\Local\emberdoor` su Windows). Un programma eseguito con il tuo utente può scrivere quel file.
+- **Nulla lascia questa macchina in chiaro.** `http://` e `redis://` sono rifiutati verso ogni altro host, e a psql viene detto di pretendere la cifratura.
+- **Ciò che è stato inviato non si può richiamare.** Il fornitore di un modello o un sito conserva il testo o la richiesta secondo le proprie condizioni, e questo plugin non può cancellarli da lì. Nomi e indirizzi e-mail in un file partono con lui: solo una riga con la forma di una credenziale ferma l'invio.
 - **Una chiave non sceglie nulla.** Una chiave o una password nell'ambiente non viene guardata finché non indichi la sua variabile nell'impostazione (`keyEnv`, `passwordEnv`) e non dici sì.
 - **Un team può bloccarle** in `.emberdoor/config.json`: `{ "locks": { "graph.outward": "locked" } }`, oppure `graph.outward.fetch` per una sola. Il blocco vince sulle impostazioni locali e globali.
-- **Due persone.** Le funzioni che chiedono a ogni uso seguono le [regole dei connettori](/it/integrations/). Dove la scala del progetto richiede due persone serve anche un'approvazione in `.emberdoor/approvals.json`.
+- **Due persone.** Un invio a un database a grafo, un documento di lavoro, un database e un'installazione seguono le [regole dei connettori](/it/integrations/). Dove la scala del progetto richiede due persone serve anche un'approvazione in `.emberdoor/approvals.json`.
 
 | Nome | Altre impostazioni | Che cosa sapere |
 |---|---|---|
-| `fetch` | | solo http e https, solo indirizzi pubblici, controllati sull'indirizzo raggiunto davvero e di nuovo a ogni redirect; 20 MB e 30 secondi. La pagina resta in `.emberdoor/sources/`, e il suo nodo porta l'indirizzo |
-| `model` | `provider` (`anthropic`, `gemini`, `openai-chat`), `model`, `keyEnv`, `cachePrompt` | il costo lo paghi al tuo fornitore. Un file con una riga che ha la forma di una credenziale viene rifiutato. I concetti finiscono in `.emberdoor/scratch/graph-concepts.json`, non nel grafo, e nessuna risposta li usa |
-| `neo4j`, `falkordb` | `project`, `userEnv`, `passwordEnv`, `database` o `graph` | un invio aggiunge e aggiorna, non cancella mai. Dopo un errore dice quanti blocchi sono arrivati, e si può ripetere senza danni |
-| `workspace` | `program`, `args` con `{id}` e `{out}`, `as` | il programma è tuo, quindi questa non viene accettata dalle impostazioni del progetto |
-| `database` | | solo PostgreSQL: nomi di tabelle, colonne e chiavi, nessuna riga, nessun valore predefinito |
+| `fetch` | | solo https e solo indirizzi pubblici, controllati sull'indirizzo raggiunto davvero e di nuovo a ogni redirect; 20 MB e 30 secondi; una risposta che non dice quanto è lunga non viene conservata. La parte dell'indirizzo dopo `?` non viene registrata |
+| `model` | `provider` (`anthropic`, `gemini`, `openai-chat`), `model`, `keyEnv`, `cachePrompt` | il costo lo paghi al tuo fornitore. La domanda nomina ogni file, la sua lunghezza e l'inizio della sua impronta. Un file con una riga che ha la forma di una credenziale viene rifiutato. I concetti finiscono in `.emberdoor/scratch/graph-concepts.json`, non nel grafo, e nessuna risposta li usa |
+| `neo4j`, `falkordb` | `project` (necessario), `userEnv`, `passwordEnv`, `database` o `graph` | un invio aggiunge e aggiorna, non cancella mai. Dopo un errore dice quanti blocchi sono arrivati, e si può ripetere senza danni. Leggilo prima con `cypher`. Per cancellarlo dall'altra parte: `MATCH (n:Emberdoor {project: '<nome>'}) DETACH DELETE n`; copie di sicurezza e registri di quel database tengono ciò che hanno |
+| `workspace` | `program`, `args` con `{id}` e `{out}`, `as`, `env` (nomi delle variabili che servono al tuo programma) | il programma è tuo, quindi questa non viene accettata dalle impostazioni del progetto |
+| `database` | `userEnv`, `passwordEnv` | solo PostgreSQL: nomi di tabelle, colonne e chiavi, e tipi di dato; nessuna riga, nessun valore predefinito |
+| `clone` | | solo repository pubblici: le tue impostazioni git non vengono lette, quindi non c'è alcun accesso. Un redirect verso un altro posto viene rifiutato. Uno privato clonalo tu |
 | `updates` | | dice se esiste una release più nuova, in quel caso esce con 1, e non aggiorna mai |
 | `install` | | conosce solo `whisper`. `--break-system-packages` ha una seconda domanda tutta sua |
 
-`transcribe <file> --model <nome>` avvia il programma di trascrizione che hai indicato in `graph.tools.whisper`, dopo un sì a ogni uso. Il file resta qui; il programma può scaricare il suo modello.
+`transcribe <file> --model <nome>` avvia il programma di trascrizione che hai indicato in `graph.tools.whisper`, dopo un sì a ogni uso. Lì questo plugin non invia nulla; che cosa fa il tuo programma dipende da lui, e può scaricare il suo modello.
+
+Un programma viene avviato in una cartella tua, nuova e vuota, con un elenco breve e fisso di variabili come `PATH` e `HOME`. Le altre non passano, quindi un proxy, `PGHOSTADDR` o `PIP_EXTRA_INDEX_URL` nel tuo ambiente non cambiano nulla.
+
+### Documenti che vengono da fuori
+
+Pagine web, documenti di lavoro, trascrizioni e schemi di database restano in `.emberdoor/sources/` finché non li cancelli.
+
+- **Git non li prende**: la cartella ha un suo `.gitignore`. È tracciato solo `sources.json`, l'elenco dei nomi dei file.
+- **Il grafo contiene un nodo con il nome e il tipo.** Nessun titolo o testo vi entra, e un invio non li manda. Il nome di una pagina web è fatto con l'host e il percorso del suo indirizzo, quindi git, il grafo e un invio li mostrano; una trascrizione o un documento di lavoro ha il nome del suo file.
+- **Per lasciarli entrare**, imposta `"sources": "tracked"` sotto `graph` nelle tue impostazioni locali o globali, e cancella `.emberdoor/sources/.gitignore`. Da quel momento git e il grafo vedono ogni documento di quella cartella, con i titoli e l'indirizzo da cui viene. Le impostazioni di un progetto non possono farlo per te.
+- **Per cancellarne uno**, cancella il file e la sua riga in `sources.json` e `addresses.json`, poi costruisci di nuovo. Se era in un commit, è ancora nella storia di git.
 
 Non esiste un servizio ospitato. Non ancora costruiti: la guardia in lettura (un hook che suggerisce il grafo prima di leggere molti file) e gli installatori per altri assistenti.
 
@@ -207,7 +225,8 @@ Non esiste un servizio ospitato. Non ancora costruiti: la guardia in lettura (un
 | `save --question <testo> --answer <testo>`, `lessons` | una risposta da conservare, e che cosa mostrano più risposte salvate, come candidati della memoria. Nessun fatto cambia finché il `memory-curator` non ne accetta uno |
 | `instructions` | mostra una sezione per `CLAUDE.md` e la scrive dopo un sì; `--remove` la toglie |
 | `merge-driver` | mostra una modifica alle impostazioni git di questo clone e a `.gitattributes`, e la esegue dopo un sì. Git unisce poi due grafi, e il risultato non risponde finché non esegui `build --full` |
-| `tools find` | cerca `git`, `psql`, `python3` e `whisper`, e ne conserva i percorsi nelle impostazioni locali dopo un sì |
+| `tools find` | cerca `git`, `psql`, `python3` e `whisper`, e ne conserva i percorsi nelle impostazioni locali dopo un sì. Aggiunge anche quel file a `.gitignore`, perché contiene percorsi del tuo computer |
+| `revoke` | ritira un sì che avevi dato per un invio |
 | `hook-check`, e l'opzione `--html` | nulla. Sono accettati perché uno script scritto per un altro strumento non fallisca |
 
 `--confidence` mette un numero accanto alla base di una relazione, mai al suo posto: uno diviso il numero di file che corrispondono, "assigned by the program". Nel file dei concetti di `read` il numero è "assigned by a model".
@@ -216,7 +235,9 @@ Non esiste un servizio ospitato. Non ancora costruiti: la guardia in lettura (un
 
 ### Registro delle domande
 
-Il registro delle domande è spento. Con `"queryLog": true` sotto `graph`, ogni domanda viene scritta con i nomi dei file, il codice di uscita e il numero di risultati, e nessuna riga di alcun file, in `.emberdoor/metrics/graph-queries.jsonl`. `emberdoor doctor` dice se è acceso e dove si trova.
+Il registro delle domande è spento, e lo accendono solo le tue impostazioni locali o globali, mai quelle di un progetto. Con `"queryLog": true` sotto `graph`, ogni domanda viene scritta in `.emberdoor/metrics/graph-queries.jsonl`: il giorno, il comando, i file del grafo che nominava, il codice di uscita e il numero di risultati. Le altre parole diventano `(text)`, un percorso altrove `(outside the project)`. `"queryLog": "text"` tiene anche le parole.
+
+A 5 MB il file viene rinominato `graph-queries.1.jsonl`, al posto del precedente. Non c'è un limite di tempo: cancella entrambi i file quando vuoi. `emberdoor doctor` dice se il registro è acceso e dove si trova.
 
 ## Limiti
 

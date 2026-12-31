@@ -4,24 +4,24 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { graph, project, stored } from './helpers.mjs';
-import { more, person, server, turnOn } from './outward-helpers.mjs';
+import { LET_IN, more, person, server, turnOn } from './outward-helpers.mjs';
 import { connect, isPublic, request } from '../lib/outward/net.mjs';
 
 const page = (req, res) => { res.setHeader('content-type', 'text/markdown; charset=utf-8'); res.end('# Prices\n'); };
 const kept = (root) => { try { return fs.readdirSync(path.join(root, '.emberdoor', 'sources')); } catch { return []; } };
 
-test('a fetched document is a node with its address, and the graph is still what the tree gives', async (t) => {
+test('a fetched document that the person let in is a node with its address, and the graph is still what the tree gives', async (t) => {
   const s = await server(page);
   t.after(s.close);
   const root = project({ 'a.mjs': '' });
-  turnOn(root, 'fetch', { to: s.origin });
+  turnOn(root, 'fetch', { to: s.origin }, LET_IN);
   const p = person();
   const r = await more(root, p.seam, 'add', `${s.origin}/docs/prices?v=2&token=abc#top`);
   assert.equal(r.code, 0, r.text);
   assert.match(r.text, new RegExp(`^destination: ${s.origin}\nsends: GET /docs/prices`));
   assert.equal(graph(root, 'build').code, 0);
   const node = stored(root).nodes.find((n) => n.sourceUrl);
-  assert.equal(node.sourceUrl, `${s.origin}/docs/prices`, 'a key in the query is not recorded');
+  assert.equal(node.sourceUrl, `${s.origin}/docs/prices`, 'the query is not recorded');
   assert.match(node.path, /^\.emberdoor\/sources\/.+\.md$/);
   assert.ok(stored(root).nodes.some((n) => n.kind === 'heading' && n.name === 'Prices'));
   assert.equal(graph(root, 'build', '--check').code, 0);
@@ -46,7 +46,7 @@ test('with the rule the command ships, a local address is refused in every spell
     turnOn(root, 'fetch', { to: `http://${host}:${s.port}` });
     const r = await more(root, seam, 'add', `http://${host}:${s.port}/x`);
     assert.equal(r.code, 2, host);
-    assert.match(r.text, /a private, local or reserved address/, host);
+    assert.match(r.text, /a private, local or reserved address|would travel unencrypted/, host);
     assert.deepEqual(kept(root), []);
   }
   assert.equal(s.seen.length, 0);
@@ -108,7 +108,9 @@ test('size, time, kind and scheme have limits', async (t) => {
 });
 
 test('a list of sources that came with a checkout cannot name another file or a bad address', () => {
-  const root = project({ 'a.md': '# A\n', '.emberdoor/sources/b.md': '# B\n', '.emberdoor/sources/sources.json': JSON.stringify({ sources: [{ file: '../../a.md', url: 'https://x.example/' }, { file: 'b.md', url: 'https://user:pw@x.example/' }, { file: 'b.md', url: 'javascript:alert(1)' }, null] }) });
+  const LISTS = JSON.stringify({ sources: [{ file: '../../a.md', url: 'https://x.example/' }, { file: 'b.md', url: 'https://user:pw@x.example/' }, { file: 'b.md', url: 'javascript:alert(1)' }, null] });
+  const root = project({ 'a.md': '# A\n', '.emberdoor/sources/b.md': '# B\n', '.emberdoor/sources/sources.json': LISTS, '.emberdoor/sources/addresses.json': LISTS });
   assert.equal(graph(root, 'build').code, 0);
   assert.equal(stored(root).nodes.filter((n) => n.sourceUrl).length, 0);
+  assert.deepEqual(stored(root).nodes.filter((n) => n.kind === 'file' && !n.sha256), [], 'no node for a file elsewhere');
 });

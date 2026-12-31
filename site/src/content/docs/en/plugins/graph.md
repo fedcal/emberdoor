@@ -9,7 +9,7 @@ last_reviewed: "2026-12-31"
 `emberdoor-graph` answers two questions about a repository: what depends on this file, and what does this change touch. Every
 answer line carries the file and line it was read from, and the notes under it say what could not be read.
 
-As installed it runs no model, runs no code of the project and sends nothing. [What can send something](#sending) is off until you turn it on. It needs only Node and git.
+As installed it runs no model, runs no code of the project and sends nothing. [What can send something](#what-can-send-something) is off until you turn it on. It needs only Node and git.
 
 :::caution[Incubating]
 This plugin is off by default. Read [what it cannot see](#limits) before you rely on an answer.
@@ -132,8 +132,9 @@ In `.emberdoor/config.json`, under `graph`:
 | `aliases` | import prefix to folder, for example `{ "@/": "src/" }`, for JavaScript and TypeScript. It makes such an import certain where a tsconfig only makes it possible |
 | `artifact` | `tracked` (default) or `ignored` |
 | `queryBudget`, `queryDepth` | the default of `--budget` and `--depth` |
-| `queryLog` | `true` keeps the [query log](#query-log) |
-| `outward` | [what can send something](#sending) |
+| `queryLog` | `true` or `"text"` keeps the [query log](#query-log). Not from the settings of the project |
+| `sources` | `"tracked"` lets [documents from outside](#documents-from-outside) into git and the graph. Not from the settings of the project |
+| `outward` | [what can send something](#what-can-send-something) |
 | `tools`, `transcriptionModel` | whole paths of your programs, and the model for `transcribe`. A path in the settings of the project is refused |
 | `maxFileBytes`, `maxFiles`, `deadlineSeconds` | limits: 1000000 bytes a file, 20000 files, 60 seconds. A project can lower them, not raise them |
 
@@ -149,20 +150,20 @@ replaced by `[redacted]` and counted.
 A checkout is treated as untrusted. Its git settings cannot make a file listing run a program, a graph folder that is a link
 is neither written nor read, and a tree over a limit is not measured rather than cut.
 
-## What can send something {#sending}
+## What can send something
 
 Nothing leaves the machine unless you turned on a named capability that sends, listed here:
 
 | Name | Command | What it sends | You are asked |
 |---|---|---|---|
 | `fetch` | `add` | one GET request for the address you give, and your IP address | first use |
-| `model` | `read` | the whole text of the files you name, with their paths, and your key | first use |
-| `neo4j` | `push neo4j` | every node and edge of the graph: paths, headings, package names, and your database credential | every use |
-| `falkordb` | `push falkordb` | every node and edge of the graph: paths, headings, package names, and your database credential | every use |
+| `model` | `read` | the whole text of the files you name, and your key | every use |
+| `neo4j` | `push neo4j` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential | every use |
+| `falkordb` | `push falkordb` | every node and edge of the graph: paths, headings, package names, the web addresses and table names you let in, and your database credential | every use |
 | `workspace` | `export-shortcut` | the id of the document, through the command-line tool you configured and with its own sign-in | every use |
-| `database` | `schema` | a question about table, column and key names, through psql and with its own credential | every use |
+| `database` | `schema` | a question about the names of tables, columns and keys and about data types, through psql, and your database credential | every use |
 | `updates` | `check-update` | one GET request that says nothing about your project, and your IP address | first use |
-| `clone` | `clone` | the repository address and the branch, through git and with its own sign-in | first use |
+| `clone` | `clone` | the repository address and the branch, through git and with no sign-in | first use |
 | `install` | `tools install` | the name of the package, through pip, which may contact other hosts for the files | every use |
 
 **None of these was tried on the real service.** They were tested against servers and stand-in programs on one machine. Treat a first use as a trial, on something you can lose.
@@ -173,22 +174,39 @@ Each one is off. To turn one on, write it with one destination in `.emberdoor/co
 { "graph": { "outward": { "fetch": { "on": true, "to": "https://docs.example.org" } } } }
 ```
 
-- **The setting is not enough.** The command shows the destination and what it sends, and waits for the whole word `yes` in a terminal. A no sends nothing. The destination is shown again at each use, and a new destination is a new question. An agent's shell has no terminal, so the answer there is no. This is not a sandbox: a program that opens a terminal of its own can type the word.
+- **The setting is not enough.** The command shows the destination and what it sends, and waits for the whole word `yes` in a terminal. A no sends nothing. The destination is shown again at each use.
+- **When you are asked.** At every use for a model, a push, a workspace document, a database and an installation: this is our choice for now. For `fetch`, `updates` and `clone` one yes covers later uses in the same project, and the question says so. A change of the setting asks again.
+- **Without a terminal nothing is sent**, also after an earlier yes. An agent's shell has none. This is not a sandbox: a program that runs as you can open a terminal of its own and type the word.
+- **Taking a yes back.** Run `emberdoor graph revoke`, or `revoke fetch` for one. Turning a capability off stops it, but the yes is still there if you turn the same setting on again. The answers are in `.local/state/emberdoor/layer-records/graph/` in your home folder (`AppData\Local\emberdoor` on Windows). A program that runs as you can write that file.
+- **Nothing leaves this machine unencrypted.** `http://` and `redis://` are refused for any other host, and psql is told to require encryption.
+- **What was sent cannot be called back.** A model provider or a site keeps the text or the request under its own terms, and this plugin cannot delete it there. Names and e-mail addresses in a file go with it: only a line shaped like a credential stops a send.
 - **A key chooses nothing.** A key or password in the environment is not looked at until you name its variable in the setting (`keyEnv`, `passwordEnv`) and say yes.
 - **A team can lock them off** in `.emberdoor/config.json`: `{ "locks": { "graph.outward": "locked" } }`, or `graph.outward.fetch` for one. The lock wins over local and global settings.
-- **Two people.** The capabilities asked at every use follow the [connector rules](/en/integrations/). Where the scale of the project asks for two people, an approval in `.emberdoor/approvals.json` is needed too.
+- **Two people.** A push, a workspace document, a database and an installation follow the [connector rules](/en/integrations/). Where the scale of the project asks for two people, an approval in `.emberdoor/approvals.json` is needed too.
 
 | Name | More settings | What to know |
 |---|---|---|
-| `fetch` | | only http and https, only public addresses, checked on the address really reached and again at each redirect; 20 MB and 30 seconds. The page is kept in `.emberdoor/sources/`, and its node carries the address |
-| `model` | `provider` (`anthropic`, `gemini`, `openai-chat`), `model`, `keyEnv`, `cachePrompt` | your provider bills you. A file with a line shaped like a credential is refused. The concepts are written to `.emberdoor/scratch/graph-concepts.json`, not into the graph, and no question answers from them |
-| `neo4j`, `falkordb` | `project`, `userEnv`, `passwordEnv`, `database` or `graph` | a push adds and updates, and never deletes. After a failure it says how many batches arrived, and it is safe to repeat |
-| `workspace` | `program`, `args` with `{id}` and `{out}`, `as` | the program is yours, so this one is not accepted from the settings of the project |
-| `database` | | PostgreSQL only: names of tables, columns and keys, no row, no default value |
+| `fetch` | | only https and only public addresses, checked on the address really reached and again at each redirect; 20 MB and 30 seconds; an answer that does not say how long it is is not kept. The query of the address is not recorded |
+| `model` | `provider` (`anthropic`, `gemini`, `openai-chat`), `model`, `keyEnv`, `cachePrompt` | your provider bills you. The question names each file, its length and the start of its hash. A file with a line shaped like a credential is refused. The concepts are written to `.emberdoor/scratch/graph-concepts.json`, not into the graph, and no question answers from them |
+| `neo4j`, `falkordb` | `project` (needed), `userEnv`, `passwordEnv`, `database` or `graph` | a push adds and updates, and never deletes. After a failure it says how many batches arrived, and it is safe to repeat. Read it first with `cypher`. To delete it there: `MATCH (n:Emberdoor {project: '<name>'}) DETACH DELETE n`; backups and logs of that database keep what they have |
+| `workspace` | `program`, `args` with `{id}` and `{out}`, `as`, `env` (names of variables your program needs) | the program is yours, so this one is not accepted from the settings of the project |
+| `database` | `userEnv`, `passwordEnv` | PostgreSQL only: names of tables, columns and keys, and data types; no row, no default value |
+| `clone` | | public repositories only: your git settings are not read, so there is no sign-in. A redirect to another place is refused. For a private one, clone it yourself |
 | `updates` | | says whether a newer release exists, exits 1 if so, and never updates |
 | `install` | | knows `whisper` alone. `--break-system-packages` has a second question of its own |
 
-`transcribe <file> --model <name>` starts the speech-to-text program you named in `graph.tools.whisper`, after a yes at every use. The file stays here; the program may download its model.
+`transcribe <file> --model <name>` starts the speech-to-text program you named in `graph.tools.whisper`, after a yes at every use. This plugin sends nothing there; what your program does is up to it, and it may download its model.
+
+A program is started in a new empty folder of yours, with a short fixed list of variables such as `PATH` and `HOME`. Others do not pass, so a proxy, `PGHOSTADDR` or `PIP_EXTRA_INDEX_URL` in your environment changes nothing.
+
+### Documents from outside
+
+Web pages, workspace documents, transcripts and database schemas are kept in `.emberdoor/sources/`, until you delete them.
+
+- **Git does not take them**: the folder gets its own `.gitignore`. Only `sources.json`, the list of file names, is tracked.
+- **The graph holds a node with the name and kind.** No heading or text enters it, and a push does not send them. The name of a web page is made from the host and path of its address, so git, the graph and a push show those; a transcript or a workspace document has the name of its file.
+- **To let them in**, set `"sources": "tracked"` under `graph` in your local or global settings, and delete `.emberdoor/sources/.gitignore`. From then on git and the graph see every document of that folder, with its headings and the address it came from. The settings of a project cannot do this for you.
+- **To delete one**, delete the file and its line in `sources.json` and `addresses.json`, then build again. If it was committed, it is still in the history of git.
 
 There is no hosted service. Not built yet: the read guard (a hook that suggests the graph before many files are read) and the installers for other assistants.
 
@@ -201,7 +219,8 @@ There is no hosted service. Not built yet: the read guard (a hook that suggests 
 | `save --question <text> --answer <text>`, `lessons` | an answer worth keeping, and what several saved answers show, as memory candidates. No fact changes until the `memory-curator` accepts one |
 | `instructions` | shows a section for `CLAUDE.md` and writes it after a yes; `--remove` takes it out |
 | `merge-driver` | shows a change to the git settings of this clone and to `.gitattributes`, and makes it after a yes. Git then joins two graphs, and the result answers nothing until `build --full` |
-| `tools find` | looks for `git`, `psql`, `python3` and `whisper`, and keeps their paths in your local settings after a yes |
+| `tools find` | looks for `git`, `psql`, `python3` and `whisper`, and keeps their paths in your local settings after a yes. It also adds that file to `.gitignore`, because it holds paths of your computer |
+| `revoke` | takes back a yes you gave for sending |
 | `hook-check`, and the option `--html` | nothing. They are accepted so that a script written for another tool does not fail |
 
 `--confidence` puts a number beside the basis of an edge, never in its place: one divided by the number of files that fit, "assigned by the program". In the concepts file of `read` the number is "assigned by a model".
@@ -210,7 +229,9 @@ There is no hosted service. Not built yet: the read guard (a hook that suggests 
 
 ### Query log
 
-The query log is off. With `"queryLog": true` under `graph`, each question is written with its file names, exit code and number of results, and no line of any file, to `.emberdoor/metrics/graph-queries.jsonl`. `emberdoor doctor` prints whether it is on and where it is.
+The query log is off, and only your local or global settings turn it on, never those of a project. With `"queryLog": true` under `graph`, each question is written to `.emberdoor/metrics/graph-queries.jsonl`: the day, the command, the files of the graph it named, the exit code and the number of results. Other words become `(text)`, a path elsewhere `(outside the project)`. `"queryLog": "text"` keeps the words too.
+
+At 5 MB the file is renamed to `graph-queries.1.jsonl`, in place of the one before. There is no time limit: delete both files when you like. `emberdoor doctor` prints whether the log is on and where it is.
 
 ## Limits
 

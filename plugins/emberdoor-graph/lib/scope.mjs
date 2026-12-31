@@ -14,6 +14,7 @@ import { runGit } from './safe-git.mjs';
 import { stateFiles } from './state-folders.mjs';
 import { matchesAny, globMatch } from './glob.mjs';
 import { redact } from './redact.mjs';
+import { keptOut } from './kept-out.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const LISTS = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'data', 'scope.json'), 'utf8'));
@@ -197,6 +198,7 @@ export function scan(root, settings, onFile) {
   const check = deadline(settings.deadlineSeconds);
   const realRoot = fs.realpathSync(root);
   const git = ignoredByGit(realRoot, settings.deadlineSeconds);
+  const hidden = git.rules === 'none' ? keptOut(realRoot) : () => false;
   const skipped = Object.fromEntries(SKIP_REASONS.map((r) => [r, 0]));
   const shown = [];
   // Everything passed over that git would give to anybody, sensitive names included: for the build, never printed.
@@ -235,7 +237,7 @@ export function scan(root, settings, onFile) {
       if (inDirList(MACHINERY, key, name)) continue;
       // First of all: what git ignores differs from one machine to the next, and must change nothing else.
       const sensitive = LISTS.sensitiveDirs.includes(name.toLowerCase()) || (!e.isDirectory() && isSensitiveName(name)) || redact(name).redacted;
-      if (git.ignored.has(key)) { skip('ignored', rel, !sensitive); continue; }
+      if (git.ignored.has(key) || hidden(key)) { skip('ignored', rel, !sensitive); continue; }
       // Two names that differ only in their Unicode form would share an id: the second is counted.
       if (unusable(e.name, !dirRel) || seen.has(key)) { skip('unusable-name', rel); continue; }
       seen.add(key);

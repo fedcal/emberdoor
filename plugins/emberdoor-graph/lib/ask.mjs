@@ -5,8 +5,11 @@
  */
 import readline from 'node:readline/promises';
 
+/** Is a person at both ends of this process? */
+export const atTerminal = ({ input = process.stdin, output = process.stdout } = {}) => Boolean(input.isTTY && output.isTTY);
+
 export async function askPerson(question, { input = process.stdin, output = process.stdout } = {}) {
-  if (!input.isTTY || !output.isTTY) return { yes: false, why: 'nobody could be asked: run it yourself in a terminal' };
+  if (!atTerminal({ input, output })) return { yes: false, why: 'nobody could be asked: run it yourself in a terminal' };
   const rl = readline.createInterface({ input, output });
   try {
     const answer = await Promise.race([rl.question(`${question} Type yes to go on: `), new Promise((done) => { rl.once('close', () => done('')); })]);
