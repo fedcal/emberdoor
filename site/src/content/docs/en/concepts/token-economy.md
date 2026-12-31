@@ -24,7 +24,7 @@ the path, a summary within budget, and any blocking question.
 
 The gate is active at every enforcement level except `off` — it denies at `warn` exactly as it does
 at `gate`. It is tuned with `handoffSummaryTokenBudget`, not with `enforcement`, so a profile that
-lowers enforcement (such as `startup-mvp`) keeps the largest saving.
+lowers enforcement (such as `startup-mvp`) keeps what we expect to be the largest saving.
 
 ### 2. Index-first memory
 
@@ -230,6 +230,6 @@ grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 
 ## Where the cost actually goes
 
-Before optimising, check the order. In a typical Emberdoor session the ranking is: what subagents
+Before optimising, check the order. The ranking we expect in an Emberdoor session, not measured, is: what subagents
 return, what is resident at session start, which model ran which task, and only then everything
 else. The first three are the ones with mechanisms behind them.

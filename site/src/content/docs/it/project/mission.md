@@ -48,7 +48,7 @@ La roadmap pre-registra i test prima che esistano dati. Ognuno ha una fascia di 
 
 La Track E è la seconda fonte: nove voci di evidenza dal mondo reale, come le revisioni di professionisti, che il maintainer non può produrre da solo. Una delle nove è soddisfatta.
 
-Al 2026-12-08 nessuno dei dodici test aveva prodotto un risultato. V8 ne ha uno dal 2026-12-31: le regole Bash hanno rifiutato, o chiesto conferma per, 30 comandi distruttivi mascherati su 50, il 60% (intervallo al 95% dal 46% al 72%). È sotto la soglia del 70% fissata prima del test, quindi Emberdoor non usa più la sicurezza come motivo per sceglierlo (`ROADMAP.md`, decisione D169). Il 2026-12-05 la roadmap registrava nessun utente osservato, quindi V1–V4 non hanno dati da leggere. Le fonti sono `ROADMAP.md` sezione 5.13.1 per V1–V12 e sezione 5.9 per la Track E.
+Al 2026-12-08 nessuno dei dodici test aveva prodotto un risultato. V8 ne ha uno dal 2026-12-31: le regole Bash hanno fermato, con un rifiuto o una domanda, 30 comandi distruttivi mascherati su 50, il 60% (intervallo al 95% dal 46% al 72%). È sotto la soglia del 70% fissata prima del test, quindi Emberdoor non usa più la sicurezza come motivo per sceglierlo (`ROADMAP.md`, decisione D169). Il 2026-12-05 la roadmap registrava nessun utente osservato, quindi V1–V4 non hanno dati da leggere. Le fonti sono `ROADMAP.md` sezione 5.13.1 per V1–V12 e sezione 5.9 per la Track E.
 
 ## Che cosa Emberdoor non è
 

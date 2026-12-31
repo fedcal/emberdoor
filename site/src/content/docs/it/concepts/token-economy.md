@@ -25,7 +25,7 @@ con il percorso, un riassunto dentro il budget e le eventuali domande bloccanti.
 
 Il gate è attivo a ogni livello di enforcement tranne `off`: con `warn` nega esattamente come con
 `gate`. Si regola con `handoffSummaryTokenBudget`, non con `enforcement`, quindi un profilo che
-abbassa l'enforcement (come `startup-mvp`) conserva il risparmio più grande.
+abbassa l'enforcement (come `startup-mvp`) conserva quello che ci aspettiamo sia il risparmio più grande.
 
 ### 2. Prima l'indice della memoria
 
@@ -237,6 +237,6 @@ grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 
 ## Dove va davvero il costo
 
-Prima di ottimizzare, controlla l'ordine. In una tipica sessione Emberdoor la classifica è: che cosa
+Prima di ottimizzare, controlla l'ordine. La classifica che ci aspettiamo in una sessione Emberdoor, non misurata, è: che cosa
 restituiscono i subagenti, che cosa è residente all'avvio della sessione, quale modello ha eseguito
 quale compito, e solo dopo tutto il resto. I primi tre hanno un meccanismo dietro.

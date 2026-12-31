@@ -41,7 +41,7 @@ fallirebbe in silenzio:
 - `plugins/emberdoor-core/schemas/*.schema.json` sarebbe assente, quindi il contratto di output che
   ogni agente dichiara nominerebbe uno schema che nessuno può risolvere.
 - Nessun hook scatterebbe, quindi niente validerebbe un passaggio di consegne, limiterebbe il
-  ritorno di un subagente o rifiuterebbe un push forzato che riconosce.
+  ritorno di un subagente o rifiuterebbe un push forzato scritto in una forma nota.
 
 L'intervallo di versione è un caret sul minore corrente (`^0.3.0`). Secondo SemVer il caret su una versione `0.x` fissa
 la minor: una modifica del kernel che rompe i contratti richiede un incremento minore, e un

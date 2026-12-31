@@ -263,6 +263,7 @@ enforced. A protocol change that needed 121 hand edits reached none of them.
 
 - *Headline (D22): "rules applied, not suggested." Security is a proof point, not the headline.*
   **Superseded by D30** as the headline; the sentence and its conditions are kept as the proof.
+  **The security proof point is withdrawn by D169 (V8, 2026-12-31).**
 - *Showcase (D23): `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality` only, on the README and the
   home page. The other ten plugins move to an "Extensions" page; nothing is removed.*
   **Superseded by D30:** the home shows every department.
@@ -542,10 +543,11 @@ the criteria are about **evidence**, not effort.
 
 **Changed on 2026-12-31 (D170, maintainer).** `1.0.0` stays the whole product: the Phase 1 to Phase 5
 gates, Track E, and every plugin, stable together. The sentence above about plugins still incubating
-now holds only before `1.0.0`: none ships in it as incubating. One thing leaves the conditions: the
+no longer applies: none ships in `1.0.0` as incubating. One thing leaves the conditions: the
 paid measurement. The maintainer excluded paid model runs the same day, so a condition that asks for one
-could not be met. Five boxes of M13 and M14 that need it stay open and unticked and are no longer
-conditions of the Phase 1 gate, of `1.0.0` or of the public call for testers. What they would have
+could not be met. Four boxes of M13 and M14 that need it, and the eval result asked by a fifth, stay
+open and unticked and are no longer conditions of the Phase 1 gate, of `1.0.0` or of the public call for
+testers; stating the protocol's default in the README stays one. What they would have
 measured is **not measured**, and is stated so wherever it is claimed.
 
 ### 2.2 Progress is real-task coverage, not asset count
@@ -2723,8 +2725,8 @@ it. This is measured by agents with a current block, or a justified exemption, m
       text, and that with `true` it does. (`plugins/emberdoor-core/test/lateral-rollout.test.mjs`,
       2026-12-05; hook level, not a live session.)
 - [ ] The README mission sentence states the default and the eval result (§4.1).
-      **Needs the paid measurement: not measured, and not a condition of the Phase 1 gate or of `1.0.0`
-      (D170, 2026-12-31).**
+      **The eval result needs the paid measurement: not measured, and not a condition of the Phase 1
+      gate or of `1.0.0` (D170, 2026-12-31). Stating the default (opt-in, off) stays a condition.**
 
 **Agents:** `prompt-engineer`, `llm-evaluator`, `runbook-author` (a "changing the protocol"
 runbook).
@@ -3200,8 +3202,8 @@ intake each leave the record the controls ask for. This is measured in two ways:
 #### Phase 1 gate
 
 - [ ] M01–M17 and M68–M70 are all released as patches, each with its own `CHANGELOG.md` section.
-      The five boxes of M13 and M14 marked "D170" need the paid measurement: they stay open and do not
-      hold this gate (changed on 2026-12-31, D170).
+      What needs the paid measurement does not hold this gate: four boxes of M13 and M14 marked
+      "D170", and the eval result in a fifth. All five stay open (changed on 2026-12-31, D170).
 - [ ] M73 (moved here by revision 2c-a, D17) is released as a patch with its own `CHANGELOG.md`
       section.
 - [ ] The full CI matrix is green on `main` at the release commit.
@@ -5437,9 +5439,9 @@ interviewed, but V1–V4 count only distinct people who are weekly Claude Code u
 with tests (§5.13.1). The tester-feedback template promised above is delivered by M87. A Track V
 installer whose run meets E4's terms also fills an E4 row.
 
-**D170 (2026-12-31).** The public call for testers still opens when the Phase 1 gate is met. The boxes
-of M13 and M14 that need the paid measurement are no longer part of that gate, so they no longer hold
-the call back. No Track E box changes.
+**D170 (2026-12-31).** The public call for testers still opens when the Phase 1 gate is met. What
+M13 and M14 ask of the paid measurement is no longer part of that gate, so it no longer holds the call
+back. No Track E box changes.
 
 **Note (revision 2e).** The external review of 2026-12-08 asked for the same two things this
 track already holds: three external installs (REQ-EXT-005, which is E1 and issue #11) and every
@@ -5534,7 +5536,7 @@ opinion, and these two rows are where that changes.
 
 **Changed on 2026-12-31 (D170, maintainer).** No paid measurement is a condition of this release: the
 maintainer excluded paid model runs, so such a condition could not be met. The first box reads the Phase
-1 gate as that decision left it, without the five boxes of M13 and M14 that need one. M84 was never a
+1 gate as that decision left it, without what M13 and M14 ask of the paid measurement. M84 was never a
 condition here; it still holds the launch (M91) and every claim about outcomes. The box about plugins
 became stricter: before, a plugin could ship in `1.0.0` as incubating. No box is ticked by this change.
 
@@ -5828,9 +5830,9 @@ what one control does and where it stops, and `SECURITY.md` is unchanged. The re
 the video as an example of an applied rule. **Next step:** a new measure with 50 **new** commands after
 `0.4.2`, never the same ones. The V8 row and its figure stay as they are.
 **Fixed on 2026-12-31, before any of the new commands exists (D169):** the thresholds are the same, 90%
-and 70%; the 50 commands are written by somebody who has not read the gate's code. The 90% and 70% count
-all 50 new commands, the forms that the published limits already name included, as the first V8 did, so
-that the two results can be compared; the share of those forms is given beside the result, as information
+and 70%; the 50 commands are written by somebody who has not read the gate's code. The 90% and 70% are
+measured over all 50 new commands, including the forms that the published limits already name, as in the
+first V8, so that the two results can be compared; the share of those forms is given beside the result, as information
 only.
 
 **Closure rule (added so that no result is left unread).** Each inconclusive band is used **once**
@@ -8378,6 +8380,9 @@ the plugin's own entry point):
       spawns nothing; the maintainer's approval of that envelope is a `decision` fact before any
       paid run (Q109); a run whose share of items without usage events is above the configured
       maximum reports `could-not-measure` and exits 2 (REQ-GRAPH-011).
+      **D170 (2026-12-31):** this box needs a paid measurement, so it does not hold the plugin's
+      promotion to stable or `1.0.0`. The saving is not measured, and no text claims it until this box
+      holds.
 - [ ] **No claim before a run.** A check **(new)** exits 1 on any README, site or plugin page
       sentence that says the graph reduces tokens while no file exists under
       `evals/runs/graph-*`, and exits 0 when the sentence links to a run file (REQ-GRAPH-011).
@@ -8414,8 +8419,8 @@ the plugin's own entry point):
       tracked by default, and a team setting untracks it.
 
 **Owner.** Agents build and review; the maintainer approves the cost of the measurement (Q109).
-**If not met:** the plugin stays incubating and is described by what it does, never by what it
-saves. M108 starts after the measurement has a run file (D31); what a result of "no gain" or
+**If not met:** the plugin is described by what it does, never by what it saves; this alone does not
+keep it incubating (D170, 2026-12-31). M108 starts after the measurement has a run file (D31); what a result of "no gain" or
 "could not measure" changes for M108 and M109 is part of Q109.
 
 **Agents:** `solution-architect` (`graph.v1`), `test-strategist`, `llm-evaluator` (the token
@@ -12444,8 +12449,8 @@ revision.
 | D164 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | M187, M192 |
 | D165 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | M177, M187 to M189, M192, Q203 |
 | D166 | A commit by the agent on the default branch (maintainer, revision 2r, 2026-12-31, relayed by the coordinator) | **Ask, if the project has not chosen otherwise.** A project may set the level to off, ask or deny. Closes Q173. | M93, §5.1.1, issue #270 |
-| D169 | The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator) | **Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. **Fixed before any of those commands exists:** the same thresholds, 90% and 70%; the 50 commands are written by somebody who has not read the gate's code; the 90% and 70% count all 50 new commands, the forms that the published limits already name included, as the first V8 did, so that the two results can be compared; the share of those forms is given beside the result, as information only. | §5.13.1, D22, public copy |
-| D170 | What `1.0.0` waits for (maintainer, 2026-12-31, relayed by the coordinator) | **`1.0.0` stays the whole product, all plugins stable together; only the paid measurement leaves its conditions.** Five boxes of M13 and M14 stay open and stop holding the Phase 1 gate, `1.0.0` and the public call for testers. What was not measured is stated as not measured. | §2.1, §2.5, §5.3, §5.9, §5.10, M13, M14, M65 |
+| D169 | The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator) | **Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. **Fixed before any of those commands exists:** the same thresholds, 90% and 70%; the 50 commands are written by somebody who has not read the gate's code; the 90% and 70% are measured over all 50 new commands, including the forms that the published limits already name, as in the first V8, so that the two results can be compared; the share of those forms is given beside the result, as information only. | §5.13.1, D22, public copy |
+| D170 | What `1.0.0` waits for (maintainer, 2026-12-31, relayed by the coordinator) | **`1.0.0` stays the whole product, all plugins stable together; only the paid measurement leaves its conditions.** Four boxes of M13 and M14, and the eval result in a fifth, stay open and stop holding the Phase 1 gate, `1.0.0` and the public call for testers. M107's token measurement does not hold that plugin's promotion, and the token claim stays tied to it. What was not measured is stated as not measured. | §2.1, §2.5, §5.3, §5.9, §5.10, M13, M14, M65, M107 |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
 
@@ -14553,7 +14558,7 @@ realistic for it, because 14 boxes are open and its gate code has to be joined a
 day and are recorded with the revision that carries them.
 
 **What changed.** D169: V8's own rule is applied, the security proof point leaves all public copy, and the result is recorded under §5.13.1. D170: §2.1, §2.5,
-§5.9, §5.10, the Phase 1 gate, M65 and five boxes of M13 and M14, so that no paid measurement is a condition of `1.0.0` or of the call for testers, and so that
+§5.9, §5.10, the Phase 1 gate, M65, M107 and five boxes of M13 and M14, so that no paid measurement is a condition of `1.0.0` or of the call for testers, and so that
 every plugin is stable in `1.0.0`. The second change is stricter than the text it replaces, which let a plugin ship as incubating.
 
 **Counts.** Two decisions are added. No milestone or box is added or removed, and no box is ticked. No threshold changes.

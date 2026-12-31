@@ -8,8 +8,8 @@
     "it": "Recupera solo i fatti che corrispondono al prompt e segnala il runbook il cui trigger corrisponde; basato su parole chiave e offline."
   },
   "guard-bash.mjs": {
-    "en": "Refuses, or asks about, command patterns it recognises as destroying work or history. It reads the command text, so a command hidden behind a variable or a script is not seen: it is not a sandbox. Every refusal names its rule and the documented way out.",
-    "it": "Rifiuta, o chiede conferma per, i pattern di comando che riconosce come distruttivi di lavoro o storia. Legge il testo del comando, quindi un comando nascosto dietro una variabile o uno script non viene visto: non è una sandbox. Ogni rifiuto nomina la regola e la via d'uscita documentata."
+    "en": "Refuses command patterns it recognises as destroying work or history; on a session's own tool call some are asked about instead, on a skill's injected command it never asks. It reads the command text: a script fed to a shell on standard input is read, a script file run by name is not, and a command hidden behind a variable can pass. It is not a sandbox. Every refusal names its rule and the documented way out.",
+    "it": "Rifiuta i comandi che riconosce come capaci di distruggere lavoro o cronologia; su una chiamata di strumento della sessione per alcuni chiede invece conferma, su un comando iniettato da una skill non chiede mai. Legge il testo del comando: uno script passato a una shell sullo standard input viene letto, un file di script eseguito per nome no, e un comando nascosto dietro una variabile può passare. Non è una sandbox. Ogni rifiuto nomina la regola e la via d'uscita documentata."
   },
   "guard-write.mjs": {
     "en": "Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read.",

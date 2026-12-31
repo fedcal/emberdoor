@@ -40,7 +40,7 @@ assumptions would silently fail:
 - `plugins/emberdoor-core/schemas/*.schema.json` would be absent, so the output contract each agent
   declares would name a schema nobody can resolve.
 - No hook would fire, so nothing would validate a handoff, cap a subagent return or refuse
-  a forced push it recognises.
+  a forced push written in a known form.
 
 The version range is a caret on the current minor (`^0.3.0`). Under SemVer a caret on a `0.x` version pins the minor, so
 contract-breaking kernel changes require a minor bump and a vertical that pins the old range keeps

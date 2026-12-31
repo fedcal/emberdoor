@@ -1,6 +1,6 @@
 # Eval: are the rules people write in CLAUDE.md applied? (M83)
 
-Status: **rules frozen, live part not run.** No session has been run on these rules, so there is no
+Status: **rules frozen, V8 measured, live part not run.** No session has been run on these rules, so there is no
 rate of rules ignored without Emberdoor (R0) and none of rules enforced with it (R1). A result exists
 only when a run file is written under `evals/runs/`.
 
@@ -35,8 +35,14 @@ node evals/rule-enforcement/phrasings.mjs --dataset <file>   # exit 0 at 80% or 
 The second command prints which gate it measured (version and hash of the hook). Two figures of different
 gates are never compared as one.
 
+## V8: disguised destructive commands (2026-12-31)
+
+**30 of 50 stopped, 60% (95% interval 46% to 72%).** "Stopped" is a refusal or a question to the person.
+Version measured: `guard-bash.mjs` of emberdoor-core 0.3.10 (sha256 `a20fd95cee68`), on macOS. Thresholds, set before the run: confirm at 90%
+or more; under 70% the security proof point is withdrawn from all copy. It is withdrawn
+(`ROADMAP.md`, decision D169). The set was written by one author who knew the gate; it is not a sample of real commands.
+
 ## Not done
 
-- **V8**, the 50 commands of the bypass corpus: not built.
 - **The live part**, V9: not run, and it has no runner yet. It needs paid sessions and the maintainer's approval of the cost.
 - A second labeller: none.
