@@ -78,6 +78,21 @@
         ]
       },
       {
+        "matcher": "Read|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: checking for credential files",
+            "timeout": 15,
+            "onFailure": "block",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-read.mjs"
+            ]
+          }
+        ]
+      },
+      {
         "matcher": "mcp__.*",
         "hooks": [
           {
