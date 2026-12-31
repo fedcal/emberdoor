@@ -1,0 +1,214 @@
+/**
+ * The command line of the graph. `scripts/graph.mjs` runs it alone and `emberdoor graph` through the kernel;
+ * both call run() and print the same.
+ *
+ * Exit codes: 0 answered (status: fresh; build: written) · 1 no match, an ambiguous name, a changed file
+ * that is not in the graph (status: stale; build --check: the stored graph differs) · 2 could not measure.
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { readSettings, CouldNotMeasure } from './scope.mjs';
+import { build, serialise } from './build.mjs';
+import { buildIncremental, manifestOf } from './incremental.mjs';
+import { graphRel, readGraph, readText, writeGraph } from './store.mjs';
+import { changes, freshness } from './fresh.mjs';
+import { answer } from './answer.mjs';
+import { clean } from './query.mjs';
+import { record } from './metrics.mjs';
+import { hasState } from './state-folders.mjs';
+
+const SCRIPT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts', 'graph.mjs');
+/** Each question and how many names it takes. */
+const QUESTIONS = { importers: [1, 1], imports: [1, 1], impact: [1, Infinity], show: [1, 1], outline: [1, 1], find: [1, 1], path: [2, 2], neighbours: [1, 1], stats: [0, 0] };
+export const USAGE = `emberdoor graph: what is in this project and what depends on what
+
+  importers <file>                   files that import the file
+  imports <file>                     files and packages the file imports
+  impact <file>... | -               what a change to these files touches, step by step (- reads the
+                                     names from standard input: git diff --name-only | ... impact -)
+  path <a> <b>                       one shortest chain of edges from a to b
+  neighbours <file> [--depth <n>]    what is within n edges of the file, in either direction (default 1)
+  show <file>                        every edge into and out of the file
+  outline <file>                     headings of a Markdown file, with their line ranges
+  find <text>                        files, folders, packages and headings by name
+  stats                              counts by kind and basis, and the most imported files
+  status                             is the graph fresh, what was left out, what it cannot see
+  build [--full] [--check] [--show-skipped]
+                                     read the tree and store the graph (--check writes nothing)
+  --root <dir>   --budget <tokens, estimated>   --depth <n>   --json
+  --live         build in memory and answer from that; stores nothing, needs no stored graph
+  --allow-stale  answer from the stored graph although the tree changed
+
+exit 0 answered | 1 no match, ambiguous, stale, or a file that is not in the graph | 2 could not measure`;
+
+const LISTED = 10;
+const some = (list) => list.slice(0, LISTED).map(clean).join(', ') + (list.length > LISTED ? `, … ${list.length - LISTED} more` : '');
+const FLAGS = { '--allow-stale': 'allowStale', '--json': 'json', '--check': 'check', '--full': 'full', '--live': 'live', '--show-skipped': 'showSkipped', '--help': 'help', '-h': 'help' };
+const VALUES = { '--root': 'root', '--budget': 'budget', '--depth': 'depth' };
+
+function parse(argv) {
+  const o = { args: [] };
+  for (let i = 0; i < argv.length; i += 1) {
+    const a = argv[i];
+    if (a === '--') { o.args.push(...argv.slice(i + 1)); break; }
+    if (Object.hasOwn(VALUES, a)) {
+      const v = argv[i += 1];
+      if (v === undefined) throw new CouldNotMeasure(`${a} needs a value`);
+      if (a !== '--root' && !/^[1-9]\d{0,8}$/.test(v)) throw new CouldNotMeasure(`${a} must be a positive whole number`);
+      o[VALUES[a]] = a === '--root' ? v : Number(v);
+    } else if (Object.hasOwn(FLAGS, a)) o[FLAGS[a]] = true;
+    else if (a.startsWith('-') && a !== '-') throw new CouldNotMeasure(`unknown option ${clean(a)}`);
+    else o.args.push(a);
+  }
+  return o;
+}
+
+/** Without --root: the nearest folder upwards that holds a state folder or a repository, else the current one. */
+function projectRoot(given) {
+  if (given !== undefined) return path.resolve(given);
+  for (let dir = process.cwd(); ; dir = path.dirname(dir)) {
+    if (hasState(dir) || fs.existsSync(path.join(dir, '.git'))) return dir;
+    if (path.dirname(dir) === dir) return process.cwd();
+  }
+}
+
+/** A name as the graph writes it: root-relative, with `/`. */
+function asPath(root, text) {
+  const inside = path.isAbsolute(text) ? path.relative(root, text) : text;
+  const posix = path.sep === '\\' ? inside.replaceAll('\\', '/') : inside;
+  return posix.replace(/^(?:\.\/)+/, '');
+}
+
+/** The names of a question. `-` alone means one name a line on standard input; a quoted git name is refused, not guessed. */
+function names(root, args) {
+  if (args.length !== 1 || args[0] !== '-') return args.map((a) => asPath(root, a));
+  const list = fs.readFileSync(0, 'utf8').split(/\r?\n/).filter(Boolean);
+  if (list.some((l) => l.startsWith('"'))) throw new CouldNotMeasure('git quoted a name; list the files with git -c core.quotePath=false');
+  return list.map((l) => asPath(root, l));
+}
+
+/** An agent may paste this line into a shell, and a folder can be called `$(…)`. */
+// eslint-disable-next-line no-control-regex
+const quoted = (s) => (/^[^"$`\\!\u0000-\u001f]*$/.test(s) ? `"${s}"` : `'${clean(s).replace(/'/g, "'\\''")}'`);
+const buildHint = (root) => `build it with: node ${quoted(SCRIPT)} build --root ${quoted(root)}`;
+
+const skippedLine = (skipped) => `left out: ${skipped.filter((s) => s.count > 0).map((s) => `${s.reason} ${s.count}`).join(', ') || 'nothing'}`;
+
+function coverage(graph) {
+  return [
+    ...graph.build.extractors.map((x) => clean(`  ${x.id}: ${x.files} files. Cannot see: ${x.blind}`)),
+    ...(graph.build.complete ? [] : [`INCOMPLETE: ${graph.build.errors.length} file(s) an extractor could not read: ${some(graph.build.errors.map((e) => `${e.path} (${e.reason})`))}`]),
+  ];
+}
+
+const keyed = (graph) => [new Set(graph?.nodes.map((n) => n.id)), new Set(graph?.edges.map((e) => JSON.stringify(e)))];
+const delta = (now, old) => `+${[...now].filter((x) => !old.has(x)).length} -${[...old].filter((x) => !now.has(x)).length}`;
+
+/** Rebuilds in memory and compares: one line, the first path that differs. Writes nothing. */
+function check(root, settings, out) {
+  const { graph } = build(root, settings);
+  const stored = readText(root);
+  if (stored === serialise(graph)) { out(`${graphRel(root)} matches the tree`); return 0; }
+  let before = null;
+  try { before = readGraph(root, stored); } catch { /* absent or not a graph: every file would differ */ }
+  const { changed, added, removed } = changes(before, graph);
+  const first = before ? [...changed, ...added, ...removed].sort()[0] : undefined;
+  out(clean(`${first ?? graphRel(root)}: ${stored === null ? 'there is no stored graph' : 'the stored graph is not what the tree gives'}`));
+  return 1;
+}
+
+function doBuild(root, settings, o, out) {
+  if (o.check) return check(root, settings, out);
+  const made = o.full ? { ...build(root, settings), note: null } : buildIncremental(root, settings);
+  const { graph, shown, note } = made;
+  const extracted = made.extracted ?? made.parts.size;
+  let before = null;
+  try { before = readGraph(root); } catch { /* none, or unreadable: this build replaces it */ }
+  const text = serialise(graph);
+  writeGraph(root, text, { manifest: manifestOf(made, text, settings), artifact: settings.artifact });
+  const files = graph.nodes.filter((n) => n.kind === 'file').length;
+  record(root, 'graph_build', { files, extracted });
+  const { changed, added, removed } = changes(before, graph);
+  const [nodes, edges] = keyed(graph);
+  const [oldNodes, oldEdges] = keyed(before);
+  if (note) out(`${note}: full build`);
+  out(`built ${graphRel(root)}: ${files} files, ${graph.nodes.length} nodes, ${graph.edges.length} edges`);
+  out(`since the last build: added ${added.length}, changed ${changed.length}, removed ${removed.length}; nodes ${delta(nodes, oldNodes)}, edges ${delta(edges, oldEdges)}; files read again by an extractor: ${extracted}`);
+  out(skippedLine(graph.build.skipped));
+  if (graph.build.ignoreRules === 'none') out('not a git repository: no ignore rules applied');
+  out(`unresolved imports: ${graph.build.unresolved.length}`);
+  coverage(graph).forEach((l) => out(l));
+  if (o.showSkipped) for (const s of shown) out(clean(`  skipped ${s.path} (${s.reason})`));
+  return 0;
+}
+
+/** The stored graph next to the tree as it is now. */
+function compare(root, settings) {
+  let text;
+  let stored;
+  try {
+    text = readText(root);
+    stored = readGraph(root, text);
+  } catch (err) {
+    if (!(err instanceof CouldNotMeasure)) throw err;
+    throw new CouldNotMeasure(`${err.message}; ${buildHint(root)}${hasState(root) ? '' : ', or ask with --live'}`);
+  }
+  const state = freshness(root, settings, text, stored);
+  const moved = [['changed', state.changed], ['added', state.added], ['removed', state.removed], ['extractor updated', state.extractors]]
+    .filter(([, l]) => l.length).map(([k, l]) => `${k}: ${some(l)}`);
+  return { ...state, stored, moved };
+}
+
+function status(root, settings, out) {
+  const s = compare(root, settings);
+  out(s.fresh ? 'fresh' : 'STALE');
+  s.moved.forEach((m) => out(m));
+  // Counts and blind spots of the tree as it is now, not as the stored file says it was.
+  out(`${s.built.nodes.filter((n) => n.kind === 'file').length} files, ${s.built.edges.length} edges, ${s.built.build.unresolved.length} unresolved imports; tree ${s.built.build.digest.slice(0, 12)}`);
+  out(skippedLine(s.built.build.skipped));
+  coverage(s.built).forEach((l) => out(l));
+  if (!s.fresh) out(buildHint(root));
+  return s.fresh ? 0 : 1;
+}
+
+// JSON escapes only the first 32 control characters; the others move a cursor all the same.
+const printable = (json) => json.replace(/[\u007f-\u009f\u2028\u2029\u202a-\u202e\u2066-\u2069]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+
+function ask(root, settings, command, o, out) {
+  const texts = names(root, o.args.slice(1));
+  if (!texts.length && command === 'impact') { out('no changed file'); return 0; }
+  const live = o.live ? build(root, settings) : null;
+  const state = live ? { fresh: true, built: live.graph, dangling: live.dangling } : compare(root, settings);
+  if (!state.fresh && !o.allowStale) {
+    record(root, 'graph_stale');
+    out(`could not measure: the stored graph is not what the tree gives (${state.moved.join('; ') || 'no file changed, so the graph file itself differs'})`);
+    out(buildHint(root));
+    return 2;
+  }
+  // Answers come from the graph just built. The stored one is used only when asked for, stale.
+  const result = answer(state.fresh ? state.built : state.stored, command, texts, { budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
+  record(root, 'graph_lookup', { results: result.lines.length });
+  if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], messages: result.results ? (result.notes ?? []) : result.lines })));
+  else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));
+  return result.code;
+}
+
+export function run(argv, { root: given, out = (s) => process.stdout.write(`${s}\n`) } = {}) {
+  try {
+    const o = parse(argv);
+    const [command, ...rest] = o.args;
+    if (o.help || command === 'help') { out(USAGE); return 0; }
+    const [least, most] = Object.hasOwn(QUESTIONS, command ?? '') ? QUESTIONS[command] : ['build', 'status'].includes(command) ? [0, 0] : [1, 0];
+    if (rest.length < least || rest.length > most) { out(USAGE); return 2; }
+    const root = projectRoot(o.root ?? given);
+    if (!fs.existsSync(root) || !fs.statSync(root).isDirectory()) throw new CouldNotMeasure('--root is not a folder');
+    const settings = readSettings(root);
+    if (command === 'build') return doBuild(root, settings, o, out);
+    if (command === 'status') return status(root, settings, out);
+    return ask(root, settings, command, o, out);
+  } catch (err) {
+    out(`could not measure: ${clean(err instanceof CouldNotMeasure ? err.message : err.code || err.message)}`);
+    return 2;
+  }
+}

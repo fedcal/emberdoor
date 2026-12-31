@@ -1,0 +1,243 @@
+/**
+ * The tier that needs no library. Each extractor states what it cannot see, and `build` and
+ * `status` print that statement: a graph that silently misses edges is worse than none.
+ * An extractor returns raw records; resolving them against the file set happens in build.mjs.
+ */
+import { tokenize } from './lex.mjs';
+import { redact } from './redact.mjs';
+import { javaImports, pythonImports } from './extract-langs.mjs';
+
+export const EXTRACTORS = Object.freeze([
+  {
+    id: 'fs', version: '1', tier: 1, handles: () => true,
+    blind: 'anything inside a file',
+  },
+  {
+    id: 'js-imports', version: '1', tier: 1, handles: (rel) => /\.(?:[cm]?js|jsx|[cm]?ts|tsx)$/i.test(rel),
+    blind: 'computed specifiers; path aliases that graph.aliases does not map (tsconfig paths, bundler aliases); bundler resolution; generated code; require through another name, require.resolve and new URL() as in workers; imports in .vue, .svelte, .astro and HTML files; anything written after the first JSX tag of a file (not followed, counted); symbols and calls',
+  },
+  {
+    id: 'python-imports', version: '1', tier: 1, handles: (rel) => /\.pyi?$/i.test(rel),
+    blind: 'importlib and __import__; modules outside the folders above the importer and their src; names a package re-exports; whether a name not in the tree is a library or a mistake; symbols and calls',
+  },
+  {
+    id: 'java-imports', version: '1', tier: 1, handles: (rel) => /\.java$/i.test(rel),
+    blind: 'classes used from the same package or by their full name, which need no import; wildcard imports (counted); reflection and injection by name; a class in a file of another name or folder; Kotlin, Scala and Groovy; symbols and calls',
+  },
+  {
+    id: 'json-manifest', version: '1', tier: 1, handles: (rel) => /(?:^|\/)package\.json$|(?:^|\/)\.claude-plugin\/plugin\.json$/.test(rel),
+    blind: 'manifests of other ecosystems (pom.xml, build.gradle, pyproject.toml, go.mod); export patterns with a wildcard',
+  },
+  {
+    id: 'markdown', version: '1', tier: 1, handles: (rel) => /\.(?:md|mdx|markdown)$/i.test(rel),
+    blind: 'meaning; links a site generator builds; underlined (setext) headings; imports inside MDX',
+  },
+  {
+    id: 'yaml', version: '1', tier: 1, handles: (rel) => /\.ya?ml$/i.test(rel),
+    blind: 'values assembled at run time; anything that is not the path of an existing file',
+  },
+]);
+
+/** What each extractor runs on the text of a file. `fs` reads nothing. */
+export const RUN = Object.freeze({ 'js-imports': jsImports, 'python-imports': pythonImports, 'java-imports': javaImports, 'json-manifest': jsonManifest, markdown, yaml });
+
+const MAX_RECORDS = 5000;
+
+const BEFORE_TAG = new Set(['(', '=', '>', '?', ':', '&', '|', ',', '{', ';', '}', 'return']);
+
+export function jsImports(text, rel) {
+  if (/^\uFEFF?\s{0,100}<(?:\?xml|!DOCTYPE)/i.test(text)) return { error: 'XML, not source code' };
+  const jsx = /\.(?:jsx|tsx|js)$/i.test(rel);
+  const lexed = tokenize(text, { jsx });
+  if (lexed.error) return { error: lexed.error };
+  const tk = lexed.tokens;
+  const found = [];
+  const is = (k, v) => tk[k] !== undefined && tk[k].t !== 'str' && tk[k].v === v;
+  // Text inside markup reads like code to a scanner. After the first tag of a file, or inside any
+  // bracket for a static import, nothing proves that the words are an import.
+  let depth = 0;
+  let tagSeen = false;
+  const add = (specifier, line, typeOnly = false, isStatic = false) => found.push({ specifier, line, typeOnly, ...(tagSeen || (isStatic && depth > 0) ? { unproven: true } : {}) });
+
+  /** The `from 'x'` that ends an import or export clause starting at `k`, without crossing a statement. */
+  const fromClause = (k) => {
+    let depth = 0;
+    for (let j = k; j < tk.length && j < k + 2000; j += 1) {
+      if (is(j, '{')) depth += 1;
+      else if (is(j, '}')) depth -= 1;
+      else if (is(j, 'from') && depth === 0 && tk[j + 1]?.t === 'str') return tk[j + 1];
+      else if (is(j, ';') || is(j, '=') || is(j, '(') || (depth === 0 && (is(j, 'import') || is(j, 'export')))) return null;
+    }
+    return null;
+  };
+
+  for (let k = 0; k < tk.length && found.length <= MAX_RECORDS; k += 1) {
+    if (tk[k].t === 'punct') {
+      if (tk[k].v === '{' || tk[k].v === '(') depth += 1;
+      else if (tk[k].v === '}' || tk[k].v === ')') depth -= 1;
+      else if (jsx && tk[k].v === '<' && (k === 0 || BEFORE_TAG.has(tk[k - 1].v)) && (tk[k + 1]?.t === 'id' || is(k + 1, '>'))) tagSeen = true;
+    }
+    if (tk[k].t !== 'id' || is(k - 1, '.')) continue;
+    const word = tk[k].v;
+    if (word === 'require' || (word === 'import' && is(k + 1, '('))) {
+      if (!is(k + 1, '(')) continue;
+      const arg = tk[k + 2];
+      // `require(x) {` and `import(x) {` are method declarations, not calls.
+      if (is(k + 3, ')') && is(k + 4, '{')) continue;
+      if (arg?.t === 'str' && (is(k + 3, ')') || is(k + 3, ','))) add(arg.v, tk[k].line);
+      else if (!is(k + 2, ')')) add(null, tk[k].line);
+    } else if (word === 'import') {
+      if (tk[k + 1]?.t === 'str') { add(tk[k + 1].v, tk[k].line, false, true); continue; }
+      if (is(k + 1, '.')) continue;
+      const src = fromClause(k + 1);
+      if (src) add(src.v, src.line, is(k + 1, 'type') && !is(k + 2, 'from') && !is(k + 2, ','), true);
+    } else if (word === 'export') {
+      const typeOnly = is(k + 1, 'type');
+      const at = typeOnly ? k + 2 : k + 1;
+      if (!is(at, '{') && !is(at, '*')) continue;
+      const src = fromClause(at);
+      if (src) add(src.v, src.line, typeOnly, true);
+    }
+  }
+  return found.length > MAX_RECORDS ? { error: `more than ${MAX_RECORDS} imports` } : { imports: found };
+}
+
+const DEPENDENCY_GROUPS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** The first line of each JSON string that is followed by `:`, so that evidence is one lookup. */
+function keyLines(lines) {
+  const at = new Map();
+  lines.forEach((l, n) => {
+    for (const m of l.matchAll(/"((?:[^"\\]|\\.){0,300})"[ \t]*:/g)) {
+      const list = at.get(m[1]);
+      if (!list) at.set(m[1], [n + 1]);
+      else if (list.length < 8) list.push(n + 1);
+    }
+  });
+  /** The first line of `key` at or after the first line of `after`. */
+  return (key, after = null) => {
+    const from = after === null ? 0 : (at.get(after)?.[0] ?? 0);
+    const list = at.get(JSON.stringify(key).slice(1, -1)) ?? [];
+    return list.find((n) => n >= from) ?? list[0] ?? 1;
+  };
+}
+
+export function jsonManifest(text, rel) {
+  let doc;
+  try { doc = JSON.parse(text); } catch { return { error: 'not valid JSON' }; }
+  if (!isObject(doc)) return { error: 'not a JSON object' };
+  const lineOf = keyLines(text.split('\n'));
+  const dependencies = [];
+  const entries = [];
+  const full = () => dependencies.length + entries.length > MAX_RECORDS;
+  if (rel.endsWith('.claude-plugin/plugin.json')) {
+    for (const d of Array.isArray(doc.dependencies) ? doc.dependencies : []) {
+      const name = typeof d === 'string' ? d : d?.name;
+      if (typeof name === 'string' && !full()) dependencies.push({ name, group: 'dependencies', line: lineOf('dependencies') });
+    }
+  } else {
+    for (const group of DEPENDENCY_GROUPS) {
+      for (const name of Object.keys(isObject(doc[group]) ? doc[group] : {})) {
+        if (!full()) dependencies.push({ name, group, line: lineOf(name, group) });
+      }
+    }
+    const visit = (value, key, depth) => {
+      if (full()) return;
+      if (typeof value === 'string') { if (!value.includes('*')) entries.push({ target: value, line: lineOf(key) }); }
+      else if (depth < 8 && value && typeof value === 'object') for (const [k, v] of Object.entries(value)) visit(v, Array.isArray(value) ? key : k, depth + 1);
+    };
+    for (const key of ['main', 'module', 'types', 'browser', 'bin', 'exports']) if (doc[key] !== undefined) visit(doc[key], key, 0);
+  }
+  const spaces = doc.workspaces?.packages ?? doc.workspaces;
+  const workspaces = Array.isArray(spaces) ? spaces.filter((w) => typeof w === 'string' && w.length <= 300).slice(0, 100) : [];
+  // What `import 'name'` may load: the root export, under any condition, else `main`.
+  const top = isObject(doc.exports) && doc.exports['.'] !== undefined ? doc.exports['.'] : doc.exports;
+  const main = [];
+  const visitTop = (v, depth) => {
+    if (typeof v === 'string') main.push(v);
+    else if (depth < 4 && isObject(v)) for (const [k, x] of Object.entries(v)) { if (!k.startsWith('.') && k !== 'types') visitTop(x, depth + 1); }
+  };
+  visitTop(top, 0);
+  if (!main.length && typeof doc.main === 'string') main.push(doc.main);
+  const manifest = rel.endsWith('.claude-plugin/plugin.json') ? {} : { name: typeof doc.name === 'string' && doc.name.length <= 214 ? doc.name : null, workspaces, main: main.slice(0, 20) };
+  return full() ? { error: `more than ${MAX_RECORDS} entries` } : { dependencies, entries, ...manifest };
+}
+
+// A fence may open on a list line or inside a quote.
+const FENCE = /^[ \t]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+|>[ \t]*)*(`{3,}|~{3,})(.*)$/;
+
+/**
+ * The part of a line outside HTML comments, and whether a comment is still open after it. A comment
+ * mark inside backticks is text.
+ */
+function outsideComments(line, open) {
+  const masked = line.replace(/`[^`]*`/g, (m) => ' '.repeat(m.length));
+  let text = '';
+  let at = 0;
+  let inside = open;
+  while (at < line.length) {
+    const mark = (inside ? line : masked).indexOf(inside ? '-->' : '<!--', at);
+    if (mark === -1) { if (!inside) text += line.slice(at); break; }
+    if (!inside) text += line.slice(at, mark);
+    at = mark + (inside ? 3 : 4);
+    inside = !inside;
+  }
+  return { text, open: inside };
+}
+
+/**
+ * Headings with the line range each opens, and every path the text points at. Front matter, HTML
+ * comments and fenced code are skipped; where one is left open, what follows is dropped.
+ */
+export function markdown(text) {
+  const headings = [];
+  const links = [];
+  let fence = null;
+  let comment = false;
+  const lines = text.split('\n');
+  const front = /^\uFEFF?---[ \t\r]*$/.test(lines[0]) ? lines.findIndex((l, i) => i > 0 && /^(?:---|\.\.\.)[ \t\r]*$/.test(l)) : -1;
+  for (let n = front + 1; n < lines.length; n += 1) {
+    if (fence !== null) {
+      const end = FENCE.exec(lines[n].replace(/\r$/, ''));
+      if (end && end[1][0] === fence[0] && end[1].length >= fence.length && !end[2].trim()) fence = null;
+      continue;
+    }
+    if (lines[n].length > 4000) { if (lines[n].includes('<!--')) comment = !lines[n].includes('-->'); continue; }
+    const seen = outsideComments(lines[n].replace(/\r$/, ''), comment);
+    comment = seen.open;
+    const line = seen.text;
+    const mark = FENCE.exec(line);
+    if (mark && !(mark[1][0] === '`' && mark[2].includes('`'))) { fence = mark[1]; continue; }
+    const h = /^ {0,3}(#{1,6})[ \t]+(.*)$/.exec(line);
+    if (h) {
+      const title = h[2].trim().replace(/[ \t]#+$/, '').trim();
+      // Redacted on the whole title: cutting first could leave half a key that no pattern knows.
+      const safe = redact(title);
+      if (title) headings.push({ level: h[1].length, name: safe.text.slice(0, 200), line: n + 1, endLine: lines.length, ...(safe.redacted ? { redacted: true } : {}) });
+    }
+    for (const m of line.matchAll(/\]\(\s*<?([^()<>\s]{1,300})/g)) links.push({ target: m[1], line: n + 1, how: 'link' });
+    for (const m of line.matchAll(/`([^`\s]{1,300})`/g)) links.push({ target: m[1], line: n + 1, how: 'code' });
+    if (links.length + headings.length > MAX_RECORDS) return { error: `more than ${MAX_RECORDS} headings and links` };
+  }
+  for (let k = 0; k < headings.length; k += 1) {
+    const next = headings.slice(k + 1).find((h) => h.level <= headings[k].level);
+    if (next) headings[k].endLine = next.line - 1;
+  }
+  return { headings, links };
+}
+
+export function yaml(text) {
+  const links = [];
+  const lines = text.split('\n');
+  for (let n = 0; n < lines.length; n += 1) {
+    const line = lines[n];
+    if (line.length > 4000 || /^\s*#/.test(line)) continue;
+    const hash = line.search(/[ \t]#/);
+    for (const m of (hash === -1 ? line : line.slice(0, hash)).matchAll(/[A-Za-z0-9_.@/-]+/g)) {
+      if (m[0].includes('/') || /\.[A-Za-z0-9]{1,8}$/.test(m[0])) links.push({ target: m[0], line: n + 1 });
+    }
+    if (links.length > MAX_RECORDS) return { error: `more than ${MAX_RECORDS} paths` };
+  }
+  return { links };
+}

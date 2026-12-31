@@ -1,0 +1,157 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { project, graph, stored, write } from './helpers.mjs';
+import { globMatch } from '../lib/glob.mjs';
+
+const posix = { skip: process.platform === 'win32' ? 'needs links and names Windows refuses' : false };
+const files = (g) => g.nodes.filter((n) => n.kind === 'file').map((n) => n.path);
+const config = (cfg) => JSON.stringify({ graph: cfg });
+const skips = (g) => Object.fromEntries(g.build.skipped.map((s) => [s.reason, s.count]));
+
+test('REQ-GRAPH-005: ignored, sensitive, oversize and outside-root files are counted and never read', posix, () => {
+  const outside = project({ 'secret.txt': 'MARKER_out' });
+  const root = project({
+    '.gitignore': 'dist/\n',
+    '.env': 'K=MARKER_env\n',
+    'dist/x.js': '// built\n',
+    'big.js': 'x'.repeat(101),
+    'exact.js': 'x'.repeat(100),
+    '.emberdoor/config.json': config({ maxFileBytes: 100, exclude: ['.emberdoor/**'] }),
+  }, { git: true });
+  fs.symlinkSync(path.join(outside, 'secret.txt'), path.join(root, 'out.txt'));
+  const r = graph(root, 'build', '--show-skipped');
+  assert.equal(r.code, 0, r.text);
+  const g = stored(root);
+  const { ignored, sensitive, oversize, 'outside-root': out } = skips(g);
+  assert.deepEqual([ignored, sensitive, oversize, out], [1, 1, 1, 1]);
+  assert.ok(files(g).includes('exact.js'));
+  assert.ok(!files(g).some((f) => f.startsWith('.emberdoor/')), 'an exclude pattern produces no node');
+  assert.ok(!files(g).some((f) => ['.env', 'big.js', 'out.txt', 'dist/x.js'].includes(f)));
+  assert.match(r.text, /skipped dist/);
+  assert.doesNotMatch(r.text, /\.env|MARKER/);
+});
+
+test('links are never followed: a loop, a folder link and a dangling one', posix, () => {
+  const outside = project({ 'deep/s.mjs': '' });
+  const root = project({ 'a.mjs': '' });
+  fs.symlinkSync(root, path.join(root, 'loop'));
+  fs.symlinkSync(outside, path.join(root, 'away'));
+  fs.symlinkSync(path.join(root, 'nope'), path.join(root, 'dangling'));
+  assert.equal(graph(root, 'build').code, 0);
+  const g = stored(root);
+  assert.deepEqual(files(g), ['a.mjs']);
+  assert.equal(skips(g)['outside-root'], 1);
+  assert.equal(skips(g).symlink, 2);
+});
+
+test('a .emberdoor/graph that is a link out of the project is not written through, nor read', posix, () => {
+  const outside = project({ 'keep.txt': 'x' }, { state: false });
+  for (const link of ['.emberdoor', '.emberdoor/graph']) {
+    const root = project({ 'a.mjs': '' }, { state: false });
+    fs.mkdirSync(path.join(root, path.dirname(link)), { recursive: true });
+    fs.symlinkSync(outside, path.join(root, link));
+    for (const cmd of [['build'], ['status'], ['find', 'a']]) assert.equal(graph(root, ...cmd).code, 2, `${link} ${cmd}`);
+  }
+  assert.deepEqual(fs.readdirSync(outside), ['keep.txt']);
+});
+
+test('odd names: control characters, backslash, a leading ~ or drive letter, a leading dash', posix, () => {
+  const root = project({ 'new\nline.mjs': '', 'back\\slash.mjs': '', '~tilde.mjs': '', 'C:drive.mjs': '', '-dash.mjs': '', 'uses.mjs': "import './-dash.mjs';\n" });
+  assert.equal(graph(root, 'build').code, 0);
+  const g = stored(root);
+  assert.deepEqual(files(g), ['-dash.mjs', 'uses.mjs']);
+  assert.equal(skips(g)['unusable-name'], 4);
+  const r = graph(root, 'importers', '--', '-dash.mjs');
+  assert.equal(r.code, 0, r.text);
+  assert.match(r.text, /^uses\.mjs:1 /m);
+});
+
+test('a binary file is a node with nothing extracted; a pipe is not opened', posix, () => {
+  const root = project({ 'img.js': Buffer.from("\0import './a.mjs'"), 'a.mjs': '' });
+  execFileSync('mkfifo', [path.join(root, 'pipe.mjs')]);
+  assert.equal(graph(root, 'build').code, 0);
+  const g = stored(root);
+  assert.equal(g.build.binary, 1);
+  assert.equal(skips(g).special, 1);
+  assert.equal(g.edges.filter((e) => e.kind === 'imports').length, 0);
+});
+
+test('a nested repository is left out', () => {
+  const root = project({ 'a.mjs': '', 'sub/.git/HEAD': 'x', 'sub/b.mjs': '' });
+  assert.equal(graph(root, 'build').code, 0);
+  assert.equal(skips(stored(root))['nested-repository'], 1);
+});
+
+test('the git configuration of the checkout cannot make the build run a program', posix, () => {
+  const proof = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'proof-')), 'ran');
+  const root = project({ 'a.mjs': '', 'hook.sh': `#!/bin/sh\ntouch ${proof}\n` }, { git: true });
+  fs.chmodSync(path.join(root, 'hook.sh'), 0o755);
+  execFileSync('git', ['config', 'core.fsmonitor', path.join(root, 'hook.sh')], { cwd: root });
+  assert.equal(graph(root, 'build').code, 0);
+  assert.equal(graph(root, 'status').code, 0);
+  assert.equal(fs.existsSync(proof), false);
+});
+
+test('git that cannot list the ignored files is could-not-measure, not a wider scan', () => {
+  const root = project({ 'a.mjs': '', '.git': 'gitdir: /nowhere\n' });
+  const r = graph(root, 'build');
+  assert.equal(r.code, 2, r.text);
+});
+
+test('limits stop the build with no graph written, and a checkout cannot lift a ceiling', () => {
+  for (const cfg of [{ maxFiles: 2 }, { deadlineSeconds: 1e-9 }, { exclude: 'x' }, { maxFiles: -1 }]) {
+    const root = project({ 'a.mjs': '', 'b.mjs': '', 'c.mjs': '', '.emberdoor/config.json': config(cfg) });
+    const r = graph(root, 'build');
+    assert.equal(r.code, 2, `${JSON.stringify(cfg)} ${r.text}`);
+    assert.equal(fs.existsSync(path.join(root, '.emberdoor/graph/graph.json')), false);
+  }
+});
+
+test('a pathological file or glob does not hang the build', () => {
+  const root = project({
+    'a.mjs': `${'import {'.repeat(20000)}\n${'/'.repeat(100000)}\n`,
+    'b.md': `${'[a]('.repeat(200000)}\n${'#'.repeat(300000)}\n`,
+    'c.yml': `${'a.'.repeat(300000)}\n`,
+    'quotes.jsx': `'${"\\'".repeat(200000)}\n`,
+    'slashes.mjs': `${'([/['.repeat(100000)}\n`,
+    'package.json': JSON.stringify({ name: 'p', exports: Object.fromEntries(Array.from({ length: 30000 }, (_, i) => [`./k${i}`, './x.js'])) }, null, 1),
+    [`${'d/'.repeat(30)}${'a'.repeat(200)}.js`]: `"${'\\'.repeat(100001)}`,
+    '.emberdoor/config.json': config({ exclude: [`${'**/*a*a*a*a*'.repeat(10)}b`] }),
+  });
+  const started = Date.now();
+  assert.equal(graph(root, 'build').code, 0);
+  assert.ok(Date.now() - started < 20000);
+  assert.equal(globMatch('**/*.mjs', 'a/b/c.mjs'), true);
+  assert.equal(globMatch('src/*.mjs', 'src/a/b.mjs'), false);
+  assert.equal(globMatch('dist/', 'dist/a/b'), true);
+});
+
+test('a tree with nothing in scope writes no graph', () => {
+  const root = project({ '.emberdoor/config.json': config({ exclude: ['**'] }), 'a.mjs': '' });
+  assert.equal(graph(root, 'build').code, 2);
+  assert.equal(fs.existsSync(path.join(root, '.emberdoor/graph/graph.json')), false);
+});
+
+test('a stored file that is not a graph is could-not-measure', () => {
+  const root = project({ 'a.mjs': '' });
+  for (const text of ['', 'null', '{"schema":"graph.v1"}', '{"schema":"graph.v1","build":{"digest":"x","extractors":[null],"unresolved":[]},"nodes":[null],"edges":[]}']) {
+    write(root, '.emberdoor/graph/graph.json', text);
+    assert.equal(graph(root, 'status').code, 2, text);
+  }
+});
+
+test('nothing printed can move the cursor or reorder a line, even from a stored graph', posix, () => {
+  const rlo = String.fromCodePoint(0x202e);
+  const esc = String.fromCodePoint(0x1b);
+  const root = project({ [`a${rlo}b.mjs`]: '', 'd.md': `# x${rlo}y${esc}[2J\n` });
+  assert.equal(graph(root, 'build').code, 0);
+  const g = stored(root);
+  g.build.skipped.push({ reason: `${esc}]0;x`, count: 1 });
+  write(root, '.emberdoor/graph/graph.json', JSON.stringify(g));
+  const out = [['find', 'a'], ['find', 'x'], ['outline', 'd.md'], ['status'], ['show', `a${rlo}b.mjs`]].map((a) => graph(root, ...a).text).join('\n');
+  assert.ok(!out.includes(rlo) && !out.includes(esc));
+});
