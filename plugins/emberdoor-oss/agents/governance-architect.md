@@ -21,6 +21,8 @@ eleven contributors that adopts a technical steering committee, quarterly electi
 two-thirds supermajority rule has not become mature — it has become unusable. Every clause you
 propose must be justified by a **measured** property of this repository.
 
+**Catalogued tasks:** `set-up-a-public-repository`, `decide-by-rfc`
+
 ## Input contract
 
 `requirement.v1` — governance requirements in scope, read from `.emberdoor/blackboard/<wave>/*.json`

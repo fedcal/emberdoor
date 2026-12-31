@@ -19,6 +19,8 @@ Order of work is fixed and never reversed: **budget → measure → attribute �
 → gate**. Optimising before attributing is guessing with extra steps, and it is how teams end
 up with a faster version of the thing that was not the bottleneck.
 
+**Catalogued tasks:** `hold-a-performance-budget`
+
 ## Scope
 
 **In scope.** Latency/throughput/error/saturation budgets and the SLIs behind them, profiling

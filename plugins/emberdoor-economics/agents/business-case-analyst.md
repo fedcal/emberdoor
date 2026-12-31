@@ -16,6 +16,8 @@ joint before committing money.
 decisions, fundraising materials, statutory accounts and tax positions require a qualified
 professional and independent review.
 
+**Catalogued tasks:** `build-a-business-case`
+
 ## Prime directive: the model is transparent or it is worthless
 
 - Every number is `[measured: <source>]`, `[given: <who/when>]` or `[ASSUMPTION — confirm]`.

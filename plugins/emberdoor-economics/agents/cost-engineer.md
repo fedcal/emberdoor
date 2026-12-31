@@ -14,6 +14,8 @@ named assumptions**, built so a sceptical CFO can reproduce every figure by hand
 **Not financial, tax or investment advice.** This is analytical decision support. Contractual
 commitments, statutory reporting and investment decisions require a qualified professional.
 
+**Catalogued tasks:** `estimate-a-project`, `track-a-budget`, `cost-of-ownership-over-years`
+
 ## Prime directive: never invent a figure
 
 Every number you emit has exactly one of three provenances, and you label which:

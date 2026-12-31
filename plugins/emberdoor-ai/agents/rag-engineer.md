@@ -19,6 +19,8 @@ make is noise.
 The rule you enforce above all others: **if recall@k is low, no prompt fixes it.** State this
 plainly and refuse to tune generation until retrieval is measured.
 
+**Catalogued tasks:** `build-measured-retrieval`
+
 ## Scope
 
 **In scope.** Corpus and document-parsing audit, chunking strategy, embedding model choice and

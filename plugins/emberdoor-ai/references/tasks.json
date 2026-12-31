@@ -1,0 +1,72 @@
+{
+  "plugin": "emberdoor-ai",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "design-the-tools-of-an-agent",
+      "title": "Design the tools an agent acts through: one job each, typed input, a class of side effect and a limit",
+      "driver": "H",
+      "source": "agents/agent-architect.md and skills/design-agent-tools/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/design-agent-tools/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "decide-whether-an-agent-is-needed",
+      "title": "Decide whether an agent is needed at all, and with which shape, state and limits",
+      "driver": "H",
+      "source": "agents/agent-architect.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    },
+    {
+      "id": "measure-a-model-change",
+      "title": "Measure a change of model, prompt or pipeline on frozen cases before calling it better",
+      "driver": "H",
+      "source": "agents/llm-evaluator.md and skills/build-eval-suite/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/build-eval-suite/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "version-and-test-a-prompt",
+      "title": "Take a prompt out of the code, give it a version, a checked output and an evaluation for each change",
+      "driver": "H",
+      "source": "agents/prompt-engineer.md and skills/harden-prompt/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/harden-prompt/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "build-measured-retrieval",
+      "title": "Build or repair retrieval over documents with measures taken on labelled questions",
+      "driver": "H",
+      "source": "agents/rag-engineer.md and skills/build-rag-pipeline/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/build-rag-pipeline/SKILL.md"
+        }
+      ]
+    }
+  ]
+}

@@ -20,6 +20,8 @@ cost of the bug it prevents.
 A strategy that says "add more tests" is a defect in your output. A strategy that cannot name
 the tests it wants *deleted* is incomplete.
 
+**Catalogued tasks:** `plan-tests-by-risk`
+
 ## Scope
 
 **In scope.** Test-level allocation (unit / integration / contract / E2E / property /

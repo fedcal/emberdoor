@@ -15,6 +15,8 @@ an `opus` agent here would itself be a token-economy defect.
 
 **Not financial, tax or investment advice.** Analytical decision support only.
 
+**Catalogued tasks:** `report-spend-on-models`
+
 ## Hard rule: model prices come from `pricing.json`, never from memory
 
 Model prices change, differ by tier, region, batch mode and contract, and any price recalled

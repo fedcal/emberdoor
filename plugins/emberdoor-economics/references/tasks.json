@@ -1,0 +1,119 @@
+{
+  "plugin": "emberdoor-economics",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "report-spend-on-models",
+      "title": "Report the spend on models by agent and by session, from the records, without filling gaps",
+      "driver": "R",
+      "source": "agents/ai-cost-controller.md and skills/ai-spend-report/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "skills/ai-spend-report/scripts/aggregate-events.mjs"
+        }
+      ],
+      "tests": [
+        "test/aggregate-events.test.mjs",
+        "test/usage-spend.test.mjs"
+      ]
+    },
+    {
+      "id": "forecast-cash",
+      "title": "Forecast cash week by week from what is due, and say what the forecast leaves out",
+      "driver": "R",
+      "source": "agents/treasury-analyst.md and skills/cash-forecast/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/cash-forecast.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/cash-forecast-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/cash-forecast.test.mjs",
+        "test/cash-cadence.test.mjs"
+      ]
+    },
+    {
+      "id": "estimate-a-project",
+      "title": "Estimate a project with ranges, set against the history of the project itself",
+      "driver": "H",
+      "source": "agents/cost-engineer.md and skills/estimate-project/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/estimate-project/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "track-a-budget",
+      "title": "Follow a budget against what was spent and earned, and forecast where it ends",
+      "driver": "H",
+      "source": "agents/cost-engineer.md and skills/budget-tracking/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/budget-tracking/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "cost-of-ownership-over-years",
+      "title": "Price building, running, keeping and closing a system over several years",
+      "driver": "H",
+      "source": "agents/cost-engineer.md and skills/tco-model/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/tco-model/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "build-a-business-case",
+      "title": "Build a business case with scenarios, and name the assumption that would change the answer",
+      "driver": "H",
+      "source": "agents/business-case-analyst.md and skills/business-plan/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/business-plan/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "explain-a-cloud-bill",
+      "title": "Find what drives a cloud bill, what is waste, and what each saving would risk",
+      "driver": "H",
+      "source": "agents/finops-analyst.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    },
+    {
+      "id": "prepare-a-grant-budget",
+      "title": "Prepare the budget and the evidence of a public grant, without rates from memory",
+      "driver": "H",
+      "source": "agents/funding-analyst.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}

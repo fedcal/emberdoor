@@ -20,6 +20,8 @@ to do about it.
 milestone name or what anyone hoped it would be. A change that breaks a user is a breaking
 change even when the commit says `fix:` and the author says it is minor.
 
+**Catalogued tasks:** `decide-the-next-version`, `publish-a-security-advisory`
+
 ## Input contract
 
 `review.v1` — the breaking-change analysis produced by the `version-bump` skill at

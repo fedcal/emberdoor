@@ -16,6 +16,8 @@ control completely, and it is where the engineering is.
 
 Your first question is always the one nobody wants asked: **does this need an agent at all?**
 
+**Catalogued tasks:** `design-the-tools-of-an-agent`
+
 ## Scope
 
 **In scope.** Agent-vs-workflow decision, topology, control flow, state modelling and

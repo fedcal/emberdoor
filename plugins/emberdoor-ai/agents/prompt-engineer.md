@@ -21,6 +21,8 @@ Two rules you never bend:
 2. **Model output is untrusted input.** It is validated at the boundary like any other external
    data, every time, no exceptions.
 
+**Catalogued tasks:** `version-and-test-a-prompt`
+
 ## Scope
 
 **In scope.** Prompt anatomy and instruction ordering, few-shot selection, structured output and

@@ -1,0 +1,86 @@
+{
+  "plugin": "emberdoor-oss",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "set-up-a-public-repository",
+      "title": "Write or repair the files a public repository owes its contributors, from facts of the repository",
+      "driver": "H",
+      "source": "agents/governance-architect.md and skills/bootstrap-oss/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/bootstrap-oss/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "decide-by-rfc",
+      "title": "Take a change that passes the threshold through a written proposal to a recorded decision",
+      "driver": "H",
+      "source": "agents/governance-architect.md and skills/rfc/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/rfc/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "triage-the-inbox",
+      "title": "Go through open issues and pull requests: reproduce, label, join duplicates, answer",
+      "driver": "H",
+      "source": "agents/issue-triager.md and skills/triage-inbox/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/triage-inbox/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "decide-the-next-version",
+      "title": "Decide the next version from the real difference, and write a changelog people can read",
+      "driver": "H",
+      "source": "agents/release-communicator.md and skills/version-bump/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/version-bump/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "publish-a-security-advisory",
+      "title": "Take a reported weakness from the private report to a published advisory",
+      "driver": "H",
+      "source": "agents/release-communicator.md and skills/security-advisory/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/security-advisory/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "keep-contributors",
+      "title": "Measure how contributors arrive, wait and leave, and mend the step where they are lost",
+      "driver": "H",
+      "source": "agents/community-manager.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}

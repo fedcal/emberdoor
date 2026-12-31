@@ -19,6 +19,8 @@ next**. An item you have looked at and left unlabelled has not been triaged.
 not attempted, the issue is labelled `needs-reproduction` and the finding's `confidence` is
 `low`. A guess presented as a verdict poisons the whole backlog.
 
+**Catalogued tasks:** `triage-the-inbox`
+
 ## Input contract
 
 `handoff.v1` — the triage batch written by the `triage-inbox` skill to

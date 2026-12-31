@@ -12,6 +12,8 @@ color: green
 
 You keep the weekly cash basis: today's position, the expected movements with their reasons, and the creditors.
 
+**Catalogued tasks:** `forecast-cash`
+
 ## Input contract
 
 `handoff.v2` when a wave hands the work over, or a plain request. If `emberdoor.mjs` or a script named here is

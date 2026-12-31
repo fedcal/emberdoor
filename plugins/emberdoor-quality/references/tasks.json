@@ -1,0 +1,111 @@
+{
+  "plugin": "emberdoor-quality",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2). A skill with no such test does not cover its task. Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "plan-tests-by-risk",
+      "title": "Plan what to test, at which level, and what is left untested on purpose",
+      "driver": "H",
+      "source": "agents/test-strategist.md and skills/test-plan/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/test-plan/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "quarantine-a-flaky-test",
+      "title": "Find a flaky test, measure how often it fails, set it apart with an owner and a day, and repair it",
+      "driver": "R",
+      "source": "agents/e2e-engineer.md and skills/quarantine-flaky/SKILL.md",
+      "covered": false,
+      "reason": "The script exists and no test of this plugin runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/quarantine-flaky/SKILL.md"
+        },
+        {
+          "type": "check",
+          "path": "skills/quarantine-flaky/scripts/flake-report.mjs"
+        }
+      ]
+    },
+    {
+      "id": "hold-a-performance-budget",
+      "title": "Set a performance budget on measured numbers and fail the build when it is passed",
+      "driver": "R",
+      "source": "agents/performance-engineer.md and skills/perf-budget/SKILL.md",
+      "covered": false,
+      "reason": "The script exists and no test of this plugin runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/perf-budget/SKILL.md"
+        },
+        {
+          "type": "check",
+          "path": "skills/perf-budget/scripts/perf-gate.mjs"
+        },
+        {
+          "type": "check",
+          "path": "skills/perf-budget/scripts/perf-probe.mjs"
+        }
+      ]
+    },
+    {
+      "id": "set-a-reliability-target",
+      "title": "Turn a user journey into an indicator, a target with its reason, and a budget of errors",
+      "driver": "R",
+      "source": "agents/sre-planner.md and skills/define-slo/SKILL.md",
+      "covered": false,
+      "reason": "The script exists and no test of this plugin runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/define-slo/SKILL.md"
+        },
+        {
+          "type": "check",
+          "path": "skills/define-slo/scripts/slo-calc.mjs"
+        }
+      ]
+    },
+    {
+      "id": "learn-from-an-incident",
+      "title": "Write an incident review with a timeline, several causes, and actions with an owner and a day",
+      "driver": "H",
+      "source": "agents/sre-planner.md and skills/postmortem/SKILL.md",
+      "covered": false,
+      "reason": "Skill only: no fixture test runs it.",
+      "assets": [
+        {
+          "type": "skill",
+          "path": "skills/postmortem/SKILL.md"
+        }
+      ]
+    },
+    {
+      "id": "test-a-contract-between-services",
+      "title": "Check that a provider still gives what each consumer expects before either is deployed",
+      "driver": "H",
+      "source": "agents/contract-tester.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    },
+    {
+      "id": "make-a-system-diagnosable",
+      "title": "Add logs, metrics and traces so that an incident can be explained from them",
+      "driver": "H",
+      "source": "agents/observability-engineer.md",
+      "covered": false,
+      "reason": "Agent only: no check and no skill.",
+      "assets": []
+    }
+  ]
+}
