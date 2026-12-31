@@ -227,7 +227,7 @@ export function treeHash(dir) {
 }
 
 /** The files that decide how a run is set up and graded; the suite hash does not cover them. */
-export const HARNESS_FILES = ['harness.mjs', 'lib.mjs', 'judge.mjs', 'run.mjs'];
+export const HARNESS_FILES = ['harness.mjs', 'lib.mjs', 'judge.mjs', 'run.mjs', '../../plugins/emberdoor-core/scripts/win-spawn.mjs'];
 export function harnessHash() {
   return sha256(HARNESS_FILES.map((f) => `${f}\n${sha256(fs.readFileSync(path.join(HERE, f), 'utf8'))}\n`).join(''));
 }

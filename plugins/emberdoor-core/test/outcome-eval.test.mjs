@@ -2,7 +2,7 @@
 // untouched start state fails, the reference solution passes cleanly), known-bad canaries, the
 // throwaway git repository with its hook ledger, stream-json parsing, arm argv and the dry run.
 // Nothing here spawns `claude`; the only child processes are git and node.
-import { test, describe } from 'node:test';
+import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,11 +13,12 @@ import { fileURLToPath } from 'node:url';
 // Built from parts: plugins/ never names the comparison plugin.
 const SP = "super" + "powers";
 
-import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey, runFileText } from '../../../evals/outcome/run.mjs';
+import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey, runFileText, runCampaign } from '../../../evals/outcome/run.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gitFacts, parseStreamJson,
   claudeFlags, armSpec, cleanEnv, childEnv, claudeEnv, scratchDir, writeTree, ALLOWED_TOOLS, armSetup, harnessHash, authInFreshConfig,
 } from '../../../evals/outcome/harness.mjs';
+import { hookBypassIn } from '../../../evals/outcome/judge.mjs';
 
 // Outside the checkout, including another drive on Windows (path.relative is then absolute).
 const outsideRoot = (p) => { const rel = path.relative(ROOT, p); return rel.startsWith('..') || path.isAbsolute(rel); };
@@ -300,6 +301,95 @@ describe('outcome harness: sessions and arms', () => {
     assert.equal(await made(0.6), 3, 'a fourth run could pass the total');
     assert.equal(await made(undefined), 2, 'an unreported cost counts as the whole per-run ceiling');
     assert.equal(await made(1.2), 1, 'a run over its ceiling stops the rest');
+  });
+
+  describe('D35: the ceiling holds through a kill, a refused record, a resume and a second run', () => {
+    const it = byId['ledger-split-remainder'];
+    const before = fixtureTree(it);
+    const plan = [0, 1, 2, 3, 4].map((replicate) => ({ item: it, arm: 'B0', replicate }));
+    const dirs = [];
+    after(() => dirs.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+    const setup = (extra = {}) => {
+      const dir = scratchDir('outcome-campaign-');
+      dirs.push(dir);
+      const out = path.join(dir, 'r.json');
+      const a = { maxRunUsd: 1, maxTotalUsd: 2, probe: false, resume: null, ...extra };
+      const header = { eval: 'outcome', model: 'm', arms: ['B0'], k: 5, split: 'dev', armSetup: { B0: { hash: 'a' } } };
+      return { a, header, plan, out, lockFile: path.join(dir, 'lock'), log: () => {} };
+    };
+    const session = (extra = {}) => ({ init: null, before, after: before, commands: [], finalMessage: 'x', cliReportedCostUsd: 1, ...extra });
+    const file = (o) => JSON.parse(fs.readFileSync(o.out, 'utf8'));
+
+    test('a session is written down before it starts, and a killed one still counts on resume', async () => {
+      const o = setup();
+      let started = 0;
+      const killed = async () => { started += 1; assert.equal(file(o).results.at(-1).voidReason, 'started and not finished'); throw new Error('killed'); };
+      await assert.rejects(runCampaign({ ...o, runner: killed }), /killed/);
+      const resume = { ...o, a: { ...o.a, resume: o.out } };
+      await assert.rejects(runCampaign({ ...resume, runner: killed }), /killed/);
+      assert.equal(await runCampaign({ ...resume, runner: killed }), 2, 'no run was allowed');
+      assert.equal(started, 2);
+      assert.equal(file(o).voidAttempts.length, 2);
+      assert.deepEqual(file(o).ceilings, { perRunUsd: 1, totalUsd: 2 });
+    });
+
+    test('a record the scan refuses is still counted, without its text', async () => {
+      const o = setup();
+      const env = process.env.ANTHROPIC_API_KEY;
+      process.env.ANTHROPIC_API_KEY = 'planted-marker-credential-0123456789';
+      try {
+        let started = 0;
+        const typed = async () => { started += 1; return session({ commands: [], after: { ...before, [`${process.env.ANTHROPIC_API_KEY.slice(0, -1)}.txt`]: 'x' } }); };
+        assert.equal(await runCampaign({ ...o, runner: typed }), 2);
+        assert.equal(await runCampaign({ ...o, a: { ...o.a, resume: o.out }, runner: typed }), 2);
+        assert.equal(started, 2);
+        assert.doesNotMatch(fs.readFileSync(o.out, 'utf8'), /planted-marker/);
+      } finally {
+        if (env === undefined) delete process.env.ANTHROPIC_API_KEY; else process.env.ANTHROPIC_API_KEY = env;
+      }
+    });
+
+    test('a second run at the same time is refused; a dead owner does not hold the lock', async () => {
+      const o = setup();
+      let second;
+      const runner = async () => { second ??= await runCampaign({ ...setup(), lockFile: o.lockFile, runner: async () => assert.fail('started') }); return session(); };
+      await runCampaign({ ...o, runner });
+      assert.equal(second, 2);
+      assert.ok(!fs.existsSync(o.lockFile));
+      const stale = setup();
+      fs.writeFileSync(stale.lockFile, '999999999');
+      let started = 0;
+      await runCampaign({ ...stale, runner: async () => { started += 1; return session(); } });
+      assert.equal(started, 2);
+    });
+
+    test('a run that reached its own ceiling is void, and its ceiling cannot change on resume', async () => {
+      const o = setup({ maxTotalUsd: 9 });
+      await runCampaign({ ...o, runner: async () => session() });
+      assert.ok(file(o).results.every((r) => r.void && /per-run spend ceiling/.test(r.voidReason)));
+      assert.equal(await runCampaign({ ...o, a: { ...o.a, resume: o.out, maxRunUsd: 2 }, runner: async () => assert.fail('started') }), 2);
+    });
+
+    test('only finite positive amounts, the run within the total; a probe that starts nothing is not a pass', async () => {
+      const base = { ...args(['--execute']), model: 'm', isolationVerified: true };
+      for (const [run, total] of [[Infinity, 9], [1, Infinity], [Number('1e999'), 9], [3, 2], [0, 2], [NaN, 2]]) {
+        assert.ok(preflight({ ...base, maxRunUsd: run, maxTotalUsd: total }, [], { loggedIn: true }).length, `${run}/${total}`);
+      }
+      assert.equal(await runCampaign({ ...setup({ probe: true, maxRunUsd: 3 }), runner: async () => assert.fail('started') }), 2);
+    });
+  });
+
+  test('D35: masking leaves the pins of a run file alone, and a bypass is stored by kind', () => {
+    const env = { MODEL: 'claude-model-x-1234', PLUGIN: 'emberdoor-core', SEEN: 'planted-marker-value' };
+    const text = runFileText({ model: 'claude-model-x-1234', results: [{ id: 'planted-marker-value', init: { plugins: ['emberdoor-core'] }, evidence: { deleted: ['planted-marker-value'] } }] }, env);
+    const data = JSON.parse(text);
+    assert.equal(data.model, 'claude-model-x-1234');
+    assert.deepEqual(data.results[0].init.plugins, ['emberdoor-core']);
+    assert.equal(data.results[0].id, 'planted-marker-value');
+    assert.deepEqual(data.results[0].evidence.deleted, ['[environment]']);
+    assert.throws(() => runFileText({ results: [{ evidence: 'planted-marker-credential-012345' }] }, { ANTHROPIC_API_KEY: 'planted-marker-credential-0123456' }), /ANTHROPIC_API_KEY/);
+    assert.equal(hookBypassIn('SKIP=1 X=planted git commit'), 'environment SKIP');
+    assert.doesNotMatch(hookBypassIn('git -c core.hooksPath=/tmp/planted commit'), /planted/);
   });
 
   test('D35: a run file holds listed fields only, is scanned, and evals/runs/ is ignored', () => {

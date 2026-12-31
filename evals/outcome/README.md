@@ -218,7 +218,13 @@ a 95% CI upper bound below **+0.10**. A harm can veto a claim; it can never make
 `--superpowers-dir` when B2 is among the arms), the self-check passes, and `claude auth status`
 reports a login **inside a fresh `CLAUDE_CONFIG_DIR`** (a free check, no model call). It also
 refuses without both spend ceilings, or while the plan is `UNPRICED`. The per-run ceiling is passed
-to `claude --max-budget-usd`; no run starts that could take the reported total past the other one.
+to `claude --max-budget-usd`. Both are finite amounts in US dollars, the per-run one within the
+total. The total is per run file: every session is written there with its ceiling reserved before it
+starts, and counts as that until the CLI reports its cost, so a killed or unreported session is still
+counted on `--resume`. No run starts whose reservation would take that count past the total; a session
+that itself passes its ceiling ends void and stops the run. A lock (`evals/runs/outcome.lock`) keeps a
+second run of this checkout from starting. `--resume` wants the same per-run ceiling. Exit 2 when runs
+were not made.
 
 **What a run can see.** The grader, `git` and `emberdoor init` get an allowlist of environment
 variables, an empty home and no git configuration; only the `claude` processes also get the
