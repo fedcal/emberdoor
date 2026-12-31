@@ -181,6 +181,19 @@ test('the check refuses a removed or altered entry, an unknown class, an absent 
   }
 });
 
+test('the check takes the interval and the source from the project, not from the record', () => {
+  const root = make();
+  call(root, 'delta', 'webkit');
+  const whole = JSON.parse(fs.readFileSync(path.join(root, record), 'utf8'));
+  const kept = whole.entries.filter((e) => e.version === '3.2.0');
+  const classes = put(root, 'classes.json', Object.fromEntries(kept.map((e) => [e.id, { class: 'not-relevant', quote: e.text }])));
+  const short = call(root, 'check', put(root, 'record.json', { ...whole, from: '3.1.0', entries: kept }), classes);
+  assert.equal(short.code, 1, short.said);
+  assert.match(short.said, /the record starts after 3\.1\.0 and the project was last checked on 3\.0\.0/);
+  assert.match(short.said, /3\.1\.0#1: is in the source and not in the record/);
+  assert.equal(call(root, 'check', put(root, 'r2.json', { ...whole, platform: 'other' }), classes).code, 2);
+});
+
 test('a statement without its date, version, address or way to settle it is found', () => {
   const root = make();
   const base = { text: 't', version: '3.2.0', date: '2026-12-31', basis: 'not verified', settle: 'x' };

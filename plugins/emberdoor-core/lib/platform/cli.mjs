@@ -121,14 +121,21 @@ function delta(root, read, [id], { out, errOut }) {
 function check(root, read, [recordFile, classesFile], { out }) {
   const record = json(read, recordFile, 'the record');
   if (!Array.isArray(record.entries) || !record.entries.length) throw new CouldNotMeasure('the record has no entry');
-  const source = read(record.source ?? '');
-  if (source === null) throw new CouldNotMeasure('the source of the record cannot be read, so its text cannot be compared');
+  // The record says what it holds; what it has to hold comes from the project's own configuration.
+  const p = platformsOf(root, read).find((x) => x.id === record.platform);
+  if (!p) throw new CouldNotMeasure(`the record's platform ${show(record.platform)} is not configured`);
+  const found = fourOf(p, read);
+  const from = found['last checked'].version ?? found.pinned.version;
+  const to = found.newest.version;
+  const source = read(p.changelog?.file);
+  if (source === null || !from || !to) throw new CouldNotMeasure('the source or the interval of this platform cannot be read, so the record cannot be compared');
   const releases = releasesOf(source);
   const written = new Set(releases.flatMap((r) => r.entries.map((e) => e.text)));
-  const altered = record.entries.filter((e) => !written.has(e.text)).map((e) => `${e.id}: the record's text is not in ${record.source}`);
-  if (!VERSION.test(record.from ?? '') || !VERSION.test(record.to ?? '')) throw new CouldNotMeasure('the record does not say its interval');
+  const altered = record.entries.filter((e) => !written.has(e.text)).map((e) => `${e.id}: the record's text is not in ${p.changelog.file}`);
+  if (record.from !== from) altered.push(`the record starts after ${String(record.from)} and the project was last checked on ${from}`);
+  if (record.to !== to) altered.push(`the record ends at ${String(record.to)} and the newest version of the source is ${to}: run delta again`);
   const recorded = new Set(record.entries.map((e) => e.id));
-  for (const r of interval(releases, record.from, record.to).releases) {
+  for (const r of interval(releases, from, to, p.changelog.skipped).releases) {
     r.entries.forEach((e, i) => { if (!recorded.has(`${r.version}#${i + 1}`)) altered.push(`${r.version}#${i + 1}: is in the source and not in the record`); });
   }
   const real = fs.realpathSync(root);
