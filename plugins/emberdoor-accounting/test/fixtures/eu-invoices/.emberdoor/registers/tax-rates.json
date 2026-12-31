@@ -1,0 +1,6 @@
+{
+  "register": "tax-rates",
+  "rows": [
+    { "id": "invented", "jurisdiction": "xx", "appliesTo": "An invented country, for a test", "taxRate": "200", "validFrom": "2025-01-01", "source": { "title": "Invented table", "url": "https://example.org/rates", "checkedOn": "2026-01-02" } }
+  ]
+}

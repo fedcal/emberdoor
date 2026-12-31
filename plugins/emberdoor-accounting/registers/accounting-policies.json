@@ -1,0 +1,26 @@
+{
+  "format": "register.1",
+  "id": "accounting-policies",
+  "title": "Accounting choices we made",
+  "purpose": "How do we book the things that can be booked in more than one way, who decided it, and which paragraph of the framework is it about?",
+  "boundary": "A clean check says each choice names a paragraph, a page read on a day and a person. It does not say that the choice is allowed.",
+  "requirements": ["REQ-CONS-FIN-017"],
+  "regulated": ["review-or-compilation-report"],
+  "fields": {
+    "topic": { "type": "text", "about": "What it is about, for example small tools.", "required": true },
+    "choice": { "type": "text", "about": "What you do, in your own words.", "required": true },
+    "framework": { "type": "text", "about": "The accounting framework, by its name and number. Your accountant tells you which one applies.", "required": true },
+    "paragraph": { "type": "text", "about": "The number of the paragraph. A pointer, not its text.", "required": true },
+    "source": { "type": "source", "about": "Where the framework is published, and the day somebody read the paragraph.", "required": true },
+    "quotation": { "type": "text", "about": "Only when a few words matter: at most 25, copied. The texts of standards belong to their publishers." },
+    "rejected": { "type": "text", "about": "The other way of booking it, and why you did not choose it.", "required": true },
+    "decidedBy": { "type": "person", "about": "Who decided.", "required": true },
+    "decidedOn": { "type": "date", "about": "The day.", "required": true, "notFuture": true }
+  },
+  "rules": [
+    { "id": "topic-twice", "kind": "unique", "fields": ["topic", "decidedOn"], "why": "Two choices on one day for one topic leave open which one counts." }
+  ],
+  "example": [
+    { "id": "small-tools", "topic": "Small tools", "choice": "We book a tool as a cost in the month we buy it when it is below the amount our accountant agreed", "framework": "Example framework 1", "paragraph": "12", "source": { "title": "Example framework 1", "url": "https://example.org/framework-1", "checkedOn": "2026-01-02" }, "rejected": "Spreading every tool over its life: too much work for small amounts", "decidedBy": "Ada Example", "decidedOn": "2026-01-02" }
+  ]
+}

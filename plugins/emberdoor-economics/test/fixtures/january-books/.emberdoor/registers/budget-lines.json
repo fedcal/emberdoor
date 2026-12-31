@@ -1,0 +1,8 @@
+{
+  "register": "budget-lines",
+  "rows": [
+    {"id": "2026-01-sales", "period": "2026-01", "line": "Sales", "accounts": ["4000"], "budgeted": "2500.00", "reportedActual": "2000.00", "document": "documents/budget.txt"},
+    {"id": "2026-01-rent", "period": "2026-01", "line": "Rent", "accounts": ["5000"], "budgeted": "800.00", "reportedActual": "800.00", "document": "documents/budget.txt"},
+    {"id": "2026-01-tools", "period": "2026-01", "line": "Tools", "accounts": ["5100", "5200"], "budgeted": "200.00", "reportedActual": "220.50", "document": "documents/budget.txt"}
+  ]
+}

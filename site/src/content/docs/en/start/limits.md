@@ -305,7 +305,7 @@ what its pages say. That is for the tests, the reviews and your own reading.
 ## What a department never does
 
 Each department page states what it never does. These are the lines of the departments with role agents
-or checks in place.
+or checks in place, collected so far; a department can still get more role agents.
 
 - **Marketing** (`emberdoor-marketing`). It never publishes, sends or spends, and it never says that a claim, a disclosure or a consent basis is lawful.
 - **Sales** (`emberdoor-sales`). It never sets a price, approves a discount, contacts a customer or sends an answer.
@@ -316,6 +316,12 @@ or checks in place.
   conclusion, and it never chooses a sample.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
+- **Accounting** (`emberdoor-accounting`). It never issues financial statements, an accountant's report
+  or an invoice, and it never calls the books correct or audited.
+- **Finance and grants** (`emberdoor-economics`). It never says that a company is solvent or insolvent, or which
+  creditor comes first. It never decides on funding and never says that a project is eligible.
+- **Tax** (`emberdoor-tax`). It never says that a tax is due, that a cost can be deducted, how much to pay, or
+  that an authority will accept something. It files nothing.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

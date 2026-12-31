@@ -321,8 +321,8 @@ la tua lettura.
 
 ## Che cosa un reparto non fa mai
 
-Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno agenti di ruolo
-o controlli in funzione.
+Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe raccolte finora, dei reparti che hanno
+agenti di ruolo o controlli in funzione; un reparto può ancora ricevere altri agenti di ruolo.
 
 - **Marketing** (`emberdoor-marketing`). Non pubblica, non invia e non spende, e non dice mai che un’affermazione, un’indicazione di sponsorizzazione o una base di consenso è lecita.
 - **Vendite** (`emberdoor-sales`). Non decide un prezzo, non approva uno sconto, non contatta un cliente e non invia una risposta.
@@ -333,6 +333,12 @@ o controlli in funzione.
   o una conclusione, e non sceglie mai un campione.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
+- **Contabilità** (`emberdoor-accounting`). Non emette mai un bilancio, una relazione professionale o una
+  fattura, e non dice mai che i conti sono corretti o revisionati.
+- **Finanza e bandi** (`emberdoor-economics`). Non dice mai che un'azienda è solvente o insolvente, né quale
+  creditore viene prima. Non decide mai un finanziamento e non dice mai che un progetto è ammissibile.
+- **Fisco** (`emberdoor-tax`). Non dice mai che un'imposta è dovuta, che un costo si può dedurre, quanto pagare o
+  che un'autorità accetterà qualcosa. Non invia nulla.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

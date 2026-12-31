@@ -3,7 +3,7 @@ title: emberdoor-economics
 description: Project cost engineering, TCO and business cases, cloud FinOps, AI and token spend control, grant funding.
 sidebar:
   order: 7
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-economics` puts numbers on decisions: what work will cost, what a system costs to run,
@@ -108,6 +108,47 @@ This plugin registers no hooks.
 the reason it moves. Two scripts make and check the sums. The `creditors` register keeps whom you owe, with
 the document. See [Forecast your cash](/en/how-to/forecast-your-cash/).
 
+## The ledger, the budget and the months
+
+Three scripts read the registers of a project. The first two also need the journal and the chart of accounts of
+[`emberdoor-accounting`](/en/plugins/accounting/).
+
+| Script | Question | Register to fill |
+|---|---|---|
+| `reconcile-ledger-budget.mjs` | does the budget report show what the ledger holds? | `budget-lines` |
+| `check-cutoff.mjs` | is each invoice booked in the months the work was done in, and is an accrual missing? | `period-costs` |
+| `late-payment-exposure.mjs` | on which open debts may interest be running? | `creditors` |
+
+```bash
+node scripts/reconcile-ledger-budget.mjs --root /path/to/project --period 2026-11
+```
+
+They exit 0 when nothing has to be corrected, 1 with findings and 2 when something could not be measured. A line whose ledger
+total is missing exits 2: it is never taken for zero. Choose the difference you accept in `finance.tolerances.ledgerBudget`.
+
+Spending more than planned is printed and is not a finding. No interest is worked out: the script points to
+[Directive 2011/7/EU](https://publications.europa.eu/resource/celex/32011L0007), and each country publishes its own rate.
+A template for a cash-flow statement is in `skills/business-plan/references/templates/cash-flow-statement.csv`.
+
+## A funded project
+
+Copy the rules of your call into the register `grant-call-rules`, each with its own words, its page and a day to read it again. No
+programme ships with the plugin. Then three scripts compare your records with them:
+
+| Script | It names |
+|---|---|
+| `call-rules-check.mjs` | a rule with no source, or past its day |
+| `timesheet-check.mjs` | more hours than one day holds, and hours approved by the person who worked them |
+| `cost-statement-check.mjs` | a cost the call does not pay for, one the ledger does not hold, one claimed twice, a category over its budget |
+
+Without the rules all three exit 2. Timesheets name people: keep `.emberdoor/registers/grant-timesheets.*` out of a shared
+repository. Whether a cost is accepted is for the funder.
+
+## Never
+
+It never says that a company is solvent or insolvent, or which creditor comes first. It never decides on funding, never says that a
+project is eligible, and never sends anything to a bank or a funder.
+
 ## The AI-cost loop
 
 `ai-cost-controller` and `ai-spend-report` read what `emberdoor-core` records in
@@ -131,3 +172,4 @@ every monetary value `<<UNPRICED>>` until you create the file.
   expressible in `estimate.v1` via `currency`, but the risk schema's exposure field is EUR-named.
 - Funding rules differ per programme and per call. `funding-analyst` produces evidence structure
   and budget mechanics; it does not certify eligibility.
+- COSO internal control and treasury practice are not yet researched, so nothing here follows them.

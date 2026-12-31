@@ -1,0 +1,11 @@
+{
+  "register": "records-chain",
+  "rows": [
+    { "id": "sales-in", "step": "capture", "from": "Online shop", "to": "Sales ledger", "method": "typed", "carries": "Each sale" },
+    { "id": "purchases-in", "step": "capture", "from": "Purchase invoices", "to": "VAT sheet", "method": "typed", "carries": "Each purchase" },
+    { "id": "ledger-to-sheet", "step": "transfer", "from": "Sales ledger", "to": "VAT sheet", "method": "file-import", "carries": "Sales of the quarter" },
+    { "id": "capital-goods", "step": "adjustment", "from": "Capital goods calculation", "to": "VAT sheet", "method": "typed", "carries": "The adjustment of the quarter" },
+    { "id": "sheet-to-bridge", "step": "transfer", "from": "VAT sheet", "to": "Filing software", "method": "linked-cells", "carries": "The totals of the return" },
+    { "id": "return-out", "step": "submission", "from": "Filing software", "to": "HMRC", "method": "api", "carries": "The return" }
+  ]
+}

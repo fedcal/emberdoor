@@ -7,10 +7,13 @@
 
 const DAY_MS = 86_400_000;
 
-/** 1234.5 or "1234.50" -> 123450. Returns null when the value is not an amount in this precision. */
+/**
+ * 1234.5 or "1234.50" -> 123450. Returns null when the value is not an amount in this precision: "12.000" with two
+ * decimals can mean twelve thousand, so it is refused and never read as 12.
+ */
 export function toMinor(value, decimals) {
   const m = /^(-?)(\d+)(?:\.(\d+))?$/.exec(typeof value === 'number' ? String(value) : typeof value === 'string' ? value.trim() : '');
-  if (!m || (m[3] ?? '').replace(/0+$/, '').length > decimals) return null;
+  if (!m || (m[3] ?? '').length > decimals) return null;
   const n = Number(m[2] + (m[3] ?? '').slice(0, decimals).padEnd(decimals, '0'));
   return Number.isSafeInteger(n) ? (m[1] && n !== 0 ? -n : n) : null;
 }
@@ -29,7 +32,8 @@ export function bankAmount(text, decimal, decimals) {
   const group = decimal === ',' ? '\\.' : ',';
   const m = new RegExp(`^([+-]?)(\\d{1,3}(?:${group}\\d{3})+|\\d+)(?:\\${decimal}(\\d+))?(-?)$`).exec(s);
   if (!m || (m[1] && m[4])) return null;
-  const minor = toMinor(`${m[2].replace(/[.,]/g, '')}.${m[3] ?? '0'}`, decimals);
+  // Here the sign for the decimals is known, so zeros at the end say nothing: "12,5000" is 12.50.
+  const minor = toMinor([m[2].replace(/[.,]/g, ''), (m[3] ?? '').replace(/0+$/, '')].filter(Boolean).join('.'), decimals);
   return minor === null || !(m[1] === '-' || m[4]) ? minor : 0 - minor;
 }
 

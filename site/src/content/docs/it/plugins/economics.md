@@ -3,7 +3,7 @@ title: emberdoor-economics
 description: Ingegneria dei costi di progetto, TCO e business case, FinOps cloud, controllo della spesa AI e finanza agevolata.
 sidebar:
   order: 7
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-economics` mette numeri sulle decisioni: quanto costerà il lavoro, quanto costa far girare
@@ -109,6 +109,48 @@ Questo plugin non registra hook.
 motivo per cui si muove. Due script fanno i conti e li controllano. Il registro `creditors` tiene a chi devi
 quanto, con il documento. Vedi [Prevedere la cassa](/it/how-to/forecast-your-cash/).
 
+## Contabilità, budget e mesi di competenza
+
+Tre script leggono i registri di un progetto. I primi due hanno bisogno anche del libro giornale e del piano dei conti di
+[`emberdoor-accounting`](/it/plugins/accounting/).
+
+| Script | Domanda | Registro da compilare |
+|---|---|---|
+| `reconcile-ledger-budget.mjs` | il report di budget mostra ciò che c'è in contabilità? | `budget-lines` |
+| `check-cutoff.mjs` | ogni fattura è registrata nei mesi in cui il lavoro è stato svolto, o manca un rateo? | `period-costs` |
+| `late-payment-exposure.mjs` | su quali debiti aperti possono già correre interessi? | `creditors` |
+
+```bash
+node scripts/reconcile-ledger-budget.mjs --root /percorso/del/progetto --period 2026-11
+```
+
+Escono con 0 quando non c'è nulla da correggere, con 1 se ci sono segnalazioni e con 2 se qualcosa non è misurabile. Una riga
+senza totale in contabilità esce con 2: non viene mai considerata zero. Scegli la differenza accettata in
+`finance.tolerances.ledgerBudget`.
+
+Spendere più del previsto viene stampato e non è una segnalazione. Gli interessi non vengono calcolati: lo script rimanda alla
+[direttiva 2011/7/UE](https://publications.europa.eu/resource/celex/32011L0007), e ogni paese pubblica il proprio tasso.
+Un modello di rendiconto finanziario è in `skills/business-plan/references/templates/cash-flow-statement.csv`.
+
+## Un progetto finanziato
+
+Copia le regole del tuo bando nel registro `grant-call-rules`, ciascuna con le sue parole, la sua pagina e il giorno in cui
+rileggerla. Il plugin non contiene nessun programma. Poi tre script confrontano i tuoi dati con quelle regole:
+
+| Script | Che cosa segnala |
+|---|---|
+| `call-rules-check.mjs` | una regola senza fonte, o da rileggere |
+| `timesheet-check.mjs` | più ore di quante ne contiene un giorno, e ore approvate da chi le ha lavorate |
+| `cost-statement-check.mjs` | un costo che il bando non paga, uno che non è in contabilità, uno chiesto due volte, una categoria oltre il suo budget |
+
+Senza le regole tutti e tre escono con 2. I fogli ore contengono nomi di persone: tieni `.emberdoor/registers/grant-timesheets.*`
+fuori da un repository condiviso. Se un costo è accettato lo decide chi finanzia.
+
+## Mai
+
+Non dice mai che un'azienda è solvente o insolvente, né quale creditore viene prima. Non decide mai un finanziamento, non dice mai
+che un progetto è ammissibile e non invia mai nulla a una banca o a chi finanzia.
+
 ## Il ciclo del costo AI
 
 `ai-cost-controller` e `ai-spend-report` leggono ciò che `emberdoor-core` registra in
@@ -133,3 +175,4 @@ conteggi di token e segna ogni valore monetario come `<<UNPRICED>>` finché non 
   rischi ha l'euro nel nome.
 - Le regole di finanziamento cambiano per programma e per bando. `funding-analyst` produce la
   struttura delle evidenze e la meccanica di budget; non certifica l'ammissibilità.
+- Il controllo interno COSO e la pratica di tesoreria non sono ancora stati studiati: nulla qui li segue.

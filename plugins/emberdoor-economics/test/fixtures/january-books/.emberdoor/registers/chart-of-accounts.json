@@ -1,0 +1,14 @@
+{
+  "register": "chart-of-accounts",
+  "rows": [
+    {"id": "1000", "name": "Bank", "kind": "asset"},
+    {"id": "1100", "name": "Customers", "kind": "asset"},
+    {"id": "1200", "name": "Paid in advance", "kind": "asset"},
+    {"id": "2000", "name": "Suppliers", "kind": "liability"},
+    {"id": "2100", "name": "Invoices to come", "kind": "liability"},
+    {"id": "4000", "name": "Sales", "kind": "income"},
+    {"id": "5000", "name": "Rent", "kind": "expense"},
+    {"id": "5100", "name": "Hosting", "kind": "expense"},
+    {"id": "5200", "name": "Licences", "kind": "expense"}
+  ]
+}
