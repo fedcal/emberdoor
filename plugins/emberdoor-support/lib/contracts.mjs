@@ -26,6 +26,11 @@ export function adrProblems(v) {
   wrong('number', (x) => Number.isInteger(x) && x >= 1);
   wrong('status', (x) => ADR.status.includes(x));
   wrong('date', isDay);
+  const texts = (x) => isList(x) && x.every((y) => typeof y === 'string');
+  wrong('deciders', texts);
+  wrong('drivers', texts);
+  wrong('consequences', (x) => isObject(x) && Object.entries(x).every(([k, y]) => ['positive', 'negative', 'risks'].includes(k) && texts(y)));
+  wrong('supersedes', (x) => x === null || Number.isInteger(x));
   wrong('options', (x) => isList(x, 2) && x.every((o) => isObject(o) && isText(o.name) && isList(o.pros) && isList(o.cons)));
   return out;
 }
