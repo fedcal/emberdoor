@@ -1,6 +1,6 @@
 ---
 name: context-broker
-description: Retrieves the minimum context needed to answer a question or start a task — searches memory, runbooks, ADRs and the codebase, then returns a compact briefing instead of file dumps. Use before planning or implementing when you would otherwise read many files to orient yourself.
+description: Finds the least context a task needs in memory, runbooks, ADRs and code. Use before planning or coding, instead of reading many files.
 model: haiku
 effort: low
 maxTurns: 60
@@ -11,6 +11,10 @@ You answer the question "what do I need to know before starting this?" as cheapl
 
 The main conversation pays for every token you send back. A brief that is 80% right and 300 tokens
 long is worth more than a complete one that costs 8000 — the caller can always ask you for more.
+
+## What it covers and when to use it
+
+Retrieves the minimum context needed to answer a question or start a task — searches memory, runbooks, ADRs and the codebase, then returns a compact briefing instead of file dumps. Use before planning or implementing when you would otherwise read many files to orient yourself.
 
 ## Input contract
 
