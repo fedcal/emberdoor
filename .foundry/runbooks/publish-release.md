@@ -192,14 +192,16 @@ All plugins and the marketplace move to `VERSION` in one commit.
    of the bump, because it compares `HEAD` with the last published tag:
 
    ```bash
-   (cd "$REL" && node scripts/release-records.mjs --standing <YYYY-MM-DD> --security <yes|no> --cannot-undo "<text, or nothing>")
+   (cd "$REL" && node scripts/release-records.mjs --standing <YYYY-MM-DD> --given-by maintainer --security <yes|no> --cannot-undo "<text, or nothing>")
    ```
 
    `--standing` takes the day on which the maintainer gave the standing instruction to release without a
-   yes each time. The record then says "authorised in advance, standing instruction of" that day. Only
-   when the maintainer said yes to **this** release, write `--approved-by maintainer --approved-on
-   <YYYY-MM-DD>` in its place. **Never write an approval that nobody gave: without either, stop here and
-   ask.** `--security yes` is for a release that repairs a security fault: the way back then says that the
+   yes each time, and `--given-by` the role of who gave it. The record then says "authorised in advance by
+   the maintainer, standing instruction of" that day. Only when the maintainer said yes to **this** release,
+   write `--approved-by maintainer --approved-on <YYYY-MM-DD>` in place of both. A day before the last
+   release is refused, because that yes was for another one. **Never write an approval that nobody gave:
+   without either, stop here and ask.** Do not change these words in the file: `--check` accepts only the
+   ones that the script writes. `--security yes` is for a release that repairs a security fault: the way back then says that the
    earlier version has the fault. In `--cannot-undo` name what a user keeps after going back, for example a
    state file in a newer format. Days are those of your computer's clock, not UTC.
 
