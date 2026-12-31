@@ -19,8 +19,8 @@ There is no telemetry. Three scripts open a connection, each only when you run i
 The desktop application is the one other program of Emberdoor that uses the network. A build that carries its
 signing keys checks for updates: it reads the list at `emberdoor.federicocalo.dev` and downloads a new version from
 the releases on GitHub (`transport.mjs`), through a session that reaches those hosts and no other (`assemble.mjs`).
-A build without the keys asks nobody. It also starts your `git` and your Claude Code, and opens a link in your
-browser when you click it; what those do on the network is theirs.
+A build without the keys asks nobody. It opens a link in your browser when you click it, and starts the programs
+listed [below](#programs-the-desktop-application-starts).
 
 ## Programs started
 
@@ -34,6 +34,22 @@ Some of these can use the network on their own:
 | your project's tools | a stack check | whatever each tool does, for example an audit of dependencies |
 | a game engine | a game run you allowed | whatever the game does |
 | `git`, `ffmpeg`, `node` | reading the repository, measuring loudness, running the checks | Emberdoor asks none of them to connect |
+
+### Programs the desktop application starts
+
+It starts your own programs, with the sign-in they already have: it gives them no token and asks you for none. A version
+without tasks starts neither `git`, `ps` nor `taskkill`.
+
+| Program | When | Network |
+|---|---|---|
+| `claude` | Claude Code: its version, its list of plugins, whether you are signed in; and the work of a task you start | a task sends its text to the model; Claude Code may renew its sign-in at any start |
+| `node` | the checks of the Emberdoor you installed, what is kept of a task, and the Jira reader and writer | the Jira program connects to the Jira site you named |
+| `gh` | you ask how a project stands on GitHub, you check your sign-in there, or a task reads or writes there | GitHub, with your own sign-in |
+| `glab` | you check your sign-in to GitLab | GitLab, with your own sign-in |
+| `git` | a task reads the project, gets its latest branches or sends its own branch | the place where the project is kept |
+| your login shell | on macOS and Linux, to read where your programs and your Claude Code folder are | whatever your own shell profile does |
+| `ps` | on macOS and Linux, to find what a task has started, so that ending it ends all of it | none |
+| `taskkill` | on Windows, to end a task and what it has started | none |
 
 ## Files the plugins keep
 
@@ -76,7 +92,7 @@ They are in one folder of your account. Its name is the identifier of the applic
 | `log.json` | the last 200 operations: when, which one, how it ended; no names, folders or values |
 | `updates.json, update-name.json` | your choice about updates, and a random name that decides when this copy is offered a new version; it is never sent |
 | `updates/` | the last version downloaded, one at a time; only a build that checks for updates makes it |
-| `*.kept` | a copy of one of the files above that could not be read, kept instead of being overwritten |
+| `*.kept` | a copy of one of the files above as it was before the application wrote it again: when it could not be read, when a new version changed its form, or when another program had changed it |
 | `.emberdoor/delivery.json` | in a project, not in this folder: how the project goes to production. The application asks before it writes it, and writes nothing else in a project |
 
 Chromium, on which the application is built, keeps files of its own in the same folder, such as caches. When the

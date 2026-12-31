@@ -8,6 +8,7 @@ import path from 'node:path';
 import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
 import { codeOf, loads, waysIn } from './connections.mjs';
+import { startsIn } from './started.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
@@ -107,6 +108,35 @@ describe('what the desktop application keeps', () => {
       ? [...read(rel).matchAll(/collection: '([\w-]+)'|\[((?:'[\w-]+'(?:, )?)+)\]\.map\(\(collection\)/g)].flatMap((m) => m[1] ?? [...m[2].matchAll(/'([\w-]+)'/g)].map((x) => x[1])) : []));
     assert.equal(names.length, 5);
     for (const name of names) assert.ok(app.records.some((r) => r.path.includes(`${name}.json`)), name);
+  });
+
+  /** What this text starts and the list does not have. */
+  const unlisted = (rel, text) => {
+    const { loads: own_, names, values } = startsIn(text);
+    return [...(own_ && !app.starters.includes(rel) ? [`${rel} loads child_process`] : []),
+      ...names.filter((n) => !app.programs.some((p) => p.name === n)), ...values.filter((v) => !Object.hasOwn(app.startValues, v))];
+  };
+
+  test('every program it starts is in the list, and the list is on both pages', () => {
+    assert.deepEqual(own.flatMap((rel) => unlisted(rel, read(rel))), [], 'started and not on the page');
+    const seen = new Set(own.flatMap((rel) => startsIn(read(rel)).names));
+    for (const name of ['claude', 'gh', 'glab', 'node']) assert.ok(seen.has(name), `${name} is no longer seen: the reader or the app changed`);
+    for (const lang of ['en', 'it']) {
+      const page = read(`site/src/content/docs/${lang}/start/records.md`);
+      for (const p of app.programs) {
+        const { name, when, network } = p[lang];
+        assert.ok(page.includes(`| ${name.includes(' ') ? name : `\`${name}\``} | ${when} | ${network} |`), `${lang}: ${name}`);
+      }
+    }
+  });
+
+  test('a program that nobody wrote down is noticed, however the app would start it', () => {
+    const at = 'desktop/src/computer/run.mjs';
+    for (const text of ["const start = await ownProgram('curl', given);", "ownWriter('svn', given)", "await findProgram(['python3'], machine)", "findProgram([machine.platform === 'win32' ? 'hg.exe' : 'hg'], machine)",
+      "import { run } from './run.mjs';\nawait run('/usr/bin/curl', []);", "import { runProgram as run } from '../tasks/program.mjs';\nrun(tool.path, [])", "await machine.run(other, ['--version'])",
+      "import { spawn } from 'node:child_process';\nspawn('open', [])", "export const CHECKS = { x: { program: 'bb', args: [] } };"]) assert.equal(unlisted(at, text).length, 1, text);
+    assert.deepEqual(unlisted('desktop/src/web/new.mjs', "import { x } from 'node:child_process';"), ['desktop/src/web/new.mjs loads child_process']);
+    for (const text of ["// ownProgram('curl')", "list.find((one) => one.id === 'x')", 'await run([...options], more)']) assert.deepEqual(unlisted(at, text), [], text);
   });
 
   test('the pages say which files, in which folder, and how to delete them', async () => {

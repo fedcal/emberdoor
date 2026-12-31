@@ -19,8 +19,8 @@ Non c'è telemetria. Tre script aprono una connessione, ciascuno solo quando lo 
 L'applicazione per computer è l'unico altro programma di Emberdoor che usa la rete. Una versione con le sue chiavi
 di firma cerca gli aggiornamenti: legge l'elenco su `emberdoor.federicocalo.dev` e scarica la nuova versione dalle
 pubblicazioni su GitHub (`transport.mjs`), con una sessione che raggiunge quegli indirizzi e nessun altro
-(`assemble.mjs`). Una versione senza chiavi non chiede nulla a nessuno. Avvia inoltre il tuo `git` e il tuo Claude
-Code, e apre un collegamento nel browser quando lo selezioni; ciò che questi fanno in rete è loro.
+(`assemble.mjs`). Una versione senza chiavi non chiede nulla a nessuno. Apre un collegamento nel browser
+quando lo selezioni, e avvia i programmi elencati [più sotto](#programmi-avviati-dallapplicazione-per-computer).
 
 ## Programmi avviati
 
@@ -34,6 +34,22 @@ Alcuni di questi possono usare la rete per conto proprio:
 | gli strumenti del tuo progetto | un controllo dello stack | ciò che fa ciascuno strumento, per esempio una verifica delle dipendenze |
 | un motore di gioco | un'esecuzione che hai permesso | ciò che fa il gioco |
 | `git`, `ffmpeg`, `node` | leggere il repository, misurare il volume, eseguire i controlli | Emberdoor non chiede a nessuno di connettersi |
+
+### Programmi avviati dall'applicazione per computer
+
+Avvia i tuoi programmi, con l'accesso che hanno già: non dà loro nessun token e non te ne chiede. Una versione senza
+attività non avvia `git`, `ps` né `taskkill`.
+
+| Programma | Quando | Rete |
+|---|---|---|
+| `claude` | Claude Code: la versione, l'elenco dei plugin, se hai fatto l'accesso; e il lavoro di un'attività che avvii | un'attività invia il suo testo al modello; Claude Code può rinnovare l'accesso a ogni avvio |
+| `node` | i controlli dell'Emberdoor che hai installato, ciò che si conserva di un'attività, e la lettura e scrittura su Jira | il programma per Jira si collega al sito Jira che hai indicato |
+| `gh` | chiedi come sta un progetto su GitHub, controlli l'accesso, oppure un'attività vi legge o scrive | GitHub, con il tuo accesso |
+| `glab` | controlli l'accesso a GitLab | GitLab, con il tuo accesso |
+| `git` | un'attività legge il progetto, ne prende gli ultimi rami o invia il proprio | il posto in cui è conservato il progetto |
+| la tua shell di accesso | su macOS e Linux, per leggere dove sono i tuoi programmi e la cartella di Claude Code | ciò che fa il tuo profilo della shell |
+| `ps` | su macOS e Linux, per trovare ciò che un'attività ha avviato e chiuderlo con lei | nessuna |
+| `taskkill` | su Windows, per chiudere un'attività e ciò che ha avviato | nessuna |
 
 ## File conservati dai plugin
 
@@ -76,7 +92,7 @@ Sono in una sola cartella del tuo account. Il suo nome è l'identificativo dell'
 | `log.json` | le ultime 200 operazioni: quando, quale, come è finita; nessun nome, cartella o valore |
 | `updates.json, update-name.json` | la tua scelta sugli aggiornamenti, e un nome casuale che decide quando a questa copia si propone una nuova versione; non viene mai inviato |
 | `updates/` | l'ultima versione scaricata, una alla volta; la crea solo una versione che cerca gli aggiornamenti |
-| `*.kept` | la copia di uno dei file qui sopra che non si riusciva a leggere, tenuta invece di sovrascriverla |
+| `*.kept` | la copia di uno dei file qui sopra com'era prima che l'applicazione lo riscrivesse: quando non si riusciva a leggere, quando una nuova versione ne ha cambiato la forma, o quando un altro programma lo aveva cambiato |
 | `.emberdoor/delivery.json` | in un progetto, non in questa cartella: come il progetto arriva in produzione. L'applicazione chiede prima di scriverlo, e in un progetto non scrive altro |
 
 Chromium, su cui l'applicazione è costruita, tiene file propri nella stessa cartella, per esempio le cache. Quando
