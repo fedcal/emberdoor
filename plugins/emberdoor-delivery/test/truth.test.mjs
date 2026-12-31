@@ -117,7 +117,7 @@ describe('every sentence has a code, so that a program can say it in another lan
 describe('which repository was asked', () => {
   const REPO = '/repos/example/orders';
   const rule = (name) => ({ id: 1, name, can_admins_bypass: false, protection_rules: [{ type: 'required_reviewers', prevent_self_review: true, reviewers: [{ type: 'User', reviewer: { id: name === 'production' ? 1002 : 1001 } }] }] });
-  const answers = { [`GET ${REPO}`]: { json: { private: false, full_name: 'example/orders' } }, [`GET ${REPO}/environments/acceptance`]: { json: rule('acceptance') }, [`GET ${REPO}/environments/production`]: { json: rule('production') } };
+  const answers = { [`GET ${REPO}`]: { json: { private: false, full_name: 'example/orders' } }, [`GET ${REPO}/branches/main`]: { json: { name: 'main', protected: true } }, [`GET ${REPO}/environments/acceptance`]: { json: rule('acceptance') }, [`GET ${REPO}/environments/production`]: { json: rule('production') } };
   async function online({ file = tenant(), remotes = [], routes = answers, token = MARKER_TOKEN } = {}) {
     const server = await recordingServer(routes);
     servers.push(server);

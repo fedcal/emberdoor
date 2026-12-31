@@ -86,6 +86,17 @@ export const MESSAGES = Object.freeze({
   'team-reviewer': () => 'A team is a reviewer; its members were not read.',
   'approver-not-on-platform': ({ accounts }) => `In the delivery file but not a reviewer on the platform: ${list(accounts)}.`,
   'reviewer-not-in-file': ({ accounts }) => `A reviewer on the platform but not in the delivery file: ${list(accounts)}.`,
+  // Pipeline files and the main branch
+  'no-pipeline-deploys': () => 'no pipeline file of this project names an environment, a queue or a schedule. `emberdoor delivery pipeline` prints one',
+  'queue-drops': ({ file, job, what }) => `${file}, job ${job}: a newer run replaces one that is ${what}, so a candidate can be left out. Add \`queue: max\` to its concurrency group, with \`cancel-in-progress: false\``,
+  'production-by-itself': ({ file, job, what }) => `${file}, job ${job}: it deploys to ${what} without a person: nothing on the platform holds it, and an event starts it. Take the job out, or let a person's hand alone start it`,
+  'production-hidden': ({ file, job, what }) => `${file}, job ${job}: it deploys to ${what} outside the environment that the platform holds, so the approval never stops it. Give the job that environment`,
+  'production-started-by-hand': ({ file, environment }) => `${file} deploys to ${environment} when a person starts it. Nothing holds it: anyone who can start it can deploy`,
+  'pipeline-files-read': ({ files }) => `Read: ${list(files)}. A deployment inside a script, or under a name that is put together at run time, is not seen`,
+  'pipeline-not-read': ({ files }) => `not read: ${list(files)}`,
+  'branch-not-found': ({ branch }) => `the branch ${branch} was not found, or the credential may not see it`,
+  'main-protected': ({ branch }) => `A rule protects ${branch}. Which rules, and who can go around them, was not read.`,
+  'main-not-protected': ({ branch }) => `Nothing protects ${branch}. The job that writes the record can write to every branch without protection: protect this one.`,
   // Confirmations
   'review-not-read': () => 'This version does not read which rule of the platform covers the delivery file.',
   'confirmations-need-review': () => 'The file holds what a person said of a release. It counts only while the platform lets no change of this file reach the default branch without the yes of an approver of production, with nobody who can go around that. `reconcile` exits 2 where it cannot see such a rule. Without one, whoever can write to the branch can write a confirmation, an agent too.',

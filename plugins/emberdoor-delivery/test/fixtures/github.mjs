@@ -73,6 +73,7 @@ export function github(edit = () => {}, over = () => null) {
     if (kind === 'releases') { const x = d.releases.find((i) => i.tag_name === rest?.slice(0) || `tags/${i.tag_name}` === `${id}/${rest}`); return x ? ok(x) : undefined; }
     if (kind === 'deployments') return ok(page(d.statuses[id] ?? [], url));
     if (kind === 'compare') return ok({ total_commits: 1, commits: [{ sha: sha('merge-22') }] });
+    if (kind === 'branches') return ok({ name: id, protected: d.repo.default_branch === id });
     if (kind === 'git' && id === 'ref') return ok({ object: { type: 'tag', sha: sha(`object-${rest.slice(5, 7)}`) } });
     if (kind === 'git' && id === 'tags') return ok({ object: { type: 'commit', sha: sha(`tag-${['v1', 'v2'].find((v) => sha(`object-${v}`) === rest)}`) } });
     const named = (value) => d.pulls.some((p) => p.number > 1000 && p.head.sha === value) ? 'head-22' : ['head-21', 'head-22', 'head-23', 'tag-v1', 'tag-v2'].find((n) => sha(n) === value);

@@ -1,9 +1,10 @@
 /**
- * GitHub, read-only. The two calls `check --online` needs, and no other.
+ * GitHub, read-only. The three calls `check --online` needs, and no other.
  *
  * Token: a fine-grained one limited to the repository, with "Metadata: read" and "Actions: read"
  * (https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens,
- * read 2026-12-24).
+ * read 2026-12-24). Whether the call for the branch needs "Contents: read" too was not verified: without the right the platform
+ * refuses, and the answer is could-not-measure.
  */
 import { say } from '../messages.mjs';
 
@@ -58,6 +59,13 @@ export function create({ tenant, client }) {
       if (!isObject(r.data) || typeof r.data.private !== 'boolean') return unusable('answer-shape');
       if (!same(r.data.full_name, tenant.forge.repository)) return unusable('answer-about-another', { asked: tenant.forge.repository });
       return { status: 'ok', private: r.data.private };
+    },
+    /** Whether any rule protects the branch. The answer says `protected`; which rules there are is not read. */
+    async readBranch(name) {
+      const r = await client.request('repository.read', `/repos/${repo}/branches/${encodeURIComponent(name)}`);
+      if (r.status !== 'ok') return r;
+      if (!isObject(r.data) || typeof r.data.protected !== 'boolean') return unusable('answer-shape');
+      return r.data.name === name ? { status: 'ok', protected: r.data.protected } : unusable('answer-about-another', { asked: name });
     },
     async readEnvironment(name) {
       const r = await client.request('environment.read', `/repos/${repo}/environments/${encodeURIComponent(name)}`);

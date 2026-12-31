@@ -54,7 +54,7 @@ test('a platform that holds a job the file calls manual, with a team as reviewer
   const answer = (name) => ({ ...environment([{ type: 'Team', reviewer: { id: 7 } }]), json: { ...environment([{ type: 'Team', reviewer: { id: 7 } }]).json, name } });
   const r = await online({
     file: tenant((t) => { t.environments.find((e) => e.id === 'production').approval = 'manual'; }),
-    routes: { [`GET ${REPO}`]: { json: { private: false, full_name: 'example/orders' } }, [`GET ${REPO}/environments/acceptance`]: answer('acceptance'), [`GET ${REPO}/environments/production`]: answer('production') },
+    routes: { [`GET ${REPO}`]: { json: { private: false, full_name: 'example/orders' } }, [`GET ${REPO}/branches/main`]: { json: { name: 'main', protected: true } }, [`GET ${REPO}/environments/acceptance`]: answer('acceptance'), [`GET ${REPO}/environments/production`]: answer('production') },
   });
   const notes = said(cap(r, 'approval:production'));
   assert.equal(notes['file-says-manual'], 'The delivery file says "manual"; the platform does hold the job.');

@@ -6,6 +6,7 @@
  *     files     { isFile(path), isFolder(path) }: whether what the file names is in the project
  *     remotes   ['owner/name']: the repositories this folder comes from
  *     online    lib/online.mjs, or null
+ *     pipelines lib/pipeline-files.mjs, or null
  *
  * capability = {
  *   id, role, label,   `role` and `label` only for what belongs to an environment
@@ -125,6 +126,23 @@ function pipeline(t, platforms) {
   if (!id) return cap('ci', 'absent', NOBODY, { missing: ['forge.provider'] });
   return cap('ci', 'configured', platform(id, platforms.ci[id].name), { notes: [say('runs-on-your-account')] });
 }
+/** What the pipeline files say about queues and production. Nothing is claimed of a file that could not be read. */
+function pipelineParts(pipelines, name) {
+  if (!pipelines) return [];
+  const { read, problems, byHand, notRead } = pipelines;
+  if (!read.length && !notRead.length) return [cap('pipeline-files', 'absent', name, { notes: [say('no-pipeline-deploys')] })];
+  const notes = [...problems.map((p) => say(p.code, { file: p.file, job: p.job, what: p.what })), ...byHand.map((b) => say('production-started-by-hand', b)), say('pipeline-files-read', { files: read })];
+  const unread = notRead.length ? say('pipeline-not-read', { files: notRead.map((n) => `${n.file} (${n.detail})`) }) : null;
+  return [cap('pipeline-files', problems.length ? 'partial' : unread ? 'could-not-measure' : 'configured', name, { finding: problems.length > 0, reason: unread, notes })];
+}
+/** Whoever takes the job that writes the record can write to every branch without protection (REQ-DELIV-013). */
+function mainBranch(t, online, name) {
+  if (!online || !t.forge) return [];
+  const branch = t.forge.defaultBranch ?? 'main';
+  if (online.main.status !== 'ok') return [cap('main-branch', 'could-not-measure', name, { reason: online.main.reason ?? say('branch-not-found', { branch }) })];
+  const isProtected = online.main.protected;
+  return [cap('main-branch', isProtected ? 'configured' : 'absent', name, { finding: !isProtected, notes: [say(isProtected ? 'main-protected' : 'main-not-protected', { branch })] })];
+}
 const YOUR_PIPELINE = platform('pipeline', 'your pipeline');
 
 function component(c, i, { known, files }) {
@@ -185,7 +203,7 @@ function roleWithout(t, role) {
 const wordsOf = (t, name) => (t.confirmations?.length
   ? [cap('confirmations', 'could-not-measure', name, { reason: say('review-not-read'), notes: [say('confirmations-need-review')] })] : []);
 
-export function buildCapabilities(t, { platforms, facts, known, files, remotes = [], online = null }) {
+export function buildCapabilities(t, { platforms, facts, known, files, remotes = [], online = null, pipelines = null }) {
   const name = t.forge ? platform(t.forge.provider, platforms.forge[t.forge.provider].name) : platform('code-platform', 'your code platform');
   const chats = chatsOf(t);
   const empty = REQUIRED_ROLES.filter((role) => !t.environments.some((e) => e.role === role));
@@ -195,7 +213,9 @@ export function buildCapabilities(t, { platforms, facts, known, files, remotes =
     automation(t, 'tracker', 'automation:tracker', t.tracker, platforms),
     ...(chats.length ? chats.map((c) => automation(t, 'chat', `automation:chat:${c.id}`, c.chat, platforms)) : [automation(t, 'chat', 'automation:chat', null, platforms)]),
     codePlatform(t, { platforms, remotes }),
+    ...mainBranch(t, online, name),
     pipeline(t, platforms),
+    ...pipelineParts(pipelines, YOUR_PIPELINE),
     ...t.components.map((c, i) => component(c, i, { known, files })),
     endToEnd(t, files),
     ...t.environments.flatMap((e, i) => environmentParts(e, i, { name, files })),

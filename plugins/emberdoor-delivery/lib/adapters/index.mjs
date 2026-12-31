@@ -29,6 +29,8 @@ import { loadOperations, loadPlatforms } from '../data.mjs';
 import { say } from '../messages.mjs';
 import * as github from './github.mjs';
 import * as githubReader from './github-reader.mjs';
+import * as githubPipeline from './github-pipeline.mjs';
+import * as githubWorkflows from './github-workflows.mjs';
 import { createGhSend } from './github-cli.mjs';
 
 export const ADAPTERS = Object.freeze({
@@ -36,6 +38,13 @@ export const ADAPTERS = Object.freeze({
   facts: Object.freeze({}),
   reader: Object.freeze({ github: Object.freeze({ ...github, ...githubReader, createSend: createGhSend, sendName: 'gh' }) }),
 });
+
+/** What reads and writes the pipeline files of the platform that runs them, or null. By the platform of the pipelines, not of the code. */
+const PIPELINES = Object.freeze({ 'github-actions': Object.freeze({ ...githubWorkflows, ...githubPipeline }) });
+export function pipelineAdapter(tenant) {
+  const id = tenant.ci?.provider ?? (tenant.forge ? loadPlatforms().forge[tenant.forge.provider].ci : null);
+  return Object.hasOwn(PIPELINES, id ?? '') ? PIPELINES[id] : null;
+}
 
 export function openAdapter(kind, tenant, ctx) {
   const no = (status, code, values) => ({ adapter: null, status, reason: say(code, values) });

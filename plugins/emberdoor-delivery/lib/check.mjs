@@ -16,6 +16,7 @@ import { buildCapabilities, pipelineOf } from './capabilities.mjs';
 import { costNotes } from './costs.mjs';
 import { loadKnownValues, loadPlanFacts, loadPlatforms } from './data.mjs';
 import { isFile, isFolder } from './named-files.mjs';
+import { pipelineFiles } from './pipeline-files.mjs';
 import { readOnline } from './online.mjs';
 import { remotesOf } from './remotes.mjs';
 import { readTenant, tenantFile } from './tenant.mjs';
@@ -55,7 +56,7 @@ export async function check(ctx, { online = false } = {}) {
   const platforms = loadPlatforms();
   const reading = online ? await readOnline(t, ctx) : null;
   const files = { isFile: (p) => isFile(ctx.root, p), isFolder: (p) => isFolder(ctx.root, p) };
-  const capabilities = buildCapabilities(t, { platforms, facts, known: loadKnownValues(), files, remotes: remotesOf(ctx.root, ctx.kernel), online: reading });
+  const capabilities = buildCapabilities(t, { platforms, facts, known: loadKnownValues(), files, remotes: remotesOf(ctx.root, ctx.kernel), online: reading, pipelines: pipelineFiles(ctx.root, t, ctx.kernel) });
   return {
     ...base,
     ...verdictOf({ capabilities, notRead: reading?.notRead ?? null }),

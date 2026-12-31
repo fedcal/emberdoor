@@ -27,7 +27,7 @@ const reviewers = (name, ...ids) => ({
 const NONE = { id: 1, name: 'production', protection_rules: [{ id: 3, type: 'branch_policy' }], can_admins_bypass: true };
 const answers = ({ isPrivate, acceptance = reviewers('acceptance', 1001), production }) => ({
   [`GET ${REPO}`]: { json: { id: 9, full_name: 'example/orders', private: isPrivate, visibility: isPrivate ? 'private' : 'public', default_branch: 'main' } },
-  [`GET ${REPO}/environments/acceptance`]: { json: acceptance },
+  [`GET ${REPO}/branches/main`]: { json: { name: 'main', protected: true } }, [`GET ${REPO}/environments/acceptance`]: { json: acceptance },
   [`GET ${REPO}/environments/production`]: { json: production },
 });
 
@@ -141,7 +141,7 @@ describe('the calls', () => {
   test('are read-only, go to the platform of the tenant, and print no credential (-003, -065)', async () => {
     for (const args of [[], ['--json']]) {
       const r = await online(answers({ isPrivate: true, production: NONE }), { args });
-      assert.deepEqual(r.server.calls.map((c) => `${c.method} ${c.path}`), [`GET ${REPO}`, `GET ${REPO}/environments/acceptance`, `GET ${REPO}/environments/production`]);
+      assert.deepEqual(r.server.calls.map((c) => `${c.method} ${c.path}`), [`GET ${REPO}`, `GET ${REPO}/branches/main`, `GET ${REPO}/environments/acceptance`, `GET ${REPO}/environments/production`]);
       assert.ok(r.server.calls.every((c) => c.authorization === `Bearer ${MARKER_TOKEN}`));
       assert.ok(!r.text.includes(MARKER_TOKEN));
     }

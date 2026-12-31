@@ -15,5 +15,7 @@ const read = (name) => JSON.parse(fs.readFileSync(path.join(DATA, name), 'utf8')
 export const loadPlatforms = () => read('platforms.json');
 /** Values of the delivery file that its format leaves open. */
 export const loadKnownValues = () => read('known-values.json');
+/** How a pipeline builds each stack, the actions it uses and the words that name a model. */
+export const loadPipelineStacks = () => read('pipeline-stacks.json');
 export const loadPlanFacts = () => read('plans.json').facts;
 export const loadOperations = () => new Map(read('operations.json').operations.map((o) => [o.id, Object.freeze(o)]));

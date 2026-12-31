@@ -14,6 +14,8 @@ import { say } from './messages.mjs';
 import { artifact, renderArtifact } from './artifact.mjs';
 import { observe, renderObserve } from './observe.mjs';
 import { oneBuild, renderOneBuild } from './one-build.mjs';
+import { lines, renderLines } from './lines.mjs';
+import { pipeline, renderPipelineCommand } from './pipeline-files.mjs';
 import { promote, renderPromote } from './promote.mjs';
 import { read } from './read.mjs';
 import { reconcile } from './reconcile.mjs';
@@ -55,6 +57,11 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         the ones of before: 0 the new ones run, 1 they do not, 2 nobody knows
   emberdoor delivery artifact <component> --of <file>
         name@sha256:... of one component, from the answer of promote or observe, for your deploy command
+  emberdoor delivery pipeline --at <commit> [--json]
+        print a pipeline for your platform, made from the delivery file, that takes Emberdoor at that one
+        commit. Read it, then put it in the project yourself: nothing is written
+  emberdoor delivery lines <file> [--environment <id>] [--json]
+        what an answer of results, one-build or observe says, as lines that a pipeline puts on the commit
   emberdoor delivery results <kind> [--environment <id>] [--commit <id>] [--since <time>] [--json]
         the result files of one kind of test, in one form. With no test that ran: exit 2, never a pass
   emberdoor delivery one-build <folder or file> [--json]
@@ -83,6 +90,8 @@ const COMMANDS = {
   results: { values: ['environment', 'commit', 'since'], key: 'required', run: results, render: renderResults },
   observe: { values: ['expect', 'before'], key: 'required', run: observe, render: renderObserve },
   artifact: { values: ['of'], key: 'required', run: artifact, render: renderArtifact },
+  pipeline: { values: ['at'], run: pipeline, render: renderPipelineCommand },
+  lines: { values: ['environment'], key: 'required', run: lines, render: renderLines },
   'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
   start: { values: ['model'], key: 'required', run: start, render: renderStart },

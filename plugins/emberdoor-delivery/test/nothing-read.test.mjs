@@ -14,7 +14,7 @@ const servers = [];
 after(async () => { for (const s of servers) await s.close(); cleanTemps(); });
 
 const REPO = '/repos/example/orders';
-const READ = { [`GET ${REPO}`]: { json: { private: false, full_name: 'example/orders' } } };
+const READ = { [`GET ${REPO}/branches/main`]: { json: { name: 'main', protected: true } }, [`GET ${REPO}`]: { json: { private: false, full_name: 'example/orders' } } };
 const onlyDevelopment = (edit = () => {}) => tenant((t) => {
   t.environments = [t.environments[0]];
   t.notUsed = [{ role: 'acceptance', reason: 'a library that nobody deploys' }, { role: 'production', reason: 'a library that nobody deploys' }];
@@ -85,7 +85,7 @@ describe('what a complete file may claim on line', () => {
 
   test('production is not enforced and the file says so: complete, and it does not say that the rules hold', async () => {
     const file = tenant((t) => { t.environments[2].approval = 'manual'; });
-    const routes = { ...READ, [`GET ${REPO}/environments/acceptance`]: { json: env('acceptance', reviewed) }, [`GET ${REPO}/environments/production`]: { json: env('production', []) } };
+    const routes = { ...READ, [`GET ${REPO}/branches/main`]: { json: { name: 'main', protected: true } }, [`GET ${REPO}/environments/acceptance`]: { json: env('acceptance', reviewed) }, [`GET ${REPO}/environments/production`]: { json: env('production', []) } };
     const r = await online({ file, routes });
     assert.equal(r.text.status, 0, r.text.text);
     assert.match(r.text.text, /Not every approval is enforced/);
@@ -100,7 +100,7 @@ describe('what a complete file may claim on line', () => {
 describe('limits that nothing else watches', () => {
   const production = (rule) => ({
     ...READ,
-    [`GET ${REPO}/environments/acceptance`]: { json: { id: 1, name: 'acceptance', can_admins_bypass: false, protection_rules: [rule] } },
+    [`GET ${REPO}/branches/main`]: { json: { name: 'main', protected: true } }, [`GET ${REPO}/environments/acceptance`]: { json: { id: 1, name: 'acceptance', can_admins_bypass: false, protection_rules: [rule] } },
     [`GET ${REPO}/environments/production`]: { json: { id: 1, name: 'production', protection_rules: [rule] } },
   });
   const cap = (r, id) => r.json.data.capabilities.find((c) => c.id === id);

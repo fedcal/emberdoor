@@ -1,11 +1,13 @@
 // The fitness function of ADR-0009, read from the source: REQ-DELIV-010, -015, -059, -067.
-import { test, describe } from 'node:test';
+import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 
 import { loadOperations, loadPlatforms } from '../lib/data.mjs';
 import { EMBERDOOR_PARTS } from '../lib/capabilities.mjs';
-import { PLUGIN } from './fixtures/project.mjs';
+import { problemsIn } from '../lib/pipeline-rules.mjs';
+import { PLUGIN, cleanTemps, tenant } from './fixtures/project.mjs';
+import { MODELS, generated } from './fixtures/pipeline.mjs';
 import { code, importsOf } from './fixtures/source.mjs';
 
 const files = code();
@@ -150,4 +152,29 @@ describe('M153 · operations (-010)', () => {
 test('M152 · Emberdoor itself does five things; a sixth needs a decision record first (-067)', () => {
   assert.deepEqual(EMBERDOOR_PARTS.map((p) => p.id).sort(), ['machine-gates', 'plan-and-cost-check', 'promotion-rule', 'record', 'throwaway-data']);
   assert.ok(path.basename(PLUGIN) === 'emberdoor-delivery');
+});
+
+describe('M155 · the fitness function on a generated pipeline (-010)', () => {
+  after(cleanTemps);
+  const made = generated();
+  const rules = (text, t = tenant()) => problemsIn(made.adapter.readWorkflow(text), { tenant: t, models: MODELS, own: true }).map((p) => p.code);
+  const planted = (from, to) => { assert.ok(made.text.includes(from), from); return made.text.replace(from, to); };
+
+  test('the one that Emberdoor makes passes', () => { assert.deepEqual(rules(made.text), []); });
+  test('one with a model does not, called by a command or by an action', () => {
+    assert.ok(rules(planted("    steps:\n", "    steps:\n      - run: \"npx claude -p 'review this'\"\n")).includes('calls-model'));
+    assert.ok(rules(planted("    steps:\n", "    steps:\n      - uses: anthropics/claude-code-action@v1\n")).includes('calls-model'));
+  });
+  test('one with a schedule does not', () => {
+    assert.ok(rules(planted('on:\n', "on:\n  schedule:\n    - cron: '0 3 * * *'\n")).includes('has-schedule'));
+  });
+  test('one with a production job that no approval holds does not: outside the environment, or where nothing holds it', () => {
+    assert.ok(rules(planted('    environment: "production"\n', '')).includes('production-not-held'));
+    assert.ok(rules(made.text, tenant((t) => { t.environments.find((e) => e.role === 'production').approval = 'manual'; })).includes('production-not-held'));
+  });
+  test('one that gives a secret, or the right to write, to the code of a change does not', () => {
+    const code = '    permissions:\n      contents: "read"\n      packages: "write"\n';
+    assert.ok(rules(planted(code, '    permissions:\n      contents: "write"\n')).includes('code-with-rights'));
+    assert.ok(rules(planted(code, `${code}    env2: {}\n`).replace('    env:\n', '    env:\n      KEY: "${{ secrets.KEY }}"\n')).includes('code-with-rights'));
+  });
 });

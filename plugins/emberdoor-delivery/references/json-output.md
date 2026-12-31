@@ -277,6 +277,17 @@ It runs the project's own `observe` command and says what runs in one environmen
 `artifact` is `name@sha256:...` of one component, from an answer of `promote` that is `allowed` or of `observe`. `verdict` is `found` (0), `none` (1:
 nothing ran there before, or the promotion was not allowed) or `could-not-measure` (2). Without `--json` the output is that one word.
 
+## `pipeline`
+
+`file` is where the platform looks for it, `lines[]` the whole pipeline, line by line, and `notes[]` what a person should know. Exit 0 it was made, 1 the
+delivery file or a value in it cannot be used, 2 there is no `--at <commit>` or no version of Emberdoor writes a pipeline for the platform.
+Nothing is written. The pipeline takes Emberdoor at that one commit and compares it before each use.
+
+## `lines`
+
+`lines[]` holds `[name, state, text]`, for a pipeline to put on the commit: `emberdoor/tests/<kind>`, `emberdoor/runs/<environment>/<component>`
+and `emberdoor/build/<component>`. Exit 0 there are lines, 2 the file is not an answer that this version can say so.
+
 ## `one-build`
 
 It searches what was built for the addresses of the environments. `verdict` is `none` (0), `found` (1) or `could-not-measure` (2).
@@ -376,6 +387,16 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `team-reviewer` |  | A team is a reviewer; its members were not read. |
 | `approver-not-on-platform` | `accounts` | In the delivery file but not a reviewer on the platform: &lt;accounts>. |
 | `reviewer-not-in-file` | `accounts` | A reviewer on the platform but not in the delivery file: &lt;accounts>. |
+| `no-pipeline-deploys` |  | no pipeline file of this project names an environment, a queue or a schedule. `emberdoor delivery pipeline` prints one |
+| `queue-drops` | `file`, `job`, `what` | &lt;file>, job &lt;job>: a newer run replaces one that is &lt;what>, so a candidate can be left out. Add `queue: max` to its concurrency group, with `cancel-in-progress: false` |
+| `production-by-itself` | `file`, `job`, `what` | &lt;file>, job &lt;job>: it deploys to &lt;what> without a person: nothing on the platform holds it, and an event starts it. Take the job out, or let a person's hand alone start it |
+| `production-hidden` | `file`, `job`, `what` | &lt;file>, job &lt;job>: it deploys to &lt;what> outside the environment that the platform holds, so the approval never stops it. Give the job that environment |
+| `production-started-by-hand` | `file`, `environment` | &lt;file> deploys to &lt;environment> when a person starts it. Nothing holds it: anyone who can start it can deploy |
+| `pipeline-files-read` | `files` | Read: &lt;files>. A deployment inside a script, or under a name that is put together at run time, is not seen |
+| `pipeline-not-read` | `files` | not read: &lt;files> |
+| `branch-not-found` | `branch` | the branch &lt;branch> was not found, or the credential may not see it |
+| `main-protected` | `branch` | A rule protects &lt;branch>. Which rules, and who can go around them, was not read. |
+| `main-not-protected` | `branch` | Nothing protects &lt;branch>. The job that writes the record can write to every branch without protection: protect this one. |
 | `review-not-read` |  | This version does not read which rule of the platform covers the delivery file. |
 | `confirmations-need-review` |  | The file holds what a person said of a release. It counts only while the platform lets no change of this file reach the default branch without the yes of an approver of production, with nobody who can go around that. `reconcile` exits 2 where it cannot see such a rule. Without one, whoever can write to the branch can write a confirmation, an agent too. |
 | `part-record` |  | One history of tasks and releases, on the branch emberdoor/delivery of your repository. No platform can be read into it yet: the readers come with later versions of this plugin. |
