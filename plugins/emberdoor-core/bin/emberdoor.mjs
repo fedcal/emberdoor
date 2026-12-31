@@ -118,6 +118,7 @@ const commands = {
   signoff: (args) => { process.exitCode = signoffCommand(args, { root: ROOT }); },
   decide: async (args) => { process.exitCode = await decideCommand(args, { root: ROOT }); },
   notice: (args) => { process.exitCode = noticeCommand(args, { root: process.cwd() }); },
+  locales: async (args) => { process.exitCode = await (await import('../lib/locales/cli.mjs')).localesCommand(args, { root: ROOT }); },
   document: async (args) => { process.exitCode = await (await import('../lib/documents/cli.mjs')).documentCommand(args, { root: ROOT }); },
   records: (args) => { process.exitCode = recordsCommand(args, { root: ROOT }); },
   transcript: (args) => { process.exitCode = transcriptCommand(args, { root: ROOT }); },
@@ -1214,6 +1215,8 @@ function help() {
                                 --choose <answer> --by "Your Name" [--reason "..."] [--expires YYYY-MM-DD]
   emberdoor signoff check [file]  was each document put forward signed by a person, as it is now?
   emberdoor departments           the departments, and which are on in this project [--json]
+  emberdoor locales check <dir>   keys, placeholders and plural forms the translations lack: --source <language>
+                                [--target a,b] [--form NFC] [--record] (exit 0 the same; 1 they differ; 2 could-not-measure)
   emberdoor document check <file> what a Word, Excel or PowerPoint file leaves behind for its reader
                                 (exit 0 nothing found, review it; 1 found; 2 could-not-measure)
   emberdoor eol check            is each version this project declares still supported, and until when
