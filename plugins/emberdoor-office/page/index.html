@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent office</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="page.css">
+  <script type="module" src="page.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#people">Skip to the list of agents</a>
+  <header>
+    <h1>Agent office</h1>
+    <p id="state" class="state" data-state="opening">Opening the record</p>
+  </header>
+  <main>
+    <section class="controls" aria-label="What to show">
+      <label>Session <select id="session"><option value="">All recent sessions</option></select></label>
+      <label class="check"><input type="checkbox" id="still"> Still drawing</label>
+      <div id="replay" class="replay" hidden>
+        <button type="button" id="play">Replay</button>
+        <label>Speed <select id="speed"><option value="1">1x</option><option value="10" selected>10x</option><option value="60">60x</option></select></label>
+        <label class="moment">Moment <input type="range" id="moment" min="0" max="1000" value="1000"></label>
+        <output id="when" for="moment"></output>
+        <button type="button" id="live" hidden>Back to now</button>
+      </div>
+    </section>
+    <p id="empty" class="empty" hidden></p>
+    <div class="office"><canvas id="office" role="img" aria-label="A drawing of the list of agents below"></canvas></div>
+    <p id="news" class="visually-hidden" role="status"></p>
+    <section aria-labelledby="people-title">
+      <h2 id="people-title">Who is here</h2>
+      <div id="people" tabindex="-1"></div>
+      <p id="older" class="note"></p>
+    </section>
+    <div class="panels" id="panels" hidden>
+      <section aria-labelledby="gates-title"><h2 id="gates-title">Gates</h2><ul id="gates"></ul></section>
+      <section aria-labelledby="tokens-title"><h2 id="tokens-title">Tokens and context</h2><ul id="tokens"></ul></section>
+      <section aria-labelledby="memory-title"><h2 id="memory-title">Memory and handoffs</h2><ul id="memory"></ul></section>
+    </div>
+    <p id="pick" class="note">Choose one session to see its gates, tokens and handoffs, and to replay it.</p>
+    <section aria-labelledby="installed-title">
+      <h2 id="installed-title">What is installed</h2>
+      <button type="button" id="look">Look now</button>
+      <p id="looked" class="note" role="status"></p>
+      <div id="installed"></div>
+    </section>
+  </main>
+  <footer><p>This shows what was reported. It proves nothing about the work, and it cannot start, stop or answer an agent.</p></footer>
+</body>
+</html>

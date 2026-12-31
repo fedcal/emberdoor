@@ -12,30 +12,31 @@ const MOST_AGENTS = 500;
 
 export const emptyOffice = () => Object.freeze({ sessions: Object.freeze({}) });
 
-const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, waitingFor: null, waitingTool: null, outcome: null, runs: 0 });
+const newcomer = (id) => ({ id, type: null, parent: null, since: null, endedAt: null, heardAt: null, state: 'known', calls: {}, waitingFor: null, waitingTool: null, outcome: null, runs: 0, trouble: null, calledAt: null, tookMs: null });
 const without = (calls, id) => Object.fromEntries(Object.entries(calls).filter(([key]) => key !== id));
 const working = (calls) => ({ calls, state: Object.keys(calls).length > 0 ? 'tool' : 'active', waitingFor: null });
-const over = (state) => (agent, event) => ({ state, calls: {}, waitingFor: null, outcome: event.outcome ?? null, endedAt: state === 'ended' ? event.ts : null });
+const over = (state) => (agent, event) => ({ state, calls: {}, calledAt: null, waitingFor: null, outcome: event.outcome ?? null, endedAt: state === 'ended' ? event.ts : null });
 
 function begin(agent, event) {
   // Told twice of the same start, the agent has still started once; after an end it has been called again.
   const same = agent.runs > 0 && agent.state !== 'ended';
-  return { ...working(agent.calls), since: same ? agent.since : event.ts, runs: same ? agent.runs : agent.runs + 1, parent: event.parent_agent_id ?? agent.parent, outcome: null, endedAt: null };
+  return { ...working(agent.calls), since: same ? agent.since : event.ts, runs: same ? agent.runs : agent.runs + 1, parent: event.parent_agent_id ?? agent.parent, outcome: null, endedAt: null, trouble: null };
 }
 /** A question names its tool and not its call, so only the return of that tool, or the end of the batch, answers it. */
 const goesOn = (agent, event, calls) => (agent.state === 'waiting' && agent.waitingTool !== null && (event.event === 'PreToolUse' || event.tool_name !== agent.waitingTool) ? { calls } : working(calls));
-const call = (agent, event) => goesOn(agent, event, { ...agent.calls, [event.tool_use_id ?? event.tool_name ?? '']: event.tool_name ?? null });
-const returned = (agent, event) => goesOn(agent, event, without(agent.calls, event.tool_use_id ?? event.tool_name ?? ''));
+const call = (agent, event) => ({ ...goesOn(agent, event, { ...agent.calls, [event.tool_use_id ?? event.tool_name ?? '']: event.tool_name ?? null }), calledAt: event.ts, trouble: null });
+/** `trouble` is how the last call ended when it did not go well. The next call takes it away. */
+const returned = (trouble) => (agent, event) => ({ ...goesOn(agent, event, without(agent.calls, event.tool_use_id ?? event.tool_name ?? '')), trouble, tookMs: event.duration_ms ?? null });
 
 /** What each event changes in the agent it is about. An event that is not here is only a sign of life. */
 const CHANGES = {
   SessionStart: () => ({ state: 'idle' }),
-  UserPromptSubmit: (agent) => ({ ...working(agent.calls), outcome: null }),
+  UserPromptSubmit: (agent) => ({ ...working(agent.calls), outcome: null, trouble: null }),
   SubagentStart: begin,
   PreToolUse: call,
-  PostToolUse: returned,
-  PostToolUseFailure: returned,
-  PermissionDenied: returned,
+  PostToolUse: returned(null),
+  PostToolUseFailure: returned('failed'),
+  PermissionDenied: returned('refused'),
   // A call that a gate or a person refused has no event of its own: the end of the batch is what closes it.
   PostToolBatch: (agent) => (agent.state === 'ended' ? {} : working({})),
   PermissionWithdrawn: (agent) => (agent.state === 'waiting' ? working(agent.calls) : {}),
@@ -71,13 +72,13 @@ export function apply(office, event) {
   return Object.freeze({ sessions: Object.freeze(Object.fromEntries(makeRoom(sessions, MOST_SESSIONS, (s) => s.agents[MAIN]?.state === 'ended'))) });
 }
 
-function show({ calls, state, waitingTool, ...agent }, now) {
-  const quiet = state !== 'ended' && now - Date.parse(agent.heardAt) >= QUIET_AFTER_MS;
+function show({ calls, state, waitingTool, ...agent }, now, quietAfter) {
+  const quiet = state !== 'ended' && now - Date.parse(agent.heardAt) >= quietAfter;
   const claimsWork = state === 'active' || state === 'tool';
   return { ...agent, shown: quiet && claimsWork ? 'unknown' : state, before: state, quiet, tool: (state === 'waiting' ? waitingTool : null) ?? Object.values(calls).find(Boolean) ?? null };
 }
 
-/** What can be said at the moment `now`, in milliseconds. */
-export const view = (office, now) => ({
-  sessions: Object.values(office.sessions).map(({ id, project, agents }) => ({ id, project, agents: Object.values(agents).map((agent) => show(agent, now)) })),
+/** What can be said at the moment `now`, in milliseconds. After `quietAfter` without news, work is not claimed. */
+export const view = (office, now, quietAfter = QUIET_AFTER_MS) => ({
+  sessions: Object.values(office.sessions).map(({ id, project, agents }) => ({ id, project, agents: Object.values(agents).map((agent) => show(agent, now, quietAfter)) })),
 });
