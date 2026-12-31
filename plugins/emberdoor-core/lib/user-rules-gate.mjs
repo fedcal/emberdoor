@@ -13,6 +13,10 @@
  * adds a note, and answering the hook ends it: a note sent early would skip the held question. So
  * nothing but a deny leaves this module before `finish()`.
  *
+ * The rules a person keeps for every project are read and compared first, in a time of their own, and
+ * their notes come first. So nothing a repository holds, however slow, long or broken, can use up the
+ * time of a person's rule, hide its note or keep it from being applied.
+ *
  * `enforcement: "warn"` softens the built-in shell rules, not these: a rule carries its own action.
  * `enforcement: "off"` never reaches this module. An active override for `rule:<id>` releases one
  * rule, with the same reason and expiry as for a built-in gate.
@@ -23,7 +27,6 @@ import { decide, recordMetric, policyOverride } from './emberdoor.mjs';
 import { stateName } from './state-folders.mjs';
 import { rulesFiles, rulesInForce, namesFrom, matchWrite, matchCommand, outcomeOf, patternClock } from './user-rules.mjs';
 
-const NOTHING = Object.freeze({ finish: () => [] });
 const MAX_NOTES = 10;
 const MAX_RECORDED = 200;
 const MAX_PROBLEMS = 5;
@@ -62,21 +65,44 @@ function denyBroken({ root, top }, broken, tool) {
  *        spellings of a shell command. `unnamed`: the target is only known at run time. `unchecked`:
  *        the command writes more files than the gate can list. `configuration`: the target is a file
  *        of Emberdoor's own configuration, which a person confirms later in the gate, so a broken
- *        rules file does not stand in the way of its own correction.
+ *        rules file does not stand in the way of its own correction. The other files hold all the same.
  */
 export function applyUserRules(policy, { tool, read, configuration = false }) {
-  const clock = patternClock();
-  const { rules, broken } = rulesInForce(rulesFiles(policy.chain, policy.root), undefined, clock);
-  if (broken.length) {
-    if (configuration) return NOTHING;
-    denyBroken(policy, broken, tool);
-  }
-  if (!rules.length) return NOTHING;
+  const files = rulesFiles(policy.chain, policy.root);
+  let known = null;
+  const call = () => (known ??= listed(read()));
+  const judged = [files.filter((f) => f.own), files.filter((f) => !f.own)].map((some) => judgeRules(policy, some, { tool, call, configuration }));
+  const notes = judged.flatMap((j) => j.notes);
+  const unseen = judged.some((j) => j.unseen);
+  return {
+    finish() {
+      if (unseen) {
+        recordMetric(policy.root, { kind: 'gate_escalated', gate: 'protected-path', tool });
+        decide('PreToolUse', 'ask', `This command writes more files than the gate can list, so nothing shows that it keeps this project's own rules. Confirm that it does.`);
+      }
+      for (const n of notes.slice(0, MAX_RECORDED)) recordMetric(policy.root, { kind: 'gate_warned', gate: n.gate, tool, ...n.file });
+      const left = notes.length - MAX_NOTES;
+      return [...notes.slice(0, MAX_NOTES).map((n) => n.text), ...(left > 0 ? [`${left} more rule(s) have a note about this call that is not shown here.`] : [])];
+    },
+  };
+}
+
+/** What a call does, each write once. */
+function listed({ command = [], writes, unchecked = false }) {
+  return { command, unchecked, writes: writes.filter((w, i) => writes.findIndex((o) => o.target === w.target && o.unnamed === w.unnamed && o.added === w.added) === i)
+    .map((w) => ({ ...w, namesOf: namesByHome(w) })) };
+}
+
+/** Compare the rules of some files, on a clock that starts here. Denies at once, or answers `{ notes, unseen }`. */
+function judgeRules(policy, files, { tool, call, configuration }) {
+  const reading = patternClock();
+  const { rules, broken } = rulesInForce(files, undefined, reading);
+  if (broken.length && !configuration) denyBroken(policy, broken, tool);
+  if (!rules.length) return { notes: [], unseen: false };
 
   const { root } = policy;
-  const { command = [], writes: listed, unchecked = false } = read();
-  const writes = listed.filter((w, i) => listed.findIndex((o) => o.target === w.target && o.unnamed === w.unnamed && o.added === w.added) === i)
-    .map((w) => ({ ...w, namesOf: namesByHome(w) }));
+  const { command, writes, unchecked } = call();
+  const clock = patternClock(reading.left());
   const notes = [];
   // Every block is looked for before any note is kept, so a match later in the file still denies.
   for (const rule of rules) {
@@ -98,17 +124,7 @@ export function applyUserRules(policy, { tool, read, configuration = false }) {
       : `Emberdoor gate \`${gate}\` could not check this call: it ran out of time.` });
   }
 
-  const unseen = unchecked && rules.some((r) => (r.kind === 'path' || r.kind === 'mode') && r.action === 'block');
-  return {
-    finish() {
-      if (unseen) {
-        recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool });
-        decide('PreToolUse', 'ask', `This command writes more files than the gate can list, so nothing shows that it keeps this project's own rules. Confirm that it does.`);
-      }
-      for (const n of notes.slice(0, MAX_RECORDED)) recordMetric(root, { kind: 'gate_warned', gate: n.gate, tool, ...n.file });
-      return notes.slice(0, MAX_NOTES).map((n) => n.text);
-    },
-  };
+  return { notes, unseen: unchecked && rules.some((r) => (r.kind === 'path' || r.kind === 'mode') && r.action === 'block') };
 }
 
 /** The names of one write from a rule's own folder, worked out once for each folder. */

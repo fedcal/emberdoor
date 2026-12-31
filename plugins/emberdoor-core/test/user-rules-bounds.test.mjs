@@ -128,6 +128,11 @@ describe('bounds: a file above one counts as broken', () => {
     assert.match(problems(Array.from({ length: 201 }, (_, i) => rule({ id: `r-${i}`, paths: ['a'] }))), /200/);
   });
 
+  test('a glob that can match no file of the project is refused with the reason', () => {
+    for (const [glob, why] of [['~/.claude/**', /home folder/], ['~', /home folder/], ['$HOME/x', /home folder/], ['/etc/hosts', /not relative/], ['src//a', /no name; write "src\/a"/], ['src/./a', /no name; write "src\/a"/]]) assert.match(problems([{ ...GENERATED, paths: [glob] }]), why, glob);
+    for (const glob of ['~draft/**', 'routes/$postId.tsx', '$HOMEPAGE/**', '**/*~', '.claude/**']) assert.equal(problems([{ ...GENERATED, paths: [glob] }]), '', glob);
+  });
+
   test('the size of the file, and the gate denies on it', async () => {
     const root = project(`${text([GENERATED])}${' '.repeat(MAX_RULES_BYTES)}`);
     assert.equal(readRulesFile(path.join(root, '.emberdoor', 'rules.json')).state, 'unreadable');

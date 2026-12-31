@@ -2,9 +2,9 @@
  * Rule packs (ROADMAP M98, REQ-ECCA-006): a rules file with a name and a version, whose rules `emberdoor rules install`
  * adds to the rules a person keeps for every project, or to the project's own with `--project`.
  *
- * An install only adds, and a rule only restricts, so whoever runs it can loosen nothing. For the same reason there is
- * no command that removes a pack or replaces one of its rules: no program can tell a person from a program that drives
- * it (lib/profile-guard.mjs), so that edit is made by a person, in the file.
+ * An install only adds, and a rule can only stop a call or add a note to it, so no install lets through what was stopped
+ * before. For the same reason there is no command that removes a pack or replaces one of its rules: no program can tell
+ * a person from a program that drives it (lib/profile-guard.mjs), so that edit is made by a person, in the file.
  *
  * Two packs that speak about the same file are refused, with both names: nobody wrote them to be read together, and of
  * two messages about one file the agent is told only the first. A person who wants both keeps one as rules of their own.

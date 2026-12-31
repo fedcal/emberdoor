@@ -54,6 +54,19 @@ describe('ten labelled rules', () => {
     assert.deepEqual(json(project(rules)).data.rules.map((r) => r.class), ['not-enforced', 'not-enforced', 'enforced']);
   });
 
+  test('a file outside the project is asked about where it is, and no path rule is offered for it', () => {
+    const root = project('- Never edit `/etc/hosts`.\n- Never edit `../shared/a.md`.\n- Never edit `~/.claude/settings.json`.\n- Never edit `docs/a.md`.\n');
+    // A rule for the project's own etc/ is not one for /etc.
+    const holds = (glob) => fs.writeFileSync(path.join(root, '.emberdoor', 'rules.json'), JSON.stringify({ schema: 'rules.v1', rules: [{ id: 'etc', kind: 'path', action: 'block', paths: [glob], message: 'm', reason: 'r' }] }));
+    holds('etc/**');
+    const [hosts, shared, settings, docs] = json(root).data.rules;
+    for (const r of [hosts, shared]) assert.match(`${r.class}: ${r.note}`, /^not-enforced: it is outside the project/);
+    assert.equal(docs.note, 'a path rule can match it');
+    assert.equal(settings.class, 'not-enforced');
+    holds('**/hosts');
+    assert.equal(json(root).data.rules[0].gate, 'rule:etc', 'the one glob that reaches it');
+  });
+
   test('with enforcement off nothing is enforced', () => {
     assert.equal(json(project(TEN, { config: { enforcement: 'off' } })).data.counts.enforced, 0);
   });

@@ -74,6 +74,8 @@ I tipi di regola sono quattro:
 
 `"action": "block"` ferma la chiamata. `"warn"` la lascia eseguire e dà a Claude il tuo messaggio. `expires` è l'ultimo giorno in cui la regola vale.
 Una regola può solo fermare o avvisare: nessuna può permettere ciò che un gate di Emberdoor ferma.
+I glob di `paths` partono dalla cartella del progetto. Uno che lì non può corrispondere a nulla, come `/etc/hosts` o `~/.claude/**`, viene
+rifiutato: per un file fuori dal progetto usa una regola dei permessi di Claude Code.
 
 Se il file non si può leggere, o una sua regola è sbagliata, i gate negano la chiamata e dicono che cosa non va. Anche uno schema che impiega troppo
 tempo viene interrotto: una regola `block` allora blocca la chiamata, una regola `warn` lo segnala. `onTimeout` cambia questo comportamento per una regola.
@@ -92,9 +94,9 @@ emberdoor rules install web-basics.json
 Il comando aggiunge le sue regole a quelle che tieni per tutti i progetti. Con `--project` vanno nel file di questo progetto.
 
 - Due pacchetti i cui `paths` possono indicare lo stesso file vengono rifiutati, con entrambi i nomi, e non viene scritto nulla. Per tenerli
-  entrambi, togli il campo `pack` dalle regole di uno dei due: diventano regole tue.
+  entrambi, rendi tue le regole di uno dei due: nel file delle regole togli `pack` da ognuna, e togli la sua voce da `packs`.
 - Una versione nuova si installa quando aggiunge soltanto regole. Se ne toglie o ne cambia una, modifica tu il file.
-- Nessun comando rimuove un pacchetto. È una persona a togliere le sue regole dal file.
+- Nessun comando rimuove un pacchetto. È una persona a togliere le sue regole dal file, e la sua voce da `packs`.
 
 ## Ricavare una regola da una correzione
 
@@ -127,6 +129,8 @@ ferma `npm run release` quando è quello script a pubblicare. Per l'isolamento u
 
 **Un repository porta con sé le sue regole.** Il file delle regole di un repository vale dalla prima volta che lo apri, senza domande, e i suoi
 messaggi arrivano a Claude parola per parola. Chi vuole ingannare Claude può scrivere in uno di quei messaggi. Leggi `.emberdoor/`
-prima di lavorare in un repository di cui non ti fidi. Una regola che si trova lì non può allentare nulla, e non può annullare una regola che tieni per tutti i progetti.
+prima di lavorare in un repository di cui non ti fidi. Una regola che si trova lì
+può solo fermare una chiamata o aggiungervi una nota. Non può annullare una regola che tieni per tutti i progetti: le tue si leggono per prime,
+con un limite di tempo tutto loro, e le loro note vengono prima. Claude riceve al massimo 10 note per chiamata, e gli viene detto quante altre ce ne sono.
 
 Entrambe le cose sono nella [pagina dei limiti](/it/start/limits/#i-limiti-in-breve), ai numeri 1 e 22.

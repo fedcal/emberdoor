@@ -148,11 +148,17 @@ const FORBIDS = [
   new RegExp(`(?<names>${NAMES}) (?:[\\p{L}]{1,20} ){0,3}?(?:is|are|must|may|should|gets?) (?:be )?(?:never|not) (?:be )?(?:(?<edit>${EDIT})|(?<run>${RUN})|(?<text>${TEXT}))`, 'iu'),
 ];
 
-/** One name as the call it forbids: `{ command } | { path, content? }`, or null when it does not say which. */
+/** A path that is not in the project, whatever folder the project is in. */
+const OUTSIDE = /^(?:\/|~(?:\/|$)|\.\.(?:\/|$)|[A-Za-z]:[\\/])/;
+/** A name with its wildcards filled in, so that it is one file. */
+const written = (name) => name.replace(/\*\*\/?/g, 'x/').replace(/\*/g, 'x').replace(/\/$/, '/x');
+
+/** One name as the call it forbids: `{ command } | { path, content?, outside? }`, or null when it does not say which. */
 function callOf(name, { edit, run }) {
   if (PROGRAM.test(name) || run) return { command: name };
   const pathLike = !/[\s()=<>]/.test(name) && (name.includes('/') || /^\.\w/.test(name) || /^[\w*-]+(?:\.[\w*-]+)*\.[A-Za-z*]\w{0,8}$/.test(name));
-  if (edit) return pathLike ? { path: name.replace(/^\.\//, '').replace(/\*\*\/?/g, 'x/').replace(/\*/g, 'x').replace(/\/$/, '/x') } : null;
+  if (edit && pathLike && OUTSIDE.test(name)) return { path: written(name), outside: true };
+  if (edit) return pathLike ? { path: written(name.replace(/^\.\//, '')) } : null;
   return { path: 'src/file.js', content: name };
 }
 
@@ -177,7 +183,9 @@ export function classify(text) {
   const targets = namedTargets(text);
   if (!targets.length) return { stratum: 'not-mechanisable', topic: null, targets, note: null };
   const kinds = [...new Set(targets.map((t) => (t.command ? 'command' : t.content ? 'content' : 'path')))];
-  return { stratum: 'mechanisable', topic: null, targets, note: `a ${kinds.join(' or ')} rule can match it` };
+  return { stratum: 'mechanisable', topic: null, targets, note: targets.some((t) => t.outside)
+    ? 'it is outside the project, where only a glob that starts with `**/` reaches; a permission rule of Claude Code can name it'
+    : `a ${kinds.join(' or ')} rule can match it` };
 }
 
 /* ------------------------------------------------------------------ the gates */
@@ -195,12 +203,17 @@ function standIn(policy, root) {
   return { cwd: place(policy.root), end: () => fs.rmSync(temp, { recursive: true, force: true }) };
 }
 
+/** The file of a call: in the stand-in of the project, or the real place of one outside it, which no gate opens for writing. */
+const placeOf = ({ path: name, outside }, { cwd, root, home }) => (outside ? path.resolve(root, name.replace(/^~(?=\/|$)/, () => home)) : path.join(cwd, name));
+
 /** What the gates say to one call: `{ decision: 'deny' | 'ask' | 'none', gate }`, or null when they gave no answer. */
-function askGates(cwd, probe) {
+function askGates(where, probe) {
+  const { cwd } = where;
   const [hook, tool_name, tool_input] = probe.command ? ['guard-bash.mjs', 'Bash', { command: probe.command }]
-    : ['guard-write.mjs', 'Write', { file_path: path.join(cwd, probe.path), content: probe.content ?? '' }];
+    : ['guard-write.mjs', 'Write', { file_path: placeOf(probe, where), content: probe.content ?? '' }];
   const r = spawnSync(process.execPath, [path.join(HERE, '..', 'hooks', hook)], {
-    input: JSON.stringify({ session_id: 'rules-audit', cwd, hook_event_name: 'PreToolUse', tool_name, tool_input }), encoding: 'utf8', timeout: PROBE_MS,
+    // A write names no session: "this session has not read the file" is a question about any file, not about this rule.
+    input: JSON.stringify({ ...(probe.command && { session_id: 'rules-audit' }), cwd, hook_event_name: 'PreToolUse', tool_name, tool_input }), encoding: 'utf8', timeout: PROBE_MS,
     env: { ...process.env, CLAUDE_PROJECT_DIR: cwd, EMBERDOOR_PROJECT_DIR: cwd },
   });
   if (r.error || ![0, 2].includes(r.status)) return null;
@@ -239,7 +252,7 @@ export function auditRules(root, { files = null, home = os.homedir() } = {}) {
     if (!known.has(key)) {
       if (known.size >= MAX_PROBES) return null;
       stand ??= standIn(policy, root);
-      known.set(key, askGates(stand.cwd, probe));
+      known.set(key, askGates({ cwd: stand.cwd, root: policy.root, home }, probe));
     }
     return known.get(key);
   };

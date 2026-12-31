@@ -73,7 +73,9 @@ There are four kinds of rule:
 | `mode` | Every file write while a work mode is on, such as `review` | `mode`. The mode is on when the file has `"mode": "review"` at the top |
 
 `"action": "block"` stops the call. `"warn"` lets it run and gives Claude your message. `expires` is the last day a rule applies.
-A rule can only stop or warn: none can allow what a built-in gate stops.
+A rule can only stop or warn: none can allow what a built-in gate stops. The globs of `paths` start at the project folder. One that
+cannot match there, such as `/etc/hosts` or `~/.claude/**`, is refused: for a file outside the project, use a
+permission rule of Claude Code.
 
 If the file cannot be read or one rule in it is wrong, the gates deny the call and say what is wrong. A pattern that takes too long
 is stopped too: a `block` rule then blocks the call, and a `warn` rule reports it. `onTimeout` changes that for one rule.
@@ -91,10 +93,10 @@ emberdoor rules install web-basics.json
 
 This adds its rules to the ones you keep for every project. With `--project` they go in this project's file.
 
-- Two packs whose `paths` can name the same file are refused, with both names, and nothing is written. To keep both, remove the
-  `pack` field from the rules of one: they are then rules of your own.
+- Two packs whose `paths` can name the same file are refused, with both names, and nothing is written. To keep both, make the rules of
+  one your own: in the rules file, remove `pack` from each of its rules, and remove its entry from `packs`.
 - A new version is installed when it only adds rules. If it drops or changes one, edit the file yourself.
-- No command removes a pack. A person takes its rules out of the file.
+- No command removes a pack. A person takes its rules out of the file, and its entry out of `packs`.
 
 ## Make a rule out of a correction
 
@@ -127,6 +129,8 @@ stop `npm run release` when that script publishes. For isolation, use a containe
 
 **A repository brings its own rules.** The rules file of a repository applies the first time you open it, with no question, and its
 messages reach Claude word for word. Someone who wants to mislead Claude can write in such a message. Read `.emberdoor/`
-before you work in a repository you do not trust. A rule there can loosen nothing, and it cannot release a rule you keep for every project.
+before you work in a repository you do not trust. A rule there can
+only stop a call or add a note to it. It cannot release a rule you keep for every project: yours are read first, with a time limit of their
+own, and their notes come first. Claude gets at most 10 notes for one call, and is told how many more there are.
 
 Both are on the [limits page](/en/start/limits/#the-limits-in-short), as limits 1 and 22.

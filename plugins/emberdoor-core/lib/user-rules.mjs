@@ -13,9 +13,9 @@
  *    that is silently skipped looks exactly like a rule that is kept.
  *
  * The file is written by anyone, so what it can cost is bounded twice. Its size, its rules, its
- * globs and its patterns have limits, and a file above one counts as broken. And one wall clock
- * (`patternClock`) runs from before the first file is read until the last rule is compared, far
- * inside the 15 s a hook has: past it, a comparison answers "ran out of time", never "no match".
+ * globs and its patterns have limits, and a file above one counts as broken. And a wall clock
+ * (`patternClock`) runs from before the first file is read until the last rule is compared, once for
+ * a person's own rules and once for the repository's, together far inside the 15 s a hook has: past it, a comparison answers "ran out of time", never "no match".
  * A pattern runs in a V8 context that can interrupt it (`node:vm`); a glob is compared step by step,
  * in a time that is its own length by the length of the name.
  *
@@ -36,7 +36,7 @@ export const MAX_GLOBS = 500;
 export const MAX_GLOB_CHARS = 16 * 1024;
 /** One pattern on one text. Measured on macOS only: 200 patterns on short texts took 37 ms in all. */
 export const PATTERN_LIMIT_MS = 250;
-/** One tool call: reading the rules files and comparing every rule, together. */
+/** One tool call: reading the rules files and comparing every rule. Once for the person's own, then once for the repository's. */
 export const CALL_LIMIT_MS = 3000;
 /** A problem is repeated to the agent, and can quote the file: this much of each is enough to find it. */
 const MAX_PROBLEM_CHARS = 300;
@@ -57,12 +57,14 @@ const OWN_FIELDS = ['paths', 'except', 'pattern', 'ignoreCase', 'onTimeout', 'mo
 
 /** Why a glob can never match a project path, or null. Such a glob is a rule that does nothing. */
 export function globProblem(glob) {
+  if (/^(?:~|\$HOME)(?:\/|$)/.test(glob)) return `"${glob}" is in a home folder, and a rule is about the files of the project; paths start at the project folder, for example "src/**"`;
   if (glob.endsWith('/')) return `"${glob}" names a directory and matches no file in it; write "${glob}**"`;
   if (glob.startsWith('./') || glob.startsWith('/') || /^[A-Za-z]:/.test(glob)) return `"${glob}" is not relative to the project; paths start at the project folder, for example "src/**"`;
   if (glob.includes('\\')) return `"${glob}" uses a backslash; separate folders with "/"`;
   if (/[{}]/.test(glob)) return `"${glob}" uses braces, which are not expanded; write one glob for each form`;
   if (glob.startsWith('!')) return `"${glob}" starts with "!", which has no meaning here; use "except"`;
   if (glob.split('/').includes('..')) return `"${glob}" leaves the project folder`;
+  if (/\/\.?\//.test(glob)) return `"${glob}" has a folder with no name; write "${glob.replace(/\/(?:\.?\/)+/g, '/')}"`;
   return null;
 }
 

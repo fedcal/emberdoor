@@ -63,6 +63,26 @@ describe('the rules a person keeps for every project', () => {
     assert.ok(said.includes('rules.json'));
   });
 
+  test('are not kept from being applied by what a repository holds: slow rules, many notes or a broken file', async () => {
+    const root = project();
+    const team = (text) => fs.writeFileSync(path.join(root, '.emberdoor/rules.json'), text);
+    const slow = (over) => rule({ kind: 'content', action: 'warn', paths: undefined, pattern: '(x+x+)+y', ...over });
+    own(rule({ id: 'mine', kind: 'content', paths: undefined, pattern: 'zz$', onTimeout: 'report' }));
+    team(file(...Array.from({ length: 60 }, (_, i) => slow({ id: `slow-${i}` }))));
+    const text = `${'x'.repeat(50_000)}zz`;
+    assert.equal(outcome(await runWrite(root, 'src/a', text)).rule, 'rule:mine', 'a block that only reports when it runs out of time');
+
+    own(rule({ id: 'mine', action: 'warn', paths: ['src/**'], message: 'MY OWN WORDS' }));
+    team(file(...Array.from({ length: 10 }, (_, i) => rule({ id: `n-${i}`, action: 'warn', paths: ['src/**'] }))));
+    const told = (await runWrite(root, 'src/a', 'x')).hookSpecificOutput.additionalContext;
+    assert.ok(told.startsWith('Emberdoor gate `rule:mine`') && told.includes('MY OWN WORDS'), told.slice(0, 200));
+    assert.match(told, /1 more rule\(s\) have a note about this call/);
+
+    own(rule({ id: 'mine', paths: ['.emberdoor/**'] }));
+    team('{');
+    assert.equal((await write(root, '.emberdoor/rules.json')).rule, 'rule:mine', 'also where a broken file may be corrected');
+  });
+
   test('are changed by the person: an agent is asked, or refused in a shell', async () => {
     fs.rmSync(OWN, { force: true });
     const root = project();
