@@ -10143,7 +10143,7 @@ non-Markdown format.
 
 **What the user configures:** whether the history is read and how far back (Q160); which external
 tool may run (detected, never installed); the model pass and its budget; which structural dimensions
-are normalised. Windows and thresholds have no value yet (Q160, Q162).
+are normalised. Windows and thresholds have no value yet (Q160, Q162); sizes to measure are proposed in Q162.
 
 **Exit criteria:**
 
@@ -13010,7 +13010,7 @@ setting or a later release can change.
 | Q159 | Is the rule that environment values never reach a model, an output or a file confirmed? And should a gate also stop an agent's own tools from opening a `.env` file, which nothing does today (W-90)? | M137, M97 | Yes to the rule, with no setting that loosens it. The gate as a category of M97, at `ask`, not part of M137 |
 | Q160 | "Eventualmente": is the git history always read, or only on request? Over what window, and from how many changes is a file listed as changing often? | M138 | Read by default when git is present and the clone is complete, because it is local; switchable off. No window or threshold is given |
 | Q161 | A document in another language than the rest: is it translated, or only reported? | M138 | Reported. Translation changes every word, so the proof that nothing was lost cannot hold |
-| Q162 | Which repository sizes are measured, with which limits of time, memory and file size? | M138 | No value is given |
+| Q162 | Which repository sizes are measured, with which limits of time, memory and file size? | M138 | Sizes: 250, 7,000 and 32,000 files, chosen by the coordinator on 2026-12-31 from counts of public repositories, **not confirmed by the maintainer**. No limit of time, memory or file size is given |
 | Q163 | Is the inventory kept in git, as the graph is by default (D89), or ignored? | M137 | Ignored: it is rebuilt from the tree, and it lists variable names and paths a public repository may not want to collect in one file |
 
 *Raised by revision 2k: adapting to a platform update.*

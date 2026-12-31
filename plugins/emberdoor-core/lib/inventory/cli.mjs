@@ -17,7 +17,7 @@
 import { activeFacts, config } from '../emberdoor.mjs';
 import { safe } from '../scan/safe-text.mjs';
 import { CouldNotMeasure } from './files.mjs';
-import { buildInventory, isCompared, scanEntries, mark, SKIPPED } from './build.mjs';
+import { CUT, buildInventory, isCompared, scanEntries, mark, SKIPPED } from './build.mjs';
 import { NOT_LISTED, ORDER } from './reading-list.mjs';
 import { stackFinder } from './stack-seam.mjs';
 import { coverage, coverageLines } from './pass.mjs';
@@ -41,8 +41,20 @@ history: 0 measured, 2 not measured (no git, a shallow clone, or turned off)`;
 
 const SHOWN = 20;
 const show = (p) => safe(p, 400);
+/** How many files each limit left out, one text for each limit; what no limit explains comes last. */
+function leftOutBy(inv) {
+  const by = (reason) => inv.counts?.skippedBy?.[reason] ?? 0;
+  const cut = inv.failures.filter((f) => f.reason === CUT).length;
+  const other = inv.failures.length - by('over-limit') - by('too-large') - cut;
+  return [
+    [by('over-limit'), `over the limit of ${inv.maxFiles} (inventory.maxFiles) not opened`],
+    [by('too-large'), `larger than the limit of ${inv.maxFileBytes} bytes (inventory.maxFileBytes) not read`],
+    [cut, 'read, with a list of names cut short'],
+    [other, 'or folder that could not be read', 'or folders that could not be read'],
+  ].filter(([n]) => n > 0).map(([n, one, many = one]) => `${plural(n, 'file')} ${n === 1 ? one : many}`);
+}
 /** The first line of a view when something was not read; the lists below it are then short. */
-const caveat = (inv) => (inv.partial ? [`Partial: ${plural(inv.counts?.skippedBy?.['over-limit'] ?? 0, 'file')} over the limit of ${inv.maxFiles} (inventory.maxFiles) not opened. What follows leaves them out.`]
+const caveat = (inv) => (inv.partial ? [`Partial: ${leftOutBy(inv).join('; ')}. The figures below count the rest, so they are not complete.`]
   : inv.complete ? [] : [`Not complete: ${plural(inv.failures.length, 'path')} could not be read whole, so what follows may miss something.`]);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const some = (list, line, more) => [...list.slice(0, SHOWN).map(line), ...(list.length > SHOWN ? [`    … and ${list.length - SHOWN} more${more ? `: ${more}` : ''}`] : [])];
@@ -298,6 +310,7 @@ export function inventoryCheck(root) {
   try {
     const inv = readInventory(root);
     if (!inv) return { status: 'note', label: `inventory: none; \`${COMMAND} build\` records what is in this repository` };
+    if (inv.partial) return { status: 'note', label: `inventory: partial, ${leftOutBy(inv).join('; ')} when it was built` };
     if (!inv.complete) return { status: 'note', label: `inventory: not complete, ${plural(inv.failures.length, 'path')} could not be read whole when it was built` };
     return { status: 'ok', label: `inventory: ${plural(inv.entries.length, 'file')}; \`${COMMAND} status\` says whether it is still true` };
   } catch (e) {

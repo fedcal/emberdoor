@@ -40,11 +40,36 @@ test('over the configured limit the inventory is partial, and says which files i
   assert.equal(inv.entries.length, 31);
   assert.equal(inv.counts.scanned, 5);
   assert.equal(inv.failures.length, 26);
+  assert.match(r.out, /not complete/);
   const shown = run(root, 'inventory', 'show', 'files');
   assert.equal(shown.code, 2);
   assert.match(shown.err, /^Partial: 26 files/);
   assert.equal(shown.out.match(/comes after the limit of files/g).length, 26);
   assert.equal(run(root, 'inventory', 'status').code, 2);
+});
+
+test('one file over the limit for a file leaves the others counted: partial, with how many were left out', () => {
+  const root = repository({ maxFileBytes: 200 }, ['a.mjs', 'b.mjs']);
+  fs.writeFileSync(path.join(root, 'big.mjs'), `// ${'x'.repeat(400)}\n`);
+  const r = run(root, 'inventory', 'build');
+  assert.equal(r.code, 2);
+  assert.match(r.out, /^Partial: 1 file larger than the limit of 200 bytes \(inventory\.maxFileBytes\) not read\. The figures below count the rest/);
+  assert.match(r.out, /4 files: 3 scanned, 1 skipped/);
+  assert.match(r.err, /big\.mjs is larger than the limit for one file/);
+  assert.match(r.err, /marked partial/);
+  assert.equal(stored(root).partial, true);
+  assert.match(run(root, 'inventory', 'show', 'modules').err, /^Partial: 1 file larger/);
+  assert.match(run(root, 'doctor').out, /inventory: partial, 1 file larger than the limit of 200 bytes/);
+});
+
+test('both limits, and a list of names cut short, are each counted', () => {
+  const many = Array.from({ length: 6000 }, (_, i) => `export const n${i} = 1;`).join('\n');
+  const root = repository({ maxFiles: 3, maxFileBytes: 200_000 }, ['c.mjs', 'd.mjs']);
+  fs.writeFileSync(path.join(root, 'a.mjs'), `// ${'x'.repeat(300_000)}\n`);
+  fs.writeFileSync(path.join(root, 'b.mjs'), many);
+  const r = run(root, 'inventory', 'build');
+  assert.equal(r.code, 2);
+  assert.match(r.out, /^Partial: 1 file over the limit of 3 \(inventory\.maxFiles\) not opened; 1 file larger than .* not read; 1 file read, with a list of names cut short\./);
 });
 
 test('at the limit the inventory is whole', () => {

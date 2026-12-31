@@ -47,7 +47,9 @@ export const SKIPPED = Object.freeze({
 });
 /** The skips that leave the inventory not complete; the others are a decision and lose nothing unsaid. */
 const NOT_COMPLETE = new Set(['unreadable', 'too-large', 'over-limit', 'unusable-name']);
-const CUT = 'holds more names than the limit for one file; the rest were not listed';
+/** The skips and the cut that a limit made: the inventory is then partial, and every figure in it counts the rest. */
+const OF_A_LIMIT = new Set(['too-large', 'over-limit']);
+export const CUT = 'holds more names than the limit for one file; the rest were not listed';
 
 /** Whether a folder on the way to `rel` is a link; answers are kept, because folders repeat. */
 function linkFinder(root) {
@@ -276,7 +278,7 @@ export function buildInventory(root, { budget = null, maxFileBytes, maxFiles, st
   const scanned = entries.filter((e) => e.state === 'scanned');
   const languages = count(entries.filter((e) => e.language), 'language');
   return {
-    format: FORMAT, rules: rules.version, complete: failures.length === 0, ...(entries.some((e) => e.reason === 'over-limit') ? { partial: true } : {}), ...(maxFiles ? { maxFiles } : {}), basis, maxFileBytes: maxFileBytes ?? DEFAULT_MAX_FILE_BYTES,
+    format: FORMAT, rules: rules.version, complete: failures.length === 0, ...(entries.some((e) => OF_A_LIMIT.has(e.reason)) || failures.some((f) => f.reason === CUT) ? { partial: true } : {}), ...(maxFiles ? { maxFiles } : {}), basis, maxFileBytes: maxFileBytes ?? DEFAULT_MAX_FILE_BYTES,
     notMeasured: [
       ...(basis === 'git' ? [] : ['what git ignores, tracks or does not track', 'whether the inventory is still fresh: that takes the ids of git']),
       ...Object.keys(languages).filter((l) => !hasExtractor(l)).map((l) => `public interfaces of ${l}: no extractor`),

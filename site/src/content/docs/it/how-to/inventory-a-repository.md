@@ -32,12 +32,13 @@ Con git vale lo stesso per i repository contenuti in questo.
 
 L'inventario non è completo quando non è stato possibile aprire un file o una cartella, un file supera
 4.000.000 di byte, il nome di un file non è utilizzabile, oppure un solo file contiene più nomi del limite di
-5.000. Il resto viene scritto lo stesso, e ogni vista comincia con "Not complete". Per leggere file più grandi
+5.000. Il resto viene scritto lo stesso, e ogni vista comincia con "Not complete", oppure con "Partial" e il numero dei
+file lasciati fuori quando la causa è un limite. Le cifre contano i file letti. Per leggere file più grandi
 aumenta [`inventory.maxFileBytes`](/it/reference/configuration/). La creazione si ferma dopo 300 secondi e in
 quel caso non scrive nulla.
 
 In un repository molto grande, [`inventory.maxFiles`](/it/reference/configuration/) limita quanti file vengono aperti.
-L'inventario è allora **parziale**: termina con uscita 2 ed elenca ogni file lasciato fuori. Per sapere quanto costa una
+Anche in questo caso l'inventario è **parziale**: termina con uscita 2 ed elenca ogni file lasciato fuori. Per sapere quanto costa una
 creazione sul tuo computer, esegui `emberdoor bench inventory --files 1000,10000`. Il comando crea repository di quelle
 dimensioni in una cartella temporanea e stampa il tempo, il picco di memoria e la dimensione dell'inventario. I loro file
 sono piccoli, quindi un progetto reale con lo stesso numero di file può costare di più.

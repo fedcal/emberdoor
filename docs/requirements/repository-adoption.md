@@ -333,7 +333,16 @@ Emberdoor does not create a second one.
 
 Kind: non-functional · Priority: could · Milestone: M138
 
-No limit is set here, because no number was given (Q162). What is required is the measurement.
+The sizes are 250, 7,000 and 32,000 files. The coordinator chose them on 2026-12-31, and the maintainer has not confirmed
+them (Q162). They follow three public repositories, counted that day with `git ls-tree -r HEAD`:
+
+| Size | Files | Repository | Its files | Commit |
+|---|---|---|---|---|
+| small | 250 | `expressjs/express` | 223 | `2b4068713894` |
+| medium | 7,000 | `django/django` | 7,135 | `6826994b54ae` |
+| large | 32,000 | `kubernetes/kubernetes` | 32,134 | `3d1b70f3f7e7` |
+
+No limit of time or memory is set, because no number was given. What is required is the measurement.
 
 - **Given** generated fixtures of the sizes the maintainer sets, **when** the benchmark runs on three operating systems, **then** time, peak memory and inventory size are printed for each and published with the date.
 - **Given** a repository over the configured limit, **when** the build runs, **then** the inventory is labelled `partial` and the paths not scanned are listed.
@@ -344,7 +353,7 @@ No limit is set here, because no number was given (Q162). What is required is th
 |---|---|---|---|
 | "the whole context" | D100 | Q158: how many tokens may the reading pass use by default? | the maintainer |
 | "eventualmente" (where useful, possibly) | D101 | Q160: is the git history always read, or only on request, and how far back? | the maintainer |
-| "large" | REQ-ADOPT-025 | Q162: which repository sizes, and which time and memory limits? | the maintainer |
+| "large" | REQ-ADOPT-025 | Q162: are the sizes right, and which time and memory limits? | the maintainer |
 | the language of headings | Q156 | Q161: is a document in another language translated, or only reported? | the maintainer |
 
 ## Traceability

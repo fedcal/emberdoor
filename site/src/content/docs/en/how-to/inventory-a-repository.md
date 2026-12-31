@@ -31,11 +31,12 @@ submodules are listed and not followed. With git, so are the repositories inside
 
 The inventory is not complete when a file or a folder could not be opened, a file is larger than 4,000,000
 bytes, a file name cannot be used, or one file holds more names than the limit of 5,000. The rest is still
-written, and every view starts with "Not complete". To read larger files, raise
+written, and every view starts with "Not complete", or with "Partial" and how many files were left out when a limit
+is the cause. The figures count the files that were read. To read larger files, raise
 [`inventory.maxFileBytes`](/en/reference/configuration/). The build stops after 300 seconds and writes nothing.
 
 On a very large repository, [`inventory.maxFiles`](/en/reference/configuration/) limits how many files are opened. The
-inventory is then **partial**: it ends with exit 2 and lists every file it left out. To see what a build costs on your
+inventory is then **partial** too: it ends with exit 2 and lists every file it left out. To see what a build costs on your
 computer, run `emberdoor bench inventory --files 1000,10000`. It makes repositories of those sizes in a temporary folder
 and prints the time, the peak memory and the size of the inventory. Their files are small, so a real project of the same
 size can cost more.

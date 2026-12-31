@@ -3,7 +3,7 @@
  *
  * Builds a repository of each size in a temporary folder, runs the real `inventory build` on it and prints the
  * time, the peak memory of that process and the size of the inventory. No size is built in and no limit is judged:
- * the sizes are for the maintainer to choose (Q162), so without them it measures nothing and exits 2.
+ * without sizes it measures nothing and exits 2. The ones published are in the requirement (Q162).
  *
  * The peak memory is that of the build itself; the git programs it starts are not in it. The files are small and
  * alike, so a real project of the same number of files can cost more. Node standard library only.
