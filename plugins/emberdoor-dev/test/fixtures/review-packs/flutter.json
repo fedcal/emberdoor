@@ -19,6 +19,7 @@
         {
           "tool": "dart",
           "args": [
+            "--suppress-analytics",
             "analyze",
             "--cache",
             "{temp}"
@@ -40,6 +41,7 @@
         {
           "tool": "dart",
           "args": [
+            "--suppress-analytics",
             "analyze",
             "--cache",
             "{temp}"
@@ -61,6 +63,7 @@
         {
           "tool": "dart",
           "args": [
+            "--suppress-analytics",
             "analyze",
             "--cache",
             "{temp}"
@@ -82,6 +85,7 @@
         {
           "tool": "dart",
           "args": [
+            "--suppress-analytics",
             "analyze",
             "--cache",
             "{temp}"
@@ -105,6 +109,7 @@
         {
           "tool": "dart",
           "args": [
+            "--suppress-analytics",
             "analyze",
             "--cache",
             "{temp}"
@@ -123,6 +128,39 @@
       },
       "runs": [],
       "exit": 0
+    },
+    "infos": {
+      "files": {
+        "pubspec.yaml": "name: informed\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "analysis_options.yaml": "linter:\n  rules:\n    - avoid_print\n    - non_constant_identifier_names\n",
+        "lib/a.dart": "void say() {\n  var Loud = 1;\n  print(Loud);\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "--suppress-analytics",
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "Analyzing infos...\n\n   info - lib/a.dart:2:7 - The variable name 'Loud' isn't a lowerCamelCase identifier. Try changing the name to follow the lowerCamelCase style. - non_constant_identifier_names\n   info - lib/a.dart:3:3 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print\n\n2 issues found.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    },
+    "plugin": {
+      "files": {
+        "pubspec.yaml": "name: plugged\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "analysis_options.yaml": "plugins:\n  odd_lints: ^1.0.0\n",
+        "lib/a.dart": "int count() => 'three';\n"
+      },
+      "runs": [],
+      "exit": 2
     }
   }
 }

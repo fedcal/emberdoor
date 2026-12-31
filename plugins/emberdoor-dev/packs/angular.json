@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v4",
   "pack": {
     "id": "angular",
     "kind": "stack",
@@ -32,6 +32,7 @@
         }
       ]
     },
+    "runsCode": null,
     "verify": [
       {
         "kind": "build",

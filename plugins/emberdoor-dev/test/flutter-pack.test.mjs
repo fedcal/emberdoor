@@ -1,8 +1,9 @@
 /** The Dart and Flutter review pack (ROADMAP M104), on what dart analyze really printed. */
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
 
-import { analysed, readOptions } from '../scripts/flutter/exclusions.mjs';
+import { analysed, plugins, readOptions } from '../scripts/flutter/exclusions.mjs';
 import { cleanUp, project } from '../../emberdoor-core/test/stack-pack-helpers.mjs';
 import { NO_STAND_IN, readAll, replay, withoutTools } from './review-pack-helpers.mjs';
 
@@ -14,6 +15,27 @@ test('errors and warnings are findings, each with its severity', { skip: NO_STAN
     ['medium', 'lib/a.dart:1', 'unused_import'], ['medium', 'lib/a.dart:4', 'unused_local_variable'], ['high', 'lib/a.dart:5', 'return_of_invalid_type'],
   ]]);
   assert.deepEqual(replay('flutter', 'warning').findings, [['medium', 'lib/a.dart:1', 'unused_import']]);
+});
+
+test('infos are findings too, though the analyzer exits 0', { skip: NO_STAND_IN }, () => {
+  const r = replay('flutter', 'infos');
+  assert.deepEqual([r.code, r.findings], [1, [['low', 'lib/a.dart:2', 'non_constant_identifier_names'], ['low', 'lib/a.dart:3', 'avoid_print']]]);
+});
+
+test('an analyzer plugin is refused before the analyzer starts', { skip: NO_STAND_IN }, () => {
+  const r = replay('flutter', 'plugin');
+  assert.deepEqual([r.code, r.findings], [2, []]);
+  assert.match(r.item('analyze').why, /was not started: analysis_options\.yaml names an analyzer plugin/);
+});
+
+test('a plugin is found where it can stand', () => {
+  const at = (files, dir = '.') => plugins(path.join(project(typeof files === 'string' ? { 'analysis_options.yaml': files } : files), dir)).unknown.join('; ');
+  for (const text of ['plugins:\n  odd: ^1.0.0\n', 'analyzer:\n  plugins:\n    - odd\n', 'analyzer: { plugins: [odd] }\n', '"plugins" :\n  odd: any\n', '{ plugins: { odd: any } }\n', '"plug\\u0069ns":\n  odd: any\n']) assert.match(at(text), /names an analyzer plugin/, text);
+  const named = 'plugins:\n  odd: any\n';
+  assert.match(at({ 'analysis_options.yaml': 'include: conf/base.yaml\n', 'conf/base.yaml': named }), /conf\/base\.yaml names an analyzer plugin/);
+  assert.match(at({ 'analysis_options.yaml': named, 'pkgs/a/pubspec.yaml': '' }, 'pkgs/a'), /\.\.\/\.\.\/analysis_options\.yaml names/);
+  assert.match(at('include: package:lints/all.yaml\n'), /it is not known whether an analyzer plugin is named/);
+  assert.equal(at('# plugins:\nanalyzer:\n  errors:\n    todo: ignore\nlinter:\n  rules: [avoid_print]\n'), '');
 });
 
 test('clean code is 0, and nothing of the project changed', { skip: NO_STAND_IN }, () => {
@@ -76,5 +98,5 @@ test('without the Dart SDK the answer is could-not-measure', () => {
 });
 
 test('each recorded output is read the same on every platform', () => {
-  assert.deepEqual(readAll('flutter', 'analyze'), [['clean', 0, true, false], ['faulty', 3, true, false], ['warning', 1, true, false], ['missing-package', 0, true, true], ['all-excluded', 0, true, false]]);
+  assert.deepEqual(readAll('flutter', 'analyze'), [['clean', 0, true, false], ['faulty', 3, true, false], ['warning', 1, true, false], ['missing-package', 0, true, true], ['all-excluded', 0, true, false], ['infos', 2, true, false]]);
 });

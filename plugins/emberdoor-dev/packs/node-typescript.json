@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v4",
   "pack": {
     "id": "node-typescript",
     "kind": "stack",
@@ -10,10 +10,11 @@
   "boundary": {
     "never": [
       "says that code is correct or secure: it reports what these checks can see",
-      "downloads a tool or a package, or changes a file of the project",
+      "asks for a download, or gives a tool an option that changes a file of the project",
       "turns an item of the reading list into a finding: no tool looked at it"
     ],
     "notCovered": [
+      "What the ESLint configuration of the project and its plugins do when they are loaded: they are programs, and could change a file or use the network",
       "Known vulnerabilities in the installed packages: the audit command is shown, and it asks a registry, so the pack does not run it",
       "Frameworks on top of Node.js, such as React, Vue, Angular or NestJS",
       "Deno and Bun as runtimes",
@@ -22,6 +23,7 @@
   },
   "stack": {
     "detect": { "stacks": ["node"] },
+    "runsCode": "ESLint loads the configuration file of the project and the plugins it names, and those are programs. TypeScript only reads the code.",
     "variables": [
       {
         "name": "pm",

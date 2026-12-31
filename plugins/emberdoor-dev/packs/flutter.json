@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v4",
   "pack": {
     "id": "flutter",
     "kind": "stack",
@@ -11,6 +11,7 @@
     "never": [
       "says that code is correct or secure: it reports what these checks can see",
       "runs pub get or flutter pub get, or changes a file of the project",
+      "starts the analyzer when an analysis_options.yaml names an analyzer plugin: that is a program, and pub upgrade runs to fetch it",
       "takes a package that was not fetched for a defect of the code: it is could-not-measure"
     ],
     "notCovered": [
@@ -22,6 +23,7 @@
   },
   "stack": {
     "detect": { "stacks": ["dart"] },
+    "runsCode": null,
     "variables": [
       { "name": "tool", "default": "dart", "when": [{ "value": "flutter", "needs": [{ "kind": "regex", "target": "pubspec.yaml", "pattern": "^[ \\t]+sdk:[ \\t]*flutter\\b", "flags": "m" }] }] }
     ],
@@ -42,6 +44,18 @@
         "failureMode": "analysis_options.yaml excludes every Dart file: dart analyze says that it found no issue, and it read nothing.",
         "remedy": "Remove from exclude what is not generated code.",
         "source": { "title": "Dart: customizing static analysis", "url": "https://dart.dev/tools/analysis", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "plugins",
+        "title": "Whether the analyzer would run a plugin",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/flutter/check.mjs",
+        "args": ["plugins"],
+        "needs": [{ "kind": "glob", "target": "**/*.dart" }],
+        "failureMode": "dart analyze runs the code of each analyzer plugin the options name, after a pub upgrade that uses the network.",
+        "remedy": "Read the plugin, then run dart analyze yourself. This pack answers for a project that names none.",
+        "source": { "title": "Dart: analyzer plugins", "url": "https://dart.dev/tools/analyzer-plugins", "checkedOn": "2026-12-31" }
       }
     ],
     "tools": [
@@ -50,14 +64,18 @@
         "title": "The Dart analyzer reports a problem",
         "from": "path",
         "name": "dart",
-        "args": ["analyze", "--cache", "{temp}"],
+        "args": ["--suppress-analytics", "analyze", "--cache", "{temp}"],
         "needs": [{ "kind": "glob", "target": "**/*.dart" }],
+        "after": ["plugins"],
         "exit": { "clean": [0], "findings": [1, 2, 3] },
         "output": {
           "format": "lines",
           "pattern": "^ *(?<severity>error|warning|info) - (?<file>.+?):(?<line>\\d+):\\d+ - (?!Target of URI doesn't exist: 'package:)(?<message>.+) - (?<code>\\w+)$",
           "looked": "^Analyzing .+\\.\\.\\.$",
           "stopped": "Target of URI doesn't exist: 'package:",
+          "totals": [
+            { "pattern": "^(?<count>\\d+) issues? found\\.$" }
+          ],
           "severities": [{ "said": "error", "severity": "high" }, { "said": "warning", "severity": "medium" }, { "said": "info", "severity": "low" }]
         },
         "failureMode": "An error means that the program does not compile. A warning or an info names code that breaks a rule the project switched on in analysis_options.yaml.",

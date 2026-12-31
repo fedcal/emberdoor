@@ -21,6 +21,7 @@
           "tool": "cargo",
           "args": [
             "clippy",
+            "--workspace",
             "--locked",
             "--offline",
             "--all-targets",
@@ -34,7 +35,7 @@
           ],
           "code": 0,
           "stdout": "",
-          "stderr": "    Checking tidy v0.1.0 ({project})\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s\n"
+          "stderr": "    Checking tidy v0.1.0 ({project})\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.26s\n"
         }
       ],
       "exit": 0
@@ -51,6 +52,7 @@
           "tool": "cargo",
           "args": [
             "clippy",
+            "--workspace",
             "--locked",
             "--offline",
             "--all-targets",
@@ -64,7 +66,7 @@
           ],
           "code": 0,
           "stdout": "",
-          "stderr": "    Checking faulty v0.1.0 ({project})\nsrc/lib.rs:6:5: warning: length comparison to zero: help: using `is_empty` is clearer and more explicit: `names.is_empty()`\nsrc/lib.rs:2:5: warning: unused `std::result::Result` that must be used\nwarning: `faulty` (lib test) generated 2 warnings (run `cargo clippy --fix --lib -p faulty --tests -- ` to apply 1 suggestion)\nwarning: `faulty` (lib) generated 2 warnings (2 duplicates)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s\n"
+          "stderr": "    Checking faulty v0.1.0 ({project})\nsrc/lib.rs:6:5: warning: length comparison to zero: help: using `is_empty` is clearer and more explicit: `names.is_empty()`\nsrc/lib.rs:2:5: warning: unused `std::result::Result` that must be used\nwarning: `faulty` (lib test) generated 2 warnings (2 duplicates)\nwarning: `faulty` (lib) generated 2 warnings (run `cargo clippy --fix --lib -p faulty -- ` to apply 1 suggestion)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.23s\n"
         }
       ],
       "exit": 1
@@ -81,6 +83,7 @@
           "tool": "cargo",
           "args": [
             "clippy",
+            "--workspace",
             "--locked",
             "--offline",
             "--all-targets",
@@ -94,7 +97,7 @@
           ],
           "code": 101,
           "stdout": "",
-          "stderr": "    Checking broken v0.1.0 ({project})\nsrc/lib.rs:2:5: error[E0308]: mismatched types: expected `i32`, found `&str`\nerror: could not compile `broken` (lib test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `broken` (lib) due to 1 previous error\n"
+          "stderr": "    Checking broken v0.1.0 ({project})\nsrc/lib.rs:2:5: error[E0308]: mismatched types: expected `i32`, found `&str`\nerror: could not compile `broken` (lib) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `broken` (lib test) due to 1 previous error\n"
         }
       ],
       "exit": 1
@@ -113,6 +116,7 @@
           "tool": "cargo",
           "args": [
             "clippy",
+            "--workspace",
             "--locked",
             "--offline",
             "--all-targets",
@@ -126,7 +130,7 @@
           ],
           "code": 101,
           "stdout": "",
-          "stderr": "    Checking b v0.1.0 ({project}/b)\n    Checking a v0.1.0 ({project}/a)\na/src/lib.rs:2:5: error[E0308]: mismatched types: expected `i32`, found `&str`\nb/src/lib.rs:2:5: warning: unused `std::result::Result` that must be used\nerror: could not compile `a` (lib test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `a` (lib) due to 1 previous error\nwarning: `b` (lib test) generated 1 warning\nwarning: `b` (lib) generated 1 warning (1 duplicate)\n"
+          "stderr": "    Checking b v0.1.0 ({project}/b)\n    Checking a v0.1.0 ({project}/a)\na/src/lib.rs:2:5: error[E0308]: mismatched types: expected `i32`, found `&str`\nb/src/lib.rs:2:5: warning: unused `std::result::Result` that must be used\nerror: could not compile `a` (lib test) due to 1 previous error\nwarning: build failed, waiting for other jobs to finish...\nerror: could not compile `a` (lib) due to 1 previous error\nwarning: `b` (lib) generated 1 warning\nwarning: `b` (lib test) generated 1 warning (1 duplicate)\n"
         }
       ],
       "exit": 1
@@ -141,6 +145,7 @@
           "tool": "cargo",
           "args": [
             "clippy",
+            "--workspace",
             "--locked",
             "--offline",
             "--all-targets",
@@ -171,6 +176,7 @@
           "tool": "cargo",
           "args": [
             "clippy",
+            "--workspace",
             "--locked",
             "--offline",
             "--all-targets",
@@ -187,6 +193,82 @@
           "stderr": "error: no matching package named `serde` found\nlocation searched: crates.io index\nrequired by package `needs v0.1.0 ({project})`\nnote: offline mode (via `--offline`) can sometimes cause surprising resolution failures\nhelp: if this error is too confusing you may wish to retry without `--offline`\n"
         }
       ],
+      "exit": 2
+    },
+    "root-and-member": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"root\"\nversion = \"0.1.0\"\nedition = \"2021\"\n\n[workspace]\nmembers = [\"m\"]\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"m\"\nversion = \"0.1.0\"\n\n[[package]]\nname = \"root\"\nversion = \"0.1.0\"\n",
+        ".gitignore": "target\n",
+        "m/Cargo.toml": "[package]\nname = \"m\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "src/lib.rs": "pub fn one() -> i32 {\n    1\n}\n",
+        "m/src/lib.rs": "pub fn save(path: &str) {\n    std::fs::write(path, \"x\");\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--workspace",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "",
+          "stderr": "    Checking root v0.1.0 ({project})\n    Checking m v0.1.0 ({project}/m)\nm/src/lib.rs:2:5: warning: unused `std::result::Result` that must be used\nwarning: `m` (lib test) generated 1 warning\nwarning: `m` (lib) generated 1 warning (1 duplicate)\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.38s\n"
+        }
+      ],
+      "exit": 1
+    },
+    "build-script": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"scripted\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"scripted\"\nversion = \"0.1.0\"\n",
+        ".gitignore": "target\n",
+        "build.rs": "fn main() {\n    println!(\"cargo::warning=from the build script\");\n}\n",
+        "src/lib.rs": "pub fn one() -> i32 {\n    1\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cargo",
+          "args": [
+            "clippy",
+            "--workspace",
+            "--locked",
+            "--offline",
+            "--all-targets",
+            "--keep-going",
+            "--message-format",
+            "short",
+            "--color",
+            "never",
+            "--target-dir",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "",
+          "stderr": "   Compiling scripted v0.1.0 ({project})\nwarning: scripted@0.1.0: from the build script\n    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.70s\n"
+        }
+      ],
+      "exit": 0
+    },
+    "alias": {
+      "files": {
+        "Cargo.toml": "[package]\nname = \"aliased\"\nversion = \"0.1.0\"\nedition = \"2021\"\n",
+        "Cargo.lock": "version = 4\n\n[[package]]\nname = \"aliased\"\nversion = \"0.1.0\"\n",
+        ".gitignore": "target\n",
+        ".cargo/config.toml": "[alias]\nclippy = \"check\"\n",
+        "src/lib.rs": "pub fn nobody(names: &[String]) -> bool {\n    names.len() == 0\n}\n"
+      },
+      "runs": [],
       "exit": 2
     }
   }

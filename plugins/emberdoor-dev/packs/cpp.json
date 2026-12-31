@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v4",
   "pack": {
     "id": "cpp",
     "kind": "stack",
@@ -17,11 +17,14 @@
       "Folders named build, third_party, vendor, external, node_modules and subprojects: they usually hold generated or foreign code",
       "clang-tidy and the warnings of the compiler: both need the compile commands of a configured build",
       "Defects that show only while the program runs: run the tests with the address and undefined-behaviour sanitizers",
-      "MISRA and CERT rules"
+      "MISRA and CERT rules",
+      "The number of findings Cppcheck had: it prints no total, so the pack cannot compare what it read with it",
+      "More than 12 combinations of #if in one file: Cppcheck checks the first 12 unless it is given --force"
     ]
   },
   "stack": {
     "detect": { "stacks": ["cpp"] },
+    "runsCode": null,
     "verify": [
       { "kind": "build", "command": "cmake --build build", "needs": [{ "kind": "glob", "target": "CMakeLists.txt" }] },
       { "kind": "build", "command": "meson compile -C build", "needs": [{ "kind": "glob", "target": "meson.build" }] },
@@ -51,7 +54,7 @@
           "severities": [{ "said": "error", "severity": "high" }, { "said": "warning", "severity": "medium" }, { "said": "*", "severity": "low" }]
         },
         "failureMode": "The program reads or writes memory it does not own, leaks it, or relies on behaviour the language does not define: it can work on one machine and fail, or be taken over, on another.",
-        "source": { "title": "Cppcheck manual", "url": "https://cppcheck.sourceforge.io/manual.html", "checkedOn": "2026-12-31" }
+        "source": { "title": "cppcheck(1) manual page: --error-exitcode", "url": "https://manpages.debian.org/unstable/cppcheck/cppcheck.1.en.html", "checkedOn": "2026-12-31" }
       }
     ],
     "reading": [

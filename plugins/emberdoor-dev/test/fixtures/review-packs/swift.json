@@ -91,6 +91,59 @@
         }
       ],
       "exit": 2
+    },
+    "odd-rule": {
+      "files": {
+        "Package.swift": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(name: \"sample\", targets: [.target(name: \"Sample\")])\n",
+        ".swiftlint.yml": "custom_rules:\n  no-first:\n    regex: \"first\"\n  two_lines:\n    regex: \"second\"\n    message: \"one\\ntwo\"\n",
+        "Sources/Sample/Larger.swift": "func larger(_ first: Int, _ other: Int) -> Int {\n    max(first, other)\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "swiftlint",
+          "args": [
+            "lint",
+            "--no-cache",
+            "--reporter",
+            "xcode"
+          ],
+          "code": 0,
+          "stdout": "{project}/Sources/Sample/Larger.swift:1:15: warning: no-first Violation: Regex matched (no-first)\n{project}/Sources/Sample/Larger.swift:2:9: warning: no-first Violation: Regex matched (no-first)\n",
+          "stderr": "Linting Swift files in current working directory\nLinting 'Package.swift' (1/2)\nLinting 'Larger.swift' (2/2)\nDone linting! Found 2 violations, 0 serious in 2 files.\n"
+        }
+      ],
+      "exit": 1
+    },
+    "lost-line": {
+      "files": {
+        "Package.swift": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(name: \"sample\", targets: [.target(name: \"Sample\")])\n",
+        ".swiftlint.yml": "custom_rules:\n  two_lines:\n    regex: \"second\"\n    message: \"one\\ntwo\"\n",
+        "Sources/Sample/One.swift": "func one(second: Int) -> Int {\n    1\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "swiftlint",
+          "args": [
+            "lint",
+            "--no-cache",
+            "--reporter",
+            "xcode"
+          ],
+          "code": 0,
+          "stdout": "{project}/Sources/Sample/One.swift:1:10: warning: two_lines Violation: one\ntwo (two_lines)\n",
+          "stderr": "Linting Swift files in current working directory\nLinting 'Package.swift' (1/2)\nLinting 'One.swift' (2/2)\nDone linting! Found 1 violation, 0 serious in 2 files.\n"
+        }
+      ],
+      "exit": 2
+    },
+    "baseline": {
+      "files": {
+        "Package.swift": "// swift-tools-version:5.9\nimport PackageDescription\n\nlet package = Package(name: \"sample\", targets: [.target(name: \"Sample\")])\n",
+        ".swiftlint.yml": "write_baseline: known.json\n",
+        "Sources/Sample/Load.swift": "func load() -> Int {\n    return 1 \n}\n"
+      },
+      "runs": [],
+      "exit": 2
     }
   }
 }

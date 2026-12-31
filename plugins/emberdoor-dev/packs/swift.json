@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v4",
   "pack": {
     "id": "swift",
     "kind": "stack",
@@ -11,23 +11,38 @@
     "never": [
       "says that code is correct or secure: it reports what these checks can see",
       "builds the project, resolves a package, downloads a tool, or changes a file of the project",
+      "starts SwiftLint when its configuration would fetch another one, ask for a newer version or write a baseline",
       "turns an item of the reading list into a finding: no tool looked at it"
     ],
     "notCovered": [
       "Whether the code compiles: SwiftLint is made for code that does, so build first",
       "Packages fetched into .build, Pods or Carthage: SwiftLint reads them too unless .swiftlint.yml excludes them, and a finding there is not about this project",
-      "Xcode project settings, signing, deployment targets and the rules of the App Store"
+      "Xcode project settings, signing, deployment targets and the rules of the App Store",
+      "Folders that .swiftlint.yml excludes: SwiftLint names the files it read, and does not say what it left out"
     ]
   },
   "stack": {
     "detect": { "stacks": ["swift"] },
+    "runsCode": null,
     "verify": [
       { "kind": "build", "command": "swift build", "needs": [{ "kind": "glob", "target": "Package.swift" }] },
       { "kind": "test", "command": "swift test", "needs": [{ "kind": "glob", "target": "Package.swift" }] },
       { "kind": "lint", "command": "swiftlint lint" }
     ],
     "lifecycle": [],
-    "checks": [],
+    "checks": [
+      {
+        "id": "settings",
+        "title": "Whether SwiftLint would stay offline and write nothing",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/swift/check.mjs",
+        "args": ["settings"],
+        "failureMode": "A parent_config or child_config that is an address is fetched, check_for_updates asks for the latest version, and write_baseline writes a file into the project.",
+        "remedy": "Keep the shared configuration in the repository, and give the other settings on the command line when you want them.",
+        "source": { "title": "SwiftLint README", "url": "https://github.com/realm/SwiftLint/blob/main/README.md", "checkedOn": "2026-12-31" }
+      }
+    ],
     "tools": [
       {
         "id": "swiftlint",
@@ -35,11 +50,15 @@
         "from": "path",
         "name": "swiftlint",
         "args": ["lint", "--no-cache", "--reporter", "xcode"],
+        "after": ["settings"],
         "exit": { "clean": [0], "findings": [2] },
         "output": {
           "format": "lines",
-          "pattern": "^(?<file>.+?):(?<line>\\d+):(?:\\d+:)? (?<severity>error|warning): (?<message>.+) \\((?<code>\\w+)\\)$",
+          "pattern": "^(?<file>.+?):(?<line>\\d+):(?:\\d+:)? (?<severity>error|warning): (?<message>.+) \\((?<code>[\\w-]+)\\)$",
           "looked": "^Linting '.+' \\(\\d+/\\d+\\)$",
+          "totals": [
+            { "pattern": "^Done linting! Found (?<count>\\d+) violations?, " }
+          ],
           "severities": [{ "said": "error", "severity": "medium" }, { "said": "warning", "severity": "low" }]
         },
         "failureMode": "The code breaks a rule of the project or a default rule of SwiftLint; what goes wrong is what the named rule guards against, such as a crash for force_try and force_cast.",

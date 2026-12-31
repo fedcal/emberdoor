@@ -1,21 +1,22 @@
 ---
-title: Check a Node.js and TypeScript project
-description: Run the Node.js and TypeScript stack pack with the tools your project already has, and read what was found and what could not be measured.
+title: Check a project with its stack pack
+description: Run the stack pack of a project with the tools it already has, know what code it runs, and read what was found and what could not be measured.
 sidebar:
   order: 5
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
-Use this page to check how a Node.js or TypeScript project installs, compiles and publishes, and to get the
-errors of its own compiler and linter as findings with a file and a line.
+Use this page to check a project with the pack for its technology, and to get the errors of its own compiler and linter
+as findings with a file and a line. The examples use a Node.js and TypeScript project; every pack works the same way.
 
-Prerequisites: the `emberdoor-core` and `emberdoor-dev` plugins, Node.js 22 or later, and the packages of the
-project installed. Nothing is downloaded. In the examples, `<emberdoor-core>` is the folder of the installed
+Prerequisites: the `emberdoor-core` and `emberdoor-dev` plugins, Node.js 22 or later, the tool the pack starts, and the
+packages of the project already fetched. A missing tool is not installed: the answer is UNKNOWN. In the examples, `<emberdoor-core>` is the folder of the installed
 plugin.
 
 :::caution
-The check runs the TypeScript compiler and ESLint found in the project's `node_modules`. ESLint loads the
-project's configuration, which is code. Use it on a project whose code you would run yourself.
+The check starts tools on your project, and some of them run its code: a build script, a macro, a configuration that is
+a program. It is as safe as running those tools yourself, and no safer. Use it on a project whose code you would run
+yourself. [What it runs, and what it refuses](#what-it-runs-and-what-it-refuses) has the list.
 :::
 
 ## See what was recognised
@@ -87,7 +88,40 @@ Result: at least one finding.
 
 To run it without naming the pack, add the line that `emberdoor stacks` printed to `.emberdoor/config.json`.
 
-## What it checks
+## What it runs, and what it refuses
+
+The pack starts a tool of your project, and some tools run code of the project while they work. The command says so
+on the error stream before anything starts, and `stacks show` prints the same line:
+
+```text
+rust runs code of this project: Cargo compiles and runs the build scripts (build.rs) and the procedural macros of the project and of its crates, with the linker that .cargo/config.toml names, as any cargo build does.
+```
+
+| Pack | What it starts | Code of the project that runs |
+|---|---|---|
+| `node-typescript` | `tsc`, ESLint | the ESLint configuration and its plugins |
+| `rust` | `cargo clippy` | build scripts and procedural macros, also those of the crates it uses |
+| `cpp` | `cppcheck` | none |
+| `flutter` | `dart analyze` | none: with an analyzer plugin it does not start |
+| `swift` | `swiftlint lint` | none |
+| `angular`, `dotnet`, `go`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
+
+Emberdoor passes no option that changes a file, and asks the tools for no download. It cannot promise the same for
+code of the project: a build script or a configuration that is a program can write a file or use the network.
+
+Where the pack can see beforehand that a tool would use the network, write into the project or run another program in
+its place, it does not start it. The answer is UNKNOWN, exit code 2, with the setting that is the reason:
+
+| Pack | It does not start the tool when |
+|---|---|
+| `rust` | `.cargo/config.toml` has an alias named `clippy`, a `rustc`, `rustc-wrapper` or `rustc-workspace-wrapper`, or an `include`; or `rust-toolchain.toml` names a toolchain by `path` |
+| `flutter` | an `analysis_options.yaml`, or a file it includes, names an analyzer plugin |
+| `swift` | a `.swiftlint.yml` takes its `parent_config` or `child_config` from an address, or sets `write_baseline` or `check_for_updates` |
+
+A tool that says how many problems it found is checked against the number the pack read. When the two differ the answer
+is UNKNOWN, not a shorter list.
+
+## What the Node.js and TypeScript pack checks
 
 | Check | How it is measured |
 |---|---|
@@ -121,4 +155,94 @@ node <emberdoor-core>/bin/emberdoor.mjs stacks show node-typescript
 
 - It does not say that the code is correct or secure.
 - It does not look for known vulnerabilities. `stacks show` prints the audit command, which asks a registry.
-- It knows nothing about frameworks such as React, Angular or NestJS.
+- It does not find what no tool reports: that is the reading list of the pack.
+
+## What each pack leaves out
+
+The same list, in the words of the pack, is printed by `stacks show`. A clean answer says nothing about these.
+
+### Node.js and TypeScript (`node-typescript`)
+
+- What the ESLint configuration and its plugins do when they are loaded: they are programs.
+- Known vulnerabilities in the installed packages. `stacks show` prints the audit command, which asks a registry.
+- Frameworks on top of Node.js, such as React, Vue, Angular or NestJS.
+- Deno and Bun as runtimes.
+- The CI workflow template and the review of a container image.
+
+### Rust (`rust`)
+
+- Code behind a feature that is off by default, or for another target: Clippy sees only what it compiles.
+- Known vulnerabilities in the crates. `stacks show` prints the audit command, which asks a database.
+- What a build script or a procedural macro does.
+- A crate below the folder that is not a member of its workspace, such as one for fuzzing: check it with `--at`.
+
+### C and C++ (`cpp`)
+
+- Folders named `build`, `third_party`, `vendor`, `external`, `node_modules` and `subprojects`: they usually hold generated or foreign code.
+- clang-tidy and the warnings of the compiler: both need a configured build.
+- Defects that show only while the program runs: use the address and undefined-behaviour sanitizers.
+- MISRA and CERT rules.
+- Whether every finding was read: Cppcheck prints no total to compare with.
+- More than 12 combinations of `#if` in one file: Cppcheck stops at 12 unless it is given `--force`.
+
+### Dart and Flutter (`flutter`)
+
+- Files that `analysis_options.yaml` excludes. When the exclusions leave no file, or cannot be read, the answer is UNKNOWN.
+- `flutter analyze` and the Flutter SDK: the pack was tried with the Dart SDK only.
+- The support dates of Flutter, which most projects do not declare.
+- The native code under `android` and `ios`, and the rules of the stores.
+
+### Swift (`swift`)
+
+- Whether the code compiles: build first.
+- Packages fetched into `.build`, `Pods` or `Carthage`: SwiftLint reads them too unless `.swiftlint.yml` excludes them.
+- Xcode project settings, signing, deployment targets and the rules of the App Store.
+- Which folders `.swiftlint.yml` leaves out: SwiftLint names only the files it read.
+
+### Angular (`angular`)
+
+- Components, routing, forms and change detection.
+- Accessibility.
+- Settings in `angular.json`.
+- `tsconfig` files other than `tsconfig.json` and `tsconfig.app.json`.
+
+### React and Next.js (`react-next`)
+
+- Medium and low advisories, those published after the date in the pack's table, and those of other packages.
+- The copy of React Server Components inside Next.js: its advisories are matched on the version of `next`.
+- Caching and hydration.
+- Server Functions declared inside another function, and functions built by wrappers.
+- Configuration built by code, or imported into `next.config`.
+
+### Python (`python`)
+
+- Known vulnerabilities in the installed packages: pip-audit asks a service, so the pack does not run it.
+- Style: no rule comes from PEP 8.
+- Poetry's own dependency tables and lockfiles.
+- `pip-audit .` reads only a static `project.dependencies` list; without one the audit command fails.
+- Whether what an archive address points to can change.
+- Loads reached through another name, such as `from yaml import load`.
+
+### Java, Kotlin and the JVM (`jvm`)
+
+- Kotlin, Micronaut and Jakarta EE coding conventions.
+- Micronaut support dates.
+- Properties given on the command line, in `settings.xml` or by a plugin.
+- Whether a Gradle toolchain of one script applies to another.
+- Which JDK distribution is used and under which licence.
+
+### Go (`go`)
+
+- Style: no rule comes from Effective Go or from the Go code review comments.
+- Whether `govulncheck.json` belongs to the commit that is checked.
+- Calls made through `reflect`, which govulncheck does not see.
+- `go.work` workspaces: check each module with `--at`.
+
+### .NET and C# (`dotnet`)
+
+- C# coding conventions.
+- What `rollForward` in `global.json` selects: the version it names is judged by the support dates only.
+- `packages.config` projects.
+- An audit source left undefined: a silent restore may have had no data.
+- Whether `obj/project.assets.json` is from the commit that is checked.
+- Properties that only MSBuild can work out.

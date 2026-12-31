@@ -1,5 +1,5 @@
 {
-  "schema": "pack.v3",
+  "schema": "pack.v4",
   "pack": {
     "id": "rust",
     "kind": "stack",
@@ -10,40 +10,61 @@
   "boundary": {
     "never": [
       "says that code is correct or secure: it reports what these checks can see",
-      "downloads a crate or a toolchain, or changes a file of the project",
+      "asks for a download, or gives Cargo an option that changes a file of the project",
+      "starts Cargo when the project puts another program in the place of Clippy or of the compiler",
       "turns an item of the reading list into a finding: no tool looked at it"
     ],
     "notCovered": [
       "Code behind a feature that is off by default, or for another target: Clippy sees only what it compiles",
       "Known vulnerabilities in the crates: the audit command is shown, and it asks a database, so the pack does not run it",
-      "What a build script does: Cargo runs build.rs and the procedural macros of the project and of its crates while Clippy works, as any cargo command does"
+      "What a build script or a procedural macro does: it is a program, and could change a file or use the network",
+      "A crate below this folder that is not a member of its workspace, such as one for fuzzing: run the pack there with --at"
     ]
   },
   "stack": {
     "detect": { "stacks": ["rust"] },
+    "runsCode": "Cargo compiles and runs the build scripts (build.rs) and the procedural macros of the project and of its crates, with the linker that .cargo/config.toml names, as any cargo build does.",
     "verify": [
-      { "kind": "typecheck", "command": "cargo check --all-targets" },
-      { "kind": "lint", "command": "cargo clippy --all-targets" },
-      { "kind": "test", "command": "cargo test" },
-      { "kind": "build", "command": "cargo build --release" },
+      { "kind": "typecheck", "command": "cargo check --workspace --all-targets" },
+      { "kind": "lint", "command": "cargo clippy --workspace --all-targets" },
+      { "kind": "test", "command": "cargo test --workspace" },
+      { "kind": "build", "command": "cargo build --workspace --release" },
       { "kind": "audit", "command": "cargo audit" }
     ],
     "lifecycle": [],
-    "checks": [],
+    "checks": [
+      {
+        "id": "settings",
+        "title": "Whether Cargo would run Clippy and the installed compiler",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/rust/check.mjs",
+        "args": ["settings"],
+        "failureMode": "An alias named clippy, a compiler wrapper or a toolchain by its path is run in place of the real one: its silence says nothing about the code.",
+        "remedy": "Read what the setting names. To have an answer from this pack, take it out of the file and set it on your own machine.",
+        "source": { "title": "The Cargo Book: configuration", "url": "https://doc.rust-lang.org/cargo/reference/config.html", "checkedOn": "2026-12-31" }
+      }
+    ],
     "tools": [
       {
         "id": "clippy",
         "title": "The Rust compiler or Clippy reports a problem",
         "from": "path",
         "name": "cargo",
-        "args": ["clippy", "--locked", "--offline", "--all-targets", "--keep-going", "--message-format", "short", "--color", "never", "--target-dir", "{temp}"],
+        "args": ["clippy", "--workspace", "--locked", "--offline", "--all-targets", "--keep-going", "--message-format", "short", "--color", "never", "--target-dir", "{temp}"],
+        "after": ["settings"],
         "exit": { "clean": [0], "findings": [101] },
         "output": {
           "format": "lines",
           "stream": "stderr",
           "pattern": "^(?<file>\\S.*?):(?<line>\\d+):\\d+: (?<severity>error|warning)(?:\\[(?<code>E\\d+)\\])?: (?<message>.+)$",
           "looked": "^ +(?:Checking|Compiling) \\S+ v\\S+ (?:\\(proc-macro\\) )?\\((?!.*://).*[\\\\/].*\\)$",
-          "stopped": "^error: (?!could not compile |aborting due to )",
+          "stopped": "^error: (?!could not compile |aborting due to )|^warning: user-defined alias `clippy`",
+          "totals": [
+            { "pattern": "^warning: `(?<unit>.+?)` \\(.+?\\) generated (?<count>\\d+) warnings?(?: \\((?<less>\\d+) duplicates?\\))?", "said": "warning" },
+            { "pattern": "^error: could not compile `(?<unit>.+?)` \\(.+?\\) due to (?<count>\\d+) previous errors?", "said": "error" },
+            { "pattern": "^error: could not compile `(?<unit>.+?)` \\(.+?\\) due to .*; (?<count>\\d+) warnings? emitted$", "said": "warning" }
+          ],
           "severities": [{ "said": "error", "severity": "high" }, { "said": "*", "severity": "medium" }]
         },
         "failureMode": "An error means that the crate does not build. A warning names code that does something else than it seems to, such as a result nobody looks at or a comparison that is always true.",

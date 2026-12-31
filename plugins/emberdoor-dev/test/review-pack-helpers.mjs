@@ -6,6 +6,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { readOutput } from '../../emberdoor-core/lib/stack-packs/tools.mjs';
@@ -60,13 +61,21 @@ function check(id, recording, name, bin) {
   const r = cli(root, ['stacks', 'check', id, '--json', '--plugins-dir', PLUGINS], { ...today(recording), ...(process.platform === 'win32' ? { Path: found, PATH: found } : { PATH: found }) });
   const report = JSON.parse(r.out).packs[0];
   const findings = report.findings.map((f) => [f.severity, `${f.location?.file}:${f.location?.line}`, f.title.split(': ')[0]]).sort((a, b) => a[1].localeCompare(b[1]));
-  return { code: r.code, findings, item: (item) => report.items.find((i) => i.id === item), unchanged: JSON.stringify(before) === JSON.stringify(snapshot(root)) };
+  return { code: r.code, findings, said: r.err, item: (item) => report.items.find((i) => i.id === item), unchanged: JSON.stringify(before) === JSON.stringify(snapshot(root)) };
 }
 
 /** Run pack `id` on the recorded project `name`, with the recorded output of its tools. */
 export const replay = (id, name, recording = readRecording(id)) => check(id, recording, name, player(recording, name));
 /** The same with no such program on PATH. */
 export const withoutTools = (id, name, recording = readRecording(id)) => check(id, recording, name, tree());
+
+/** What scripts/<script> answers to `args` in a project with these files: its reasons, or true when it has none. */
+export function answerOf(script, args, files, at = '.') {
+  const r = spawnSync(process.execPath, [path.join(PLUGINS, 'emberdoor-dev', 'scripts', script), ...args], { cwd: path.join(project(files), at), encoding: 'utf8' });
+  const { unknown, findings } = JSON.parse(r.stdout);
+  if (r.status !== (unknown.length ? 2 : findings.length ? 1 : 0)) throw new Error(`exit ${r.status} does not match the answer`);
+  return unknown.length ? unknown.join('; ') : true;
+}
 
 /** What the pack reads in each recorded output, on any platform: [case, messages, looked, stopped]. */
 export function readAll(id, tool, recording = readRecording(id)) {
