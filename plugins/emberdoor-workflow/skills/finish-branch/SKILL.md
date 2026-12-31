@@ -11,9 +11,9 @@ metadata:
 
 1. **Verify now**: run the project's tests, build and lint on the committed tree. Earlier output
    does not count. List anything uncommitted.
-2. **Close the review**. Pass every `code-reviewer.json`, `person-review.json` and
-   `receive-review.json` under `.emberdoor/blackboard/<branch>-???????*/` (the branch part as the
-   waves spell it):
+2. **Close the review**. Pass every `code-reviewer.json`, `person-review.json`,
+   `receive-review.json` and `dispositions.json` (what the fix loop closed) under
+   `.emberdoor/blackboard/<branch>-???????*/` (the branch part as the waves spell it):
 
    ```bash
    node "${CLAUDE_PLUGIN_ROOT}/scripts/review-status.mjs" --head "$(git rev-parse HEAD)" \

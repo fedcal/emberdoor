@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { makeRoot } from './shell-corpus.mjs';
-import { rejectedBy } from '../lib/plan-lint.mjs';
+import { ADOPTING, lintPlan, rejectedBy } from '../lib/plan-lint.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PLANS = path.join(CORE, '..', 'emberdoor-workflow', 'test', 'fixtures', 'plans');
@@ -70,6 +70,20 @@ describe('plan lint', () => {
     assert.equal(lint(root, adds('Add zod as a runtime dependency of the kernel.')).status, 1);
     for (const text of ['Aggiungi lodash al pacchetto.', 'Switch to lodash.', 'Import the lodash helpers.', 'Run npm install -D lodash']) assert.equal(lint(root, adds(text)).status, 1, text);
   });
+  test('every verb that takes a thing in is known in each of its forms', () => {
+    const steps = [{ kind: 'test', description: 't' }];
+    const facts = [{ id: 'fact-0001', type: 'decision', title: DEP[1] }];
+    const found = (text) => lintPlan({ tasks: [{ id: 'T1', title: text, files: { create: [], modify: ['a.mjs'], test: [] }, steps }] }, facts).findings.length;
+    // Written out, so that a wrong rule for making the forms cannot hide itself.
+    const written = `add adding added, use using used uses, require requiring required, introduce introducing introduced, invoke invoking invoked, embed embedding embedded,
+      bundle bundling bundled, need needing needed needs, include including included, ship shipping shipped, install installing installed, import importing imported, adopt adopting adopted,
+      call calling called, depend depending depended, pull pulling pulled, switch switching switched switches, integrate integrating integrated,
+      aggiungi aggiungere aggiungendo, usa usare usando, utilizza utilizzare utilizzando, integra integrare integrando, adotta adottare, installa installare, importa importare, includi includere, introduci introdurre, richiede richiedere`.split(/[\s,]+/).filter(Boolean);
+    assert.deepEqual(written.filter((w) => !found(`${w} lodash in the package`)), []);
+    assert.deepEqual([...ADOPTING].filter((w) => !found(`${w} lodash in the package`)), []);
+    assert.equal(found('npm i lodash'), 1);
+    assert.deepEqual(['Print', 'Compare', 'Describe', 'Leggi'].filter((w) => found(`${w} lodash in the package`)), []);
+  });
   test('a decision that expired or was replaced is not compared; a glossary word is', () => {
     assert.equal(lint(project([[DEP[0], DEP[1], 'expires: 2020-01-01\n']]), adds('Add lodash.')).status, 0);
     assert.equal(lint(project([DEP, ['decision', 'lodash is allowed', 'supersedes: fact-0001\n']]), adds('Add lodash.')).status, 0);
@@ -79,6 +93,14 @@ describe('plan lint', () => {
     const r = lint(project(), (p) => { p.tasks[0].steps[1].command = ' '; p.tasks[0].dependsOn = ['T3', 'T9']; });
     for (const rule of ['step-not-runnable', 'unknown-task', 'cycle']) assert.match(r.out, new RegExp(rule));
     assert.match(lint(project(), (p) => { p.tasks[1].id = 'T1'; }).out, /duplicate-task/);
+  });
+  test('a closing check whose exit code another command hides', () => {
+    for (const command of ['npm test; true', 'npm test || true', 'npm test &', 'sh -c "npm test"']) {
+      const r = lint(project(), (p) => { p.closingChecks = [{ command: 'npm run lint', expected: 'exit 0' }, { command, expected: 'exit 0' }]; });
+      assert.equal(r.status, 1, command);
+      assert.match(r.out, /^closing {2}check-masked {2}/m, command);
+    }
+    assert.equal(lint(project(), (p) => { p.closingChecks = [{ command: 'npm run lint && npm test', expected: 'exit 0' }]; }).status, 0);
   });
   test('what a title rejects', () => {
     const cases = { 'The tool does not depend on toolkits; it has its own': [['toolkit']], 'The kernel has zero runtime dependencies': [['runtime', 'dependency']],

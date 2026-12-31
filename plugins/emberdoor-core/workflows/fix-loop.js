@@ -108,8 +108,10 @@ for (let round = 1; round <= limits.rounds; round += 1) {
 }
 
 // A finding that the last review no longer has was repaired or refuted. Which one, and with what evidence, goes into a
-// copy of that review, where review-status.mjs looks for it. With neither, nobody can say why it went: a person decides.
-const said = (key, id) => history.findLast((h) => h.repair?.[key]?.some((x) => x.id === id))?.repair[key].findLast((x) => x.id === id)
+// copy of that review, where review-status.mjs looks for it. With neither, nobody can say why it went: a person decides. The last round that speaks of a finding
+// counts: what an older one said was overtaken.
+const lastRepair = (id) => history.findLast((h) => ['fixed', 'disputed'].some((k) => h.repair?.[k]?.some((x) => x.id === id)))?.repair
+const said = (key, id) => lastRepair(id)?.[key]?.findLast((x) => x.id === id)
 const gone = [...seen.values()].filter((f) => !open.some((o) => o.id === f.id))
 const fixed = gone.filter((f) => said('fixed', f.id)?.test?.trim())
 const refuted = gone.filter((f) => !fixed.includes(f) && said('disputed', f.id)?.evidence?.trim())

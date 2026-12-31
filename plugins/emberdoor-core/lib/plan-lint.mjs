@@ -32,10 +32,25 @@ const REMOVES = /\b(?:remov\w*|delet\w*|drop\w*|replac\w*|without|instead of|avo
 
 const stem = (w) => w.replace(/(?:ies)$/, 'y').replace(/(?:ing|ed|es|s)$/, '');
 const words = (text) => (String(text).toLowerCase().normalize('NFC').match(/[\p{L}\p{N}][\p{L}\p{N}._@/+#-]*/gu) ?? []).map((w) => w.replace(/[.\-/]+$/, ''));
-const terms = (text) => words(text).filter((w) => !STOP.has(w)).map(stem).filter(Boolean);
+const kept = (text) => words(text).filter((w) => !STOP.has(w) && stem(w));
+const terms = (text) => kept(text).map(stem);
 
-/** What takes a thing in, in a sentence or a command. */
-const ADOPTS = new Set('add invok call adopt depend import install introduc us requir need ship embed pull switch bundl i include aggiungi aggiungere usa usare adotta adottare installa installare introduci introdurre importa'.split(' '));
+/** An English verb and its -s, -ing and -ed forms, as they are written. */
+function english(verb) {
+  const base = verb.endsWith('e') ? verb.slice(0, -1) : /[^aeiou][aeiou][bdgmnpt]$/.test(verb) ? verb + verb.at(-1) : verb;
+  return [verb, verb + (/(?:ch|sh|s|x)$/.test(verb) ? 'es' : 's'), `${base}ing`, `${base}ed`];
+}
+/** An Italian verb in -are, by its root. */
+const italian = (root) => ['a', 'i', 'are', 'iamo', 'ando', 'ato'].map((end) => root + end);
+/**
+ * What takes a thing in, in a sentence or a command. Whole words, compared before stem() cuts them: it leaves "use" and
+ * "require" as they are and cuts "need" and "embed", so no list of cut words agrees with it for every form.
+ */
+export const ADOPTING = new Set([
+  ...'add invoke call adopt depend import install introduce use require need ship embed pull switch bundle include integrate'.split(' ').flatMap(english),
+  ...'us utilizz integr adott install import'.split(' ').flatMap(italian),
+  ...'aggiungi aggiunge aggiungere aggiungiamo aggiungendo introduci introduce introdurre introduciamo introducendo includi include includere includiamo includendo richiedi richiede richiedere richiediamo richiedendo'.split(' '),
+]);
 /** Words that may lie between that verb and the thing. */
 const REACH = 5;
 /** Each thing a title rejects: `{ phrase, named, subject }`; `named` when it is refused by name and not by an action. */
@@ -61,14 +76,15 @@ export const rejectedBy = (title) => rejections(title).map((r) => r.phrase);
 
 /** 'finding' when the sentence takes in what is rejected, 'note' when it only has the words, else null. */
 function meets(sentence, { phrase, named, subject }, glossary) {
-  const said = terms(sentence);
+  const written = kept(sentence.replace(/\b(p?npm|bun) i\s/g, '$1 install '));
+  const said = written.map(stem);
   const parts = said.map((t) => [t, ...t.split(/[/.@_-]/).map(stem)]);
   const has = (w) => parts.some((p) => p.includes(w));
   if (REMOVES.test(sentence) || !phrase.every(has)) return null;
   if (glossary) return said.some((_, i) => phrase.every((w, k) => said[i + k] === w)) ? 'finding' : 'note';
   // A name inside a longer word, such as a file name, is not the thing.
   const at = said.findIndex((t) => t === phrase[0] || t.startsWith(`${phrase[0]}@`));
-  const taken = at > 0 && said.slice(Math.max(0, at - REACH), at).some((w) => ADOPTS.has(w));
+  const taken = at > 0 && written.slice(Math.max(0, at - REACH), at).some((w) => ADOPTING.has(w));
   return named && taken && (phrase.length === 1 || subject.some(has)) ? 'finding' : 'note';
 }
 

@@ -101,6 +101,21 @@ describe('the fix loop', () => {
       assert.equal(status(other).status, 1);
     }
   });
+  test('the last word about a finding counts: a later dispute replaces an older repair, and the other way round', async () => {
+    const fixed = { fixed: [{ id: 'F1', test: 'total rounds' }], disputed: [], summary: 's' };
+    const disputed = { fixed: [], disputed: [{ id: 'F1', evidence: 'line 4 is right' }], summary: 's' };
+    for (const [first, second, expected] of [[fixed, disputed, 'rejected'], [disputed, fixed, 'fixed']]) {
+      const root = project();
+      const c = crew(root, [[finding('F1')], [finding('F1')], []], null);
+      const out = await start(async (p, o) => (o.label === 'repair:1' ? first : o.label === 'repair:2' ? second : c.agent(p, o)));
+      assert.equal(out.status, 'clean');
+      assert.deepEqual(Object.keys(out.dispositions), [expected]);
+      assert.equal(status(root).status, 0);
+    }
+    const empty = crew(project(), [[finding('F1')], [finding('F1')], []], null);
+    const out = await start(async (p, o) => (o.label === 'repair:1' ? fixed : o.label === 'repair:2' ? { ...disputed, disputed: [{ id: 'F1', evidence: ' ' }] } : empty.agent(p, o)));
+    assert.equal(out.status, 'needs a person', 'a dispute with no evidence does not fall back on the older repair');
+  });
   test('a review that contradicts itself, or has no commit or no record, is not a clean one', async () => {
     const wrong = [{ verdict: 'findings' }, { head: '' }, { head: 'feat/x' }, { record: ' ' }, { verdict: 'not-reviewable' }, { findings: null }];
     for (const more of wrong) {
