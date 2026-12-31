@@ -55,6 +55,20 @@ test('a source that does not say what the profile names cannot be told: 2', () =
   }
 });
 
+test('a user name with a dot is not taken for a site', () => {
+  const dotted = { site: 'acme.atlassian.net', ids: ['john.doe'], email: null };
+  for (const value of ['john.doe', 'John.Doe acme.atlassian.net', 'j.r.doe']) {
+    assert.equal(ask(project({ value }), { ...dotted, ids: ['john.doe', 'j.r.doe'] }).code, 0, value);
+  }
+  assert.match(ask(project({ value: 'john.doe' }), dotted).reason, /site acme\.atlassian\.net was not compared/);
+  assert.deepEqual([ask(project({ value: 'jane.doe' }), dotted).code, ask(project({ value: 'acme.example' }), { site: 'https://acme.example/' }).code], [1, 0]);
+  const unsaid = ask(project({ value: 'john.doe' }), { site: 'acme.atlassian.net' });
+  assert.equal(unsaid.code, 2);
+  assert.match(unsaid.reason, /does not say its site or user name/);
+  assert.equal(ask(project({ value: 'acme.atlassian.net' }), { site: 'other.atlassian.net' }).code, 1, 'a site alone is still told from another');
+  assert.equal(ask(project({ value: 'acme.atlassian.net' }), { ids: ['5'] }).code, 2);
+});
+
 test('a profile that names no account lets the source be read, and says that nothing was compared', () => {
   const r = ask(project({ source: 'github', value: 'acme' }), OURS);
   assert.deepEqual([r.code, r.outcome], [0, 'not-named']);

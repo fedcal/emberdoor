@@ -14,14 +14,15 @@
 import { profileValues } from './org-profile.mjs';
 
 const SOURCE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const WHAT = { site: 'site', email: 'e-mail address', id: 'user name or id' };
+const WHAT = { site: 'site', email: 'e-mail address', id: 'user name or id', either: 'site or user name' };
 const today = () => new Date().toISOString().slice(0, 10);
 
 const isText = (value) => typeof value === 'string' || typeof value === 'number';
 const plain = (value) => (isText(value) ? String(value).trim().toLowerCase() : '');
 /** A site as people write it: with or without the scheme and a last slash. */
 const bare = (value) => plain(value).replace(/^https?:\/\//, '').replace(/\/+$/, '');
-const kindOf = (part) => (part.includes('@') ? 'email' : /[./]/.test(part) ? 'site' : 'id');
+/** `john.doe` can be a user name and `acme.example` a site, and they are written alike: only the source can tell. */
+const kindOf = (part) => (part.includes('@') ? 'email' : part.includes('/') ? 'site' : part.includes('.') ? 'either' : 'id');
 const listed = (value) => (Array.isArray(value) ? value : []).filter((v) => plain(v) !== '');
 
 /** What the source says of itself, as lists that can be compared. */
@@ -30,6 +31,17 @@ const saidBy = (account) => ({
   email: [plain(account?.email)].filter(Boolean),
   id: listed(account?.ids).map(plain),
 });
+
+/** A part of the name beside what the source says: `same`, `other`, or `silent` when the source does not say that. */
+function compared({ kind, text }, said) {
+  const value = plain(text);
+  const kinds = kind === 'either' ? ['site', 'id'] : [kind];
+  const same = kinds.find((k) => said[k].includes(value));
+  if (same) return { kind: same, verdict: 'same' };
+  // `acme.atlassian.net`, with two dots, is a site for anyone who reads the answer.
+  const meant = kind === 'either' && value.split('.').length > 2 ? ['site'] : kinds;
+  return { kind: meant.length > 1 ? kind : meant[0], verdict: meant.every((k) => said[k].length > 0) ? 'other' : 'silent', said: meant.flatMap((k) => said[k]) };
+}
 
 /** One line for a person: the site and the first id, or the e-mail address when that is all there is. */
 function shownAs(account) {
@@ -60,14 +72,15 @@ export function matchAccount({ root, source, account, on = today() }) {
 
   const said = saidBy(account);
   const name = parts.map((p) => p.text).join(' ');
-  const different = parts.filter((p) => said[p.kind].length > 0 && !said[p.kind].includes(plain(p.text)));
+  const found = parts.map((p) => compared(p, said));
+  const different = found.filter((p) => p.verdict === 'other');
   if (different.length) {
-    const seen = [...new Set(different.flatMap((p) => said[p.kind]))].filter((v) => !shown.toLowerCase().includes(v));
+    const seen = [...new Set(different.flatMap((p) => p.said))].filter((v) => !shown.toLowerCase().includes(v));
     return answer(1, 'other', `${source} is connected to ${[shown, ...seen].join(' ')}, and the profile names ${name}: nothing was read`);
   }
-  const silent = parts.find((p) => said[p.kind].length === 0);
+  const silent = found.find((p) => p.verdict === 'silent');
   if (silent) return answer(2, 'not-known', `the profile names ${name}, and ${source} does not say its ${WHAT[silent.kind]}: nothing was read`);
-  if (said.site.length && !parts.some((p) => p.kind === 'site')) return answer(0, 'named', `the profile names ${name}; the site ${said.site[0]} was not compared, because the profile names none`);
+  if (said.site.length && !found.some((p) => p.kind === 'site')) return answer(0, 'named', `the profile names ${name}; the site ${said.site[0]} was not compared, because the profile names none`);
   return answer(0, 'named', `${shown} is the account the profile names`);
 }
 
