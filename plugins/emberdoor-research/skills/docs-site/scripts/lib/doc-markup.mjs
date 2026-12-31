@@ -48,14 +48,14 @@ export const MEDIAWIKI_CONSTRUCTS = Object.freeze([
 
 /** What starts a construct of the format that has no row: templates, directives, tables, comments. */
 const REJECT = {
-  asciidoc: /^(\[(?!\[)|:|\.|\/\/|\||include::|ifn?def::|={4,}$)|::(\s|$)/,
+  asciidoc: /^(\[(?!\[)|:|\.|\/\/|\||include::|ifn?def::|={4,}$|(NOTE|TIP|IMPORTANT|WARNING|CAUTION):(\s|$))|::(\s|$)/,
   org: /^(#|:|\||\s*-{5,})/,
   mediawiki: /^([#:;|{]|__|----)/,
 };
 
 /** Markup of the format that Markdown would show as something else, wherever it stands. */
 const ELSEWHERE = {
-  asciidoc: /\+\+|\^\S+\^|~\S+~|'''|^\+$|^--$/,
+  asciidoc: /;;(\s|$)| \+$|\+\+|\^\S+\^|~\S+~|'''|^\+$|^--$/,
   org: /(?<![\w+])\+(?=\S)[^+]*[^\s+]\+(?![\w+])|\^\{|_\{/,
   mediawiki: /^--$/,
 };
@@ -105,7 +105,7 @@ function markupConverter(format, table) {
       if (previous === 'list') outside('a line that goes on from a list item', i);
       for (const rule of inlines) if (rule.dropIf) for (const m of line.matchAll(rule.inline)) if (m[0].startsWith(rule.dropIf)) drop(i, wordsIn(rule.dropIf));
       const written = inline(line, i, inlines);
-      if (/^([#>=|]|[+-] |\d+[.)]\s|~~~)/.test(written)) outside('a line that Markdown would read as something else', i);
+      if (/^([#>=|]|[+-] |\d+[.)]\s|~~~)|^([-=]+|([*_] ?){3,})\s*$/.test(written)) outside('a line that Markdown would read as something else', i);
       out.push(written);
       previous = 'paragraph';
     }
@@ -137,6 +137,7 @@ function htmlConverter(table) {
     let block = null;
     let list = false;
     const open = [];
+    const marks = [];
     const markup = new Set();
     const lineAt = (at) => source.slice(0, at).split('\n').length - 1;
     const pres = [];
@@ -174,7 +175,7 @@ function htmlConverter(table) {
       } else if (row.id === 'heading' || tag === 'p' || tag === 'li') {
         if (closing) {
           const text = block?.text.trim() ?? outside('a closing tag with nothing open', i);
-          if (open.length) outside('an element that is not closed', i);
+          if (open.length || marks.length) outside('an element that is not closed', i);
           if (tag !== 'li' && /^([#>=|+-]|\d+[.)]\s)/.test(text)) outside('a line that Markdown would read as something else', i);
           blocks.push(`${block.mark}${text}${tag === 'li' ? '\u0001' : ''}`);
           block = null;
@@ -187,7 +188,22 @@ function htmlConverter(table) {
         if (tag === 'img') { const a = ATTRIBUTES.img.exec(attributes); block.text += `![${a[2] ?? ''}](${a[1]})`; } else if (tag === 'a') {
           if (closing) block.text += `](${open.pop() ?? outside('a closing tag with nothing open', i)})`;
           else { open.push(ATTRIBUTES.a.exec(attributes)?.[1] ?? outside('`<a>` with no address', i)); block.text += '['; }
-        } else block.text += row.mark;
+        } else if (row.id === 'code') {
+          block.text += row.mark;
+        } else if (!closing) {
+          marks.push({ mark: row.mark, at: block.text.length });
+          block.text += row.mark;
+        } else {
+          // Markdown shows the asterisks when the marked text starts or ends with a space or a sign.
+          const from = marks.pop();
+          if (from?.mark !== row.mark) outside('emphasis that is not closed in order', i);
+          const inner = block.text.slice(from.at + row.mark.length);
+          const word = /[\p{L}\p{N}]/u;
+          const tight = (edge, beside) => /\s/.test(edge) || (!word.test(edge) && word.test(beside));
+          const after = masked.slice(offset)[0] ?? '';
+          if (!inner || tight(inner[0], block.text[from.at - 1] ?? '') || tight(inner.at(-1), after)) outside('emphasis that Markdown would show as asterisks', i);
+          block.text += row.mark;
+        }
       }
     }
     if (block || list) outside('an element that is not closed', lineAt(source.length));

@@ -11,7 +11,7 @@ import { HTML_PRE, MARKUP_CONVERTERS, MARKUP_TABLES } from './doc-markup.mjs';
 export const TABLES = Object.freeze({ restructuredtext: RST_CONSTRUCTS, ...MARKUP_TABLES });
 
 /** A definition, an indented line, a list item, markup or a table row: the reader takes it as a title. */
-const NOT_A_TITLE = /^ {0,3}(\[[^\]]*\]:|\[\^|\d+[.)]\s|<|\|)|^( {4}|\t)/;
+const NOT_A_TITLE = /^ {0,3}(\[[^\]]*\]:|\[\^|\d+[.)](\s|$)|[-*+](\s|$)|#{1,6}(\s|$)|>|<|\||```|~~~|([-*_][ \t]*){3,}$|=+[ \t]*$)|^( {4}|\t)/;
 
 /** Markdown headings written in the other style: `atx` (`#`) or `setext` (underlined, levels 1 and 2). */
 export function restyleHeadings(marked, style) {
@@ -29,6 +29,7 @@ export function restyleHeadings(marked, style) {
     if (style === 'atx' && !atx) {
       if ((blocks[i - 1] ?? '').trim()) outside('a title written on more than one line', i);
       if (NOT_A_TITLE.test(lines[i])) outside('a line of dashes under something that is not a title', i);
+      if (/(^|[ \t])#+[ \t]*$/.test(lines[i])) outside('a title that ends in `#`, which this style would hide', i);
       edits.set(i, [`${lines[i + 1].trim().startsWith('=') ? '#' : '##'} ${lines[i].trim()}`, 1]);
     } else if (style === 'setext' && atx && atx[1].length < 3) {
       const title = lines[i].replace(/^ {0,3}#{1,6}[ \t]+/, '').replace(/(?:[ \t]+#+)?[ \t]*$/, '');
