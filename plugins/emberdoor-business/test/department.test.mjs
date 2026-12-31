@@ -126,3 +126,11 @@ test('REQ-CONS-STRAT-030: one accountable person, and no agent decides in their 
   assert.ok(rights(adr('- **Deciders:** Ada Example\n'), [{ ...one, deputy: undefined }]).facts.some((f) => /nobody decides when/.test(f)));
   assert.equal(rights(adr(''), null).code, 2);
 });
+
+test('M33: the review day of a process is named by review-due, and so are the days of the department', () => {
+  const late = (id, field) => example(id).slice(0, 1).map((r) => ({ ...r, [field]: '2026-12-01' }));
+  const p = project({ rows: { processes: late('processes', 'reviewBy'), portfolio: late('portfolio', 'reviewOn'), 'market-entries': late('market-entries', 'reviewOn') }, config: { business: { ...BUSINESS, processRunbookAbove: 50 } } });
+  const r = p.script('review-due.mjs', '--on', '2026-12-31');
+  assert.equal(r.code, 1);
+  for (const id of [example('processes')[0].id, 'p1', 'market-austria']) assert.ok(JSON.stringify(r).includes(id), id);
+});
