@@ -7,6 +7,7 @@ import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { apply, constructsPage } from '../skills/docs-site/scripts/doc-normalise.mjs';
+import { blocksOf } from '../skills/docs-site/scripts/lib/markdown.mjs';
 import { CONVERTERS, TABLES, attempt, codeBlocks, lossOf } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
 import { RST_CONSTRUCTS, rstConverter } from '../skills/docs-site/scripts/lib/doc-rst.mjs';
 
@@ -245,6 +246,15 @@ describe('REQ-ADOPT-015 and -016: the list of constructs', () => {
   });
 });
 
+describe('the one Markdown reader gives what a check of steps needs', () => {
+  test('headings, items, paragraphs and code lines, as check-ir-runbook reads them', async () => {
+    const source = '---\na: 1\n---\n## Steps\n\n1. save memory\n   first\n\n<!--\n- not this\n-->\n```sh\n# c\nrm x\n```\ntext\n';
+    const { blocks } = await import('../../emberdoor-security/scripts/check-ir-runbook.mjs');
+    assert.deepEqual(blocksOf(source), blocks(source));
+    assert.equal(blocksOf(source).length, 4);
+  });
+});
+
 describe('one walker of the repository', () => {
   test('the normaliser lists no file of its own', () => {
     for (const file of ['doc-normalise.mjs', 'lib/doc-detect.mjs', 'lib/doc-convert.mjs']) {
@@ -306,6 +316,7 @@ describe('REQ-ADOPT-021: AsciiDoc, HTML, Org and MediaWiki', () => {
       ['asciidoc', 'a\n\ninclude::b.adoc[]\n', 3], ['asciidoc', 'NOTE: {name}\n', 1], ['asciidoc', '|===\n| a\n|===\n', 1],
       ['org', '| a | b |\n', 1], ['org', '* TODO x\n', 1], ['org', ':PROPERTIES:\n', 1],
       ['mediawiki', '{{Infobox}}\n', 1], ['mediawiki', 'see [[Page]]\n', 1], ['mediawiki', '# one\n', 1],
+      ['asciidoc', 'a ++b++\n', 1], ['asciidoc', 'text\n--\n', 2], ['org', 'a +gone+\n', 1],
       ['html', '<p>a</p>\n<table></table>\n', 2], ['html', '<p class="x">a</p>\n', 1], ['html', '<html><head><title>T</title></head></html>\n', 1], ['html', '<p>a &amp; b</p>\n', 1], ['html', '<!-- x -->\n', 1],
     ]) {
       const got = attempt(() => CONVERTERS[format](source));

@@ -53,6 +53,13 @@ const REJECT = {
   mediawiki: /^([#:;|{]|__|----)/,
 };
 
+/** Markup of the format that Markdown would show as something else, wherever it stands. */
+const ELSEWHERE = {
+  asciidoc: /\+\+|\^\S+\^|~\S+~|'''|^\+$|^--$/,
+  org: /(?<![\w+])\+(?=\S)[^+]*[^\s+]\+(?![\w+])|\^\{|_\{/,
+  mediawiki: /^--$/,
+};
+
 function markupConverter(format, table) {
   return (source) => {
     const lines = source.replace(/^\uFEFF/, '').split(/\r?\n/);
@@ -64,6 +71,7 @@ function markupConverter(format, table) {
     let previous = null;
     for (let i = 0; i < lines.length; i += 1) {
       const line = lines[i].trimEnd();
+      if (ELSEWHERE[format].test(line) && !table.some((c) => c.open?.test(line))) outside('markup that has no row in the table', i);
       if (line === '') { if (out.length && out.at(-1) !== '') out.push(''); previous = null; continue; }
       const block = table.find((c) => c.open?.test(line));
       if (block) {
