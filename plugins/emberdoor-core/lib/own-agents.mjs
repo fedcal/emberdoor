@@ -17,7 +17,8 @@ export const OWN_AGENTS = Object.freeze({
     'audit-file-preparer', 'controls-tester', 'internal-audit-analyst',
   ],
   business: [
-    'decision-steward', 'evidence-grader', 'fleet-architect', 'process-analyst', 'strategy-analyst',
+    'decision-steward', 'engagement-lead', 'engagement-quality-reviewer', 'evidence-grader', 'fleet-architect',
+    'process-analyst', 'strategy-analyst',
   ],
   core: [
     'context-broker', 'memory-curator', 'orchestrator', 'runbook-author',

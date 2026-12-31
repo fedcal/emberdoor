@@ -1,0 +1,213 @@
+{
+  "_comment": "Who must review what before an engagement closes (ROADMAP M111, REQ-CONS-ORG-013 to -016). `when`: `paths` (files committed since the work was accepted), `setting` (the same, with patterns the project lists in .emberdoor/engagement-rules.json: with none, the row is not measured), `touches` (change events the engagement declares, ids of data/change-links.json), `irreversible` (a task of the plan, or a row of the action ledger, that cannot be undone), `boundary` (any reserved act); with two, either one is enough. Each group of `reviewers` needs one passing review from any of its agents: `native` when the agent's own output says pass or fail, `review` when it signs with a review.v1 written as <agent>.review. `domain` is looked up in the domain checks of profiles/scales.json: warn or gate. The rows are our proposal. A sign-off says that a named agent reviewed the work; it is never an assurance opinion.",
+  "schema": "review-matrix.v1",
+  "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-013",
+  "checkedOn": "2026-12-31",
+  "assessmentContracts": [
+    "review.v1",
+    "review.v2",
+    "finding.v1",
+    "risk.v1",
+    "compliance-check.v1"
+  ],
+  "neverEligible": [
+    "emberdoor-orchestrator",
+    "engagement-lead"
+  ],
+  "rows": [
+    {
+      "id": "SO-01",
+      "about": "files where security matters",
+      "when": {
+        "setting": "securityPaths"
+      },
+      "domain": "security",
+      "reviewers": [
+        {
+          "emberdoor-dev:appsec-reviewer": "native",
+          "emberdoor-dev:security-architect": "review"
+        }
+      ]
+    },
+    {
+      "id": "SO-02",
+      "about": "dependencies",
+      "when": {
+        "paths": [
+          "**/package.json",
+          "**/package-lock.json",
+          "**/pnpm-lock.yaml",
+          "**/yarn.lock",
+          "**/pyproject.toml",
+          "**/poetry.lock",
+          "**/uv.lock",
+          "**/requirements*.txt",
+          "**/pom.xml",
+          "**/build.gradle",
+          "**/build.gradle.kts",
+          "**/go.mod",
+          "**/go.sum",
+          "**/Cargo.toml",
+          "**/Cargo.lock",
+          "**/Gemfile",
+          "**/Gemfile.lock",
+          "**/composer.json",
+          "**/composer.lock",
+          "**/*.csproj",
+          "**/packages.lock.json"
+        ]
+      },
+      "domain": "security",
+      "reviewers": [
+        {
+          "emberdoor-legal:licence-analyst": "native"
+        },
+        {
+          "emberdoor-dev:supply-chain-guardian": "native"
+        }
+      ]
+    },
+    {
+      "id": "SO-03",
+      "about": "a new field of personal data",
+      "when": {
+        "touches": [
+          "new-personal-data-field"
+        ]
+      },
+      "domain": "security",
+      "reviewers": [
+        {
+          "emberdoor-legal:privacy-engineer": "native"
+        }
+      ]
+    },
+    {
+      "id": "SO-04",
+      "about": "something that goes out or cannot be undone",
+      "when": {
+        "irreversible": true
+      },
+      "domain": "quality",
+      "reviewers": [
+        {
+          "emberdoor-quality:e2e-engineer": "native",
+          "emberdoor-quality:contract-tester": "native",
+          "emberdoor-quality:test-strategist": "review",
+          "emberdoor-quality:performance-engineer": "review"
+        }
+      ]
+    },
+    {
+      "id": "SO-05",
+      "about": "files of the user interface",
+      "when": {
+        "setting": "interfacePaths"
+      },
+      "domain": "accessibility",
+      "reviewers": [
+        {
+          "emberdoor-dev:accessibility-engineer": "review"
+        }
+      ]
+    },
+    {
+      "id": "SO-06",
+      "about": "a change of price",
+      "when": {
+        "touches": [
+          "pricing-change"
+        ]
+      },
+      "domain": "accounting",
+      "reviewers": [
+        {
+          "emberdoor-economics:business-case-analyst": "review"
+        },
+        {
+          "emberdoor-legal:compliance-engine": "native"
+        }
+      ]
+    },
+    {
+      "id": "SO-07",
+      "about": "a public claim",
+      "when": {
+        "touches": [
+          "marketing-claim"
+        ]
+      },
+      "domain": "marketing",
+      "reviewers": [
+        {
+          "emberdoor-business:evidence-grader": "review"
+        },
+        {
+          "emberdoor-legal:compliance-engine": "native"
+        }
+      ]
+    },
+    {
+      "id": "SO-08",
+      "about": "a new AI feature",
+      "when": {
+        "touches": [
+          "new-ai-feature"
+        ]
+      },
+      "domain": "security",
+      "reviewers": [
+        {
+          "emberdoor-legal:ai-governance-analyst": "native"
+        },
+        {
+          "emberdoor-ai:llm-evaluator": "review"
+        }
+      ]
+    },
+    {
+      "id": "SO-09",
+      "about": "pipelines, containers and infrastructure",
+      "when": {
+        "paths": [
+          ".github/workflows/**",
+          ".gitlab-ci.yml",
+          "**/Jenkinsfile",
+          "**/Dockerfile",
+          "**/Dockerfile.*",
+          "**/docker-compose*.yml",
+          "**/compose.yaml",
+          "**/*.tf",
+          "**/*.tofu",
+          "**/Chart.yaml",
+          "**/k8s/**",
+          "**/kustomization.yaml"
+        ]
+      },
+      "domain": "security",
+      "reviewers": [
+        {
+          "emberdoor-ops:container-engineer": "native",
+          "emberdoor-ops:pipeline-engineer": "review",
+          "emberdoor-ops:iac-engineer": "review"
+        }
+      ]
+    },
+    {
+      "id": "SO-10",
+      "about": "the whole work, by somebody who took no part in it",
+      "when": {
+        "boundary": true,
+        "irreversible": true
+      },
+      "independent": true,
+      "domain": "security",
+      "reviewers": [
+        {
+          "emberdoor-business:engagement-quality-reviewer": "native",
+          "emberdoor-research:evidence-verifier": "review"
+        }
+      ]
+    }
+  ]
+}

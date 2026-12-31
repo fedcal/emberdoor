@@ -163,6 +163,106 @@
       "tests": [
         "test/process-registers.test.mjs"
       ]
+    },
+    {
+      "id": "open-engagement",
+      "title": "Say whether a request is worth an engagement, and open a record that a person accepts",
+      "driver": "H",
+      "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-003, -039, -041",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/engagement.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/open-engagement/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/engagement-skills.test.mjs"
+      ]
+    },
+    {
+      "id": "staff-engagement",
+      "title": "Show who can work on an engagement, and which departments are missing",
+      "driver": "H",
+      "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-041",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/engagement.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/staff-engagement/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/engagement-skills.test.mjs"
+      ]
+    },
+    {
+      "id": "review-engagement",
+      "title": "Print the state of each review that the changes of an engagement require",
+      "driver": "H",
+      "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-014, -041",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/engagement.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/review-engagement/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/engagement-skills.test.mjs"
+      ]
+    },
+    {
+      "id": "close-engagement",
+      "title": "List what stands open before an engagement closes, and the causes that came back",
+      "driver": "H",
+      "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-027, -030, -041",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/engagement.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/close-engagement/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/engagement-skills.test.mjs"
+      ]
+    },
+    {
+      "id": "engagement-status",
+      "title": "Say where the engagements stand, what waits for the person and what was forgotten",
+      "driver": "H",
+      "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-041",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/engagement.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/engagement-status/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/engagement-skills.test.mjs"
+      ]
     }
   ]
 }

@@ -9,12 +9,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { queue } from './decisions.mjs';
 import { AGENT_SHELL, askAtTerminal } from './decisions-cli.mjs';
 import { loadSchema, paths, validate } from './emberdoor.mjs';
-import { VERBS, keepEngagement, listEngagements, move, openEngagement, readEngagement } from './engagement.mjs';
+import { ENGAGEMENT_ID, VERBS, keepEngagement, listEngagements, move, openEngagement, readEngagement } from './engagement.mjs';
+import { indicatorLine, indicators, keepSnapshot, readSnapshot, recurring, snapshotOf } from './engagement-closure.mjs';
+import { withWaivers } from './engagement-decisions.mjs';
 import { acceptance, intake, staffing, unnamedWaves } from './engagement-intake.mjs';
-import { ceremonies, loadRules, openRules } from './engagement-rules.mjs';
-import { closingFindings, engagementState, wavesOf } from './engagement-state.mjs';
+import { FAILING, reviewRows } from './engagement-reviews.mjs';
+import { describeRules, loadRules } from './engagement-rules.mjs';
+import { closingFindings, engagementState, invalidArtifacts, wavesOf } from './engagement-state.mjs';
 import { sweep } from './engagement-sweep.mjs';
 import { readText, why } from './read-whole.mjs';
 import { clean, isFilled, isObject, printJson } from './register-values.mjs';
@@ -24,10 +28,13 @@ import { runGit } from './safe-git.mjs';
 import { safeWrite } from './safe-write.mjs';
 
 const USAGE = `usage: emberdoor engagement open <request.json>            a record of what was asked; the person accepts it
-       emberdoor engagement status [<id>] [--json]        where it stands
+       emberdoor engagement status [<id>] [--json]        where it stands; with --indicators, seven figures
        emberdoor engagement needed <plan.json>            is this request worth an engagement?
-       emberdoor engagement check <id>                    can what is asked be done here?
+       emberdoor engagement needed [<id>]                 what waits for the person
+       emberdoor engagement check <id>                    before it is accepted: can it be done here? after: is it reviewed?
+       emberdoor engagement causes [--json]               what went wrong in several closed ones
        emberdoor engagement staff <id> [--json]           who would work on it
+       emberdoor engagement close <id> --check            what stands in the way of closing it; writes nothing
        emberdoor engagement sweep [--json]                what was forgotten in all of them
        emberdoor engagement stamp <id>                    writes the missing notices on the deliverables
        emberdoor engagement change <id> <fields.json>     adds or replaces optional fields
@@ -41,13 +48,14 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
 const OPTIONS = ['by', 'reason', 'learned', 'nothing-learned', 'outcome'];
 
 class Stop extends Error { constructor(code, message) { super(message); this.code = code; } }
+const FLAGS = ['json', 'indicators', 'check'];
 const line = (s) => clean(String(s)).replace(/\s+/g, ' ');
 
 function parse(args) {
   const opt = { rest: [], json: false };
   for (let i = 0; i < args.length; i += 1) {
     const key = args[i].startsWith('--') ? args[i].slice(2) : null;
-    if (key === 'json') opt.json = true;
+    if (FLAGS.includes(key)) opt[key] = true;
     else if (key === null) opt.rest.push(args[i]);
     else if (!OPTIONS.includes(key) || Object.hasOwn(opt, key) || args[i + 1] === undefined) throw new Stop(2, USAGE);
     else { i += 1; opt[key] = args[i]; }
@@ -115,9 +123,20 @@ function open(root, { rest: [file] }, { out, now }) {
   return 0;
 }
 
+/** The questions of the queue that belong to engagements. Only a person's own line in the decisions answers one. */
+function waitsFor(root, id, { out }) {
+  if (id) valid(root, id);
+  const q = queue(root);
+  const mine = (i) => (id ? new RegExp(`(^|/)${id}(?![0-9])`).test(i.subject) : /(^|\/)eng-[0-9]{4,}(?![0-9])/.test(i.subject));
+  const waiting = q.waiting.filter(mine);
+  for (const i of waiting) out(`${i.id}  ${line(i.question)}\n    ${line(i.command ?? `emberdoor decide ${i.id} --choose ${i.choices?.join('|') ?? '"your answer"'} --by "Your Name"${i.kind === 'waiver' ? ' --reason "..." --expires YYYY-MM-DD' : ''}`)}`);
+  if (q.unmeasured.length) throw new Stop(2, q.unmeasured.map((u) => `could not measure: ${line(u)}`).join('\n'));
+  return waiting.length ? 1 : 0;
+}
+
 function needed(root, { rest: [file] }, { out }) {
   const { values } = rules(root);
-  if (!file) throw new Stop(2, USAGE);
+  if (!file || ENGAGEMENT_ID.test(file)) return waitsFor(root, file, { out });
   if (values.intake === 'off') return 0;
   const { met, unknown } = intake(readPlan(file));
   for (const m of met) out(`${m.id}: ${m.says} (${m.found.map(line).join(', ')})`);
@@ -132,8 +151,27 @@ function acceptanceOf(root, doc) {
   return { notes: a.notes, left: a.gaps.filter((g) => g.leftOut).map((g) => `${g.id} ${g.why}: left out in scope.out`), findings: [...a.findings, ...waves] };
 }
 
-function check(root, { rest: [id] }, { out }) {
-  const { notes, left, findings } = acceptanceOf(root, valid(root, id));
+/** The lines of the matrix, with the waivers of the person. */
+function reviewsOf(root, doc) {
+  return withWaivers(reviewRows(doc, { root, rules: rules(root), waves: wavesOf(root, doc.id) }), doc.id, queue(root).items);
+}
+const stops = (r) => r.disposition === 'gate' && (FAILING.includes(r.state) || r.state === 'could-not-measure');
+
+function checkReviews(root, doc, { json }, { out }) {
+  const rows = reviewsOf(root, doc);
+  if (json) out(printJson(rows));
+  else {
+    rows.forEach((r) => out(line(`${r.id}  ${r.state}  ${r.about}${r.waiver ? `: ${r.waiver.by}, until ${r.waiver.expires}: ${r.waiver.reason}` : r.why && r.state !== 'satisfied' ? `: ${r.why}` : ''}${FAILING.includes(r.state) ? ` (${r.disposition === 'gate' ? 'stops the closing' : 'said at the closing'})` : ''}`)));
+    out('A line says that a named agent reviewed the work. It is not an assurance opinion. Changes that are not committed are not seen.');
+  }
+  return rows.some((r) => r.state === 'could-not-measure') ? 2 : rows.some(stops) ? 1 : 0;
+}
+
+function check(root, opt, ctx) {
+  const doc = valid(root, opt.rest[0]);
+  if (doc.status !== 'proposed') return checkReviews(root, doc, opt, ctx);
+  const { out } = ctx;
+  const { notes, left, findings } = acceptanceOf(root, doc);
   [...notes, ...left, ...findings.map((f) => `found: ${f}`)].forEach((s) => out(line(s)));
   if (!findings.length) out('nothing that stands in the way was found');
   return findings.length ? 1 : 0;
@@ -173,10 +211,22 @@ function statusLines(s) {
   ];
 }
 
-function status(root, { rest: [id], json }, { out, errOut, now }) {
+/** A closed engagement whose waves are gone is shown from what was kept when it closed. */
+function stateOf(root, doc, now) {
+  if (doc.status !== 'closed' || wavesOf(root, doc.id).length) return { state: engagementState(doc, { root, now }) };
+  try { const s = readSnapshot(root, doc.id); return { state: { ...s.state, status: 'closed' }, kept: s }; } catch (e) { throw new Stop(2, `could not measure: ${line(e.message)}`); }
+}
+
+function status(root, { rest: [id], json, indicators: figures }, { out, errOut, now }) {
   if (id) {
-    const s = engagementState(valid(root, id), { root, now });
-    if (json) out(printJson(s)); else statusLines(s).forEach((l) => out(clean(l)));
+    const doc = valid(root, id);
+    const { state: s, kept } = stateOf(root, doc, now);
+    const all = figures ? kept?.indicators ?? indicators(doc, s, { root, rows: reviewsOf(root, doc), waves: wavesOf(root, id) }) : [];
+    if (json) out(printJson(figures ? { ...s, indicators: all } : s));
+    else {
+      if (kept) out('from the record kept when it closed: its waves are no longer on the blackboard');
+      [...statusLines(s), ...all.map((i) => `  ${indicatorLine(i)}`)].forEach((l) => out(clean(l)));
+    }
     s.unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
     return s.unmeasured.length ? 2 : 0;
   }
@@ -186,6 +236,20 @@ function status(root, { rest: [id], json }, { out, errOut, now }) {
   else live.forEach((d) => out(`${d.id}  ${d.status}  ${line(d.title)}`));
   unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
   return unmeasured.length ? 2 : 0;
+}
+
+function causes(root, { json }, { out, errOut }) {
+  const { items, unmeasured } = listEngagements(root);
+  const atLeast = rules(root).values.recurrence;
+  const r = recurring(root, { items, atLeast });
+  const unread = [...unmeasured, ...r.unmeasured];
+  if (json) out(printJson({ ...r, atLeast, unmeasured: unread }));
+  else {
+    r.causes.forEach((c) => out(line(`${c.cause}: ${c.engagements.length} of ${r.closed} closed engagements (${c.engagements.join(', ')})`)));
+    out(`${r.closed} closed engagements read; a cause is listed from ${atLeast} on. Closed with nothing learned: ${r.closed ? `${r.nothingLearned} of ${r.closed}` : 'none to count'}`);
+  }
+  unread.forEach((u) => errOut(`could not measure: ${line(u)}`));
+  return unread.length ? 2 : r.causes.length ? 1 : 0;
 }
 
 function sweepAll(root, { json }, { out, errOut, now }) {
@@ -267,7 +331,12 @@ function closing(root, doc, opt, { now }) {
   const { values } = rules(root);
   const state = engagementState(doc, { root, now });
   const missing = learned(opt, values);
-  return { state, notes: missing.filter((m) => m.startsWith('note')), findings: [...closingFindings(doc, state, { root }), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
+  const waves = wavesOf(root, doc.id);
+  const rows = reviewsOf(root, doc);
+  const open = queue(root).waiting.filter((i) => i.kind === 'budget' && i.subject === doc.id).map((i) => `${i.id} waits for a person: ${i.question}`);
+  const say = (r) => `${r.id}, the review of ${r.about}, is ${r.state}${r.why ? ` (${r.why})` : ''}`;
+  const notes = [...rows.filter((r) => !stops(r) && (FAILING.includes(r.state) || r.state === 'could-not-measure')).map((r) => `not reviewed: ${say(r)}`), ...rows.filter((r) => r.waiver).map((r) => `waived: ${r.id}, by ${r.waiver.by}, until ${r.waiver.expires}`)];
+  return { state, rows, waves, notes: [...notes, ...missing.filter((m) => m.startsWith('note'))], findings: [...closingFindings(doc, state, { root }), ...invalidArtifacts(waves), ...open, ...rows.filter(stops).map(say), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
 }
 
 function accepting(root, doc) {
@@ -277,30 +346,39 @@ function accepting(root, doc) {
   return { shown: [...notes, ...left, ...findings.map((f) => `found: ${f}`), ...staffed], findings: values.acceptanceCheck === 'gate' ? findings : [] };
 }
 
-const SNAPSHOT = (id) => `${id}.closure.json`;
-function snapshot(root, doc, state, opt) {
-  const file = path.join(paths(root).base, 'engagements', SNAPSHOT(doc.id));
+function snapshot(root, doc, look, opt) {
   const knowledge = isFilled(opt.learned) ? { learned: opt.learned } : { nothingLearned: opt['nothing-learned'] ?? null };
-  safeWrite(root, file, `${printJson({ engagement: doc.id, closed: doc.closed, knowledge, state })}\n`);
+  const commits = { from: doc.history.find((h) => h.to === 'accepted')?.commit ?? null, to: head(root) ?? null };
+  keepSnapshot(root, snapshotOf(doc, look.state, { root, rows: look.rows, waves: look.waves, knowledge, commits }));
+}
+
+/** The closing, looked at by anybody: the same answer the person will get, with nothing asked and nothing written. */
+function rehearse(root, doc, opt, ctx) {
+  if (doc.status !== 'accepted') throw new Stop(1, `${doc.id} is ${doc.status}: only accepted work is closed`);
+  const { notes, findings } = closing(root, doc, opt, ctx);
+  findings.forEach((f) => ctx.out(`found: ${line(f)}`));
+  notes.forEach((n) => ctx.out(line(n)));
+  if (!findings.length) ctx.out(`nothing stands in the way. ${line(doc.request.decisionOwner)} closes it: emberdoor engagement close ${doc.id} --by "${line(doc.request.decisionOwner)}" --learned "..."`);
+  return findings.length ? 1 : 0;
 }
 
 async function step(verb, root, opt, ctx) {
   const doc = valid(root, opt.rest[0]);
+  if (opt.check) return verb === 'close' ? rehearse(root, doc, opt, ctx) : ctx.errOut(USAGE) ?? 2;
   const rule = VERBS[verb];
   const at = ctx.now.toISOString();
   const next = move(doc, verb, { at, by: opt.by, reason: opt.reason, commit: verb === 'accept' ? head(root) : undefined });
   if (next.problem) throw new Stop(1, line(next.problem));
-  let state = null;
+  let look = null;
   if (rule.person) {
-    const look = verb === 'close' ? closing(root, doc, opt, ctx) : verb === 'accept' ? accepting(root, doc) : { findings: [] };
-    state = look.state ?? null;
+    look = verb === 'close' ? closing(root, doc, opt, ctx) : verb === 'accept' ? accepting(root, doc) : { findings: [] };
     if (look.findings.length) throw new Stop(1, `${doc.id} was not ${VERBS[verb].to}:\n${look.findings.map((f) => `  ${line(f)}`).join('\n')}`);
     await confirm(doc, `To ${verb} it`, [...(look.shown ?? look.notes ?? []), `${verb} by ${opt.by}${opt.reason ? `: ${opt.reason}` : ''}`], ctx);
     unchanged(root, doc);
   }
   const done = verb === 'close' && isFilled(opt.outcome) ? { ...next.doc, outcome: opt.outcome } : next.doc;
   // The snapshot first: a closed engagement with none would be a gap that nobody sees.
-  if (verb === 'close') snapshot(root, done, state, opt);
+  if (verb === 'close') snapshot(root, done, look, opt);
   keep(root, done);
   ctx.out(`${done.id} is ${done.status}`);
   return 0;
@@ -308,18 +386,20 @@ async function step(verb, root, opt, ctx) {
 
 function printRules(root, _opt, { out }) {
   const r = loadRules(root);
-  const table = ceremonies();
+  const table = describeRules();
   out(`scale ${r.scale}`);
   for (const [k, v] of Object.entries(r.values)) {
     const own = r.overrides.find((o) => o.key === k);
-    out(`  ${k}: ${v}${own && own.scale !== null ? ` (this project; the scale says ${own.scale})` : ''}: ${(table[k] ?? openRules()[k]).about}`);
+    out(`  ${k}: ${line(v)}${own ? ` (this project; as shipped: ${own.shipped ?? 'not set'})` : ''}: ${table[k].about}`);
   }
-  Object.entries(openRules()).filter(([k]) => !Object.hasOwn(r.values, k)).forEach(([k, o]) => out(`  ${k}: not set: ${o.about}`));
+  Object.entries(table).filter(([k]) => !Object.hasOwn(r.values, k)).forEach(([k, o]) => out(`  ${k}: not set: ${o.about}`));
+  r.removed.forEach((id) => out(`  the review ${id} is REMOVED by this project`));
+  r.matrix.rows.forEach((m) => out(`  review ${m.id}: ${line(m.about)}`));
   if (r.problems.length) throw new Stop(2, r.problems.map(line).join('\n'));
   return 0;
 }
 
-const DO = { open, needed, check, staff, status, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
+const DO = { open, needed, check, staff, status, causes, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
 
 export async function engagementCommand([verb, ...args], { root, out = console.log, errOut = console.error, now = new Date(), io = {} } = {}) {
   const terminal = { env: process.env, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY), ask: askAtTerminal, ...io };
@@ -327,7 +407,7 @@ export async function engagementCommand([verb, ...args], { root, out = console.l
     if (!Object.hasOwn(DO, verb ?? '')) throw new Stop(2, USAGE);
     if (!fs.existsSync(paths(root).base)) throw new Stop(2, 'could not measure: this project has no .emberdoor directory (run emberdoor init)');
     const opt = parse(args);
-    opt.rest = opt.rest.map((a, i) => (i === 0 && ['open', 'needed'].includes(verb)) || (i === 1 && verb === 'change') ? path.resolve(root, a) : a);
+    opt.rest = opt.rest.map((a, i) => (i === 0 && ['open', 'needed'].includes(verb) && !ENGAGEMENT_ID.test(a)) || (i === 1 && verb === 'change') ? path.resolve(root, a) : a);
     return await DO[verb](root, opt, { out, errOut, now, io: terminal });
   } catch (e) {
     errOut(e instanceof Stop ? e.message : `could not measure: ${line(e.message)}`);

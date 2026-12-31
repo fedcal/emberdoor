@@ -156,7 +156,7 @@ test('the waves of an engagement are found by its name, and what no record says 
   assert.equal((await run(root, ['status', 'eng-0001'])).code, 2);
 });
 
-test('the sweep names what was forgotten, counts with the number of cases, and says when no limit is set', async () => {
+test('the sweep names what was forgotten, counts with the number of cases, with the limit we ship or the one of the project', async () => {
   const root = await opened();
   await run(root, ['accept', 'eng-0001', ...by]);
   const none = await run(root, ['sweep']);
@@ -168,10 +168,9 @@ test('the sweep names what was forgotten, counts with the number of cases, and s
   old(put(root, `${wave}risk-manager.json`, { ...HANDOFF, to: ['no-such-agent'], status: 'complete' }), 9);
   const signal = { schema: 'signal.v1', producedBy: 'spring-engineer.signals', id: 's1' };
   put(root, `${wave}spring-engineer.signals.json`, [signal]);
-  const unset = await run(root, ['sweep']);
-  assert.equal(unset.code, 2);
-  assert.match(unset.text, /no limit is set/);
-  put(root, '.emberdoor/engagement-rules.json', { overdueDays: 7 });
+  put(root, '.emberdoor/engagement-rules.json', { overdueDays: 10 });
+  assert.doesNotMatch((await run(root, ['sweep'])).text, /waited/);
+  put(root, '.emberdoor/engagement-rules.json', {});
   const late = await run(root, ['sweep']);
   assert.equal(late.code, 1);
   for (const re of [/no-such-agent: there is no such/, /waited 9 days for emberdoor-legal \(limit 7\)/, /signal s1 has no disposition/, /questions answered: 0 of 1/, /addressee that exists: 1 of 2/]) assert.match(late.text, re);
@@ -210,7 +209,8 @@ test('a regulated deliverable is stamped by the command, and without the notice 
     assert.equal((await run(root, ['stamp', 'eng-0001'])).code, 0);
     assert.match(fs.readFileSync(path.join(root, 'note.md'), 'utf8').split('\n')[0], /Notice/);
     const done = await run(root, close);
-    assert.equal(done.code, 0, done.text);
+    assert.doesNotMatch(done.text, /notice/);
+    if (scale === 'solo') assert.equal(done.code, 0, done.text);
   }
   const none = await opened({ boundary: ['legal-advice'], jurisdictions: ['IT'] });
   await run(none, ['accept', 'eng-0001', ...by]);

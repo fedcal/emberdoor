@@ -366,6 +366,23 @@ altre parole, o se un tempo stimato è giusto. I controlli non sommano nemmeno i
 fa la skill, con gli addendi in vista. Emberdoor prepara la scelta. La prende una persona, e niente di
 questo è consulenza finanziaria, legale o fiscale.
 
+## Incarichi: dalla richiesta alla chiusura
+
+Cinque skill e due agenti guidano gli incarichi di `emberdoor-core`
+([che cos'è un incarico](/it/plugins/core/#incarichi)). Le registrazioni, le regole e i rifiuti stanno nel core, e
+funzionano anche senza questo plugin.
+
+| Passo | Skill | Agente che chiama |
+|---|---|---|
+| Merita una registrazione, e che cosa contiene | `open-engagement` | `engagement-lead` propone l'ambito |
+| Chi ci lavorerebbe | `staff-engagement` | nessuno |
+| Le revisioni sono fatte | `review-engagement` | i revisori di ogni reparto, poi `engagement-quality-reviewer` per tutto il lavoro |
+| Che cosa impedisce la chiusura | `close-engagement` | `memory-curator` e `runbook-author` |
+| A che punto è tutto | `engagement-status` | nessuno |
+
+Nessuno di loro accetta, chiude, rifiuta o rinuncia a una revisione: il comando lo nega nella shell di un agente. I due
+agenti sono stati controllati come file, e non sono stati misurati su lavori reali.
+
 ## Il file delle affermazioni
 
 `/emberdoor-business:grade-evidence <claims.json>` legge un oggetto JSON con un array `claims` non vuoto. Ogni affermazione ha

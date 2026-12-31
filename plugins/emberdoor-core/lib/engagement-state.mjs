@@ -9,24 +9,28 @@
  *   closingFindings(doc, state, { root }) what stands between the work and its end
  */
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 
 import { queue } from './decisions.mjs';
-import { paths } from './emberdoor.mjs';
+import { artifactProblems } from './contract-rules.mjs';
+import { loadSchema, paths } from './emberdoor.mjs';
 import { agentsHere, departmentOf } from './engagement-intake.mjs';
-import { entry, readBytes, readText, why } from './read-whole.mjs';
+import { entry, readBytes, why } from './read-whole.mjs';
 import { DAY_MS, agentSlug, clean, instant, isObject } from './register-values.mjs';
 import { missingNotices } from './reserved-acts.mjs';
-import { readEvents, summarizeUsage } from './usage.mjs';
+import { readEvents } from './usage.mjs';
 
 const TOKENS = ['input', 'output', 'cacheRead', 'cacheCreation'];
 
-function artifacts(file, unmeasured, name) {
+function artifacts(bytes, unmeasured, name) {
   try {
-    const doc = JSON.parse(readText(file).replace(/^\uFEFF/, ''));
-    return (Array.isArray(doc) ? doc : [doc]).filter(isObject);
-  } catch (e) { unmeasured.push(`${name} cannot be read (${e instanceof SyntaxError ? 'not JSON' : why(e)})`); return []; }
+    const doc = JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, ''));
+    const all = Array.isArray(doc) ? doc : [doc];
+    if (!all.every(isObject)) unmeasured.push(`${name} holds something that is not an artifact`);
+    return all.filter(isObject);
+  } catch { unmeasured.push(`${name} cannot be read (not JSON)`); return []; }
 }
 
 /** The folders of the blackboard whose name starts with the id and a dot. */
@@ -37,9 +41,12 @@ export function wavesOf(root, id, unmeasured = []) {
   return names.filter((d) => d.name.startsWith(`${id}.`)).sort((a, b) => a.name.localeCompare(b.name)).flatMap((d) => {
     if (!d.isDirectory()) { unmeasured.push(`${clean(d.name)} on the blackboard is not a folder, so it was not read`); return []; }
     const dir = path.join(base, d.name);
-    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().map((f) => {
-      const file = path.join(dir, f);
-      return { file: `${d.name}/${f}`, at: fs.lstatSync(file).mtimeMs, docs: artifacts(file, unmeasured, clean(`${d.name}/${f}`)) };
+    const files = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).sort().flatMap((f) => {
+      const name = `${d.name}/${f}`;
+      try {
+        const bytes = readBytes(path.join(dir, f));
+        return [{ file: name, at: fs.lstatSync(path.join(dir, f)).mtimeMs, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), docs: artifacts(bytes, unmeasured, clean(name)) }];
+      } catch (e) { unmeasured.push(`${clean(name)} cannot be read (${why(e)})`); return []; }
     });
     return [{ wave: d.name, files }];
   });
@@ -66,14 +73,28 @@ function handoffs(waves, { now, agents, waiting }) {
 
 const signalsOf = (waves) => waves.flatMap((w) => w.files.flatMap((f) => f.docs.filter((d) => d.schema === 'signal.v1').map((d) => ({ file: f.file, id: d.id, answered: isObject(d.disposition) }))));
 
-/** Tokens of the usage records labelled with a wave of this engagement. No label, no guess from the time. */
-function spend(root, id) {
-  // Summed over all records first: a session measured twice, by two sources, is counted once.
-  const events = readEvents(root);
-  const mine = Object.entries(summarizeUsage(events).byWave).filter(([wave]) => wave.startsWith(`${id}.`)).map(([, t]) => t);
+/**
+ * Tokens of the usage records labelled with a wave of this engagement, in all and by department. No label, no
+ * guess from the time: null. A session measured by two sources is counted once, from the exported one.
+ */
+export function spendOf(root, id, agents = agentsHere()) {
+  const usage = readEvents(root).filter((e) => e.kind === 'usage');
+  const exported = new Set(usage.filter((e) => e.source === 'otel').map((e) => e.session));
+  const mine = usage.filter((e) => String(e.wave ?? '').startsWith(`${id}.`) && (e.source !== 'transcript' || !exported.has(e.session)));
   if (!mine.length) return null;
-  const sum = (k) => mine.reduce((n, t) => n + (t[k] ?? 0), 0);
-  return { tokens: TOKENS.reduce((n, k) => n + sum(k), 0), records: events.filter((e) => e.kind === 'usage' && String(e.wave ?? '').startsWith(`${id}.`)).length, basis: 'usage records labelled with a wave of this engagement' };
+  const sum = (rows) => rows.reduce((n, e) => n + TOKENS.reduce((m, k) => m + (e[k] ?? 0), 0), 0);
+  const by = Map.groupBy(mine, (e) => (e.agent ? departmentOf(e.agent, agents) : null) ?? 'the main session or an unknown agent');
+  return { tokens: sum(mine), records: mine.length, basis: 'usage records labelled with a wave of this engagement', departments: [...by].map(([dep, rows]) => ({ id: dep, tokens: sum(rows) })).sort((x, y) => y.tokens - x.tokens) };
+}
+
+/** The artifacts that do not satisfy the contract they name. */
+export function invalidArtifacts(waves) {
+  return waves.flatMap((w) => w.files.flatMap((f) => f.docs.flatMap((d) => {
+    let schema;
+    try { schema = loadSchema(d.schema); } catch { return [`${f.file} names no contract that is known`]; }
+    const wrong = artifactProblems(d.schema, schema, d);
+    return wrong.length ? [`${f.file} is not a valid ${d.schema}: ${wrong[0]}`] : [];
+  })));
 }
 
 export function engagementState(doc, { root, now = new Date(), agents = agentsHere() } = {}) {
@@ -82,12 +103,12 @@ export function engagementState(doc, { root, now = new Date(), agents = agentsHe
   const docs = waves.flatMap((w) => w.files.flatMap((f) => f.docs));
   const count = (id) => docs.filter((d) => departmentOf(d.producedBy ?? '', agents) === id).length;
   const others = [...new Set(docs.map((d) => departmentOf(d.producedBy ?? '', agents)).filter((d) => d && d !== 'emberdoor-core' && !doc.departments.includes(d)))];
-  const q = queue(root);
+  const q = queue(root, undefined, { engagements: false });
   const inWaves = (s) => waves.some((w) => s.includes(`/${w.wave}/`));
   const waiting = q.waiting.filter((i) => inWaves(i.subject));
   const sent = handoffs(waves, { now, agents, waiting });
   let used = null;
-  try { used = spend(root, doc.id); } catch (e) { unmeasured.push(`the usage records cannot be read (${why(e)})`); }
+  try { used = spendOf(root, doc.id, agents); } catch (e) { unmeasured.push(`the usage records cannot be read (${why(e)})`); }
   return {
     id: doc.id, title: doc.title, status: doc.status, days: Math.max(0, Math.floor((now - instant(doc.opened)) / DAY_MS)),
     departments: doc.departments.map((id) => ({ id, artifacts: count(id) })), notAsked: others,

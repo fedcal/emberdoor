@@ -3,9 +3,80 @@
   "schema": "engagement-ceremonies.v1",
   "source": "docs/research/consulting/operating-model.md, section 8",
   "values": {
-    "intake": { "choices": ["off", "suggest", "require"], "solo": "suggest", "sme": "suggest", "enterprise": "require", "about": "what happens when a request meets an intake condition" },
-    "acceptanceCheck": { "choices": ["warn", "gate"], "solo": "warn", "sme": "warn", "enterprise": "gate", "about": "what a gap found before acceptance does: warn prints it, gate refuses the acceptance" },
-    "staffingProposal": { "choices": ["on-request", "expected"], "solo": "on-request", "sme": "on-request", "enterprise": "expected", "about": "whether the proposal is shown when the work is accepted" },
-    "learn": { "choices": ["warn", "gate"], "solo": "warn", "sme": "warn", "enterprise": "gate", "about": "what closing without saying what was learned does" }
+    "intake": {
+      "choices": [
+        "off",
+        "suggest",
+        "require"
+      ],
+      "solo": "suggest",
+      "sme": "suggest",
+      "enterprise": "require",
+      "about": "what happens when a request meets an intake condition"
+    },
+    "acceptanceCheck": {
+      "choices": [
+        "warn",
+        "gate"
+      ],
+      "solo": "warn",
+      "sme": "warn",
+      "enterprise": "gate",
+      "about": "what a gap found before acceptance does: warn prints it, gate refuses the acceptance"
+    },
+    "staffingProposal": {
+      "choices": [
+        "on-request",
+        "expected"
+      ],
+      "solo": "on-request",
+      "sme": "on-request",
+      "enterprise": "expected",
+      "about": "whether the proposal is shown when the work is accepted"
+    },
+    "qualityReview": {
+      "choices": [
+        "off",
+        "auto",
+        "always"
+      ],
+      "solo": "auto",
+      "sme": "auto",
+      "enterprise": "always",
+      "about": "when somebody outside the work must review it before it closes; auto: a reserved act is near, or something cannot be undone"
+    },
+    "learn": {
+      "choices": [
+        "warn",
+        "gate"
+      ],
+      "solo": "warn",
+      "sme": "warn",
+      "enterprise": "gate",
+      "about": "what closing without saying what was learned does"
+    }
+  },
+  "numbers": {
+    "_comment": "Our choice of 2026-12-31, not a measure: no source gives a value (ROADMAP Q138, still open). A project writes its own.",
+    "overdueDays": {
+      "default": 7,
+      "atLeast": 1,
+      "unit": "days",
+      "about": "after how many days an unanswered hand-over is overdue"
+    },
+    "recurrence": {
+      "default": 3,
+      "atLeast": 2,
+      "unit": "engagements",
+      "about": "in how many closed engagements a cause must appear before it is listed as recurring"
+    }
+  },
+  "lists": {
+    "securityPaths": {
+      "about": "the files where security matters, as path patterns; not set: that review is not measured"
+    },
+    "interfacePaths": {
+      "about": "the files of the user interface, as path patterns; not set: that review is not measured"
+    }
   }
 }

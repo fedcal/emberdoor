@@ -28,6 +28,7 @@ export function decisionsCommand(args, { root, out = console.log, errOut = conso
   for (const i of q.waiting) {
     out(`${i.id}  ${line(i.question)}`);
     out(`    ${i.subject}, from ${i.from}${i.since ? `, since ${i.since}` : ''}${i.reader ? `, for ${i.reader}` : ''}${i.expired ? ', the last answer has expired' : i.earlier ? ', changed since the last answer' : ''}`);
+    if (i.command) { out(`    ${line(i.command)}`); continue; }
     out(`    emberdoor decide ${i.id} --choose ${i.choices ? i.choices.join('|') : '"your answer"'} --by "Your Name"`);
   }
   for (const u of q.unmeasured) errOut(`could not measure: ${u}`);

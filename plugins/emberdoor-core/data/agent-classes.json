@@ -42,6 +42,18 @@
       "class": "architecture",
       "independentClass": "implementation"
     },
+    "engagement-lead": {
+      "class": "architecture",
+      "independentClass": "architecture",
+      "blind": false,
+      "note": "Added 2026-12-31 (M110, M111). independentClass was set with the declaration visible, so it is not a blind label."
+    },
+    "engagement-quality-reviewer": {
+      "class": "adversarial-verification",
+      "independentClass": "adversarial-verification",
+      "blind": false,
+      "note": "Added 2026-12-31 (M110, M111). independentClass was set with the declaration visible, so it is not a blind label."
+    },
     "evidence-grader": {
       "class": "implementation",
       "independentClass": "implementation"

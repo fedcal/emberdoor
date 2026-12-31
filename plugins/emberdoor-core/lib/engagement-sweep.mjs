@@ -33,8 +33,8 @@ export function sweep(root, { rules, now = new Date() }) {
   const lost = all.filter((h) => !h.to.length || h.to.some((t) => !known(t)));
   const asked = all.filter((h) => h.asks);
   const open = asked.filter((h) => !h.answered);
-  const limit = rules.values.overdueDays ?? null;
-  const late = limit === null ? [] : open.filter((h) => h.days > limit);
+  const limit = rules.values.overdueDays;
+  const late = open.filter((h) => h.days > limit);
   const signals = states.flatMap((s) => s.signals.map((x) => ({ ...x, engagement: s.id })));
   const pending = signals.filter((x) => !x.answered);
   return {
@@ -50,7 +50,6 @@ export function sweep(root, { rules, now = new Date() }) {
       ['questions answered', asked.length - open.length, asked.length],
       ['signals with a disposition', signals.length - pending.length, signals.length],
     ].map(([what, done, of]) => ({ what, done, of })),
-    unmeasured: [...unmeasured, ...states.flatMap((s) => s.unmeasured),
-      ...(open.length && limit === null ? ['which hand-overs are overdue: no limit is set (overdueDays in .emberdoor/engagement-rules.json)'] : [])],
+    unmeasured: [...unmeasured, ...states.flatMap((s) => s.unmeasured)],
   };
 }

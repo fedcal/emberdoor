@@ -222,6 +222,8 @@
         "plan.v1"
       ],
       "roles": [
+        {"agent": "emberdoor-business:engagement-lead", "reason": "Agrees the scope of work that crosses departments before it starts; the orchestrator starts from a plan, and requirements-analyst covers one product."},
+        {"agent": "emberdoor-business:engagement-quality-reviewer", "reason": "Reviews the judgements of a whole engagement from outside it; evidence-verifier checks one claim, and each department reviews its own part."},
         {"agent": "emberdoor-business:strategy-analyst", "reason": "Builds comparable options before the choice; decision-steward starts after it."},
         {"agent": "emberdoor-business:process-analyst", "reason": "Maps work that crosses tools as steps and waits; flow-analyst measures the board and runbook-author writes the runbook."},
         {"agent": "emberdoor-business:decision-steward", "reason": "Follows one business decision from its reviewable form to the day its result is measured."},

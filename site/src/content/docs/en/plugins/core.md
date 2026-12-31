@@ -166,11 +166,13 @@ contract with legal effect.
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed plan.json   # is this request worth one?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" open request.json  # title, request, departments
-node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # what cannot be done here
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # before: can it be done here? after: is it reviewed?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # who would work on it
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # waves, open hand-overs, spending
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # notices on regulated deliverables
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # unanswered hand-overs and signals, reviews due
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # what waits for a person
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes             # what went wrong in several closed ones
 ```
 
 `accept`, `close` and `decline` belong to the person named in the request. The command refuses them in a shell
@@ -180,12 +182,27 @@ account can still imitate you: no local file can prevent that.
 An engagement closes when each deliverable is there with the notices of the reserved acts it comes near, and no
 hand-over or question is still open. Closing keeps a snapshot, `eng-0001.closure.json`, with what was learned.
 Its waves are named `eng-0001.<stage>`: that is how its work is found. Spending is the sum of the usage records
-labelled with those waves; with none it reads "unknown".
+labelled with those waves; with none it reads "unknown". `close eng-0001 --check` says what stands in the way and
+writes nothing; `status eng-0001 --indicators` prints seven figures, each with its two numbers, none about a person.
+
+**Who reviews what.** Once the work is accepted, `check` prints ten lines from `data/review-matrix.json`: security
+files, dependencies, personal data, prices, public claims and so on. Each says whether that review is required, and
+its state. A reviewer that took part in the work does not count, and neither does a review older than the last
+committed change. Whether a missing review stops the closing or is only said follows the scale: at `solo` it is said.
+A name in a file proves nothing, so a review counts only when a hook saw that agent write it; without that hook the
+line reads `unverified producer`. A line is a review by a named agent, never an assurance opinion.
+
+**What waits for a person** is in one queue, with the other decisions: a proposal to accept, a review to waive (with
+a reason and a last day), a budget that was passed. `emberdoor decide` answers it. A waiver holds for the state that
+the person saw: a review that was missing and is now blocked is asked again.
 
 How strict this is follows the scale of the project (`engagement.mjs rules`). To change a value, write it in
 `.emberdoor/engagement-rules.json`, for example `{ "intake": "require" }`. A key that nothing reads is an error.
-`overdueDays` has no default: until you set it, the sweep says that it cannot tell which hand-overs are overdue.
-It recognises a reply by who wrote after the question, from the time of the files, so a fresh clone can mislead it.
+List the files where security matters and those of your interface in `securityPaths` and `interfacePaths`: with none,
+those two reviews read `could-not-measure`. An unanswered hand-over is overdue after 7 days (`overdueDays`), and a
+cause is listed when it was in 3 closed engagements (`recurrence`). Those two numbers are our choice, not a measure:
+change them. `reviews.add` and `reviews.remove` change the ten lines, and `rules` prints what was removed.
+The sweep recognises a reply by who wrote after the question, from the time of the files, so a fresh clone can mislead it.
 
 ### Support dates
 

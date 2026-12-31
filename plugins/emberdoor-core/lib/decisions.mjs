@@ -4,7 +4,8 @@
  * THE QUEUE is derived, never written:
  *   question   a handoff.v2 on the blackboard addressed to `user`, status awaiting-reply or blocked;
  *   proposal   an adr.v1 on the blackboard with status proposed;
- *   sign-off   a row of the register sign-offs (registers/sign-offs.json).
+ *   sign-off   a row of the register sign-offs (registers/sign-offs.json);
+ *   engagement, waiver, budget   what an engagement asks its person (lib/engagement-decisions.mjs).
  * An answer holds for its BINDING: kind, place, question, who prepared it, who should read it, the
  * day, and the full SHA-256 of the document (for a proposal or a question: of the whole artifact, and
  * for a question also of every file its hand-over names). The prompt says which files are covered.
@@ -28,6 +29,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { paths } from './emberdoor.mjs';
+import { engagementItems } from './engagement-decisions.mjs';
 import { entry, readBytes, readText, why } from './read-whole.mjs';
 import { confineTarget } from './check-kinds.mjs';
 import { agentNames, checkRows, loadDescriptions, readRows, rowsFile, today } from './registers.mjs';
@@ -40,7 +42,7 @@ export const DECISIONS_FILE = 'decisions.jsonl';
 let loaded;
 const signOffs = () => (loaded ??= JSON.parse(fs.readFileSync(new URL('../registers/sign-offs.json', import.meta.url), 'utf8')));
 const ALMOST = /(?:^|-)sign-?offs?(?:-|$)/;
-const CHOICES = { proposal: ['accept', 'reject'], 'sign-off': ['sign', 'refuse'], question: null };
+const CHOICES = { proposal: ['accept', 'reject'], 'sign-off': ['sign', 'refuse'], question: null, waiver: ['waive'], budget: ['continue', 'hold'] };
 const ANSWERABLE = new Set(['awaiting-reply', 'blocked']);
 const MAX_DEPTH = 6;
 const MAX_TEXT = 2000;
@@ -176,12 +178,13 @@ function fromSignOffs(root, on, unmeasured) {
   });
 }
 
-export function queue(root, on = today()) {
+/** Without `engagements`, only what is on the blackboard and in the register: what an engagement itself reads. */
+export function queue(root, on = today(), { engagements = true } = {}) {
   if (!fs.existsSync(paths(root).base)) return { items: [], waiting: [], unmeasured: ['this project has no .emberdoor directory (run emberdoor init)'] };
   const named = agentNames({ root });
   const { rows, problems } = readDecisions(root, named.agents);
   const unmeasured = [...problems, ...named.problems.map((p) => `the names of the agents in ${clean(path.relative(root, p.file))} ${p.message}`)];
-  const items = [...fromBlackboard(root, unmeasured), ...fromSignOffs(root, on, unmeasured)].map((raw) => {
+  const items = [...fromBlackboard(root, unmeasured), ...fromSignOffs(root, on, unmeasured), ...(engagements ? engagementItems(root, unmeasured) : [])].map((raw) => {
     // The person sees the cleaned text, so the cleaned text is what the answer is bound to.
     const item = { ...raw, subject: clean(raw.subject), question: clean(raw.question), from: clean(raw.from), ...(raw.reader ? { reader: clean(raw.reader) } : {}) };
     const bound = binding(item);
@@ -211,6 +214,8 @@ function answerProblems(item, { choose, by, reason, expires }, on, agents) {
   if (who) out.push(`--by ${who}`);
   if (item.kind === 'sign-off' && isFilled(by) && sameName(by, item.from)) out.push('whoever prepared a document cannot sign it');
   if (['refuse', 'reject'].includes(choose) && !isFilled(reason)) out.push('say why: --reason "..."');
+  if (choose === 'waive' && !isFilled(reason)) out.push('say why it is not needed: --reason "..."');
+  if (choose === 'waive' && expires === undefined) out.push('say until when: --expires YYYY-MM-DD');
   if (expires !== undefined && (!isDate(expires) || isPast(expires, on))) out.push('--expires must be a day that has not passed, as YYYY-MM-DD');
   if ([choose, by, reason].some((t) => typeof t === 'string' && t.length > MAX_TEXT)) out.push(`an answer is at most ${MAX_TEXT} characters; put a longer one in a document`);
   return out;
@@ -225,7 +230,7 @@ function question(item, answer) {
 
 /** Which files the answer holds for. A signature is about one file, and its fingerprint is already on the screen. */
 function covered({ kind, files }) {
-  if (kind === 'sign-off') return '';
+  if (['sign-off', 'waiver', 'budget'].includes(kind)) return '';
   if (!files) return 'This question names no file. The content of any file it speaks of is not covered by your answer: for that, ask for a sign-off.\n';
   return `Your answer holds for these files as they are now:\n${files.map((f) => `  ${f.path}  ${f.sha256 ?? 'not read: your answer does not cover it'}\n`).join('')}Any other file it speaks of is not covered.\n`;
 }
@@ -250,6 +255,7 @@ export async function decide(root, id, given, io) {
   if (!found.length) return { code: 2, message: `nothing with the id ${JSON.stringify(id)} waits for a decision (see emberdoor decisions)` };
   if (found.length > 1) return { code: 2, message: `two things have the id ${id}, so it cannot say which one you mean: change the text of one of them` };
   const [item] = found;
+  if (item.command) return { code: 2, message: `this is answered with its own command: ${item.command}` };
   const { agents, problems } = agentNames({ root });
   if (problems.length) return { code: 2, message: `the names of the agents could not be read, so a name cannot be told from theirs: ${problems.map((p) => p.file).join(', ')}` };
   const wrong = answerProblems(item, given, on, agents);

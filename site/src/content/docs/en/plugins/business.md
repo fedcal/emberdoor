@@ -360,6 +360,23 @@ other words, or whether an estimated time is right. The checks do not add up the
 either. The skill does it with the figures in view. Emberdoor lays out the choice. A person takes it, and
 nothing here is investment, legal or tax advice.
 
+## Engagements: from the request to the closing
+
+Five skills and two agents drive the engagements of `emberdoor-core`
+([what an engagement is](/en/plugins/core/#engagements)). The records, the rules and the refusals are in the core, and
+work without this plugin.
+
+| Step | Skill | Agent it sends out |
+|---|---|---|
+| Is it worth a record, and what is in it | `open-engagement` | `engagement-lead` proposes the scope |
+| Who would work on it | `staff-engagement` | none |
+| Are the reviews done | `review-engagement` | the reviewers of each department, then `engagement-quality-reviewer` for the whole work |
+| What stands in the way of closing it | `close-engagement` | `memory-curator` and `runbook-author` |
+| Where does everything stand | `engagement-status` | none |
+
+None of them accepts, closes, declines or waives: the command refuses that in the shell of an agent. The two agents
+have been checked as files, and have not been measured on real work.
+
 ## The claims file
 
 `/emberdoor-business:grade-evidence <claims.json>` reads a JSON object with a non-empty `claims` array. Each claim has

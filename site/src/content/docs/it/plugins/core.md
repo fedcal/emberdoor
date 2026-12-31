@@ -167,11 +167,13 @@ contratto con valore legale.
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed plan.json   # la richiesta ne merita uno?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" open request.json  # title, request, departments
-node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # che cosa qui non si può fare
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # prima: si può fare qui? dopo: è stato riletto?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # chi ci lavorerebbe
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # fasi, passaggi aperti, spesa
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # avvisi sui documenti regolati
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # passaggi e segnali senza risposta, verifiche scadute
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # che cosa aspetta una persona
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes             # che cosa è andato storto in più incarichi chiusi
 ```
 
 `accept`, `close` e `decline` spettano alla persona nominata nella richiesta. Il comando li rifiuta in una shell
@@ -182,12 +184,28 @@ Un incarico si chiude quando ogni documento da consegnare esiste e mostra gli av
 avvicina, e quando nessun passaggio o domanda è ancora aperto. La chiusura conserva una fotografia,
 `eng-0001.closure.json`, con ciò che si è imparato. Le sue fasi si chiamano `eng-0001.<fase>`: così si ritrova il
 lavoro. La spesa è la somma delle registrazioni d'uso etichettate con quelle fasi; se non ce ne sono, si legge
-"unknown".
+"unknown". `close eng-0001 --check` dice che cosa impedisce la chiusura e non scrive nulla; `status eng-0001
+--indicators` stampa sette misure, ognuna con i suoi due numeri, nessuna su una persona.
+
+**Chi rilegge che cosa.** Dopo l'accettazione, `check` stampa dieci righe prese da `data/review-matrix.json`: file di
+sicurezza, dipendenze, dati personali, prezzi, affermazioni pubbliche e così via. Ognuna dice se quella revisione
+serve, e a che punto è. Chi ha partecipato al lavoro non vale come revisore, e non vale una revisione più vecchia
+dell'ultima modifica registrata in git. Se una revisione che manca ferma la chiusura, o viene solo detta, dipende
+dalla scala: con `solo` viene detta. Un nome scritto in un file non prova nulla: una revisione vale solo se un hook ha
+visto quell'agente scriverla; senza quell'hook la riga dice `unverified producer`. Una riga è la revisione di un
+agente con un nome, mai un giudizio di attestazione.
+
+**Che cosa aspetta una persona** sta in un'unica coda, insieme alle altre decisioni: una proposta da accettare, una
+revisione a cui rinunciare (con un motivo e un ultimo giorno), un budget superato. Si risponde con `emberdoor decide`.
+Una rinuncia vale per lo stato che la persona ha visto: se la revisione mancava e ora è bloccata, la domanda torna.
 
 Il rigore dipende dalla scala del progetto (`engagement.mjs rules`). Per cambiare un valore, scrivilo in
 `.emberdoor/engagement-rules.json`, per esempio `{ "intake": "require" }`. Una chiave che nessuno legge è un errore.
-`overdueDays` non ha un valore predefinito: finché non lo scrivi, il controllo dice che non sa quali passaggi sono in
-ritardo. Riconosce una risposta da chi ha scritto dopo la domanda, dall'ora dei file: un clone appena fatto può ingannarlo.
+Elenca i file dove conta la sicurezza e quelli della tua interfaccia in `securityPaths` e `interfacePaths`: senza,
+quelle due revisioni dicono `could-not-measure`. Un passaggio senza risposta è in ritardo dopo 7 giorni
+(`overdueDays`), e una causa è elencata quando compare in 3 incarichi chiusi (`recurrence`). Questi due numeri sono una
+nostra scelta, non una misura: cambiali. `reviews.add` e `reviews.remove` cambiano le dieci righe, e `rules` stampa che
+cosa è stato tolto. Il controllo riconosce una risposta da chi ha scritto dopo la domanda, dall'ora dei file: un clone appena fatto può ingannarlo.
 
 ### Date di supporto
 

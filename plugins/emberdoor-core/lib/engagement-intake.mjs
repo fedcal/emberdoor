@@ -45,12 +45,15 @@ const tasksOf = (plan) => plan.waves.flatMap((w) => w.tasks);
 const literal = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
 const saysWord = (text, word) => new RegExp(`(^|[^\\p{L}\\p{N}-])${literal(word)}($|[^\\p{L}\\p{N}-])`, 'iu').test(text);
 
+/** The tasks whose words say that something goes out or cannot be undone. */
+export const outwardTasks = (plan) => tasksOf(plan).filter((t) => intakeRules().outward.doing.some((w) => saysWord(t.description, w))).map((t) => t.id);
+
 export function intake(plan, { agents = agentsHere() } = {}) {
   const rules = intakeRules();
   const found = [...new Set(tasksOf(plan).map((t) => t.agent))].map((n) => [n, departmentOf(n, agents)]);
   const all = [...new Set(found.map(([, d]) => d).filter(Boolean))].sort();
   const counted = all.filter((d) => !rules.departments.notCounted.includes(d));
-  const outward = tasksOf(plan).filter((t) => rules.outward.doing.some((w) => saysWord(t.description, w))).map((t) => t.id);
+  const outward = outwardTasks(plan);
   const met = [
     ['departments', counted.length >= rules.departments.atLeast ? counted : []],
     ['outward', outward],
