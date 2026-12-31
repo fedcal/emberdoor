@@ -2,6 +2,7 @@
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { entriesOf } from './folder.mjs';
 
 /** The bytes of a file that holds nothing: NUL, tab, line feed, carriage return, space. */
 const BLANK = new Set([0, 9, 10, 13, 32]);
@@ -9,12 +10,11 @@ const SKIP = new Set(['.godot', '.git', 'node_modules']);
 
 export function snapshot(root) {
   const found = new Map();
-  const walk = (dir) => {
-    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-      if (SKIP.has(e.name)) continue;
-      const full = path.join(dir, e.name);
-      if (e.isDirectory()) walk(full);
-      else if (e.isFile()) {
+  const walk = (dir, above, follow = true) => {
+    for (const { name, full, ...e } of entriesOf(dir, above, follow)) {
+      if (SKIP.has(name)) continue;
+      if (e.isDirectory) walk(full, e.above, follow && !name.startsWith('.'));
+      else if (e.isFile) {
         const content = fs.readFileSync(full);
         found.set(path.relative(root, full).split(path.sep).join('/'), { hash: createHash('sha256').update(content).digest('hex'), blank: content.every((b) => BLANK.has(b)) });
       }

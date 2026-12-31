@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { askAndRecord, isAllowed } from '../lib/consent.mjs';
-import { BANNER, GUT_OK, MARKER, RUN, game, script, tempDir } from './helpers.mjs';
+import { BANNER, GUT_OK, MARKER, RUN, game, script, tempDir, write } from './helpers.mjs';
 
 const check = (g, args = []) => script(RUN, [g.root, ...args], { home: g.home });
 const is = (r, code, reason) => {
@@ -92,6 +92,44 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
     const said = check(game({ files, scenario: { import: { err: "ERROR: Error importing 'res://art/icon.png'.\n" } } }));
     is(said, 1, /Error importing/);
     assert.doesNotMatch(said.out, /earlier run/, 'one fault, said once');
+  });
+  // Godot asks the system what a link leads to (get_next in dir_access_unix.cpp, 4.8), so a linked addon is part of the project.
+  test('3. a failed import inside a linked folder, with no turning in circles', () => {
+    const failed = '[remap]\n\nimporter="texture"\nvalid=false\n';
+    const linked = (files, at = 'addons/kit') => {
+      const kit = tempDir();
+      write(kit, files);
+      const g = game();
+      fs.mkdirSync(path.dirname(path.join(g.root, at)), { recursive: true });
+      fs.symlinkSync(kit, path.join(g.root, at), 'junction');
+      return { ...g, kit };
+    };
+    const broken = { 'icon.png': 'x', 'icon.png.import': failed };
+    is(check(linked(broken)), 1, /Error importing 'res:\/\/addons\/kit\/icon\.png'\. It failed in an earlier run/);
+    is(check(linked({ ...broken, 'project.godot': '' })), 0);
+    is(check(linked({ ...broken, '.gdignore': '' })), 0);
+    is(check(linked(broken, '.kit')), 0);
+    const round = linked(broken);
+    fs.symlinkSync(round.kit, path.join(round.kit, 'again'), 'junction');
+    fs.symlinkSync(path.join(round.root, 'addons'), path.join(round.kit, 'up'), 'junction');
+    fs.symlinkSync(path.join(round.kit, 'nowhere'), path.join(round.kit, 'dead'), 'junction');
+    const r = check(round);
+    is(r, 1, /res:\/\/addons\/kit\/icon\.png/);
+    assert.equal(r.out.match(/Error importing/g).length, 1, r.out);
+  });
+  test('a file that the run changes, makes or deletes inside a linked folder is named too', () => {
+    const kit = tempDir();
+    write(kit, { 'a.txt': 'x', 'b.txt': 'x' });
+    const g = game({ files: { 'addons/kit.txt': '' }, scenario: { run: out(`${MARKER}\n`, { writes: { 'addons/kit/a.txt': 'y', 'addons/kit/c.png.import': 'z' }, removes: ['addons/kit/b.txt'] }) } });
+    fs.symlinkSync(kit, path.join(g.root, 'addons/kit'), 'junction');
+    // Below a hidden folder, which Godot does not read, a link is not followed.
+    write(g.root, { '.tools/here.txt': 'x' });
+    fs.symlinkSync(kit, path.join(g.root, '.tools/kit'), 'junction');
+    const r = check(g);
+    assert.doesNotMatch(r.out, /\.tools/);
+    is(r, 1, /DEFECT .*deleted by this run: addons\/kit\/b\.txt/);
+    assert.match(r.out, /changed by this run: addons\/kit\/a\.txt/);
+    assert.match(r.out, /created by this run: addons\/kit\/c\.png\.import/);
   });
   test('4. no test found, by GUT and by gdUnit4', () => {
     const gut = game({ scenario: { tests: out('\u001b[31m[GUT ERROR]:  \u001b[0mNothing was run.\n') } });

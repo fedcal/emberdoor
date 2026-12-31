@@ -43,6 +43,7 @@ const GAME_CASES = [
   { name: 'scene loses a part', files: { 'main.tscn': LOST }, expect: [1], reason: 'Failed loading resource: res://gone.tscn' },
   { name: 'import fails', files: { 'broken.png': 'not a picture' }, expect: [1], reason: "ERROR: Error importing 'res://broken.png'", recorded: ['--import'] },
   { name: 'import failed in an earlier run', files: { 'broken.png': 'not a picture' }, expect: [1], twice: true },
+  { name: 'import failed in an earlier run, in a linked addon', linked: { 'broken.png': 'not a picture' }, expect: [1], twice: true },
   { name: 'ends early', atFive: 'get_tree().quit()', expect: [2], reason: 'was not printed' },
   { name: 'hangs', atFive: 'while true:\n\t\t\tpass', expect: [2], reason: 'not finished after', seconds: 20 },
   { name: 'crashes', atFive: 'OS.crash("planted crash")', expect: [1] },
@@ -106,6 +107,11 @@ for (const c of [...GAME_CASES, ...testCases]) {
   };
   put(root, files);
   if (c.runner) fs.cpSync(path.join(addons, ADDON[c.runner]), path.join(root, 'addons', ADDON[c.runner]), { recursive: true });
+  if (c.linked) {
+    put(path.join(home, 'kit'), c.linked);
+    fs.mkdirSync(path.join(root, 'addons'));
+    fs.symlinkSync(path.join(home, 'kit'), path.join(root, 'addons', 'kit'), 'junction');
+  }
   record(root, engine, home);
   const check = () => spawnSync(process.execPath, [RUN, root, ...(c.runner ? [] : ['--run-only']), '--json'], { encoding: 'utf8', timeout: 400000, env: { ...process.env, HOME: home, USERPROFILE: home } });
   if (c.twice) check();
