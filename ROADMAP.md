@@ -9666,8 +9666,8 @@ was taken by command on 2026-12-08: the table rows that contain the word DECLINE
 Appendix A of `claude-skills-business.md`, 114 in `claude-skills-engineering.md`, 34 in
 `ecc-agents-commands-rules.md`, 33 in `ecc-platform.md` and 122 in `ecc-skills.md`; 42 in
 `ecc-security-scanner.md` and 23 in `superpowers.md`, which have no Appendix A and were counted
-over the whole file. That is 436 rows before reconciliation. The count is a match on a word, not
-a reading of each verdict: the first box replaces it. The 29 rows of `graphify.md` are not
+over the whole file. That was a match on a word. Counted again on 2026-12-31 by the verdict of each
+row, there are **431**: 68, 114, 34, 32, 122, 40 and 21 (the register, section 7). The 29 rows of `graphify.md` are not
 counted here; they are M109 (D32).
 
 The register also counts 18 requirement rows whose home is "declined (§9)". Those are rows this

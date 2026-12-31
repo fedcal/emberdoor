@@ -376,20 +376,69 @@ These were proposed as requirements and are not planned. The [requirements regis
 
 ### Not yet: what the analyses declined
 
-Seven comparisons with other tools declined 431 rows. They are now 350 requirements, each with an id in
-[section 7 of the register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md). **None of this is built as a result**, and none has acceptance criteria yet. Most have a milestone.
-These groups have none:
+Seven comparisons with other tools declined 431 rows. They are now 350 requirements in
+[section 7 of the register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), each with its reason and its limit. 4 exist already.
+**The 346 below are not built**, and none has acceptance criteria yet. The number after a name is the last part of its
+id, which starts with `REQ-DECL-`. The names are those of the sources.
+
+With no milestone:
 
 | Group | Not yet |
 |---|---|
-| `NEW-PERSONA` | Answers in the voice of a persona or of a panel, a model that grades itself, one score made of many |
-| `NEW-PERSONAL` | Personal productivity, coaching, learning, the home and its network |
-| `NEW-MEDIA` | Making video, slides, images and icons |
-| `NEW-SCRAPE` | Reading web pages by program. No source has been checked for its terms or the law |
-| `NEW-MONEY` | Actions with money: wallets, investments, markets |
-| `NEW-NETWORK` | Checks on network devices |
-| `NEW-RUNTIME` | Other runtimes, control panels and workers on other machines |
-| `NEW-REPO` | Guards against abuse of a repository |
+| `NEW-PERSONA`: Answers in the voice of a persona or of a panel, a model that grades itself, one score made of many | ceo-advisor (002), founder-coach (004), org-health-diagnostic (007), office-hours (010), andreessen (036), roast (044), adversarial-reviewer (072), named-persona-adversarial-review (078), senior-fullstack (080), behuman (083), claude-coach (086), collab-proof (087), grill-me (090), self-eval (102), cs-growth-strategist (105), cs-senior-engineer (107), Content Strategist (112), DevOps Engineer (113), Finance Lead (114), Growth Marketer (115), Product Manager (116), Solo Founder (118), Startup CTO (119), cs-product-analyst (120), cs-product-strategist (121), cs-engineer-grill (124), persona (126), harness-audit scorer (2) (194), agent-self-evaluation (210), ai-first-engineering (212), dev-team (229), team-builder (309) |
+| `NEW-MONEY`: Actions with money: wallets, investments, markets | passive-deal-screener (013), stock-analysis (014), agent-payment-x402 (208), defi-amm-security (228), evm-token-decimals (235), ito-baskets (261), llm-trading-agent-security (270), nodejs-keccak256 (286), prediction-market-oracle-research (291), roundhouse-x402 (301) |
+| `NEW-MEDIA`: Making video, slides, images and icons | cinematic-shot-prompting (016), youtube-full (028), video-content-strategist (029), video-animatic (063), video-beat-board (064), video-conform (065), video-director (066), epic-design (076), demo-video (089), full-page-screenshot (097), blender-motion-state-inspection (215), fal-ai-media (236), frontend-slides (240), ios-icon-gen (260), manim-video (273), remotion-video-creation (298), taste-application (305), taste-distillation (306), taste (307), tasteforge-video (308), ui-demo (313), video-editing (316), videodb (317) |
+| `NEW-PERSONAL`: Personal productivity, coaching, learning, the home and its network | capture (037), deep-work (038), inbox-setup (039), inbox-triage (040), fable-goal (041), meetings (042), monetize (043), swedish-mentor (045), weekly-review (046), meeting-analyzer (047), deepread (057), dossier (058), notebooklm (059), syllabus (062), deep-learning-book (088), chief-of-staff.md (156), homelab-architect.md (160), connections-optimizer (220), homelab-network-readiness (254), homelab-network-setup (255), homelab-pihole-dns (256), homelab-vlan-segmentation (257), homelab-wireguard-vpn (258), messages-ops (275), social-graph-ranker (303), visa-doc-translate (318) |
+| `NEW-SCRAPE`: Reading web pages by program. No source has been checked for its terms or the law | browser-automation (095), data-scraper-agent (226), superpowers-chrome (344) |
+| `NEW-RUNTIME`: Other runtimes, control panels and workers on other machines | agent-launcher (127), pm2.md (170), sessions.md (174), pre:bash:auto-tmux-dev (181), pre:bash:tmux-reminder (182), control pane server and actions (16) (196), external bridges (11) (198), ecc2/ (17 Rust source files, 21 dependencies) (200), schema: state-store (1) (202), agent-runtime-gateway-smoke-test (209), agentic-os (211), autonomous-agent-harness (213), dmux-workflows (230), ito-compute (262), ito-inference (263), ito-training (264), nasiko-control-plane (281), terminal-opener (310), superpowers-lab (346), claude-session-driver (349) |
+| `NEW-NETWORK`: Checks on network devices | cisco-ios-patterns (217), netmiko-ssh-automation (282), network-bgp-diagnostics (283), network-config-validation (284), network-interface-health (285) |
+| `NEW-REPO`: Guards against abuse of a repository | scripts/ci/issue-submission-guard.js (327), scripts/ci/pr-burst-guard.js (328) |
+| Files of a source in which we found no capability | content-creator (018), sample-text-processor (103), CLAUDE.md (106), README.md (117), standards/CLAUDE (128), templates/CLAUDE (129), audit/pm-product-agentic-2026-07 (130), audit/productivity-2026-07 (131), check_dual_publish.py (132), check_model_freshness_allowlist.txt (133), docs_hooks.py (135), docs_nav_labels.json (136), docs_start_here.json (137), export_hero.py (138), sync_skill_bundles.py (144), hookify-help.md (165), prp-pr.md (173), post:bash:dispatcher (189), maintainer operations audits (8) (195), release and community (7) (197), shared library (9) (199), schema: package-manager (1) (203), manifests: install-assets/\* (3) (204), ecc-tools-cost-audit (231), finance-billing-ops (237), hermes-imports (251), nanoclaw-repl (280), scripts/lint-shell.sh (ShellCheck/shfmt on changed scripts) (337), scripts/package-codex-plugin.sh, scripts/sync-to-codex-plugin.sh (338), scripts/render-antigravity-logo.sh (339), superpowers-dev (348) |
+
+With a milestone proposed, which nobody has confirmed:
+
+| Milestone | Not yet |
+|---|---|
+| M04 | hooks/run-hook.cmd polyglot launcher (331) |
+| M06 | auto-update.md (163) |
+| M32 | okr (125) |
+| M35 | skills/security-bounty-hunter (322), skills/web-perimeter-owasp-2025-audit (324) |
+| M45 | landing-page-generator (034), saas-scaffolder (035), rules/react/security.md (321) |
+| M48 | fsharp-testing (241) |
+| M49 | kotlin-exposed-patterns (265), mybatis-patterns (279) |
+| M52 | apple-hig-expert (033), foundation-models-on-device (239), liquid-glass-design (269) |
+| M53 | compose-multiplatform-patterns (219) |
+| M66 | plan-canvas.md (169), ecc_dashboard.py (1) (206) |
+| M70 | browserstack (068), testrail (071), email-template-builder (074), stripe-integration-expert (081), docs-lookup.md (157), insaits-security-monitor (193), codehealth-mcp (218), mailtrap-email-integration (272), nutrient-document-processing (287) |
+| M88 | caveman (085), token-card.md (177), token-budget-advisor (312) |
+| M96 | scripts/lib/hook-flags.js (330) |
+| M97 | pre:bash:git-push-reminder (183), pre:bash:commit-quality (184), post:session-activity-tracker (188) |
+| M98 | aside.md (161), stop:format-typecheck (186), conventional-commit-review (223), git-workflow (243) |
+| M100 | post:bash:pr-created (190), post:bash:build-complete (191) |
+| M101 | git-worktree-manager (099), monorepo-navigator (101) |
+| M102 | llm-wiki (093), skillopt-sleep (094), evolve.md (164), instinct-export.md (166), instinct-import.md (167), projects.md (171), promote.md (172), skill-create.md (175), continuous-learning-v2 (222), private-journal-mcp (350) |
+| M103 | workflow-builder (104), prompt-optimizer (293), repo-scan (299), anthropic-best-practices.md (vendored guidance) (334), superpowers-developing-for-claude-code (347) |
+| M104 | boost-asio-pro (084), harmonyos-app-resolver.md (159), arkts/coding-style.md (178), common/patterns.md (179), perl/coding-style.md (180), post:edit:console-warn (187), post:quality-gate (192), bengali-nlp (214), content-hash-cache-pattern (221), error-handling (233), generating-python-installer (242), hexagonal-architecture (252), laravel-plugin-discovery (266), perl-security (289), tinystruct-patterns (311), ui-to-vue (314), windows-desktop-e2e (319) |
+| M105 | cross-eval (008), hivemind (091), codex-install.bat (134), openclaw-install.sh (139), sync-codebuff-skills.py (140), sync-hermes-skills.py (141), sync-vibe-skills.py (142), sync_agents_marketplace.py (143), tessl_review_parse.py (145), vibe-install.sh (146), harness:antigravity (147), harness:aider (148), harness:kilocode (149), harness:windsurf (150), harness:augment (151), harness:openclaw (152), harness:hermes (153), harness:vibe (154), harness:codebuff (155), astra-review.md (162), multi-backend.md (168), skill-host-compat.md (176), src/llm/ (24 Python files) (201), manifest: pi-core.json (1) (205), agent-eval (207), council-multi-model (224), deepseek-harness-setup (227), openclaw-persona-forge (288), Single-shape JSON emission per harness (332), hooks-cursor.json (333), docs/porting-to-a-new-harness.md (3 shapes, acceptance test) (336), OpenCode in-process injector (.opencode/plugins/superpowers.js, … (340), pi extension (.pi/extensions/superpowers.ts; injects into every … (341), Hermes plugin (.hermes-plugin/__init__.py; fails loudly when no … (342), Tool-mapping references for pi, Antigravity, Hermes, Muse, Codex, … (343) |
+| M107 | flowcharts.md, graphviz-conventions.dot, render-graphs.js (335) |
+| M115 | senior-computer-vision (079), kubernetes-operator (092), flox-environments (238), platform-factory (290), pytorch-patterns (294), recsys-pipeline-architect (296), uncloud (315) |
+| M116 | cloud-security (073), threat-detection (082), leanrea (268), scripts/hooks/insaits-security-monitor.py + wrapper (326) |
+| M118 | google-workspace-cli (067), ms365-tenant-manager (077), google-workspace-ops (246) |
+| M119 | intl-expansion (005), competitive-matrix (123) |
+| M120 | culture-architect (003), interview-system-designer (100) |
+| M126 | ma-playbook (006) |
+| M127 | general-counsel-advisor (001), gc-review (009), patent (060), esign-field-placement (234), master-agreement-generator (274) |
+| M128 | aeo (015), cold-email (017), content-humanizer (019), content-production (020), copy-editing (021), copywriting (022), email-sequence (023), free-tool-strategy (024), marketing-ideas (025), marketing-psychology (026), social-content (027), landing (030), linkedin-content (031), cs-aeo (108), cs-content-creator (109), cs-demand-gen-specialist (110), cs-webinar-marketer (111), elements-of-style (345) |
+| M129 | linkedin-engagement (032), lead-intelligence (267) |
+| M131 | market-research (056), pulse (061) |
+| M132 | carrier-relationship-management (216), customs-trade-compliance (225), energy-procurement (232), inventory-demand-planning (259), logistics-exception-management (271), production-scheduling (292), quality-nonconformance (295), returns-reverse-logistics (300) |
+| M133 | fda-qsr-audit-prep (011), iso13485-audit-prep (012), medical-device-software (048), fda-consultant-specialist (049), mdr-745-specialist (050), qms-audit-expert (051), quality-manager-qms-iso13485 (052), regulatory-affairs-head (053), risk-management-specialist (054), clinical-research (055), cs-quality-regulatory (122), healthcare-cdss-patterns (247), healthcare-emr-patterns (248), healthcare-eval-harness (249), healthcare-phi-compliance (250), hipaa-compliance (253), scientific-pkg-gget (302) |
+| M134 | embedded-iot-mentor (075) |
+| M140 | migrate (069), report (070), regex-vs-llm-structured-text (297) |
+| M151 | post:edit:design-quality-check (185), motion-advanced (276), motion-foundations (277), motion-patterns (278) |
+| M154 | scripts/release-approval-gate.js (329) |
+| M184 | game-universe-studio (098), gdscript-reviewer.md (158), godot-patterns (244), godot-testing (245) |
+| M187 | story-lifecycle (304) |
 
 ## What Emberdoor is not
 

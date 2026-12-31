@@ -76,12 +76,15 @@ describe('the declined rows of the seven analyses', () => {
     }
   });
   for (const loc of ['en', 'it']) {
-    test(`${loc}: the limits page lists every group as not yet`, () => {
+    test(`${loc}: the limits page lists each one as not yet, until it is built`, () => {
       const page = read('site', 'src', 'content', 'docs', loc, 'start', 'limits.md');
       const at = page.indexOf(loc === 'en' ? '\n### Not yet: what the analyses declined' : '\n### Non ancora: ciò che le analisi avevano rifiutato');
       assert.notEqual(at, -1);
-      const listed = page.slice(at, page.indexOf('\n## ', at)).match(/`NEW-[A-Z]+`/g) ?? [];
-      assert.deepEqual([...listed].sort(), labels.map((l) => l[0]).sort());
+      const list = page.slice(at, page.indexOf('\n## ', at));
+      const listed = [...list.matchAll(/\((\d{3})\)(?=, | \|)/g)].map((m) => `REQ-DECL-${m[1]}`);
+      assert.deepEqual(listed.sort(), rows.filter((r) => !r[6].startsWith('exists')).map((r) => r[0]));
+      assert.ok(list.includes(`**${loc === 'en' ? 'The' : 'I'} ${listed.length} `));
+      for (const l of labels) assert.ok(list.includes(l[0]), l[0]);
     });
   }
 });
