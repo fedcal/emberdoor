@@ -167,6 +167,11 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   const push = (run) => runs.push(late ? { ...run, problem: run.problem ?? 'it starts later or again, and nobody knows whether that is inside the hours of the permission: start it when it is due' } : run);
   /** `script`: the name is that of a file with the ending of a script, which may be somebody's own. */
   const add = (spec, args, script = false) => {
+    if (spec.reads === 'args') {
+      const words = args.map(resolve);
+      push({ program: spec.name, problem: null, args: words.map((a) => ({ text: unmark(a).replaceAll(SUBST, '(...)'), open: dialect ? expands(a, dialect) : isOpen(a) })), shown: shell.withoutSecrets([spec.name, ...words.map((a) => unmark(a).replaceAll(SUBST, '(...)'))].join(' ')).slice(0, 1000) });
+      return;
+    }
     const got = targetsOf(spec, args.map(unmark));
     if (got.harmless) return;
     const other = args.find((a) => expands(a, dialect));
@@ -241,7 +246,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     // zsh reads =nmap as the path of nmap.
     const head = unmark(first).replace(/^=(?=\w)/, '');
     const spec = programOf(head, programs);
-    if (spec) { if (!isOwn(head, spec)) add(spec, args, withoutEnding(head) !== head); return; }
+    if (spec) { if (!isOwn(head, spec)) add(spec, args, withoutEnding(head) !== head); if (spec.reads !== 'args') return; }
     if (head === '[' || head === '[[') return;
     // PowerShell: `$x = "nmap"` and `$_ -match "nmap"` are values, `$x = nmap 192.0.2.5` is a run.
     if (dialect && args[0] === '=') { if (args.length > 2) words(args.slice(1), depth, input); return; }
@@ -288,7 +293,10 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   }
 
   /** A file of commands: judged only when this command writes it, or when it is the input under another name. */
-  function scriptOf([file], input, depth) {
+  function scriptOf([file, ...args], input, depth) {
+    // `bash scripts/deploy.sh`: only who lists its own commands lists a script by its name.
+    const spec = file === undefined ? undefined : programOf(unmark(file), programs);
+    if (spec?.reads === 'args') add(spec, args);
     if (file === undefined || IS_INPUT.test(file)) evaluateInput(input, depth);
     else if (file.includes(SUBST) || file.includes('${X}')) unread('', 'it runs the output of another command');
     else if (written.has(unmark(file).split('/').at(-1))) unread('', 'it runs a file that this same command writes');
@@ -441,7 +449,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const spec = isScript ? programOf(plain[at], programs) : undefined;
     const runner = plain[at - 1] === '-m' && Object.hasOwn(RUNNERS, plain[at]) ? RUNNERS[plain[at]] : null;
     if (runner) scriptBehind(runner, args.slice(at + 1), depth, input);
-    else if (spec) add(spec, args.slice(at + 1), own !== plain[at]); else if (plain[at - 1] !== '-m') scriptOf([args[at]], input, depth);
+    else if (spec) add(spec, args.slice(at + 1), own !== plain[at]); else if (plain[at - 1] !== '-m') scriptOf(args.slice(at), input, depth);
   }
 
   /** `coverage run sqlmap.py`, `python3 -m pdb -c continue sqlmap.py`: past the options of what runs the script. */

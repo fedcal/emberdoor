@@ -4,7 +4,7 @@
  *
  *   gateTools                          the readers of the kernel that lib/test-authorization/ is given
  *   gateRegisters()                    their descriptions, for a register of another plugin that points at them
- *   readGateRegister(id, opts)         one of the two registers of permissions, from the description this plugin ships
+ *   readGateRegister(id, opts)         one of the registers the gates read, from the description this plugin ships
  *   judgePlannedTest(test, opts)       judgePlanned, with `unsure` on each reason that means "could not tell"
  *   authorizationOf(row)               a row of test-authorisations as the contract test-authorization.v1
  *   shownByHand(command)               a command a person typed, without its secrets
@@ -38,7 +38,7 @@ export { auditFile } from './test-authorization/gate-switch.mjs';
 export { authorizationOf } from './test-authorization/contract.mjs';
 export { covers, parseExclusion, parseTarget } from './test-authorization/targets.mjs';
 
-const GATE_REGISTERS = Object.freeze(['test-authorisations', 'security-tests']);
+const GATE_REGISTERS = Object.freeze(['test-authorisations', 'security-tests', 'production-changes']);
 
 /** The descriptions are read from this plugin itself: a project cannot bring its own, and no setting can switch them off. */
 export const gateRegisters = () => new Map(GATE_REGISTERS.map((name) => {

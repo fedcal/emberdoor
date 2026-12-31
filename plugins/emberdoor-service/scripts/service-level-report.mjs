@@ -65,10 +65,13 @@ export const run = checkScript({
   const objectives = judgeObjectives(wanted, services);
   const promised = read('services').rows;
   const documentsOf = (id) => promised.filter((p) => String(p.id).trim().toLowerCase() === id).flatMap((p) => p.objectives ?? []);
+  // The gate on production commands lets an emergency through without an agreement, so the owner sees here how often that happened.
+  const changes = read('production-changes');
+  const emergencies = changes.file ? changes.rows.filter((r) => r.kind === 'emergency' && kernel.instant(r.opensAt) >= from && kernel.instant(r.opensAt) <= to).map((r) => String(r.id)) : null;
   const quiet = objectives.filter((o) => !services.some((s) => s.service === o.service.trim().toLowerCase()));
   const day = (ms) => new Date(ms).toISOString().slice(0, 10);
-  return { unmeasured: undated.length ? [`no opening time: ${undated.join(', ')}`] : [], extra: { from: day(from), to: day(to), newestItem: day(newest), services, objectives },
-    lines: [`From ${day(from)} to ${day(to)}. Newest item in the file: ${day(newest)}`, ...(services.length ? services.flatMap((s) => lineOf(s, objectives, documentsOf(s.service))) : ['no incident and no change recorded in this period: no-occurrence']), ...quiet.map((o) => `${o.service}:\n${objectiveLine(o)}`)] };
+  return { unmeasured: undated.length ? [`no opening time: ${undated.join(', ')}`] : [], extra: { from: day(from), to: day(to), newestItem: day(newest), services, objectives, ...(emergencies ? { emergencyChanges: emergencies } : {}) },
+    lines: [`From ${day(from)} to ${day(to)}. Newest item in the file: ${day(newest)}`, ...(services.length ? services.flatMap((s) => lineOf(s, objectives, documentsOf(s.service))) : ['no incident and no change recorded in this period: no-occurrence']), ...quiet.map((o) => `${o.service}:\n${objectiveLine(o)}`), ...(emergencies ? [`emergency changes: ${emergencies.length}${emergencies.length ? ` (${emergencies.join(', ')})` : ''}`] : [])] };
 });
 
 if (startedDirectly(import.meta.url)) process.exitCode = await startCheck(run);

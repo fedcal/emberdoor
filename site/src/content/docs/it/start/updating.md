@@ -181,6 +181,8 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recor
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PostToolUse hook

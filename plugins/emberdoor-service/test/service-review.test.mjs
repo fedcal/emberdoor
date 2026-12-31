@@ -45,6 +45,17 @@ const incident = (id, opened, response, restored, more = {}) => item(id, ['incid
 const T = (m) => new Date(Date.parse('2026-12-10T10:00:00Z') + m * 60_000).toISOString();
 const tell = (items, review = REVIEW, hours = 'always', registers = {}) => ask(report, ['--root', project({ 'items.json': items, '.emberdoor/config.json': { service: { review, hours } } }, registers), '--file', 'items.json']);
 
+test('an emergency change is counted, and no register of changes gives no figure', async () => {
+  const row = (id, kind, opensAt) => ({ id, target: 'shop', what: 'a', why: 'b', kind, reason: 'c', opensAt, closesAt: T(9e4), askedBy: 'Alan Example', state: 'done' });
+  const items = [incident('#1', T(0), T(10), T(60))];
+  const r = await tell(items, REVIEW, 'always', { 'production-changes': [row('change-1', 'emergency', T(0)), row('change-2', 'planned', T(0)), row('change-3', 'emergency', '2026-10-01T10:00:00Z')] });
+  assert.deepEqual(r.emergencyChanges, ['change-1']);
+  assert.match(r.plain, /emergency changes: 1 \(change-1\)/);
+  const none = await tell(items);
+  assert.equal(none.emergencyChanges, undefined);
+  assert.doesNotMatch(none.plain, /emergency changes/);
+});
+
 test('each figure has the number of cases behind it, and an incident with no end is left out and named', async () => {
   const r = await tell([incident('#1', T(0), T(10), T(60)), incident('#2', T(100), T(130), T(300)), incident('#3', T(200), T(205), undefined, { state: 'in-progress' }),
     incident('#4', '2026-10-01T10:00:00Z', T(0), T(0)), incident('#5', T(0), T(1), T(2), { state: 'cancelled' }), item('#6', ['change', 'service:shop'], T(-600), { closedAt: T(-30) }), item('#7', ['change', 'service:shop'], T(-9000), { closedAt: T(-8000) })]);

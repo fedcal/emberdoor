@@ -24,14 +24,16 @@ describe('gate benign corpus', () => {
     assert.equal(rejected, 0);
   });
 
-  test('emberdoor gates corpus prints the rate with its denominator per gate, and counts the one known false block', () => {
+  test('emberdoor gates corpus prints the rate with its denominator per gate, and counts the three known false blocks', () => {
     const r = spawnSync('node', [CLI, 'gates', 'corpus'], { encoding: 'utf8', cwd: HERE });
     // Inline code that only prints the config path (emberdoor-config-write-6): blocked since the
     // exemption was removed (M100 re-review N2). The corpus keeps the case, so the rate shows it.
     assert.equal(r.status, 1, r.stdout + r.stderr);
     assert.match(r.stdout, /emberdoor-config-write: 1\/6 blocked/);
     assert.match(r.stdout, /rm-recursive-force: 0\/6 blocked, false-block rate 0\.0%/);
-    assert.match(r.stdout, new RegExp(`all gates: 1/${entries.length} blocked`));
+    // A branch or a task held in a variable: the gate cannot tell, so it asks. Both stay in the corpus, so the rate shows them (M117).
+    assert.match(r.stdout, new RegExp(`production-change: 2/${entries.filter((e) => e.gate === 'production-change').length} blocked`));
+    assert.match(r.stdout, new RegExp(`all gates: 3/${entries.length} blocked`));
   });
 
   test('exit 0 when no benign command is blocked, 1 when one is, 2 when the corpus is unreadable', () => {
@@ -57,5 +59,5 @@ describe('gate benign corpus', () => {
 test('review F6: each rate prints its Wilson interval and the corpus states its coverage', () => {
   const text = render({ rows: [{ gate: 'db-drop', blocked: 0, total: 4 }], total: 4, blockedTotal: 0 });
   assert.match(text, /db-drop: 0\/4 blocked, false-block rate 0\.0% \(95% interval 0-49%\)/);
-  assert.match(text, /Coverage: the corpus holds commands for the guard-bash rules only/);
+  assert.match(text, /Coverage: the corpus holds commands for the guard-bash rules and for production-change/);
 });

@@ -234,6 +234,7 @@ un'impostazione sconosciuta, e lo è anche una chiave dichiarata il cui plugin �
 | `service.hours` | `string or object` | `emberdoor-service` | `scripts/service-level-report.mjs` | `config.json: "service.hours" must be a string or an object, got null — declared by emberdoor-service` |
 | `service.liveVerify` | `object` | `emberdoor-service` | `scripts/live-verify.mjs` | `config.json: "service.liveVerify" must be an object, got null — declared by emberdoor-service` |
 | `service.targets` | `object` | `emberdoor-service` | `scripts/live-verify.mjs` | `config.json: "service.targets" must be an object, got null — declared by emberdoor-service` |
+| `service.changeGate` | `object` | `emberdoor-service` | `emberdoor-core/hooks/guard-change.mjs` | `config.json: "service.changeGate" must be an object, got null — declared by emberdoor-service` |
 | `support.experience` | `object` | `emberdoor-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by emberdoor-support` |
 | `support.assistant` | `object` | `emberdoor-support` | `scripts/check-assistant.mjs` | `config.json: "support.assistant" must be an object, got null — declared by emberdoor-support` |
 | `sustainability.factorsFile` | `string` | `emberdoor-sustainability` | `scripts/emissions-inventory.mjs` | `config.json: "sustainability.factorsFile" must be a string, got null — declared by emberdoor-sustainability` |

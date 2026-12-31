@@ -82,5 +82,9 @@
   "announce-test-authorization.mjs": {
     "en": "Says which written permission for active tests is open and until when, or that the gate on active tests is off, since when and why. Silent otherwise.",
     "it": "Dice quale permesso scritto per test attivi è aperto e fino a quando, o che il gate sui test attivi è spento, da quando e perché. Altrimenti tace."
+  },
+  "guard-change.mjs": {
+    "en": "Off until the project lists its own commands that change production. Then it asks before such a command runs when no agreed change in the register `production-changes` names its target and is inside its time; on a skill's injected command it refuses instead of asking.",
+    "it": "Spento finché il progetto non elenca i propri comandi che cambiano la produzione. Da allora chiede conferma prima di un comando simile quando nessuna modifica concordata nel registro `production-changes` nomina il suo bersaglio ed è nel suo orario; su un comando iniettato da una skill rifiuta invece di chiedere."
   }
 }

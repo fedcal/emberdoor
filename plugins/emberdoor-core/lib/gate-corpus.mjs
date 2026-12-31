@@ -1,7 +1,7 @@
 /**
  * Benign corpus per blocking gate (ROADMAP M100, REQ-ECCP-033): commands that look like the thing
  * a gate guards against and are ordinary work. `emberdoor gates corpus` runs every one through the
- * real guard-bash hook in a throwaway project and prints, per gate, how many were blocked out of
+ * real hook of its gate in a throwaway project and prints, per gate, how many were blocked out of
  * how many: the false-block rate WITH its denominator. A gate default is not raised to `block`
  * without this figure (ROADMAP M100).
  *
@@ -18,7 +18,14 @@ import { wilson } from './gate-labels.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CORPUS_FILE = path.join(HERE, '..', 'data', 'gate-benign-corpus.jsonl');
-const HOOK = path.join(HERE, '..', 'hooks', 'guard-bash.mjs');
+const hook = (name) => path.join(HERE, '..', 'hooks', name);
+/** guard-change is off until a project lists its own commands: it is measured with this list, and with no agreed change. */
+const PRODUCTION = [
+  { command: 'kubectl apply', target: 'shop', when: ['shop-prod'], unless: ['--dry-run=client'] }, { command: 'terraform apply', target: 'network' }, { command: 'npm run deploy:prod', target: 'shop' },
+  { command: 'git push', target: 'shop', when: ['main'], unless: ['--dry-run'] }, { command: 'docker compose up', target: 'shop', when: ['prod', 'prod.example.com'] }, { command: 'rsync', target: 'shop', when: ['prod'] },
+];
+/** The hook that holds a gate, when it is not guard-bash, and a command it must stop: with that one passing, the figure would mean nothing. */
+const ELSEWHERE = { 'production-change': { hook: hook('guard-change.mjs'), control: 'npm run deploy:prod' } };
 const GATE_ID = /^[a-z0-9][a-z0-9-]{0,63}$/;
 
 /** Parse the corpus: `{ entries, rejected }`. An entry is `{ id, gate, command }`. */
@@ -36,9 +43,9 @@ export function parseCorpus(text) {
   return { entries, rejected };
 }
 
-/** Run one command through guard-bash in `root`; true when the hook blocked or asked. */
-function blocked(root, command) {
-  const r = spawnSync(process.execPath, [HOOK], {
+/** Run one command through the hook of its gate in `root`; true when the hook blocked or asked. */
+function blocked(root, command, gate) {
+  const r = spawnSync(process.execPath, [ELSEWHERE[gate]?.hook ?? hook('guard-bash.mjs')], {
     input: JSON.stringify({ cwd: root, hook_event_name: 'PreToolUse', tool_name: 'Bash', tool_input: { command } }),
     encoding: 'utf8', cwd: root, timeout: 20_000,
   });
@@ -55,15 +62,16 @@ export function measure(entries) {
     fs.mkdirSync(path.join(root, '.git'));
     const state = path.join(root, `.${'emberdoor'}`);
     fs.mkdirSync(state);
-    fs.writeFileSync(path.join(state, 'config.json'), '{"hookTiming":false}');
+    fs.writeFileSync(path.join(state, 'config.json'), JSON.stringify({ hookTiming: false, service: { changeGate: { enabled: true, commands: PRODUCTION } } }));
     // Positive control: a command every install must block. If it passes, the hook is not judging
     // anything and a 0 false-block rate would be meaningless.
     if (!blocked(root, ['git', 'push', '--force', 'origin', 'main'].join(' '))) throw new Error('control not blocked');
+    for (const [gate, { control }] of Object.entries(ELSEWHERE)) if (entries.some((e) => e.gate === gate) && !blocked(root, control, gate)) throw new Error(`control of ${gate} not blocked`);
     const by = new Map();
     for (const e of entries) {
       const row = by.get(e.gate) ?? { gate: e.gate, blocked: 0, total: 0 };
       row.total += 1;
-      if (blocked(root, e.command)) row.blocked += 1;
+      if (blocked(root, e.command, e.gate)) row.blocked += 1;
       by.set(e.gate, row);
     }
     const rows = [...by.values()].sort((a, b) => a.gate.localeCompare(b.gate));
@@ -82,7 +90,7 @@ export function render(m) {
     'Emberdoor gate benign corpus: benign commands blocked / benign commands tried, per gate',
     ...m.rows.map((r) => `${r.gate}: ${r.blocked}/${r.total} blocked, false-block rate ${pct(r.blocked, r.total)}${ci(r.blocked, r.total)}`),
     `all gates: ${m.blockedTotal}/${m.total} blocked, false-block rate ${pct(m.blockedTotal, m.total)}${ci(m.blockedTotal, m.total)}`,
-    'Coverage: the corpus holds commands for the guard-bash rules only; secret:*, connector-approver, unreadable-input, runtime-unsupported, verify-before-claiming and command-too-long have no benign corpus.',
+    'Coverage: the corpus holds commands for the guard-bash rules and for production-change, measured with an example list of commands; secret:*, connector-approver, unreadable-input, runtime-unsupported, verify-before-claiming and command-too-long have no benign corpus.',
     'A gate default is not raised to block without this figure. A small denominator is a wide interval, not a guarantee.',
   ].join('\n');
 }

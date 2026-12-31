@@ -35,9 +35,8 @@
  *  - It follows no name to its address, and judges the folder of the session, not one that a `cd` in the command leads to.
  *  - While it is off it records and does not refuse. Node standard library only.
  */
-import path from 'node:path';
-
 import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
+import { NoRecord, plain, writeRuns } from '../lib/run-lines.mjs';
 import { findRuns, mayStart, wholeNames } from '../lib/test-authorization/command-runs.mjs';
 import { withoutQuery } from '../lib/test-authorization/program-words.mjs';
 import { loadPrograms } from '../lib/test-authorization/programs.mjs';
@@ -51,7 +50,6 @@ const WAY = 'What to do: write the permission and the planned test in the regist
 const OWN_SCRIPT = ' If this is a script of your own and not that program, give it another name.';
 const WAY_TOO_LARGE = 'What to do: split it into shorter commands, each is judged by itself, and write a long text to a file with the Write tool. This is about the size of the command, not about a permission: it is refused also when the permission is there. Do not write the command another way to pass it.';
 const WAY_NO_RECORD = 'What to do: free space on the disk, or give back the right to write to that file and its folder, or put a plain file where a link or a folder stands; then give the command again. No active test runs without its line in the record, also while this gate is switched off. This says nothing about the permission.';
-const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2066-\u2069]+/g, ' ');
 
 async function stdin() {
   const parts = [];
@@ -75,27 +73,8 @@ function readInput(raw) {
   return typeof call?.command === 'string' ? { input, command: call.command } : { input, problem: 'hook input was unreadable: it holds no command' };
 }
 
-/** The record could not be written: the reason is on the disk, not in the gate and not in the permission. */
-class NoRecord extends Error {}
-
-/** One line for each run. `now` is the moment the command was let through, not the one it ended. */
-function record({ tools, auditFile }, { root, base }, input, runs, now, extra) {
-  const file = auditFile(base);
-  const word = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
-  // One write for all: a line for each of thousands of runs must not take the time of thousands of writes.
-  const lines = runs.map((run) => `${JSON.stringify({
-      ts: now.toISOString(), agent: word(input.agent_type) ?? 'main', agentId: word(input.agent_id), sessionId: word(input.session_id),
-      class: 'outward', tool: word(input.tool_name), action: plain(run.shown), target: run.targets.map(withoutQuery).join(' ') || null,
-      source: 'test-authorization-gate', phase: 'pre', outcome: 'let-through', program: run.program, category: run.category, ...extra(run),
-  })}\n`);
-  try {
-    tools.safeMkdir(root, path.dirname(file));
-    tools.safeAppend(root, file, lines.join(''));
-  } catch (e) {
-    const why = /^E[A-Z]+$/.test(e?.code ?? '') ? e.code : 'it is not a plain file, or its folder is not a plain folder';
-    throw new NoRecord(`its line could not be written in the record ${path.relative(root, file)} (${why})`);
-  }
-}
+const record = ({ tools, auditFile }, { root, base }, input, runs, now, extra) => writeRuns({ tools, root, file: auditFile(base), source: 'test-authorization-gate' }, input,
+  runs.map((run) => ({ shown: run.shown, target: run.targets.map(withoutQuery).join(' ') || null, run })), now, ({ run }) => ({ program: run.program, category: run.category, ...extra(run) }));
 
 /** What was not read whole: nothing when no listed program is in it as a word of its own, so that "hydrate" is no program. */
 function notRead(command, programs, why, short) {

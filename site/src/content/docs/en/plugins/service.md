@@ -106,4 +106,44 @@ are away. A clean check does not say the evidence is good enough.
 
 Each answers 0 when there is nothing to correct and 2 when it could not measure. The last two answer 1 with findings.
 
-Not there yet: the gate that asks for a change record before a command in production.
+## Ask before a change in production
+
+`emberdoor-core` has a gate for this, `guard-change`. It is off until you switch it on and list your own commands:
+
+```json title=".emberdoor/config.json"
+{
+  "service": {
+    "changeGate": {
+      "enabled": true,
+      "commands": [
+        { "command": "kubectl apply", "target": "shop", "when": ["shop-prod"], "unless": ["--dry-run=client"] },
+        { "command": "npm run deploy:prod", "target": "shop" }
+      ]
+    }
+  }
+}
+```
+
+| Key | What to write |
+|---|---|
+| `command` | the program and the words that make it a change |
+| `target` | the name of the system, as you write it in the register `production-changes` |
+| `when` | words of which one stands in the command when it is about production. Leave it out and every such command counts |
+| `unless` | words with which the command changes nothing |
+
+Write each change in the register `production-changes`: what and why, the way back, from when until when, who asked and who
+agreed. `emberdoor.mjs register show production-changes` lists the fields, `register example` prints a first row.
+
+- With an agreed change that names the target and is inside its time, the command runs, and one line with the id of the change goes to
+  `.emberdoor/audit/actions.jsonl`.
+- Without one, Claude Code asks you, and the question says what is missing. Where nobody can answer (`claude -p`, a command that a skill
+  injects), the command is refused.
+- An emergency needs a row with the kind `emergency`, the state `open`, a time and a reason, and no agreement. `service-level-report.mjs`
+  counts these rows as `emergency changes`.
+
+What it does not see: a command you did not list, what a script or a task runs inside, a renamed program, and the context a tool
+chose before, unless you leave `when` out. When the word that decides stands in a variable, it asks. It compares what is written
+down, and whoever can write in the project can write a change.
+
+`emberdoor.mjs gates corpus` prints how often it asks for nothing: with its example list of commands, 2 of 27 ordinary commands, both with a
+branch or a task in a variable. Your own list gives another figure.

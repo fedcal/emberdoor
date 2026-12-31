@@ -50,3 +50,30 @@
 {"id":"project-folder-removal-2","gate":"project-folder-removal","command":"mv docs/a.md docs/b.md"}
 {"id":"project-folder-removal-3","gate":"project-folder-removal","command":"rmdir empty"}
 {"id":"project-folder-removal-4","gate":"project-folder-removal","command":"cp -r docs ../copy"}
+{"id":"production-change-1","gate":"production-change","command":"kubectl get pods --context shop-prod"}
+{"id":"production-change-2","gate":"production-change","command":"kubectl logs deploy/web --context shop-prod"}
+{"id":"production-change-3","gate":"production-change","command":"kubectl diff -f web.yaml --context shop-prod"}
+{"id":"production-change-4","gate":"production-change","command":"kubectl apply -f web.yaml --context shop-staging"}
+{"id":"production-change-5","gate":"production-change","command":"kubectl apply --dry-run=client -f web.yaml --context shop-prod"}
+{"id":"production-change-6","gate":"production-change","command":"terraform plan -out=tfplan"}
+{"id":"production-change-7","gate":"production-change","command":"terraform fmt -check"}
+{"id":"production-change-8","gate":"production-change","command":"terraform show tfplan"}
+{"id":"production-change-9","gate":"production-change","command":"npm run deploy:staging"}
+{"id":"production-change-10","gate":"production-change","command":"npm run build"}
+{"id":"production-change-11","gate":"production-change","command":"npm test -- --grep deploy"}
+{"id":"production-change-12","gate":"production-change","command":"echo 'then: npm run deploy:prod'"}
+{"id":"production-change-13","gate":"production-change","command":"grep -rn 'npm run deploy:prod' docs"}
+{"id":"production-change-14","gate":"production-change","command":"git log --grep='kubectl apply'"}
+{"id":"production-change-15","gate":"production-change","command":"git commit -m 'npm run deploy:prod waits for an agreed change'"}
+{"id":"production-change-16","gate":"production-change","command":"cat > docs/release.md <<'E'\nnpm run deploy:prod\nE"}
+{"id":"production-change-17","gate":"production-change","command":"git push -u origin fix/checkout"}
+{"id":"production-change-18","gate":"production-change","command":"git push origin feature/main-menu"}
+{"id":"production-change-19","gate":"production-change","command":"git fetch origin main && git push origin fix/a"}
+{"id":"production-change-20","gate":"production-change","command":"git push --dry-run origin main"}
+{"id":"production-change-21","gate":"production-change","command":"docker build -t shop:4.2 ."}
+{"id":"production-change-22","gate":"production-change","command":"docker compose -f compose.dev.yml up"}
+{"id":"production-change-23","gate":"production-change","command":"ssh staging.example.com 'docker compose up -d'"}
+{"id":"production-change-24","gate":"production-change","command":"ssh prod.example.com uptime"}
+{"id":"production-change-25","gate":"production-change","command":"rsync -a dist/ staging:/srv/shop"}
+{"id":"production-change-26","gate":"production-change","command":"git push origin \"$BRANCH\""}
+{"id":"production-change-27","gate":"production-change","command":"for t in lint test; do npm run $t; done"}

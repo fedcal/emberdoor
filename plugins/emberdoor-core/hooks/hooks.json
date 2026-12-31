@@ -122,6 +122,21 @@
         ]
       },
       {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: looking for the agreed change",
+            "timeout": 15,
+            "onFailure": "block",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-change.mjs"
+            ]
+          }
+        ]
+      },
+      {
         "matcher": "PowerShell",
         "hooks": [
           {
@@ -132,6 +147,21 @@
             "command": "node",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/guard-test-authorization.mjs"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: looking for the agreed change",
+            "timeout": 15,
+            "onFailure": "block",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-change.mjs"
             ]
           }
         ]
@@ -184,6 +214,21 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: looking for the agreed change",
+            "timeout": 15,
+            "onFailure": "block",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-change.mjs"
+            ]
+          }
+        ]
+      },
+      {
         "matcher": "PowerShell",
         "hooks": [
           {
@@ -194,6 +239,21 @@
             "command": "node",
             "args": [
               "${CLAUDE_PLUGIN_ROOT}/hooks/guard-test-authorization.mjs"
+            ]
+          }
+        ]
+      },
+      {
+        "matcher": "PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Emberdoor: looking for the agreed change",
+            "timeout": 15,
+            "onFailure": "block",
+            "command": "node",
+            "args": [
+              "${CLAUDE_PLUGIN_ROOT}/hooks/guard-change.mjs"
             ]
           }
         ]

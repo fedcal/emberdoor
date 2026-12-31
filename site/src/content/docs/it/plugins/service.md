@@ -107,4 +107,44 @@ ci sei. Un controllo pulito non dice che l'evidenza è sufficiente.
 
 Ognuno risponde 0 quando non c'è nulla da correggere e 2 quando non ha potuto misurare. Gli ultimi due rispondono 1 con i rilievi.
 
-Non c'è ancora il blocco che chiede una scheda di cambiamento prima di un comando in produzione.
+## Chiedere prima di una modifica in produzione
+
+`emberdoor-core` ha un blocco per questo, `guard-change`. È spento finché non lo accendi ed elenchi i tuoi comandi:
+
+```json title=".emberdoor/config.json"
+{
+  "service": {
+    "changeGate": {
+      "enabled": true,
+      "commands": [
+        { "command": "kubectl apply", "target": "shop", "when": ["shop-prod"], "unless": ["--dry-run=client"] },
+        { "command": "npm run deploy:prod", "target": "shop" }
+      ]
+    }
+  }
+}
+```
+
+| Chiave | Che cosa scrivere |
+|---|---|
+| `command` | il programma e le parole che lo rendono una modifica |
+| `target` | il nome del sistema, come lo scrivi nel registro `production-changes` |
+| `when` | parole di cui almeno una compare nel comando quando riguarda la produzione. Se manca, conta ogni comando simile |
+| `unless` | parole con cui il comando non cambia nulla |
+
+Scrivi ogni modifica nel registro `production-changes`: che cosa e perché, come si torna indietro, da quando a quando, chi l'ha chiesta e
+chi l'ha approvata. `emberdoor.mjs register show production-changes` elenca i campi, `register example` stampa una prima riga.
+
+- Con una modifica concordata che nomina il sistema ed è nel suo orario, il comando parte, e una riga con l'id della modifica va in
+  `.emberdoor/audit/actions.jsonl`.
+- Senza, Claude Code ti chiede conferma, e la domanda dice che cosa manca. Dove nessuno può rispondere (`claude -p`, un comando
+  iniettato da una skill) il comando è rifiutato.
+- Un'emergenza richiede una riga con il tipo `emergency`, lo stato `open`, un orario e un motivo, e nessuna approvazione.
+  `service-level-report.mjs` conta queste righe come `emergency changes`.
+
+Che cosa non vede: un comando che non hai elencato, ciò che uno script o un task esegue al suo interno, un programma rinominato, e il
+contesto scelto prima da uno strumento, a meno che tu non ometta `when`. Quando la parola che decide sta in una variabile, chiede.
+Confronta ciò che è scritto, e chi può scrivere nel progetto può scrivere una modifica.
+
+`emberdoor.mjs gates corpus` stampa quante volte chiede senza motivo: con il suo elenco di esempio, 2 comandi ordinari su 27, entrambi con
+un ramo o un task in una variabile. Il tuo elenco darà un'altra cifra.

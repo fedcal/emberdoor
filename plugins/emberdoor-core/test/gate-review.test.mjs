@@ -199,7 +199,7 @@ describe('finding 3: every rule is linear, long input fails closed, a crash bloc
   });
 
   test('every gate entry in every hooks.json blocks on failure, and no other entry does', () => {
-    const GATES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs', 'guard-claims.mjs', 'guard-test-authorization.mjs']);
+    const GATES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs', 'guard-claims.mjs', 'guard-test-authorization.mjs', 'guard-change.mjs']);
     const pluginsDir = path.join(HERE, '..', '..');
     for (const plugin of fs.readdirSync(pluginsDir)) {
       const file = path.join(pluginsDir, plugin, 'hooks', 'hooks.json');
