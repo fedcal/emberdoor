@@ -4,6 +4,7 @@
  *
  *   engagementOf(event)          the engagement a record names: by the label of its wave, else by its stamp, else null
  *   usageOf(root, id)            its usage records; a session measured by two sources is counted once, from the exported one
+ *                                when that one names an engagement
  *   costOf(root, doc, agents)    by department, agent and model, each with its basis and its price
  *   setActive(root, id)          the engagement at work; null: none
  *
@@ -39,7 +40,7 @@ export function engagementOf(event) {
 
 export function usageOf(root, id, events = readEvents(root)) {
   const usage = events.filter((e) => e.kind === 'usage');
-  const exported = new Set(usage.filter((e) => e.source === 'otel').map((e) => e.session));
+  const exported = new Set(usage.filter((e) => e.source === 'otel' && engagementOf(e)).map((e) => e.session));
   return usage.filter((e) => engagementOf(e) === id && (e.source !== 'transcript' || !exported.has(e.session)));
 }
 

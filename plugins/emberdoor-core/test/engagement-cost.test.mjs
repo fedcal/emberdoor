@@ -56,6 +56,12 @@ test('the totals by department, agent and model equal the records, each one meas
   assert.deepEqual([doc.returned.tokens, doc.returned.basis], [40, 'estimated'], 'what agents sent back is told apart, and never added');
 });
 
+test('an exported record that names no engagement does not hide the transcript of its session, which does', async () => {
+  const session = (more) => project([use({ engagement: undefined, input: 4000 }), use({ source: 'transcript', input: 9000 }), ...more]).then(cost).then((r) => r.doc.total.tokens);
+  assert.equal(await session([]), 9000);
+  assert.equal(await session([use({ input: 100 })]), 100, 'once the export names it, the session is counted from the export');
+});
+
 test('with no price file every money line is UNPRICED and none is 0; so is a model whose price nobody filled in', async () => {
   const root = await project(EVENTS);
   const { doc } = await cost(root);

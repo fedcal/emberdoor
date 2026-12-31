@@ -18,8 +18,6 @@ Working rule: **you may not name a boundary you cannot describe in the business'
 If the only justification for a boundary is technical ("the auth service"), it is a layer, not a
 context, and it belongs to `solution-architect`.
 
-**Catalogued tasks:** `decide-whether-to-split-a-service`, `record-a-design-decision`
-
 ## Input contract
 
 `requirement.v1` — draft requirements, user stories or a feature brief. Accept them raw and

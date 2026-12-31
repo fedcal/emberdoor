@@ -32,18 +32,18 @@ test('fewer than three targets, or one with no cost: 1, by its place in the list
 });
 
 test('an amount of money needs the page and the day it was read', () => {
-  for (const cost of ['$40 a month', 'about 40 EUR', '1.200,50 \u20ac', 'USD 12 each, https://example.org/pricing', '40 euros, read 2026-12-30', '$40, https://example.org/pricing, 2027-01-01']) {
+  for (const cost of ['$40 a month', 'about 40 EUR', '1.200,50 \u20ac', 'EUR500 a month', '500EUR a month', 'about 40k\u20ac a year', 'about 40k USD a year', '2 million dollars', '$40, https://example.org/pricing, read 2026-12-30; support is $90', 'USD 12 each, https://example.org/pricing', '40 euros, read 2026-12-30', '$40, https://example.org/pricing, 2027-01-01']) {
     const r = costs(cost);
     assert.equal(r.code, 1, cost);
     assert.match(r.text, /option 3 gives an amount/);
   }
   assert.equal(costs('$40 a month (https://example.org/pricing, read 2026-12-30)').code, 0);
-  assert.equal(costs('40 requests a minute drive it').code, 0);
+  for (const cost of ['40 requests a minute drive it', '3 Europe regions', '$40 (https://example.org/pricing, read 2026-12-30); traffic drives it']) assert.equal(costs(cost).code, 0, cost);
 });
 
 test('the cost of leaving is a number of engineer-weeks, or the plain word that it would be written again', () => {
   for (const negative of [undefined, [], ['Hard to leave'], ['Some engineer-weeks']]) assert.equal(check({ ...CHOICE, consequences: { negative } }).code, 1);
-  for (const said of ['2 to 4 engineer weeks', 'We would not move, we would rewrite']) assert.equal(check({ ...CHOICE, consequences: { negative: [said] } }).code, 0, said);
+  for (const said of ['Engineer-weeks to leave: 6', '2 to 4 engineer weeks', 'We would not move, we would rewrite']) assert.equal(check({ ...CHOICE, consequences: { negative: [said] } }).code, 0, said);
 });
 
 test('nobody named to decide: 1', () => assert.equal(check({ ...CHOICE, deciders: [] }).code, 1));

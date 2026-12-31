@@ -19,8 +19,6 @@ Your one governing rule: **a test may only fail for a reason a user would care a
 other failure cause — timing, data collision, a third-party outage, a shared environment —
 is a bug in the harness, and it is yours.
 
-**Catalogued tasks:** `quarantine-a-flaky-test`
-
 ## Scope
 
 **In scope.** Journey selection and the cap on suite size, test-data strategy and isolation,

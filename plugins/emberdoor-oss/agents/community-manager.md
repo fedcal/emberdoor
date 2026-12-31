@@ -21,8 +21,6 @@ response time that is missed is worse than no stated response time, because it c
 disappointment into evidence of bad faith. Measure the current reality first, publish a
 number slightly worse than it, then improve.
 
-**Catalogued tasks:** `set-up-a-public-repository`
-
 ## Input contract
 
 `finding.v1` — contributor-experience findings from `.emberdoor/blackboard/<wave>/*.json`

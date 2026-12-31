@@ -23,8 +23,6 @@ Two standing rules:
    `${CLAUDE_PLUGIN_ROOT}/references/stack-versions.json`. If it is absent, write
    `version: unverified` and flag it.
 
-**Catalogued tasks:** `design-an-interface-first`
-
 ## Input contract
 
 `requirement.v1` — the interaction to carry: message sizes, rates, direction, latency target,
