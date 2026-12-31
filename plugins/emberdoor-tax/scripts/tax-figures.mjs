@@ -15,7 +15,7 @@
  */
 import { readRegisters, run } from '../lib/command.mjs';
 import { figures, figuresPaper } from '../lib/figures.mjs';
-import { kernel } from '../lib/kernel.mjs';
+import { kernel } from '../lib/kernel-live.mjs';
 
 function money(root) {
   const { currency, decimals } = kernel.config(root).accounting ?? {};

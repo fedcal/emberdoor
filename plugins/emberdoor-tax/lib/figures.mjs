@@ -10,7 +10,7 @@
  */
 import path from 'node:path';
 
-import { kernel } from './kernel.mjs';
+import { kernel } from './kernel-live.mjs';
 
 const ACT = 'tax-return-filing';
 const TRIAL = /(^|\/)trial-balance\.(json|csv)$/;

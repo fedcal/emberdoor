@@ -7,7 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { kernel } from './kernel.mjs';
+import { kernel } from './kernel-live.mjs';
 
 /** What a system puts in a folder by itself. Any other file is listed, also a hidden one. */
 const NOBODYS = new Set(['.DS_Store', 'Thumbs.db', 'desktop.ini']);

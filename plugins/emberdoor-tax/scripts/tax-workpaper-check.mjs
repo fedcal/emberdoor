@@ -16,7 +16,7 @@ import path from 'node:path';
 
 import { readRegisters, run } from '../lib/command.mjs';
 import { paperFindings } from '../lib/figures.mjs';
-import { kernel } from '../lib/kernel.mjs';
+import { kernel } from '../lib/kernel-live.mjs';
 
 run({
   usage: 'tax-workpaper-check.mjs <workpaper.json> [--root <dir>] [--on YYYY-MM-DD] [--json]',

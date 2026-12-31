@@ -7,7 +7,7 @@
  */
 import path from 'node:path';
 
-import { kernel, kernelProblem } from './kernel.mjs';
+import { kernel, kernelProblem } from './kernel-live.mjs';
 
 const PAPER = { flag: 'workpaper', options: ['engagement', 'by', 'users'] };
 const HOME = { department: 'emberdoor-tax', folder: 'tax/papers' };
