@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
-import { oneLine, printJson } from '../lib/printable.mjs';
+import { visibleLine, printJson } from '../lib/printable.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const ORIGINS = ['human', 'synthetic'];
@@ -132,12 +132,12 @@ export function report(opts) {
 
 function print(out) {
   for (const t of out.tables) {
-    if (t.suppressed) console.log(oneLine(`${t.question} [${t.group}]: suppressed, base ${t.base} is under the minimum`));
-    else for (const a of t.answers) console.log(oneLine(`${t.question} [${t.group}] ${a.option}: ${a.percent}% (n=${a.n}, base=${t.base})`));
+    if (t.suppressed) console.log(visibleLine(`${t.question} [${t.group}]: suppressed, base ${t.base} is under the minimum`));
+    else for (const a of t.answers) console.log(visibleLine(`${t.question} [${t.group}] ${a.option}: ${a.percent}% (n=${a.n}, base=${t.base})`));
   }
-  for (const n of out.notes) console.log(oneLine(n));
-  for (const f of out.findings) console.log(`finding: ${oneLine(f)}`);
-  for (const u of out.unmeasured) console.log(`could not measure: ${oneLine(u)}`);
+  for (const n of out.notes) console.log(visibleLine(n));
+  for (const f of out.findings) console.log(`finding: ${visibleLine(f)}`);
+  for (const u of out.unmeasured) console.log(`could not measure: ${visibleLine(u)}`);
 }
 
 export function run(argv) {

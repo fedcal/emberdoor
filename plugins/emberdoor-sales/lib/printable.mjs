@@ -13,7 +13,7 @@ const ESCAPES = { '\n': '\\n', '\r': '\\r', '\t': '\\t' };
  * hide are written out (`\n`, `\u{1b}`), a run of spaces is shortened because it can wrap to a row of its own,
  * and a long text loses its middle, not its end, where the check says what is wrong.
  */
-export function oneLine(v, max = 1_000) {
+export function visibleLine(v, max = 1_000) {
   const s = String(v).replace(HIDDEN, (c) => ESCAPES[c] ?? `\\u{${c.codePointAt(0).toString(16)}}`).replace(/\p{Zs}{3,}/gu, '  ');
   if (s.length <= max) return s;
   const head = Math.floor((max * 2) / 3);

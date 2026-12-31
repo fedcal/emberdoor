@@ -2,7 +2,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { oneLine, printJson } from './printable.mjs';
+import { visibleLine, printJson } from './printable.mjs';
 import { stateBase } from './state-folders.mjs';
 
 export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -36,8 +36,8 @@ export function finish({ findings, unmeasured, boundary, checked, ...more }, jso
   const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
   if (json) console.log(printJson({ code, checked, findings, unmeasured, ...more, boundary }));
   else {
-    for (const f of findings) console.log(`finding: ${oneLine(f)}`);
-    for (const u of unmeasured) console.log(`could not measure: ${oneLine(u)}`);
+    for (const f of findings) console.log(`finding: ${visibleLine(f)}`);
+    for (const u of unmeasured) console.log(`could not measure: ${visibleLine(u)}`);
     console.log(`${checked} checked, ${findings.length} finding(s), ${unmeasured.length} not measured`);
     console.log(boundary);
   }

@@ -77,6 +77,11 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 - The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
   check exit 1, not 2, when a fault and something not measured come together. The data checks of `emberdoor-marketing`
   keep 2.
+- A line break or an escape code in a question, an option or the sampling method can no longer make
+  `experience-metrics.mjs` or `report-survey.mjs` print a line that looks like one of their own results. Such characters
+  are written out, as `\n` or `\u{1b}`. The figures and the exit codes were right and do not change.
+- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
+  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
 
 ## [0.3.10] — 2026-12-31
 

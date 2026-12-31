@@ -5,7 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { oneLine, printJson } from './printable.mjs';
+import { visibleLine, printJson } from './printable.mjs';
 import { stateBase, stateName } from './state-folders.mjs';
 
 export const createReport = ({ unmeasuredWins = false } = {}) => ({ findings: [], unmeasured: [], notes: [], unmeasuredWins });
@@ -26,10 +26,10 @@ export function print(report, { title, notCovered, json = false }) {
     process.stdout.write(`${printJson({ code, ...found, notCovered })}\n`);
     return code;
   }
-  const lines = [oneLine(title)];
-  for (const f of report.findings) lines.push(`  DEFECT      ${oneLine(`${f.where}: ${f.message}`)}`);
-  for (const u of report.unmeasured) lines.push(`  UNMEASURED  ${oneLine(`${u.where}: ${u.message}`)}`);
-  for (const n of report.notes) lines.push(`  note        ${oneLine(n)}`);
+  const lines = [visibleLine(title)];
+  for (const f of report.findings) lines.push(`  DEFECT      ${visibleLine(`${f.where}: ${f.message}`)}`);
+  for (const u of report.unmeasured) lines.push(`  UNMEASURED  ${visibleLine(`${u.where}: ${u.message}`)}`);
+  for (const n of report.notes) lines.push(`  note        ${visibleLine(n)}`);
   lines.push(code === 0 ? 'result 0: the checks that ran passed.'
     : `result ${code}: ${report.findings.length} defect(s), ${report.unmeasured.length} item(s) not measured.`);
   lines.push(`Not covered: ${notCovered}`);
@@ -61,7 +61,7 @@ export function program(work) {
   try {
     process.exitCode = work();
   } catch (e) {
-    process.stderr.write(`could not measure: ${oneLine(e.message)}\n`);
+    process.stderr.write(`could not measure: ${visibleLine(e.message)}\n`);
     process.exitCode = 2;
   }
 }
