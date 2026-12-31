@@ -10,12 +10,15 @@ import { definePart } from '../../src/core/part.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
 import { CALL_OUTCOMES, REASONS, WRITE_OUTCOMES } from '../../src/core/tasks/platform.mjs';
+import { written } from '../../src/core/tasks/merge-fields.mjs';
 import { MORES, WHATS } from '../../src/core/tasks/write-dialog.mjs';
 import taskPart from '../../src/parts/task/part.mjs';
+import { commands } from '../../src/parts/taskSync/computer.mjs';
 import taskSync from '../../src/parts/taskSync/part.mjs';
 import words from '../../src/parts/taskSync/words.mjs';
 import { textsOutsideText } from '../native/bundle.mjs';
 import { taskFrom } from '../tasks/platform.mjs';
+import { JIRA_TASK, ME, withPages } from '../tasks/jira-pages.mjs';
 import { opened, PROJECT, START } from '../tasks/sync-app.mjs';
 import { TASK } from '../tasks/writes-app.mjs';
 
@@ -96,6 +99,7 @@ test('a choice is saved, shown whole as it would be written, and sent only after
   assert.ok(!taskSync.unsaved(session.getState()));
   assert.deepEqual([state().prepared.state, session.getState().focus.id, app.writer.sent, app.said.dialogs], ['ready', 'sync-review', [], []]);
   const review = look();
+  assert.doesNotMatch(review, /undefined/);
   assert.match(review, /id="sync-review"[\s\S]*example\/orders[\s\S]*Title[\s\S]*>C<[\s\S]*>B<[\s\S]*id="sync-send"/);
   await session.sendSync();
   assert.deepEqual([app.writer.sent.length, app.said.dialogs.length, state().result.outcome, state().view.toSend], [1, 1, 'done', []]);
@@ -272,6 +276,20 @@ test('a task that is no longer found is never said to be deleted, and an answer 
   assert.doesNotMatch(later.look(), /id="sync-(?:same|copy)"/);
   for (const language of ['en', 'it']) assert.ok(REASONS.every((reason) => taskPart.words[language][`task.write.reason.${reason}`]));
 });
+
+test('a change of a task of Jira is shown whole, with the account and the platform, before it goes', withPages({}, async (it) => {
+  const { value } = await it.jira.read(JIRA_TASK);
+  await it.store.save([written(written(value, 'title', 'B'), 'assignees', [ME])]);
+  const { session, look } = await page({ store: it.store, run: commands(it.given, { platforms: { jira: it.jira }, now: it.site.now }) }, { id: JIRA_TASK });
+  await session.loadSync();
+  assert.match(look(), /The app cannot write this on Jira yet\. It stays here\./);
+  await session.prepareSync();
+  const review = look();
+  assert.match(review, /On Jira, example\.atlassian\.net\/PRE, with the account Mia/);
+  assert.doesNotMatch(review, /undefined|GitHub/);
+  await session.sendSync();
+  assert.deepEqual([it.said.dialogs.length, it.site.writes(), it.site.jira.assignee], [1, 1, ME]);
+}));
 
 test('two people with one name are told apart by their accounts, and hidden characters have their number', async () => {
   const task = { ...taskFrom({ ...START, assignees: ['1', '2'], title: 'A\u202Eb' }), names: { 1: 'Alex', 2: 'Alex' } };

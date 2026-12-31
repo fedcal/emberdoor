@@ -18,14 +18,20 @@ const placeIn = (id) => /^jira:([^#\n]+)#/.exec(id)?.[1] ?? null;
 export function createJiraProgram(given, { startProgram, clock, now = () => new Date(), isRunning } = {}) {
   const tool = createJiraTool(given, { startProgram, clock });
 
-  /** One question about a place, as a `Read`. */
-  async function ask(name, about, more = {}, signal = undefined) {
+  async function answerTo(name, about, more, signal) {
     const { answer, failure, reason } = await tool.ask(about.site, { do: name, ...more }, { signal });
     if (failure) return failure;
     if (reason !== null) return jiraNotRead(reason === 'timeout' ? 'no-network' : reason === 'too-much' ? 'too-large' : 'stopped');
     return readingFrom(name, answer, about);
   }
-  const inPlace = (name) => (place) => ask(name, { site: siteIn(place), place }, { place });
+  /** One question about a place, as a `Read`. What came of it is remembered for the pages of the connection (jira-seen.mjs). */
+  async function ask(name, about, more = {}, signal = undefined) {
+    const remember = given.jiraSeen?.asking(name, about);
+    const answer = await answerTo(name, about, more, signal);
+    remember?.(answer);
+    return answer;
+  }
+  const inPlace = (name) => (place, signal) => ask(name, { site: siteIn(place), place }, { place }, signal);
   const ofTask = (name) => (id) => { const place = placeIn(id); return place ? ask(name, { site: siteIn(place), place }, { id }) : jiraNotRead('not-found-or-no-right'); };
 
   /** Only the project that the file of the open project names; all that the account sees when it names a site alone. */

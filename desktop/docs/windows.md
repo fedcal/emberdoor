@@ -31,6 +31,7 @@ They run on GitHub's Windows machine (`npm run test:e2e`), with no window shown.
 - The stand-ins for `claude` and `gh` are shell scripts, so nothing that needs their answer is measured: the list of
   plugins, the checks, reading from the platform. A stand-in that is an `.exe` would close this gap.
 - A call that leaves the page over WebRTC, where not even a window without the protections is heard at 127.0.0.1.
+- Jira: it does not work there yet, and the app says so ([why](tasks/jira.md#not-done-here)).
 - What the app does when Windows refuses to replace a file: the unit tests pretend the refusal.
 
 The app is started through a shell there, by the test tool. A word that ends with a backslash takes in the words after

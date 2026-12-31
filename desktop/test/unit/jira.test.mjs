@@ -70,7 +70,7 @@ test('no program, no name of a key, no key there and a key that is refused are f
   const cases = [
     [{ list: [] }, 'plugin-missing', 0], [{ list: [{ ...INSTALLED, enabled: false }] }, 'plugin-missing', 0], [{ list: [{ ...INSTALLED, id: 'emberdoor-pmo@elsewhere' }] }, 'plugin-missing', 0],
     [{ list: [{ ...INSTALLED, installPath: '/work/orders/pmo' }] }, 'plugin-missing', 0], [{ has: ['node'] }, 'plugin-missing', 0], [{ list: null }, 'claude-silent', 0], [{ has: ['claude'] }, 'node-missing', 0],
-    [{ signIn: null }, 'no-key-name', 0], [{ signIn: { ...SIGN_IN, key: KEY } }, 'no-key-name', 0], [{ faults: { 'GET /myself': refused } }, 'key-refused', 1],
+    [{ platform: 'win32' }, 'not-on-windows', 0], [{ platform: 'win32', signIn: null }, 'not-on-windows', 0], [{ signIn: null }, 'no-key-name', 0], [{ signIn: { ...SIGN_IN, key: KEY } }, 'no-key-name', 0], [{ faults: { 'GET /myself': refused } }, 'key-refused', 1],
   ];
   for (const [options, detail, calls] of cases) {
     const [answer, seen] = await readWith(options);

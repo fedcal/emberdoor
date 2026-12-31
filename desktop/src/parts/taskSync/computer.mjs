@@ -11,6 +11,7 @@ import { createGithubRead } from '../../computer/tasks/github-read.mjs';
 import { createJiraProgram } from '../../computer/tasks/jira-program.mjs';
 import { CommandError } from '../../core/command-error.mjs';
 import { limited } from '../../core/limit.mjs';
+import { stepTo } from '../../core/tasks/jira-task.mjs';
 import { arrived, changedThere, chosen, dropped, namesAt } from '../../core/tasks/merge-fields.mjs';
 import { keptWith } from '../../core/tasks/github-task.mjs';
 import { notRead } from '../../core/tasks/platform.mjs';
@@ -110,8 +111,29 @@ function viewOf(task) {
   };
 }
 
+const no = (reason, detail) => ({ state: 'no', reason, ...(detail ? { detail } : {}) });
+
+/** The change as the writer takes it: `{ change }`, or why it cannot go. Only a state of Jira needs more, the step that Jira offers for it now. */
+async function wholeOf(change, platforms) {
+  if (change.kind !== 'state' || !change.target.startsWith('jira:')) return { change };
+  const answer = await platforms.jira.transitions(change.target);
+  if (answer.state === 'not-read') return { refusal: no(answer.reason, answer.detail) };
+  const { now, offered } = answer.value;
+  const { from, to } = change.with;
+  if (now === to) return { refusal: no('already-so') };
+  if (now !== from) return { refusal: no('changed', 'changed-by-another') };
+  const { step, why } = stepTo(to, offered);
+  return why ? { refusal: no('not-allowed', why) } : { change: { ...change, with: { transition: step.id, from, to } } };
+}
+
+/** The first thing that is to be sent, ready to be shown. Nothing is sent by it. */
+async function firstOf(first, { platforms, writes }) {
+  const { refusal, change } = await wholeOf(first, platforms);
+  return refusal ?? writes.prepare(change);
+}
+
 /** Sends what is to be sent, one change at a time, and notes here what arrived. */
-function createSending({ given: { project, tasks, tell }, keeping, reader }) {
+function createSending({ given: { project, tasks, tell }, platforms, keeping, reader }) {
   /** The last preview of each task: what is sent is what was shown last. */
   const shown = new Map();
   /** The open writes of this task, or null when nobody can tell. */
@@ -135,7 +157,7 @@ function createSending({ given: { project, tasks, tell }, keeping, reader }) {
     async prepare(request) {
       const [first] = request.write ? [] : changesOf(await keeping.read(request.id));
       if (!request.write && !first) throw new CommandError('unexpected');
-      const prepared = request.write ? await tasks.writes.resume(await ownWrite(request)) : await tasks.writes.prepare(first.change);
+      const prepared = request.write ? await tasks.writes.resume(await ownWrite(request)) : await firstOf(first.change, { platforms, writes: tasks.writes });
       project.seen(request);
       if (prepared.state === 'ready') shown.set(request.id, { preview: prepared.preview.id, values: first?.values ?? null });
       return prepared;
@@ -200,7 +222,7 @@ export function commands(given, { platforms = { github: createGithubRead(given),
   const { project } = given;
   const keeping = createKeeping(given);
   const reader = createReader({ given, platforms, keeping, again, now });
-  const sending = createSending({ given, keeping, reader });
+  const sending = createSending({ given, platforms, keeping, reader });
   const deciding = createDeciding({ given, keeping, reader });
 
   async function view(request) {

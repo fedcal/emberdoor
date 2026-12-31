@@ -24,12 +24,17 @@ use this form: send the body from a file.
 : "${JIRA_EMAIL:?not set}" "${JIRA_API_TOKEN:?not set}" && cfg=$(printf '%s:%s' "$JIRA_EMAIL" "$JIRA_API_TOKEN" | LC_ALL=C sed 's/[\\"]/\\&/g; s/.*/user = "&"/') && printf '%s\n' "$cfg" | curl -sS --config - "$JIRA_BASE_URL/rest/api/3/myself"
 ```
 
-An API token can be created **with scopes** or without. Without scopes it can do whatever its
-user can do, so prefer a scoped token with only what the task needs. Tokens expire: 1 to 365
-days. A scoped token is used on another base address, `https://api.atlassian.com/ex/jira/{cloudId}`
-(the `cloudId` is returned by `https://<site>.atlassian.net/_edge/tenant_info`), so set
-`JIRA_BASE_URL` to that address; the paths below stay the same. A scope never adds to the user's
-permissions: use the least-privileged account that works, and say which account performed a change.
+An API token can be created without scopes or with them. **Create one without scopes**: it is the only
+kind that the Emberdoor desktop app takes today. It can do everything its user can do, so:
+
+- choose a short expiry, such as 30 days. Atlassian allows 1 to 365 days, and an expired token is refused;
+- use the account with the fewest permissions that works, and say which account performed a change;
+- delete the token on the Atlassian account page when it is no longer needed.
+
+A token with scopes does less harm when it leaks, and only the calls in these pages can use it. It
+works on another base address, `https://api.atlassian.com/ex/jira/{cloudId}` (the `cloudId` is
+returned by `https://<site>.atlassian.net/_edge/tenant_info`), so set `JIRA_BASE_URL` to that
+address; the paths below stay the same. A scope never adds to the user's permissions.
 
 ## Project style decides what is possible
 

@@ -21,12 +21,15 @@ const joinTasksAndEngine = (on, load) => async (given) => {
   let side = noEngine;
   if (!on.tasks) return { ...noEngine };
   const [{ createTaskServices }, { createAdapters }] = await Promise.all([load('services/tasks/index.mjs'), load('computer/tasks/index.mjs')]);
-  const tasks = await createTaskServices({ ...given, ...createAdapters(given), runOf: (id) => side.runs.of(id) });
-  if (!on.engine) return { ...noEngine, tasks };
+  const adapters = createAdapters(given);
+  const tasks = await createTaskServices({ ...given, ...adapters, runOf: (id) => side.runs.of(id) });
+  // One for all: a part that asks Jira itself tells the same memory of what it answered.
+  const { jiraSeen } = adapters;
+  if (!on.engine) return { ...noEngine, tasks, jiraSeen };
   side = await (await load('main/engine.mjs')).createEngineSide({ ...given, tasks });
   const { engine, runs, engineCheck } = side;
   runs.watch(() => given.tell('task'));
-  return { tasks, runs, engineCheck, engine:Object.freeze({ ...engine, start: given.project.changing(engine.start) }) };
+  return { tasks, jiraSeen, runs, engineCheck, engine:Object.freeze({ ...engine, start: given.project.changing(engine.start) }) };
 };
 
 /**

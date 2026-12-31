@@ -123,9 +123,9 @@ test('the page says what the app does not check, and where a link leads', async 
 });
 
 test('a connection says what is written and what is not, and never that it works', async () => {
-  const file = JSON.stringify({ ...JSON.parse(FILE), tracker: { provider: 'jira', site: 'https://acme.example', credentials: { token: 'JIRA_READ_TOKEN' } } });
+  const file = JSON.stringify({ ...JSON.parse(FILE), tracker: { provider: 'azure-devops', site: 'https://acme.example', credentials: { token: 'JIRA_READ_TOKEN' } } });
   const [example] = guides.guides.slice(1);
-  const answers = { ...ANSWERS, 'guides.read': { ...guides, guides: [{ ...example, id: 'jira' }, example] }, 'config.open': openForm(file) };
+  const answers = { ...ANSWERS, 'guides.read': { ...guides, guides: [{ ...example, id: 'azure-devops' }, example] }, 'config.open': openForm(file) };
   const answer = async (command) => ({ ok: true, data: answers[command] });
   const session = createSession({ ask: answer, parts: PARTS });
   await session.start();

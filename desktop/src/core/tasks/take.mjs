@@ -2,6 +2,7 @@
  * What taking a task changes (screen E-09). Pure. The changes are those of interface 2.2; the person comes first, because
  * a change of who has it is refused when somebody else took it meanwhile, and then nothing else is sent.
  */
+import { stepTo } from './jira-task.mjs';
 import { stateFor } from './state-map.mjs';
 
 /** The state of a local task that was taken: a word of the framework, as `mapped` gives it back. */
@@ -24,13 +25,11 @@ function assigneeChange(task, me) {
   return [{ kind: 'assignee', place: task.source.place, target: task.id, with: people }];
 }
 
-/** On Jira a state is reached by a step that it offers now for this task. No other one is tried: `not-offered`, or `needs-fields` when it wants something more. */
 export function stepChange(task, to, offered) {
   const from = task.fields.state.read;
   if (from === to) return { changes: [] };
-  const there = offered.filter((one) => one.to === to);
-  const step = there.find(({ needs }) => needs.length === 0);
-  if (!step) return { state: there.length > 0 ? 'needs-fields' : 'not-offered' };
+  const { step, why } = stepTo(to, offered);
+  if (why) return { state: why };
   return { changes: [{ kind: 'state', place: task.source.place, target: task.id, with: { transition: step.id, from, to } }] };
 }
 

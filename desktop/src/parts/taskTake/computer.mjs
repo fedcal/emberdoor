@@ -150,13 +150,13 @@ async function lookAt(given, used, folder, { id, takeOver }) {
 /** What the record says after a change that was done. */
 const AFTER = Object.freeze({ assignee: (change) => ({ assignees: { read: [change.with.to].flat() } }), state: (change) => ({ state: { read: change.with.to } }) });
 
+/** `called` are names of accounts as they were read just now, `{ [account]: name }`: they take the place of those of the record. */
 async function keep({ tasks, tell }, id, fields, called = {}) {
   // The task was found just now, when who has it was read.
-  const { names, notFoundSince: _, ...task } = await tasks.store.read(id);
+  const { notFoundSince: _, ...task } = await tasks.store.read(id);
   const next = { ...task, fields: { ...task.fields, ...Object.fromEntries(Object.entries(fields).map(([name, value]) => [name, { ...task.fields[name], ...value }])) } };
-  const known = { ...names, ...called };
   // The change is on the platform by now, so the error does not say that nothing happened.
-  try { allKept(await tasks.store.save([Object.keys(known).length > 0 ? withOwnNames({ ...next, names: known }) : next])); } catch (cause) { throw new CommandError('take-not-kept', { cause }); }
+  try { allKept(await tasks.store.save([withOwnNames({ ...next, names: { ...task.names, ...called } })])); } catch (cause) { throw new CommandError('take-not-kept', { cause }); }
   tell('task');
   tell('tasks');
 }
@@ -215,7 +215,7 @@ async function send(given, reader, { id, task, made }) {
     }
     done.push(change.kind);
     if (change.kind === 'assignee') holders = [change.with.to].flat();
-    try { await keep(given, id, AFTER[change.kind](change)); } catch (error) {
+    try { await keep(given, id, AFTER[change.kind](change), change.kind === 'assignee' ? { [holders[0]]: preview.account } : {}); } catch (error) {
       if (alone.length === 0) throw error;
       return { outcome: 'not-kept', done, alone, left: made.slice(done.length).map(({ change: next }) => next.kind) };
     }
