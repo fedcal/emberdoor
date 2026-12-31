@@ -40,6 +40,7 @@ const step = args.includes('--version') ? 'version' : args.includes('--import') 
 fs.appendFileSync(path.join(here, 'calls.jsonl'), JSON.stringify({ step, args, home: process.env.HOME, keys: Object.keys(process.env) }) + '\\n');
 const d = s[step] ?? {};
 for (const [name, text] of Object.entries(d.writes ?? {})) fs.writeFileSync(path.join(args[args.indexOf('--path') + 1], name), text);
+for (const name of d.removes ?? []) fs.rmSync(path.join(args[args.indexOf('--path') + 1], name));
 if (d.hang) setInterval(() => {}, 1000);
 else {
   process.stdout.write(d.out ?? '');

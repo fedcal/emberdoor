@@ -1,4 +1,5 @@
 {
+  "godot": {"files": {"project.godot": "", "addons/gut/gut_cmdln.gd": ""}, "expect": {"test": ["godot --headless -s addons/gut/gut_cmdln.gd -gexit"]}},
   "node": {
     "files": {
       "package.json": "{\"scripts\":{\"test\":\"node --test\",\"build\":\"tsc -p .\",\"lint\":\"eslint .\"}}"

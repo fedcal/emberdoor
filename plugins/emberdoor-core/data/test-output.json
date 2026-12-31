@@ -54,7 +54,7 @@
     "\\+[1-9]\\d{0,8}(?: ~\\d{1,9})?: All tests passed!",
     "^Ok:[ \\t]{1,40}[1-9]\\d{0,8}[ \\t]*$"
   ],
-  "mustShow": ["bazel", "bazelisk", "ctest", "meson", "ninja", "mix", "swift", "xcodebuild", "dotnet", "dart", "flutter"],
+  "mustShow": ["gut", "gdunit4", "bazel", "bazelisk", "ctest", "meson", "ninja", "mix", "swift", "xcodebuild", "dotnet", "dart", "flutter"],
   "failsWithoutTests": ["pytest", "jest", "vitest"],
   "buildDirs": { "runners": ["ctest", "meson", "ninja"], "names": "^(?:_?builds?|builddir|out|(?:cmake-)?build[-_.]\\S{1,80})$" },
   "neutralFormats": ["json", "json5", "jsonc", "yaml", "yml", "toml", "xml", "ini", "cfg", "conf", "env", "properties", "plist", "lock", "txt", "snap", "map", "mod", "sum", "work", "gemspec", "gradle", "csproj", "fsproj", "vbproj", "sln", "slnx", "props", "targets"],

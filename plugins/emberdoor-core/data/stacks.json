@@ -126,6 +126,7 @@
     ]
   ],
   "stacks": [
+    {"id": "godot", "name": "Godot", "extensions": ["gd"], "markers": ["project.godot"], "profile": {"test": [{"cmd": "godot --headless -s addons/gut/gut_cmdln.gd -gexit", "when": {"file": "addons/gut/gut_cmdln.gd"}}]}, "recognise": {"test": [{"cmd": "godot -s addons/gut/gut_cmdln.gd", "runner": "gut"}, {"cmd": "godot -s res://addons/gut/gut_cmdln.gd", "runner": "gut"}, {"cmd": "godot -s addons/gdUnit4/bin/GdUnitCmdTool.gd", "runner": "gdunit4"}, {"cmd": "godot -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd", "runner": "gdunit4"}]}},
     {
       "id": "node",
       "extensions": ["js", "mjs", "cjs", "jsx", "ts", "mts", "cts", "tsx", "vue", "svelte", "astro"],
@@ -1180,6 +1181,8 @@
     }
   ],
   "runners": {
+    "gut": {"passed": "^Passing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "failed": "^Failing Tests[ \\t]{1,40}(\\d{1,9})[ \\t]*$", "alwaysPrints": true},
+    "gdunit4": {"summary": "^[ \\t]{0,8}Overall Summary:[ \\t]{0,8}(?<total>\\d{1,9}) test cases \\| (?<errors>\\d{1,9}) errors \\| (?<failed>\\d{1,9}) failures \\| \\d{1,9} flaky \\| (?<skipped>\\d{1,9}) skipped", "alwaysPrints": true},
     "node-test": {
       "after": "^(?:#|ℹ) (?:cancelled|skipped|todo|duration_ms) [\\d.]+$",
       "passed": "^(?:#|ℹ) pass (\\d{1,9})",
@@ -1656,6 +1659,7 @@
     }
   },
   "valueOptions": {
+    "godot": ["--path"],
     "pnpm": [
       "--filter",
       "-F",
@@ -1958,6 +1962,7 @@
     "reads": ["ls", "list", "ll", "la", "why", "info", "show", "view", "search", "outdated", "licenses", "help", "env", "tree", "metadata", "freeze", "whoami", "ping", "root", "prefix", "bin", "login", "query", "vet"]
   },
   "noTests": [
+    "^Nothing was run\\.",
     "^No tests found",
     "\\[no tests to run\\]",
     "^=+ no tests ran",

@@ -159,6 +159,13 @@ describe('defects the exit code hides', () => {
     is(r, 0, /created by this run: icon\.png\.import/);
     assert.match(r.out, /changed by this run: project\.godot/);
   });
+  // ROADMAP M184, the fault planted by a reviewer who did not write the check.
+  test('7. a run that deletes a file of the project is a fault, not a clean run', () => {
+    const g = game({ files: { 'save/levels.json': '{}', 'old.png.import': '[remap]\n' }, scenario: { run: { out: `${BANNER}${MARKER}\n`, removes: ['save/levels.json'] } } });
+    is(check(g), 1, /DEFECT .*deleted by this run: save\/levels\.json/);
+    const imports = game({ files: { 'old.png.import': '[remap]\n' }, scenario: { import: { out: BANNER, removes: ['old.png.import'] } } });
+    is(check(imports), 0, /removed by this run: old\.png\.import/);
+  });
 });
 
 describe('the first run', () => {
