@@ -1,0 +1,49 @@
+/**
+ * Which signs of a command does the shell expand? The words of the kernel's reader have lost their quotes, so `'*'` and `*` look
+ * the same in them. Here every such sign that stands between quotes is swapped for a private letter before the reader sees the
+ * text, and put back after it: what is still a sign in a word is one the shell acts on.
+ *
+ *   markQuoted(text, { dqEscapes })   the same text, with the quoted signs swapped
+ *   unmark(word)                      the word as it was written
+ *   expands(word, pwsh)               true when the shell may put something else, or several words, in its place
+ *
+ * Inside double quotes `$` and a backtick are still acted on, so they are never swapped there.
+ */
+/** What the kernel's reader writes in the place of a `$( … )`. */
+export const SUBST = '\ufffe';
+
+const SIGNS = '$`{*?[<';
+const FIRST = 0xe100;
+const QUOTED_GT = '\uffff';
+const swap = (ch) => { const at = SIGNS.indexOf(ch); return at < 0 ? ch : String.fromCharCode(FIRST + at); };
+const MARKED = new RegExp(`[\\u${FIRST.toString(16)}-\\u${(FIRST + SIGNS.length - 1).toString(16)}${QUOTED_GT}]`, 'g');
+
+export function markQuoted(text, { dqEscapes = false } = {}) {
+  let out = '';
+  let quote = null;
+  for (let i = 0; i < text.length; i += 1) {
+    const ch = text[i];
+    if (quote === null) {
+      if (ch === '\\') { out += ch + (text[i + 1] ?? ''); i += 1; continue; }
+      if (ch === '$' && text[i + 1] === "'") {
+        // The reader decodes this form itself, and what comes out of it stays a sign: it is refused, never guessed.
+        let end = i + 2;
+        while (end < text.length && text[end] !== "'") end += text[end] === '\\' ? 2 : 1;
+        out += text.slice(i, end + 1);
+        i = end;
+        continue;
+      }
+      if (ch === "'" || ch === '"') quote = ch;
+      out += ch;
+    } else if (ch === quote) { quote = null; out += ch; } else if (quote === '"' && dqEscapes && ch === '\\') {
+      const next = text[i + 1] ?? '';
+      out += next === '$' || next === '`' ? swap(next) : ch + next;
+      i += 1;
+    } else out += quote === '"' && (ch === '$' || ch === '`') ? ch : swap(ch);
+  }
+  return out;
+}
+
+export const unmark = (word) => String(word).replace(MARKED, (ch) => (ch === QUOTED_GT ? '>' : SIGNS[ch.charCodeAt(0) - FIRST]));
+
+export const expands = (word, pwsh = false) => /[$`{*?[]/.test(word) || word.includes(SUBST) || (pwsh && word.startsWith('@'));

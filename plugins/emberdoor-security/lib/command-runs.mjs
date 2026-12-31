@@ -13,6 +13,7 @@
  * pieces or decoded by another program, and general programs (curl, nc) are not seen.
  */
 import { plainName } from './programs.mjs';
+import { SUBST, expands, markQuoted, unmark } from './quoted-signs.mjs';
 
 const MAX_DEPTH = 6;
 /** Programs that run the command after them, with their options that take a value. `skip`: words before that command. */
@@ -115,11 +116,18 @@ export function targetsOf(spec, args) {
 /** "ssh://192.0.2.3:22" is about the machine 192.0.2.3. A web address stays as it is, with its path. */
 const systemOf = (text) => (/^[a-z][a-z0-9+.-]*:\/\//i.test(text) && !/^https?:/i.test(text) ? text.replace(/^[^:]+:\/\//, '').replace(/[:/].*$/, '') : text);
 
-/** Words without redirections, and without what stands before a command: assignments and the words of a compound one. */
+const REDIRECTS = /^(\d*|&)[<>]+[|!&-]?$/;
+/**
+ * Words without redirections, and without what stands before a command: assignments and the words of a compound one. After a
+ * redirection to `$( … )` or `<( … )` the reader starts anew, and further words of the command are lost: SUBST says so.
+ */
 function commandWords(ws) {
+  const parts = ws.flatMap((w) => { const at = w.search(/[<>]/); return at > 0 && !/^(\d+|&)$/.test(w.slice(0, at)) ? [w.slice(0, at), w.slice(at)] : [w]; });
   const out = [];
-  for (let i = 0; i < ws.length; i += 1) {
-    if (/^(\d*|&)[<>]/.test(ws[i])) { if (/^(\d*|&)[<>]+[|!&-]?$/.test(ws[i])) i += 1; } else out.push(ws[i]);
+  for (let i = 0; i < parts.length; i += 1) {
+    if (!/^(\d*|&)[<>]/.test(parts[i])) { out.push(parts[i]); continue; }
+    if (REDIRECTS.test(parts[i])) i += 1;
+    if (parts[i] === undefined || parts[i].endsWith(SUBST)) out.push(SUBST);
   }
   let at = 0;
   while (at < out.length && (WORDS_BEFORE.has(out[at]) || /^[A-Za-z_]\w*\+?=/.test(out[at]))) at += 1;
@@ -128,8 +136,11 @@ function commandWords(ws) {
 
 export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   const runs = [];
+  let dialect = pwsh;
   const add = (spec, args) => {
-    const got = targetsOf(spec, args);
+    const other = args.find((a) => expands(a, dialect));
+    const got = other === undefined ? targetsOf(spec, args.map(unmark))
+      : { problem: `the shell puts something else in the place of ${JSON.stringify(unmark(other).replaceAll(SUBST, '(...)').slice(0, 80))}, which may be another system: write it out, or in single quotes when it is plain text` };
     if (!got.harmless) runs.push({ program: spec.name, category: spec.category, targets: got.targets ?? [], problem: got.problem ?? null });
   };
   const unread = (text, why) => {
@@ -138,13 +149,14 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   };
 
   function words(ws, depth) {
-    const [head, ...args] = commandWords(ws);
-    if (head === undefined) return;
+    const [first, ...args] = commandWords(ws);
+    if (first === undefined) return;
+    const head = unmark(first);
     const spec = programOf(head, programs);
     if (spec) { add(spec, args); return; }
     if (/\s/.test(head)) { read(head, depth + 1); return; }
     const name = plainName(head);
-    if (/[$\uFFFE]/.test(head) || name === 'alias') { unread(current, `${head} stands for a command that cannot be read`); return; }
+    if (/[${\uFFFE]/.test(first) || name === 'alias') { unread(current, `${head} stands for a command that cannot be read`); return; }
     if (Object.hasOwn(PREFIX, name)) prefixed(PREFIX[name], args, depth);
     else if (SHELLS.has(name) || name === 'su') shellOf(args, depth);
     else if (name === 'pwsh' || name === 'powershell') powershell(args, depth);
@@ -216,15 +228,16 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   }
 
   let current = command;
-  function read(text, depth, asPwsh = pwsh) {
+  function read(marked, depth, asPwsh = pwsh) {
+    const text = unmark(marked);
     if (!mentions(text, programs) && !HIDDEN.test(text)) return;
     if (depth > MAX_DEPTH) { unread(text, 'it is wrapped too many times to be read'); return; }
-    const before = current;
-    current = text;
+    const before = [current, dialect];
+    [current, dialect] = [text, asPwsh];
     for (const { text: part } of shell.nestedCommands(asPwsh ? shell.normalisePwsh(text) : text)) {
-      for (const reading of shell.quoteReadings(part)) for (const ws of shell.tokenize(part, reading).segments) words(ws, depth);
+      for (const reading of shell.quoteReadings(part)) for (const ws of shell.tokenize(markQuoted(part, reading), reading).segments) words(ws, depth);
     }
-    current = before;
+    [current, dialect] = before;
   }
 
   // Comments go, and a heredoc written to a file is data. What the kernel cannot tell apart it leaves in, to be judged.

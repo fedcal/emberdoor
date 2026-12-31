@@ -53,5 +53,5 @@ test('ordinary options are read, and the target stays the only one', () => {
 });
 
 test('nmap scripts outside a short list of harmless ones are refused: they do more than look at the network', () => {
-  for (const s of ['brute', 'ssl-cert,exploit', 'http-shellshock', 'vuln', 'all', '"default or intrusive"', '+ssl-cert', 'safe', './mine.nse', 'http-*']) refused(`nmap --script ${s} 192.0.2.5`, /script|cannot be read|expands/);
+  for (const s of ['brute', 'ssl-cert,exploit', 'http-shellshock', 'vuln', 'all', '"default or intrusive"', '+ssl-cert', 'safe', './mine.nse', 'http-*']) refused(`nmap --script ${s} 192.0.2.5`, /script|shell puts/);
 });
