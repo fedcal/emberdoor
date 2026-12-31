@@ -723,7 +723,7 @@ for (const [name, r] of driftGates) {
       : r.pluginsChecked !== undefined ? `${r.counts.stable} stable, ${r.counts.incubating} incubating`
         : r.agentsChecked !== undefined ? `${r.agentsChecked} agents`
           : r.pluginsCompared !== undefined ? `${r.pluginsCompared} plugins, ${r.filesScanned} files`
-          : r.hookFiles !== undefined ? `${r.hookFiles} files`
+          : (r.hookFiles ?? r.files) !== undefined ? `${r.hookFiles ?? r.files} files`
           : r.sitesAllowed !== undefined ? `allowed sites: ${r.sitesAllowed}, ${r.filesScanned} files` : `${r.pagesChecked} pages`;
   console.log(`  ${name}: ${r.status} (${measured})`);
 }
