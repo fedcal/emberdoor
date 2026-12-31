@@ -141,6 +141,24 @@ describe('CW7: Server Actions', () => {
   });
 });
 
+describe('CW7: what the text cannot settle', () => {
+  const actions = (text) => app({ 'app/actions.ts': `"use server";\n${text}\n` });
+  test('an action exported in a list is 2, not passed over', () => {
+    const r = script('server-actions', actions('async function del(id) {\n  await db.remove(id);\n}\nexport { del };'));
+    assert.equal(r.status, 2, JSON.stringify(r));
+    assert.match(r.unknown.join(' '), /export \{/);
+  });
+  test('a getUser of a database is not an authentication call, and one of an auth client is', () => {
+    assert.equal(script('server-actions', actions('export async function a(id) {\n  await db.getUser(id);\n}')).status, 1);
+    assert.equal(script('server-actions', actions('export async function a() {\n  await supabase.auth.getUser();\n}')).status, 0);
+    assert.equal(script('server-actions', actions('export async function a() {\n  await getUser();\n}')).status, 0);
+  });
+  test('with no Proxy and no middleware the answer is nothing seen, never a pass', () => {
+    const r = script('proxy-only', app({ 'app/a.ts': '' }));
+    assert.deepEqual([r.status, r.heuristic], [0, true]);
+  });
+});
+
 describe('CW8: the image settings', () => {
   const images = (body) => config(`{ images: ${body} }`);
   test('full patterns are 0', () => {

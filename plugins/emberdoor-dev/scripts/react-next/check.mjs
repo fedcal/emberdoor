@@ -119,7 +119,8 @@ function middlewareName(dir) {
   return major >= 16 ? found({ file, text: `the middleware file is deprecated from Next.js 16, which calls it proxy: this project has ${major}` }) : nothing;
 }
 
-const AUTH_CALL = /\b(auth|getSession|getServerSession|currentUser|getUser|getAuth|verifySession|requireUser|requireAuth|authorize\w*|authenticate\w*|checkPermission\w*|assert\w*(?:Auth|Permission|Role|Owner)\w*)\s*\(/i;
+// `getUser` on another object, as in db.getUser(), reads a row: it counts alone or on an auth client.
+const AUTH_CALL = /\b(auth|getSession|getServerSession|currentUser|(?:(?<!\.\s*)|(?<=(?:auth|session)\w*(?:\(\))?\s*\??\.\s*))getUser|getAuth|verifySession|requireUser|requireAuth|authorize\w*|authenticate\w*|checkPermission\w*|assert\w*(?:Auth|Permission|Role|Owner)\w*)\s*\(/i;
 const LOOKS_LIKE_AUTH = /\bcookies\b|\bredirect\s*\(\s*(new URL\s*\(\s*)?['"`]\/(login|signin|sign-in|auth)|\bauthorization\b/i;
 const USE_SERVER = /^\s*(['"])use server\1/;
 
@@ -158,14 +159,16 @@ function bodyOf(text, from) {
 
 function actionsIn({ rel, text }) {
   const bare = unstring(text);
-  return merge([...bare.matchAll(EXPORTED)].map((m) => {
+  // A list of names exports what is written elsewhere: those bodies are not looked at.
+  const listed = /\bexport\s*\{/.test(bare) ? [unknown(`${rel}: export { } lists functions whose bodies are not read here`)] : [];
+  return merge([...listed, ...[...bare.matchAll(EXPORTED)].map((m) => {
     const name = m[1] || m[2] || 'default';
     if (m[3] && m[3] !== 'async') return unknown(`${rel}: ${name} is built by a wrapper, so what it checks cannot be read`);
     const body = bodyOf(bare, m.index + m[0].length - (m[3] ? 0 : 1));
     if (body === null) return unknown(`${rel}: the body of ${name} could not be read`);
     if (AUTH_CALL.test(body)) return nothing;
     return found({ file: rel, line: lineAt(bare, m.index), text: `review: Server Action ${name} can be called by a direct POST, and its body calls no authentication function` });
-  }));
+  })]);
 }
 
 function serverActions(dir) {
