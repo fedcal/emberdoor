@@ -97,3 +97,17 @@ test('a dry run attests nothing: an unsigned file never gets this repository’s
   const uses = [...release.matchAll(/uses: actions\/attest[\w-]*@.*\n(.*)\n/g)].map((m) => m[1].trim());
   assert.deepEqual(uses, ["if: needs.guard.outputs.release == 'true'"]);
 });
+
+test('into a release go only a macOS archive that was signed and the Linux package: no Windows file, and nothing unsigned', () => {
+  const uploads = [...release.matchAll(/uses: actions\/upload-artifact@.*\n +with:\n +name: (.+)\n/g)].map((m) => m[1]);
+  assert.deepEqual(uploads, ['built-${{ runner.os }}', 'release-macos', "${{ needs.guard.outputs.release == 'true' && 'release-linux' || 'UNSIGNED-linux' }}", 'store-windows']);
+  const { draft, ...others } = jobs(release);
+  assert.match(draft, /pattern: \$\{\{ needs\.guard\.outputs\.release == 'true' && 'release-\*' \|\| 'UNSIGNED-\*' \}\}/);
+  // The macOS archive is uploaded under a release name by the signing job alone, after it was signed and asked about.
+  const signing = others['sign-macos'];
+  assert.ok(signing.indexOf('sign-mac.mjs') < signing.indexOf('spctl --assess') && signing.indexOf('spctl --assess') < signing.indexOf('name: release-macos'));
+  assert.doesNotMatch(others.build + others['windows-store'], /name: release-/);
+  assert.match(draft, /sha256sum -- \* > \.\.\/SHA256SUMS/);
+  assert.match(draft, /\[ "\$CHANNEL" = beta \] && flags\+=\(--prerelease\)/);
+  assert.match(draft, /subject-path: desktop\/release\/\*/);
+});
