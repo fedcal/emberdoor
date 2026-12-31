@@ -95,7 +95,11 @@ export async function verifyRun(report, settings) {
   const diff = changes(before, snapshot(path.resolve(settings.root)));
   // The engine drops its own import files; anything else that is gone was somebody's work.
   const lost = diff.removed.filter((f) => !/\.(import|uid)$/.test(f));
-  for (const file of lost.slice(0, SHOWN)) defect(report, 'files', `deleted by this run: ${file}`);
+  // A file left with nothing in it is as lost as a deleted one.
+  for (const [word, files] of [['deleted', lost], ['emptied', diff.emptied]]) {
+    for (const file of files.slice(0, SHOWN)) defect(report, 'files', `${word} by this run: ${file}`);
+    if (files.length > SHOWN) defect(report, 'files', `${files.length - SHOWN} more files ${word} by this run`);
+  }
   for (const [word, files] of Object.entries(diff)) {
     if (files.length) note(report, `${word} by this run: ${files.slice(0, SHOWN).join(', ')}${files.length > SHOWN ? ` and ${files.length - SHOWN} more` : ''}`);
   }

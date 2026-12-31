@@ -14,13 +14,20 @@
  * Every pattern runs on at most MAX_WORD characters of a word. Node standard library only.
  */
 import { tokenize, parse, commandName, toPosix, isAbsolute } from './switchboard-write.mjs';
-import { KINDS } from './stack-data.mjs';
+import { KINDS, loadStacks } from './stack-data.mjs';
 import { expandPath } from './project-paths.mjs';
 
 const MAX_WORD = 300;
 const isOptionToken = (t) => t.startsWith('-');
-/** The tool a word names: `npm.cmd` and `gradlew.bat` are npm and gradlew on Windows. */
-export const toolName = (w) => commandName(w).replace(/\.(?:cmd|bat|ps1)$/, '');
+/**
+ * The tool a word names: `npm.cmd` and `gradlew.bat` are npm and gradlew on Windows, and
+ * `Godot_v4.3-stable_linux.x86_64` is godot (`programNames` in data/stacks.json).
+ */
+export function toolName(w) {
+  const name = commandName(w).replace(/\.(?:cmd|bat|ps1)$/, '');
+  if (!name || name.length > MAX_WORD) return name;
+  return loadStacks().programNames_.find(([, re]) => re.test(name))?.[0] ?? name;
+}
 
 /* ------------------------------------------------------------------ matching */
 
@@ -147,7 +154,7 @@ function toolPlace(dir, { data, places, cwd }) {
   if (abs && data.environment_.toolDirs.some((re) => re.test(`${abs.replace(/\/{1,64}$/, '')}/`))) return true;
   const at = places?.root ? places.place(full, cwd, { directory: true }) : null;
   const rel = at ? (at.inside ? at.rel : null) : abs ? null : full.replace(/^\.\//, '');
-  return rel !== null && /(?:^|\/)(?:node_modules\/\.bin|vendor\/bin|\.?venv\/(?:bin|scripts))$|^bin$/i.test(rel);
+  return rel !== null && /(?:^|\/)(?:node_modules\/\.bin|vendor\/bin|\.?venv\/(?:bin|scripts)|addons\/gdunit4)$|^bin$/i.test(rel);
 }
 
 /** `PATH=…` that adds only places where tools are installed, or the project's own, changes no meaning. */

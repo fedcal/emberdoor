@@ -14,8 +14,11 @@ const MAX_OUTPUT = 64 * 1024;
 /** What Claude Code records for a shell call that succeeded in silence (observed, 2.1.339 to 2.1.352). */
 export const NO_OUTPUT = /^\s*\((?:Bash|PowerShell|Shell) completed with no output\)\s*$/;
 
-const tailOf = (text) => String(text ?? '').slice(-MAX_OUTPUT);
-const each = (re, text) => (re ? [...tailOf(text).matchAll(re)] : []);
+// eslint-disable-next-line no-control-regex
+const COLOUR = /\u001b\[[\d;]{0,20}[A-Za-z]/g;
+/** The end of the output, where a summary is, without its colours: gdUnit4 prints them to a pipe too. */
+export const plain = (text) => String(text ?? '').slice(-MAX_OUTPUT).replace(COLOUR, '');
+const each = (re, text) => (re ? [...plain(text).matchAll(re)] : []);
 const last = (re, text) => each(re, text).at(-1) ?? null;
 const add = (a, b) => (a ?? 0) + (b ?? 0);
 
@@ -62,11 +65,11 @@ export function parseTestCounts(runner, output, data = loadStacks()) {
 }
 
 /**
- * Every line of a summary of a runner the data knows, in output order: where it ends, and how many
+ * Every line of a summary of a runner the data knows, in output order: where it ends in `plain(output)`, and how many
  * failures it counts (null when the line does not say).
  */
 export function summaries(output, data = loadStacks()) {
-  const text = tailOf(output);
+  const text = plain(output);
   const found = [];
   for (const spec of Object.values(data.runnerPatterns)) {
     const add_ = (re, count) => { for (const m of each(re, text)) found.push({ end: m.index + m[0].length, failed: count(m) }); };
@@ -117,7 +120,7 @@ export function outputVerdict({ runner, flaw = null, ownOutput = true }, output,
   const ranLines = Object.values(spec ? { spec } : data.runnerPatterns).some((s) => s.ran && last(s.ran, text));
   const positive = (counts?.passed ?? 0) > 0 || ranLines;
   if (counts && !positive) return { tests, problem: counts.skipped > 0 ? 'its output reports that every test was skipped' : 'its output reports that no test ran' };
-  if (!positive && data.noTests_.some((re) => re.test(tailOf(text)))) return { tests, problem: 'its output reports that no test ran' };
+  if (!positive && data.noTests_.some((re) => re.test(plain(text)))) return { tests, problem: 'its output reports that no test ran' };
   if (empty && spec?.alwaysPrints) return { tests, problem: 'it printed nothing, and this runner always prints a summary', unknown: true };
   if (flaw === 'may-skip' && !positive) return { tests, problem: 'it was allowed to run no test, and its output does not show a test that ran' };
   return { tests, counts, positive, problem: null };

@@ -44,6 +44,14 @@ describe('a healthy run', () => {
     is(check(g), 0, /gdunit4: 3 passed, 0 failed/);
     assert.ok(g.calls()[3].args.includes('--ignoreHeadlessMode'));
   });
+
+  // GdUnitCSIMessageWriter.gd of v6.2.3 colours each piece of a line, whoever reads it.
+  test('the coloured summary of gdUnit4 is counted, green and red', () => {
+    const summary = (failures) => `\u001b[38;2;30;144;255mOverall Summary:\u001b[0m\u001b[38;2;205;207;210m 4 test cases | 0 errors | ${failures} failures | 0 flaky | 0 skipped | 0 orphans |\u001b[0m\n`;
+    const unit = (failures, code) => game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner: 'gdunit4' } }, scenario: { tests: out(summary(failures), { code }) } });
+    is(check(unit(0, 0)), 0, /gdunit4: 4 passed, 0 failed/);
+    is(check(unit(2, 100)), 1, /2 test\(s\) failed/);
+  });
 });
 
 describe('the six faults of GM-1, each with exit code 0 from the engine unless it says otherwise', () => {
@@ -62,7 +70,7 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
     assert.deepEqual(g.calls().map((c) => c.step), ['version', 'import'], 'nothing is run after a failed import');
   });
   test('4. no test found, by GUT and by gdUnit4', () => {
-    const gut = game({ scenario: { tests: out('Nothing was run.\n') } });
+    const gut = game({ scenario: { tests: out('\u001b[31m[GUT ERROR]:  \u001b[0mNothing was run.\n') } });
     is(check(gut), 2, /found no test to run \(exit 0\)/);
     const zero = game({ scenario: { tests: out('Totals\n------\nScripts            none\nTests              none\nPassing Tests      none\n') } });
     is(check(zero), 2, /found no test/);
@@ -165,6 +173,18 @@ describe('defects the exit code hides', () => {
     is(check(g), 1, /DEFECT .*deleted by this run: save\/levels\.json/);
     const imports = game({ files: { 'old.png.import': '[remap]\n' }, scenario: { import: { out: BANNER, removes: ['old.png.import'] } } });
     is(check(imports), 0, /removed by this run: old\.png\.import/);
+  });
+  test('7. a run that empties a file of the project is the same fault', () => {
+    for (const left of ['', '\n', ' \r\n\t', '\0\0\0']) {
+      const g = game({ files: { 'save/levels.json': '{"level": 3}' }, scenario: { run: { out: `${BANNER}${MARKER}\n`, writes: { 'save/levels.json': left } } } });
+      const r = check(g);
+      is(r, 1, /DEFECT .*emptied by this run: save\/levels\.json/);
+      assert.doesNotMatch(r.out, /changed by this run: save/);
+    }
+    const scene = game({ scenario: { import: { out: BANNER, writes: { 'project.godot': '' } } } });
+    is(check(scene), 1, /emptied by this run: project\.godot/);
+    const before = game({ files: { 'notes.txt': '' }, scenario: { run: { out: `${BANNER}${MARKER}\n`, writes: { 'notes.txt': '\n' } } } });
+    is(check(before), 0, /changed by this run: notes\.txt/);
   });
 });
 
