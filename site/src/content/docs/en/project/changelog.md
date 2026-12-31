@@ -82,6 +82,11 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
   one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
 
+### Security
+
+- Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
+  with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
+
 ## [0.3.10] — 2026-12-31
 
 ### Added
