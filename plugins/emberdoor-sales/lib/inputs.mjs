@@ -1,4 +1,4 @@
-// What the sales checks read, and how each answers. 2 (could not measure) wins over 1.
+// What the sales checks read, and how each answers (exit codes: report.mjs).
 import path from 'node:path';
 
 import { parseCsv } from './csv.mjs';
@@ -50,7 +50,7 @@ export function csv(args, out, name, columns) {
   return null;
 }
 
-/** `work(args, out, config)` fills out.findings and out.unmeasured. Whatever stops it answers 2. */
+/** `work(args, out, config)` fills out.findings and out.unmeasured. Whatever stops it is not measured. */
 export function program(moduleUrl, names, boundary, work) {
   if (!startedDirectly(moduleUrl)) return;
   const args = { root: process.cwd(), json: false };

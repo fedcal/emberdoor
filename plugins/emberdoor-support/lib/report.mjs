@@ -1,4 +1,5 @@
-// Exit codes, arguments and files, shared by this plugin's checks. 2 (could not measure) wins over 1.
+// Exit codes, arguments and files, shared by this plugin's checks: 1 with at least one finding,
+// also when something else was not measured; 2 with none and something not measured.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -38,7 +39,7 @@ export function parseArgs(argv, names = []) {
 
 /**
  * Runs a check as a program. `work(args, out)` fills out.findings, out.unmeasured and out.lines.
- * Whatever stops it answers 2: it is never read as "defects".
+ * Whatever stops it is not measured: it is never read as "defects".
  */
 export function program(moduleUrl, names, boundary, work) {
   if (!startedDirectly(moduleUrl)) return;
@@ -49,7 +50,7 @@ export function program(moduleUrl, names, boundary, work) {
   } catch (e) {
     out.unmeasured.push(e.message);
   }
-  const code = out.unmeasured.length ? 2 : out.findings.length ? 1 : 0;
+  const code = out.findings.length ? 1 : out.unmeasured.length ? 2 : 0;
   if (args.json) console.log(printJson({ code, ...out, boundary }));
   else {
     for (const l of out.lines) console.log(visibleLine(l));

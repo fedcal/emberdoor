@@ -1,4 +1,5 @@
-// Exit codes and reading, shared by this plugin's checks. 2 (could not measure) wins over 1.
+// Exit codes and reading, shared by this plugin's checks: 1 with at least one finding, also
+// when something else was not measured; 2 with none and something not measured.
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -32,8 +33,9 @@ export function salesConfig(root) {
   return isObject(got.value?.sales) ? got.value.sales : {};
 }
 
-export function finish({ findings, unmeasured, boundary, checked, ...more }, json) {
-  const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
+/** `unmeasuredWins` is for the two checks published before that rule: with both, they still answer 2. */
+export function finish({ findings, unmeasured, boundary, checked, ...more }, json, { unmeasuredWins = false } = {}) {
+  const code = unmeasuredWins && unmeasured.length ? 2 : findings.length ? 1 : unmeasured.length ? 2 : 0;
   if (json) console.log(printJson({ code, checked, findings, unmeasured, ...more, boundary }));
   else {
     for (const f of findings) console.log(`finding: ${visibleLine(f)}`);
