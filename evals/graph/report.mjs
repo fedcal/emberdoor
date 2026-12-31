@@ -28,14 +28,16 @@ export function report(run, { maxExcluded = 0.1 } = {}) {
   if (!usable.length || excluded / items.length > maxExcluded) {
     return { code: 2, verdict: 'could-not-measure', items: items.length, excluded };
   }
+  const looked = (a) => usable.map((i) => i[a].lookups ?? 0);
   const arm = (a) => {
     const t = usable.map((i) => tokensOf(i[a].usage));
     return {
       tokens: { label: 'measured', median: median(t), min: Math.min(...t), max: Math.max(...t) },
       expectedFound: usable.reduce((n, i) => n + i[a].found, 0),
       expected: usable.reduce((n, i) => n + i.expected, 0),
-      // In A1 an item with no graph command measured the same thing as A0.
-      ...(a === 'A1' ? { itemsWithoutGraphCommand: usable.filter((i) => !i.A1.graphCommands).length } : {}),
+      // A briefing of A1 with no graph_lookup event measured the same thing as A0. Using the graph is what the
+      // agent is told to do, and nothing enforces it.
+      graphLookups: { total: looked(a).reduce((x, y) => x + y, 0), medianPerBriefing: median(looked(a)), briefingsWithNone: looked(a).filter((n) => !n).length },
     };
   };
   const diff = usable.map((i) => tokensOf(i.A0.usage) - tokensOf(i.A1.usage));

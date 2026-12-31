@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { project, write } from './helpers.mjs';
+import { graph, jsSmall, project, write } from './helpers.mjs';
 import { unbackedClaims, repositoryTexts } from '../scripts/claims.mjs';
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
@@ -27,22 +27,48 @@ test('REQ-GRAPH-011: the question set is the frozen one', checkout, async () => 
 
 test('REQ-GRAPH-011: a report labels its figures, and too many items without usage is could-not-measure', checkout, async () => {
   const { report } = await import('../../../evals/graph/report.mjs');
-  const arm = (n) => ({ usage: { input_tokens: n, output_tokens: 1 }, found: 1 });
-  const ok = report({ items: Array.from({ length: 10 }, () => ({ expected: 1, A0: arm(100), A1: arm(90) })) });
+  const arm = (n, lookups = 0) => ({ usage: { input_tokens: n, output_tokens: 1 }, found: 1, lookups });
+  const ok = report({ items: Array.from({ length: 10 }, (_, i) => ({ expected: 1, A0: arm(100), A1: arm(90, i < 8 ? 2 : 0) })) });
   assert.equal(ok.code, 0);
   assert.equal(ok.A0.tokens.label, 'measured');
   assert.deepEqual(ok.A0minusA1.ci95, [10, 10]);
   const bad = report({ items: [{ expected: 1, A0: arm(1), A1: arm(1) }, { expected: 1, A0: { usage: null }, A1: arm(1) }] });
   assert.equal(bad.code, 2);
   assert.equal(bad.verdict, 'could-not-measure');
-  assert.equal(ok.A1.itemsWithoutGraphCommand, 10);
+  assert.deepEqual(ok.A1.graphLookups, { total: 16, medianPerBriefing: 2, briefingsWithNone: 2 });
+  assert.equal(ok.A0.graphLookups.total, 0);
   const { outcome } = await import('../../../evals/graph/run.mjs');
-  const { GRAPH_CLI } = await import('../../../evals/graph/lib.mjs');
   const stream = [
-    { type: 'assistant', message: { content: [{ type: 'tool_use', name: 'Bash', input: { command: `node "${GRAPH_CLI}" importers a --root .` } }] } },
     { type: 'result', result: '- `b.mjs`\n', usage: { input_tokens: 1 } },
   ].map((e) => JSON.stringify(e)).join('\n');
-  assert.deepEqual(outcome(stream, { expected: ['b.mjs', 'c.mjs'] }), { usage: { input_tokens: 1 }, costUsd: null, found: 1, graphCommands: 1 });
+  assert.deepEqual(outcome(stream, { expected: ['b.mjs', 'c.mjs'] }), { usage: { input_tokens: 1 }, costUsd: null, found: 1 });
+});
+
+test('REQ-GRAPH-010: lookups are counted from the events the plugin records, whichever way it was asked', checkout, async () => {
+  const { lookups } = await import('../../../evals/graph/lib.mjs');
+  const root = jsSmall();
+  graph(root, 'build');
+  assert.equal(lookups(root), 0);
+  for (const file of ['a.mjs', 'b.mjs']) graph(root, 'importers', file);
+  assert.equal(lookups(root), 2);
+});
+
+test('REQ-GRAPH-010, -011: the arms differ by the plugin alone, and the prompt does not name the graph', checkout, async () => {
+  const { flags, prompt } = await import('../../../evals/graph/run.mjs');
+  const [a0, a1] = ['A0', 'A1'].map((arm) => flags(arm, { model: 'm', budget: 1 }));
+  const extra = ['--plugin-dir', path.join(ROOT, 'plugins', 'emberdoor-graph')];
+  assert.deepEqual(a1, [...a0.slice(0, 2), ...extra, ...a0.slice(2)]);
+  assert.doesNotMatch(prompt({ question: 'Which files import a.mjs?' }), /graph/i);
+});
+
+test('REQ-GRAPH-010: the broker says which path it took, and its commands exist', checkout, () => {
+  const text = fs.readFileSync(path.join(ROOT, 'plugins', 'emberdoor-core', 'agents', 'context-broker.md'), 'utf8');
+  assert.match(text, /^PATH: <graph \| search/m);
+  const commands = [...text.matchAll(/emberdoor\.mjs" graph (.+)$/gm)].map((m) => m[1].replace('<file>', 'a.mjs').replace('<name>', 'a.mjs').split(' '));
+  assert.equal(commands.length, 2);
+  const root = jsSmall();
+  graph(root, 'build');
+  for (const args of commands) assert.equal(graph(root, ...args).code, 0, args.join(' '));
 });
 
 test('REQ-GRAPH-011: a token claim with no run behind it is named by file and line', () => {

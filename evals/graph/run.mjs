@@ -6,17 +6,20 @@
  *   node evals/graph/run.mjs                                   # dry run (also --dry-run)
  *   node evals/graph/run.mjs --execute --model <full id> --max-budget-usd <per run> [--limit N]
  *
- * A0 is a session that searches with Read, Grep and Glob. A1 is the same session that may also run
- * the graph command and is told it exists. This is NOT yet the comparison of the roadmap, which is
- * `context-broker` with and without the plugin: the broker has no graph rule today.
- * NOT VERIFIED: that `--setting-sources ""` with `--strict-mcp-config` keeps every installed plugin
- * out. Check one run of each arm before the full set.
+ * Both arms are the agent `context-broker` with the same tools and the same question. A0 has the kernel
+ * only and searches with Glob and Grep, as it does today. A1 also has emberdoor-graph, with a graph built
+ * before the first question. Nothing in the prompt names the graph: whether the broker uses it is part of
+ * what is measured, and the report counts its lookups.
+ * NOT VERIFIED, because no session was ever started: that `--setting-sources ""` with `--strict-mcp-config`
+ * keeps every installed plugin out, and that `--agent` finds an agent of a `--plugin-dir`. Check one item
+ * (`--limit 1`) before the full set.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { loadQuestions, snapshot, ROOT, GRAPH_CLI } from './lib.mjs';
+import { loadQuestions, lookups, snapshot, ROOT, GRAPH_CLI, KERNEL } from './lib.mjs';
+import { stateName } from '../../plugins/emberdoor-graph/lib/state-folders.mjs';
 import { loadPricing, priceFor, envelope } from '../outcome/lib.mjs';
 import { parseStreamJson } from '../outcome/harness.mjs';
 
@@ -24,16 +27,13 @@ import { parseStreamJson } from '../outcome/harness.mjs';
 export const ASSUMED = Object.freeze({ inputLow: 10_000, inputHigh: 100_000, outputLow: 200, outputHigh: 2_000 });
 const ARMS = ['A0', 'A1'];
 
-export function prompt(arm, q) {
-  const graph = arm === 'A1' ? `A graph of this project is built. Ask it first: node "${GRAPH_CLI}" importers <file> --root .\n` : '';
-  return `${graph}${q.question}\nReply with the paths only, one per line, relative to the project root.`;
-}
+export const prompt = (q) => `${q.question}\nReply with the paths only, one per line, relative to the project root.`;
 
 export function flags(arm, { model, budget }) {
-  const tools = ['Read', 'Grep', 'Glob', ...(arm === 'A1' ? ['Bash'] : [])];
-  const allowed = ['Read', 'Grep', 'Glob', ...(arm === 'A1' ? [`Bash(node "${GRAPH_CLI}":*)`] : [])];
-  return ['--output-format', 'stream-json', '--verbose', '--model', model, '--max-budget-usd', String(budget),
-    '--tools', tools.join(','), '--allowedTools', allowed.join(','), '--setting-sources', '', '--strict-mcp-config'];
+  const plugins = ['emberdoor-core', ...(arm === 'A1' ? ['emberdoor-graph'] : [])];
+  const allowed = ['Read', 'Grep', 'Glob', `Bash(node "${KERNEL}" graph:*)`];
+  return [...plugins.flatMap((p) => ['--plugin-dir', path.join(ROOT, 'plugins', p)]), '--agent', 'emberdoor-core:context-broker', '--output-format', 'stream-json', '--verbose', '--model', model, '--max-budget-usd', String(budget),
+    '--tools', 'Read,Grep,Glob,Bash,Skill', '--allowedTools', allowed.join(','), '--setting-sources', '', '--strict-mcp-config'];
 }
 
 export function plan(argv) {
@@ -45,19 +45,17 @@ export function plan(argv) {
   return { execute: argv.includes('--execute'), model, budget: at('--max-budget-usd'), questions, runs, envelope: envelope(runs, { tokens: ASSUMED, price }) };
 }
 
-/** What one finished session says: usage, the expected files it named, and how often it ran the graph. */
+/** What one finished session says: usage, and how many of the expected files it named. */
 export function outcome(stdout, q) {
-  const { usage, finalMessage, cliReportedCostUsd, commands } = parseStreamJson(stdout);
+  const { usage, finalMessage, cliReportedCostUsd } = parseStreamJson(stdout);
   const named = new Set((finalMessage ?? '').split('\n').map((l) => l.replace(/[`*\s-]+$|^[`*\s-]+/g, '')));
-  return {
-    usage, costUsd: cliReportedCostUsd, found: q.expected.filter((f) => named.has(f)).length,
-    graphCommands: commands.filter((c) => c.includes(GRAPH_CLI)).length,
-  };
+  return { usage, costUsd: cliReportedCostUsd, found: q.expected.filter((f) => named.has(f)).length };
 }
 
 function session(cwd, arm, q, opts) {
-  const r = spawnSync('claude', ['-p', ...flags(arm, opts)], { cwd, input: prompt(arm, q), encoding: 'utf8', timeout: 10 * 60_000, maxBuffer: 256 * 1024 * 1024 });
-  return outcome(r.stdout, q);
+  const before = lookups(cwd);
+  const r = spawnSync('claude', ['-p', ...flags(arm, opts)], { cwd, input: prompt(q), encoding: 'utf8', timeout: 10 * 60_000, maxBuffer: 256 * 1024 * 1024 });
+  return { ...outcome(r.stdout, q), lookups: lookups(cwd) - before };
 }
 
 function main(argv) {
@@ -74,9 +72,14 @@ function main(argv) {
   const out = path.join(ROOT, 'evals', 'runs', `graph-${date}-${process.pid}.json`);
   const run = { model: p.model, claudeVersion: execFileSync('claude', ['--version'], { encoding: 'utf8' }).trim(), date, items: [] };
   try {
+    for (const arm of ARMS) {
+      const settings = path.join(dirs[arm], '.claude', 'settings.local.json');
+      fs.mkdirSync(path.dirname(settings), { recursive: true });
+      fs.writeFileSync(settings, JSON.stringify({ enabledPlugins: { 'emberdoor-core@emberdoor': true, 'emberdoor-graph@emberdoor': arm === 'A1' } }));
+    }
     execFileSync(process.execPath, [GRAPH_CLI, 'build', '--root', dirs.A1]);
     // The graph is asked through its command; its file must not turn up in A1's own searches.
-    fs.appendFileSync(path.join(dirs.A1, '.git', 'info', 'exclude'), '.emberdoor/graph/\n');
+    fs.appendFileSync(path.join(dirs.A1, '.git', 'info', 'exclude'), `${stateName(dirs.A1)}/graph/\n`);
     fs.mkdirSync(path.dirname(out), { recursive: true });
     for (const q of p.questions) {
       const item = { id: q.id, expected: q.expected.length };
