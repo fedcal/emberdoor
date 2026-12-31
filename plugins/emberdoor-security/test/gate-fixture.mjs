@@ -12,7 +12,9 @@ import { project } from './project.mjs';
 
 const HOOK = fileURLToPath(new URL('../hooks/guard-active-tests.mjs', import.meta.url));
 const HOUR = 3_600_000;
-export const at = (hours) => new Date(Date.now() + hours * HOUR).toISOString().replace(/\.\d+Z$/, 'Z');
+// One present for the whole file: two rows about the same moment must say the same second.
+const NOW = Date.now();
+export const at = (hours) => new Date(NOW + hours * HOUR).toISOString().replace(/\.\d+Z$/, 'Z');
 const DOCUMENT = 'An invented permission, signed by nobody.\n';
 export const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
 

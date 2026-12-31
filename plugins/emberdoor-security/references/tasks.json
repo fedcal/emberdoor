@@ -77,10 +77,12 @@
       "title": "Draft complete rules of engagement and report findings with the command, time and target of each",
       "driver": "R",
       "source": "ROADMAP.md, M35",
-      "covered": false,
-      "reason": "Not built. The check of a written permission exists; the drafting and reporting skills and the signed record of M34 do not.",
-      "assets": [],
-      "tests": []
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/engagement-rules.mjs" },
+        { "type": "skill", "path": "skills/write-engagement-rules/SKILL.md" }
+      ],
+      "tests": ["test/engagement-rules.test.mjs"]
     },
     {
       "id": "lint-detection-rules",

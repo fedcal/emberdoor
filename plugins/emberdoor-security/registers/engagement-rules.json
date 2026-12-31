@@ -1,0 +1,456 @@
+{
+  "format": "register.1",
+  "id": "engagement-rules",
+  "title": "Rules of engagement for a security test",
+  "purpose": "What did the two sides agree on before the test, is every part of it written, and was the work closed as agreed?",
+  "boundary": "A clean check says every part is written and the dates make sense. It does not say the document is legally sufficient: a lawyer judges that. A draft permits nothing.",
+  "requirements": [
+    "REQ-CONS-TECH-056"
+  ],
+  "regulated": [
+    "legal-advice"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "state": {
+      "type": "choice",
+      "about": "Where the rules stand. A draft permits nothing.",
+      "required": true,
+      "values": [
+        "draft",
+        "signed",
+        "closed",
+        "abandoned"
+      ]
+    },
+    "client": {
+      "type": "text",
+      "about": "Who owns the systems. Your own name or company when they are yours.",
+      "required": true
+    },
+    "testingParty": {
+      "type": "text",
+      "about": "Who runs the test: the company or the team.",
+      "required": true
+    },
+    "purpose": {
+      "type": "text",
+      "about": "Why the test is done, and the question it answers.",
+      "required": true
+    },
+    "expectedOutcomes": {
+      "type": "text",
+      "about": "What the test ends with, and what it does not cover.",
+      "required": true
+    },
+    "assumptions": {
+      "type": "text",
+      "about": "What both sides take for granted: backups, a test environment, accounts that will exist.",
+      "required": true
+    },
+    "risks": {
+      "type": "text",
+      "about": "What the test itself can break.",
+      "required": true
+    },
+    "riskReduction": {
+      "type": "text",
+      "about": "What is done so that it does not break, and to repair it.",
+      "required": true
+    },
+    "personnel": {
+      "type": "list",
+      "about": "Everybody involved on both sides, one by one: the name, the role and how to reach them. The people who answer an incident too.",
+      "required": true,
+      "min": 2,
+      "of": {
+        "type": "text"
+      }
+    },
+    "testLead": {
+      "type": "person",
+      "about": "Who leads the test, can stop it, and signs for the testing party.",
+      "required": true
+    },
+    "authoriser": {
+      "type": "person",
+      "about": "Who will sign for the owner of the systems.",
+      "required": true
+    },
+    "authoriserRole": {
+      "type": "text",
+      "about": "The role that lets this person give the permission.",
+      "required": true
+    },
+    "schedule": {
+      "type": "text",
+      "about": "The days of the test, its milestones and any moment to avoid.",
+      "required": true
+    },
+    "validFrom": {
+      "type": "time",
+      "about": "The first moment of the permission, with its zone.",
+      "required": true
+    },
+    "validTo": {
+      "type": "time",
+      "about": "The last moment of the permission, with its zone. There is always one.",
+      "required": true
+    },
+    "timeZone": {
+      "type": "text",
+      "about": "The zone the hours below are in: the area and the city, for example Europe/Rome, or UTC. A short form such as BST means different places.",
+      "required": true
+    },
+    "allowedHours": {
+      "type": "text",
+      "about": "The hours of the day a test may run, for example 09:00-18:00, or 22:00-06:00 for a night, or 00:00-24:00 for any hour.",
+      "required": true,
+      "pattern": "([01][0-9]|2[0-3]):[0-5][0-9]-(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)"
+    },
+    "allowedDays": {
+      "type": "list",
+      "about": "The days a test may run. A night belongs to the day it begins on.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "choice",
+        "values": [
+          "mon",
+          "tue",
+          "wed",
+          "thu",
+          "fri",
+          "sat",
+          "sun"
+        ]
+      }
+    },
+    "testSite": {
+      "type": "text",
+      "about": "Where the testers work from, which rooms, racks and accounts they may use, and which they may not.",
+      "required": true
+    },
+    "sourceAddresses": {
+      "type": "list",
+      "about": "The addresses the test comes from, so that the owner can tell it from an attack.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "text"
+      }
+    },
+    "equipment": {
+      "type": "text",
+      "about": "The machines and the tools that may be used, by name.",
+      "required": true
+    },
+    "communication": {
+      "type": "text",
+      "about": "How often the two sides speak, when, and by which means.",
+      "required": true
+    },
+    "haltingCriteria": {
+      "type": "text",
+      "about": "What makes the testers stop at once.",
+      "required": true
+    },
+    "incidentPlan": {
+      "type": "text",
+      "about": "What the testers do when a test breaks something, and when a real attacker is found.",
+      "required": true
+    },
+    "callTree": {
+      "type": "list",
+      "about": "Who is called, in this order, with the number.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "text"
+      }
+    },
+    "resumption": {
+      "type": "text",
+      "about": "Who decides that the test may go on after a stop, and how.",
+      "required": true
+    },
+    "inScope": {
+      "type": "list",
+      "about": "What may be tested, one by one: an address or a block (192.0.2.0/28), a full host name, or a web address that stands for everything below it. No wildcards.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "text"
+      }
+    },
+    "outOfScope": {
+      "type": "list",
+      "about": "What must not be touched. Each begins with what it is: host:shop.example.com (and the names below it), address:192.0.2.10, range:192.0.2.8/29, path:/payments (on any web target) or path:https://shop.example.com/payments. It wins over what is in scope.",
+      "of": {
+        "type": "text"
+      }
+    },
+    "leftAlone": {
+      "type": "text",
+      "about": "What must stay untouched and why, or who said that nothing is excluded.",
+      "required": true
+    },
+    "allowedActivities": {
+      "type": "list",
+      "about": "The kinds of activity the document names. A kind that is not here is not permitted.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "choice",
+        "values": [
+          "network-scanning",
+          "web-scanning",
+          "credential-testing",
+          "exploitation",
+          "wireless-testing",
+          "post-exploitation"
+        ]
+      }
+    },
+    "prohibited": {
+      "type": "text",
+      "about": "What the document forbids in words, for example no test that can stop a service. Systems, ranges and paths go in outOfScope: named only here they give a doubt, never a clean answer."
+    },
+    "hosting": {
+      "type": "choice",
+      "about": "Do the systems run on your own machines, or at a provider?",
+      "required": true,
+      "values": [
+        "own",
+        "third-party"
+      ]
+    },
+    "provider": {
+      "type": "text",
+      "about": "The hosting or cloud provider."
+    },
+    "method": {
+      "type": "text",
+      "about": "How the test is done, step by step, and which published method it follows.",
+      "required": true
+    },
+    "nonTechnical": {
+      "type": "text",
+      "about": "Interviews, documents to read, visits to a building, and who agrees to each. None is an answer.",
+      "required": true
+    },
+    "filesOnTargets": {
+      "type": "text",
+      "about": "May files be left, changed or run on the systems, which, and who removes them afterwards?",
+      "required": true
+    },
+    "dataCollected": {
+      "type": "text",
+      "about": "Which data the test gathers, and what is done when it meets personal data.",
+      "required": true
+    },
+    "dataStored": {
+      "type": "text",
+      "about": "Where it is kept, how it is protected, and who can read it.",
+      "required": true
+    },
+    "dataSent": {
+      "type": "text",
+      "about": "How it is passed on, to whom, and how it is protected on the way.",
+      "required": true
+    },
+    "dataDestroyed": {
+      "type": "text",
+      "about": "How it is destroyed and who confirms it.",
+      "required": true
+    },
+    "destroyDataBy": {
+      "type": "date",
+      "about": "The last day by which the data of the test are destroyed.",
+      "required": true
+    },
+    "reporting": {
+      "type": "text",
+      "about": "Which reports are due, how often, to whom, and what each holds at least.",
+      "required": true
+    },
+    "authorisation": {
+      "type": "ref",
+      "about": "The row of the permission, once the document is signed.",
+      "to": "test-authorisations"
+    },
+    "closedOn": {
+      "type": "date",
+      "about": "The day the work was closed.",
+      "notFuture": true
+    },
+    "dataDestroyedOn": {
+      "type": "date",
+      "about": "The day the data of the test were destroyed.",
+      "notFuture": true
+    },
+    "destroyedBy": {
+      "type": "person",
+      "about": "Who destroyed them."
+    },
+    "destructionConfirmedBy": {
+      "type": "person",
+      "about": "Who confirmed it, on the owner's side."
+    },
+    "archive": {
+      "type": "evidence",
+      "about": "The file kept after the end: the signed rules, the report and the record of the runs, without the data that had to be destroyed."
+    },
+    "keepUntil": {
+      "type": "date",
+      "about": "The day until which that file is kept."
+    }
+  },
+  "rules": [
+    {
+      "id": "window-reversed",
+      "kind": "compare",
+      "field": "validTo",
+      "is": ">",
+      "than": {
+        "field": "validFrom"
+      },
+      "why": "The test would end before it begins."
+    },
+    {
+      "id": "provider-not-named",
+      "kind": "need",
+      "when": {
+        "hosting": "third-party"
+      },
+      "fields": [
+        "provider"
+      ],
+      "why": "The provider has rules of its own about tests on its machines."
+    },
+    {
+      "id": "signed-without-permission",
+      "kind": "need",
+      "when": {
+        "state": [
+          "signed",
+          "closed"
+        ]
+      },
+      "fields": [
+        "authorisation"
+      ],
+      "why": "The gate reads the permission, not these rules."
+    },
+    {
+      "id": "closed-but-not-complete",
+      "kind": "need",
+      "when": {
+        "state": "closed"
+      },
+      "fields": [
+        "closedOn",
+        "dataDestroyedOn",
+        "destroyedBy",
+        "destructionConfirmedBy",
+        "archive",
+        "keepUntil"
+      ],
+      "why": "The work is over when the data are destroyed, somebody confirmed it, and the record is kept."
+    },
+    {
+      "id": "data-kept-too-long",
+      "kind": "forbid",
+      "when": {
+        "state": [
+          "signed",
+          "closed"
+        ],
+        "destroyDataBy": {
+          "past": true
+        },
+        "dataDestroyedOn": {
+          "filled": false
+        }
+      },
+      "why": "The day the two sides agreed on has passed: destroy the data, or agree on another day in writing."
+    },
+    {
+      "id": "destroyed-before-the-end",
+      "kind": "compare",
+      "field": "dataDestroyedOn",
+      "is": ">=",
+      "than": {
+        "field": "validFrom"
+      },
+      "why": "There were no data to destroy before the test began."
+    }
+  ],
+  "example": [
+    {
+      "id": "eng-2027-01",
+      "state": "draft",
+      "client": "Example Shop Ltd",
+      "testingParty": "Example Testing Ltd",
+      "purpose": "Find out whether a visitor of the staging shop can read the orders of another customer.",
+      "expectedOutcomes": "A list of findings, each with the run that shows it. The live shop and the payment provider are not part of it.",
+      "assumptions": "The staging shop holds invented data only and has a backup from the night before.",
+      "risks": "The staging shop can become slow or stop.",
+      "riskReduction": "Few requests at a time, and the operator on call can restart the shop.",
+      "personnel": [
+        "Ada Example, managing director of Example Shop, +44 20 7946 0001",
+        "Grace Example, on call for Example Shop, +44 20 7946 0002",
+        "Alan Example, leads the test, +44 20 7946 0003"
+      ],
+      "testLead": "Alan Example",
+      "authoriser": "Ada Example",
+      "authoriserRole": "managing director",
+      "schedule": "Two mornings, 12 and 13 January. Not while a release is being installed.",
+      "validFrom": "2027-01-11T00:00:00Z",
+      "validTo": "2027-01-22T23:59:00Z",
+      "timeZone": "Europe/London",
+      "allowedHours": "09:00-18:00",
+      "allowedDays": [
+        "mon",
+        "tue",
+        "wed",
+        "thu",
+        "fri"
+      ],
+      "testSite": "The office of Example Testing. Two test accounts with no administrator rights.",
+      "sourceAddresses": [
+        "203.0.113.7"
+      ],
+      "equipment": "Two laptops of Example Testing. A web scanner and a browser.",
+      "communication": "A call at 09:00 on each day of the test, and a message at the end of each sitting.",
+      "haltingCriteria": "The shop answers in more than five seconds, or shows data of a real person.",
+      "incidentPlan": "Stop, note the time, call the first name of the list. The same when somebody else is found inside the system.",
+      "callTree": [
+        "Grace Example, +44 20 7946 0002",
+        "Ada Example, +44 20 7946 0001"
+      ],
+      "resumption": "Ada Example says so in writing.",
+      "inScope": [
+        "https://staging.example.com/shop"
+      ],
+      "outOfScope": [
+        "path:https://staging.example.com/shop/payments"
+      ],
+      "leftAlone": "The payment pages, because they reach a provider that agreed to nothing.",
+      "allowedActivities": [
+        "web-scanning"
+      ],
+      "prohibited": "No test that can stop a service.",
+      "hosting": "own",
+      "method": "OWASP Web Security Testing Guide v4.2: identity, authorisation and session tests.",
+      "nonTechnical": "None.",
+      "filesOnTargets": "No file is left on the staging shop.",
+      "dataCollected": "Requests, answers and screenshots. Anything that looks like a real person is not saved.",
+      "dataStored": "An encrypted folder of Example Testing, read by Alan Example only.",
+      "dataSent": "The report goes to Ada Example as an encrypted file.",
+      "dataDestroyed": "Alan Example erases the folder and Grace Example confirms it.",
+      "destroyDataBy": "2027-02-28",
+      "reporting": "A message after each sitting. One report within ten days of the end, with every finding, its run and how to repair it."
+    }
+  ]
+}

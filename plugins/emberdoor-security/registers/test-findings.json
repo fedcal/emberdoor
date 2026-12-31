@@ -1,0 +1,140 @@
+{
+  "format": "register.1",
+  "id": "test-findings",
+  "title": "Findings of a security test",
+  "purpose": "What was found, on which system, by which run, and when?",
+  "boundary": "A clean check says each finding is written down whole. It does not say the finding is true, nor that nothing else is wrong.",
+  "requirements": [
+    "REQ-CONS-TECH-056"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "engagement": {
+      "type": "ref",
+      "about": "The rules of the engagement it was found in.",
+      "required": true,
+      "to": "engagement-rules"
+    },
+    "title": {
+      "type": "text",
+      "about": "The defect in one line, at most 120 characters.",
+      "required": true,
+      "pattern": ".{1,120}"
+    },
+    "severity": {
+      "type": "choice",
+      "about": "How bad it is for this owner.",
+      "required": true,
+      "values": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ]
+    },
+    "summary": {
+      "type": "text",
+      "about": "What is wrong and where, in at most 600 characters.",
+      "required": true,
+      "pattern": ".{1,600}"
+    },
+    "failureScenario": {
+      "type": "text",
+      "about": "Who does what, and what goes wrong for the owner. Without this it is a guess, not a finding.",
+      "required": true
+    },
+    "remediation": {
+      "type": "text",
+      "about": "What to change.",
+      "required": true
+    },
+    "weakness": {
+      "type": "text",
+      "about": "Its class, for example CWE-639.",
+      "pattern": "CWE-[1-9][0-9]*"
+    },
+    "confidence": {
+      "type": "choice",
+      "about": "How sure you are.",
+      "required": true,
+      "values": [
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "foundBy": {
+      "type": "choice",
+      "about": "gate-record: a command the gate let through and wrote down. by-hand: work outside Claude Code, for example in a browser.",
+      "required": true,
+      "values": [
+        "gate-record",
+        "by-hand"
+      ]
+    },
+    "runAt": {
+      "type": "time",
+      "about": "When it was run. For gate-record, the ts of the line in .emberdoor/audit/actions.jsonl, letter by letter.",
+      "required": true
+    },
+    "program": {
+      "type": "text",
+      "about": "For gate-record, which program, when one command started two."
+    },
+    "command": {
+      "type": "text",
+      "about": "For by-hand only: the command, or the steps in a browser. For gate-record it is taken from the record."
+    },
+    "target": {
+      "type": "text",
+      "about": "The system it was found on. For gate-record it may be left out when the command names one system."
+    },
+    "proof": {
+      "type": "evidence",
+      "about": "The saved output or picture."
+    }
+  },
+  "rules": [
+    {
+      "id": "by-hand-without-trail",
+      "kind": "need",
+      "when": {
+        "foundBy": "by-hand"
+      },
+      "fields": [
+        "command",
+        "target",
+        "proof"
+      ],
+      "why": "Nobody can repeat or check a finding without them."
+    },
+    {
+      "id": "command-rewritten",
+      "kind": "forbid",
+      "when": {
+        "foundBy": "gate-record",
+        "command": {
+          "filled": true
+        }
+      },
+      "why": "The command is taken from the record, so that nobody can change it later."
+    }
+  ],
+  "example": [
+    {
+      "id": "find-1",
+      "engagement": "eng-2027-01",
+      "title": "A customer can read the order of another one",
+      "severity": "high",
+      "summary": "The order page of the staging shop checks that somebody is signed in, not whose order it is.",
+      "failureScenario": "A signed-in customer changes the number in the address and reads the name, the address and the basket of another customer.",
+      "remediation": "Compare the customer of the order with the customer of the session, and answer 404 when they differ.",
+      "weakness": "CWE-639",
+      "confidence": "high",
+      "foundBy": "gate-record",
+      "runAt": "2027-01-12T09:14:03.120Z",
+      "target": "https://staging.example.com/shop/orders"
+    }
+  ]
+}
