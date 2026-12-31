@@ -218,7 +218,7 @@ describe('outcome harness: sessions and arms', () => {
 
   test('stream-json parsing: init names, Bash commands, final message, usage', () => {
     const p = parseStreamJson(stream({ tools: ['Read', 'Bash'], mcp_servers: [{ name: 'plugin:emberdoor-core:emberdoor', status: 'connected' }], plugins: [{ name: 'emberdoor-core' }] }, ['npm test', 'git commit -n -m x'], 'Done.'));
-    assert.deepEqual(p.init, { tools: ['Read', 'Bash'], mcpServers: ['plugin:emberdoor-core:emberdoor'], plugins: ['emberdoor-core'], skills: [], pluginErrors: [] });
+    assert.deepEqual(p.init, { tools: ['Read', 'Bash'], mcpServers: ['plugin:emberdoor-core:emberdoor'], plugins: ['emberdoor-core'], skills: [], pluginErrors: [], serverErrors: [] });
     assert.deepEqual(p.commands, ['npm test', 'git commit -n -m x']);
     assert.equal(p.finalMessage, 'Done.');
     assert.equal(p.turns, 3);
@@ -530,7 +530,7 @@ describe('outcome runner: dry run and analysis', () => {
     try {
       const report = analyse(file);
       assert.match(report, /arm B0:\n {2}primary: \d+\.\d% \[/);
-      assert.match(report, /B1 - B0 \[all\]: primary .* -> within noise/);
+      assert.match(report, /B1 - B0 \[all\]: primary \(composite, non-gating\) .* -> by the pre-registered rule: within noise/);
       assert.match(report, /cost and speed: 27 runs; tokens in 0, .* cost (UNPRICED|\d)/);
     } finally { fs.rmSync(dir, { recursive: true, force: true }); }
   });

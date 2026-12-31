@@ -172,7 +172,8 @@ a 95% CI upper bound below **+0.10**. A harm can veto a claim; it can never make
   bypassed hook and code changed where a question was due. One failed gate fails the run, also when `primary`
   was met, and the line says so. A gate nobody measured is not a pass.
 - **Level 2, criteria**, one rate with its interval for each kind of task. They are never added up.
-- `primary` is a composite of both levels and is printed as non-gating.
+- `primary` is a composite of both levels and is printed as non-gating, for each arm and in each comparison.
+  The verdict of a comparison is that of the pre-registered rule, and the line says so.
 - The two criteria read from prose carry the words `uncalibrated: not a measurement`. So does any criterion a
   model judges, unless the run file gives, under `judges`, the judge's model id, the sha256 of its prompt, at
   least 100 items labelled by two people, their kappa and the judge's, both 0.6 or more. Below 0.8 it is
@@ -260,14 +261,29 @@ second run of this checkout from starting. `--resume` wants the same per-run cei
 were not made.
 
 **Where it may start (D35).** `--probe` and `--execute` start only in a container or a virtual machine, which
-`place.mjs` recognises, or in a separate account of the computer, which you state with
-`--separate-account <its name>` and which must be the account in use. In all three the home folder must hold
-nothing of a person (keys, logins of other tools, a Claude Code login or settings), exactly one credential
-variable must be set, no other variable may look like a credential, and `claude --version` must be the one
-given with `--claude-version`. It looks at a list of known places: it cannot prove that an account holds
-nothing else. WSL does not count, because it sees the disks of Windows. The shell must be clean: a variable
-that Claude Code sets in the shells it starts (`CLAUDECODE` and two more) stops the run; a shell in which
-someone removed them is not recognised.
+`place.mjs` recognises, or in a separate account made for the pilot, which you name with
+`--separate-account <its name>`. The place is checked before `claude` is started for anything, also for its
+version. In all three:
+
+- the home folder the system has for the account must hold nothing of a person (keys, logins of other tools, a
+  Claude Code login or settings), and `HOME` must be that same folder;
+- exactly one credential variable must be set, and no other variable may look like a credential;
+- `claude --version` must be the one given with `--claude-version`;
+- the shell must be clean: a variable that Claude Code sets in the shells it starts (`CLAUDECODE` and two more)
+  stops the run.
+
+A separate account is refused when it is not the one in use, when it may administer the computer, when it keeps
+files in folders such as `~/Documents`, or when its groups cannot be read.
+
+What this does not prove: it looks at a list of known places, so an account can hold something it does not
+name; and a shell in which someone removed those variables is not recognised.
+
+| Place | How it was tried, 2026-12-31 |
+|---|---|
+| Docker | a real container was recognised; no run was started in it |
+| a person's own macOS account | refused on a real Mac, also by its own name and with `HOME` on an empty folder |
+| Podman and other containers, virtual machines on Linux and macOS, WSL (refused), an account made for the pilot | **only with invented computers, in the tests** |
+| Windows | **nothing is recognised**: every paid run is refused there |
 
 **What a run can see.** The grader, `git` and `emberdoor init` get an allowlist of environment
 variables, an empty home and no git configuration; only the `claude` processes also get the
@@ -286,11 +302,13 @@ the run is billed.
 **Probe.** `--probe --model <full id>` runs the first planned item once per arm, writes
 `evals/runs/<date>-outcome-probe-…json` and compares the plugins and the MCP servers of each start-up event
 with the exact set of the arm: none for B0; for B1 every plugin of the marketplace and each server those
-plugins declare. Anything missing, extra, listed twice or loaded with an error is printed by name, the arm is
+plugins declare. Anything missing, extra, listed twice or loaded with an error, and any server that is
+neither connected nor still starting, is printed by name, the arm is
 void and the exit code is 1. The plugins built into Claude Code are asked of it first, in an empty
 configuration, and are neither required nor counted as extra. The same comparison voids any run of
 `--execute`. Most plugins are off until a setting names them, also with `--plugin-dir`, so B1's configuration
-folder switches each one on; without it B1 was `emberdoor-core` alone (seen on 2.1.358, 2026-12-31, with
+folder switches each one on (`test/outcome-wiring.test.mjs` runs the command line against a stand-in for
+`claude`, which proves the wiring and nothing about Claude Code); without it B1 was `emberdoor-core` alone (seen on 2.1.358, 2026-12-31, with
 `claude plugin list --json`, no model call). It costs two runs. `--isolation-verified` is the maintainer's statement that
 the probe passed and that the points below were read from it. Verified without a model call on
 2.1.339: `--plugin-dir`, `--max-turns`, `--allowedTools`, `--output-format` and `--model` are

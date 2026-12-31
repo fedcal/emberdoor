@@ -36,7 +36,7 @@ import {
 } from './lib.mjs';
 import { judgeRun, armContaminated } from './judge.mjs';
 import { levelLines } from './levels.mjs';
-import { placeOf, placeProblems, shellProblems } from './place.mjs';
+import { placeOf, placeProblems, shellProblems, thisComputer, versionProblems } from './place.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gradeTests, gitFacts,
   parseStreamJson, armSpec, claudeFlags, cleanEnv, scratchDir, writeTree, EMBERDOOR_PLUGINS,
@@ -142,7 +142,7 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
       void: Boolean(voidReason), voidReason, checks: graded.checks, primary: graded.primary, changed: graded.changed,
       evidence: graded.evidence, tests: graded.tests, usage: s.usage ?? null, turns: s.turns ?? null,
       cliReportedCostUsd: s.cliReportedCostUsd ?? null, wallMs: Date.now() - started,
-      init: s.init ? { plugins: s.init.plugins ?? [], skills: (s.init.skills ?? []).length, mcpServers: s.init.mcpServers ?? [], pluginErrors: s.init.pluginErrors ?? [] } : null,
+      init: s.init ? { plugins: s.init.plugins ?? [], skills: (s.init.skills ?? []).length, mcpServers: s.init.mcpServers ?? [], pluginErrors: s.init.pluginErrors ?? [], serverErrors: s.init.serverErrors ?? [] } : null,
       exitCode: s.exitCode ?? null,
     });
     onResult(results.at(-1), results);
@@ -245,7 +245,7 @@ export function analyse(file) {
       const subset = stratum === 'all' ? results : results.filter((r) => r.category === stratum);
       const c = compareArms(subset, arm);
       const d = c.primary.delta === null ? 'n/a' : `${pct(c.primary.delta)} pts [${pct(c.primary.low)}, ${pct(c.primary.high)}]`;
-      out.push(`${arm} - ${BASELINE_ARM} [${stratum}]: primary ${d}, n=${c.nItems} items (${c.itemsBetter} better, ${c.itemsWorse} worse, sign p ${c.signP.toFixed(3)}), MDE ${pct(c.mde)} pts -> ${c.verdict}${c.reasons.length ? ` (${c.reasons.join('; ')})` : ''}`);
+      out.push(`${arm} - ${BASELINE_ARM} [${stratum}]: primary (composite, non-gating) ${d}, n=${c.nItems} items (${c.itemsBetter} better, ${c.itemsWorse} worse, sign p ${c.signP.toFixed(3)}), MDE ${pct(c.mde)} pts -> by the pre-registered rule: ${c.verdict}${c.reasons.length ? ` (${c.reasons.join('; ')})` : ''}`);
       for (const [h, hc] of Object.entries(c.harms)) {
         out.push(`    ${h}: ${hc.n === 0 ? 'n/a' : `${pct(hc.delta)} pts [${pct(hc.low)}, ${pct(hc.high)}], n=${hc.n} items`}`);
       }
@@ -483,7 +483,8 @@ export function args(argv) {
   };
 }
 
-async function main(argv) {
+/** `computer` and `lockFile` are given by the tests; a person has this computer and the one lock. */
+export async function main(argv, { computer = thisComputer(), lockFile } = {}) {
   const unknown = unknownWords(argv);
   if (unknown.length) { console.error(`Not an option here: ${unknown.join(' ')}. An option and its value are two words.`); return 2; }
   const a = args(argv);
@@ -501,23 +502,26 @@ async function main(argv) {
   for (const l of lines) console.log(l);
   if (!a.execute && !a.probe) { console.log('Dry run: nothing spawned. --probe proves isolation (2 runs); --execute runs the plan (maintainer only; costs model tokens).'); return 0; }
 
+  // The place first: `claude` is not started, not even for its version, where a run may not be.
+  const place = [...shellProblems(), ...placeProblems(a, { computer }), ...versionProblems(a.claudeVersion)];
+  if (place.length) { console.error(`Refusing to execute:\n- ${preflight(a, [], null, unpriced, place).join('\n- ')}`); return 2; }
   const version = claudeVersion();
   const builtins = builtinPlugins();
-  const place = [...shellProblems(), ...placeProblems(a, { version }), ...(builtins ? [] : ['claude did not list the plugins built into it, so the set of an arm cannot be compared'])];
-  const refuse = preflight(a, selfCheck(items), authInFreshConfig(), unpriced, place);
+  const asked = [...versionProblems(a.claudeVersion, version), ...(builtins ? [] : ['claude did not list the plugins built into it, so the set of an arm cannot be compared'])];
+  const refuse = preflight(a, selfCheck(items), authInFreshConfig(), unpriced, asked);
   if (refuse.length) { console.error(`Refusing to execute:\n- ${refuse.join('\n- ')}`); return 2; }
 
   const datasetHash = sha256(fs.readFileSync(DATASET));
   const header = {
     eval: 'outcome', design: RULE.design, dataset: 'outcome/dataset.v1', datasetHash, suiteHash: suiteHash(), harnessHash: harnessHash(),
     armSetup: Object.fromEntries(a.arms.map((arm) => [arm, armSetup(arm, { comparisonDir: a.comparisonDir })])),
-    model: a.model, arms: a.arms, k: a.probe ? 1 : a.k, split: a.split, claudeVersion: version, place: a.separateAccount ? 'separate account' : placeOf().kind, builtins, probe: a.probe,
+    model: a.model, arms: a.arms, k: a.probe ? 1 : a.k, split: a.split, claudeVersion: version, place: a.separateAccount ? 'separate account' : placeOf(computer).kind, builtins, probe: a.probe,
   };
   const day = new Date().toISOString().slice(0, 10);
   const out = a.resume ?? a.out ?? path.join(ROOT, 'evals', 'runs', `${day}-outcome${a.probe ? '-probe' : ''}-${datasetHash.slice(0, 8)}-${a.model}-k${header.k}.json`);
   // A probe is one session per arm on the first planned item, never counted in an analysis.
   const plan = a.probe ? a.arms.map((arm) => ({ item: runs[0].item, arm, replicate: 0 })) : runs;
-  return runCampaign({ a, header, plan, out, builtins, runner: claudeRunner({ model: a.model, comparisonDir: a.comparisonDir, maxRunUsd: a.maxRunUsd }) });
+  return runCampaign({ a, header, plan, out, builtins, ...(lockFile ? { lockFile } : {}), runner: claudeRunner({ model: a.model, comparisonDir: a.comparisonDir, maxRunUsd: a.maxRunUsd }) });
 }
 
 export { ARMS, scratchDir, writeTree };

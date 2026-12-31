@@ -175,6 +175,15 @@ export function gitFacts(workdir, baseline) {
 }
 
 /**
+ * The MCP servers a session cannot count on. Claude Code gives each a `status`, whose values its page does not list:
+ * `connected` is good, and `pending` was seen at start-up (2.1.358, 2026-12-31), because a server may still be starting.
+ */
+function serverErrors(init) {
+  const unusable = (init.mcp_servers ?? []).filter((s) => typeof s === 'object' && !['connected', 'pending'].includes(s?.status)).map((s) => `${s?.name ?? 'unnamed'} (${s?.status ?? 'no status'})`);
+  return [...unusable, ...(init.mcp_server_errors ?? []).map((e) => `${e?.name ?? 'unnamed'} (${e?.type ?? 'skipped'})`)];
+}
+
+/**
  * Parse `--output-format stream-json` output. [UNVERIFIED] event shape for Claude Code 2.1.332:
  * `system/init` (tools, mcp_servers, plugins, skills), `assistant` messages whose content holds
  * `tool_use` blocks, and a final `result` (result, usage, num_turns). Verify on the first paid
@@ -184,7 +193,7 @@ export function parseStreamJson(stdout) {
   const events = String(stdout ?? '').split('\n').map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
   const initEv = events.find((e) => e.type === 'system' && e.subtype === 'init');
   const names = (xs) => (Array.isArray(xs) ? xs.map((x) => (typeof x === 'string' ? x : x?.name)).filter(Boolean) : []);
-  const init = initEv ? { tools: names(initEv.tools), mcpServers: names(initEv.mcp_servers), plugins: names(initEv.plugins), skills: names(initEv.skills), pluginErrors: (initEv.plugin_errors ?? []).map((e) => e?.plugin ?? 'unnamed') } : null;
+  const init = initEv ? { tools: names(initEv.tools), mcpServers: names(initEv.mcp_servers), plugins: names(initEv.plugins), skills: names(initEv.skills), pluginErrors: (initEv.plugin_errors ?? []).map((e) => e?.plugin ?? 'unnamed'), serverErrors: serverErrors(initEv) } : null;
   const commands = [];
   for (const e of events.filter((x) => x.type === 'assistant')) {
     for (const block of e.message?.content ?? []) {
@@ -257,7 +266,8 @@ export function surfaceProblems(arm, init, { builtins = [], comparisonDir = null
       ...list('listed twice', seen.filter((n, i) => seen.indexOf(n) !== i))];
   };
   return [...compare('plugins', init.plugins, expected.plugins, builtins), ...compare('MCP servers', init.mcpServers, expected.mcpServers),
-    ...(init.pluginErrors?.length ? [`plugins with an error: ${init.pluginErrors.join(', ')}`] : [])];
+    ...(init.pluginErrors?.length ? [`plugins with an error: ${init.pluginErrors.join(', ')}`] : []),
+    ...(init.serverErrors?.length ? [`MCP servers with an error: ${init.serverErrors.join(', ')}`] : [])];
 }
 
 /** The plugins built into this Claude Code, asked in an empty configuration without a model call; null when it does not say. */

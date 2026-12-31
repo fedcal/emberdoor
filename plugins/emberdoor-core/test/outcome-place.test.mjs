@@ -6,13 +6,14 @@
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import { placeOf, placeProblems, shellProblems } from '../../../evals/outcome/place.mjs';
+import { placeOf, placeProblems, shellProblems, thisComputer, versionProblems } from '../../../evals/outcome/place.mjs';
 import { EMBERDOOR_PLUGINS, ROOT, armSettings, armSetup, builtinPlugins, expectedSurface, fixtureTree, parseStreamJson, scratchDir, surfaceProblems, ALLOWED_TOOLS } from '../../../evals/outcome/harness.mjs';
 import { args, loadDataset, runCampaign, runEval, unknownWords } from '../../../evals/outcome/run.mjs';
 
-const computer = ({ platform = 'linux', there = [], prints = {}, user = 'ann', home = '/home/ann' } = {}) => ({
-  platform, user, home, exists: (f) => there.includes(f.split(path.sep).join('/')), run: (cmd) => prints[cmd] ?? null,
+const computer = ({ platform = 'linux', there = [], prints = { id: 'staff' }, user = 'ann', home = '/home/ann', envHome = home, files = [] } = {}) => ({
+  platform, user, home, envHome, holdsFiles: (d) => files.includes(d.split(path.sep).at(-1)), exists: (f) => there.includes(f.split(path.sep).join('/')), run: (cmd) => prints[cmd] ?? null,
 });
 const TOKEN = { ANTHROPIC_API_KEY: 'k' };
 
@@ -33,7 +34,7 @@ describe('where the harness is', () => {
 
 describe('what stops a paid run', () => {
   const inside = { there: ['/.dockerenv'] };
-  const problems = (on, a = {}, env = TOKEN, version = '2.1.358 (Claude Code)') => placeProblems({ claudeVersion: '2.1.358', ...a }, { env, version, computer: computer(on) });
+  const problems = (on, a = {}, env = TOKEN) => placeProblems(a, { env, computer: computer(on) });
   test('nothing, in a container with the pinned version and one credential', () => assert.deepEqual(problems(inside), []));
   test('the person\'s own machine', () => assert.match(problems({}).join(), /container, a virtual machine or a separate account/));
   test('a separate account is a statement that names the account in use', () => {
@@ -52,10 +53,34 @@ describe('what stops a paid run', () => {
     assert.match(problems(inside, {}, { ...TOKEN, CLAUDE_CODE_OAUTH_TOKEN: 't' }).join(), /exactly one of/);
     assert.match(problems(inside, {}, { ...TOKEN, AWS_SECRET_ACCESS_KEY: 's', GITHUB_TOKEN: 'g' }).join(), /AWS_SECRET_ACCESS_KEY, GITHUB_TOKEN/);
   });
+  test('HOME on an empty folder does not empty an account', () => {
+    for (const on of [{ envHome: '/tmp/empty' }, { ...inside, envHome: '/tmp/empty' }]) assert.match(problems(on, { separateAccount: 'ann' }).join(), /HOME is \/tmp\/empty, and the home folder of ann is \/home\/ann/);
+    assert.match(problems({ envHome: '/tmp/empty', there: ['/home/ann/.ssh'] }, { separateAccount: 'ann' }).join(), /~\/\.ssh/, 'the folder of the system is read');
+  });
+  test('somebody\'s own account is not a separate one', () => {
+    const own = (on) => problems(on, { separateAccount: 'ann' }).join();
+    assert.match(own({ prints: { id: 'staff everyone admin\n' } }), /may administer this computer \(admin\)/);
+    assert.match(own({ prints: { id: 'ann sudo' } }), /\(sudo\)/);
+    assert.match(own({ files: ['Documents', 'Desktop'] }), /keeps files in ~\/Desktop, ~\/Documents/);
+    assert.match(own({ prints: {} }), /groups of ann could not be read/);
+    assert.match(own({ platform: 'win32' }), /could not be read/, 'nothing is recognised on Windows');
+  });
+  test('an account the system does not know', () => assert.match(problems({ ...inside, user: null, home: null }).join(), /does not know this account/));
+  test('this computer: my own account is refused by its own name, with HOME as it is and on an empty folder', () => {
+    const { username } = os.userInfo();
+    const empty = scratchDir('outcome-home-');
+    try {
+      const at = (envHome) => placeProblems({ separateAccount: username }, { env: TOKEN, computer: { ...thisComputer(), envHome } });
+      assert.match(at(empty).join(), /HOME is /);
+      assert.equal(at(empty).length, at(os.userInfo().homedir).length + 1, 'what the account holds is said in both');
+    } finally { fs.rmSync(empty, { recursive: true, force: true }); }
+  });
   test('a version that is not pinned, not the pinned one, or not known', () => {
-    assert.match(problems(inside, { claudeVersion: null }).join(), /--claude-version/);
-    assert.match(problems(inside, { claudeVersion: '2.1.35' }).join(), /is 2\.1\.358, not 2\.1\.35/);
-    assert.match(problems(inside, {}, TOKEN, null).join(), /did not say its version/);
+    assert.match(versionProblems(null).join(), /--claude-version/);
+    assert.deepEqual(versionProblems('2.1.358'), [], 'pinned, and not asked yet');
+    assert.deepEqual(versionProblems('2.1.358', '2.1.358 (Claude Code)'), []);
+    assert.match(versionProblems('2.1.35', '2.1.358 (Claude Code)').join(), /is 2\.1\.358, not 2\.1\.35/);
+    assert.match(versionProblems('2.1.358', null).join(), /did not say its version/);
   });
   test('a shell of a Claude Code session, and no other', () => {
     for (const name of ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'CLAUDE_CODE_CHILD_SESSION']) assert.match(shellProblems({ [name]: '1' }).join(), new RegExp(`${name}.*clean shell`));
@@ -101,12 +126,19 @@ describe('the exact plugins and MCP servers of each arm', () => {
     ['a server that did not load', 'B1', init({ mcpServers: B1.mcpServers.slice(1) }), /MCP servers missing: plugin:emberdoor-core:emberdoor/],
     ['a plugin twice', 'B1', init({ plugins: [...B1.plugins, B1.plugins[0]] }), /plugins listed twice: emberdoor-accounting/],
     ['a plugin that failed to load', 'B1', init({ pluginErrors: ['emberdoor-dev'] }), /plugins with an error: emberdoor-dev/],
+    ['a server that failed', 'B1', init({ serverErrors: ['plugin:emberdoor-core:emberdoor (failed)'] }), /MCP servers with an error: plugin:emberdoor-core:emberdoor \(failed\)/],
     ['no start-up event', 'B0', null, /no start-up event/],
   ]) test(`${name}: said by name`, () => assert.match(surfaceProblems(arm, seen).join('; '), said));
 
   test('the start-up event is read with its errors', () => {
     const line = JSON.stringify({ type: 'system', subtype: 'init', plugins: [{ name: 'a', path: '/x' }], plugin_errors: [{ plugin: 'b', type: 'x', message: '/some/place' }], mcp_servers: [{ name: 's', status: 'pending' }] });
-    assert.deepEqual(parseStreamJson(line).init, { tools: [], mcpServers: ['s'], plugins: ['a'], skills: [], pluginErrors: ['b'] });
+    assert.deepEqual(parseStreamJson(line).init, { tools: [], mcpServers: ['s'], plugins: ['a'], skills: [], pluginErrors: ['b'], serverErrors: [] });
+  });
+  test('a server counts as usable when it is connected or still starting, and in no other state', () => {
+    const errors = (mcp_servers, more = {}) => parseStreamJson(JSON.stringify({ type: 'system', subtype: 'init', mcp_servers, ...more })).init.serverErrors;
+    assert.deepEqual(errors([{ name: 'a', status: 'connected' }, { name: 'b', status: 'pending' }]), []);
+    assert.deepEqual(errors([{ name: 'a', status: 'failed' }, { name: 'b', status: 'needs-auth' }, { name: 'c' }]), ['a (failed)', 'b (needs-auth)', 'c (no status)']);
+    assert.deepEqual(errors([], { mcp_server_errors: [{ name: 'd', type: 'invalid_config' }] }), ['d (invalid_config)']);
   });
   test('the built-in plugins are asked of Claude Code in an empty configuration, and no answer is no list', () => {
     const list = [{ id: 'cc-plugin-verbs@builtin', enabled: true }, { id: 'cc-plugin-off@builtin', enabled: false }];
