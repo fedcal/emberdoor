@@ -108,6 +108,8 @@ Directive lists. It needs `circumstances`: ask who owes the tax and whether the 
 the amounts. Exit 2 means a question is open. Pass the question on; do not answer it.
 For a seller in Italy use `--jurisdiction it`; it also says which FatturaPA schema is valid on the day. With the register
 `invoice-statuses` filled, `check-invoice-statuses.mjs` finds a program that calls an invoice issued too early.
+For a business registered for VAT in the United Kingdom, describe in `records-chain` how a figure travels to the return,
+and run `check-records-chain.mjs --jurisdiction uk`: it names every step that somebody types or pastes.
 
 ## Done when
 

@@ -8,6 +8,7 @@ import { checkInvoiceIntents } from './checks.mjs';
 import { ruleFindings } from './invoice-rules.mjs';
 import { formatFindings, statusFindings } from './issuing.mjs';
 import { kernel } from './kernel.mjs';
+import { chainFindings, roadmapNotes } from './records-chain.mjs';
 import { openTaxPack } from './tax-packs.mjs';
 
 const LIMIT = 'This compares your rows with a list copied from the law. It does not say that an invoice is valid, that the tax is right or that anything was issued: that is for your accountant.';
@@ -58,4 +59,17 @@ export function checkInvoiceStatuses(root, { on, jurisdiction } = {}) {
   if (!issuing) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} does not say when an electronic invoice counts as issued, so nothing was compared`] });
   const whole = join(base, report.unmeasured.length ? {} : statusFindings(rows['invoice-statuses'], tax.data.einvoicing));
   return { ...join(whole, { notes: [usedPack(tax)] }), says: ['This says that no status you described counts an invoice as issued before the receipt this pack names.'] };
+}
+
+const CHAIN_LIMIT = 'This reads the chain as you described it. It does not open a program, and it does not say that a figure is right or that a return may be sent.';
+
+export function checkRecordsChain(root, { on = kernel.today(), jurisdiction } = {}) {
+  const { report, rows } = openBooks(root, { need: ['records-chain'], on, money: false });
+  const base = { ...report, boundaries: [CHAIN_LIMIT] };
+  const tax = openTaxPack(root, { jurisdiction, on });
+  if (tax.unmeasured.length) return join(base, tax);
+  const rules = tax.data?.recordsChain;
+  if (!rules) return join(base, { unmeasured: [`the tax pack ${tax.pack.id} has no rule about the way from the records to the return, so nothing was compared`] });
+  const whole = join(base, report.unmeasured.length ? {} : chainFindings(rows['records-chain'], rules));
+  return { ...join(whole, { notes: [usedPack(tax), ...roadmapNotes(tax.data, on)] }), says: ['This says that every transfer you described is a digital link, and that the return goes out through an API.'] };
 }

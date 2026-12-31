@@ -116,8 +116,9 @@
       "title": "Find manual steps in the chain from records to a UK VAT return",
       "driver": "R",
       "source": "ROADMAP M21",
-      "covered": false,
-      "reason": "No UK tax pack ships yet."
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-records-chain.mjs" }],
+      "tests": ["test/uk-chain.test.mjs"]
     },
     {
       "id": "declare-us-nexus-facts",

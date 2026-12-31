@@ -25,7 +25,7 @@ test('every script and register a skill names exists', () => {
 
 test('every register carries a notice, and no field for money is a number', () => {
   const all = fs.readdirSync(path.join(PLUGIN, 'registers')).map((f) => JSON.parse(read('registers', f)));
-  assert.equal(all.length, 9);
+  assert.equal(all.length, 10);
   for (const d of all) {
     assert.ok(kernel.noticesFor(d.regulated).length, d.id);
     const numbers = Object.entries(d.fields).filter(([, s]) => s.type === 'number').map(([name]) => name);
