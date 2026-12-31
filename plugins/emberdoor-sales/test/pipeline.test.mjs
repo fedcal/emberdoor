@@ -72,6 +72,9 @@ test('the backtest prints the error of each closed period before any forecast', 
   is(r, 0, /2026-08: forecast 110, actual 100, error 10%/);
   is(r, 0, /mrr 130, new 10, exp 20, con 0, churn 50 \(2026-11\)[\s\S]*commit: 500/);
   is(forecast(books(periods, 'D-9,offer,500,,2027-01-15')), 1, /no currency code/);
+  const only = forecast(books(periods), '--backtest');
+  is(only, 0, /2026-11: forecast 110/);
+  assert.doesNotMatch(only.stdout, /forecast by category/);
   const short = forecast(books(periods.slice(1)));
   is(short, 2, /no forecast is given/);
   assert.doesNotMatch(short.stdout, /forecast by category|commit:/);

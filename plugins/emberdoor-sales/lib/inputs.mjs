@@ -53,7 +53,7 @@ export function program(moduleUrl, names, boundary, work) {
   const argv = process.argv.slice(2);
   for (let i = 0; i < argv.length; i += 1) {
     const name = argv[i].startsWith('--') ? argv[i].slice(2) : null;
-    if (name === 'json') args.json = true;
+    if (name === 'json' || (name === 'backtest' && names.includes(name))) args[name] = true;
     else if (['root', ...names].includes(name) && argv[i + 1] !== undefined) args[name] = argv[(i += 1)];
     else if (names.includes('_') && !name && !args._) args._ = argv[i];
     else out.unmeasured.push(`unknown argument ${argv[i]}`);
