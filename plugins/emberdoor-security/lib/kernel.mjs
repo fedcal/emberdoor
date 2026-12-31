@@ -34,7 +34,7 @@ export const GATE_MODULES = Object.freeze({
   'heredoc-data.mjs': ['commandRulesText'],
   'shell-comments.mjs': ['withoutComments', 'withoutPwshComments'],
   'shell-pwsh.mjs': ['normalisePwsh'],
-  'shown-command.mjs': ['withoutSecrets'],
+  'shown-command.mjs': ['withoutSecrets', 'shownCommand'],
   'safe-write.mjs': ['safeAppend', 'safeMkdir'],
   'state-folders.mjs': ['stateBases', 'stateBase'],
   'emberdoor.mjs': ['config', 'policyChain'],

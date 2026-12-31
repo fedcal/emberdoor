@@ -199,3 +199,22 @@ test('PowerShell: the same answers, on both events', () => {
   passes(root, 'nmap 192.0.2.5', { tool: 'PowerShell' });
   assert.equal(ledger(root)[0].tool, 'PowerShell');
 });
+
+test('no secret of the command reaches the record: a password, a cookie, a header, a key in an address', () => {
+  const root = engagement({ tests: [planned('credential-testing'), planned('exploitation', { targets: ['http://192.0.2.5/shop'] }), planned('web-scanning', { targets: ['http://192.0.2.5/shop'] })] });
+  const secret = 'InventedPw1';
+  const own = (n) => ledger(root).at(-1 - (n ?? 0));
+  passes(root, `hydra -l admin -p ${secret} ssh://192.0.2.5`);
+  assert.equal(own().action, 'hydra -l admin -p *** ssh://192.0.2.5');
+  passes(root, `hydra -l admin -p${secret} ssh://192.0.2.5`);
+  passes(root, `sqlmap -u 'http://192.0.2.5/shop/item?api_key=${secret}&id=1' --cookie=${secret} --cookie "sid=${secret}" --auth-cred=a:${secret} --data 'q=${secret}' --batch`);
+  assert.equal(own().target, 'http://192.0.2.5/shop/item');
+  assert.match(own().action, /^sqlmap -u http:\/\/192\.0\.2\.5\/shop\/item\?api_key=\*\*\* --cookie=\*\*\* --cookie \*\*\* /);
+  passes(root, `export TOKEN=${secret}; X=${secret} nuclei -u http://192.0.2.5/shop -H "Authorization: Bearer ${secret}"`);
+  passes(root, `ffuf -u http://192.0.2.5/shop -b ${secret} -w words.txt`);
+  const off = engagement({ config: { engagementGate: { disabled: true, reason: 'personal lab, isolated network' } }, permissions: null, tests: null });
+  for (const command of [`crackmapexec smb 192.0.2.5 -u a -p ${secret}`, `sqlmap -u http://192.0.2.5/ --invented ${secret}`, `sqlmap -u http://192.0.2.5/ --invented=${secret}`, `hydra -z${secret} 192.0.2.5`, `invented --run "hydra -p ${secret} 192.0.2.5"`, `hashcat -m 0 5f4dcc3b5aa765d61d8327deb882cf99`]) passes(off, command);
+  assert.equal(ledger(off).length, 6);
+  const all = JSON.stringify([...ledger(root), ...ledger(off)]);
+  assert.ok(!all.includes(secret) && !all.includes('5f4dcc'), all);
+});

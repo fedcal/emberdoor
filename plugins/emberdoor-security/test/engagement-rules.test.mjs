@@ -121,6 +121,16 @@ test('the report cites the command, the time and the system of each finding, fro
   assert.deepEqual(report.report.map((f) => [f.schema, f.evidence.length, f.location.component]), [['finding.v1', 1, '192.0.2.5'], ['finding.v1', 1, 'http://192.0.2.5/shop/orders']]);
 });
 
+test('a command typed by hand reaches the report and finding.v1 without its secrets', async () => {
+  for (const command of ['hydra -l admin -p InventedPw1 ssh://192.0.2.5', 'curl --cookie sid=InventedPw1 http://192.0.2.5/shop?api_key=InventedPw1']) {
+    const { root } = worked('nmap 192.0.2.5', () => [{ ...FOUND, foundBy: 'by-hand', runAt: at(-0.5), command, target: 'http://192.0.2.5/shop', proof: { path: 'docs/proof.txt', sha256: sha256('p') } }]);
+    for (const json of [false, true]) {
+      const said = JSON.stringify(await answer(run, ['--root', root, '--report'], { json }));
+      assert.ok(said.includes('***') && !said.includes('InventedPw1'), said);
+    }
+  }
+});
+
 test('no report is written when one finding has no command, no time or no system behind it', async () => {
   const cases = [
     [() => [{ ...FOUND, runAt: at(-0.2) }], 'no-trail'],

@@ -11,6 +11,9 @@
  */
 import fs from 'node:fs';
 
+import { findRuns } from './command-runs.mjs';
+import { maskAddress } from './program-words.mjs';
+import { loadPrograms } from './programs.mjs';
 import { covers, parseTarget } from './targets.mjs';
 
 export function readRuns(file) {
@@ -25,12 +28,18 @@ const inside = (text, scope, kernel) => {
   return !t.unclear && scope.some((s) => { const p = parseTarget(s, kernel); return !p.unclear && covers(p, t, kernel); });
 };
 
+/** What a person typed goes into a report too: its secrets do not. */
+function shownByHand(command, kernel) {
+  const runs = findRuns(String(command), {}, loadPrograms(), kernel);
+  return runs.length ? runs.map((r) => r.shown).join('; ') : kernel.shownCommand(String(command).split(/\s+/).map(maskAddress));
+}
+
 export function trail(f, { runs, permission, kernel }) {
   if (f.foundBy === 'by-hand') {
     const when = kernel.instant(f.runAt);
     if (!(kernel.instant(permission.validFrom) <= when && when <= kernel.instant(permission.validTo))) return { problem: 'it was found outside the time of the permission' };
     if (!inside(f.target, permission.inScope, kernel)) return { problem: `${f.target} is not in the scope of the permission` };
-    return { command: f.command, at: f.runAt, target: f.target, from: `by hand, shown by ${f.proof.path}` };
+    return { command: shownByHand(f.command, kernel), at: f.runAt, target: f.target, from: `by hand, shown by ${f.proof.path}` };
   }
   const mine = runs.filter((r) => r.ts === f.runAt && r.engagementId === permission.id && (f.program === undefined || r.program === f.program));
   if (!mine.length) return { problem: `no line of the record says ${f.runAt} under the permission ${permission.id}${f.program ? ` for ${f.program}` : ''}` };

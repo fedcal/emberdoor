@@ -12,6 +12,7 @@
  *  1. A listed program with no permission that covers it: exit 2, the reasons on stderr, nothing on stdout.
  *  2. Covered: exit 0, silence, and one line in .emberdoor/audit/actions.jsonl with the engagementId. If that line cannot be
  *     written the command is refused: a report must be able to cite it.
+ *     The line holds the words of that program only, with *** for a password, a cookie, a header and each value of an address.
  *  3. A text, a file name, an argument or a heredoc that only names a program: exit 0, silence, no line.
  *  4. `enforcement: "off"` or `"warn"` and an entry of overrides.json change nothing. They are never read.
  *  5. `engagementGate.disabled` with a reason lets everything through and writes one line for each run. Without one it changes nothing.
@@ -32,6 +33,7 @@ import { findRuns, mayStart } from '../lib/command-runs.mjs';
 import { decideRun } from '../lib/gate-decision.mjs';
 import { auditFile, readSwitch } from '../lib/gate-switch.mjs';
 import { GATE_MODULES, loadKernel, readRegister } from '../lib/kernel.mjs';
+import { withoutQuery } from '../lib/program-words.mjs';
 import { loadPrograms } from '../lib/programs.mjs';
 
 const MAX_COMMAND = 200_000;
@@ -69,7 +71,7 @@ function record(kernel, { root, base }, input, runs, now, extra) {
   for (const run of runs) {
     kernel.safeAppend(root, file, `${JSON.stringify({
       ts: now.toISOString(), agent: word(input.agent_type) ?? 'main', agentId: word(input.agent_id), sessionId: word(input.session_id),
-      class: 'outward', tool: word(input.tool_name), action: kernel.withoutSecrets(plain(input.tool_input.command), 1000), target: run.targets.join(' ') || null,
+      class: 'outward', tool: word(input.tool_name), action: plain(run.shown), target: run.targets.map(withoutQuery).join(' ') || null,
       source: 'engagement-gate', phase: 'pre', outcome: 'let-through', program: run.program, category: run.category, ...extra(run),
     })}\n`);
   }
