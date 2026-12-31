@@ -676,6 +676,8 @@ for (const p of loadPluginConfigKeys({ pluginsDir: PLUGINS, enabled: null, reser
 for (const [name, r] of driftGates) {
   for (const e of r.errors) errors.push(e);
   for (const u of r.unmeasured) errors.push(`${name} could not measure: ${u}`);
+  // Not compared with a release: a copy without git, or a shallow clone. CI asks for the comparison, so there it is an error.
+  if (r.notCompared) (process.argv.includes('--released') ? errors : warnings).push(`${name}: not measured against the last release: ${r.notCompared}`);
 }
 
 /* ------------------------------------------------------------------ output */
@@ -718,7 +720,8 @@ console.log('Emberdoor asset validation\n');
 console.log(`  ${stats.plugins} plugins · ${stats.agents} agents · ${stats.skills} skills · ${stats.hooks} hooks · ${stats.workflows} workflows · ${stats.schemas} schemas · ${stats.outputStyles} output styles\n`);
 
 for (const [name, r] of driftGates) {
-  const measured = r.figuresChecked !== undefined ? `${r.figuresChecked} figures in ${r.filesScanned} files`
+  const measured = r.notCompared !== undefined ? `${r.frozen} frozen, ${r.experimental.length} experimental, compared with ${r.released ?? 'no release'}`
+    : r.figuresChecked !== undefined ? `${r.figuresChecked} figures in ${r.filesScanned} files`
     : r.claimsChecked !== undefined ? `${r.claimsChecked} statements, floor Node ${r.floor}`
       : r.pluginsChecked !== undefined ? `${r.counts.stable} stable, ${r.counts.incubating} incubating`
         : r.agentsChecked !== undefined ? `${r.agentsChecked} agents`

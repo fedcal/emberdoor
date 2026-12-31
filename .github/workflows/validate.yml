@@ -22,11 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The published contracts are compared with the tag of the last release: it needs the tags and the history.
+          fetch-depth: 0
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - name: Validate plugin manifests, agents, skills, hooks and workflows
-        run: node scripts/validate-assets.mjs
+        run: node scripts/validate-assets.mjs --released
       - name: No former product name outside history and compatibility
         # Exit 1 when a tracked file holds the old name where scripts/rename/map.json does not keep it.
         run: node scripts/rename/rename.mjs --check

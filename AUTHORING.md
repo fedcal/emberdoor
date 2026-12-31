@@ -744,7 +744,8 @@ cycle on real work. A change of `delivery-step.v1` also raises the format number
 cycle may have to start a record again.
 
 `scripts/validate-assets.mjs` checks this. Every schema either has its SHA-256 in
-`plugins/emberdoor-core/test/fixtures/contract-hashes.json`, and is frozen, or carries the mark. The mark on a frozen schema
+`plugins/emberdoor-core/test/fixtures/contract-hashes.json`, and is frozen, or carries the mark. A contract that the last release
+holds without the mark is compared with the tag of that release too, so editing its hash with it does not help. The mark on a frozen schema
 opens nothing. To end the mark, take it out and add the hash, in one commit. A new contract needs one of the two from the start.
 
 There are two validation paths, and only one of them is a gate:
