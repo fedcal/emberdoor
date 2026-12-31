@@ -15,6 +15,10 @@ program(import.meta.url, ['export', 'on'], BOUNDARY, (args, out, config) => {
   const p = config.pipeline ?? {};
   const list = (v) => Array.isArray(v) && v.length > 0 && v.every(isText);
   if (!list(p.stages) || !list(p.open) || !isText(p.won)) out.unmeasured.push('set sales.pipeline.stages, .open and .won in config.json: no stage is assumed');
+  else {
+    const strays = [...p.open, p.won, ...Object.keys(p.maxDaysInStage ?? {})].filter((s) => !p.stages.includes(s));
+    if (strays.length) out.unmeasured.push(`sales.pipeline names ${[...new Set(strays)].map((s) => `"${s}"`).join(', ')}, which is not in .stages`);
+  }
   const on = args.on ?? new Date().toISOString().slice(0, 10);
   if (!isDay(on)) out.unmeasured.push('--on must be YYYY-MM-DD');
   if (!rows || out.unmeasured.length) return;

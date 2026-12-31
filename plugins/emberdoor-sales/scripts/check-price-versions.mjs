@@ -11,6 +11,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { isDay, isText, json, program } from '../lib/inputs.mjs';
 import { readJson } from '../lib/report.mjs';
+import { manifestProblems } from '../lib/contracts.mjs';
 import { stateBase, stateName } from '../lib/state-folders.mjs';
 
 const BOUNDARY = 'Boundary: whether the files a manifest lists were really changed is checked by "emberdoor impact check".';
@@ -28,7 +29,9 @@ program(import.meta.url, ['history'], BOUNDARY, (args, out) => {
     if (versions.findIndex((o) => o?.version === v.version) !== i) out.findings.push(`version ${v.version} is recorded twice`);
     if (!i) return;
     const manifest = isText(v.impact) ? readJson(path.resolve(args.root, v.impact)) : { error: 'is not named' };
-    if (manifest.value?.schema !== 'change-impact.v1') out.findings.push(`version ${v.version}: a price change with no change-impact.v1 manifest (${v.impact ?? 'none named'} ${manifest.error ?? 'is another document'})`);
+    const wrong = manifest.error ? [manifest.error] : manifestProblems(manifest.value);
+    if (wrong.length) out.findings.push(`version ${v.version}: a price change with no change-impact.v1 manifest (${v.impact ?? 'none named'}: ${wrong.join('; ')})`);
+    if (isDay(versions[i - 1]?.on) && v.on < versions[i - 1].on) out.findings.push(`version ${v.version}: dated ${v.on}, earlier than the version before it`);
   });
   if (!out.unmeasured.length && versions.at(-1).sha256 !== sha) out.findings.push(`the price book differs from version ${versions.at(-1).version}: record the new version with its change-impact manifest (sha256 ${sha})`);
   out.checked = versions.length;

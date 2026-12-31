@@ -19,20 +19,21 @@ program(import.meta.url, ['export', 'quote'], BOUNDARY, (args, out, config) => {
   const absent = NEEDED.filter((k) => !isText(q[k]));
   if (!Number.isInteger(q.decimals) || q.decimals < 0 || q.decimals > 3) absent.push('decimals');
   if (absent.length) { out.unmeasured.push(`the quote lacks ${absent.join(', ')}`); return; }
-  if (amount(q.net) === null || amount(q.tax) === null) { out.unmeasured.push('"net" and "tax" must be amounts written as text, such as "1000.00"'); return; }
+  if (amount(q.net, q) === null || amount(q.tax, q) === null) { out.unmeasured.push('"net" and "tax" must be amounts written as text, such as "1000.00"'); return; }
   const deal = rows.find((d) => d.deal === q.deal);
   if (!deal) { out.unmeasured.push(`the export has no deal ${q.deal}`); return; }
   out.checked = 1;
   if (deal.stage !== (config.pipeline?.won ?? 'won')) out.findings.push(`${q.deal}: the deal is at "${deal.stage}", not won`);
   if (!deal.contract) out.findings.push(`${q.deal}: a won deal has no contract reference`);
-  if (deal.currency !== q.currency || amount(deal.amount) !== amount(q.net)) out.findings.push(`${q.deal}: the quote says ${q.net} ${q.currency}, the deal says ${deal.amount} ${deal.currency}`);
+  if (deal.currency !== q.currency || amount(deal.amount, q) !== amount(q.net, q)) out.findings.push(`${q.deal}: the quote says ${q.net} ${q.currency}, the deal says ${deal.amount} ${deal.currency}`);
   if (out.findings.length) return;
   const scale = 10 ** q.decimals;
-  const total = ((Math.round(amount(q.net) * scale) + Math.round(amount(q.tax) * scale)) / scale).toFixed(q.decimals);
+  const total = ((Math.round(amount(q.net, q) * scale) + Math.round(amount(q.tax, q) * scale)) / scale).toFixed(q.decimals);
   const row = {
     id: `deal-${q.deal}`.toLowerCase().replace(/[^a-z0-9-]+/g, '-'),
     ...Object.fromEntries([...NEEDED.slice(1), ...OPTIONAL].filter((k) => q[k] !== undefined).map((k) => [k, q[k]])),
     basis: deal.contract, decimals: q.decimals, total, state: 'draft',
   };
+  out.intents = [row];
   out.lines.push(JSON.stringify({ register: 'invoice-intents', rows: [row] }, null, 2));
 });

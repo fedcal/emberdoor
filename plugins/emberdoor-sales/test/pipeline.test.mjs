@@ -23,7 +23,7 @@ const table = (head, ...rows) => `${head}\n${rows.join('\n')}\n`;
 
 const config = {
   pipeline: { stages: ['lead', 'offer', 'won', 'lost'], open: ['lead', 'offer'], won: 'won', maxDaysInStage: { lead: 30, offer: 30 } },
-  forecast: { categories: ['pipeline', 'commit', 'closed'], stageToCategory: { offer: 'commit', lead: 'pipeline', won: 'closed' }, wonCategory: 'closed', minClosedPeriods: 4, window: 4, metrics: { mrr: 'mrr', new: 'new', expansion: 'exp', contraction: 'con', churned: 'churn' } },
+  forecast: { categories: ['pipeline', 'commit', 'closed'], stageToCategory: { offer: 'commit', lead: 'pipeline', won: 'closed' }, backtestCategory: 'commit', wonCategory: 'closed', minClosedPeriods: 4, window: 4, metrics: { mrr: 'mrr', new: 'new', expansion: 'exp', contraction: 'con', churned: 'churn' } },
   answers: { maxEvidenceAgeDays: 90 },
 };
 const HEAD = 'deal,stage,owner,closeDate,amount,currency,contract,stageSince';
@@ -93,9 +93,9 @@ test('a discount over the preparer\'s band needs another person of the right ban
 
 test('a proposal amount with no source is named', () => {
   const estimate = { schema: 'estimate.v1', expected: 12000, items: [] };
-  const trace = (text) => run('proposal-trace.mjs', project({ 'p.md': text, 'e.json': estimate, 'b.json': { version: '3', rows: [{ price: 20, currency: 'EUR' }] } }), '--proposal', 'p.md', '--estimate', 'e.json', '--price-book', 'b.json');
+  const trace = (text) => run('proposal-trace.mjs', project({ 'p.md': text, 'e.json': estimate, 'b.json': { version: '3', rows: [{ price: 20, currency: 'EUR' }] } }), '--proposal', 'p.md', '--estimate', 'e.json', '--price-book', 'b.json', '--decimal', 'point');
   is(trace('Build: EUR 12,000. Seat: 20 €.'), 0, /version 3/);
-  is(trace('Build: €13,500.'), 1, /13,500 is in neither/);
+  is(trace('Build: €13,500.'), 1, /13,500 EUR is in neither/);
   is(trace('A fair price.'), 2);
 });
 
@@ -107,7 +107,7 @@ test('a price change is recorded with its change-impact manifest', () => {
   is(check([{ ...one, sha256: sha }]), 0);
   is(check([one]), 1, /differs from version 1/);
   is(check([one, { version: '2', on: '2026-12-01', sha256: sha }]), 1, /no change-impact\.v1/);
-  is(check([one, { version: '2', on: '2026-12-01', sha256: sha, impact: 'i.json' }], { 'i.json': { schema: 'change-impact.v1' } }), 0);
+  is(check([one, { version: '2', on: '2026-12-01', sha256: sha, impact: 'i.json' }], { 'i.json': { schema: 'change-impact.v1', producedBy: 'Ada', id: 'c1', change: { event: 'pricing-change', summary: 's' }, departments: [{ department: 'sales', artefacts: [{ path: 'a.md' }] }] } }), 0);
   is(check(null), 2);
 });
 

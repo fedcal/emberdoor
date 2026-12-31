@@ -25,7 +25,8 @@ test('options on shared assumptions, one of them free, no price on opinion', () 
 });
 
 test('an accepted pricing decision carries its change-impact manifest', () => {
-  const adr = { schema: 'adr.v1', status: 'accepted' };
+  const adr = { schema: 'adr.v1', producedBy: 'Ada', number: 1, title: 'Price', status: 'accepted', date: '2026-12-31', context: 'c', options: [{ name: 'a', pros: [], cons: [] }, { name: 'b', pros: [], cons: [] }], decision: 'a' };
+  const manifest = { schema: 'change-impact.v1', producedBy: 'Ada', id: 'c1', change: { event: 'pricing-change', summary: 's' }, departments: [{ department: 'sales', artefacts: [{ path: 'a.md' }] }] };
   is(run([model('seat'), free], { 'adr.json': adr }), 1, /NO_CHANGE_IMPACT/);
-  is(run([model('seat'), free], { 'adr.json': adr, 'change-impact.json': { schema: 'change-impact.v1' } }), 0);
+  is(run([model('seat'), free], { 'adr.json': adr, 'change-impact.json': manifest }), 0);
 });

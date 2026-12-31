@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { program } from '../lib/inputs.mjs';
+import { adrProblems, manifestProblems } from '../lib/contracts.mjs';
 import { isFile, isObject, readJson } from '../lib/report.mjs';
 
 const BOUNDARY = 'Boundary: this checks how the options are recorded. It does not say a grade is fair, and it neither chooses nor sets a price.';
@@ -38,8 +39,13 @@ export function lint(dir) {
   if (fs.existsSync(adr)) {
     const decision = readJson(adr);
     if (decision.value?.schema !== 'adr.v1') out.unmeasured.push('adr.json is not a readable adr.v1');
-    else if (decision.value.status === 'accepted' && readJson(path.join(dir, 'change-impact.json')).value?.schema !== 'change-impact.v1') {
-      out.findings.push('NO_CHANGE_IMPACT: an accepted pricing decision has no change-impact.v1 manifest (change-impact.json)');
+    else {
+      const wrong = adrProblems(decision.value);
+      if (wrong.length) out.findings.push(`ADR_INVALID: adr.json ${wrong.join('; ')}`);
+      const manifest = readJson(path.join(dir, 'change-impact.json'));
+      if (decision.value.status === 'accepted' && (manifest.error || manifestProblems(manifest.value).length)) {
+        out.findings.push(`NO_CHANGE_IMPACT: an accepted pricing decision has no change-impact.v1 manifest (change-impact.json ${manifest.error ?? manifestProblems(manifest.value).join('; ')})`);
+      }
     }
   }
   out.checked = models.length;

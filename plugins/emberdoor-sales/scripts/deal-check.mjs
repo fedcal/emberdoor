@@ -25,7 +25,8 @@ program(import.meta.url, ['deals', 'policy'], BOUNDARY, (args, out) => {
     // Anybody of a band that reaches the discount may approve it.
     const allowed = policy.bands.filter((b) => b.upToPercent >= discount).flatMap((b) => b.approvers.map(name));
     const say = (text) => out.findings.push(`${d.deal}: ${discount}% discount ${text}`);
-    if (!allowed.length) say('is above every band of the policy');
+    if (!name(d.preparer)) say('has no preparer recorded: whether the approver is another person cannot be told');
+    else if (!allowed.length) say('is above every band of the policy');
     else if (!d.approver) say('has no recorded approver');
     else if (name(d.approver) === name(d.preparer)) say('is approved by the person who prepared it');
     else if (!allowed.includes(name(d.approver))) say(`is approved by ${d.approver}, whose band does not reach it`);

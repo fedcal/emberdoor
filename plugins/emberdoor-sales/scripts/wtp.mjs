@@ -20,12 +20,13 @@ program(import.meta.url, ['responses', 'plan'], BOUNDARY, (args, out) => {
   const rows = csv(args, out, 'responses', [plan.respondentColumn, plan.priceColumn]);
   if (!rows) return;
   const prices = [];
-  const seen = new Set();
-  for (const r of rows) {
+  // A person is named by row: the column may hold an address.
+  const seen = new Map();
+  for (const [i, r] of rows.entries()) {
     const [who, price] = [r[plan.respondentColumn], amount(r[plan.priceColumn])];
-    if (!who || price === null || price < 0) out.findings.push(`a row without a person or an amount: ${who || '(nobody)'}`);
-    else if (seen.has(who)) out.findings.push(`${who} answered twice`);
-    else { seen.add(who); prices.push(price); }
+    if (!who || price === null || price < 0) out.findings.push(`row ${i + 2}: no person or no amount`);
+    else if (seen.has(who)) out.findings.push(`row ${i + 2}: the person of row ${seen.get(who)} answered twice`);
+    else { seen.set(who, i + 2); prices.push(price); }
   }
   if (out.findings.length) return;
   if (prices.length < plan.minResponses) { out.unmeasured.push(`${prices.length} answer(s), ${plan.minResponses} are needed`); return; }

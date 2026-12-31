@@ -10,8 +10,12 @@ export const isText = (v) => typeof v === 'string' && v.trim() !== '';
 export const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
 export const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
   && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
-/** An amount written as digits with a point: "1,000" or "" is not a number. */
-export const amount = (s) => (/^-?\d+(\.\d+)?$/.test(s ?? '') ? Number(s) : null);
+/**
+ * An amount written as digits with a point. "1,000" or "" is not a number, and neither is "1.000":
+ * a dot before groups of three digits separates thousands in one country and decimals in another.
+ * `decimals: 3` says the currency has three, so the dot is a decimal point.
+ */
+export const amount = (s, { decimals } = {}) => (/^-?\d+(\.\d+)?$/.test(s ?? '') && (decimals === 3 || !/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) ? Number(s) : null);
 
 /** The named file of `args`, read; null after saying why it could not be. */
 export function file(args, out, name) {

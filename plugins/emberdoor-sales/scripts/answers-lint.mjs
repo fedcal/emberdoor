@@ -27,6 +27,7 @@ program(import.meta.url, ['answers', 'on'], BOUNDARY, (args, out, config) => {
     const target = r.evidence && path.resolve(args.root, r.evidence);
     if (!r.evidence) out.findings.push(`${r.id}: answered with no evidence`);
     else if (path.relative(args.root, target).startsWith('..') || !fs.existsSync(target) || !fs.statSync(target).isFile()) out.findings.push(`${r.id}: ${r.evidence} is not a file of the project`);
+    else if (target === path.resolve(args.root, args.answers)) out.findings.push(`${r.id}: the evidence is the questionnaire itself`);
     else if (!isDay(r.evidenceDate) || r.evidenceDate > on) out.findings.push(`${r.id}: the evidence has no date up to ${on}`);
     else if ((Date.parse(on) - Date.parse(r.evidenceDate)) / 86_400_000 > max) out.findings.push(`${r.id}: review, the evidence is older than ${max} days`);
   }
