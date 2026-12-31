@@ -120,7 +120,9 @@ the document. See [Forecast your cash](/en/how-to/forecast-your-cash/).
 
 `cash-forecast-check.mjs --workpaper` keeps a clean forecast with the fingerprint of the files it comes from. If a week closes below
 zero, the document lists questions for an insolvency professional, and `--signals` prints a notice for the people who work on the
-deals and on the decision. `--wave <wave>` answers 1 until both notices are there. You run it: nothing calls it by itself.
+deals and on the decision. `--wave <wave>` answers 1 until both notices are there. The playbook
+`cash-forecast` has this check in its gate, so the wave stays open even if the agent forgets it. `playbook-gate.mjs` runs the gate; it
+reports to whoever leads the waves, and blocks nothing by itself. Outside a playbook, you run the check.
 
 ## The ledger, the budget and the months
 

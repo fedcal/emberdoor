@@ -63,7 +63,8 @@ judged by a human, put it in `escalate_to_user` instead, where it belongs. Writi
 can check is worse than writing none: it reads as a guarantee and behaves as a comment.
 
 **A key that an agent answers needs that agent in the wave, told to sign.** `data/playbook-gates.json`
-says which keys are computed and which are answered by a named agent. For the second kind, that agent has
+says which keys are computed, which are answered by a script of a plugin, and which by a named agent. A script
+is run by `playbook-gate.mjs` itself; with its plugin missing or off, the key is not measured. For a key of an agent, that agent has
 a task in the same wave with `signs: [<key>]`. It judges after the work is there, so when others do the
 work it goes under `then`. The asset check refuses a playbook where nobody signs. A key that is in neither
 list, such as a limit of your own plan, is a question to the person: it stops nothing by itself.
@@ -94,6 +95,9 @@ that check acceptance criteria rather than task completion.
 `${CLAUDE_PLUGIN_ROOT}/playbooks/audit.yaml` — scope, audit across lenses, adversarial verification
 per finding, then report. Note its `notes` section: finding nothing is a valid result, and a
 finding without a failure scenario must not reach the user.
+
+`${CLAUDE_PLUGIN_ROOT}/playbooks/cash-forecast.yaml` — one wave with a gate that a script answers: a week below zero
+that nobody was told about keeps the wave open, whatever the agent reported.
 
 ## When a playbook is the wrong tool
 

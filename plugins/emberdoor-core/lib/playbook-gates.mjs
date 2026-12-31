@@ -1,6 +1,7 @@
 /**
  * The gate between two waves, evaluated (ROADMAP M111, REQ-CONS-ORG-017): until now nobody but the orchestrator
- * said that a gate had passed. Node standard library only. It reads and writes nothing.
+ * said that a gate had passed. Node standard library only. It writes nothing. A key of the kind `script` runs a check
+ * of one of our plugins, of the same release: only data/playbook-gates.json names one, never a project.
  *
  *   gateRules()                        data/playbook-gates.json
  *   projectGates(root)                 { gates, problems }: ours, and the keys of the project in .emberdoor/gates.json
@@ -12,6 +13,7 @@
  * person, not a failure: a plan may have conditions of its own.
  */
 
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -19,6 +21,7 @@ import { paths } from './emberdoor.mjs';
 import { assess, isReview, isSerious, signer, witnesses } from './engagement-reviews.mjs';
 import { reviewMatrix } from './engagement-rules.mjs';
 import { invalidArtifacts, readWave } from './engagement-state.mjs';
+import { enabledPluginNames, sameRelease } from './plugins.mjs';
 import { entry, readText, why as reason } from './read-whole.mjs';
 import { isFilled, isObject, show } from './register-values.mjs';
 import { readReceipts, receiptProblems } from './receipt.mjs';
@@ -158,6 +161,18 @@ function attested(by, { files, seen }) {
   return fail(r.state === 'missing' && !r.why ? `no review by ${by} in the wave` : `${by}: ${r.state}${r.state === 'blocked' ? ', for every key it signs here; its review says which one does not hold' : ''}`);
 }
 
+/** The check of a plugin, on this project and this wave: 0 passes, 1 fails, and anything else measured nothing. */
+function scripted({ plugin, script }, root, wave) {
+  const cannot = (what) => unknown(`the plugin ${plugin} is not ${what} here, and its ${script} answers this key`);
+  const file = path.join(sameRelease(plugin).root, 'scripts', script);
+  if (!fs.existsSync(file)) return cannot('installed');
+  const enabled = enabledPluginNames({ root });
+  if (enabled !== null && !enabled.has(plugin)) return cannot('enabled');
+  const r = spawnSync(process.execPath, [file, '--root', root, '--wave', wave], { cwd: root, encoding: 'utf8', timeout: 60_000, windowsHide: true, env: { ...process.env, EMBERDOOR_PROJECT_DIR: root } });
+  const said = `${script}: ${`${r.stdout ?? ''}${r.stderr ?? ''}`.trim().split(/\r?\n/).join('; ').slice(0, 600) || 'no answer'}`;
+  return r.status === 0 ? pass(said) : r.status === 1 ? fail(said) : unknown(said);
+}
+
 export function evaluateGate(root, gate, name) {
   const { gates: rules, problems } = projectGates(root);
   const unmeasured = [...problems];
@@ -169,6 +184,7 @@ export function evaluateGate(root, gate, name) {
     if (key === 'project_test_command_passes') return { key, ...tests(root) };
     if (unmeasured.length) return { key, ...unknown(unmeasured.join('; ')) };
     if (!docsOf(ctx.files).length) return { key, ...unknown(`the wave ${name} has no artifact`) };
+    if (rule.kind === 'script') return { key, ...scripted(rule, root, name) };
     return { key, ...(rule.kind === 'computed' ? COMPUTED[key](ctx) : attested(rule.by, ctx)) };
   });
 }

@@ -27,6 +27,19 @@ export function project({ handoff = false, adr = false, sign = false } = {}) {
   if (sign) { put(root, 'docs/terms.md', 'v1'); signOffs(root, ROW); }
   return root;
 }
+/** A project with a cash forecast made by its own script; `below` closes a week under zero. `signals` are those its check prints. */
+export function cashProject(root, { below = false } = {}) {
+  const plugin = path.join(CORE, '..', 'emberdoor-economics');
+  const script = (name, ...args) => spawnSync(process.execPath, [path.join(plugin, 'scripts', name), '--root', root, ...args], { cwd: root, encoding: 'utf8', timeout: 30_000, env: { ...process.env, CLAUDE_PROJECT_DIR: root, EMBERDOOR_PROJECT_DIR: root } });
+  fs.cpSync(path.join(plugin, 'test', 'fixtures', 'thirteen-weeks'), root, { recursive: true });
+  // The settings of whoever runs the test may have the plugin off.
+  put(root, '.claude/settings.json', { enabledPlugins: { 'emberdoor-economics@emberdoor': true } });
+  const plan = path.join(root, '.emberdoor', 'economics', 'cash-plan.json');
+  if (below) fs.writeFileSync(plan, JSON.stringify({ ...JSON.parse(fs.readFileSync(plan, 'utf8')), lines: [{ id: 'out', name: 'Supplier', direction: 'out', amount: 7000, first: '2027-01-12', driver: 'order 2' }] }));
+  const made = script('cash-forecast.mjs');
+  if (made.status !== 0) throw new Error(made.stdout + made.stderr);
+  return { root, signals: JSON.parse(script('cash-forecast-check.mjs', '--signals').stdout) };
+}
 /** The environment without the marks of an agent's shell, so that a test says the same in CI and inside Claude Code. */
 export const plainEnv = (more = {}) => Object.fromEntries(Object.entries({ ...process.env, ...more }).filter(([k]) => !['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'].includes(k)));
 /** A person at a terminal who types `typed`. */

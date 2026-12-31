@@ -31,7 +31,8 @@ becomes more expensive than doing the work directly.
 | **Headless fan-out** | `claude -p` processes | CI, or work larger than a single session's context | You want to intervene mid-run; the CLI is not authenticated |
 
 `emberdoor-core` ships three workflows — `feature-delivery.js`, `audit-sweep.js` and
-`compliance-sweep.js` — and two playbooks, `feature-delivery.yaml` and `audit.yaml`.
+`compliance-sweep.js` — and three playbooks, `feature-delivery.yaml`,
+`audit.yaml` and `cash-forecast.yaml`.
 
 The headless driver ships with the kernel at `${CLAUDE_PLUGIN_ROOT}/scripts/fanout.mjs`. It reads a
 JSON array of work items, spawns one `claude -p` process per item at a fixed concurrency, and

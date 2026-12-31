@@ -195,12 +195,15 @@ This plugin registers no hooks.
 
 - A clean check says the figures agree with each other. It does not say an entry is right, complete or allowed.
 - Four tax lists ship with the plugin: EU, Italy, United Kingdom and United States. No tax rate does, and no US state is covered.
+- Each list carries the day by which somebody must read it again. After that day it is not used: every check that needs it, the
+  invoice checks included, exits `2` and names the list and the day. Nothing is said about your invoices until the list is compared
+  with its sources again, or a newer version of the plugin brings one.
 - The maintainer reports that an Italian commercialista read the four lists on 31 December 2026.
   Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case.
   For the United Kingdom and the United States, note that the reader is qualified in Italy.
 - One journal, one currency. Amounts are read as `1234.50`; an export that writes `1.234,50` has to be prepared first.
 - The balance of an account is the sum of all its lines, so the journal must start from an opening entry.
-- Lines of a bank export are not matched with entries yet: you write the open items yourself.
+- `match-statement.mjs` pairs the lines of a bank export with entries, and lists those that it cannot pair. You write the open items yourself.
 - A business of one person needs somebody else, for example the accountant, for the entries that follow no document.
 - A register over one of these limits is not judged, and the answer is `2`: 16 MiB for CSV and 64 MiB for JSON; 10,000
   characters in a value; 100 columns in a row or fields in an object; 200,000 rows; 2,500,000 cells; 12 points in the

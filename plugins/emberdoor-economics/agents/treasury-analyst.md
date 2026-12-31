@@ -25,6 +25,7 @@ moves. The preloaded skill names the script that makes every sum and the `credit
 
 If a week closes below zero, write what `cash-forecast-check.mjs --signals` prints as `treasury-analyst.signals`, with the
 same blackboard tool. In a wave, your work is not done while `cash-forecast-check.mjs --wave <wave>` answers anything but 0.
+The gate of the playbook `cash-forecast` runs the same check after you.
 
 ## What it does not do
 

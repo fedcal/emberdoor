@@ -198,12 +198,16 @@ Questo plugin non registra hook.
 - Un controllo pulito dice che le cifre concordano tra loro. Non dice che una scrittura è giusta, completa o permessa.
 - Il plugin contiene quattro elenchi fiscali: UE, Italia, Regno Unito e Stati Uniti. Non contiene aliquote, e nessuno stato degli
   Stati Uniti è coperto.
+- Ogni elenco porta il giorno entro cui qualcuno deve rileggerlo. Dopo quel giorno non viene usato: ogni controllo che ne ha bisogno,
+  compresi quelli sulle fatture, esce con `2` e nomina l'elenco e il giorno. Sulle tue fatture non viene detto nulla finché l'elenco
+  non è stato confrontato di nuovo con le sue fonti, o finché una versione più recente del plugin non ne porta uno.
 - Il maintainer riferisce che un commercialista italiano ha letto i quattro elenchi il 31 dicembre 2026. Le correzioni fatte
   dopo quella lettura non sono state rilette. La lettura non è un parere legale o fiscale e non riguarda il tuo caso. Per il Regno Unito
   e gli Stati Uniti, tieni conto che chi li ha letti è abilitato in Italia.
 - Un giornale, una valuta. Gli importi si leggono come `1234.50`; un'esportazione che scrive `1.234,50` va preparata prima.
 - Il saldo di un conto è la somma di tutte le sue righe, quindi il giornale deve partire da una scrittura di apertura.
-- Le righe di un estratto bancario non vengono ancora abbinate alle scritture: le partite aperte le scrivi tu.
+- `match-statement.mjs` abbina le righe di un estratto bancario alle scritture ed elenca quelle che non riesce ad abbinare. Le partite
+  aperte le scrivi tu.
 - Un'attività di una persona sola ha bisogno di qualcun altro, per esempio il commercialista, per le scritture che non
   seguono un documento.
 - Un registro che supera uno di questi limiti non viene giudicato e la risposta è `2`: 16 MiB per il CSV e 64 MiB per il

@@ -8,7 +8,7 @@ import { after, test } from 'node:test';
 
 import { computedKeys, evaluateGate, gateKeys, gateRules, projectGates } from '../lib/playbook-gates.mjs';
 import { agentsHere } from '../lib/engagement-intake.mjs';
-import { CORE, cleanUp, put, temp } from './helpers/decision-project.mjs';
+import { CORE, cashProject, cleanUp, put, temp } from './helpers/decision-project.mjs';
 
 after(cleanUp);
 const FINDING = { schema: 'finding.v1', producedBy: 'appsec-reviewer', id: 'F-1', severity: 'high', category: 'auth', failureScenario: 'Anybody can log in.', verdict: 'confirmed' };
@@ -44,6 +44,12 @@ function tested(exitCode, { otherCommit = false } = {}) {
   return root;
 }
 const signed = (by) => ({ ...REVIEW, producedBy: `${by}.review` });
+/** A forecast with a week below zero, and a wave that holds the first `sent` of the notices its check asks for. */
+function cash(sent) {
+  const { root, signals } = cashProject(wave([REVIEW]), { below: true });
+  put(root, '.emberdoor/blackboard/w/treasury-analyst.signals.json', signals.slice(0, sent));
+  return root;
+}
 /** For each key: a wave that passes and one that fails. */
 const CASES = {
   all_artifacts_valid: [() => wave([REVIEW]), () => wave([{ schema: 'review.v1', producedBy: 'x' }])],
@@ -57,6 +63,7 @@ const CASES = {
   tests_written_before_implementation: [() => wave([signed('test-strategist')]), () => wave([signed('spring-engineer')])],
   no_stubbed_acceptance_criteria: [() => wave([signed('test-strategist')]), () => wave([{ ...signed('test-strategist'), verdict: 'block' }])],
   acceptance_criteria_verified_end_to_end: [() => wave([signed('e2e-engineer')]), () => wave([{ ...signed('e2e-engineer'), verdict: 'block' }])],
+  cash_forecast_adds_up_and_is_passed_on: [() => cash(2), () => cash(1)],
   scope_is_bounded: [() => wave([signed('context-broker')]), () => wave([REVIEW])],
 };
 const evaluate = (root, key) => evaluateGate(root, { [key]: true }, 'w')[0];
@@ -75,6 +82,21 @@ test('every key of every playbook is registered, and each one has a wave that pa
     const [yes, no] = [evaluate(good(), key), evaluate(bad(), key)];
     assert.deepEqual([key, yes.state, no.state], [key, 'pass', 'fail'], `${yes.why} | ${no.why}`);
   }
+});
+
+test('a key that a script of a plugin answers: its own words, and not measured when it cannot run', () => {
+  const key = 'cash_forecast_adds_up_and_is_passed_on';
+  assert.match(evaluate(cash(1), key).why, /no signal tells emberdoor-business:decision-steward/);
+  assert.equal(evaluate(cashProject(wave([REVIEW])).root, key).state, 'pass', 'with no week below zero there is nobody to tell');
+  const none = cashProject(wave([REVIEW])).root;
+  fs.rmSync(path.join(none, '.emberdoor/economics/cash-forecast.json'));
+  assert.deepEqual([evaluate(none, key).state, /cash-forecast\.json/.test(evaluate(none, key).why)], ['could-not-measure', true], 'no forecast was made');
+  const off = cash(2);
+  put(off, '.claude/settings.json', { enabledPlugins: { 'emberdoor-economics@emberdoor': false } });
+  assert.deepEqual(evaluate(off, key), { key, state: 'could-not-measure', why: 'the plugin emberdoor-economics is not enabled here, and its cash-forecast-check.mjs answers this key' });
+  for (const g of Object.values(gateRules()).filter((x) => x.kind === 'script')) assert.ok(fs.existsSync(path.join(CORE, '..', g.plugin, 'scripts', g.script)), g.script);
+  put(off, '.emberdoor/gates.json', { gates: { mine: { kind: 'script', plugin: 'emberdoor-economics', script: 'cash-forecast.mjs', says: 'x' } } });
+  assert.equal(projectGates(off).problems.length, 1, 'a project cannot name a script to run');
 });
 
 test('no evidence is not a pass: an empty wave, no receipt, a receipt of another commit, a file that is not JSON', () => {

@@ -112,6 +112,8 @@ questions for a professional. The workpaper of such a forecast starts that list,
 When the forecast is part of a wave, two others must know: who works on the deals, and who prepares the decision.
 `cash-forecast-check.mjs --signals` prints the two `signal.v1` rows; write them with `blackboard_write` as
 `<your name>.signals`. `cash-forecast-check.mjs --wave <wave>` answers 1 until both are there.
+The kernel's playbook `cash-forecast` has that check in its gate, so `playbook-gate.mjs` runs it whether or not you did. In a plan
+of another shape, give the wave the gate key `cash_forecast_adds_up_and_is_passed_on`.
 
 ## 5. Answer
 

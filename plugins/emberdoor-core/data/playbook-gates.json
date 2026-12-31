@@ -1,5 +1,5 @@
 {
-  "_comment": "What each gate key of a playbook means, and who answers it (ROADMAP M111, REQ-CONS-ORG-017). `computed`: lib/playbook-gates.mjs reads the artifacts of the wave. `attested`: a passing review.v1 of the named agent in that wave, seen being written by a hook. scripts/validate-assets.mjs refuses a playbook that uses a key that is not here, or whose wave has nobody who signs it. The split is our proposal, from the requirement.",
+  "_comment": "What each gate key of a playbook means, and who answers it (ROADMAP M111, REQ-CONS-ORG-017). `computed`: lib/playbook-gates.mjs reads the artifacts of the wave. `attested`: a passing review.v1 of the named agent in that wave, seen being written by a hook. `script`: the check of one of our plugins, run with --root and --wave; 0 passes, 1 fails, 2 measured nothing. scripts/validate-assets.mjs refuses a playbook that uses a key that is not here, or whose wave has nobody who signs it. The split is our proposal, from the requirement.",
   "schema": "playbook-gates.v1",
   "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-017",
   "checkedOn": "2026-12-31",
@@ -11,6 +11,7 @@
     "no_critical_or_high_findings_open": { "kind": "computed", "says": "every serious finding was refuted, or its author passed the work afterwards" },
     "only_unrefuted_findings_advance": { "kind": "computed", "says": "every finding of the wave has a verdict; the refuted ones are named, and go no further" },
     "project_test_command_passes": { "kind": "computed", "says": "the newest receipt is of this commit, and its tests passed after the last edit" },
+    "cash_forecast_adds_up_and_is_passed_on": { "kind": "script", "plugin": "emberdoor-economics", "script": "cash-forecast-check.mjs", "says": "the weekly cash forecast adds up, and a week below zero was told to those who must act on it" },
     "every_threat_has_a_mitigation_and_a_test": { "kind": "attested", "by": "emberdoor-dev:security-architect", "says": "each threat has a mitigation and a test that proves it" },
     "tests_written_before_implementation": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "the tests came before the code" },
     "no_stubbed_acceptance_criteria": { "kind": "attested", "by": "emberdoor-quality:test-strategist", "says": "no acceptance criterion is met by a stub" },

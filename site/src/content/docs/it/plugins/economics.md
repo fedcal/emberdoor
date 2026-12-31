@@ -121,8 +121,9 @@ quanto, con il documento. Vedi [Prevedere la cassa](/it/how-to/forecast-your-cas
 
 `cash-forecast-check.mjs --workpaper` conserva una previsione senza errori, con l'impronta dei file da cui viene. Se una settimana
 chiude sotto zero, il documento elenca le domande per un professionista della crisi d'impresa, e `--signals` stampa un avviso per chi
-segue le trattative e per chi prepara la decisione. `--wave <wave>` risponde 1 finché i due avvisi non ci sono. Lo esegui tu: nulla lo
-chiama da solo.
+segue le trattative e per chi prepara la decisione. `--wave <wave>` risponde 1 finché i due avvisi non ci sono. Il playbook
+`cash-forecast` ha questo controllo nel suo gate: l'ondata resta aperta anche se l'agente lo dimentica. Il gate lo esegue
+`playbook-gate.mjs`, che riferisce a chi guida le ondate e non blocca nulla da solo. Fuori da un playbook, il controllo lo esegui tu.
 
 ## Contabilità, budget e mesi di competenza
 

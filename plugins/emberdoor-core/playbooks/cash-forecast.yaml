@@ -1,0 +1,24 @@
+# Emberdoor playbook — a weekly cash forecast that is not finished while a week below zero was told to nobody.
+id: cash-forecast
+description: A thirteen-week cash forecast that adds up, with each week below zero passed on to those who must act.
+goal: "{{goal}}"
+
+waves:
+  - id: forecast
+    description: Make the forecast, check it, and tell the owners of the deals and of the decisions about a week below zero.
+    sequential:
+      - agent: treasury-analyst
+        contract: handoff.v2
+    gate:
+      all_artifacts_valid: true
+      cash_forecast_adds_up_and_is_passed_on: true
+      every_signal_has_a_disposition: true
+    on_gate_failure: redispatch_once_then_escalate
+
+escalate_to_user:
+  - A week closes below zero.
+  - The bank export or the plan of receipts and payments is missing.
+
+notes:
+  - The second gate key runs `cash-forecast-check.mjs --wave` of emberdoor-economics. It does not ask the agent.
+  - A wave that passes says that the sums hold and that the notices were sent. It does not say that anyone is solvent.

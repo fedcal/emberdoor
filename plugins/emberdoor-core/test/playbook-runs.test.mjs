@@ -13,7 +13,7 @@ import { artifactProblems } from '../lib/contract-rules.mjs';
 import { agentsHere } from '../lib/engagement-intake.mjs';
 import { loadSchema } from '../lib/emberdoor.mjs';
 import { gateRules, playbookWaves, unsignedKeys } from '../lib/playbook-gates.mjs';
-import { CORE, cleanUp, put, temp } from './helpers/decision-project.mjs';
+import { CORE, cashProject, cleanUp, put, temp } from './helpers/decision-project.mjs';
 
 after(cleanUp);
 const PLUGINS = path.join(CORE, '..');
@@ -37,6 +37,7 @@ function done(wave, { seen, sign = true }) {
   git('init', '-q');
   put(root, 'a.txt', '1'); git('add', 'a.txt'); git('commit', '-q', '-m', 'x');
   put(root, '.emberdoor/scratch/receipts/s1/turn.json', { schema: 'receipt.v1', createdAt: '2026-12-31T10:00:00.000Z', state: 'verified', reason: null, claim: { requires: ['test'] }, git: { commit: git('rev-parse', 'HEAD') }, commands: [{ command: 'npm test', kind: 'test', exitCode: 0, startedAfterLastEdit: true }], limitations: [], acceptedBy: null });
+  if (wave.gate.includes('cash_forecast_adds_up_and_is_passed_on')) cashProject(root);
   const write = (name, doc) => {
     assert.deepEqual(problems(doc), [], `${wave.id} ${name}`);
     const file = put(root, `.emberdoor/blackboard/${wave.id}/${name}.json`, doc);
@@ -57,12 +58,14 @@ function gate(root, wave) {
   return { code: r.status, text: `${r.stdout}${r.stderr}` };
 }
 
-assert.ok(BOOKS.length >= 2);
+assert.ok(BOOKS.length >= 3);
 for (const file of BOOKS) {
-  const waves = playbookWaves(fs.readFileSync(file, 'utf8'));
+  const text = fs.readFileSync(file, 'utf8');
+  const waves = playbookWaves(text);
   const name = path.basename(file, '.yaml');
   test(`${name}: every wave passes its own gate with the work of its own agents`, () => {
-    assert.ok(waves.length >= 3);
+    assert.ok(waves.length);
+    assert.equal(waves.length, text.match(/^ {2}- id:/gm).length, 'every wave of the file was read');
     for (const wave of waves) {
       assert.ok(wave.tasks.length && wave.gate.length, wave.id);
       const r = gate(done(wave, { seen: true }), wave);
@@ -87,6 +90,21 @@ for (const file of BOOKS) {
     for (const wave of waves.filter((w) => w.tasks.some((t) => t.signs.length))) assert.equal(gate(done(wave, { seen: true, sign: false }), wave).code, 1, `${wave.id}: nobody signed`);
   });
 }
+
+test('cash-forecast: a week below zero that nobody was told about keeps the wave open, whatever the agent says', () => {
+  const [wave] = playbookWaves(fs.readFileSync(path.join(CORE, 'playbooks/cash-forecast.yaml'), 'utf8'));
+  const root = done(wave, { seen: true });
+  const { signals } = cashProject(root, { below: true });
+  const silent = gate(root, wave);
+  assert.equal(silent.code, 1, silent.text);
+  assert.match(silent.text, /fail {2}cash_forecast_adds_up_and_is_passed_on: .*no signal tells emberdoor-deals/);
+  const send = (list) => put(root, `.emberdoor/blackboard/${wave.id}/treasury-analyst.signals.json`, list);
+  send(signals);
+  assert.match(gate(root, wave).text, /fail {2}every_signal_has_a_disposition/, 'told, and not answered yet');
+  send(signals.map((s) => ({ ...s, disposition: { outcome: 'dispatched', to: s.suggestedOwner, by: 'emberdoor-orchestrator', reason: TEXT } })));
+  const told = gate(root, wave);
+  assert.equal(told.code, 0, told.text);
+});
 
 test('a playbook that asks for a signature nobody in the wave gives is named', () => {
   const book = 'waves:\n  - id: a\n    parallel:\n      - agent: context-broker\n        contract: handoff.v2\n    gate:\n      scope_is_bounded: true\n      all_artifacts_valid: true\n';

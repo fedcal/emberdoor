@@ -1620,6 +1620,10 @@ Traces to: FIN-C01, FIN-C11; `M-PWC-13` (pre-audit prevention), `M-FM-12`, `M-BD
 | functional | should | `emberdoor-accounting` | M18 (the journal format) | maintainer |
 
 1. **Given** the plugin, **when** `node scripts/validate-assets.mjs` runs, **then** it passes and the tally has grown by 2 agents and 4 skills for this department.
+   - *Amendment, 2026-12-31, by the coordinating agent, not yet confirmed by the maintainer.* Three skills are right, not four:
+     `prepare-tax-questions` does the work of two, the tax calendar and the memo of the positions, because both end in the same
+     questions for the adviser. The other two are `prepare-tax-workpapers` and `personal-tax-pack`. No fourth skill is written to
+     reach the number.
 2. **Given** a workpaper figure that cites a trial-balance hash different from the closed one, **when** `tax-workpaper-check.mjs` runs, **then** it exits 1.
 3. **Given** a workpaper with an empty rate cell and no configured rate table, **when** the check runs, **then** it exits 2, never 0.
 4. **Given** the output of `/emberdoor-accounting:prepare-tax-workpapers` on any fixture, **when** it is validated, **then** `professionalReview.required` is `true` and `reliance` is `prepared-for-professional-review`.
