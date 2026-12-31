@@ -15,7 +15,8 @@ import { loadSchema, paths, validate } from './emberdoor.mjs';
 import { audit, measureLine } from './engagement-audit.mjs';
 import { ENGAGEMENT_ID, VERBS, keepEngagement, listEngagements, move, openEngagement, readEngagement } from './engagement.mjs';
 import { copyArtifacts, indicatorLine, indicators, keepSnapshot, readSnapshot, recurring, reviewsOf as rowsOf, snapshotOf } from './engagement-closure.mjs';
-import { acceptance, intake, readiness, staffing, unnamedWaves } from './engagement-intake.mjs';
+import { acceptance, agentsHere, intake, readiness, staffing, unnamedWaves } from './engagement-intake.mjs';
+import { activeEngagement, costLines, costOf, setActive } from './engagement-cost.mjs';
 import { captured, learning } from './engagement-learning.mjs';
 import { keepResult } from './engagement-results.mjs';
 import { FAILING, signOffs } from './engagement-reviews.mjs';
@@ -33,6 +34,8 @@ import { safeWrite } from './safe-write.mjs';
 
 const USAGE = `usage: emberdoor engagement open <request.json>            a record of what was asked; the person accepts it
        emberdoor engagement status [<id>] [--json]        where it stands; with --indicators, seven figures
+       emberdoor engagement cost <id> [--json]            what it used, by department, agent and model
+       emberdoor engagement use <id>                      it is the one at work in this folder from now on
        emberdoor engagement needed <plan.json>            is this request worth an engagement?
        emberdoor engagement needed [<id>]                 what waits for the person
        emberdoor engagement check <id>                    before it is accepted: can it be done here? after: is it reviewed?
@@ -41,7 +44,7 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
        emberdoor engagement staff <id> [--json]           who would work on it, and who reviews it
        emberdoor engagement ready <department>            may this department start? asked by its skills first
        emberdoor engagement close <id> --check            what stands in the way of closing it; writes nothing
-       emberdoor engagement sweep [--json]                what was forgotten in all of them
+       emberdoor engagement sweep [--on <YYYY-MM-DD>] [--json]   what was forgotten in all of them
        emberdoor engagement audit [--json]                how far the work follows these rules, in eight measures
        emberdoor engagement stamp <id>                    writes the missing notices on the deliverables
        emberdoor engagement change <id> <fields.json>     adds or replaces optional fields
@@ -52,7 +55,7 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
        emberdoor engagement decline <id> --by "Your Name" --reason "..."
        emberdoor engagement close <id> --by "Your Name" [--nothing-learned "why"] [--learned "..."] [--outcome "..."]
        emberdoor engagement outcome <id> --by "Your Name" --outcome "what became of the expected result"`;
-const OPTIONS = ['by', 'reason', 'learned', 'nothing-learned', 'outcome'];
+const OPTIONS = ['by', 'reason', 'learned', 'nothing-learned', 'outcome', 'on'];
 
 class Stop extends Error { constructor(code, message) { super(message); this.code = code; } }
 const FLAGS = ['json', 'indicators', 'check'];
@@ -256,7 +259,7 @@ function auditAll(root, { json }, { out, errOut, now }) {
 
 const unknown = (v) => v ?? 'unknown';
 function statusLines(s) {
-  const spent = s.spend ? `${s.spend.tokens} tokens from ${s.spend.records} labelled usage records` : 'unknown (no usage record is labelled with one of its waves)';
+  const spent = s.spend ? `${s.spend.tokens} tokens from ${s.spend.records} usage record${s.spend.records === 1 ? '' : 's'}` : 'unknown (no usage record names it)';
   return [
     `${s.id}  ${s.status}  ${s.title}  (${s.days} days since it was opened)`,
     ...s.departments.map((d) => `  ${d.id}: ${d.artifacts} artifacts`),
@@ -303,13 +306,15 @@ function causes(root, { json }, { out, errOut }) {
   if (json) out(printJson({ ...r, atLeast, unmeasured: unread }));
   else {
     r.causes.forEach((c) => out(line(`${c.cause}: ${c.engagements.length} of ${r.closed} closed engagements (${c.engagements.join(', ')})`)));
-    out(`${r.closed} closed engagements read${atLeast ? `; a cause is listed from ${atLeast} on` : ''}. Closed with nothing learned: ${r.closed ? `${r.nothingLearned} of ${r.closed}` : 'none to count'}`);
+    out(`${r.closed} closed engagements read${atLeast ? `; a cause is listed from ${atLeast} on` : ''}. Closed with nothing learned: ${r.closed ? `${r.nothingLearned} of ${r.closed}` : 'none to count'}. A gate was looked at in ${r.gated} of ${r.closed}`);
   }
   unread.forEach((u) => errOut(`could not measure: ${line(u)}`));
   return r.causes.length ? 1 : unread.length ? 2 : 0;
 }
 
-function sweepAll(root, { json }, { out, errOut, now }) {
+function sweepAll(root, { json, on }, { out, errOut, now: clock }) {
+  const now = on === undefined ? clock : new Date(`${on}T12:00:00`);
+  if (on !== undefined && !(Number.isFinite(now.getTime()) && today(now) === on)) throw new Stop(2, '--on needs a day written YYYY-MM-DD');
   const s = sweep(root, { rules: rules(root), now });
   if (json) out(printJson(s));
   else {
@@ -452,6 +457,30 @@ function rehearse(root, doc, opt, ctx) {
   return findings.length ? 1 : 0;
 }
 
+/** One engagement at a time is at work in a folder: the last one accepted, resumed or chosen. The kernel stamps its id. */
+function nowAtWork(root, doc, { errOut }) {
+  try {
+    if (doc.status === 'accepted') setActive(root, doc.id);
+    else if (activeEngagement(root) === doc.id) setActive(root, null);
+  } catch (e) { errOut(`which engagement is at work could not be written (${line(why(e))}): what is used from now on may name the wrong one`); }
+}
+
+function use(root, { rest: [id] }, ctx) {
+  const doc = valid(root, id);
+  if (doc.status !== 'accepted') throw new Stop(1, `${doc.id} is ${doc.status}: only accepted work is worked on`);
+  nowAtWork(root, doc, ctx);
+  ctx.out(`${doc.id} is the one at work in this folder`);
+  return 0;
+}
+
+function cost(root, { rest: [id], json }, { out, errOut, now }) {
+  const c = costOf(root, valid(root, id), { agents: agentsHere(), now });
+  if (json) out(printJson(c));
+  else costLines(c).forEach((l) => out(indented(l)));
+  c.unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
+  return c.unmeasured.length ? 2 : 0;
+}
+
 async function step(verb, root, opt, ctx) {
   const doc = valid(root, opt.rest[0]);
   if (opt.check) return verb === 'close' ? rehearse(root, doc, opt, ctx) : ctx.errOut(USAGE) ?? 2;
@@ -470,6 +499,7 @@ async function step(verb, root, opt, ctx) {
   // The snapshot first: a closed engagement with none would be a gap that nobody sees.
   if (verb === 'close') snapshot(root, done, look, opt);
   keep(root, done, ctx);
+  nowAtWork(root, done, ctx);
   ctx.out(`${done.id} is ${done.status}`);
   return 0;
 }
@@ -489,7 +519,7 @@ function printRules(root, _opt, { out }) {
   return 0;
 }
 
-const DO = { open, needed, check, staff, ready, audit: auditAll, status, learn, causes, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
+const DO = { open, cost, use, needed, check, staff, ready, audit: auditAll, status, learn, causes, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
 
 export async function engagementCommand([verb, ...args], { root, out = console.log, errOut = console.error, now = new Date(), io = {} } = {}) {
   const terminal = { env: process.env, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY), ask: askAtTerminal, ...io };
@@ -497,6 +527,7 @@ export async function engagementCommand([verb, ...args], { root, out = console.l
     if (!Object.hasOwn(DO, verb ?? '')) throw new Stop(2, USAGE);
     if (!fs.existsSync(paths(root).base)) throw new Stop(2, 'could not measure: this project has no .emberdoor directory (run emberdoor init)');
     const opt = parse(args);
+    if (opt.on !== undefined && verb !== 'sweep') throw new Stop(2, USAGE);
     opt.rest = opt.rest.map((a, i) => (i === 0 && ['open', 'needed'].includes(verb) && !ENGAGEMENT_ID.test(a)) || (i === 1 && verb === 'change') ? path.resolve(root, a) : a);
     return await DO[verb](root, opt, { out, errOut, now, io: terminal });
   } catch (e) {

@@ -11,6 +11,7 @@
 import { listEngagements, workedOn } from './engagement.mjs';
 import { readSnapshot, reviewsOf } from './engagement-closure.mjs';
 import { agentsHere, intake } from './engagement-intake.mjs';
+import { engagementOf } from './engagement-cost.mjs';
 import { taught } from './engagement-learning.mjs';
 import { FAILING } from './engagement-reviews.mjs';
 import { allWaves, engagementState } from './engagement-state.mjs';
@@ -45,7 +46,7 @@ function look(root, doc, { rules, now, agents, unmeasured }) {
 function attributed(root, items) {
   const times = items.flatMap(workedOn);
   const during = readEvents(root).filter((e) => e.kind === 'usage' && times.some(([from, to]) => instant(e.ts) >= from && (to === null || instant(e.ts) <= to)));
-  return { done: during.filter((e) => ENG.test(String(e.wave ?? ''))).length, of: during.length };
+  return { done: during.filter((e) => engagementOf(e)).length, of: during.length };
 }
 
 const withPercent = (all) => all.map(({ id, what, done, of, parts }) => ({ id, what, done, of, percent: of ? Math.round((done / of) * 100) : null, ...(parts ? { parts } : {}) }));

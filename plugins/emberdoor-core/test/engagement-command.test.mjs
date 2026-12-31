@@ -175,7 +175,7 @@ test('the waves of an engagement are found by its name, and what no record says 
   assert.deepEqual([s.handoffs.length, s.waiting.length, s.notAsked, s.spend], [1, 1, ['emberdoor-pmo'], null]);
   assert.match((await run(root, ['status', 'eng-0001'])).text, /spent: unknown/);
   put(root, '.emberdoor/metrics/events.jsonl', `${['eng-0001.analysis', 'eng-00010.build'].map((wave) => JSON.stringify({ kind: 'usage', source: 'transcript', session: wave, wave, input: 10, output: 5 })).join('\n')}\n`);
-  assert.match((await run(root, ['status', 'eng-0001'])).text, /spent: 15 tokens from 1 labelled/);
+  assert.match((await run(root, ['status', 'eng-0001'])).text, /spent: 15 tokens from 1 usage record/);
   await run(root, ['accept', 'eng-0001', ...by]);
   const close = await run(root, ['close', 'eng-0001', ...by, '--nothing-learned', 'small work']);
   assert.equal(close.code, 1);
@@ -223,7 +223,7 @@ test('a closed engagement comes back on its review day, until the person says wh
   const lines = [];
   const later = () => engagementCommand(['sweep'], { root, now: new Date(NOW.getTime() + 86_400_000 * 5), out: (s) => lines.push(s), errOut: (s) => lines.push(s) });
   assert.equal(await later(), 1);
-  assert.match(lines.join('\n'), /eng-0001 is to be looked at since .*More orders/);
+  assert.match(lines.join('\n'), /eng-0001 is overdue by 3 days: its result was to be looked at on .*More orders/);
   assert.equal((await run(root, ['outcome', 'eng-0001', '--by', 'Bo Verdi', '--outcome', 'x'])).code, 1);
   assert.equal((await run(root, ['outcome', 'eng-0001', ...by, '--outcome', 'Ten more a week'])).code, 0);
   assert.equal(await later(), 2);

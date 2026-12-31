@@ -16,6 +16,7 @@ import { queue } from './decisions.mjs';
 import { paths } from './emberdoor.mjs';
 import { FOLDER } from './engagement.mjs';
 import { withWaivers } from './engagement-decisions.mjs';
+import { gatesOf } from './engagement-gates.mjs';
 import { taught } from './engagement-learning.mjs';
 import { FAILING, reviewRows } from './engagement-reviews.mjs';
 import { wavesOf } from './engagement-state.mjs';
@@ -27,7 +28,7 @@ import { safeWrite } from './safe-write.mjs';
 export const reviewsOf = (root, doc, rules) => withWaivers(reviewRows(doc, { root, rules, waves: wavesOf(root, doc.id) }), doc.id, queue(root).items);
 
 const median = (all) => { const s = all.toSorted((a, b) => a - b); const m = s.length / 2; return Number.isInteger(m) ? (s[m - 1] + s[m]) / 2 : s[Math.floor(m)]; };
-const part = (name, value, of, unit) => ({ name, value, of, unit });
+const part = (name, value, of, unit) => ({ name, value, of, n: of, unit });
 
 /** Days between a question of these waves and the person's answer to it. */
 function answerDays(waves, root) {
@@ -45,10 +46,10 @@ export function indicators(doc, state, { root, rows, waves }) {
   const days = answerDays(waves, root);
   return [
     ...(state.spend?.departments ?? []).map((d) => part(`share of ${d.id}`, d.tokens, tokens, 'tokens')),
-    ...(state.spend ? [] : [part('share by department', null, null, 'no usage record is labelled with one of its waves')]),
+    ...(state.spend ? [] : [part('share by department', null, null, 'no usage record names it')]),
     part('tokens for each deliverable', tokens, doc.deliverables?.length ?? 0, 'deliverables'),
     part('reviews passed the first time', reviewed.filter((r) => r.firstPass).length, reviewed.length, 'reviewed lines'),
-    part('agents that left an artifact', null, null, 'how many were sent out is not recorded for an engagement'),
+    part('agents that left an artifact', null, null, 'orchestration report not available: how many were sent out is not recorded for an engagement'),
     part('days until an answer, median', days.length ? Math.round(median(days) * 10) / 10 : null, days.length, 'answers'),
     part('oldest unanswered hand-over, in days', state.handoffs.length ? Math.max(...state.handoffs.map((h) => h.days)) : null, state.handoffs.length, 'unanswered'),
     part('budget used', tokens, state.budget, 'tokens'),
@@ -64,10 +65,11 @@ export function indicatorLine({ name, value, of, unit }) {
 }
 
 /** What went wrong in this engagement, as names that can be found again in another one. */
-function causesOf(waves, rows) {
+function causesOf(waves, rows, gates) {
   const docs = waves.flatMap((w) => w.files.flatMap((f) => f.docs));
   const found = [...docs, ...docs.flatMap((d) => (Array.isArray(d.findings) ? d.findings : []))].filter((d) => isObject(d) && typeof d.category === 'string' && d.category.trim() && d.verdict !== 'refuted');
   return [...new Set([
+    ...gates.failed.map((k) => `gate failed: ${k}`),
     ...found.map((d) => `finding: ${d.category.trim().toLowerCase()}`),
     ...rows.filter((r) => r.state === 'waived').map((r) => `waived review: ${r.id}`),
     ...rows.filter((r) => FAILING.includes(r.state)).map((r) => `review not done: ${r.id}`),
@@ -75,11 +77,12 @@ function causesOf(waves, rows) {
 }
 
 export function snapshotOf(doc, state, { root, rows, waves, knowledge, commits, switchedOff = [] }) {
+  const gates = gatesOf(root, doc.id);
   return {
-    engagement: doc.id, closed: doc.closed, knowledge, commits, switchedOff,
+    gates, engagement: doc.id, closed: doc.closed, knowledge, commits, switchedOff,
     artifacts: waves.flatMap((w) => w.files.map((f) => ({ file: f.file, sha256: f.sha256, schemas: [...new Set(f.docs.map((d) => d.schema))] }))),
     reviews: rows, unreviewed: rows.filter((r) => FAILING.includes(r.state) || r.state === 'could-not-measure').map((r) => r.id),
-    causes: causesOf(waves, rows), indicators: indicators(doc, state, { root, rows, waves }), state,
+    causes: causesOf(waves, rows, gates), indicators: indicators(doc, state, { root, rows, waves }), state,
   };
 }
 
@@ -112,6 +115,6 @@ export function recurring(root, { items, atLeast }) {
   const byCause = Map.groupBy(read.flatMap((s) => [...new Set(s.causes)].map((cause) => ({ cause, id: s.engagement }))), (x) => x.cause);
   return {
     causes: [...byCause].filter(([, all]) => all.length >= atLeast).map(([cause, all]) => ({ cause, engagements: all.map((x) => x.id) })).sort((a, b) => b.engagements.length - a.engagements.length || a.cause.localeCompare(b.cause)),
-    closed: read.length, nothingLearned: read.filter((s) => !taught(s.knowledge)).length, unmeasured,
+    closed: read.length, gated: read.filter((s) => s.gates?.looked).length, nothingLearned: read.filter((s) => !taught(s.knowledge)).length, unmeasured,
   };
 }

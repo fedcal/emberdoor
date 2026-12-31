@@ -12,7 +12,7 @@ import { listEngagements } from './engagement.mjs';
 import { agentsHere } from './engagement-intake.mjs';
 import { RULES_FILE } from './engagement-rules.mjs';
 import { engagementState } from './engagement-state.mjs';
-import { agentSlug } from './register-values.mjs';
+import { DAY_MS, agentSlug } from './register-values.mjs';
 import { today } from './registers.mjs';
 
 /** Can anybody receive what is addressed to `to`: the person, an agent that is here, or a department. */
@@ -24,6 +24,11 @@ export function addressees({ root, agents }) {
 
 /** The closed engagements whose expected result is to be looked at by now, and nobody said what became of it. */
 export const reviewsDue = (items, on) => items.filter((d) => d.status === 'closed' && d.reviewOn && d.reviewOn <= on && !d.outcome);
+
+function dueSince(day, on) {
+  const days = Math.round((Date.parse(on) - Date.parse(day)) / DAY_MS);
+  return days ? ` is overdue by ${days} day${days === 1 ? '' : 's'}: its result was to be looked at on ${day}` : ': its result is to be looked at today';
+}
 
 export function sweep(root, { rules, now = new Date() }) {
   const agents = agentsHere();
@@ -44,7 +49,7 @@ export function sweep(root, { rules, now = new Date() }) {
       ...lost.map((h) => `${h.file} is addressed to ${h.to.filter((t) => !known(t)).join(', ') || 'nobody'}: there is no such agent or department`),
       ...late.map((h) => `${h.file} has waited ${h.days} days for ${h.to.join(', ')} (limit ${limit})`),
       ...pending.map((x) => `${x.file}: the signal ${x.id} has no disposition`),
-      ...reviewsDue(items, today(now)).map((d) => `${d.id} is to be looked at since ${d.reviewOn}: ${d.expectedResult ?? d.title}`),
+      ...reviewsDue(items, today(now)).map((d) => `${d.id}${dueSince(d.reviewOn, today(now))}: ${d.expectedResult ?? d.title}`),
     ],
     notes: [
       ...open.filter((h) => !late.includes(h)).map((h) => `${h.file} waits for ${h.to.join(', ')}, ${h.days} days`),

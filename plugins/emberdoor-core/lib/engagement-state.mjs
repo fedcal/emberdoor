@@ -16,14 +16,12 @@ import path from 'node:path';
 import { queue } from './decisions.mjs';
 import { artifactProblems } from './contract-rules.mjs';
 import { loadSchema, paths } from './emberdoor.mjs';
+import { departmentName, groupsOf, tokensOf, usageOf } from './engagement-cost.mjs';
 import { agentsHere, departmentOf, undeclared } from './engagement-intake.mjs';
 import { entry, readBytes, why } from './read-whole.mjs';
 import { DAY_MS, agentSlug, clean, instant, isObject } from './register-values.mjs';
 import { projectActs } from './project-acts.mjs';
 import { missingNotices } from './reserved-acts.mjs';
-import { readEvents } from './usage.mjs';
-
-const TOKENS = ['input', 'output', 'cacheRead', 'cacheCreation'];
 
 function artifacts(bytes, unmeasured, name) {
   try {
@@ -80,18 +78,11 @@ function handoffs(waves, { now, agents, waiting }) {
 
 const signalsOf = (waves) => waves.flatMap((w) => w.files.flatMap((f) => f.docs.filter((d) => d.schema === 'signal.v1').map((d) => ({ file: f.file, id: d.id, answered: isObject(d.disposition) }))));
 
-/**
- * Tokens of the usage records labelled with a wave of this engagement, in all and by department. No label, no
- * guess from the time: null. A session measured by two sources is counted once, from the exported one.
- */
+/** Tokens of the usage records that name this engagement, in all and by department; null when none does. */
 export function spendOf(root, id, agents = agentsHere()) {
-  const usage = readEvents(root).filter((e) => e.kind === 'usage');
-  const exported = new Set(usage.filter((e) => e.source === 'otel').map((e) => e.session));
-  const mine = usage.filter((e) => String(e.wave ?? '').startsWith(`${id}.`) && (e.source !== 'transcript' || !exported.has(e.session)));
+  const mine = usageOf(root, id);
   if (!mine.length) return null;
-  const sum = (rows) => rows.reduce((n, e) => n + TOKENS.reduce((m, k) => m + (e[k] ?? 0), 0), 0);
-  const by = Map.groupBy(mine, (e) => (e.agent ? departmentOf(e.agent, agents) : null) ?? 'the main session or an unknown agent');
-  return { tokens: sum(mine), records: mine.length, basis: 'usage records labelled with a wave of this engagement', departments: [...by].map(([dep, rows]) => ({ id: dep, tokens: sum(rows) })).sort((x, y) => y.tokens - x.tokens) };
+  return { tokens: tokensOf(mine), records: mine.length, basis: 'measured: the usage records that name this engagement', departments: groupsOf(mine, departmentName(agents)).map((g) => ({ id: g.id, tokens: g.tokens })) };
 }
 
 /** The artifacts that do not satisfy the contract they name. */

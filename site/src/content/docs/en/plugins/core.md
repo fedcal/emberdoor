@@ -170,6 +170,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # before:
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # who would work on it, and who reviews it
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" ready tax          # may this department start?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # waves, open hand-overs, spending
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" cost eng-0001      # tokens and money by department, agent and model
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" use eng-0001       # the one at work in this folder
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # notices on regulated deliverables
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # unanswered hand-overs and signals, reviews due
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # what waits for a person
@@ -185,8 +187,18 @@ account can still imitate you: no local file can prevent that.
 An engagement closes when each deliverable is there with the notices of the reserved acts it comes near, and no
 hand-over or question is still open. Closing keeps a snapshot, `eng-0001.closure.json`, with what was learned.
 Its waves are named `eng-0001.<stage>`: that is how its work is found. Spending is the sum of the usage records
-labelled with those waves; with none it reads "unknown". `close eng-0001 --check` says what stands in the way and
+that name it; with none it reads "unknown". `close eng-0001 --check` says what stands in the way and
 writes nothing; `status eng-0001 --indicators` prints seven figures, each with its two numbers, none about a person.
+
+**What it cost.** `cost` counts the usage records that name the engagement, by the label of their wave
+(`usage ingest <file> --wave eng-0001.build`) or by its id. A record that names none is not counted, and nothing is guessed
+from the time. **This version does not write the id by itself yet**, so today only labelled records count. Money comes from
+your `pricing.json`; a price that is not there gives `<<UNPRICED>>`, never 0, and so does every sum that needs it. When the
+records begin after the acceptance, it says `partial` and by how many minutes. With no record it ends with 2. A folder has
+one engagement at work: the last one accepted, resumed or chosen with `use`.
+
+`causes` also counts the gates that failed in the waves of an engagement, even if they passed later, and says in how many
+closed engagements a gate was looked at. `sweep --on 2027-02-01` answers for another day.
 
 `learn` lists what could be kept, each from a record: accepted decisions, corrections, an action done twice with no
 runbook, a kind of finding in several waves. What was kept is read from git: the facts and runbooks changed since the

@@ -171,6 +171,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # prima: 
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # chi ci lavorerebbe e chi rilegge
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" ready tax          # questo reparto può iniziare?
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # fasi, passaggi aperti, spesa
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" cost eng-0001      # token e denaro per reparto, agente e modello
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" use eng-0001       # quello a cui si lavora in questa cartella
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # avvisi sui documenti regolati
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # passaggi e segnali senza risposta, verifiche scadute
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # che cosa aspetta una persona
@@ -186,9 +188,19 @@ gira con il tuo stesso account può comunque imitarti: nessun file locale può i
 Un incarico si chiude quando ogni documento da consegnare esiste e mostra gli avvisi degli atti riservati a cui si
 avvicina, e quando nessun passaggio o domanda è ancora aperto. La chiusura conserva una fotografia,
 `eng-0001.closure.json`, con ciò che si è imparato. Le sue fasi si chiamano `eng-0001.<fase>`: così si ritrova il
-lavoro. La spesa è la somma delle registrazioni d'uso etichettate con quelle fasi; se non ce ne sono, si legge
+lavoro. La spesa è la somma delle registrazioni d'uso che lo nominano; se non ce ne sono, si legge
 "unknown". `close eng-0001 --check` dice che cosa impedisce la chiusura e non scrive nulla; `status eng-0001
 --indicators` stampa sette misure, ognuna con i suoi due numeri, nessuna su una persona.
+
+**Quanto è costato.** `cost` conta le registrazioni d'uso che nominano l'incarico, con l'etichetta della fase
+(`usage ingest <file> --wave eng-0001.build`) o con il suo id. Una registrazione che non ne nomina nessuno non si conta, e
+nulla si deduce dall'ora. **Questa versione non scrive ancora l'id da sola**, quindi oggi contano solo le registrazioni
+etichettate. Il denaro viene dal tuo `pricing.json`; un prezzo che manca dà `<<UNPRICED>>`, mai 0, e così ogni somma che ne ha
+bisogno. Se le registrazioni cominciano dopo l'accettazione, si legge `partial` e di quanti minuti. Senza registrazioni finisce
+con 2. In una cartella si lavora a un incarico alla volta: l'ultimo accettato, ripreso o scelto con `use`.
+
+`causes` conta anche i controlli di fase non superati in un incarico, pure se superati dopo, e dice in quanti incarichi
+chiusi ne è stato guardato uno. `sweep --on 2027-02-01` risponde per un altro giorno.
 
 `learn` elenca che cosa si può conservare, sempre a partire da una registrazione: decisioni accettate, correzioni,
 un'azione fatta due volte senza un runbook, un tipo di problema trovato in più fasi. Ciò che è stato conservato si legge

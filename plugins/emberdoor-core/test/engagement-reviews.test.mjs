@@ -9,6 +9,7 @@ import path from 'node:path';
 import { decide, queue } from '../lib/decisions.mjs';
 import { directory } from '../lib/departments.mjs';
 import { engagementCommand } from '../lib/engagement-cli.mjs';
+import { keepGate } from '../lib/engagement-gates.mjs';
 import { agentsHere } from '../lib/engagement-intake.mjs';
 import { loadRules, reviewMatrix, rowProblems } from '../lib/engagement-rules.mjs';
 import { today } from '../lib/registers.mjs';
@@ -273,4 +274,55 @@ test('each line of the review table leaves a check result of its own', async () 
   const read = (id) => JSON.parse(fs.readFileSync(path.join(root, `.emberdoor/blackboard/checks/emberdoor-core.engagement-review-eng-0001-${id}.json`), 'utf8'));
   assert.deepEqual([read('so-01').status, read('so-01').exitCode, /missing/.test(read('so-01').evidence[0].excerpt)], ['fail', 1, true]);
   assert.equal(fs.readdirSync(path.join(root, '.emberdoor/blackboard/checks')).filter((f) => f.includes('engagement-review-')).length, 10);
+});
+
+test('a gate that failed is a cause, even when it passed later, and engagements with no gate are counted as such', async () => {
+  const root = await accepted({ scale: 'solo', rules: { ...PATHS, recurrence: 2 } });
+  await accepted({ scale: 'solo', root, id: 'eng-0002', rules: { ...PATHS, recurrence: 2 } });
+  const gate = (id, state) => keepGate(root, `${id}.build`, [{ key: 'tests_pass', state, why: 'x' }, { key: 'reviewed', state: 'could-not-measure', why: 'x' }]);
+  for (const id of ['eng-0001', 'eng-0002']) { gate(id, 'fail'); gate(id, 'pass'); }
+  keepGate(root, 'some-wave', [{ key: 'tests_pass', state: 'fail', why: 'x' }]);
+  assert.equal(fs.readFileSync(path.join(root, '.emberdoor/engagements/gates.jsonl'), 'utf8').trim().split('\n').length, 4, 'a wave of no engagement is not kept');
+  for (const id of ['eng-0001', 'eng-0002']) assert.equal((await run(root, ['close', id, '--by', PERSON, '--nothing-learned', 'small'])).code, 0);
+  const r = await run(root, ['causes']);
+  assert.equal(r.code, 1);
+  assert.match(r.text, /gate failed: tests_pass: 2 of 2 .*eng-0001, eng-0002/);
+  assert.doesNotMatch(r.text, /gate failed: reviewed/, 'not measured is not failed');
+  assert.match(r.text, /A gate was looked at in 2 of 2/);
+  const bare = await accepted({ scale: 'solo', rules: { ...PATHS, recurrence: 2 } });
+  await run(bare, ['close', 'eng-0001', '--by', PERSON, '--nothing-learned', 'small']);
+  assert.match((await run(bare, ['causes'])).text, /A gate was looked at in 0 of 1/);
+});
+
+test('the record of the gates that cannot be read stops the closing: a failed gate would be missing with nobody told', async () => {
+  const root = await accepted({ scale: 'solo' });
+  put(root, '.emberdoor/engagements/gates.jsonl', 'broken\n');
+  const r = await run(root, ['close', 'eng-0001', '--by', PERSON, '--nothing-learned', 'small']);
+  assert.equal(r.code, 2);
+  assert.match(r.text, /gates\.jsonl/);
+  assert.match((await run(root, ['status', 'eng-0001'])).text, /accepted/);
+});
+
+test('a review that is missing stops the closing where the scale gates it, and is listed where it warns', async () => {
+  for (const [scale, code] of [['enterprise', 1], ['solo', 0]]) {
+    const root = await accepted({ scale, deliverables: [{ id: 'a', kind: 'text', path: 'a.txt' }] });
+    commit(root, { 'src/auth/login.js': '1' }, T0 + DAY);
+    const r = await run(root, ['close', 'eng-0001', '--by', PERSON, '--nothing-learned', 'small']);
+    assert.equal(r.code, code, r.text);
+    if (code) assert.match(r.text, /SO-01.*missing/);
+  }
+});
+
+test('an engagement past its review day says by how many days, on the day that is asked for', async () => {
+  const root = await accepted({ scale: 'solo', expectedResult: 'More orders', reviewOn: '2030-12-01' });
+  assert.equal((await run(root, ['close', 'eng-0001', '--by', PERSON, '--nothing-learned', 'small'])).code, 0);
+  const on = (day) => run(root, ['sweep', '--on', day]);
+  const late = await on('2030-12-02');
+  assert.equal(late.code, 1);
+  assert.match(late.text, /eng-0001 is overdue by 1 day: its result was to be looked at on 2030-12-01: More orders/);
+  assert.match((await on('2030-12-11')).text, /overdue by 10 days/);
+  assert.match((await on('2030-12-01')).text, /its result is to be looked at today/);
+  assert.doesNotMatch((await on('2030-11-30')).text, /eng-0001/);
+  for (const wrong of ['tomorrow', '2030-13-01', '2030-02-30']) assert.equal((await on(wrong)).code, 2);
+  assert.equal((await run(root, ['status', '--on', '2030-12-02'])).code, 2, 'only the sweep takes a day');
 });
