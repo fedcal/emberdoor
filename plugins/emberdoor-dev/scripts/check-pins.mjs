@@ -4,11 +4,11 @@
  *
  *   node check-pins.mjs [<project folder>]
  *
- * Exit 1 names: a GitHub Action not fixed to a full commit, a base image with no digest, a script piped from the network
- * into a shell, an npm package in the lock file with no integrity hash or fetched over plain http, and a package.json with
+ * Exit 1 names: a GitHub Action not fixed to a full commit, a base image or the image of a workflow job with no digest, a
+ * script that a shell runs straight from the network (`curl ... | sh`, `sh -c "$(curl ...)"`, `sh <(curl ...)`), an npm package in the lock file with no integrity hash or fetched over plain http, and a package.json with
  * dependencies and no lock file. Exit 0: none of these in the files that are there. 2: could not measure: none of these
  * files, one that cannot be read, or an image named by a variable. It does not say whether a part is safe, only whether
- * it can change under you. Lock files of other package managers are named as not read.
+ * it can change under you. A script that is saved to a file and then run is not looked for. Lock files of other package managers are named as not read.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,14 +18,40 @@ import { sources, workflows } from './shared/files.mjs';
 
 const DOCKERFILE = /^(?:.*\.)?(?:Dockerfile|Containerfile)(?:\..+)?$/i;
 const OTHER_LOCKS = ['yarn.lock', 'pnpm-lock.yaml', 'bun.lock', 'bun.lockb'];
-const PIPED = /\b(?:curl|wget)\b[^|#\n]*\|\s*(?:sudo\s+(?:-\S+\s+)*)?(?:ba|z|da)?sh\b/;
+const SHELL = String.raw`(?:\S*\/)?(?:ba|z|da|k)?sh(?![\w.-])`;
+const PIPED = new RegExp(String.raw`\b(?:curl|wget)\b(?:[^;&#|]|&(?!&)|\|(?!\|))*\|\s*(?:sudo\s+(?:-\S+\s+)*)?${SHELL}`);
+const SUBSTITUTED = new RegExp(String.raw`(?:(?:^|[\s;&|("'])(?:${SHELL}|eval|source|\.))\s+(?:-\S+\s+)*["']?(?:\$\(|<\(|\x60)\s*(?:curl|wget)\b`);
 const lines = (text) => text.split(/\r?\n/).map((line, i) => ({ line, n: i + 1 })).filter(({ line }) => !/^\s*#/.test(line));
+/** Commands as the shell reads them: one that ends with a backslash or a pipe, or is followed by a pipe, goes on. `n` is where it begins. */
+const commands = (text) => lines(text).reduce((done, { line, n }) => {
+  const last = done.at(-1);
+  const goesOn = last && (/\\\s*$/.test(last.line) || /^\s*\|/.test(line) || (/\|\s*$/.test(last.line) && /\b(?:curl|wget)\b/.test(last.line)));
+  return goesOn ? [...done.slice(0, -1), { line: `${last.line.replace(/\\\s*$/, '')} ${line}`, n: last.n }] : [...done, { line, n }];
+}, []);
+const FIXED_IMAGE = /@sha256:[0-9a-f]{64}$/;
 const nothing = { found: [], unseen: [] };
 
 function actions({ rel, text }) {
-  const used = lines(text).flatMap(({ line, n }) => { const m = /^\s*(?:-\s+)?["']?uses["']?\s*:\s*["']?([^\s"'#]+)/.exec(line); return m ? [{ ref: m[1], n }] : []; });
+  const used = lines(text).flatMap(({ line, n }) => { const m = /^\s*(?:-\s+)?(?:\{(?:.*,)?\s*)?["']?uses["']?\s*:\s*["']?([^\s"'#,}]+)/.exec(line); return m ? [{ ref: m[1], n }] : []; });
   const loose = used.filter(({ ref }) => !ref.startsWith('./') && !(ref.startsWith('docker://') ? /@sha256:[0-9a-f]{64}$/ : /@[0-9a-f]{40}$/).test(ref));
   return { found: loose.map(({ ref, n }) => `${rel}:${n} ${ref} is not fixed to a commit`), unseen: [] };
+}
+
+/** The image a job or a service of a workflow runs in. An `image:` that is the input of an action is another thing. */
+function jobImages({ rel, text }) {
+  const all = lines(text).filter(({ line }) => line.trim());
+  const depth = ({ line }) => /^ */.exec(line)[0].length;
+  const parent = (i) => all.findLastIndex((l, k) => k < i && depth(l) < depth(all[i]));
+  const isKey = (i, name) => i >= 0 && new RegExp(`^\\s*${name}\\s*:\\s*$`).test(all[i].line);
+  const out = { found: [], unseen: [] };
+  all.forEach(({ line, n }, i) => {
+    const [, key, image] = /^\s*(container|image)\s*:\s*["']?([^\s"'#{][^\s"'#]*|\$\{\{.*?\}\})/.exec(line) ?? [];
+    if (!key || (key === 'image' && !isKey(parent(i), 'container') && !isKey(parent(parent(i)), 'services'))) return;
+    if (FIXED_IMAGE.test(image)) return;
+    if (image.includes('$')) out.unseen.push(`${rel}:${n} an image named by a variable`);
+    else out.found.push(`${rel}:${n} ${image} has no digest`);
+  });
+  return out;
 }
 
 function images({ rel, text }) {
@@ -43,7 +69,7 @@ function images({ rel, text }) {
   return out;
 }
 
-const piped = ({ rel, text }) => ({ found: lines(text).filter(({ line }) => PIPED.test(line)).map(({ n }) => `${rel}:${n} runs a script from the network with no checksum`), unseen: [] });
+const piped = ({ rel, text }) => ({ found: commands(text).filter(({ line }) => PIPED.test(line) || SUBSTITUTED.test(line)).map(({ n }) => `${rel}:${n} runs a script from the network with no checksum`), unseen: [] });
 
 function lockFile({ rel, text }) {
   let doc;
@@ -80,7 +106,7 @@ runCheck((argv) => {
   const rest = sources(root, (name) => DOCKERFILE.test(name) || /\.(?:sh|bash)$/.test(name) || ['package.json', 'package-lock.json', 'npm-shrinkwrap.json'].includes(name));
   const is = (re) => rest.files.filter((f) => re.test(path.posix.basename(f.rel)));
   const docker = rest.files.filter((f) => DOCKERFILE.test(path.posix.basename(f.rel)));
-  const read = [...flows.files.map(actions), ...docker.map(images), ...[...flows.files, ...docker, ...is(/\.(?:sh|bash)$/)].map(piped), ...is(/^(?:package-lock|npm-shrinkwrap)\.json$/).map(lockFile), ...is(/^package\.json$/).map((f) => unlocked(root, f))];
+  const read = [...flows.files.map(actions), ...flows.files.map(jobImages), ...docker.map(images), ...[...flows.files, ...docker, ...is(/\.(?:sh|bash)$/)].map(piped), ...is(/^(?:package-lock|npm-shrinkwrap)\.json$/).map(lockFile), ...is(/^package\.json$/).map((f) => unlocked(root, f))];
   const found = read.flatMap((r) => r.found);
   const unseen = [...new Set([...flows.problems, ...rest.problems, ...read.flatMap((r) => r.unseen)])];
   if (!read.length) return unread([...unseen, 'no workflow, image file, shell script or package.json here']);

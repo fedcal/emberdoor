@@ -153,7 +153,7 @@ node <plugin>/scripts/check-pact.mjs pacts/web-api.json --consumer src
 
 The first reads Prometheus alerting rules and names each alert with no `owner`, no runbook, or a runbook file that is not there. It opens no address.
 The second names the fields that a contract asks for and the consumer never uses, and the interactions with no provider state. It does not run the provider.
-Both end with `0` when nothing is missing, `1` when something is, `2` when they could not read it, for example labels written on one line.
+Both end with `0` when nothing is missing, `1` when something is, `2` when they could not read it, for example labels written on one line or the template of a Helm chart: render that first, and check the result.
 
 ## Limits
 

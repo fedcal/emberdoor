@@ -1,6 +1,6 @@
 ---
 name: engagement-lead
-description: Use before agents are sent out on a request that needs several departments and has no written scope. Proposes the engagement record for the person to accept. Not for running waves, not for the requirements of one product.
+description: Use before agents are sent out on a request with no written scope that needs several departments, sends something out, or comes near a professional's act. Proposes the engagement record for the person to accept. Not for running waves, not for the requirements of one product.
 model: opus
 effort: high
 maxTurns: 40

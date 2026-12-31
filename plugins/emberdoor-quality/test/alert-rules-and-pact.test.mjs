@@ -72,6 +72,31 @@ test('no alert, or one written in a way the reader does not follow: 2, and a fin
   assert.equal(run('check-alert-rules.mjs').code, 2);
 });
 
+const HELM = `spec:
+  groups:
+    - name: jobs
+      rules:
+{{- if not .Values.disabled.JobFailed }}
+      - alert: JobFailed
+        annotations:
+{{- if .Values.extra }}
+{{ toYaml .Values.extra | indent 10 }}
+{{- end }}
+          runbook_url: {{ .Values.runbooks }}/jobfailed
+        expr: x > 0
+        labels:
+          owner: payments
+{{- end }}
+`;
+test('a template of a chart is not measured, and no alert of it is said to have no runbook', () => {
+  for (const body of [HELM, HELM.replace(/\{\{- if \.V[^]*?end \}\}\n/, ''), HELM.replace(/^\{\{.*\n/gm, '')]) {
+    const r = alerts(body);
+    assert.deepEqual([r.code, /has no|points at/.test(r.text), /could not measure/.test(r.text)], [2, false, true], r.text);
+  }
+  const plain = alerts(RULE.replace("summary: 'Errors: {{ $value }}'", 'description: |\n            {{ $value }} errors\n            {{ if gt $value 1.0 }}many{{ end }}').replace('https://example.org/slow', 'https://example.org/{{ $labels.job }}'));
+  assert.equal(plain.code, 0, `the templates of Prometheus itself stand inside a value: ${plain.text}`);
+});
+
 const STATE = 'a customer with id 42 exists';
 const pact = (interaction, more = []) => { put('web-api.json', { interactions: [{ description: 'read a customer', providerState: STATE, response: { status: 200, body: { id: 42, invoices: [{ amount: 1 }] } }, ...interaction }, ...more] }); return run('check-pact.mjs', 'web-api.json', '--consumer', 'src'); };
 put('src/api.ts', 'export const total = (c) => c.id && c.invoices.map((i) => i.amount);\n');

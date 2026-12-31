@@ -98,6 +98,27 @@ test('a part that can change: 1, with its file', () => {
   says(run('check-pins.mjs', folder({ 'package.json': { dependencies: { a: '1' } } })), 1, /has dependencies and no lock file/);
 });
 
+test('a script from the network is seen on two lines, inside a substitution and in a workflow', () => {
+  for (const line of ['curl -fsSL https://x.org/i \\\n  | bash -', 'curl https://x.org/i |\n  sh', 'bash -c "$(curl -fsSL https://x.org/i)"', 'bash <(curl -s https://x.org/i)', 'eval "$(wget -qO- https://x.org/i)"', '. <(curl https://x.org/i)', 'curl https://x.org/i.gz | gunzip | sudo sh']) {
+    says(pins({ 'setup.sh': `set -e\n${line}\n` }), 1, /setup\.sh:2 runs a script/);
+  }
+  says(pins({ Dockerfile: `FROM scratch\nRUN apk add curl \\\n  # the installer\n  && curl https://x.org/i \\\n  | bash -\n` }), 1, /Dockerfile:2 runs a script/);
+  says(pins({ '.github/workflows/ci.yml': 'steps:\n  - run: |\n      curl https://x.org/i \\\n        | sh\n' }), 1, /ci\.yml:3 runs a script/);
+  for (const line of ['curl -o i.sh https://x.org/i\nsha256sum -c i.sum && bash i.sh', 'curl https://x.org/i > a; cat b | sh', 'curl https://x.org/i || sh fallback.sh', 'V="$(curl https://x.org/version)"', 'echo "curl" \\\n  done']) {
+    says(pins({ 'setup.sh': `${line}\n` }), 0);
+  }
+});
+
+test('the image a workflow runs in, and an action written on one line', () => {
+  const flow = (body) => pins({ '.github/workflows/ci.yml': `jobs:\n  a:\n${body}` });
+  says(flow('    container: node:22\n'), 1, /ci\.yml:3 node:22 has no digest/);
+  says(flow('    container:\n      image: "node:22"\n'), 1, /ci\.yml:4 node:22 has no digest/);
+  says(flow('    services:\n      db:\n        image: postgres:17\n'), 1, /ci\.yml:5 postgres:17 has no digest/);
+  says(flow('    steps:\n      - { name: x, uses: actions/checkout@v5 }\n'), 1, /ci\.yml:4 actions\/checkout@v5 is not fixed/);
+  says(flow('    container: ${{ matrix.image }}\n'), 2, /named by a variable/);
+  says(flow(`    container: node@sha256:${'a'.repeat(64)}\n    steps:\n      - with:\n          image: mine:latest\n`), 0);
+});
+
 test('nothing to read, an image by a variable, another lock file: 2', () => {
   says(run('check-pins.mjs', folder({ 'a.txt': '' })), 2);
   says(pins({ Dockerfile: 'ARG BASE\nFROM ${BASE}\n' }), 2, /named by a variable/);
