@@ -32,10 +32,16 @@ license: Apache-2.0
    node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001
    ```
 
-3. **Collect what was learned.** List candidates from the artifacts: a decision that will bind later work, a
-   constraint that was found, a procedure that will be needed again. Give the first two to
-   `emberdoor-core:memory-curator`, and the third to `emberdoor-core:runbook-author`. If nothing was learned,
-   write why in one sentence: silence is not an answer.
+3. **Collect what was learned.** This lists the candidates, each from a record, and what was already kept:
+
+   ```bash
+   node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" learn eng-0001
+   ```
+
+   They are accepted decisions, corrections the person made, an action done twice that no runbook names, and a kind of
+   finding in several waves. Give a decision or a correction worth keeping to `emberdoor-core:memory-curator`, and a
+   procedure to `emberdoor-core:runbook-author`, then commit what they write: what was kept is read from git. If
+   nothing is worth keeping, write why in one sentence for `--nothing-learned`: silence is not an answer.
 4. **Look for what comes back:**
 
    ```bash
@@ -46,11 +52,12 @@ license: Apache-2.0
 
 ## What to give back
 
-What is still open; or, if nothing is, the line that `close --check` printed, as it has to be typed on this machine, with
-the ids of the facts and runbooks after `--learned`. The person who decides runs it in a terminal of their own, and adds
+What is still open; or, if nothing is, the line that `close --check` printed, as it has to be typed on this machine,
+with `--nothing-learned` and the reason when nothing was kept. The person who decides runs it in a terminal of their own, and adds
 `--outcome` with what came of the expected result if they know it.
 
 ## Limits
 
-Closing keeps the fingerprints of the artifacts, not the artifacts: the blackboard is not in git. If a file has
-to be kept, make it a deliverable.
+Closing keeps the fingerprints of the artifacts, not the artifacts: the blackboard is not in git. The files themselves
+are copied beside the record only where the project's rules say `"copyArtifacts": "on"`, as scale `enterprise` does.
+They may hold private text: tell the person before they are committed.

@@ -47,7 +47,7 @@ test('a whole life: opened by anybody, accepted and closed by the person who dec
   assert.equal(closed.code, 0, closed.text);
   assert.deepEqual([at(root).status, at(root).outcome, at(root).history.length], ['closed', 'published', 4]);
   const kept = JSON.parse(fs.readFileSync(path.join(root, '.emberdoor/engagements/eng-0001.closure.json'), 'utf8'));
-  assert.deepEqual([kept.knowledge, kept.state.spend], [{ learned: 'fact-0050' }, null]);
+  assert.deepEqual([kept.knowledge, kept.state.spend], [{ captured: null, learned: 'fact-0050' }, null]);
   assert.equal((await run(root, ['status'])).text, '', 'a closed engagement is not listed as open');
 });
 
@@ -269,7 +269,7 @@ test('the ceremony of each scale is data, a project can change it, and a misspel
   assert.match(loadRules(root).problems.join(), /not JSON/);
   const strict = await opened({}, { scale: 'enterprise' });
   await run(strict, ['accept', 'eng-0001', ...by]);
-  assert.match((await run(strict, ['close', 'eng-0001', ...by])).text, /say what was learned/);
+  assert.match((await run(strict, ['close', 'eng-0001', ...by])).text, /keep what was learned/);
 });
 
 test('wrong use is answered 2, and nothing is written', async () => {

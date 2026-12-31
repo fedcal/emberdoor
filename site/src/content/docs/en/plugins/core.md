@@ -174,6 +174,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # notices
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # unanswered hand-overs and signals, reviews due
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # what waits for a person
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes             # what went wrong in several closed ones
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" learn eng-0001     # what could be kept from it, and what was
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" audit              # how far work follows these rules, in eight measures
 ```
 
@@ -186,6 +187,11 @@ hand-over or question is still open. Closing keeps a snapshot, `eng-0001.closure
 Its waves are named `eng-0001.<stage>`: that is how its work is found. Spending is the sum of the usage records
 labelled with those waves; with none it reads "unknown". `close eng-0001 --check` says what stands in the way and
 writes nothing; `status eng-0001 --indicators` prints seven figures, each with its two numbers, none about a person.
+
+`learn` lists what could be kept, each from a record: accepted decisions, corrections, an action done twice with no
+runbook, a kind of finding in several waves. What was kept is read from git: the facts and runbooks changed since the
+acceptance. Closing with none asks for a reason. `"copyArtifacts": "on"` in the rules below, the value at `enterprise`,
+also copies the artifacts beside the record; they may hold private text, so look before you commit them.
 
 **Who reviews what.** Once the work is accepted, `check` prints ten lines from `data/review-matrix.json`: security
 files, dependencies, personal data, prices, public claims and so on. Each says whether that review is required, and
@@ -207,7 +213,8 @@ reserved acts are near. `audit` gives each measure as two numbers with the perce
 A project can add reserved acts of its own in `.emberdoor/boundaries.json`: `{ "acts": [...] }`, each with `id`,
 `act`, `profession`, `mayPrepare`, `mustNeverClaim` and `notice`. It cannot change or empty one of ours. Work on
 which a regulated department is listed closes only when it declares a reserved act. `{ "boundaryNotice": "off" }`
-in the rules below switches the notices off, and every closing then says so.
+in the rules below switches the notices off, and every closing then says so. If the project keeps an action ledger, the
+next engagement command that writes adds a row with class `setting`: when the change was seen, not who made it.
 
 Each evidence index carries one fixed statement of its limits.
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/industry-claims.mjs" <file>` tells whether it is there, letter for letter.

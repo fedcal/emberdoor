@@ -58,13 +58,24 @@
     },
     "learn": {
       "choices": [
+        "off",
         "warn",
         "gate"
       ],
       "solo": "warn",
       "sme": "warn",
       "enterprise": "gate",
-      "about": "what closing without saying what was learned does"
+      "about": "what closing with no new fact, no new runbook and no reason does"
+    },
+    "copyArtifacts": {
+      "choices": [
+        "on",
+        "off"
+      ],
+      "solo": "off",
+      "sme": "off",
+      "enterprise": "on",
+      "about": "whether closing also copies the artifacts of the waves beside the record, or keeps only their fingerprints"
     }
   },
   "numbers": {

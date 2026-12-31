@@ -5,18 +5,21 @@
  *   indicators(doc, state, { root, rows })   seven figures, each with its two numbers; null when one is not known
  *   snapshotOf(doc, ...)                     what is kept when the blackboard is gone
  *   keepSnapshot(root, snapshot), readSnapshot(root, id)
+ *   copyArtifacts(root, snapshot)            the files themselves, where the project asks for them
  *   recurring(root, { items, atLeast })      causes that are in at least that many closed engagements
  */
 
+import crypto from 'node:crypto';
 import path from 'node:path';
 
 import { queue } from './decisions.mjs';
 import { paths } from './emberdoor.mjs';
 import { FOLDER } from './engagement.mjs';
 import { withWaivers } from './engagement-decisions.mjs';
+import { taught } from './engagement-learning.mjs';
 import { FAILING, reviewRows } from './engagement-reviews.mjs';
 import { wavesOf } from './engagement-state.mjs';
-import { entry, readText, why } from './read-whole.mjs';
+import { entry, readBytes, readText, why } from './read-whole.mjs';
 import { DAY_MS, instant, isObject, printJson } from './register-values.mjs';
 import { safeWrite } from './safe-write.mjs';
 
@@ -83,6 +86,15 @@ export function snapshotOf(doc, state, { root, rows, waves, knowledge, commits, 
 const place = (root, id) => path.join(paths(root).base, FOLDER, `${id}.closure.json`);
 export const keepSnapshot = (root, s) => safeWrite(root, place(root, s.engagement), `${printJson(s)}\n`);
 
+/** Before the record is written: a file that changed since it was listed stops the closing. */
+export function copyArtifacts(root, { engagement, artifacts }) {
+  for (const { file, sha256 } of artifacts) {
+    const bytes = readBytes(path.join(paths(root).blackboard, file));
+    if (crypto.createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`${file} changed while the engagement was closed`);
+    safeWrite(root, path.join(paths(root).base, FOLDER, engagement, 'artifacts', file), bytes);
+  }
+}
+
 /** The snapshot of a closed engagement; throws, with the reason, when there is none that can be read. */
 export function readSnapshot(root, id) {
   let s;
@@ -100,6 +112,6 @@ export function recurring(root, { items, atLeast }) {
   const byCause = Map.groupBy(read.flatMap((s) => [...new Set(s.causes)].map((cause) => ({ cause, id: s.engagement }))), (x) => x.cause);
   return {
     causes: [...byCause].filter(([, all]) => all.length >= atLeast).map(([cause, all]) => ({ cause, engagements: all.map((x) => x.id) })).sort((a, b) => b.engagements.length - a.engagements.length || a.cause.localeCompare(b.cause)),
-    closed: read.length, nothingLearned: read.filter((s) => !s.knowledge.learned).length, unmeasured,
+    closed: read.length, nothingLearned: read.filter((s) => !taught(s.knowledge)).length, unmeasured,
   };
 }

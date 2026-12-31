@@ -175,6 +175,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # avvisi 
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # passaggi e segnali senza risposta, verifiche scadute
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" needed             # che cosa aspetta una persona
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" causes             # che cosa è andato storto in più incarichi chiusi
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" learn eng-0001     # che cosa si può conservare, e che cosa è già conservato
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" audit              # quanto il lavoro segue queste regole, in otto misure
 ```
 
@@ -188,6 +189,12 @@ avvicina, e quando nessun passaggio o domanda è ancora aperto. La chiusura cons
 lavoro. La spesa è la somma delle registrazioni d'uso etichettate con quelle fasi; se non ce ne sono, si legge
 "unknown". `close eng-0001 --check` dice che cosa impedisce la chiusura e non scrive nulla; `status eng-0001
 --indicators` stampa sette misure, ognuna con i suoi due numeri, nessuna su una persona.
+
+`learn` elenca che cosa si può conservare, sempre a partire da una registrazione: decisioni accettate, correzioni,
+un'azione fatta due volte senza un runbook, un tipo di problema trovato in più fasi. Ciò che è stato conservato si legge
+da git: i fatti e i runbook cambiati dopo l'accettazione. Se non ce ne sono, la chiusura chiede un motivo.
+`"copyArtifacts": "on"` nelle regole qui sotto, il valore di `enterprise`, copia anche i file delle fasi accanto alla
+registrazione; possono contenere testi privati, quindi guardali prima di metterli in git.
 
 **Chi rilegge che cosa.** Dopo l'accettazione, `check` stampa dieci righe prese da `data/review-matrix.json`: file di
 sicurezza, dipendenze, dati personali, prezzi, affermazioni pubbliche e così via. Ognuna dice se quella revisione
@@ -211,7 +218,9 @@ atti riservati sono vicini. `audit` dà ogni misura come due numeri, con la perc
 Un progetto può aggiungere atti riservati propri in `.emberdoor/boundaries.json`: `{ "acts": [...] }`, ciascuno con
 `id`, `act`, `profession`, `mayPrepare`, `mustNeverClaim` e `notice`. Non può cambiare o svuotare uno dei nostri. Un
 lavoro con un reparto regolato si chiude solo se dichiara un atto riservato. `{ "boundaryNotice": "off" }` nelle
-regole qui sotto spegne gli avvisi, e da allora ogni chiusura lo dice.
+regole qui sotto spegne gli avvisi, e da allora ogni chiusura lo dice. Se il progetto tiene il registro delle
+azioni, il primo comando sugli incarichi che scrive aggiunge una riga di classe `setting`: dice quando il cambiamento è
+stato visto, non chi l'ha fatto.
 
 Ogni indice delle prove porta una dichiarazione fissa dei suoi limiti.
 `node "${CLAUDE_PLUGIN_ROOT}/scripts/industry-claims.mjs" <file>` dice se c'è, lettera per lettera.

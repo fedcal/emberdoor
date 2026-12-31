@@ -11,6 +11,7 @@
 import { listEngagements, workedOn } from './engagement.mjs';
 import { readSnapshot, reviewsOf } from './engagement-closure.mjs';
 import { agentsHere, intake } from './engagement-intake.mjs';
+import { taught } from './engagement-learning.mjs';
 import { FAILING } from './engagement-reviews.mjs';
 import { allWaves, engagementState } from './engagement-state.mjs';
 import { addressees } from './engagement-sweep.mjs';
@@ -73,7 +74,7 @@ export function audit(root, { rules, now = new Date() }) {
       { id: 'answers', what: 'hand-overs that waited for an answer and got one', ...count(asked, (h) => h.answered), parts: { 'a decision of the person': answered.filter(toUser).length, 'somebody wrote afterwards': answered.filter((h) => !toUser(h)).length } },
       { id: 'reviews', what: 'required reviews done or waived', ...count(reviews, (r) => ['satisfied', 'waived'].includes(r.state)), parts: { satisfied: state('satisfied'), waived: state('waived'), 'closed without it': reviews.filter((r) => r.closed && FAILING.includes(r.state)).length } },
       { id: 'outsiders', what: 'reviews turned down because the reviewer took part in the work', ...count(given, (r) => r.took) },
-      { id: 'closings', what: 'closed engagements with their closing record', ...count(closed, (x) => x.kept), parts: { 'with nothing learned': closed.filter((x) => x.kept && !x.kept.knowledge.learned).length } },
+      { id: 'closings', what: 'closed engagements with their closing record', ...count(closed, (x) => x.kept), parts: { 'with nothing learned': closed.filter((x) => x.kept && !taught(x.kept.knowledge)).length } },
       { id: 'outcomes', what: 'expected results that somebody looked at afterwards', ...count(expected, (x) => x.doc.outcome) },
       { id: 'attribution', what: 'usage records, while one was open, that name an engagement', ...attributed(root, items) },
     ]),
@@ -83,6 +84,6 @@ export function audit(root, { rules, now = new Date() }) {
 
 export function measureLine({ what, done, of, percent, parts }) {
   if (!of) return `${what}: could-not-measure (nothing to count)`;
-  const more = parts ? `; ${Object.entries(parts).map(([k, n]) => `${k}: ${n}`).join(', ')}` : '';
+  const more = parts ? `; ${Object.entries(parts).map(([k, n]) => `${k}: ${n} of ${of}`).join(', ')}` : '';
   return `${what}: ${done} of ${of} (${percent}%)${more}`;
 }

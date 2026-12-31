@@ -14,13 +14,15 @@ import { AGENT_SHELL, askAtTerminal } from './decisions-cli.mjs';
 import { loadSchema, paths, validate } from './emberdoor.mjs';
 import { audit, measureLine } from './engagement-audit.mjs';
 import { ENGAGEMENT_ID, VERBS, keepEngagement, listEngagements, move, openEngagement, readEngagement } from './engagement.mjs';
-import { indicatorLine, indicators, keepSnapshot, readSnapshot, recurring, reviewsOf as rowsOf, snapshotOf } from './engagement-closure.mjs';
+import { copyArtifacts, indicatorLine, indicators, keepSnapshot, readSnapshot, recurring, reviewsOf as rowsOf, snapshotOf } from './engagement-closure.mjs';
 import { acceptance, intake, readiness, staffing, unnamedWaves } from './engagement-intake.mjs';
+import { captured, learning } from './engagement-learning.mjs';
 import { keepResult } from './engagement-results.mjs';
 import { FAILING, signOffs } from './engagement-reviews.mjs';
 import { describeRules, loadRules } from './engagement-rules.mjs';
 import { closingFindings, engagementState, invalidArtifacts, wavesOf } from './engagement-state.mjs';
 import { sweep } from './engagement-sweep.mjs';
+import { recordSwitch } from './engagement-switch.mjs';
 import { projectActs } from './project-acts.mjs';
 import { readText, why } from './read-whole.mjs';
 import { clean, isFilled, isObject, printJson } from './register-values.mjs';
@@ -34,6 +36,7 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
        emberdoor engagement needed <plan.json>            is this request worth an engagement?
        emberdoor engagement needed [<id>]                 what waits for the person
        emberdoor engagement check <id>                    before it is accepted: can it be done here? after: is it reviewed?
+       emberdoor engagement learn <id> [--json]           what could be kept from it, and what was
        emberdoor engagement causes [--json]               what went wrong in several closed ones
        emberdoor engagement staff <id> [--json]           who would work on it, and who reviews it
        emberdoor engagement ready <department>            may this department start? asked by its skills first
@@ -47,7 +50,7 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
      by the person who decides, in a terminal of their own:
        emberdoor engagement accept <id> --by "Your Name"
        emberdoor engagement decline <id> --by "Your Name" --reason "..."
-       emberdoor engagement close <id> --by "Your Name" [--learned "..." | --nothing-learned "why"] [--outcome "..."]
+       emberdoor engagement close <id> --by "Your Name" [--nothing-learned "why"] [--learned "..."] [--outcome "..."]
        emberdoor engagement outcome <id> --by "Your Name" --outcome "what became of the expected result"`;
 const OPTIONS = ['by', 'reason', 'learned', 'nothing-learned', 'outcome'];
 
@@ -97,9 +100,17 @@ function rules(root) {
   return r;
 }
 
-function keep(root, doc) {
+/** Said, and never a reason to stop: the engagement itself was written. */
+function noteSwitch(root, { errOut }) {
+  const { values, problems } = loadRules(root);
+  const said = problems.length ? null : recordSwitch(root, values.boundaryNotice);
+  if (said) errOut(line(said));
+}
+
+function keep(root, doc, ctx) {
   const { problems } = keepEngagement(root, doc);
   if (problems) throw new Stop(2, `nothing was written:\n${problems.map((p) => `  ${line(p)}`).join('\n')}`);
+  noteSwitch(root, ctx);
 }
 
 /** Before a person is asked: the record, the check and the staffing are on the screen, and the id is typed back. */
@@ -121,10 +132,11 @@ function head(root) {
 
 /* ------------------------------------------------------------ what each verb does */
 
-function open(root, { rest: [file] }, { out, now }) {
+function open(root, { rest: [file] }, { out, errOut, now }) {
   if (!file) throw new Stop(2, USAGE);
   const { doc, problems } = openEngagement(root, readJson(file, 'the request'), { on: today(now) });
   if (problems) throw new Stop(2, `nothing was opened:\n${problems.map((p) => `  ${line(p)}`).join('\n')}`);
+  noteSwitch(root, { errOut });
   out(`${doc.id} is proposed. ${line(doc.request.decisionOwner)} accepts it: emberdoor engagement accept ${doc.id} --by "${line(doc.request.decisionOwner)}"`);
   return 0;
 }
@@ -320,7 +332,7 @@ async function outcome(root, { rest: [id], by, outcome: text }, ctx) {
   if (by !== doc.request.decisionOwner) throw new Stop(1, `${line(doc.request.decisionOwner)} says what became of it`);
   await confirm(doc, 'What became of it', [`expected: ${doc.expectedResult ?? 'not written'}`, `outcome: ${text}`], ctx);
   unchanged(root, doc);
-  keep(root, { ...doc, outcome: text });
+  keep(root, { ...doc, outcome: text }, ctx);
   ctx.out(`${id}: outcome recorded`);
   return 0;
 }
@@ -366,21 +378,44 @@ async function change(root, { rest: [id, file], by }, ctx) {
     await confirm(doc, 'A change of what was agreed', Object.entries(fields).map(([k, v]) => `${k}: ${JSON.stringify(doc[k] ?? null)} becomes ${JSON.stringify(v)}`), ctx);
     unchanged(root, doc);
   }
-  keep(root, { ...doc, ...fields });
+  keep(root, { ...doc, ...fields }, ctx);
   ctx.out(`${id}: ${Object.keys(fields).join(', ')} changed`);
   return 0;
 }
 
-/** What is learned is said, or that nothing was: silence is the third thing. */
-function learned(opt, values) {
-  if (isFilled(opt.learned) || isFilled(opt['nothing-learned'])) return [];
-  return [`${values.learn === 'gate' ? 'found' : 'note'}: say what was learned (--learned "fact, runbook or decision") or why nothing was (--nothing-learned "why")`];
+/** Something was captured, or there is a reason why not. It is read from git; where git cannot say, the person's word is kept. */
+function learned(doc, opt, { values, got }) {
+  if (Object.hasOwn(opt, 'nothing-learned')) return isFilled(opt['nothing-learned']) ? [] : ['found: --nothing-learned needs a reason'];
+  if (values.learn === 'off' || (got ? got.facts.length + got.runbooks.length > 0 : isFilled(opt.learned))) return [];
+  const what = got ? 'no fact and no runbook changed since the acceptance' : 'git cannot say what was captured since the acceptance';
+  return [`${values.learn === 'gate' ? 'found' : 'note'}: ${what}: keep what was learned (emberdoor engagement learn ${doc.id} lists candidates), or say why nothing was (--nothing-learned "why")`];
+}
+
+/** What could be kept from it, each from a record, and what git shows as kept. It writes nothing. */
+function learn(root, { rest: [id], json }, { out, errOut }) {
+  const doc = valid(root, id);
+  const { items, unmeasured: unread } = listEngagements(root);
+  const { causes: all, unmeasured: gone } = recurring(root, { items, atLeast: rules(root).values.recurrence });
+  const to = doc.status === 'closed' ? readSnapshot(root, id).commits?.to ?? undefined : undefined;
+  const r = learning(doc, { root, causes: all, to });
+  const unmeasured = [...r.unmeasured, ...unread, ...gone];
+  if (json) out(printJson({ ...r, unmeasured }));
+  else {
+    r.candidates.forEach((c) => out(line(`${c.kind}: ${c.what}`)));
+    [...(r.captured?.facts ?? []), ...(r.captured?.runbooks ?? [])].forEach((f) => out(line(`captured: ${f}`)));
+    const [facts, books] = [r.captured?.facts.length, r.captured?.runbooks.length];
+    out(`${r.candidates.length} candidates; captured since the acceptance: ${r.captured ? `${facts} fact${facts === 1 ? '' : 's'}, ${books} runbook${books === 1 ? '' : 's'}` : 'could not measure'}`);
+  }
+  unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
+  return r.candidates.length ? 1 : unmeasured.length ? 2 : 0;
 }
 
 function closing(root, doc, opt, { now }) {
   const { values } = rules(root);
   const state = engagementState(doc, { root, now });
-  const missing = learned(opt, values);
+  const found = captured(doc, root);
+  const got = found.unknown ? null : found;
+  const missing = learned(doc, opt, { values, got });
   const notices = values.boundaryNotice !== 'off';
   const off = notices ? [] : ['the notice of a reserved act is switched off in this project (boundaryNotice): nobody checked that the files carry it'];
   const waves = wavesOf(root, doc.id);
@@ -388,7 +423,7 @@ function closing(root, doc, opt, { now }) {
   const open = queue(root).waiting.filter((i) => i.kind === 'budget' && i.subject === doc.id).map((i) => `${i.id} waits for a person: ${i.question}`);
   const say = (r) => `${r.id}, the review of ${r.about}, is ${r.state}${r.why ? ` (${r.why})` : ''}`;
   const notes = [...rows.filter((r) => !stops(r) && (FAILING.includes(r.state) || r.state === 'could-not-measure')).map((r) => `not reviewed: ${say(r)}`), ...rows.filter((r) => r.waiver).map((r) => `waived: ${r.id}, by ${r.waiver.by}, until ${r.waiver.expires}`)];
-  return { state, rows, waves, switchedOff: notices ? [] : ['boundaryNotice'], notes: [...off, ...notes, ...missing.filter((m) => m.startsWith('note'))], findings: [...closingFindings(doc, state, { root, notices }), ...invalidArtifacts(waves), ...open, ...rows.filter(stops).map(say), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
+  return { state, rows, waves, captured: got, copies: values.copyArtifacts === 'on', switchedOff: notices ? [] : ['boundaryNotice'], notes: [...off, ...notes, ...missing.filter((m) => m.startsWith('note'))], findings: [...closingFindings(doc, state, { root, notices }), ...invalidArtifacts(waves), ...open, ...rows.filter(stops).map(say), ...missing.filter((m) => m.startsWith('found: ')).map((m) => m.slice(7))] };
 }
 
 function accepting(root, doc) {
@@ -400,9 +435,11 @@ function accepting(root, doc) {
 }
 
 function snapshot(root, doc, look, opt) {
-  const knowledge = isFilled(opt.learned) ? { learned: opt.learned } : { nothingLearned: opt['nothing-learned'] ?? null };
+  const knowledge = { captured: look.captured, ...(isFilled(opt.learned) ? { learned: opt.learned } : {}), ...(isFilled(opt['nothing-learned']) ? { nothingLearned: opt['nothing-learned'] } : {}) };
   const commits = { from: doc.history.find((h) => h.to === 'accepted')?.commit ?? null, to: head(root) ?? null };
-  keepSnapshot(root, snapshotOf(doc, look.state, { root, rows: look.rows, waves: look.waves, knowledge, commits, switchedOff: look.switchedOff }));
+  const s = snapshotOf(doc, look.state, { root, rows: look.rows, waves: look.waves, knowledge, commits, switchedOff: look.switchedOff });
+  if (look.copies) { try { copyArtifacts(root, s); } catch (e) { throw new Stop(2, `nothing was closed: ${line(e.message)}`); } }
+  keepSnapshot(root, s);
 }
 
 /** The closing, looked at by anybody: the same answer the person will get, with nothing asked and nothing written. */
@@ -411,7 +448,7 @@ function rehearse(root, doc, opt, ctx) {
   const { notes, findings } = closing(root, doc, opt, ctx);
   findings.forEach((f) => ctx.out(`found: ${line(f)}`));
   notes.forEach((n) => ctx.out(line(n)));
-  if (!findings.length) ctx.out(`nothing stands in the way. ${line(doc.request.decisionOwner)} closes it: emberdoor engagement close ${doc.id} --by "${line(doc.request.decisionOwner)}" --learned "..."`);
+  if (!findings.length) ctx.out(`nothing stands in the way. ${line(doc.request.decisionOwner)} closes it: emberdoor engagement close ${doc.id} --by "${line(doc.request.decisionOwner)}"${opt['nothing-learned'] ? ` --nothing-learned "${line(opt['nothing-learned'])}"` : ''}`);
   return findings.length ? 1 : 0;
 }
 
@@ -432,7 +469,7 @@ async function step(verb, root, opt, ctx) {
   const done = verb === 'close' && isFilled(opt.outcome) ? { ...next.doc, outcome: opt.outcome } : next.doc;
   // The snapshot first: a closed engagement with none would be a gap that nobody sees.
   if (verb === 'close') snapshot(root, done, look, opt);
-  keep(root, done);
+  keep(root, done, ctx);
   ctx.out(`${done.id} is ${done.status}`);
   return 0;
 }
@@ -452,7 +489,7 @@ function printRules(root, _opt, { out }) {
   return 0;
 }
 
-const DO = { open, needed, check, staff, ready, audit: auditAll, status, causes, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
+const DO = { open, needed, check, staff, ready, audit: auditAll, status, learn, causes, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
 
 export async function engagementCommand([verb, ...args], { root, out = console.log, errOut = console.error, now = new Date(), io = {} } = {}) {
   const terminal = { env: process.env, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY), ask: askAtTerminal, ...io };
