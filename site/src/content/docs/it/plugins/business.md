@@ -396,6 +396,35 @@ Una decisione può anche restare chiusa per un periodo. Scrivi `lockedUntil: 202
 Che cosa non vedono: se un obiettivo merita di essere raggiunto, se un parere è buono, o un'ipotesi che nessuno ha scritto. Non
 danno mai un voto a una persona.
 
+## Progetti, benefici e chi decide
+
+| Skill | Registri | A che cosa risponde |
+|---|---|---|
+| `frame-strategy` | `issue-tree`, `scenarios`, `market-entries` | Quali domande più piccole decidono questa, che cosa può cambiare intorno a noi, e che cosa sappiamo di un nuovo mercato? |
+| `review-portfolio` | `portfolio`, `idea-funnel` | Quali progetti prendono le ore, e che cosa fermerebbe ogni idea? |
+| `track-benefits` | `benefits`, `programme-checks` | Il lavoro finito ha portato ciò per cui è stato pagato, e l'ultimo rapporto è d'accordo con i comandi? |
+| `set-decision-rights` | `decision-rights` | Chi prende quale decisione, chi lo sostituisce, e che cosa può decidere da solo un agente? |
+| `plan-combination` | `combination-items` | Quando due progetti diventano uno, o uno diventa due, che cosa deve essere vero il primo giorno? |
+
+```bash
+node scripts/benefits-lint.mjs
+node scripts/decision-rights-lint.mjs
+```
+
+- Un beneficio punta a un risultato chiave, così i suoi numeri sono scritti una volta sola. Il suo stato è calcolato. Un valore misurato
+  prima del suo giorno non conta, e un beneficio che nessuno ha misurato dopo il suo giorno esce con `1`: non è raggiunto.
+- `decision-rights-lint.mjs` legge le decisioni registrate che hanno la riga `decisionType:`. Indica una decisione accettata dietro cui
+  non c'è una persona.
+- Un nuovo mercato non può avere `go` finché le domande sulle regole locali sono aperte.
+
+Tre numeri li scegli tu e non hanno un valore predefinito: `business.scenariosMax`, `business.portfolioHours` e
+`business.healthMaxExportAgeDays`. Finché non li scegli, il controllo che ne ha bisogno risponde `2`.
+
+## Che cosa questo reparto non fa mai
+
+Non sceglie mai al posto della persona che decide, non firma mai per lei, e non dà mai consigli di investimento, legali o fiscali. Ogni
+caso e ogni decisione nomina una persona, e i controlli rifiutano lì il nome di un agente.
+
 ## Il file delle affermazioni
 
 `/emberdoor-business:grade-evidence <claims.json>` legge un oggetto JSON con un array `claims` non vuoto. Ogni affermazione ha

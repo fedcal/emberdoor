@@ -155,6 +155,12 @@ Esce con `1` quando una citazione non è lì, quando dietro un'osservazione ci s
 sessione, o quando un partecipante è scritto con il nome. Esce con `2` quando non può leggere una trascrizione, o finché
 `research.insights` non è impostato, per esempio `{ "minExcerpts": 3, "minParticipants": 2 }`. Non stampa mai una citazione.
 
+## Note di posizione
+
+`write-policy-brief` scrive la risposta a una consultazione pubblica in quattro parti: la domanda, le prove, la posizione, che cosa non si
+sa. `node scripts/brief-lint.mjs brief.md` esce con `1` quando manca una parte, quando una prova non ha livello della fonte, link o date, o
+quando una frase dice che cosa richiede una legge fuori da una citazione. Non apre le fonti.
+
 ## Hook
 
 <!-- gen:hooks:start -->

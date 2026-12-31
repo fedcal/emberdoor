@@ -94,6 +94,12 @@ function groups(rows, by, known) {
   return [...Map.groupBy(rows, (r) => keyOf(r.row, by, known)).values()];
 }
 
+/** The groups a `count` looks at. One whose own key cannot meet `when` (no parent, for "each parent") is not one of them. */
+function countable(rule, c) {
+  const ofKey = Object.fromEntries(Object.entries(rule.when ?? {}).filter(([field]) => rule.by.includes(field)));
+  return groups(c.rows, rule.by, c.known).filter((g) => matches(ofKey, g[0].row, c.on));
+}
+
 /** Dates from today to `within` days ahead, both ends included. A date already past is not here: that is `due` alone. */
 function soon(rule, c) {
   const perRow = rule.within?.field;
@@ -145,7 +151,7 @@ const RULES = {
   agree: (rule, c) => groups(c.hit, rule.by, c.known).flatMap(([first, ...more]) => more
     .filter((r) => keyOf(r.row, rule.fields, c.known) !== keyOf(first.row, rule.fields, c.known))
     .map((r) => ({ r, field: rule.fields[0], message: `${named(r.row, rule.fields)}, but row ${first.label} says ${named(first.row, rule.fields)}` }))),
-  count: (rule, c, hit = new Set(c.hit)) => (rule.by ? groups(c.rows, rule.by, c.known) : [c.rows]).flatMap((g) => {
+  count: (rule, c, hit = new Set(c.hit)) => (rule.by ? countable(rule, c) : [c.rows]).flatMap((g) => {
     const n = g.filter((r) => hit.has(r)).length;
     const [min, max] = [c.val(rule.min) ?? 0, c.val(rule.max) ?? Infinity];
     if (n >= min && n <= max) return [];

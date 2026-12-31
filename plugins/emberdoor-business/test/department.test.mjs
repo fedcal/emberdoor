@@ -1,0 +1,109 @@
+/** M119: the records of the strategy, transformation and organisation department, each rule with a row that breaks it. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+
+import { description, project } from './helpers.mjs';
+
+const example = (id) => description(id).example;
+const CASE = example('strategy-cases');
+const OPTIONS = example('strategy-options');
+const BUSINESS = { strategyMinOptions: 2, scenariosMax: 3, portfolioHours: 10, healthMaxExportAgeDays: 14 };
+const rules = (r) => [...new Set(r.findings.map((f) => f.rule))].sort();
+const look = (id, rows, { others = {}, config = BUSINESS, on = '2026-12-31', files = {} } = {}) => project({ rows: { 'strategy-cases': CASE, 'strategy-options': OPTIONS, assumptions: example('assumptions'), ...others, [id]: rows }, config: { business: config }, files }).check(id, on);
+const change = (rows, i, patch) => rows.map((r, n) => (n === i ? { ...r, ...patch } : r));
+const breaks = (id, i, patch, rule, more) => assert.ok(rules(look(id, change(example(id), i, patch), more)).includes(rule), `${id}: ${rule}`);
+
+test('each example keeps its own rules, and a register nobody wrote is 2', () => {
+  for (const id of ['issue-tree', 'market-entries', 'scenarios', 'idea-funnel', 'portfolio', 'programme-checks', 'decision-rights', 'combination-items']) {
+    const r = look(id, example(id));
+    assert.deepEqual([r.code, r.findings, r.unmeasured], [0, [], []], id);
+    assert.equal(project({ config: { business: BUSINESS } }).check(id).code, 2, id);
+  }
+});
+
+test('REQ-CONS-STRAT-010, -021: fewer options than configured, or no named owner, exits 1', () => {
+  assert.deepEqual(rules(look('strategy-options', OPTIONS, { config: { strategyMinOptions: 4 } })), ['too-few-options']);
+  assert.equal(look('strategy-cases', change(CASE, 0, { decisionOwner: 'strategy-analyst' })).code, 1);
+});
+
+test('REQ-CONS-STRAT-022: the issue tree carries hypotheses, and evidence for the settled ones', () => {
+  const tree = example('issue-tree');
+  breaks('issue-tree', 1, { state: 'confirmed' }, 'settled-without-evidence');
+  breaks('issue-tree', 1, { hypothesis: undefined }, 'end-not-testable');
+  assert.deepEqual(rules(look('issue-tree', tree.slice(0, 2))), ['single-child']);
+  assert.ok(rules(look('issue-tree', change(tree, 1, { kind: 'split' }))).includes('split-without-parts'));
+  assert.ok(rules(look('issue-tree', change(tree, 2, { parent: undefined }))).includes('two-roots'));
+});
+
+test('REQ-CONS-STRAT-023 to -026: market, scenarios, funnel, portfolio', () => {
+  breaks('market-entries', 0, { verdict: 'go' }, 'go-before-the-rules');
+  breaks('market-entries', 0, { reviewOn: undefined }, 'deferred-for-ever');
+  assert.deepEqual(rules(look('scenarios', example('scenarios').slice(0, 1))), ['single-scenario']);
+  assert.equal(look('scenarios', change(example('scenarios'), 0, { indicator: undefined })).code, 1);
+  assert.deepEqual(rules(look('scenarios', example('scenarios'), { config: { ...BUSINESS, scenariosMax: 1 } })), ['too-many-scenarios']);
+  assert.equal(look('scenarios', example('scenarios'), { config: {} }).code, 2);
+  breaks('idea-funnel', 0, { stopIf: undefined }, 'test-without-a-stop');
+  breaks('idea-funnel', 0, { stage: 'build' }, 'built-without-test');
+  breaks('idea-funnel', 0, { stopOn: '2026-12-30' }, 'stop-date-passed');
+  breaks('portfolio', 0, { hoursPerWeek: 10.5 }, 'overcommitted');
+  assert.equal(look('portfolio', change(example('portfolio'), 0, { hoursPerWeek: 10 })).code, 0, 'exactly the hours you have');
+  breaks('portfolio', 0, { metric: undefined }, 'invest-without-measure');
+});
+
+test('REQ-CONS-STRAT-028: the report says complete and the command failed, or the export is old', () => {
+  breaks('programme-checks', 0, { exitCode: 1 }, 'complete-and-failing');
+  assert.equal(look('programme-checks', change(example('programme-checks'), 0, { exitCode: 1, reported: 'in-progress' })).code, 0);
+  breaks('programme-checks', 0, { exportOn: '2026-12-01' }, 'stale-export');
+  assert.equal(look('programme-checks', example('programme-checks'), { config: {} }).code, 2);
+});
+
+test('REQ-CONS-STRAT-039: no group forgotten, and nobody who leaves keeps access on day one', () => {
+  const items = example('combination-items');
+  for (const [i, { group }] of items.entries()) assert.ok(rules(look('combination-items', items.filter((_, n) => n !== i))).includes(`no-${group}`), group);
+  breaks('combination-items', 2, { evidence: undefined }, 'licences-unchecked');
+  const leaving = change(items, 1, { losesAccess: true }).map((r) => ({ ...r, dayOne: '2027-02-01' }));
+  const on = (day) => rules(look('combination-items', leaving, { on: day }));
+  assert.deepEqual(on('2027-01-31'), []);
+  assert.deepEqual(on('2027-02-01'), ['access-not-revoked-today']);
+  assert.deepEqual(on('2027-02-02'), ['access-not-revoked']);
+});
+
+const KR = example('key-results')[0];
+const PLAN = { schema: 'plan.v1', producedBy: 'roadmap-planner', goal: 'Answer sooner', waves: [{ id: 'wave-1', tasks: [{ id: 't1', description: 'Shared inbox', agent: 'emberdoor-dev:spring-engineer' }], gate: { acceptance: ['REQ-0001'] } }] };
+function benefits({ kr = {}, row = {}, on = '2026-12-31', plan = PLAN, rows } = {}) {
+  const p = project({ rows: { objectives: example('objectives'), 'key-results': [{ ...KR, ...kr }], ...(rows === null ? {} : { benefits: [{ ...example('benefits')[0], measureOn: '2027-04-10', ...row }] }) }, files: { 'plans/support.json': JSON.stringify(plan) } });
+  return p.script('benefits-lint.mjs', '--on', on);
+}
+
+test('REQ-CONS-STRAT-027: the state of a benefit is computed from the key result, after its day', () => {
+  const state = (r) => /^b1 {2}(\S+)/.exec(r.facts.find((f) => f.startsWith('b1')))[1];
+  const early = benefits();
+  assert.deepEqual([early.code, early.findings, early.unmeasured], [0, [], []]);
+  assert.equal(state(early), 'not-due');
+  assert.deepEqual([state(benefits({ on: '2027-04-10' })), benefits({ on: '2027-04-10' }).code], ['due', 0]);
+  assert.deepEqual(rules(benefits({ on: '2027-04-11' })), ['unmeasured']);
+  assert.equal(state(benefits({ on: '2027-04-12', kr: { actual: 20, measuredOn: '2027-04-11' } })), 'met');
+  assert.deepEqual(rules(benefits({ on: '2027-04-12', kr: { actual: 40, measuredOn: '2027-04-11' } })), ['missed']);
+  assert.deepEqual(rules(benefits({ on: '2027-04-12', kr: { actual: 20, measuredOn: '2027-01-02' } })), ['unmeasured'], 'measured before delivery');
+  assert.deepEqual(rules(benefits({ row: { initiative: 'wave-9' } })), ['orphan-benefit']);
+  assert.equal(benefits({ row: { state: 'met' } }).code, 1, 'a typed state is refused');
+  assert.equal(benefits({ kr: { baseline: undefined } }).code, 1);
+  assert.equal(benefits({ rows: null }).code, 2);
+  assert.equal(benefits({ plan: { a: 1 } }).code, 2);
+});
+
+const adr = (lines) => `# 0003. Price\n\n- **Status:** accepted\n- **decisionType:** price\n${lines}`;
+const rights = (text, rows = example('decision-rights')) => project({ rows: { ...(rows && { 'decision-rights': rows }) }, files: { 'docs/adr/0003-price.md': text } }).script('decision-rights-lint.mjs');
+
+test('REQ-CONS-STRAT-030: one accountable person, and no agent decides in their place', () => {
+  assert.equal(rights(adr('- **Deciders:** Ada Example\n')).code, 0);
+  assert.equal(rights(adr('- **Deciders:** Grace Example\n')).code, 0, 'the deputy');
+  assert.deepEqual(rules(rights(adr('producedBy: strategy-analyst\n'))), ['agent-decided']);
+  assert.deepEqual(rules(rights(adr('- **Deciders:** strategy-analyst\n'))), ['agent-decided']);
+  assert.deepEqual(rules(rights(adr('- **Deciders:** Joan Other\n'))), ['somebody-else-decided']);
+  assert.deepEqual(rules(rights(adr('').replace('price\n', 'hiring\n'))), ['type-not-listed']);
+  const [one] = example('decision-rights');
+  assert.deepEqual(rules(rights(adr('- **Deciders:** Ada Example\n'), [one, { ...one, id: 'd2', accountable: 'Joan Other', deputy: undefined }])), ['decision-rights/accountable-not-one']);
+  assert.ok(rights(adr('- **Deciders:** Ada Example\n'), [{ ...one, deputy: undefined }]).facts.some((f) => /nobody decides when/.test(f)));
+  assert.equal(rights(adr(''), null).code, 2);
+});

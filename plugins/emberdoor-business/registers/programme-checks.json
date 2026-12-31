@@ -1,0 +1,98 @@
+{
+  "format": "register.1",
+  "id": "programme-checks",
+  "title": "Programme health",
+  "purpose": "Where the last report says a milestone is complete, does the command that proves it agree?",
+  "boundary": "A clean check says the commands agree with the report and the tracker export is recent. It does not say that the right things are being built.",
+  "requirements": [
+    "REQ-CONS-STRAT-028"
+  ],
+  "settings": {
+    "exportAge": {
+      "key": "business.healthMaxExportAgeDays",
+      "type": "number",
+      "ask": "How old, in days, may the tracker export behind a status report be?"
+    }
+  },
+  "fields": {
+    "milestone": {
+      "type": "text",
+      "about": "The milestone.",
+      "required": true
+    },
+    "command": {
+      "type": "text",
+      "about": "The exit criterion, as a command.",
+      "required": true
+    },
+    "exitCode": {
+      "type": "number",
+      "about": "What it answered.",
+      "required": true,
+      "whole": true
+    },
+    "ranOn": {
+      "type": "date",
+      "about": "The day it ran.",
+      "required": true,
+      "notFuture": true
+    },
+    "reported": {
+      "type": "choice",
+      "about": "What the last status report says. Filled in after the command ran.",
+      "required": true,
+      "values": [
+        "complete",
+        "in-progress",
+        "not-started",
+        "not-mentioned"
+      ]
+    },
+    "exportOn": {
+      "type": "date",
+      "about": "The day of the tracker export the report was made from.",
+      "required": true,
+      "notFuture": true
+    },
+    "checkedBy": {
+      "type": "text",
+      "about": "Who ran it: somebody who did not write the report.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "complete-and-failing",
+      "kind": "forbid",
+      "when": {
+        "reported": "complete",
+        "exitCode": {
+          "not": 0
+        }
+      },
+      "why": "The report says complete, and the command that proves it failed."
+    },
+    {
+      "id": "stale-export",
+      "kind": "age",
+      "field": "exportOn",
+      "max": {
+        "setting": "exportAge"
+      },
+      "unit": "days",
+      "why": "The report rests on an export older than you allow."
+    }
+  ],
+  "example": [
+    {
+      "id": "h1",
+      "milestone": "M2",
+      "command": "npm run test:e2e",
+      "exitCode": 0,
+      "ranOn": "2026-12-31",
+      "reported": "complete",
+      "exportOn": "2026-12-31",
+      "checkedBy": "evidence-verifier"
+    }
+  ]
+}

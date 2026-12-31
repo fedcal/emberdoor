@@ -12,6 +12,9 @@ export const SWEPT = Object.freeze({
   objectives: { date: 'reviewOn', what: 'objective', by: 'owner', done: (r) => r.state === 'closed' },
   assumptions: { date: 'checkOn', what: 'statement', by: 'owner', done: (r) => filled(r.measuredOn) },
   processes: { date: 'reviewBy', what: 'process', by: 'owner', done: () => false },
+  scenarios: { date: 'checkOn', what: 'indicator', by: 'source', done: (r) => filled(r.seen) },
+  'market-entries': { date: 'reviewOn', what: 'market', by: 'decidedBy', done: () => false },
+  portfolio: { date: 'reviewOn', what: 'project', by: 'decidedBy', done: () => false },
   'strategy-cases': { date: 'reviewOn', what: 'question', by: 'decisionOwner', done: (r) => filled(r.actualOutcome) || ['reviewed', 'set-aside'].includes(r.state) },
 });
 

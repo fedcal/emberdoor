@@ -390,6 +390,34 @@ A decision can also stay closed for a while. Write `lockedUntil: 2027-03-01` in 
 What these do not see: whether a goal is worth reaching, whether a view is any good, or an assumption that nobody wrote down.
 They never score a person.
 
+## Projects, benefits and who decides
+
+| Skill | Registers | It answers |
+|---|---|---|
+| `frame-strategy` | `issue-tree`, `scenarios`, `market-entries` | Which smaller questions decide this one, what could change around us, and what do we know about a new market? |
+| `review-portfolio` | `portfolio`, `idea-funnel` | Which projects take the hours, and what would stop each idea? |
+| `track-benefits` | `benefits`, `programme-checks` | Did the finished work bring what it was paid for, and does the last report agree with the commands? |
+| `set-decision-rights` | `decision-rights` | Who takes which decision, who steps in, and what may an agent decide alone? |
+| `plan-combination` | `combination-items` | When two projects become one, or one becomes two, what must be true on the first day? |
+
+```bash
+node scripts/benefits-lint.mjs
+node scripts/decision-rights-lint.mjs
+```
+
+- A benefit points at a key result, so its numbers are written once. Its state is computed. A value measured before its day does not
+  count, and a benefit nobody measured after its day exits `1`: it is not met.
+- `decision-rights-lint.mjs` reads the decision records that carry `decisionType:`. It names an accepted one with no person behind it.
+- A new market cannot be a `go` while the questions on local rules are open.
+
+Three numbers are yours and have no default: `business.scenariosMax`, `business.portfolioHours` and
+`business.healthMaxExportAgeDays`. Until you choose, the check that needs one answers `2`.
+
+## What this department never does
+
+It never chooses for the person who decides, never signs for them, and never gives investment, legal or tax advice. Every case and
+every decision names a person, and the checks refuse the name of an agent there.
+
 ## The claims file
 
 `/emberdoor-business:grade-evidence <claims.json>` reads a JSON object with a non-empty `claims` array. Each claim has

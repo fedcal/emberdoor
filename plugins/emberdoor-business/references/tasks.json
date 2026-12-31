@@ -259,6 +259,122 @@
       "tests": [
         "test/comms-check.test.mjs"
       ]
+    },
+    {
+      "id": "break-a-question-down",
+      "title": "Break a choice into questions that can be tested, look at scenarios and at a new market",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md REQ-CONS-STRAT-022 to -024",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/issue-tree.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/scenarios.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/market-entries.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/frame-strategy/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/department.test.mjs"
+      ]
+    },
+    {
+      "id": "decide-where-the-hours-go",
+      "title": "Give every project a decision and every idea a result that stops it",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md REQ-CONS-STRAT-025, -026",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/portfolio.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/idea-funnel.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/review-portfolio/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/department.test.mjs"
+      ]
+    },
+    {
+      "id": "measure-benefits-after-delivery",
+      "title": "Tie each initiative to a benefit, measure it, and check a status report against its commands",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md REQ-CONS-STRAT-027, -028",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/benefits-lint.mjs"
+        },
+        {
+          "type": "check",
+          "path": "registers/programme-checks.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/track-benefits/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/department.test.mjs"
+      ]
+    },
+    {
+      "id": "write-who-decides",
+      "title": "Write who takes each type of decision and compare it with the records",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md REQ-CONS-STRAT-030",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/decision-rights-lint.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/set-decision-rights/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/department.test.mjs"
+      ]
+    },
+    {
+      "id": "prepare-day-one",
+      "title": "Prepare the first day of a merger, a hand-over or a split of projects",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md REQ-CONS-STRAT-039",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/combination-items.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/plan-combination/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/department.test.mjs"
+      ]
     }
   ]
 }

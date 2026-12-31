@@ -155,6 +155,12 @@ It exits `1` when an excerpt is not there, when too few people stand behind an i
 participant is written as a name. It exits `2` when it cannot read a transcript, or while `research.insights` is not set, for example
 `{ "minExcerpts": 3, "minParticipants": 2 }`. It never prints an excerpt.
 
+## Policy briefs
+
+`write-policy-brief` writes an answer to a public consultation in four parts: the question asked, the evidence, the position, what is not
+known. `node scripts/brief-lint.mjs brief.md` exits `1` when a part is missing, when a piece of evidence has no source tier, link or dates,
+or when a sentence says what a law requires outside a quotation. It does not open the sources.
+
 ## Hooks
 
 <!-- gen:hooks:start -->

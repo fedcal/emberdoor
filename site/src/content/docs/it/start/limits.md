@@ -327,6 +327,8 @@ loro agenti di ruolo.
   valido, lecito o conforme, e non firma, non deposita e non dà mai disdette.
 - **Piattaforme** (`emberdoor-platforms`). Non afferma mai quali siano le licenze, la roadmap o le
   condizioni di supporto di un fornitore senza una fonte datata che puoi aprire. Non accede a un tenant.
+- **Strategia e organizzazione** (`emberdoor-business`). Non sceglie mai al posto della persona che decide, non firma
+  mai per lei, e non dà mai consigli di investimento, legali o fiscali.
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 

@@ -33,7 +33,8 @@
  *                                    DEFAULT IS AN ASSUMPTION, not a measurement; a row may
  *                                    carry its own `reviewOn`, which then wins.
  *
- *   .emberdoor/registers/              rows of `objectives`, `assumptions`, `processes` and `strategy-cases`
+ *   .emberdoor/registers/              rows of `objectives`, `assumptions`, `processes`, `strategy-cases`,
+ *                                    `scenarios`, `market-entries` and `portfolio`
  *                                    that still wait for their day (lib/swept.mjs says which field).
  *   .emberdoor/deliberations/*.json    a decision whose `decision.reviewOn` has no `actualOutcome` yet.
  *

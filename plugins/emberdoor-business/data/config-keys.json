@@ -95,6 +95,27 @@
         "scripts/comms-check.mjs"
       ],
       "description": "Globs of the texts that comms-check.mjs compares with the fact sheet, when you do not name them with --variants."
+    },
+    "scenariosMax": {
+      "type": "number",
+      "readBy": [
+        "registers/scenarios.json"
+      ],
+      "description": "The most scenarios you compare for one choice. No default: without it `emberdoor register check scenarios` answers 2."
+    },
+    "portfolioHours": {
+      "type": "number",
+      "readBy": [
+        "registers/portfolio.json"
+      ],
+      "description": "The hours a week you have for all your projects. No default: without it `emberdoor register check portfolio` answers 2."
+    },
+    "healthMaxExportAgeDays": {
+      "type": "number",
+      "readBy": [
+        "registers/programme-checks.json"
+      ],
+      "description": "How old, in days, the tracker export behind a status report may be. No default: without it `emberdoor register check programme-checks` answers 2."
     }
   }
 }

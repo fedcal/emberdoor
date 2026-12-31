@@ -154,6 +154,13 @@ test('unique and agree', () => {
   assert.deepEqual(got(run(d, [a, { ...a, id: 'b', due: '2027-01-02' }])), ['b name rule-a', 'b due rule-b']);
 });
 
+test('count: a group whose own key is empty is not one of the groups asked for', () => {
+  const d = desc({ parent: { type: 'text' } }, [{ kind: 'count', by: ['parent'], when: { parent: { filled: true } }, min: 2 }]);
+  const r = run(d, [{ id: 'a' }, { id: 'b', parent: 'a' }, { id: 'c', parent: 'a' }]);
+  assert.deepEqual(r.findings, []);
+  assert.equal(run(d, [{ id: 'a' }, { id: 'b', parent: 'a' }]).code, 1);
+});
+
 test('count: too many, too few, and a group in which nothing matches', () => {
   const d = desc({ topic: { type: 'text' }, role: { type: 'choice', values: ['accountable', 'informed'] } }, [
     { kind: 'count', by: ['topic'], when: { role: 'accountable' }, min: 1, max: 1 },

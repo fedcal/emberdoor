@@ -310,6 +310,8 @@ agents are all in place.
   valid, lawful or compliant, and it never signs, files or gives notice.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
+- **Strategy and organisation** (`emberdoor-business`). It never chooses for the person who decides, never signs
+  for them, and never gives investment, legal or tax advice.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 
