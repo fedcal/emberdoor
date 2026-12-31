@@ -76,6 +76,7 @@ import { onlyCommits } from '../lib/only-reads.mjs';
 import { placedCommands } from '../lib/placed-commands.mjs';
 import { BYPASS, BYPASS_WHY, hookBypass } from '../lib/hook-bypass.mjs';
 import { SECRET_READ, SECRET_READ_WHY, secretRead } from '../lib/secret-paths.mjs';
+import { WORKTREE_FILES, WORKTREE_WHY, worktreeLoss } from '../lib/worktree-files.mjs';
 import { COMMIT_SECRET, UNSCANNED, UNSCANNED_WHY, commitScan } from '../lib/commit-scan.mjs';
 import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
@@ -469,7 +470,9 @@ if (commit?.secret) {
 function levelledQuestions() {
   const bypass = hookBypass(text, placed);
   const read = secretsScanned(cfg) ? secretRead(text, placed, { more: cfg.secretPaths }) : null;
+  const loss = worktreeLoss(text, placed);
   const checks = [
+    loss && { gate: WORKTREE_FILES, why: WORKTREE_WHY(loss) },
     bypass && { gate: BYPASS, why: BYPASS_WHY[bypass] },
     read && { gate: SECRET_READ, why: SECRET_READ_WHY(`\`${shown(read)}\``) },
     commit?.problem && { gate: UNSCANNED, why: UNSCANNED_WHY[commit.problem] },
@@ -482,7 +485,7 @@ function levelledQuestions() {
     if (override) { recordMetric(root, { kind: 'gate_override_used', gate: check.gate, reason: override.reason }); return []; }
     if (at.decision === 'deny') {
       recordMetric(root, { kind: 'gate_blocked', gate: check.gate, tool, ...skillFields });
-      decide('PreToolUse', 'deny', `Emberdoor gate \`${check.gate}\` blocked this command.\n${check.why}\n${levelNote(at)}`);
+      decide('PreToolUse', 'deny', `Emberdoor gate \`${check.gate}\` blocked this command.\n${check.why}\n${at.override ? overrideHint(check.gate) : levelNote(at)}`);
     }
     recordMetric(root, { kind: 'gate_escalated', gate: check.gate, tool, ...skillFields });
     return [{ gate: check.gate, why: fromSkill ? check.why : `${check.why}\n${UNWATCHED}`, wayOut: at.override ? overrideHint(check.gate) : null }];
@@ -563,7 +566,7 @@ function workQuestions() {
 
 /** Everything a person must be asked about this command, in one question; ends the run when there is something. */
 function escalate(first = null) {
-  const questions = [...workQuestions(), ...levelledQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
+  const questions = [...levelledQuestions(), ...workQuestions(), hooksOffQuestion(), personQuestion(), protectedQuestion()].filter(Boolean);
   const asked = questions.map((q) => `Emberdoor gate \`${q.gate}\`: ${q.why}`);
   if (first) asked.unshift(first);
   if (!asked.length) return;

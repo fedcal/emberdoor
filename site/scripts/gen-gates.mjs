@@ -11,6 +11,7 @@ import { SECRETS } from '../../plugins/emberdoor-core/lib/secrets.mjs';
 import { secondFolderReason } from '../../plugins/emberdoor-core/lib/state-folder-rules.mjs';
 import { COMMIT_WHY, DISCARD_WHY, REMOVAL_WHY, UNWATCHED } from '../../plugins/emberdoor-core/lib/shell-questions.mjs';
 import { HOOKS_OFF_WHY } from '../../plugins/emberdoor-core/lib/hooks-off.mjs';
+import { WORKTREE_WHY } from '../../plugins/emberdoor-core/lib/worktree-files.mjs';
 import { BYPASS_WHY } from '../../plugins/emberdoor-core/lib/hook-bypass.mjs';
 import { SECRET_READ_WHY } from '../../plugins/emberdoor-core/lib/secret-paths.mjs';
 import { UNSCANNED_WHY } from '../../plugins/emberdoor-core/lib/commit-scan.mjs';
@@ -72,6 +73,7 @@ const OUT = {
   'hooks-off': askedOut('hooks-off', HOOKS_OFF_WHY.all('.claude/settings.local.json')),
   'git-hook-bypass': askedOut('git-hook-bypass', BYPASS_WHY.option),
   'secret-path-read': askedOut('secret-path-read', SECRET_READ_WHY('`.env`')),
+  'worktree-files': { exit: 2, ch: 'stderr', text: `Emberdoor gate \`worktree-files\` blocked this command.\n${WORKTREE_WHY({ files: ['.env', 'notes/plan.md'] })}\nIf it is genuinely required, add an override to \`.emberdoor/overrides.json\`:\n${ovJson('worktree-files')}` },
   'commit-scan': askedOut('commit-scan', UNSCANNED_WHY.large),
   'project-folder-removal': askedOut('project-folder-removal', REMOVAL_WHY),
   'emberdoor-config-write': { exit: 2, ch: 'stderr', text: bashOut('emberdoor-config-write') },

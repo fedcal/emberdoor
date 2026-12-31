@@ -172,6 +172,37 @@
               "override": false
             }
           }
+        },
+        {
+          "gates": [
+            "worktree-files"
+          ],
+          "what": "removing a worktree with new files",
+          "hook": "guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a worktree deleted with `rm`, by a script or by another program; a worktree whose folder the command does not tell; folders that a tool makes again, such as node_modules; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a worktree deleted with `rm`, by a script or by another program; a worktree whose folder the command does not tell; folders that a tool makes again, such as node_modules"
+            },
+            "strict": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a worktree deleted with `rm`, by a script or by another program; a worktree whose folder the command does not tell; folders that a tool makes again, such as node_modules"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a worktree deleted with `rm`, by a script or by another program; a worktree whose folder the command does not tell; folders that a tool makes again, such as node_modules",
+              "override": false
+            }
+          }
         }
       ]
     },

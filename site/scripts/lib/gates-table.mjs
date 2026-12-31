@@ -14,6 +14,7 @@ export const DECISION = {
   // By the level of the category (ADR-0005). The skill-injected command cannot ask, so there an ask is a denial.
   levelled: { en: 'by `securityLevels`: recorded at `relaxed` and `standard`, ask at `strict`, deny at `locked`', it: 'secondo `securityLevels`: registrato a `relaxed` e `standard`, ask a `strict`, deny a `locked`' },
   'levelled-ask': { en: 'by `securityLevels`: ask, and deny at `locked`', it: 'secondo `securityLevels`: ask, e deny a `locked`' },
+  'levelled-deny': { en: 'by `securityLevels`: ask at `relaxed` (also `enforcement: "warn"`), deny above', it: 'secondo `securityLevels`: ask a `relaxed` (anche con `enforcement: "warn"`), deny sopra' },
   stop: { en: 'block at `gate` and at `warn`', it: 'block con `gate` e con `warn`' },
   // strike-check follows its own key, not `enforcement`.
   'stop-strike': { en: 'by `lateralStrike`: `block` blocks, `warn` adds context', it: 'secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto' },

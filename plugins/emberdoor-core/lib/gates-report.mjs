@@ -62,7 +62,7 @@ const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-dro
 // The questions of lib/shell-questions.mjs, which hooks/guard-bash.mjs asks.
 const SHELL_QUESTIONS = ['git-commit-default-branch', 'git-discard-work', 'project-folder-removal'];
 // The checks with a level of their own (M97), in hooks/guard-bash.mjs and hooks/guard-read.mjs.
-const LEVELLED = ['commit-scan', 'git-hook-bypass', 'secret-path-read'];
+const LEVELLED = ['commit-scan', 'git-hook-bypass', 'secret-path-read', 'worktree-files'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, emberdoor-growth's guard-claims,
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
 const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'emberdoor-config', 'hooks-off', 'growth-claim-substantiation',

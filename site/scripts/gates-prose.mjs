@@ -290,6 +290,20 @@ export const GATES = {
     },
     input: 'git add assets && git commit -m "Add the video"',
   },
+  'worktree-files': {
+    kind: 'levelled-deny', script: 'guard-bash.mjs', override: 'worktree-files',
+    en: {
+      summary: 'Refuses to remove a git worktree that holds files never committed, ignored files included, and lists them.',
+      fires: 'A Bash or PowerShell command runs `git worktree remove`, with or without `--force`, on a worktree with a file that is in no commit and not staged. git itself warns about new files only, and says nothing about the ones it ignores, such as a local `.env` or the notes of another session. The message names up to ten of them and says how many more there are. The level is the one of `git`: see [`securityLevels`](/en/reference/configuration/#securitylevels).',
+      miss: 'A worktree deleted with `rm -r` or by a script, and one whose folder the command does not tell. Folders that a tool fills again are not counted: `node_modules`, `__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`. A build folder such as `dist` is. Changes to files that are committed are the matter of [`git-discard-work`](/en/reference/gates/git-discard-work/).',
+    },
+    it: {
+      summary: 'Rifiuta di rimuovere un worktree git che contiene file mai messi in un commit, anche ignorati, e li elenca.',
+      fires: 'Un comando Bash o PowerShell esegue `git worktree remove`, con o senza `--force`, su un worktree che ha un file che non è in nessun commit né in staging. Git avvisa solo dei file nuovi, e non dice nulla di quelli che ignora, come un `.env` locale o gli appunti di un\'altra sessione. Il messaggio ne nomina fino a dieci e dice quanti altri ce ne sono. Il livello è quello di `git`: vedi [`securityLevels`](/it/reference/configuration/#securitylevels).',
+      miss: 'Un worktree cancellato con `rm -r` o da uno script, e uno la cui cartella non è detta dal comando. Non contano le cartelle che uno strumento riempie di nuovo: `node_modules`, `__pycache__`, `.pytest_cache`, `.mypy_cache`, `.ruff_cache`. Una cartella di build come `dist` conta. Le modifiche a file già in un commit riguardano [`git-discard-work`](/it/reference/gates/git-discard-work/).',
+    },
+    input: 'git worktree remove ../feature',
+  },
   'project-folder-removal': {
     kind: 'ask-shell', script: 'guard-bash.mjs', override: null,
     en: {

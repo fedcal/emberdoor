@@ -119,9 +119,9 @@ describe('the hooks and the table of levels take the same decision', () => {
   });
 
   test('every row of the table that can fire today is among them', () => {
-    // Two that need more than a call: the first where the rule on the configuration files does not answer before it
-    // (test/shell-questions.test.mjs), the second a repository with a large file (test/commit-scan.test.mjs).
-    const covered = new Set([...cases.map((c) => c.call.gate), 'project-folder-removal', 'commit-scan']);
+    // Three that need more than a call: the first where the rule on the configuration files does not answer before it
+    // (test/shell-questions.test.mjs), the second a repository with a large file (test/commit-scan.test.mjs), like the third, a worktree (test/worktree-files.test.mjs).
+    const covered = new Set([...cases.map((c) => c.call.gate), 'project-folder-removal', 'commit-scan', 'worktree-files']);
     const needed = table.categories.flatMap((c) => c.rows.flatMap((r) => r.gates)).concat(table.floors.flatMap((f) => f.gates)).filter((g) => !g.startsWith('secret:'));
     assert.deepEqual(needed.filter((g) => !covered.has(g)), []);
   });

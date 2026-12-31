@@ -22,6 +22,7 @@ import { fileURLToPath } from 'node:url';
 import {
   classifyLine, summarise, readGateLog, gatesCommand, RULE_ID, BUILT_IN_GATES, OTHER_BUCKET,
 } from '../lib/gates-report.mjs';
+import { WORKTREE_FILES } from '../lib/worktree-files.mjs';
 import { BYPASS } from '../lib/hook-bypass.mjs';
 import { SECRET_READ } from '../lib/secret-paths.mjs';
 import { UNSCANNED } from '../lib/commit-scan.mjs';
@@ -397,7 +398,7 @@ describe('emberdoor gates report: the built-in gate registry', () => {
         else if (/^`secret:\$\{\w+\.id\}`$/.test(expr)) for (const s of SECRETS) ids.add(`secret:${s.id}`);
         else if (expr === 'GATE') ids.add(/const GATE = '([^']+)'/.exec(text)[1]);
         else if (expr === 'question.gate') for (const id of [COMMIT, DISCARD, REMOVAL]) ids.add(id);
-        else if (expr === 'check.gate') for (const id of [BYPASS, SECRET_READ, UNSCANNED]) ids.add(id);
+        else if (expr === 'check.gate') for (const id of [BYPASS, SECRET_READ, UNSCANNED, WORKTREE_FILES]) ids.add(id);
         else assert.fail(`${path.basename(file)}: gate id expression ${expr} is not known to this test; add its ids to BUILT_IN_GATES and teach the test`);
       }
     }
