@@ -31,6 +31,7 @@ writes them. Edit the file in your editor or in a reviewed commit.
 | `readBeforeWrite` | `boolean` | `true` | true or false | guard-write hook (read-before-write gate) |
 | `hookTiming` | `boolean` | `true` | true or false | every hook (hook_timing event, lib/emberdoor.mjs) |
 | `hookStdin` | `object` | unset (gate on, no custom tool classes) | an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero | every hook, before it reads its input ([hookStdin](#hookstdin)); `emberdoor doctor` |
+| `securityLevels` | `object` | unset (the level follows `enforcement`) | `{ "<category>": "relaxed"|"standard"|"strict"|"locked" }`, with the categories `shell`, `git`, `network`, `fileWrites`, `secrets`, `connectors` | guard-bash, guard-write and connector-gate hooks, for the gates of the category ([securityLevels](#securitylevels)); `emberdoor security`, `emberdoor doctor` |
 | `secretScan` | `boolean` | `true` | true or false | guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials) |
 | `verifyOnStop` | `boolean` | `true` | true or false | stop-verify and receipt-relay hooks |
 | `defaultBranchCommit` | `string` | `"ask"` | one of "off", "ask", "deny" | guard-bash hook ([git-commit-default-branch](/en/reference/gates/git-commit-default-branch/) gate) |
@@ -107,6 +108,38 @@ Two ceilings hold whatever you write. The wait is at most half of the timeout Cl
 Claude Code stops lets the call through, and the input is at most 268435456 bytes. `emberdoor doctor` says when a ceiling applies, and
 fails on a name that is no hook. A stop gate (`stop-verify`,
 `strike-check`, `subagent-firewall`) gives no opinion at its limit, so its limits can only be raised. The hook of `emberdoor-office` reads no configuration, so its limits are fixed.
+
+### `securityLevels`
+
+One level per category of gate, when `enforcement` alone is too coarse. The categories are `shell`, `git`, `network`,
+`fileWrites`, `secrets` and `connectors`.
+
+```json
+{ "securityLevels": { "git": "strict", "connectors": "locked" } }
+```
+
+| Level | What it means |
+|---|---|
+| `relaxed` | Destructive commands ask instead of being denied. Some findings are only recorded. |
+| `standard` | What Emberdoor does without this setting, with `enforcement: "gate"`. |
+| `strict` | Some findings that were only recorded now ask. |
+| `locked` | What would ask is denied, and no override opens it. Connector calls still ask, unless they cannot be undone. |
+
+The level of each key: `securityLevels.shell` covers destructive shell and database commands, `securityLevels.git` commands that
+rewrite history, lose work or commit on the default branch, `securityLevels.network` downloads piped into a shell,
+`securityLevels.fileWrites` protected paths, unread files and the switch that turns hooks off, `securityLevels.secrets`
+credentials in written text, and `securityLevels.connectors` MCP tools that send or cannot be undone.
+`emberdoor security --table` prints the decision of every gate at every level, and `emberdoor security --explain git` says what each
+one misses.
+
+- A category you do not name follows `enforcement`. A category you name keeps its level under `enforcement: "warn"`.
+- `enforcement: "off"` switches every level off.
+- A word that is no level reads as `locked`, and `emberdoor doctor` reports it.
+- A named level also outweighs the flag of its gate: `secretScan: false` changes nothing once `securityLevels.secrets` is set.
+- A credential in a file is denied at every level.
+- With two state folders, or a team lock, the strictest level of each category holds.
+
+The network rule reads the text of a command. It is not an egress firewall.
 
 ### `learning`
 
@@ -383,6 +416,7 @@ one of these messages per mistake. The probe value is what the generator wrote t
 | `readBeforeWrite` has the wrong type (probe value: `null`) | `config.json: "readBeforeWrite" must be true or false, got null — using the built-in default instead` |
 | `hookTiming` has the wrong type (probe value: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
 | `hookStdin` has the wrong type (probe value: `null`) | `config.json: "hookStdin" must be an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero, got null — using the built-in default instead` |
+| `securityLevels` has the wrong type (probe value: `null`) | `config.json: "securityLevels" must be an object such as { "git": "strict" }, got null: every category is "locked" until it is corrected` |
 | `secretScan` has the wrong type (probe value: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` has the wrong type (probe value: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `defaultBranchCommit` has the wrong type (probe value: `null`) | `config.json: "defaultBranchCommit" must be one of "off", "ask", "deny", got null — using the built-in default instead` |

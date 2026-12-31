@@ -1,7 +1,7 @@
 /**
  * How several configurations that govern the same place become one: per setting, the strictest
  * vote wins (fact-0026). Used for the state folders of nested projects (gatePolicy) and for several
- * state folders at one level (config). Pure, no imports; every input is a validated configuration
+ * state folders at one level (config). Pure; every input is a validated configuration
  * (readConfig), never a raw file.
  *
  * `STRICTEST` has one entry per kernel setting. A setting without one would silently take the value
@@ -9,13 +9,13 @@
  * this table does not. Each entry is associative: merging a level first and the levels after gives
  * the same result as merging everything at once.
  */
+import { strictestLevels } from './level-setting.mjs';
+import { lowestStdin } from './stdin-limits.mjs';
 
 /** M88: the ceilings of `emberdoor tokens --budget`. 5,000 eager tokens is decision D57; 150 is the pre-registered recall figure. */
 export const OVERHEAD_BUDGET = Object.freeze({ eagerTokens: 5000, recallTokens: 150 });
 
 /** A scale id no scale has: lib/scales.mjs resolves an unknown id to the strictest scale. */
-import { lowestStdin } from './stdin-limits.mjs';
-
 const CONFLICTING = 'conflicting-scales';
 
 const lowest = (key) => (cfgs) => Math.min(...cfgs.map((c) => c[key]));
@@ -136,6 +136,7 @@ export const STRICTEST = Object.freeze({
     return { correctionSessions: n.includes(0) ? 0 : Math.max(...n) };
   },
   scale,
+  securityLevels: strictestLevels,
   lateral: (cfgs) => ({ enabled: cfgs.some((c) => c.lateral?.enabled === true) }),
   lateralStrike: highest('lateralStrike', ['off', 'warn', 'block']),
   connectors,

@@ -164,7 +164,9 @@ export const shownJson = (value) => (looksSecret(textsOf(value)) ? NOT_SHOWN : J
  * The secret check of every place that stores text: the write gate, the shell gate, the memory
  * tools. Returns the detector that matched, or null. `cfg` is the governing configuration.
  */
-export const secretIn = (cfg, text) => (cfg.enforcement !== 'off' && cfg.secretScan ? findSecret(text) : null);
+export const secretIn = (cfg, text) => (secretsScanned(cfg) ? findSecret(text) : null);
+/** `secretScan: false` switches the scan off, unless a security level is set for the category (ADR-0005, R6). */
+export const secretsScanned = (cfg) => cfg.enforcement !== 'off' && Boolean(cfg.secretScan || cfg.securityLevels?.secrets !== undefined);
 
 const SECRET_ADVICE =
   'Move the value to an environment variable or a secret manager and reference it by name.\n' +

@@ -26,6 +26,7 @@ import {
   isSwitchboardFile, writeNames, secretExempt, secretIn, secretReason, protectedGlob, protectedReason, switchboardReason, layerReason, isAlwaysAsked,
 } from '../lib/write-rules.mjs';
 import { hardLinkedSettings } from '../lib/settings-link.mjs';
+import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { HOOKS_OFF_WHY, afterTool, settingsHere, switchedOff, textOf } from '../lib/hooks-off.mjs';
 import { UNWATCHED } from '../lib/shell-questions.mjs';
 import { expandHome, hardLinkedSwitchboard, personalLayerHit } from '../lib/config-layers.mjs';
@@ -150,23 +151,43 @@ if (settingsHere({ cwd: sessionCwd })(where.target) === 'file') {
   const after = afterTool(before, ti);
   const off = after === null ? null : switchedOff(before, after);
   if (off) {
+    const at = levelFor(policy, 'hooks-off');
+    if (at?.decision === 'deny') {
+      recordMetric(root, { kind: 'gate_blocked', gate: 'hooks-off', file: rel });
+      decide('PreToolUse', 'deny', `Emberdoor gate \`hooks-off\` blocked this write.\n${HOOKS_OFF_WHY[off](rel)}\n${levelNote(at)}`);
+    }
     recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', file: rel });
     decide('PreToolUse', 'ask', `Emberdoor gate \`hooks-off\`: ${HOOKS_OFF_WHY[off](rel)}\n${UNWATCHED}`);
   }
 }
 
 const hit = protectedGlob(cfg.protectedPaths, names);
+const pathLevel = hit ? levelFor(policy, 'protected-path') : null;
+if (pathLevel?.decision === 'deny') {
+  recordMetric(root, { kind: 'gate_blocked', gate: 'protected-path', file: rel });
+  decide('PreToolUse', 'deny', `${protectedReason({ ...where, hit })}\n${levelNote(pathLevel)}`);
+}
 if (hit && (isAlwaysAsked(hit) || !policyOverride(policy, 'protected-path'))) {
   recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', file: rel });
   decide('PreToolUse', 'ask', protectedReason({ ...where, hit }));
 }
 
-if (cfg.readBeforeWrite !== false && sessionDirName(input.session_id)) {
+// A level set for the category answers instead of the flag (ADR-0005, R5 and R6).
+const unreadLevel = levelFor(policy, 'read-before-write');
+if ((unreadLevel || cfg.readBeforeWrite !== false) && sessionDirName(input.session_id)) {
   // Relative to the session's working directory, as track-read.mjs resolves it.
   const target = path.resolve(sessionCwd, file);
   let exists = false;
   try { exists = fs.statSync(target).isFile(); } catch { /* a new file is never gated */ }
-  if (exists && !isKnownAnywhere(stateRoot, input.session_id, target) && !policyOverride(policy, 'read-before-write')) {
+  if (exists && !isKnownAnywhere(stateRoot, input.session_id, target) && (unreadLevel?.override === false || !policyOverride(policy, 'read-before-write'))) {
+    if (unreadLevel?.decision === 'record') {
+      recordMetric(root, { kind: 'gate_recorded', gate: 'read-before-write', file: rel });
+      noOpinion();
+    }
+    if (unreadLevel?.decision === 'deny') {
+      recordMetric(root, { kind: 'gate_blocked', gate: 'read-before-write', file: rel });
+      decide('PreToolUse', 'deny', `\`${rel}\` already exists and has not been read in this session. Read it first: the write is then allowed.\n${levelNote(unreadLevel)}`);
+    }
     // M100: an Edit replaces only an exact `old_string` the agent supplied, so content it never
     // saw cannot be overwritten by it; the question is worth asking only for a whole-file Write.
     // Such an Edit is a warning in the model's context, recorded as `gate_warned`, never an `ask`.

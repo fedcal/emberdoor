@@ -1,0 +1,580 @@
+{
+  "_comment": "The one table of security levels (docs/adr/0005-security-levels-as-category-decisions.md). lib/security-levels.mjs reads it; the emberdoor security command and its tests print and check it. A row names registered gates only, a level only changes the decision of a gate that exists, and `standard` is what the gates do today.",
+  "schema": "security-levels.v1",
+  "levels": [
+    "relaxed",
+    "standard",
+    "strict",
+    "locked"
+  ],
+  "meaning": {
+    "relaxed": "Emberdoor asks before the dangerous things in this category and blocks nothing above the floors.",
+    "standard": "Emberdoor blocks what destroys work or leaks a credential and asks about what is hard to undo.",
+    "strict": "Standard, and Emberdoor also asks about actions that are usually fine but are how a careless agent does damage.",
+    "locked": "Strict, and what strict asks about is denied, except connector calls, which ask unless they cannot be undone. No override opens anything."
+  },
+  "derivation": {
+    "gate": {
+      "shell": "standard",
+      "git": "standard",
+      "network": "standard",
+      "fileWrites": "standard",
+      "secrets": "standard",
+      "connectors": "standard"
+    },
+    "warn": {
+      "shell": "relaxed",
+      "git": "relaxed",
+      "network": "relaxed",
+      "fileWrites": "standard",
+      "secrets": "standard",
+      "connectors": "standard"
+    }
+  },
+  "categories": [
+    {
+      "id": "shell",
+      "guards": "the working tree, databases and file permissions",
+      "misses": "child processes",
+      "rows": [
+        {
+          "gates": [
+            "rm-recursive-force",
+            "db-drop",
+            "chmod-777"
+          ],
+          "what": "destructive commands",
+          "hook": "guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs"
+            },
+            "strict": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs",
+              "override": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "git",
+      "guards": "history and shared branches",
+      "misses": "run-time text",
+      "rows": [
+        {
+          "gates": [
+            "git-push-force",
+            "git-reset-hard-remote",
+            "git-clean-force",
+            "history-rewrite"
+          ],
+          "what": "commands that lose history",
+          "hook": "guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs"
+            },
+            "strict": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs",
+              "override": false
+            }
+          }
+        },
+        {
+          "gates": [
+            "git-discard-work"
+          ],
+          "what": "throwing away local work",
+          "hook": "guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a script file or a program doing the same thing; a command put together while it runs",
+              "override": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "network",
+      "guards": "code entering the machine unread",
+      "misses": "sockets, DNS",
+      "rows": [
+        {
+          "gates": [
+            "curl-pipe-shell"
+          ],
+          "what": "a download piped to a shell",
+          "hook": "guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a program's own connections, name lookups and uploads: it reads command text only and is not an egress firewall; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a program's own connections, name lookups and uploads: it reads command text only and is not an egress firewall"
+            },
+            "strict": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a program's own connections, name lookups and uploads: it reads command text only and is not an egress firewall"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a program's own connections, name lookups and uploads: it reads command text only and is not an egress firewall",
+              "override": false
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "fileWrites",
+      "guards": "CI, lockfiles, applied migrations and files never read",
+      "misses": "child processes",
+      "rows": [
+        {
+          "gates": [
+            "protected-path"
+          ],
+          "what": "writes to protected paths",
+          "hook": "guard-write, guard-bash",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "a write made by a program the agent starts; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "a write made by a program the agent starts; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "a write made by a program the agent starts; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "a write made by a program the agent starts",
+              "override": false
+            }
+          }
+        },
+        {
+          "gates": [
+            "read-before-write"
+          ],
+          "what": "overwriting an unread file",
+          "hook": "guard-write",
+          "override": true,
+          "levels": {
+            "relaxed": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "a write through the shell"
+            },
+            "standard": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "a write through the shell; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "a write through the shell; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "a write through the shell",
+              "override": false
+            }
+          }
+        },
+        {
+          "gates": [
+            "hooks-off"
+          ],
+          "what": "switching the hooks off",
+          "hook": "guard-write, guard-bash",
+          "override": false,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a person who edits the file; a patch, an archive, a link to the folder or a program that writes the file; --settings given to another session; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a person who edits the file; a patch, an archive, a link to the folder or a program that writes the file; --settings given to another session; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "partial",
+              "limit": "a person who edits the file; a patch, an archive, a link to the folder or a program that writes the file; --settings given to another session; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "partial",
+              "limit": "a person who edits the file; a patch, an archive, a link to the folder or a program that writes the file; --settings given to another session"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "secrets",
+      "guards": "credentials in files",
+      "misses": "unknown shapes",
+      "rows": [
+        {
+          "gates": [
+            "secret:aws-access-key",
+            "secret:aws-secret-key",
+            "secret:github-token",
+            "secret:anthropic-key",
+            "secret:openai-key",
+            "secret:stripe-key",
+            "secret:slack-token",
+            "secret:private-key",
+            "secret:jwt",
+            "secret:connection-string"
+          ],
+          "what": "writing a credential",
+          "hook": "guard-write, guard-bash",
+          "override": false,
+          "levels": {
+            "relaxed": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "a credential whose shape no pattern knows; a write made by a program the agent starts"
+            },
+            "standard": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "a credential whose shape no pattern knows; a write made by a program the agent starts"
+            },
+            "strict": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "a credential whose shape no pattern knows; a write made by a program the agent starts"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "a credential whose shape no pattern knows; a write made by a program the agent starts"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "connectors",
+      "guards": "third parties reached through MCP tools",
+      "misses": "server behaviour",
+      "rows": [
+        {
+          "gates": [
+            "connector"
+          ],
+          "class": "irreversible",
+          "what": "MCP calls that cannot be undone",
+          "hook": "connector-gate",
+          "override": false,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does"
+            }
+          }
+        },
+        {
+          "gates": [
+            "connector"
+          ],
+          "class": "outward",
+          "what": "MCP calls others can see",
+          "hook": "connector-gate",
+          "override": false,
+          "levels": {
+            "relaxed": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "standard": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does; the question becomes a denial in a headless run and for a command a skill injects"
+            },
+            "locked": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does with the call; a tool whose name hides what it does; the question becomes a denial in a headless run and for a command a skill injects"
+            }
+          }
+        },
+        {
+          "gates": [
+            "connector"
+          ],
+          "class": "read-by-name",
+          "what": "MCP calls that only look read-only",
+          "hook": "connector-gate",
+          "override": false,
+          "levels": {
+            "relaxed": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "what the server does behind a name that reads; the same action done with a shell command"
+            },
+            "standard": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "what the server does behind a name that reads; the same action done with a shell command"
+            },
+            "strict": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does behind a name that reads; the same action done with a shell command; the question becomes a denial in a headless run"
+            },
+            "locked": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does behind a name that reads; the same action done with a shell command; the question becomes a denial in a headless run"
+            }
+          }
+        },
+        {
+          "gates": [
+            "connector"
+          ],
+          "class": "read",
+          "what": "MCP calls known to only read",
+          "hook": "connector-gate",
+          "override": false,
+          "levels": {
+            "relaxed": {
+              "decision": "off",
+              "label": "advisory",
+              "limit": "what the server does behind the call; the same action done with a shell command"
+            },
+            "standard": {
+              "decision": "off",
+              "label": "advisory",
+              "limit": "what the server does behind the call; the same action done with a shell command"
+            },
+            "strict": {
+              "decision": "record",
+              "label": "advisory",
+              "limit": "what the server does behind the call; the same action done with a shell command"
+            },
+            "locked": {
+              "decision": "ask",
+              "label": "enforced",
+              "limit": "what the server does behind the call; the same action done with a shell command; the question becomes a denial in a headless run"
+            }
+          }
+        },
+        {
+          "gates": [
+            "connector-approver"
+          ],
+          "when": "no-second-person",
+          "what": "MCP calls with no second person",
+          "hook": "connector-gate",
+          "override": false,
+          "levels": {
+            "relaxed": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "who the approver really is: an attestation is not a proof of identity"
+            },
+            "standard": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "who the approver really is: an attestation is not a proof of identity"
+            },
+            "strict": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "who the approver really is: an attestation is not a proof of identity"
+            },
+            "locked": {
+              "decision": "deny",
+              "label": "enforced",
+              "limit": "who the approver really is: an attestation is not a proof of identity"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "floors": [
+    {
+      "gates": [
+        "emberdoor-config"
+      ],
+      "what": "a tool write to Emberdoor's own configuration",
+      "gate": "ask",
+      "warn": "ask",
+      "off": "ask"
+    },
+    {
+      "gates": [
+        "emberdoor-config-write"
+      ],
+      "what": "a shell write to Emberdoor's own configuration",
+      "gate": "deny",
+      "warn": "ask",
+      "off": "deny"
+    },
+    {
+      "gates": [
+        "unreadable-input"
+      ],
+      "what": "a call the gate cannot read",
+      "gate": "deny",
+      "warn": "deny"
+    },
+    {
+      "gates": [
+        "command-too-long"
+      ],
+      "what": "a command too long to check",
+      "gate": "deny",
+      "warn": "deny",
+      "off": "deny"
+    },
+    {
+      "gates": [
+        "person-decision"
+      ],
+      "what": "a command that records a person's decision",
+      "gate": "ask",
+      "warn": "ask"
+    },
+    {
+      "gates": [
+        "project-folder-removal"
+      ],
+      "what": "removing the folder that holds the project",
+      "gate": "ask",
+      "warn": "ask"
+    },
+    {
+      "gates": [
+        "second-state-folder"
+      ],
+      "what": "a second state folder beside the project's own",
+      "gate": "deny",
+      "warn": "deny"
+    }
+  ],
+  "ownKey": [
+    {
+      "gates": [
+        "verify-before-claiming"
+      ],
+      "key": "verifyOnStop"
+    },
+    {
+      "gates": [
+        "growth-claim-substantiation"
+      ],
+      "key": "growth.claimGuard"
+    },
+    {
+      "gates": [
+        "runtime-unsupported"
+      ],
+      "key": "runtime.unsupported"
+    },
+    {
+      "gates": [
+        "git-commit-default-branch"
+      ],
+      "key": "defaultBranchCommit"
+    }
+  ]
+}

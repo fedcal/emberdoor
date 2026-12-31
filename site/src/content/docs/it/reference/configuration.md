@@ -31,6 +31,7 @@ shell che li scrive. Modifica il file nel tuo editor o in un commit rivisto.
 | `readBeforeWrite` | `boolean` | `true` | true or false | hook guard-write (gate read-before-write) |
 | `hookTiming` | `boolean` | `true` | true or false | ogni hook (evento hook_timing, lib/emberdoor.mjs) |
 | `hookStdin` | `object` | non impostata (gate attivo, nessuna classe di strumenti) | an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero | ogni hook, prima di leggere il suo input ([hookStdin](#hookstdin)); `emberdoor doctor` |
+| `securityLevels` | `object` | non impostata (il livello segue `enforcement`) | `{ "<category>": "relaxed"|"standard"|"strict"|"locked" }`, with the categories `shell`, `git`, `network`, `fileWrites`, `secrets`, `connectors` | hook guard-bash, guard-write e connector-gate, per i gate della categoria ([securityLevels](#securitylevels)); `emberdoor security`, `emberdoor doctor` |
 | `secretScan` | `boolean` | `true` | true or false | hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali) |
 | `verifyOnStop` | `boolean` | `true` | true or false | hook stop-verify e receipt-relay |
 | `defaultBranchCommit` | `string` | `"ask"` | one of "off", "ask", "deny" | hook guard-bash (gate [git-commit-default-branch](/it/reference/gates/git-commit-default-branch/)) |
@@ -110,6 +111,38 @@ Due tetti valgono qualunque cosa scrivi. L'attesa è al massimo metà del timeou
 Claude Code ferma lascia passare la chiamata, e l'input è al massimo 268435456 byte. `emberdoor doctor` dice quando vale un tetto, e
 fallisce su un nome che non è un hook. Un gate di fine turno (`stop-verify`,
 `strike-check`, `subagent-firewall`) al suo limite non dà un parere, quindi i suoi limiti si possono solo alzare. L'hook di `emberdoor-office` non legge la configurazione, quindi i suoi limiti sono fissi.
+
+### `securityLevels`
+
+Un livello per ogni categoria di gate, quando `enforcement` da solo è troppo grossolano. Le categorie sono `shell`, `git`, `network`,
+`fileWrites`, `secrets` e `connectors`.
+
+```json
+{ "securityLevels": { "git": "strict", "connectors": "locked" } }
+```
+
+| Livello | Che cosa significa |
+|---|---|
+| `relaxed` | I comandi distruttivi chiedono conferma invece di essere negati. Alcuni casi vengono solo registrati. |
+| `standard` | Quello che Emberdoor fa senza questa impostazione, con `enforcement: "gate"`. |
+| `strict` | Alcuni casi che prima erano solo registrati ora chiedono conferma. |
+| `locked` | Quello che chiederebbe conferma viene negato, e nessuna deroga lo apre. Le chiamate ai connettori chiedono ancora conferma, salvo quelle che non si possono annullare. |
+
+Il livello di ogni chiave: `securityLevels.shell` copre i comandi distruttivi di shell e database, `securityLevels.git` i comandi che
+riscrivono la storia, perdono lavoro o fanno commit sul ramo predefinito, `securityLevels.network` i download passati a una shell,
+`securityLevels.fileWrites` i percorsi protetti, i file non letti e l'interruttore che spegne gli hook, `securityLevels.secrets` le
+credenziali nel testo scritto, e `securityLevels.connectors` gli strumenti MCP che inviano o che non si possono annullare.
+`emberdoor security --table` stampa la decisione di ogni gate a ogni livello, e `emberdoor security --explain git` dice che cosa sfugge
+a ciascuno.
+
+- Una categoria che non nomini segue `enforcement`. Una categoria che nomini mantiene il suo livello con `enforcement: "warn"`.
+- `enforcement: "off"` spegne tutti i livelli.
+- Una parola che non è un livello vale come `locked`, ed `emberdoor doctor` la segnala.
+- Un livello nominato prevale anche sull'interruttore del suo gate: `secretScan: false` non cambia nulla se `securityLevels.secrets` è impostato.
+- Una credenziale in un file è negata a ogni livello.
+- Con due cartelle di stato, o con un blocco del team, vale il livello più severo di ogni categoria.
+
+La regola sulla rete legge il testo di un comando. Non è un firewall in uscita.
 
 ### `learning`
 
@@ -387,6 +420,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 | `readBeforeWrite` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "readBeforeWrite" must be true or false, got null — using the built-in default instead` |
 | `hookTiming` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "hookTiming" must be true or false, got null — using the built-in default instead` |
 | `hookStdin` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "hookStdin" must be an object of the form { "<hook id>": { "idleMs": 4000, "maxBytes": 8388608 } } with whole numbers above zero, got null — using the built-in default instead` |
+| `securityLevels` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "securityLevels" must be an object such as { "git": "strict" }, got null: every category is "locked" until it is corrected` |
 | `secretScan` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "secretScan" must be true or false, got null — using the built-in default instead` |
 | `verifyOnStop` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "verifyOnStop" must be true or false, got null — using the built-in default instead` |
 | `defaultBranchCommit` ha il tipo sbagliato (valore di prova: `null`) | `config.json: "defaultBranchCommit" must be one of "off", "ask", "deny", got null — using the built-in default instead` |

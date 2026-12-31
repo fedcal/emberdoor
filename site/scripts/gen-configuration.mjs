@@ -46,7 +46,7 @@ const defaults = withConfig(null, (d) => readConfig(d).config);
 const KEYS = ruleKeys();
 const TYPE = {
   indexTokenBudget: 'number', handoffSummaryTokenBudget: 'number', enforcement: 'string', protectedPaths: 'string[]',
-  readBeforeWrite: 'boolean', defaultBranchCommit: 'string', hookTiming: 'boolean', hookStdin: 'object', secretScan: 'boolean', verifyOnStop: 'boolean', memoryRetrieval: 'object',
+  readBeforeWrite: 'boolean', defaultBranchCommit: 'string', hookTiming: 'boolean', hookStdin: 'object', secretScan: 'boolean', securityLevels: 'object', verifyOnStop: 'boolean', memoryRetrieval: 'object',
   tokenBudgets: 'object', scale: 'string', lateral: 'object', lateralStrike: 'string', connectors: 'object', runtime: 'object', diagnose: 'object', learning: 'object', overheadBudget: 'object', verify: 'object', tdd: 'object',
   stacks: 'object',
 };
@@ -66,6 +66,7 @@ const READERS = {
   hookTiming: { files: ['lib/emberdoor.mjs'], en: 'every hook (hook_timing event, lib/emberdoor.mjs)', it: 'ogni hook (evento hook_timing, lib/emberdoor.mjs)' },
   hookStdin: { files: ['lib/emberdoor.mjs'], en: 'every hook, before it reads its input ([hookStdin](#hookstdin)); `emberdoor doctor`', it: 'ogni hook, prima di leggere il suo input ([hookStdin](#hookstdin)); `emberdoor doctor`' },
   secretScan: { files: ['lib/write-rules.mjs'], en: 'guard-write and guard-bash hooks, `memory_write`, `blackboard_write` (the search for credentials)', it: 'hook guard-write e guard-bash, `memory_write`, `blackboard_write` (la ricerca di credenziali)' },
+  securityLevels: { files: ['lib/security-levels.mjs', 'lib/security-view.mjs'], en: 'guard-bash, guard-write and connector-gate hooks, for the gates of the category ([securityLevels](#securitylevels)); `emberdoor security`, `emberdoor doctor`', it: 'hook guard-bash, guard-write e connector-gate, per i gate della categoria ([securityLevels](#securitylevels)); `emberdoor security`, `emberdoor doctor`' },
   memoryRetrieval: { files: ['lib/prompt-recall.mjs', 'mcp/server.mjs'], en: '`maxFacts`: prompt-context hook, `memory_search`. `minScore`: `memory_search` only. `promptMinScore`: prompt-context hook only', it: '`maxFacts`: hook prompt-context, `memory_search`. `minScore`: solo `memory_search`. `promptMinScore`: solo hook prompt-context' },
   tokenBudgets: { files: ['hooks/session-end.mjs'], en: 'session-end hook (warn only)', it: 'hook session-end (solo avviso)' },
   learning: { files: ['hooks/prompt-context.mjs', 'bin/emberdoor.mjs'], en: 'prompt-context hook; `emberdoor memory candidates`', it: 'hook prompt-context; `emberdoor memory candidates`' },
@@ -99,6 +100,7 @@ const ALLOWED = {
   hookTiming: () => expectedOf('hookTiming'),
   hookStdin: () => expectedOf('hookStdin'),
   secretScan: () => expectedOf('secretScan'),
+  securityLevels: () => '`{ "<category>": "relaxed"|"standard"|"strict"|"locked" }`, with the categories `shell`, `git`, `network`, `fileWrites`, `secrets`, `connectors`',
   verifyOnStop: () => expectedOf('verifyOnStop'),
   memoryRetrieval: () => `${expectedOf('memoryRetrieval')}; sub-keys \`maxFacts\` (${memExpected('maxFacts')}), \`minScore\` (${memExpected('minScore')}), \`promptMinScore\` (${memExpected('promptMinScore')})`,
   tokenBudgets: () => '`{ "<wave or workflow>": { "tokens": <positive number>, "mode": "warn", "scope": "wave"|"workflow" } }`',
@@ -124,6 +126,7 @@ const showDefault = (k, lang) => {
   if (k === 'protectedPaths') return `${DEFAULT_PROTECTED_PATHS.length} globs, ${it ? '[elenco sotto](#percorsi-protetti-predefiniti)' : '[listed below](#default-protected-paths)'}`;
   if (k === 'scale') return it ? 'non impostata (si risolve in `solo`)' : 'unset (resolves to `solo`)';
   if (k === 'stacks') return it ? 'non impostata (nessun pacchetto viene eseguito da solo)' : 'unset (no pack runs by itself)';
+  if (k === 'securityLevels') return it ? 'non impostata (il livello segue `enforcement`)' : 'unset (the level follows `enforcement`)';
   if (defaults[k] === undefined) return it ? 'non impostata (gate attivo, nessuna classe di strumenti)' : 'unset (gate on, no custom tool classes)';
   return `\`${JSON.stringify(defaults[k])}\``;
 };

@@ -63,6 +63,7 @@ import { isHookEnd } from '../lib/hook-end.mjs';
 import { gateRuntimeBlock } from '../lib/preflight.mjs';
 import { connectorLayerHit } from '../lib/connector-layer.mjs';
 import { layerReason } from '../lib/write-rules.mjs';
+import { levelFor, levelNote } from '../lib/security-levels.mjs';
 import { loadOutwardTools, classifyTool, compileToolClasses, findApproval, readApprovals } from '../lib/outward-tools.mjs';
 import { toolAliases } from '../lib/names.mjs';
 import { stateFiles, stateName } from '../lib/state-folders.mjs';
@@ -141,11 +142,27 @@ function configurationQuestion(input, policy) {
     : layerReason(hit);
 }
 
-function gate(input, root, cfg, chain) {
+/**
+ * A call the classes let pass, under a level that watches more (ADR-0005, DEC-3): one that only its own name calls a read
+ * is asked at `strict`, one the table or the project calls a read is recorded there, and both are asked at `locked`.
+ */
+function watchedRead(input, policy, v) {
+  if (v?.class !== 'read') return;
+  const at = levelFor(policy, 'connector', { class: v.basis === 'read-word' ? 'read-by-name' : 'read', always: true });
+  const { root } = policy;
+  const tool = input.tool_name.slice(0, 200);
+  if (at?.decision === 'record') recordMetric(root, { kind: 'gate_recorded', gate: 'connector', tool, class: v.class });
+  if (at?.decision !== 'ask') return;
+  recordMetric(root, { kind: 'gate_escalated', gate: 'connector', tool, class: v.class });
+  ask(`Emberdoor connector gate: ${tool} is taken to only read${v.basis === 'read-word' ? ', by its name alone' : ''}.\n${levelNote(at)}`);
+}
+
+function gate(input, policy) {
+  const { root, cfg, chain } = policy;
   const name = input.tool_name;
   const table = loadOutwardTools(TABLE_FILE);
   const v = classifyTool(name, table.table || null, compileToolClasses(cfg.connectors?.toolClasses));
-  if (!v || !v.gated) pass();
+  if (!v || !v.gated) { watchedRead(input, policy, v); pass(); }
 
   const why = v.basis === 'no-table'
     ? `the connector table could not be read (${table.error}), so every connector call is treated as outward`
@@ -155,6 +172,12 @@ function gate(input, root, cfg, chain) {
           : `its operation "${v.operation}" carries a ${v.class === 'irreversible' ? 'no-undo' : 'write or send'} verb`;
   const head = `Emberdoor connector gate (Tier 2): ${name} is classified ${v.class} — ${why}. `
     + 'A third party can observe this call. Confirm it only if you meant it; when it runs, emberdoor-business writes one action-ledger row (tool name and outcome, never its arguments).';
+
+  const at = levelFor(policy, 'connector', { class: v.class });
+  if (at?.decision === 'deny') {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'connector', tool: name.slice(0, 200), class: v.class });
+    decide('PreToolUse', 'deny', `${head}\n${levelNote(at)}`);
+  }
 
   const req = requirements(cfg);
   if (req.distinctApprover) {
@@ -223,13 +246,14 @@ if (runtimeBlock) {
   recordMetric(root, { kind: 'gate_blocked', gate: 'runtime-unsupported', tool: String(input.tool_name || 'mcp').slice(0, 200) });
   decide('PreToolUse', 'deny', runtimeBlock.reason);
 }
-if (cfg.connectors && cfg.connectors.gate === false) pass();
+// A level set for the category is the stricter of the two statements (ADR-0005, R6).
+if (cfg.connectors && cfg.connectors.gate === false && cfg.securityLevels?.connectors === undefined) pass();
 // Fail closed (Hazard H1, 2026-12-05): a call whose tool name cannot be read cannot be
 // classified, and this hook only runs for mcp__ calls. Deny, not ask: an `ask` needs the JSON
 // channel, which a harness sending a foreign payload may not read either.
 if (unreadable) failClosed(root, 'connector-gate', unreadable, input);
 try {
-  gate(input, root, cfg, policy.chain);
+  gate(input, { ...policy, cfg });
 } catch (e) {
   if (isHookEnd(e)) throw e;
   ask(

@@ -120,8 +120,8 @@ const SMUGGLED = [
 ];
 
 /** Well-formed events that are not gate decisions, including kinds that try to look like one. */
-// M100 review F8: additive fields; the fixtures hold no gate_warned and no gate_decision.
-const NO_WARNINGS = Object.freeze({ warned: { total: 0, rules: [], other: 0 }, classifierDecisions: { denied: 0, approved: 0, timeout: 0 } });
+// M100 review F8 and M97: additive fields; the fixtures hold no gate_warned, no gate_recorded and no gate_decision.
+const NO_WARNINGS = Object.freeze({ warned: { total: 0, rules: [], other: 0 }, recorded: { total: 0, rules: [], other: 0 }, classifierDecisions: { denied: 0, approved: 0, timeout: 0 } });
 
 const NOT_GATE = [
   ev(at(20), 'memory_search', undefined, { query: QUERY, hits: 3 }),
@@ -230,7 +230,7 @@ describe('emberdoor gates report: nothing but counts and built-in rule ids leave
     const fixed = new Set(('Emberdoor gates report Counts and rule ids only Nothing is transmitted this reads the local metrics log and prints here '
       + 'rule blocked escalated override-used other total gate events malformed lines whose id is not a built-in The never printed gates that could check times a stop crashed or read its input the transcript They are in table '
       // M100 review F8: the warned count and the auto-mode classifier's decisions.
-      + 'warned auto-mode classifier denied approved timeout').split(' '));
+      + 'warned recorded auto-mode classifier denied approved timeout').split(' '));
     for (const word of stdout.split(/[\s.,]+/).filter(Boolean)) {
       const bare = word.replace(/:$/, '');
       assert.ok(fixed.has(bare) || BUILT_IN_GATES.includes(bare) || /^\d+$/.test(bare), `unexpected word in the output: ${JSON.stringify(word)}`);

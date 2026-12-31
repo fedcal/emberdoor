@@ -31,6 +31,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { foldName } from './fold-name.mjs';
+import { CATEGORY_IDS, levelsUnder } from './level-setting.mjs';
 import { PRODUCT_NAMES, STATE_DIRS } from './names.mjs';
 import { realPlace } from './real-place.mjs';
 import { runGit } from './safe-git.mjs';
@@ -346,7 +347,14 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const union = (a, b) => [...new Set([...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])])];
 
 /** An exempting list loosens the gate it belongs to, so a lock on the gate holds the list as well. */
-const HELD_WITH = Object.freeze({ 'connectors.gate': ['connectors.toolClasses.read', 'connectors.toolClasses.local'] });
+const HELD_WITH = Object.freeze({
+  'connectors.gate': ['connectors.toolClasses.read', 'connectors.toolClasses.local'],
+  // ADR-0005, DEC-9: a level can soften what `enforcement` holds, and a flag what a level holds.
+  enforcement: CATEGORY_IDS.map((id) => `securityLevels.${id}`),
+  'securityLevels.fileWrites': ['readBeforeWrite'],
+  'securityLevels.secrets': ['secretScan'],
+  'securityLevels.connectors': ['connectors.gate', 'connectors.toolClasses.read', 'connectors.toolClasses.local'],
+});
 
 /** Every gate key locked at the team's value: what a team file that cannot be understood stands for. */
 export const lockEveryGate = (registry) => registry.filter((e) => e.kind === 'gate').map((e) => ({ key: e.key, type: 'locked' }));
@@ -382,7 +390,11 @@ export function parseLocks(raw, registry, label = 'config.json') {
     const scalarOrder = entry && entry.kind === 'gate' && (Array.isArray(entry.order) || entry.order === 'smaller' || entry.order === 'scale');
     const validMin = min !== undefined && scalarOrder
       && (Array.isArray(entry.order) ? entry.order.includes(min) : entry.order === 'smaller' ? typeof min === 'number' && Number.isFinite(min) : typeof min === 'string');
-    if (validMin) { locks.push({ key: entry.key, type: 'min', value: min }); continue; }
+    if (validMin) {
+      locks.push({ key: entry.key, type: 'min', value: min });
+      if (entry.key === 'enforcement') locks.push(...Object.entries(levelsUnder(min)).map(([id, value]) => ({ key: `securityLevels.${id}`, type: 'min', value })));
+      continue;
+    }
     issues.push(`${label}: the lock on "${written}" must be "locked"${scalarOrder ? ' or { "min": VALUE } with a value the key accepts' : ''}, got ${JSON.stringify(value)}: it reads as "locked"`);
     locks.push(...keys.map((key) => ({ key, type: 'locked' })));
   }

@@ -39,6 +39,7 @@ const made = [];
 after(() => { for (const d of made) fs.rmSync(d, { recursive: true, force: true }); });
 
 const LOOSE = {
+  securityLevels: { git: 'relaxed', secrets: 'relaxed' },
   enforcement: 'off', secretScan: false, readBeforeWrite: false, defaultBranchCommit: 'off', verifyOnStop: false, protectedPaths: [],
   indexTokenBudget: 90000, handoffSummaryTokenBudget: 90000, lateral: { enabled: false }, lateralStrike: 'off',
   memoryRetrieval: { maxFacts: 90, minScore: 0, promptMinScore: 0 }, tokenBudgets: { audit: { tokens: 900000 } },
@@ -48,6 +49,7 @@ const LOOSE = {
   tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
 };
 const STRICT = {
+  securityLevels: { git: 'locked', connectors: 'strict' },
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, defaultBranchCommit: 'deny', verifyOnStop: true, protectedPaths: ['only/here/**'],
   indexTokenBudget: 100, handoffSummaryTokenBudget: 50, lateral: { enabled: true }, lateralStrike: 'block',
   memoryRetrieval: { maxFacts: 1, minScore: 5, promptMinScore: 9 }, tokenBudgets: { audit: { tokens: 10 } },
@@ -56,7 +58,8 @@ const STRICT = {
   verify: { gate: 'receipt', refuse: 'claims', unrecognised: 'claim', subagents: true, profiles: { test: ['npm test'] }, claims: { done: ['test'] } },
   tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
 };
-const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask' };
+const MIXED = {
+  securityLevels: { git: 'strict', shell: 'relaxed' }, ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask' };
 
 /** What a state folder can look like on disk. `other` is the sibling folder's name. */
 const SHAPES = {
@@ -90,6 +93,9 @@ const subset = (a, b) => (a || []).every((x) => (b || []).includes(x));
 const rank = (order, v) => (order.indexOf(v) === -1 ? order.length - 1 : order.indexOf(v));
 const notLower = (...order) => (pair, one) => rank(order, pair) >= rank(order, one);
 const stillOn = (pair, one) => one === false || pair !== false;
+const LEVELS = ['relaxed', 'standard', 'strict', 'locked'];
+/** The level a category has in one configuration: the one it sets, else what `enforcement` gives it. */
+const levelIn = (cfg, id) => cfg.securityLevels?.[id] ?? (cfg.enforcement === 'warn' && ['shell', 'git', 'network'].includes(id) ? 'relaxed' : 'standard');
 const classes = (c, cls) => c?.toolClasses?.[cls] || [];
 
 /** The kinds of command that back a claim of this kind. */
@@ -124,6 +130,11 @@ const AT_LEAST = {
     && ['read', 'local'].every((c) => subset(classes(pair, c), classes(one, c)))
     && ['outward', 'irreversible'].every((c) => subset(classes(one, c), classes(pair, c))),
   runtime: notLowerIn('unsupported', 'warn', 'block'),
+  // No level applies under `enforcement: "off"`.
+  securityLevels: (pair, one, all, alone) => alone.enforcement === 'off'
+    || ['shell', 'git', 'network', 'fileWrites', 'secrets', 'connectors'].every((id) => notLower(...LEVELS)(levelIn(all, id), levelIn(alone, id))),
+  // The lowest limit of the two; a hook that only one folder names keeps that folder's.
+  hookStdin: (pair, one) => Object.entries(one ?? {}).every(([id, limits]) => Object.entries(limits).every(([k, v]) => pair[id][k] <= v)),
   // A pack runs the project's own tools: only one that each folder names.
   stacks: (pair, one) => subset(pair?.packs, one?.packs),
   // Recording and printing: the pair never records or prints more than one folder allows.
@@ -150,7 +161,7 @@ describe('no combination of two state folders is looser than either of them', ()
             const views = [[config(pair), config(one)], [gatePolicy(pair).cfg, gatePolicy(one).cfg]];
             for (const [p, o] of views) {
               for (const key of KERNEL_CONFIG_KEYS) {
-                assert.ok(AT_LEAST[key](p[key], o[key]), `${key}: the pair has ${JSON.stringify(p[key])}, ${name} alone has ${JSON.stringify(o[key])}`);
+                assert.ok(AT_LEAST[key](p[key], o[key], p, o), `${key}: the pair has ${JSON.stringify(p[key])}, ${name} alone has ${JSON.stringify(o[key])}`);
               }
             }
           }

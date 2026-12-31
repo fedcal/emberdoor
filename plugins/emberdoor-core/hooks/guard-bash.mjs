@@ -69,7 +69,8 @@ import { startBudget, step } from '../lib/judge-budget.mjs';
 import { everyCommand, onlyPrints } from '../lib/run-options.mjs';
 import { decideCall, decideReason } from '../lib/decide-call.mjs';
 import { onlyCommits } from '../lib/only-reads.mjs';
-import { COMMIT, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
+import { levelFor, levelNote } from '../lib/security-levels.mjs';
+import { COMMIT, DISCARD, NOT_TOLD, REMOVAL, UNWATCHED, shellQuestions } from '../lib/shell-questions.mjs';
 
 // bash executes `r\m -rf x` as `rm -rf x`, so the escapes come out before anything matches.
 const unescape = (cmd) => cmd.replace(/\\(?=[A-Za-z])/g, '');
@@ -290,12 +291,14 @@ const overrideHint = (gate) =>
 // identifier's alphabet and length, so a skill cannot smuggle instructions in through its name.
 const skillName = (raw) => String(raw ?? '').replace(/[^\w:.-]/g, '').slice(0, SKILL_NAME_MAX) || 'unnamed';
 
-const blockReason = (rule, fromSkill, skill, warn) => {
+/** `at`: what the project's security level says of the rule (lib/security-levels.mjs), or null. */
+const blockReason = (rule, fromSkill, skill, warn, at = null) => {
   const head = fromSkill
     ? `Emberdoor gate \`${rule.id}\` blocked a shell command that skill \`${skill}\` injected while loading.`
     : `Emberdoor gate \`${rule.id}\` blocked this command.`;
-  const warnNote = fromSkill && warn ? `\n${WARN_CANNOT_PROMPT}` : '';
+  const warnNote = fromSkill && warn ? `\n${at ? CANNOT_PROMPT : WARN_CANNOT_PROMPT}` : '';
   if (NEVER_OVERRIDABLE.has(rule.id)) return `${head}\n${rule.why}${warnNote}\n${NO_OVERRIDE}`;
+  if (at && !at.override) return `${head}\n${rule.why}${warnNote}\n${levelNote(at)}`;
   return `${head}\n${rule.why}${warnNote}\n\n${overrideHint(rule.id)}`;
 };
 
@@ -447,12 +450,14 @@ if (second) {
 function protectedQuestion() {
   // An override covers all but the files that are always asked, written by name or held. What was not judged whole
   // is asked all the same: nothing says which file the override would let through.
-  const covered = Boolean(policyOverride(policy, 'protected-path'));
+  const at = levelFor(policy, 'protected-path');
+  const covered = at?.override !== false && Boolean(policyOverride(policy, 'protected-path'));
   const left = [protectedWrite, heldWrite].filter((w) => w && (!covered || noOverride(w.hit)));
   if (!left.length && !uncheckedWrite) return null;
   const asked = strictest(left);
   const always = noOverride(asked?.hit);
-  recordMetric(root, { kind: 'gate_escalated', gate: 'protected-path', tool, ...(asked === protectedWrite && asked && { file: asked.rel }), ...skillFields });
+  const denied = at?.decision === 'deny';
+  recordMetric(root, { kind: denied ? 'gate_blocked' : 'gate_escalated', gate: 'protected-path', tool, ...(asked === protectedWrite && asked && { file: asked.rel }), ...skillFields });
   const why = asked?.possible
     ? `This shell command writes to a file whose name cannot be told before it runs, and it can be a protected one: ${protectedReason(asked)}\nWrite the file's name out in the command, or confirm that it is another file.`
     : asked && asked === protectedWrite
@@ -460,6 +465,7 @@ function protectedQuestion() {
     : asked && (always || !uncheckedWrite)
       ? `This shell command writes to a file whose name cannot be told before it runs, and it holds the name of a protected one: \`${asked.name}\`. Write the file's name out in the command, or confirm that it is another file.`
       : UNCHECKED_WRITE;
+  if (denied) decide('PreToolUse', 'deny', `Emberdoor gate \`protected-path\` blocked this command.\n${why}\n${levelNote(at)}`);
   return { gate: 'protected-path', why, wayOut: always || uncheckedWrite ? null : overrideHint('protected-path') };
 }
 
@@ -481,8 +487,13 @@ function hooksOffQuestion() {
     return off ? [{ off, rel }] : [];
   });
   if (!first) return null;
-  recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', tool, file: first.rel, ...skillFields });
+  const at = levelFor(policy, 'hooks-off');
   const why = HOOKS_OFF_WHY[first.off](first.rel);
+  if (at?.decision === 'deny') {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'hooks-off', tool, file: first.rel, ...skillFields });
+    decide('PreToolUse', 'deny', `Emberdoor gate \`hooks-off\` blocked this command.\n${why}\n${levelNote(at)}`);
+  }
+  recordMetric(root, { kind: 'gate_escalated', gate: 'hooks-off', tool, file: first.rel, ...skillFields });
   return { gate: 'hooks-off', why: fromSkill ? why : `${why}\n${UNWATCHED}`, wayOut: null };
 }
 
@@ -492,13 +503,15 @@ const work = shellQuestions(text, { cwd: sessionCwd, roots: [...new Set([...poli
 /** The questions about ordinary work that no override covers. A commit that the project denies ends the run. */
 function workQuestions() {
   return work.questions.flatMap((question) => {
-    const { gate, why, level } = question;
-    const override = gate === REMOVAL ? null : policyOverride(policy, gate);
+    const { gate, why } = question;
+    const at = gate === DISCARD ? levelFor(policy, gate) : null;
+    const level = at?.decision ?? question.level;
+    const override = gate === REMOVAL || at?.override === false ? null : policyOverride(policy, gate);
     if (override) { recordMetric(root, { kind: 'gate_override_used', gate: question.gate, reason: override.reason }); return []; }
     const wayOut = gate === REMOVAL ? 'This rule has no override: the folder holds the files that decide which rules can be overridden.' : overrideHint(gate);
     if (level === 'deny') {
       recordMetric(root, { kind: 'gate_blocked', gate: question.gate, tool, ...skillFields });
-      decide('PreToolUse', 'deny', `Emberdoor gate \`${gate}\` blocked this command, as this project's \`defaultBranchCommit\` says.\n${why}\n\n${wayOut}`);
+      decide('PreToolUse', 'deny', `Emberdoor gate \`${gate}\` blocked this command${at ? '.' : ', as this project\'s \`defaultBranchCommit\` says.'}\n${why}\n\n${at ? levelNote(at) : wayOut}`);
     }
     recordMetric(root, { kind: 'gate_escalated', gate: question.gate, tool, ...skillFields });
     return [{ gate, why: fromSkill ? why : `${why}\n${UNWATCHED}`, wayOut }];
@@ -539,9 +552,9 @@ if (!configHit && layerVerdict(text, 'all') === UNCHECKED) {
 // What the layer rule adds to the one above. A rule that answers the same command under its own name speaks first, and
 // an override of that rule lifts that rule alone: this one still answers after it.
 const layerHit = !configHit && layerVerdict(text, 'all') === true;
-const refuse = (rule, asks) => {
+const refuse = (rule, asks, at = null) => {
   recordMetric(root, { kind: 'gate_blocked', gate: rule.id, tool, ...skillFields });
-  const reason = blockReason(rule, fromSkill, skill, asks);
+  const reason = blockReason(rule, fromSkill, skill, asks, at);
   // Softened to a question: whatever else the command does is asked in the same one.
   if (asks && !fromSkill) escalate(reason);
   decide('PreToolUse', 'deny', reason);
@@ -554,14 +567,15 @@ if (mentionOnly && !configHit) {
 for (const rule of mentionOnly ? [CONFIG_RULE] : RULES) {
   const hit = rule === CONFIG_RULE ? configHit : hits(rule);
   if (!hit) continue;
-  const override = NEVER_OVERRIDABLE.has(rule.id) ? null : policyOverride(policy, rule.id);
+  const at = levelFor(policy, rule.id);
+  const override = NEVER_OVERRIDABLE.has(rule.id) || at?.override === false ? null : policyOverride(policy, rule.id);
   if (override) {
     recordMetric(root, { kind: 'gate_override_used', gate: rule.id, reason: override.reason });
     // The override covers this rule only: the rules after it, and a protected write in the same
     // command, still answer.
     continue;
   }
-  refuse(rule, warn);
+  refuse(rule, at ? at.decision === 'ask' : warn, at);
 }
 if (layerHit) refuse(CONFIG_RULE, warn);
 finish();

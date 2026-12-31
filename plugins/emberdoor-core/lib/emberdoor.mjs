@@ -16,13 +16,14 @@ import { LOCAL_FILE, parseLocks, resolveLayers } from './config-layers.mjs';
 import { applyLayers as applyTo } from './layer-apply.mjs';
 import { holdNote, rememberHolds, setLayerSession } from './layer-session.mjs';
 import { envValue } from './names.mjs';
+import { readLevels } from './level-setting.mjs';
 import { HOOK_STDIN_RULE, stdinLimitsOf } from './stdin-limits.mjs';
 import { NEW_STATE_DIR, hasState, stateBase, stateFiles } from './state-folders.mjs';
 import { OVERHEAD_BUDGET, strictest } from './strictest.mjs';
 import { fileURLToPath } from 'node:url';
 import crypto from 'node:crypto';
 import { safeWrite, safeAppend, safeMkdir, checkWritable, refusedWrites, readPlain, readInside, realInside } from './safe-write.mjs';
-import { looksSecret, secretIn, secretReason, shown, shownJson, textsOf } from './write-rules.mjs';
+import { looksSecret, secretIn, secretsScanned, secretReason, shown, shownJson, textsOf } from './write-rules.mjs';
 
 /* ------------------------------------------------------------------ paths */
 
@@ -87,7 +88,7 @@ export function policyChain(cwd) {
 }
 
 /** The settings every governing project level votes on; the others are the nearest level's own. */
-const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale'];
+const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBeforeWrite', 'defaultBranchCommit', 'connectors', 'runtime', 'scale', 'securityLevels'];
 
 /**
  * What a gate enforces at `cwd`: `{ root, top, chain, cfg }`, or null when no `.emberdoor/` governs
@@ -110,6 +111,7 @@ const GATE_SETTINGS = ['enforcement', 'protectedPaths', 'secretScan', 'readBefor
  *  - `scale`: the one value set, or, when two configs set different scales, an id no scale has,
  *    which lib/scales.mjs resolves to the strictest.
  *  - `defaultBranchCommit`: `deny` over `ask` over `off`.
+ *  - `securityLevels`: the strictest level of each category that one of them sets (lib/level-setting.mjs).
  *  - `runtime.unsupported`: `block` when ANY vote is `block` (lib/preflight.mjs).
  *  - overrides and approvals: see policyOverride() and policyApproval(): an entry counts only when
  *    EVERY governing `.emberdoor/` has it active.
@@ -129,7 +131,12 @@ export function gatePolicy(cwd, opts = {}) {
   const { root, merged } = teamPosition(chain);
   const applied = applyLayers(merged, chain, { root, ...opts });
   rememberHolds(applied.held);
-  return { root, top: chain[chain.length - 1], chain, cfg: applied.config };
+  const policy = { root, top: chain[chain.length - 1], chain, cfg: applied.config };
+  if (!applied.config.securityLevels) return policy;
+  // R5 of ADR-0005: a flag a person wrote as `true` holds its gate. The default is `true` as well, so only the files can tell.
+  const wrote = (set) => set?.readBeforeWrite === true;
+  const pinned = chain.some((d) => teamFiles(d).some((t) => wrote(t.set))) || applied.layers.some((l) => wrote(l.values));
+  return { ...policy, pinned: pinned ? ['readBeforeWrite'] : [] };
 }
 
 /** The team position of a chain of governing directories: `{ root, merged }` (fact-0026). */
@@ -317,6 +324,7 @@ const CONFIG_RULES = {
   readBeforeWrite: bool,
   hookTiming: bool,
   hookStdin: HOOK_STDIN_RULE,
+  securityLevels: { check: isPlainObject, expected: 'an object { "shell"|"git"|"network"|"fileWrites"|"secrets"|"connectors": "relaxed"|"standard"|"strict"|"locked" }' },
   secretScan: bool,
   verifyOnStop: bool,
   defaultBranchCommit: { check: (v) => ['off', 'ask', 'deny'].includes(v), expected: 'one of "off", "ask", "deny"' },
@@ -473,6 +481,13 @@ function checkConfigObject(raw, { label, pluginIssues = null, team = false }) {
       set.tokenBudgets = v.budgets;
       issues.push(...v.issues);
       if (v.issues.length) rejected.push(key);
+      continue;
+    }
+    if (key === 'securityLevels') {
+      // Never the default instead: a level that cannot be read is the strictest one (ADR-0005, R9).
+      const levels = readLevels(value, shownJson);
+      set.securityLevels = levels.value;
+      issues.push(...levels.issues.map((issue) => `${label}: ${issue}`));
       continue;
     }
     const rule = ownRule(CONFIG_RULES, key);
@@ -819,7 +834,7 @@ function withFactLock(root, p, fn) {
 /** Whether the write gate looks for credentials in this project. */
 export function scansSecrets(root) {
   const cfg = gatePolicy(root)?.cfg ?? config(root);
-  return cfg.enforcement !== 'off' && Boolean(cfg.secretScan);
+  return secretsScanned(cfg);
 }
 
 /**

@@ -1,6 +1,6 @@
 /**
  * The key registry: every setting the kernel reads from the configuration, as a dotted leaf, with
- * its kind and what "stricter" means for it (ROADMAP M95, ADR-0006 K3 and K4). No imports.
+ * its kind and what "stricter" means for it (ROADMAP M95, ADR-0006 K3 and K4).
  *
  * The kind does not change precedence. It decides two things only: what a team lock means for the
  * key, and whether a personal value that differs from the team's is called "loosened".
@@ -11,7 +11,7 @@
  *   kind "preference"  no order. A lock fixes the value.
  *
  * `order` is one of:
- *   an array            the values from loosest to strictest
+ *   an array            the values from loosest to strictest; an absent value counts as `absent`, when named
  *   "true"              true is stricter than false; an absent value counts as `absent`
  *   "smaller"           a smaller number is stricter
  *   "scale"             later in the scale order is stricter; an unknown id ranks strictest
@@ -22,6 +22,7 @@
  * commands that print the configuration add them with pluginKeyEntries(). The hooks do not load
  * them: a key outside this registry still follows the layer precedence, and a lock fixes it.
  */
+import { CATEGORY_IDS, LEVEL_ORDER } from './level-setting.mjs';
 
 const gate = (key, order, extra = {}) => Object.freeze({ key, kind: 'gate', order, ...extra });
 const preference = (key, extra = {}) => Object.freeze({ key, kind: 'preference', order: null, ...extra });
@@ -51,6 +52,8 @@ export const KERNEL_KEYS = Object.freeze([
   gate('overheadBudget.eagerTokens', 'smaller'),
   gate('overheadBudget.recallTokens', 'smaller'),
   gate('scale', 'scale'),
+  // ADR-0005: a category with no level of its own has the one `enforcement` gives it, never above `standard`.
+  ...CATEGORY_IDS.map((id) => gate(`securityLevels.${id}`, LEVEL_ORDER, { absent: 'standard' })),
   gate('protectedPaths', 'more-entries'),
   gate('connectors.toolClasses.outward', 'more-entries'),
   gate('connectors.toolClasses.irreversible', 'more-entries'),
@@ -134,7 +137,7 @@ export function compareStrictness(entry, a, b, ctx = {}) {
   const sign = (x, y) => (x > y ? 1 : x < y ? -1 : 0);
   if (Array.isArray(order)) {
     // A value outside the list cannot be ranked: it counts as the strictest, so it never passes a floor unseen.
-    const rank = (v) => (order.includes(v) ? order.indexOf(v) : order.length);
+    const rank = (v) => (v === undefined && entry.absent ? order.indexOf(entry.absent) : order.includes(v) ? order.indexOf(v) : order.length);
     return sign(rank(a), rank(b));
   }
   if (order === 'true') {
