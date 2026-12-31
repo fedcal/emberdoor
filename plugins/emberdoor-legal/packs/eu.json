@@ -79,6 +79,12 @@
         "note": "Read by software for eu-dora-ict-risk, eu-dora-third-party and eu-dora-resilience-testing: Art. 2, 16, 24 to 26, 28, 30 and 64; of Art. 5 to 15, 27 and 29 the opening paragraphs. No amendment was found."
       },
       {
+        "instrument": "DORA — Regulation (EU) 2022/2554 (CELEX 32022R2554), read again",
+        "url": "https://publications.europa.eu/resource/celex/32022R2554",
+        "checkedOn": "2026-12-31",
+        "note": "Read by software for eu-dora-ict-risk, eu-dora-third-party and eu-dora-resilience-testing: Art. 2, 5 to 16, 24 to 30 and 64, every paragraph. The technical standards that the Commission adopts under Art. 15, 16, 26, 28 and 30 were not read."
+      },
+      {
         "instrument": "Cyber Resilience Act — Regulation (EU) 2024/2847 (CELEX 32024R2847)",
         "url": "https://publications.europa.eu/resource/celex/32024R2847",
         "checkedOn": "2026-12-24",
@@ -932,7 +938,7 @@
       "controlId": "eu-dora-ict-risk",
       "theme": "resilience",
       "instrument": "DORA (Regulation (EU) 2022/2554) Art. 5 to 16 — ICT risk management framework",
-      "requirement": "Financial entities maintain an internal governance and control framework for ICT risk, covering identification of ICT-supported business functions, protection and prevention, detection, response and recovery, learning and evolving, and communication (Art. 5 to 15). Exceptions: the entities listed in Art. 16(1), such as small and non-interconnected investment firms and exempted payment and electronic money institutions, follow the simplified framework of Art. 16 instead; microenterprises are released from some of the duties, each named in its article. In scope are the financial entities of Art. 2(1), less those Art. 2(3) excludes, such as insurance intermediaries that are micro, small or medium-sized enterprises. Applies since 17 January 2025 (Art. 64).",
+      "requirement": "Financial entities maintain an internal governance and control framework for ICT risk, covering identification of ICT-supported business functions, protection and prevention, detection, response and recovery, learning and evolving, and communication (Art. 5 to 15). The management body approves and oversees it, and bears the ultimate responsibility (Art. 5(2)). The framework is reviewed at least once a year, periodically in a microenterprise, and after each major ICT-related incident (Art. 6(5)); the plans for continuity, response and recovery are tested at least once a year, and after a substantive change to the systems behind critical or important functions (Art. 11(6)). Exceptions: the entities listed in Art. 16(1), such as small and non-interconnected investment firms and exempted payment and electronic money institutions, follow the simplified framework of Art. 16 instead; microenterprises are released from some of the duties, each named in its article. In scope are the financial entities of Art. 2(1), less those Art. 2(3) excludes, such as insurance intermediaries that are micro, small or medium-sized enterprises. Applies since 17 January 2025 (Art. 64).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -949,7 +955,7 @@
         "ask: is the organisation a financial entity, or an ICT third-party provider to one"
       ],
       "severity": "critical",
-      "checkedOn": "2026-12-24",
+      "checkedOn": "2026-12-31",
       "source": "https://publications.europa.eu/resource/celex/32022R2554",
       "normative": "requirement",
       "repoObservable": "partial"
@@ -958,7 +964,7 @@
       "controlId": "eu-dora-third-party",
       "theme": "governance",
       "instrument": "DORA (Regulation (EU) 2022/2554) Art. 28 to 30 — management of ICT third-party risk and register of information",
-      "requirement": "Financial entities keep a register of information on all contractual arrangements with ICT third-party service providers (Art. 28(3)). Every such contract states the elements of Art. 30(2), among them the services, whether subcontracting of a critical or important function is allowed and on what conditions, the locations, data protection, the return of data, service levels, help in an incident, cooperation with authorities and termination. Only contracts for services that support critical or important functions must also state the elements of Art. 30(3), among them rights of access, inspection and audit, and exit strategies; there a microenterprise may agree that an independent third party exercises the audit rights. A strategy on ICT third-party risk is required except of microenterprises and of the entities of Art. 16(1) (Art. 28(2)). Applies since 17 January 2025 (Art. 64).",
+      "requirement": "Financial entities keep a register of information on all contractual arrangements with ICT third-party service providers (Art. 28(3)). Every such contract states the elements of Art. 30(2), among them the services, whether subcontracting of a critical or important function is allowed and on what conditions, the locations, data protection, the return of data, service levels, help in an incident, cooperation with authorities and termination. Only contracts for services that support critical or important functions must also state the elements of Art. 30(3), among them rights of access, inspection and audit, and exit strategies; there a microenterprise may agree that an independent third party exercises the audit rights. Before a contract for such a function, the entity weighs whether the provider would be hard to replace, how much already rests on the same or connected providers, subcontracting, and the law of a third country (Art. 29). A strategy on ICT third-party risk is required except of microenterprises and of the entities of Art. 16(1) (Art. 28(2)). Applies since 17 January 2025 (Art. 64).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -975,7 +981,7 @@
         "config: the actual list of cloud and SaaS dependencies in production"
       ],
       "severity": "high",
-      "checkedOn": "2026-12-24",
+      "checkedOn": "2026-12-31",
       "source": "https://publications.europa.eu/resource/celex/32022R2554",
       "normative": "requirement",
       "repoObservable": "partial"
@@ -984,7 +990,7 @@
       "controlId": "eu-dora-resilience-testing",
       "theme": "resilience",
       "instrument": "DORA (Regulation (EU) 2022/2554) Art. 24 to 27 — digital operational resilience testing",
-      "requirement": "Financial entities other than microenterprises establish a resilience testing programme, proportionate to size and risk profile (Art. 24(1)), with appropriate tests such as vulnerability assessments and scenario-based tests (Art. 25(1)). Microenterprises need no such programme but still perform the tests, with a risk-based approach (Art. 25(3)). The entities the authority identifies carry out threat-led penetration testing at least every three years, a frequency the authority may ask them to reduce or increase; microenterprises and the entities of Art. 16(1) are excepted from it (Art. 26(1)). Applies since 17 January 2025 (Art. 64).",
+      "requirement": "Financial entities other than microenterprises establish a resilience testing programme, proportionate to size and risk profile (Art. 24(1)), with appropriate tests such as vulnerability assessments and scenario-based tests (Art. 25(1)). The programme tests, at least once a year, every ICT system and application that supports a critical or important function (Art. 24(6)). Microenterprises need no such programme but still perform the tests, with a risk-based approach (Art. 25(3)). The entities the authority identifies carry out threat-led penetration testing at least every three years, a frequency the authority may ask them to reduce or increase; microenterprises and the entities of Art. 16(1) are excepted from it (Art. 26(1)). Its testers meet the conditions of Art. 27(1); internal ones also need the approval of the authority (Art. 27(2)), and significant credit institutions use external ones only (Art. 26(8)). Applies since 17 January 2025 (Art. 64).",
       "appliesWhen": {
         "allOf": [
           "markets.eu"
@@ -1001,7 +1007,7 @@
         "ask: has the authority identified the entity for threat-led penetration testing, and at what frequency"
       ],
       "severity": "high",
-      "checkedOn": "2026-12-24",
+      "checkedOn": "2026-12-31",
       "source": "https://publications.europa.eu/resource/celex/32022R2554",
       "normative": "requirement",
       "repoObservable": "partial"
