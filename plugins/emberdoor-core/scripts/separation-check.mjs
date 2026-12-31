@@ -18,7 +18,7 @@ import { brief, isFilled, isObject } from '../lib/register-values.mjs';
 const LEVELS = ['critical', 'high', 'medium', 'low', 'info'];
 const unread = (s) => { console.error(`could not measure: ${brief(s)}`); return 2; };
 const parse = (file) => JSON.parse(readText(file).replace(/^\uFEFF/, ''));
-/** "emberdoor-risk:analyst" and "analyst" are one agent. */
+/** An agent is the same with and without the name of its plugin in front. */
 const agent = (name) => String(name).trim().toLowerCase().split(':').pop();
 
 function artifacts(folder) {
