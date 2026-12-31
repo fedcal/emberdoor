@@ -42,13 +42,27 @@ Le scelte stanno in `.emberdoor/config.json`:
 ```json
 { "games": {
     "engine": "/percorso/di/godot",
-    "run": { "frames": 600, "endMarker": "GAME REACHED END" }
+    "run": { "frames": 600, "fps": 60, "endMarker": "GAME REACHED END" }
 } }
 ```
 
 Il **segnale di fine** (`endMarker`) è una riga che il gioco scrive quando è arrivato al punto che
 interessa. Non ha un valore predefinito, perché Godot non scrive una riga propria quando si ferma al
 fotogramma richiesto (visto con la 4.8 su Linux).
+
+La riga la aggiungi tu: Emberdoor non mette nessun file nel tuo gioco. Un buon punto è dopo che il primo livello è stato
+caricato e ha girato per un po', nello script della scena che si avvia:
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+	# your own lines, for example the ones that load the first level
+	await get_tree().create_timer(5.0).timeout
+	print("GAME REACHED END")
+```
+
+Con `fps` a 60, cinque secondi sono 300 fotogrammi, quindi 600 bastano. Se il gioco finisce prima della riga, il risultato è 2.
 
 **Il primo avvio richiede una persona.** Aprire un progetto ne esegue il codice. Nel proprio
 terminale:

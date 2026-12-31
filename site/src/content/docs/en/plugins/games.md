@@ -41,13 +41,27 @@ You choose, in `.emberdoor/config.json`:
 ```json
 { "games": {
     "engine": "/path/to/godot",
-    "run": { "frames": 600, "endMarker": "GAME REACHED END" }
+    "run": { "frames": 600, "fps": 60, "endMarker": "GAME REACHED END" }
 } }
 ```
 
 The **end marker** is a line your game prints when it has reached the point you care about. There is
 no default, because Godot prints no line of its own when it stops at the requested frame (seen with 4.8 on
 Linux).
+
+You add that line yourself: Emberdoor puts no file in your game. A good place is after the first level has loaded
+and has run for a while, in the script of the scene that starts:
+
+```gdscript
+extends Node
+
+func _ready() -> void:
+	# your own lines, for example the ones that load the first level
+	await get_tree().create_timer(5.0).timeout
+	print("GAME REACHED END")
+```
+
+With `fps` at 60, five seconds are 300 frames, so 600 are enough. If the game ends before the line, the result is 2.
 
 **The first run needs a person.** Opening a project runs its code. In your own terminal:
 

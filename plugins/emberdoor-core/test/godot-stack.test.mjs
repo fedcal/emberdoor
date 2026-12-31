@@ -147,4 +147,17 @@ describe('a Godot project', () => {
     assert.match(outputVerdict({ runner: 'gut' }, half.output, data).problem, /failed package or test file/);
     assert.match(outputVerdict({ runner: 'gut' }, runs['gut: asserts nothing'].output, data).problem, /every test was skipped/);
   });
+
+  // files-trial.mjs runs the example of the skill on the real engine, so the pages have to show that one.
+  test('both pages show the end marker with the example of the skill, and the settings that reach it', () => {
+    const near = (rel) => fs.readFileSync(new URL(`../../../${rel}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const example = (text) => /```gdscript\n([\s\S]*?)```/.exec(text)?.[1];
+    const shown = example(near('plugins/emberdoor-games/skills/verify-game/SKILL.md'));
+    assert.match(shown, /print\("GAME REACHED END"\)/);
+    for (const lang of ['en', 'it']) {
+      const page = near(`site/src/content/docs/${lang}/plugins/games.md`);
+      assert.equal(example(page), shown, lang);
+      assert.match(page, /"run": \{ "frames": 600, "fps": 60, "endMarker": "GAME REACHED END" \}/, lang);
+    }
+  });
 });
