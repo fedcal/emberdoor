@@ -43,6 +43,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   site files that name them. In a project of reStructuredText the skills write their documents in it. reStructuredText
   tables, quotes, comments and field lists are converted too, and a numbered title after a list no longer leaves the
   document as it was.
+- **`emberdoor bench inventory --files <n>`** prints the time, the peak memory and the size of an inventory. With
+  `inventory.maxFiles`, a build that stops at the limit is marked partial and lists what it left out.
 - **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
   small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
   project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files

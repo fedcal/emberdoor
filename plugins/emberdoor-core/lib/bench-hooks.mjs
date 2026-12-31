@@ -16,6 +16,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { benchInventory, INVENTORY_USAGE } from './bench-inventory.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const HOOKS = path.join(HERE, '..', 'hooks');
@@ -165,7 +166,7 @@ export function spread(runs) {
  * Create `file` and write `text`; false when it exists (a link included, dangling or not). `wx` is
  * O_CREAT|O_EXCL, which never follows a link; O_NOFOLLOW is added where the platform has it.
  */
-function writeNew(file, text, force = false) {
+export function writeNew(file, text, force = false) {
   let fd;
   try {
     // --force replaces a regular file; a link is still refused (lstat, then O_NOFOLLOW on open).
@@ -180,10 +181,10 @@ function writeNew(file, text, force = false) {
   return true;
 }
 
-const intArg = (v, lo, hi) => (/^\d{1,6}$/.test(String(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : null);
+export const intArg = (v, lo, hi) => (/^\d{1,6}$/.test(String(v)) && Number(v) >= lo && Number(v) <= hi ? Number(v) : null);
 
 /** Pull `--flag value` pairs; returns `{ flags, rest }` or null on a flag without a value. */
-function split(args, names) {
+export function split(args, names) {
   const flags = {};
   const rest = [];
   for (let i = 0; i < args.length; i += 1) {
@@ -198,7 +199,7 @@ function split(args, names) {
 
 export function benchCommand(args, { out = console.log, errOut = console.error } = {}) {
   const [sub, ...more] = Array.isArray(args) ? args : [];
-  const usage = () => { errOut('usage: emberdoor bench hooks [--n <1-1000>] [--out <file> [--force]] | compare <base.json> <candidate.json> [--threshold <percent>] | noise <run.json> <run.json>... [--threshold <percent>]'); return 2; };
+  const usage = () => { errOut(`usage: emberdoor bench hooks [--n <1-1000>] [--out <file> [--force]] | ${INVENTORY_USAGE} | compare <base.json> <candidate.json> [--threshold <percent>] | noise <run.json> <run.json>... [--threshold <percent>]`); return 2; };
   try {
     if (sub === 'hooks') {
       const force = more.includes('--force');
@@ -214,6 +215,7 @@ export function benchCommand(args, { out = console.log, errOut = console.error }
       out(renderHooks(m));
       return 0;
     }
+    if (sub === 'inventory') return benchInventory(more, { out, usage, split, intArg, writeNew });
     if (sub === 'compare') {
       const p = split(more, ['--threshold']);
       const t = p && (p.flags['--threshold'] === undefined ? DEFAULT_THRESHOLD : intArg(p.flags['--threshold'], 1, 1000));

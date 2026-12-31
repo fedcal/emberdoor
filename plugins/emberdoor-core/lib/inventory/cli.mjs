@@ -42,7 +42,8 @@ history: 0 measured, 2 not measured (no git, a shallow clone, or turned off)`;
 const SHOWN = 20;
 const show = (p) => safe(p, 400);
 /** The first line of a view when something was not read; the lists below it are then short. */
-const caveat = (inv) => (inv.complete ? [] : [`Not complete: ${plural(inv.failures.length, 'path')} could not be read whole, so what follows may miss something.`]);
+const caveat = (inv) => (inv.partial ? [`Partial: ${plural(inv.counts?.skippedBy?.['over-limit'] ?? 0, 'file')} over the limit of ${inv.maxFiles} (inventory.maxFiles) not opened. What follows leaves them out.`]
+  : inv.complete ? [] : [`Not complete: ${plural(inv.failures.length, 'path')} could not be read whole, so what follows may miss something.`]);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 const some = (list, line, more) => [...list.slice(0, SHOWN).map(line), ...(list.length > SHOWN ? [`    … and ${list.length - SHOWN} more${more ? `: ${more}` : ''}`] : [])];
 
@@ -60,7 +61,7 @@ function settings(root, args) {
     budget = Number(args[at + 1]);
   }
   const extra = args.filter((_, i) => at === -1 || (i !== at && i !== at + 1));
-  return extra.length ? { error: 'unknown argument' } : { budget, maxFileBytes: read('maxFileBytes') ?? undefined };
+  return extra.length ? { error: 'unknown argument' } : { budget, maxFileBytes: read('maxFileBytes') ?? undefined, maxFiles: read('maxFiles') ?? undefined };
 }
 
 function readingLines(r, { all = false } = {}) {
@@ -120,17 +121,22 @@ function summary(inv, root) {
   ];
 }
 
-const failureLines = (list) => list.map((f) => `could-not-measure: ${show(f.path)} ${show(f.reason)}`);
+/** Files over the limit can be many: the first are named here and all of them by `show files`. */
+function failureLines(list) {
+  const line = (f) => `could-not-measure: ${show(f.path)} ${show(f.reason)}`;
+  const over = list.filter((f) => f.reason === SKIPPED['over-limit']);
+  return [...list.filter((f) => !over.includes(f)).map(line), ...some(over, line, `${COMMAND} show files`)];
+}
 
 function build(root, args, { out, errOut }) {
   const s = settings(root, args);
   if (s.error) { errOut(`${s.error}\n${USAGE}`); return 2; }
   if (!initialised(root)) { errOut(`could-not-measure: this project has no ${PROGRAM} state folder yet; run \`${PROGRAM} init\` first`); return 2; }
-  const inv = buildInventory(root, { budget: s.budget, maxFileBytes: s.maxFileBytes, stacksIn: stackFinder(config(root)) });
+  const inv = buildInventory(root, { budget: s.budget, maxFileBytes: s.maxFileBytes, maxFiles: s.maxFiles, stacksIn: stackFinder(config(root)) });
   writeInventory(root, inv);
   out([...caveat(inv), ...summary(inv, root), ...readingLines(inv.reading)].join('\n'));
   if (inv.complete) return 0;
-  errOut([...failureLines(inv.failures), 'The other entries were written; the inventory is marked not complete.'].join('\n'));
+  errOut([...failureLines(inv.failures), `The other entries were written; the inventory is marked ${inv.partial ? 'partial' : 'not complete'}.`].join('\n'));
   return 2;
 }
 
@@ -139,7 +145,7 @@ function compare(root, inv) {
   const then = new Map(inv.entries.map((e) => [e.path, mark(e)]));
   const changed = [];
   const added = [];
-  const now = scanEntries(root, { maxFileBytes: inv.maxFileBytes });
+  const now = scanEntries(root, { maxFileBytes: inv.maxFileBytes, maxFiles: inv.maxFiles });
   for (const e of now.entries) {
     if (!then.has(e.path)) added.push(e.path);
     else if (then.get(e.path) !== mark(e)) changed.push(e.path);
@@ -189,7 +195,7 @@ function view(root, args, { out, errOut }) {
   const inv = load(root, errOut);
   if (!inv) return 2;
   const code = inv.complete ? 0 : 2;
-  if (code) errOut('This inventory is not complete: something could not be read whole when it was built.');
+  if (code) errOut(inv.partial ? caveat(inv)[0] : 'This inventory is not complete: something could not be read whole when it was built.');
   if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, interfaces: inv.interfaces, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return code; }
   const lines = {
     modules: () => moduleLines(inv),

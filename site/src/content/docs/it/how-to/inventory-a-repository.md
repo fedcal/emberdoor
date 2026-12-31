@@ -36,6 +36,12 @@ L'inventario non è completo quando non è stato possibile aprire un file o una 
 aumenta [`inventory.maxFileBytes`](/it/reference/configuration/). La creazione si ferma dopo 300 secondi e in
 quel caso non scrive nulla.
 
+In un repository molto grande, [`inventory.maxFiles`](/it/reference/configuration/) limita quanti file vengono aperti.
+L'inventario è allora **parziale**: termina con uscita 2 ed elenca ogni file lasciato fuori. Per sapere quanto costa una
+creazione sul tuo computer, esegui `emberdoor bench inventory --files 1000,10000`. Il comando crea repository di quelle
+dimensioni in una cartella temporanea e stampa il tempo, il picco di memoria e la dimensione dell'inventario. I loro file
+sono piccoli, quindi un progetto reale con lo stesso numero di file può costare di più.
+
 Immagini, audio, video, caratteri tipografici e archivi sono fuori dall'ambito. Sono indicati per nome a qualsiasi
 dimensione e non rendono l'inventario incompleto. Un file conta come uno di questi quando il suo nome e i suoi primi
 byte concordano. Il contenuto di un archivio non viene esaminato. Ogni altro file oltre il limite, per esempio un PDF

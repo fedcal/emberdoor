@@ -34,6 +34,12 @@ bytes, a file name cannot be used, or one file holds more names than the limit o
 written, and every view starts with "Not complete". To read larger files, raise
 [`inventory.maxFileBytes`](/en/reference/configuration/). The build stops after 300 seconds and writes nothing.
 
+On a very large repository, [`inventory.maxFiles`](/en/reference/configuration/) limits how many files are opened. The
+inventory is then **partial**: it ends with exit 2 and lists every file it left out. To see what a build costs on your
+computer, run `emberdoor bench inventory --files 1000,10000`. It makes repositories of those sizes in a temporary folder
+and prints the time, the peak memory and the size of the inventory. Their files are small, so a real project of the same
+size can cost more.
+
 Pictures, sound, video, fonts and archives are out of scope. They are named at any size, and they do not make the
 inventory not complete. A file counts as one of them when its name and its first bytes agree. What is inside an
 archive is not looked at. Any other file over the limit, a large PDF for example, gives exit 2.

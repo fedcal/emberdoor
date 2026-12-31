@@ -38,6 +38,7 @@ export const SKIPPED = Object.freeze({
   'nested-repository': 'is another repository; not followed',
   'not-a-file': 'is not a regular file',
   'too-large': 'is larger than the limit for one file',
+  'over-limit': 'comes after the limit of files; not opened',
   'sensitive-name': 'has the name of a credential file; not opened',
   media: 'is a picture, sound, video, font or archive; its contents are out of scope',
   'unusable-name': 'has a name this program cannot open',
@@ -45,7 +46,7 @@ export const SKIPPED = Object.freeze({
   unreadable: 'cannot be read',
 });
 /** The skips that leave the inventory not complete; the others are a decision and lose nothing unsaid. */
-const NOT_COMPLETE = new Set(['unreadable', 'too-large', 'unusable-name']);
+const NOT_COMPLETE = new Set(['unreadable', 'too-large', 'over-limit', 'unusable-name']);
 const CUT = 'holds more names than the limit for one file; the rest were not listed';
 
 /** Whether a folder on the way to `rel` is a link; answers are kept, because folders repeat. */
@@ -170,7 +171,7 @@ function comparer(top) {
  * The entries of `root`, and with `facts` also what was found in them. `status` calls it without:
  * the reading rules are the same, so the two can be compared.
  */
-export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES } = {}) {
+export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES, maxFiles = Infinity } = {}) {
   const end = Date.now() + DEADLINE_MS; // the listing takes its time from the same limit
   const rules = loadRules();
   const real = fs.realpathSync(root);
@@ -183,12 +184,16 @@ export function scanEntries(root, { maxFileBytes = DEFAULT_MAX_FILE_BYTES } = {}
   const entries = [];
   const facts = [];
   const manifests = new Map();
+  let opened = 0;
   for (const file of listed.files) {
     if (Date.now() > end) throw new CouldNotMeasure(`stopped after ${DEADLINE_MS / 1000} seconds; nothing was written`);
     const cls = classOf(file.path, rules);
     const language = languageOf(file.path, rules);
     const base = { path: file.path, class: cls, ...(language ? { language } : {}), ...(file.kind === 'ignored-environment' ? { ignored: true } : {}), ...(file.kind === 'submodule' ? (file.git.committed ? { commit: file.git.id } : { git: 'staged' }) : {}) };
-    const { reason, stat } = inspect(real, file, options);
+    const seen = inspect(real, file, options);
+    const { stat } = seen;
+    const reason = seen.reason ?? (opened >= maxFiles ? 'over-limit' : null);
+    if (!reason) opened += 1;
     const full = path.join(real, file.path);
     const asRecorded = file.git?.id && reason !== 'absent' && !(reason === 'link' && !stat.isSymbolicLink()) && isAsRecorded(full, file.git.record, writtenAt);
     const got = reason ? null : readBounded(full, real, maxFileBytes);
@@ -265,13 +270,13 @@ const notCompleteLine = (failures) => `${failures.length} path(s) not read whole
 const count = (items, key) => Object.fromEntries([...items.reduce((m, x) => m.set(x[key], (m.get(x[key]) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)));
 
 /** The whole inventory as one plain object. `complete` is false when something could not be read whole. */
-export function buildInventory(root, { budget = null, maxFileBytes, stacksIn }) {
-  const { basis, ignored, entries, facts, manifests, failures, rules } = scanEntries(root, { maxFileBytes });
+export function buildInventory(root, { budget = null, maxFileBytes, maxFiles, stacksIn }) {
+  const { basis, ignored, entries, facts, manifests, failures, rules } = scanEntries(root, { maxFileBytes, maxFiles });
   const { modules, problems } = findModules({ entries, manifests, stacksIn, rules });
   const scanned = entries.filter((e) => e.state === 'scanned');
   const languages = count(entries.filter((e) => e.language), 'language');
   return {
-    format: FORMAT, rules: rules.version, complete: failures.length === 0, basis, maxFileBytes: maxFileBytes ?? DEFAULT_MAX_FILE_BYTES,
+    format: FORMAT, rules: rules.version, complete: failures.length === 0, ...(entries.some((e) => e.reason === 'over-limit') ? { partial: true } : {}), ...(maxFiles ? { maxFiles } : {}), basis, maxFileBytes: maxFileBytes ?? DEFAULT_MAX_FILE_BYTES,
     notMeasured: [
       ...(basis === 'git' ? [] : ['what git ignores, tracks or does not track', 'whether the inventory is still fresh: that takes the ids of git']),
       ...Object.keys(languages).filter((l) => !hasExtractor(l)).map((l) => `public interfaces of ${l}: no extractor`),

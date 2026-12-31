@@ -21,6 +21,11 @@
       "type": "number",
       "readBy": ["lib/inventory/cli.mjs"],
       "description": "A larger file is listed as skipped (too-large) and not opened, and the inventory is then not complete: exit 2. Pictures, sound, video, fonts and archives are out of scope: named at any size, and no cause of exit 2. Default 4000000."
+    },
+    "maxFiles": {
+      "type": "number",
+      "readBy": ["lib/inventory/cli.mjs"],
+      "description": "How many files the build opens. Those after it are listed as skipped (over-limit), and the inventory is then partial: exit 2. Default: no limit."
     }
   }
 }
