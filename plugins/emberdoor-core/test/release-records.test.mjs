@@ -22,7 +22,8 @@ function project() {
   write({ ...at('1.0.0'), 'plugins/emberdoor-support/agents/a.md': 'one\n' });
   git('tag', 'v1.0.0');
   write({ ...at('1.0.1'), 'plugins/emberdoor-support/agents/a.md': 'two\n', 'plugins/emberdoor-odd/lib/x.mjs': '1\n' });
-  return { root, git, run: (...args) => spawnSync(process.execPath, [SCRIPT, '--root', root, ...args], { encoding: 'utf8', timeout: 60_000 }) };
+  const runIn = (env, ...args) => spawnSync(process.execPath, [SCRIPT, '--root', root, ...args], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, ...env } });
+  return { root, git, write, runIn, run: (...args) => runIn({}, ...args) };
 }
 
 test('the records say what the release touches, who let it out and how to go back', () => {
@@ -36,7 +37,8 @@ test('the records say what the release touches, who let it out and how to go bac
   assert.equal(files.legal, undefined, 'only its version changed');
   assert.match(impact.change.summary, /1\.0\.1 after 1\.0\.0/);
   const plan = read(root, 'plan.json');
-  assert.deepEqual([plan.waves[0].gate.approvedBy, plan.waves[0].gate.approvedOn], ['maintainer', '2026-12-30']);
+  assert.equal(plan.waves[0].gate.authorisation, 'this release was approved by the maintainer on 2026-12-30');
+  assert.doesNotMatch(plan.rollback, /fault/);
   assert.match(plan.rollback, /never moved.*emberdoor#v1\.0\.0.*Cannot be undone: nothing/s);
   git('add', '-A'); git('commit', '-qm', 'records');
   assert.equal(run('--check').status, 0);
@@ -55,6 +57,64 @@ test('nobody is written as the one who approved unless the command says who and 
     assert.match(r.stderr, why);
   }
   assert.ok(!fs.existsSync(path.join(root, 'docs')));
+});
+
+test('a standing instruction is written as one, never as a yes to this release', () => {
+  const { root, run } = project();
+  assert.equal(run('--standing', '2026-12-17', '--cannot-undo', 'nothing').status, 0);
+  const { gate } = read(root, 'plan.json').waves[0];
+  assert.equal(gate.authorisation, 'authorised in advance, standing instruction of 2026-12-17');
+  assert.doesNotMatch(JSON.stringify(gate), /approved/i);
+  assert.equal(run('--check').status, 0);
+  for (const args of [['--standing', '2026-12-17', ...SAID], ['--standing', '2999-01-01', '--cannot-undo', 'nothing'], ['--standing', 'yes', '--cannot-undo', 'nothing']]) assert.equal(run(...args).status, 2, args.join(' '));
+});
+
+test('today is the day where the person is, before and after midnight in UTC', () => {
+  const { runIn } = project();
+  // Of these two places at least one is on another day than UTC, at any hour.
+  for (const TZ of ['Pacific/Kiritimati', 'Etc/GMT+12']) {
+    const day = (ahead) => new Intl.DateTimeFormat('en-CA', { timeZone: TZ }).format(new Date(Date.now() + ahead * 86_400_000));
+    assert.equal(runIn({ TZ }, '--approved-by', 'maintainer', '--approved-on', day(0), '--cannot-undo', 'nothing').status, 0, TZ);
+    assert.equal(runIn({ TZ }, '--approved-by', 'maintainer', '--approved-on', day(1), '--cannot-undo', 'nothing').status, 2, TZ);
+  }
+});
+
+test('--check goes red when the plugins change after the records', () => {
+  const { root, git, write, run } = project();
+  fs.writeFileSync(path.join(root, 'plugins/emberdoor-odd/lib/x.mjs'), '2\n');
+  assert.match(run(...SAID).stderr, /not committed/);
+  git('checkout', '-q', '--', 'plugins');
+  assert.equal(run(...SAID).status, 0);
+  git('add', '-A'); git('commit', '-qm', 'records');
+  write({ 'docs/other.md': 'x\n' });
+  assert.equal(run('--check').status, 0, 'a page is no plugin');
+  fs.writeFileSync(path.join(root, 'plugins/emberdoor-odd/lib/new.mjs'), '1\n');
+  assert.equal(run('--check').status, 1, 'not committed yet');
+  git('add', '-A'); git('commit', '-qm', 'later');
+  const late = run('--check');
+  assert.equal(late.status, 1);
+  assert.match(late.stderr, /plugins changed after/);
+  assert.equal(run(...SAID).status, 0);
+  assert.equal(run('--check').status, 0);
+});
+
+test('a security release says that the earlier version has the fault', () => {
+  const { root, write, run } = project();
+  write({ 'CHANGELOG.md': '## [Unreleased]\n\n## [1.0.1] — 2026-12-31\n\n### Security\n\n- A fault.\n\n## [1.0.0]\n' });
+  const asked = run(...SAID);
+  assert.equal(asked.status, 2);
+  assert.match(asked.stderr, /--security/);
+  assert.equal(run(...SAID, '--security', 'yes').status, 0);
+  assert.match(read(root, 'plan.json').rollback, /1\.0\.0 has the security fault that 1\.0\.1 repairs/);
+  assert.equal(run(...SAID, '--security', 'no').status, 0);
+  assert.doesNotMatch(read(root, 'plan.json').rollback, /fault/);
+  assert.equal(run(...SAID, '--security', 'perhaps').status, 2);
+  const late = project();
+  assert.equal(late.run(...SAID).status, 0);
+  late.write({ 'CHANGELOG.md': '## [1.0.1]\n\n### Security\n\n- A fault.\n' });
+  assert.equal(late.run('--check').status, 1, 'the changelog names security, and nobody answered');
+  write({ 'CHANGELOG.md': '## [1.0.1]\n\n## [1.0.0]\n\n### Security\n\n- An old one.\n' });
+  assert.equal(run(...SAID).status, 0, 'the section of another version');
 });
 
 test('--check: 1 for a version that is not published and has no records, 0 for a published one, 2 without tags', () => {

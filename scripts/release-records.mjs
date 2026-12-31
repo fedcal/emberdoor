@@ -1,10 +1,13 @@
 #!/usr/bin/env node
 /**
  * What a release touches, who let it out and the way back (flow F06), in docs/records/releases/vX.Y.Z/.
- *   node scripts/release-records.mjs --approved-by <role> --approved-on YYYY-MM-DD --cannot-undo <text> [--root <folder>]
+ *   node scripts/release-records.mjs --approved-by <role> --approved-on YYYY-MM-DD --cannot-undo <text> [--security yes|no] [--root <folder>]
+ *   node scripts/release-records.mjs --standing YYYY-MM-DD --cannot-undo <text> [--security yes|no] [--root <folder>]
  *   node scripts/release-records.mjs --check [--root <folder>]
  * Run it after the commit that raises the version: it compares HEAD with the last published tag, and reads no uncommitted file.
- * The approval is what a person said. The script never fills it in: without it, nothing is written.
+ * The approval is what a person said: a yes to this release, or --standing for an instruction given in advance, which is written as such.
+ * The script never fills it in: without it, nothing is written. --security says whether the release repairs a security fault, and is asked
+ * when the changelog of the version has a part Security. The records hold for the plugins as they are at HEAD: a later change needs new ones.
  * change-impact.json names, for each plugin with a change besides its version, the files of it that a user opens.
  * Exit 0 written, or --check found them or the version is already published. 1 --check found one absent or incomplete.
  * 2 not measured, or the command is not complete. Node standard library only.
@@ -15,6 +18,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isCalendarDate, loadSchema, validate } from '../plugins/emberdoor-core/lib/emberdoor.mjs';
+import { today } from '../plugins/emberdoor-core/lib/registers.mjs';
 
 const HERE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCHEMAS = path.join(HERE, 'plugins/emberdoor-core/schemas');
@@ -29,14 +33,40 @@ const versionOf = (root) => JSON.parse(fs.readFileSync(path.join(root, MARKETPLA
 const byVersion = (a, b) => a.split('.').map(Number).reduce((d, n, i) => d || n - Number(b.split('.')[i]), 0);
 const published = (root) => git(root, 'tag', '--list', 'v*').split('\n').map((t) => t.slice(1)).filter((v) => /^\d+\.\d+\.\d+$/.test(v)).sort(byVersion);
 
-/** Who approved and when, as the command says it, or the reason why it cannot be written. */
-function approval(v) {
-  if (!v['approved-by']?.trim()) throw new Error('--approved-by is needed: the role of the person who let this release out');
+/** The plugins at HEAD, as git names their tree. */
+const pluginsAt = (root) => git(root, 'rev-parse', 'HEAD:plugins').trim();
+const pluginsDirty = (root) => git(root, 'status', '--porcelain', '--', 'plugins').trim() !== '';
+
+/** Has the changelog of this version a part Security? Then somebody says whether going back brings a fault back. */
+function namesSecurity(root, version) {
+  const text = fs.readFileSync(path.join(root, 'CHANGELOG.md'), 'utf8').replace(/\r\n/g, '\n');
+  const own = text.split(/^(?=## )/m).find((s) => s.startsWith(`## [${version}]`)) ?? '';
+  return /^### Security\b/m.test(own);
+}
+
+function aDay(option, value) {
+  if (!isCalendarDate(value ?? '')) throw new Error(`${option} is needed as a day, YYYY-MM-DD`);
+  if (value > today()) throw new Error(`${option} ${value} is in the future`);
+  return value;
+}
+
+/** How a person let the release out, in words that say no more than that, or the reason why it cannot be written. */
+function authorisation(v) {
+  if (v.standing !== undefined) {
+    if (v['approved-by'] ?? v['approved-on']) throw new Error('--standing is for an instruction given in advance: leave out --approved-by and --approved-on');
+    return `authorised in advance, standing instruction of ${aDay('--standing', v.standing)}`;
+  }
+  if (!v['approved-by']?.trim()) throw new Error('--approved-by is needed: the role of the person who let this release out. For an instruction given in advance, use --standing');
   if (/@/.test(v['approved-by'])) throw new Error('--approved-by takes a role, not an address');
-  if (!isCalendarDate(v['approved-on'] ?? '')) throw new Error('--approved-on is needed: the day of the approval, YYYY-MM-DD');
-  if (v['approved-on'] > new Date().toISOString().slice(0, 10)) throw new Error(`--approved-on ${v['approved-on']} is in the future`);
-  if (!v['cannot-undo']?.trim()) throw new Error('--cannot-undo is needed: what this release changes that going back does not undo, or "nothing"');
-  return { by: v['approved-by'].trim(), on: v['approved-on'], lost: v['cannot-undo'].trim() };
+  return `this release was approved by the ${v['approved-by'].trim().replace(/^the /i, '')} on ${aDay('--approved-on', v['approved-on'])}`;
+}
+
+function answers(root, version, v) {
+  const said = { authorisation: authorisation(v), lost: v['cannot-undo']?.trim() };
+  if (!said.lost) throw new Error('--cannot-undo is needed: what this release changes that going back does not undo, or "nothing"');
+  if (v.security !== undefined && !['yes', 'no'].includes(v.security)) throw new Error('--security takes yes or no');
+  if (v.security === undefined && namesSecurity(root, version)) throw new Error(`--security is needed: the changelog of ${version} has a part Security. Does this release repair a security fault: yes or no?`);
+  return { ...said, security: v.security ?? 'no', answered: v.security !== undefined };
 }
 
 function impactOf(root, version, before) {
@@ -54,16 +84,16 @@ function impactOf(root, version, before) {
   };
 }
 
-function planOf(version, before, said) {
+function planOf(version, before, said, plugins) {
   const task = (id, description, more = {}) => ({ id, description, agent: 'emberdoor-ops:release-engineer', ...more });
   return {
     schema: 'plan.v1', producedBy: ME, goal: `Publish Emberdoor ${version}`,
     waves: [{
       id: 'release',
       tasks: [task('merge', 'Merge the release branch into main with every check green'), task('tag', `Tag the merge commit v${version}`, { dependsOn: ['merge'] }), task('verify', 'Read the five jobs of the Release workflow', { dependsOn: ['tag'] })],
-      gate: { approvedBy: said.by, approvedOn: said.on, checks: ['Validate is green on the merge commit', `the tag v${version} is on that commit`] },
+      gate: { authorisation: said.authorisation, ...(said.answered ? { repairsSecurityFault: said.security === 'yes' } : {}), pluginsTree: plugins, checks: ['Validate is green on the merge commit', `the tag v${version} is on that commit`] },
     }],
-    rollback: `Before the tag: a new commit on main, through a pull request. After the tag: the tag is never moved or deleted, and the next patch withdraws this version and says so in the changelog. A user goes back with "claude plugin marketplace remove emberdoor" and "claude plugin marketplace add fedcal/emberdoor#v${before}". Cannot be undone: ${said.lost}`,
+    rollback: `Before the tag: a new commit on main, through a pull request. After the tag: the tag is never moved or deleted, and the next patch withdraws this version and says so in the changelog. A user goes back with "claude plugin marketplace remove emberdoor" and "claude plugin marketplace add fedcal/emberdoor#v${before}".${said.security === 'yes' ? ` ${before} has the security fault that ${version} repairs: going back brings the fault back.` : ''} Cannot be undone: ${said.lost}`,
   };
 }
 
@@ -80,7 +110,9 @@ function lacking(root, version) {
     if (wrong.length) return [`${file}: ${wrong[0]}`];
     if (schema !== 'plan.v1') return [];
     const gate = value.waves[0].gate;
-    return [...(value.rollback?.trim() ? [] : [`${file}: does not say how to go back`]), ...(gate.approvedBy && isCalendarDate(gate.approvedOn ?? '') ? [] : [`${file}: does not say who approved, and when`])];
+    return [...(value.rollback?.trim() ? [] : [`${file}: does not say how to go back`]), ...(/\d{4}-\d{2}-\d{2}$/.test(gate.authorisation ?? '') ? [] : [`${file}: does not say who let the release out, and when`]),
+      ...(namesSecurity(root, version) && typeof gate.repairsSecurityFault !== 'boolean' ? [`${file}: the changelog has a part Security, and the plan does not say whether the earlier version has a fault`] : []),
+      ...(gate.pluginsTree === pluginsAt(root) && !pluginsDirty(root) ? [] : [`${file}: the plugins changed after these records were written, so write them again`])];
   });
 }
 
@@ -97,13 +129,14 @@ function check(root) {
 }
 
 function write(root, v) {
-  const said = approval(v);
   const version = versionOf(root);
+  const said = answers(root, version, v);
   const tags = published(root);
   if (tags.includes(version)) throw new Error(`${version} is already published: raise the version first`);
   const before = tags.filter((t) => byVersion(t, version) < 0).at(-1);
   if (!before) throw new Error('no earlier vX.Y.Z tag is here (fetch the tags), so there is nothing to compare with');
-  const files = { 'change-impact.json': impactOf(root, version, before), 'plan.json': planOf(version, before, said) };
+  if (pluginsDirty(root)) throw new Error('some files of plugins/ are not committed: commit them first, because the records describe HEAD');
+  const files = { 'change-impact.json': impactOf(root, version, before), 'plan.json': planOf(version, before, said, pluginsAt(root)) };
   const wrong = Object.values(files).flatMap(wrongWith);
   if (wrong.length) throw new Error(wrong.join('\n'));
   const dir = path.join(root, 'docs/records/releases', `v${version}`);
@@ -113,7 +146,7 @@ function write(root, v) {
 }
 
 try {
-  const { values: v } = parseArgs({ options: { check: { type: 'boolean' }, root: { type: 'string' }, 'approved-by': { type: 'string' }, 'approved-on': { type: 'string' }, 'cannot-undo': { type: 'string' } } });
+  const { values: v } = parseArgs({ options: { check: { type: 'boolean' }, root: { type: 'string' }, 'approved-by': { type: 'string' }, 'approved-on': { type: 'string' }, 'cannot-undo': { type: 'string' }, standing: { type: 'string' }, security: { type: 'string' } } });
   const root = path.resolve(v.root ?? HERE);
   if (v.check) check(root); else write(root, v);
 } catch (e) {

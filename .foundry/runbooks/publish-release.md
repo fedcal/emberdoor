@@ -192,14 +192,20 @@ All plugins and the marketplace move to `VERSION` in one commit.
    of the bump, because it compares `HEAD` with the last published tag:
 
    ```bash
-   (cd "$REL" && node scripts/release-records.mjs --approved-by maintainer --approved-on <YYYY-MM-DD> --cannot-undo "<text, or nothing>")
+   (cd "$REL" && node scripts/release-records.mjs --standing <YYYY-MM-DD> --security <yes|no> --cannot-undo "<text, or nothing>")
    ```
 
-   The day is the one on which the maintainer let this release out, or gave the standing instruction that
-   covers it. **Never write an approval that nobody gave: without one, stop here and ask.** In
-   `--cannot-undo` name what a user keeps after going back, for example a state file in a newer format.
-   Read the two files in `docs/records/releases/vX.Y.Z/`, commit them, and run the command again if more
-   work is merged into the release branch.
+   `--standing` takes the day on which the maintainer gave the standing instruction to release without a
+   yes each time. The record then says "authorised in advance, standing instruction of" that day. Only
+   when the maintainer said yes to **this** release, write `--approved-by maintainer --approved-on
+   <YYYY-MM-DD>` in its place. **Never write an approval that nobody gave: without either, stop here and
+   ask.** `--security yes` is for a release that repairs a security fault: the way back then says that the
+   earlier version has the fault. In `--cannot-undo` name what a user keeps after going back, for example a
+   state file in a newer format. Days are those of your computer's clock, not UTC.
+
+   Read the two files in `docs/records/releases/vX.Y.Z/` and commit them. They hold for the files of
+   `plugins/` as they are in that commit: after any later change there, `--check` ends with 1 until you
+   run the command again.
 
 ### 4. Local gates, from a clean tree
 
@@ -797,7 +803,8 @@ A release is done when every box holds:
 - [ ] `release.yml` ran five jobs, all `success`.
 - [ ] The release carries its source, its list of parts, the attestation and the three check results, and
       `gh attestation verify` accepts the first two.
-- [ ] The two records of step 3 are in the tagged tree, and name an approval that somebody gave.
+- [ ] The two records of step 3 are in the tagged tree. They name a yes to this release, or the standing
+      instruction, whichever somebody gave.
 - [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists one tag for each plugin, on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
