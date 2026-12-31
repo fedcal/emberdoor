@@ -60,7 +60,7 @@
       "A change touches authentication, data access, file handling or outbound requests and needs an adversarial review before merge.",
       "Your stack includes Angular, TypeScript, Spring Boot or FastAPI, or a PostgreSQL schema that must change without downtime.",
       "A site or page is about to be built and nobody has written down what is different about this business, or which fonts it may use.",
-        "Forms, dropdowns, buttons and messages must be right in every state, with words that say what happens.",
+      "Forms, dropdowns, buttons and messages must be right in every state, with words that say what happens.",
       "A product has a brand colour and needs the rest of the palette, every alert colour included, or a translucent style that stays readable.",
       "A page is about to be called done and nobody has checked it at phone, tablet and desktop widths.",
       "You are about to write a helper or a component and want to know what already does the job, or which pattern fits, if any."
@@ -265,7 +265,16 @@
       "`evidence-grader` grades the evidence, not the claim. An A means the observation can be repeated by someone else, not that the inference is right.",
       "`compute-metrics` adds, averages and divides CSV columns. It does not filter the window, join exports or judge whether an export is complete."
     ],
-    "config": { "keys": ["business.actionLedger", "business.actionClasses", "business.authorisation", "business.strategyMinOptions", "business.processRunbookAbove"], "note": "`business.strategyMinOptions` and `business.processRunbookAbove` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent." }
+    "config": {
+      "keys": [
+        "business.actionLedger",
+        "business.actionClasses",
+        "business.authorisation",
+        "business.strategyMinOptions",
+        "business.processRunbookAbove"
+      ],
+      "note": "`business.strategyMinOptions` and `business.processRunbookAbove` have no default: the checks that read them answer 2 until you choose. `business.actionLedger: false` switches the ledger off; `business.authorisation` is copied verbatim into `authorisedBy` and is `null` when absent."
+    }
   },
   "emberdoor-marketing": {
     "summary": "emberdoor-marketing is a plugin that checks what leaves a project to be looked at: a post package, an image set and a finished video. It publishes and generates nothing.",
@@ -319,7 +328,13 @@
       "`.emberdoor/metrics/` is gitignored by `emberdoor init`, so the history stays on one machine unless you collect it.",
       "Funding rules differ per programme. `funding-analyst` produces evidence structure and budget mechanics; it does not certify eligibility."
     ],
-    "config": { "keys": ["finance.treasury", "finance.tolerances"], "note": "Neither has a default. `ai-spend-report` reads `events.jsonl` and `pricing.json`." }
+    "config": {
+      "keys": [
+        "finance.treasury",
+        "finance.tolerances"
+      ],
+      "note": "Neither has a default. `ai-spend-report` reads `events.jsonl` and `pricing.json`."
+    }
   },
   "emberdoor-accounting": {
     "summary": "emberdoor-accounting is a plugin that checks your bookkeeping before the accountant sees it: every entry balances to the last cent, points to its document, and a later change of a final entry is found, as long as the last seal is kept somewhere else. It keeps no books of record and files nothing.",
@@ -344,7 +359,14 @@
       "No gate protects the file of the seals: anybody who can edit the project can edit it.",
       "The name on a seal is the one typed with the command. The name of an agent is refused, but a name is not a signature."
     ],
-    "config": { "keys": ["accounting.currency", "accounting.decimals", "accounting.tolerances"], "note": "None has a default." }
+    "config": {
+      "keys": [
+        "accounting.currency",
+        "accounting.decimals",
+        "accounting.tolerances"
+      ],
+      "note": "None has a default."
+    }
   },
   "emberdoor-tax": {
     "summary": "emberdoor-tax is a plugin that takes you to the tax adviser with a list: the facts, the official texts read today, the dates and the questions. It gives no tax advice and files nothing.",
@@ -365,7 +387,10 @@
       "No country's taxes, rates or dates ship with it, and no tax pack exists yet.",
       "It reports what is late, not what is close."
     ],
-    "config": { "keys": [], "note": "It has no key of its own." }
+    "config": {
+      "keys": [],
+      "note": "It has no key of its own."
+    }
   },
   "emberdoor-deals": {
     "summary": "emberdoor-deals is a plugin that prepares a sale, a purchase or a funding round: it builds the index of the data room and finds what is missing, changed or shared by mistake. It sends nothing.",
@@ -386,7 +411,12 @@
       "It keeps the index. It does not host the room or control who opens it.",
       "Diligence on a target, completion statements and valuation workbooks are not built yet."
     ],
-    "config": { "keys": ["deals.dataRoomFiles"], "note": "The folder others will open. There is no default." }
+    "config": {
+      "keys": [
+        "deals.dataRoomFiles"
+      ],
+      "note": "The folder others will open. There is no default."
+    }
   },
   "emberdoor-legal": {
     "summary": "emberdoor-legal is a plugin that adds a compliance engine over jurisdiction packs, plus privacy, AI-governance, accessibility-claim and licensing agents, for teams that must show evidence, not assert compliance.",
@@ -435,7 +465,13 @@
       "A skill held by one holder only is counted by the skill, not reported by the check.",
       "There is no learning plan yet, and no check on job ads, onboarding or offboarding."
     ],
-    "config": { "keys": ["people.maxPeople", "people.hoursPerWeek"], "note": "Neither has a default: the checks that read them answer 2 until you choose." }
+    "config": {
+      "keys": [
+        "people.maxPeople",
+        "people.hoursPerWeek"
+      ],
+      "note": "Neither has a default: the checks that read them answer 2 until you choose."
+    }
   },
   "emberdoor-assurance": {
     "summary": "emberdoor-assurance is a plugin that prepares work for an examination: the documents an examiner asked for, the control tests and the audit plan, each a list with a check.",
@@ -458,7 +494,10 @@
       "A file recorded without a fingerprint passes, and later changes to it are not seen.",
       "No `review.v1` or workpaper output yet."
     ],
-    "config": { "keys": [], "note": "It reads no keys. Rows live in `.emberdoor/registers/`." }
+    "config": {
+      "keys": [],
+      "note": "It reads no keys. Rows live in `.emberdoor/registers/`."
+    }
   },
   "emberdoor-industry": {
     "summary": "emberdoor-industry is a plugin that knows what fourteen industries expect of a project: the questions to answer, the records to keep and checks on the ones that are files.",
@@ -482,7 +521,42 @@
       "It reads the name in a decision and cannot prove who typed it.",
       "US healthcare rules (HIPAA) are not covered: three controls exist and the research is not finished."
     ],
-    "config": { "keys": [], "note": "The `industry` block is read by the kernel: `packs`, `protectedDataPaths`, `actuation`, `actuationCommands`, `claimScanPaths`, `lensMaxTokens`, `scale` and `healthcare`. No pack is on until you name it." }
+    "config": {
+      "keys": [],
+      "note": "The `industry` block is read by the kernel: `packs`, `protectedDataPaths`, `actuation`, `actuationCommands`, `claimScanPaths`, `lensMaxTokens`, `scale` and `healthcare`. No pack is on until you name it."
+    }
+  },
+  "emberdoor-robotics": {
+    "summary": "emberdoor-robotics is a plugin for robot software and firmware: it checks packages, records your simulation results and follows a robot use case through four steps.",
+    "forWho": [
+      "You write nodes for ROS 1 or ROS 2, or firmware for a microcontroller.",
+      "You want to know, before a command reaches the hardware, whether the changed code passed your simulation.",
+      "You are deciding whether a robot use case is ready for the next step."
+    ],
+    "notFor": [
+      "Saying that a machine is safe, or choosing a safeguard, a speed or a force.",
+      "Starting a robot or flashing a board.",
+      "Machinery law and the list of expected records (`emberdoor-industry`)."
+    ],
+    "example": {
+      "skill": "emberdoor-robotics:gate-simulation",
+      "text": "Run your scenarios and record what passed on the control code as it is now."
+    },
+    "limits": [
+      "It reads source and results, not hardware. A passing simulation says nothing about the machine.",
+      "Its source checks are places to look at: a limit can sit in another file.",
+      "It ships no simulator and no analysis tool: it runs yours.",
+      "The four steps need the robotics pack of `emberdoor-industry`."
+    ],
+    "config": {
+      "keys": [
+        "simulation",
+        "hardwarePaths",
+        "staticAnalysis",
+        "requireQualityDeclaration"
+      ],
+      "note": "The keys live in the `robotics` block. None has a default command."
+    }
   },
   "emberdoor-risk": {
     "summary": "emberdoor-risk is a plugin that keeps the risks, the obligations and the continuity of a whole business as lists with an owner, a date and a check.",
@@ -504,7 +578,12 @@
       "It cannot see a risk, a rule or an activity that nobody wrote down.",
       "The financial-crime programme file, the investigation file and the model registers are not built yet."
     ],
-    "config": { "keys": ["risk.exerciseIntervalDays"], "note": "It has no default: while it is absent, the check of `critical-activities` answers 2." }
+    "config": {
+      "keys": [
+        "risk.exerciseIntervalDays"
+      ],
+      "note": "It has no default: while it is absent, the check of `critical-activities` answers 2."
+    }
   },
   "emberdoor-sales": {
     "summary": "emberdoor-sales is an incubating plugin that checks a price list, its promotions and a shop's product export against the floor you set.",
@@ -612,7 +691,12 @@
       "Search results are personalised and time-varying. A recorded crowding count is a dated observation, not a repeatable measurement.",
       "`emberdoor doctor` type-checks `growth.claimGuard` only while this plugin is enabled; with it disabled, `growth` in `config.json` is reported as an unknown setting."
     ],
-    "config": { "keys": ["growth.claimGuard"], "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.emberdoor/overrides.json` overrides it once." }
+    "config": {
+      "keys": [
+        "growth.claimGuard"
+      ],
+      "note": "`growth.claimGuard: false` or `enforcement: \"off\"` disables the claim gate; a time-boxed entry in `.emberdoor/overrides.json` overrides it once."
+    }
   },
   "emberdoor-security": {
     "summary": "emberdoor-security is a plugin for defensive security operations. It holds an alert queue, a triage of reported vulnerabilities, the record of an incident and a check of the written permission for an active test.",
@@ -725,8 +809,8 @@
     ],
     "config": {
       "keys": []
-      }
-    },
+    }
+  },
   "emberdoor-standards": {
     "summary": "emberdoor-standards is a plugin that finds the files still citing a withdrawn edition of a standard, with a list that says when each edition was last read.",
     "forWho": [

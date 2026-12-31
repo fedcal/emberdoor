@@ -529,7 +529,11 @@
       "status": "planned",
       "milestone": "M134",
       "emits": [],
-      "accepts": []
+      "accepts": [],
+      "roles": [
+        {"agent": "emberdoor-robotics:robotics-engineer", "reason": "Reads and writes a robot graph and produces the simulation evidence that hardware commands ask for; solution-architect knows no nodes, topics or lifecycle states."},
+        {"agent": "emberdoor-robotics:embedded-engineer", "reason": "Reviews firmware: interrupts, shared data, budgets and tool findings; no agent of emberdoor-dev owns code that runs on a microcontroller."}
+      ]
     }
   ]
 }

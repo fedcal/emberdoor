@@ -1,0 +1,77 @@
+{
+  "_comment": "Release and end-of-life dates of the ROS 2 distributions, as the project's own page gives them. A distribution with no row is undetermined, never supported and never ended. A month with no day ends on its last day.",
+  "source": "https://raw.githubusercontent.com/ros2/ros2_documentation/rolling/source/Releases.rst",
+  "checkedOn": "2026-12-31",
+  "quality": {
+    "title": "REP 2004, Package Quality Categories",
+    "source": "https://raw.githubusercontent.com/ros-infrastructure/rep/master/rep-2004.rst",
+    "checkedOn": "2026-12-31"
+  },
+  "distributions": [
+    {
+      "id": "lyrical",
+      "name": "Lyrical Luth",
+      "released": "2026-05-22",
+      "endOfLife": "2031-05"
+    },
+    {
+      "id": "kilted",
+      "name": "Kilted Kaiju",
+      "released": "2025-05-23",
+      "endOfLife": "2026-11-30"
+    },
+    {
+      "id": "jazzy",
+      "name": "Jazzy Jalisco",
+      "released": "2024-05-23",
+      "endOfLife": "2029-05"
+    },
+    {
+      "id": "iron",
+      "name": "Iron Irwini",
+      "released": "2023-05-23",
+      "endOfLife": "2024-12-04"
+    },
+    {
+      "id": "humble",
+      "name": "Humble Hawksbill",
+      "released": "2022-05-23",
+      "endOfLife": "2027-05"
+    },
+    {
+      "id": "galactic",
+      "name": "Galactic Geochelone",
+      "endOfLife": "2022-12-09"
+    },
+    {
+      "id": "foxy",
+      "name": "Foxy Fitzroy",
+      "endOfLife": "2023-06-20"
+    },
+    {
+      "id": "eloquent",
+      "name": "Eloquent Elusor",
+      "endOfLife": "2020-11"
+    },
+    {
+      "id": "dashing",
+      "name": "Dashing Diademata",
+      "endOfLife": "2021-05"
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal Clemmys",
+      "endOfLife": "2019-12"
+    },
+    {
+      "id": "bouncy",
+      "name": "Bouncy Bolson",
+      "endOfLife": "2019-07"
+    },
+    {
+      "id": "ardent",
+      "name": "Ardent Apalone",
+      "endOfLife": "2018-12"
+    }
+  ]
+}

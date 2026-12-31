@@ -1,0 +1,10 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "robotics",
+  "keys": {
+    "simulation": { "type": "object", "readBy": ["lib/simulate.mjs"], "description": "command: how you run your scenarios; scenarios: their folder; resultGlob: where the results land (JUnit XML or JSON). No default: without them the gate says it could not measure." },
+    "hardwarePaths": { "type": "array", "readBy": ["lib/simulate.mjs"], "description": "Files and folders that decide how the machine moves. After a change to one of them, a hardware command says that no current simulation exists." },
+    "staticAnalysis": { "type": "object", "readBy": ["lib/firmware.mjs"], "description": "command: your static-analysis tool, writing SARIF, cppcheck XML or compiler-style lines to its output. No default." },
+    "requireQualityDeclaration": { "type": "boolean", "readBy": ["lib/workspace.mjs"], "description": "true: a package of yours that declares no quality level is a finding. By default it is only listed." }
+  }
+}

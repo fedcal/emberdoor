@@ -46,6 +46,7 @@ export const OWN_AGENTS = Object.freeze({
   industry: [
     'industry-profiler', 'product-assurance-engineer', 'regulatory-evidence-analyst',
   ],
+  robotics: ['embedded-engineer', 'robotics-engineer'],
   legal: [
     'accessibility-compliance-analyst', 'ai-governance-analyst', 'compliance-engine', 'entity-records-preparer',
     'licence-analyst', 'privacy-engineer',

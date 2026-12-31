@@ -402,6 +402,19 @@
       ]
     },
     {
+      "name": "emberdoor-robotics",
+      "source": "./plugins/emberdoor-robotics",
+      "description": "[incubating] Robot software and firmware: package and workspace checks, a simulation gate and a use case assessed in four steps. It moves nothing.",
+      "category": "development",
+      "tags": [
+        "robotics",
+        "ros2",
+        "firmware",
+        "embedded",
+        "simulation"
+      ]
+    },
+    {
       "name": "emberdoor-delivery",
       "source": "./plugins/emberdoor-delivery",
       "description": "[incubating] Delivery on your own platforms: one file for tracker, chat, components and environments, and a check of what is missing, what is not enforced and what costs money.",

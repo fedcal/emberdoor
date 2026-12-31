@@ -142,5 +142,9 @@
   "emberdoor-industry:trace-hazards": "docs/risk/hazards.json",
   "emberdoor-industry:trace-lifecycle": "--range v1.2.0..HEAD",
   "emberdoor-industry:record-decision": "healthcare d1",
-  "emberdoor-industry:author-industry-pack": "hospitality"
+  "emberdoor-industry:author-industry-pack": "hospitality",
+  "emberdoor-robotics:assess-robot-use-case": "docs/use-case.md",
+  "emberdoor-robotics:review-robot-package": "src/arm_driver",
+  "emberdoor-robotics:gate-simulation": "--scenarios sim/scenarios",
+  "emberdoor-robotics:review-firmware": "firmware/"
 }

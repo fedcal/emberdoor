@@ -859,6 +859,51 @@
         ]
       },
       "blocks": "nothing"
+    },
+    {
+      "id": "d7",
+      "question": "Is this use case worth a simulation: is its success measure the right one, and is the place known?",
+      "ownerRole": "the person who asked for the robot",
+      "answers": [
+        "yes",
+        "no"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "blocks": "nothing"
+    },
+    {
+      "id": "d8",
+      "question": "Did the simulation show enough to try it on the hardware?",
+      "ownerRole": "risk owner",
+      "answers": [
+        "yes",
+        "no"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "blocks": "nothing"
+    },
+    {
+      "id": "d9",
+      "question": "May it be rolled out, where, and who can stop the rollout?",
+      "ownerRole": "the person responsible for release",
+      "answers": [
+        "yes",
+        "no"
+      ],
+      "appliesWhen": {
+        "anyOf": [
+          "product.physical-actuation"
+        ]
+      },
+      "blocks": "nothing"
     }
   ],
   "lenses": [
