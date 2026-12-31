@@ -215,6 +215,13 @@ function compilerPaths(doc) {
   };
 }
 
+/** A dependency on a package of the same tree: its folder (`file:../x`) or its name (`workspace:@o/x@*`). */
+function inTree(range) {
+  const [, folder] = /^(?:file|link|portal):(.{1,300})$/.exec(range) ?? [];
+  const [, as] = /^workspace:(@?[^@\s]{1,214})@/.exec(range) ?? [];
+  return { ...(folder ? { folder } : {}), ...(as ? { as } : {}) };
+}
+
 export function jsonManifest(text, rel) {
   const config = /(?:^|\/)[jt]sconfig[^/]*$/.test(rel);
   let doc;
@@ -233,7 +240,7 @@ export function jsonManifest(text, rel) {
   } else {
     for (const group of DEPENDENCY_GROUPS) {
       for (const name of Object.keys(isObject(doc[group]) ? doc[group] : {})) {
-        if (!full()) dependencies.push({ name, group, line: lineOf(name, group) });
+        if (!full()) dependencies.push({ name, group, line: lineOf(name, group), ...inTree(doc[group][name]) });
       }
     }
     const visit = (value, key, depth) => {

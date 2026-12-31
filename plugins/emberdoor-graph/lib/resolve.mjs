@@ -173,6 +173,13 @@ export function manifests(records) {
     });
     local.set(r.name, [...(local.get(r.name) ?? []), { dir, member, main: r.main ?? [], subpaths: r.subpaths ?? null }]);
   }
+  // A dependency on a folder, or on a package by another name, is that package under the name the manifest gives it.
+  const byDir = new Map(found.map((r) => [path.posix.dirname(r.path), { dir: path.posix.dirname(r.path), member: true, main: r.main ?? [], subpaths: r.subpaths ?? null }]));
+  const linked = found.flatMap((r) => (r.dependencies ?? []).map((d) => {
+    const dir = d.folder ? join(path.posix.dirname(r.path), d.folder) : local.get(d.as)?.length === 1 ? local.get(d.as)[0].dir : null;
+    return { name: d.name, to: byDir.get(dir) };
+  })).filter((d) => d.to);
+  for (const { name, to } of linked) local.set(name, [...(local.get(name) ?? []).filter((p) => p.dir !== to.dir), to]);
   const mains = new Map(found.filter((r) => typeof r.folderMain === 'string').map((r) => [path.posix.dirname(r.path), r.folderMain]));
   return { local, mains, configs, declared: new Set(found.flatMap((r) => (r.dependencies ?? []).map((d) => d.name))) };
 }

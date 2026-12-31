@@ -87,7 +87,7 @@ const MAX_WORD = 1000;
 const escaped = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /** The first place of one file that names one of `targets` where nothing was followed: `{ line, why }`, or null. */
-function mention({ rel, text }, targets, patterns, files, failed, check) {
+function mention({ rel, text }, targets, patterns, files, failed, computed, check) {
   const by = readers(rel, text);
   const read = !failed.has(rel) && by.some((x) => IMPORTS.has(x.id));
   if (!read && !by.some((x) => IMPORTS.has(x.id)) && (LANGUAGES.notCode.includes(ext(rel)) || ext(rel) === '')) return null;
@@ -98,6 +98,8 @@ function mention({ rel, text }, targets, patterns, files, failed, check) {
     let stop = 0; // the end of the last part looked at
     let start = 0; // the word being read, and how far it is known
     let reach = 0;
+    let line = 1; // of the character `at`; counted only where a computed name is
+    let at = 0;
     for (const m of text.matchAll(pattern)) {
       if ((turn += 1) % 1024 === 0) check();
       // The name has to be the last part of the path. Each character is looked at once, however many names a word holds.
@@ -112,6 +114,8 @@ function mention({ rel, text }, targets, patterns, files, failed, check) {
       const word = text.slice(start, end);
       const quoted = QUOTE.test(text[start - 1] ?? '') && QUOTE.test(text[end] ?? '');
       const low = m[0].toLowerCase();
+      if (computed && quoted) for (let n = text.indexOf('\n', at); n !== -1 && n < start; n = text.indexOf('\n', at)) { line += 1; at = n + 1; }
+      const loose = !read || (computed?.has(line) ?? false);
       const found = targets.some((t) => {
         if (t.file === rel || !t.stems.some((s) => s.toLowerCase() === low)) return false;
         if (spoken !== 'other' && spoken === language(t.file)) {
@@ -119,7 +123,7 @@ function mention({ rel, text }, targets, patterns, files, failed, check) {
           if (spoken === 'java') return sameModule(word, t, path.posix.dirname(rel) === path.posix.dirname(t.file)) && !/^\s*import\b/.test(lineAt(text, start));
           if (quoted && /import/.test(lineAt(text, start))) return sameModule(word, t, true);
         }
-        return (quoted || !read) && samePath(word, rel, t, files, quoted && !read ? 'bare' : '');
+        return (quoted || !read) && samePath(word, rel, t, files, quoted && loose ? 'bare' : '');
       });
       if (found) return { line: text.slice(0, start).split('\n').length, why: read ? 'names it, and nothing was followed there' : `names it, and ${failed.get(rel) ?? 'its imports are not read'}` };
     }
@@ -137,6 +141,8 @@ export function concerning(asked, { graph, open, unopened, each, check = () => {
   const targets = asked.map(namesOf);
   const files = new Set(graph.nodes.filter((n) => n.kind === 'file').map((n) => n.path));
   const failed = new Map(graph.build.errors.filter((e) => IMPORTS.has(e.extractor)).map((e) => [e.path, `it could not be read, or not to the end (${e.reason})`]));
+  const computed = new Map(); // the lines of each file that load a computed name
+  for (const o of open) if (o.specifier === null) computed.set(o.path, (computed.get(o.path) ?? new Set()).add(o.line));
   const places = new Map();
   const add = (p) => { const there = places.get(p.path); if (!there || p.line < there.line) places.set(p.path, p); };
   for (const o of open) if (targets.some((t) => openImport(o, t))) add({ path: o.path, line: o.line, why: `an import that was not followed (${o.reason})` });
@@ -147,7 +153,7 @@ export function concerning(asked, { graph, open, unopened, each, check = () => {
       if (failed.has(f.rel) && targets.some((t) => mayImport(f.rel, t.file))) add({ path: f.rel, line: 1, why: failed.get(f.rel) });
       return;
     }
-    const place = mention(f, targets, patterns, files, failed, check);
+    const place = mention(f, targets, patterns, files, failed, computed.get(f.rel), check);
     if (place) add({ path: f.rel, ...place });
   });
   const closed = unopened.filter((u) => !HARMLESS.has(u.reason) && (u.dir || targets.some((t) => mayImport(u.path, t.file))))

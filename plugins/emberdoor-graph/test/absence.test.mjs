@@ -22,6 +22,7 @@ const FOLLOWED = {
   'a Python package of the same monorepo': [{ 'packages/foo/pyproject.toml': '', 'packages/foo/foo/__init__.py': '', 'packages/foo/foo/x.py': '', 'packages/bar/pyproject.toml': '', 'packages/bar/bar/__init__.py': '', 'packages/bar/bar/m.py': 'import foo.x\n' }, 'packages/bar/bar/m.py', ['packages/foo/foo/__init__.py', 'packages/foo/foo/x.py']],
   'createRequire, called at once and through a name': [{ 'a.cjs': '', 'b.cjs': '', 'm.mjs': "import { createRequire } from 'node:module';\ncreateRequire(import.meta.url)('./a.cjs');\nconst load = createRequire(import.meta.url);\nload('./b.cjs');\n" }, 'm.mjs', ['a.cjs', 'b.cjs']],
   'require under another name, and called with ?.': [{ 'a.js': '', 'b.js': '', 'm.js': "const r = require;\nr('./a.js');\nrequire?.('./b.js');\n" }, 'm.js', ['a.js', 'b.js']],
+  'a package of the tree under another name': [{ 'package.json': '{"dependencies":{"foo":"file:./libs/bar","y":"workspace:@o/x@*"}}', 'libs/bar/package.json': '{"name":"bar","main":"a.js"}', 'libs/bar/a.js': '', 'p/x/package.json': '{"name":"@o/x","main":"b.js"}', 'p/x/b.js': '', 'm.js': "require('foo');\nrequire('y');\n" }, 'm.js', ['libs/bar/a.js', 'p/x/b.js']],
   'a mocked module with a type': [{ 'a.ts': '', 'm.ts': "jest.requireActual<typeof import('./a')>('./a');\n" }, 'm.ts', ['a.ts']],
 };
 for (const [name, [files, from, to]] of Object.entries(FOLLOWED)) test(`read: ${name}`, () => assert.deepEqual(importsOf(files, from), to));
@@ -37,6 +38,7 @@ const NAMED = {
   'an alias nobody mapped': ['src/ui/card.js', { 'x.js': "import '%ui/card';\n" }, 'x.js:1'],
   'a computed name in the same folder': ['locale/it.js', { 'x.js': 'import(`./locale/${lang}.js`);\n' }, 'x.js:1'],
   'a computed name joined with +': ['locale/it.js', { 'x.js': "require('./locale/' + lang);\n" }, 'x.js:1'],
+  'a computed name with the name in it': ['lib/a.js', { 'x.js': "const b = 'a';\nrequire(path.join(__dirname, 'lib', 'a'));\n" }, 'x.js:2'],
   'a component file': ['a.js', { 'c.vue': "<script>import './a'</script>\n" }, 'c.vue:1'],
   'a notebook': ['a.py', { 'n.ipynb': '{"cells":[{"source":["import a\\n"]}]}\n' }, 'n.ipynb:1'],
   importlib: ['a.py', { 'x.py': "import importlib\nimportlib.import_module('a')\n" }, 'x.py:2'],
