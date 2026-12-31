@@ -146,7 +146,12 @@ another name: it asks, and you answer in `.emberdoor/config.json`. An empty list
 { "standards": { "buildChecks": { "tests": ["shop-tests"], "weakCode": [], "weakDependencies": ["parts-watch"], "secrets": ["key-search"] } } }
 ```
 
-The statement of a person about something a repository cannot show counts for one year at most.
+The statement of a person about something a repository cannot show counts for one year at most. That is a default of Emberdoor,
+not a rule of a standard.
+
+For people who left, write their initials or their name in `joiners-leavers`, never a role: a role with two capitals, such as
+"Sales Manager", is taken for a name. A login that is not in an export was removed or was written wrong, and flow F21 cannot tell
+which: it asks when a line could be this person, and otherwise answers `evidence-complete`.
 
 **No auditor has checked this material.** The five documents were written from the records and from public pages. No lead
 auditor of ISO/IEC 27001 has looked at them, on a real organisation or on an invented one.

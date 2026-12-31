@@ -3,10 +3,10 @@
   "id": "leaver-accounts",
   "title": "Accounts of the people who left",
   "purpose": "Which login did each person who left have on each system, so that an export can be searched for it?",
-  "boundary": "A clean check says the rows are complete. The register of leavers holds initials, and an export holds logins: without this register nobody can say that a leaver is gone. It does not look at any system.",
+  "boundary": "A clean check says the rows are complete. The register of leavers holds initials, and an export holds logins: without this register nobody can say that a leaver is gone. A login that is not in an export was removed or was written wrong, and the check cannot tell which. It does not look at any system.",
   "requirements": ["REQ-STD-011"],
   "fields": {
-    "leaver": { "type": "text", "about": "The id of a row of joiners-leavers about this person.", "required": true },
+    "leaver": { "type": "text", "about": "The id of a row of joiners-leavers about this person. Write initials or a name there, never a role: a role with two capitals, such as Sales Manager, is taken for a name.", "required": true },
     "system": { "type": "text", "about": "The system, written as in access-campaigns.", "required": true },
     "login": { "type": "text", "about": "The account they had there, as the export writes it, or none when they had no account.", "required": true },
     "notTheirs": { "type": "list", "of": { "type": "text" }, "about": "Logins of other people with the same initials, looked at by a person. Without them each export asks again." }

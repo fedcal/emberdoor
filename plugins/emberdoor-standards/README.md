@@ -69,7 +69,7 @@ This plugin registers no hooks.
 ## Configuration
 
 <!-- gen:config:start -->
-emberdoor-standards reads no key of its own from the project config under `.emberdoor/`. It reads no keys. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from ISO Open Data, used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). The ISO rows stay under that licence and are not covered by the Apache License 2.0. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
+emberdoor-standards has no configuration file of its own. It reads `standards.buildChecks` from the project config under `.emberdoor/`. It names your own checks of a build, and has no default. The flows also read `scale` and the keys of the plugins whose records they check. An own list lives in `.emberdoor/registers/standards.json`. Editions and status of ISO standards come from ISO Open Data, used under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/). The ISO rows stay under that licence and are not covered by the Apache License 2.0. Key reference: [Configuration](https://emberdoor.federicocalo.dev/en/reference/configuration/).
 <!-- gen:config:end -->
 
 ## Limits
@@ -78,6 +78,8 @@ emberdoor-standards reads no key of its own from the project config under `.embe
 - It reads plain text only: a Word, PDF or image file is named, and the answer is "could not measure", unless you accept the images with `--allow images`.
 - The list starts from the standards Emberdoor itself cites; it is not complete for any field.
 - The 25 standard packs hold our own checks: the texts of the ISO standards are sold and were not read, and no qualified person has confirmed a pack.
+- In `joiners-leavers`, write the initials or the name of a person who left, never a role: a role with two capitals, such as "Sales Manager", is taken for a name. A login that is not in an export was removed or was written wrong, and flow F21 cannot tell which: it asks when a line could be this person, and otherwise answers `evidence-complete`.
+- The statement of a person counts for one year at most. That is a default of Emberdoor, not a rule of a standard.
 - A monthly job of the Emberdoor repository compares the ISO entries with ISO Open Data and eight others with the version tags of public repositories; a person reads the rest by its day. The job does not run in your project. There are no role agents.
 
 ## Documentation

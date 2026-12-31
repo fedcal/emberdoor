@@ -150,7 +150,13 @@ controllo non c'è:
 { "standards": { "buildChecks": { "tests": ["shop-tests"], "weakCode": [], "weakDependencies": ["parts-watch"], "secrets": ["key-search"] } } }
 ```
 
-La dichiarazione di una persona su qualcosa che un repository non può mostrare vale al massimo un anno.
+La dichiarazione di una persona su qualcosa che un repository non può mostrare vale al massimo un anno. È un valore predefinito
+di Emberdoor, non una regola di una norma.
+
+Per chi se n'è andato scrivi in `joiners-leavers` le iniziali o il nome, mai un ruolo: un ruolo con due maiuscole, come "Sales
+Manager", viene preso per un nome. Un login che non è in un'esportazione è stato rimosso oppure è stato scritto male, e il flusso
+F21 non può distinguere i due casi: fa una domanda se una riga potrebbe essere di quella persona, altrimenti risponde
+`evidence-complete`.
 
 **Nessun auditor ha controllato questo materiale.** I cinque documenti sono stati scritti partendo dalle registrazioni e da
 pagine pubbliche. Nessun lead auditor ISO/IEC 27001 li ha esaminati, né su un'organizzazione reale né su una inventata.
