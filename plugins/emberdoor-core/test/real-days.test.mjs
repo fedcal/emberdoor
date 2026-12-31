@@ -70,9 +70,14 @@ test('a decision of the scan that ends on such a day stops it', () => {
 });
 
 test('a baseline of the scan created on such a day says that its age is not known', () => {
-  const root = folder({ 'scan-baseline.json': { version: 2, created: BAD, entries: [] } });
-  const report = scan({ target: root, root, home: root, today: '2027-06-10', baselineFile: path.join(root, 'scan-baseline.json') });
-  assert.ok(JSON.stringify(report).includes(`created on ${BAD}, which is not a day`));
+  const report = (created) => {
+    const root = folder({ 'scan-baseline.json': { version: 2, created, entries: [] } });
+    return JSON.stringify(scan({ target: root, root, home: root, today: '2027-06-10', baselineFile: path.join(root, 'scan-baseline.json') }));
+  };
+  assert.ok(report(BAD).includes(`created on ${BAD}, which is not a day`));
+  assert.doesNotMatch(report(BAD), /days old/);
+  assert.match(report('2027-02-28'), /the baseline is 102 days old/);
+  assert.match(report('2027-02-28T10:00:00Z'), /the baseline is 102 days old/);
 });
 
 test('data files and records with such a day are refused, with the field and the value', () => {
@@ -119,6 +124,46 @@ test('a script told such a day measures nothing, and says so', { timeout: 120_00
     if (r.status !== 2 || !text.split('\n').some((l) => l.includes(flag) && l.includes(BAD))) wrong.push(`${file} ${flag}: exit ${r.status}\n${text.slice(0, 400)}`);
   }
   assert.deepEqual(wrong, []);
+});
+
+const answer = (file, args, files) => {
+  const r = spawnSync(process.execPath, [path.join(ROOT, 'plugins', file), ...args], { cwd: folder({ '.emberdoor/config.json': {}, ...files }), encoding: 'utf8', timeout: 30_000 });
+  return { code: r.status, text: `${r.stdout}${r.stderr}` };
+};
+
+test('one suppression with such a day stops the whole scan with 2, and the scan says which value', () => {
+  const entry = { ruleId: 'x', reason: 'r', owner: 'o', fingerprint: 'f', expires: BAD };
+  const r = answer('emberdoor-core/bin/emberdoor.mjs', ['scan', '--path', '.', '--suppressions', 's.json'], { 's.json': { version: 2, entries: [entry] } });
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.text, /expires.*2027-02-30.*not a day of the calendar/);
+});
+
+test('the message says what is wrong: the form is right and the day does not exist', () => {
+  const direction = answer('emberdoor-dev/skills/design-direction/scripts/check-direction.mjs', ['direction.md', '--today', BAD], {});
+  assert.match(direction.text, /"2027-02-30" is not a day of the calendar/);
+  const offer = { id: 'spring', products: ['a'], kind: 'percent', value: 10, starts: '2027-02-01', ends: BAD, state: 'live' };
+  const floor = answer('emberdoor-sales/scripts/check-price-floor.mjs', ['--on', '2027-02-10'], {
+    '.emberdoor/registers/promotions.json': { register: 'promotions', rows: [offer] },
+    '.emberdoor/registers/price-book.json': { register: 'price-book', rows: [{ id: 'p', product: 'a', currency: 'EUR', price: 10, floor: 1 }] },
+  });
+  assert.equal(floor.code, 2, floor.text);
+  assert.match(floor.text, /promotions row 1 \(spring\).*: ends 2027-02-30 is not a day of the calendar/);
+});
+
+test('a long text in the place of a day is cut in the message', () => {
+  const long = 'z'.repeat(5_000);
+  const readout = answer('emberdoor-data/scripts/readout.mjs', ['r.json', '--size'], { 'r.json': { startOn: long, endOn: long } });
+  const told = answer('emberdoor-data/scripts/readout.mjs', ['r.json', '--size', '--on', long], { 'r.json': {} });
+  const view = (agent) => ({ agent, text: `The view of ${agent}`, claims: [{ text: 'c', excerpt: 'e' }], dissent: [] });
+  const record = {
+    brief: { question: 'q', options: ['a', 'b'], reversible: true, successMeasure: 'm' }, views: [view('x'), view('y')],
+    synthesis: { text: 's', dissents: [] }, decision: { by: 'Ada', chosen: 'a', decidedOn: long, reviewOn: long, expectedResult: 'r' },
+  };
+  const lint = answer('emberdoor-business/scripts/deliberation-lint.mjs', ['d.json'], { 'd.json': record });
+  for (const r of [readout, told, lint]) {
+    assert.match(r.text, /z{20,60}…/, r.text.slice(0, 400));
+    assert.doesNotMatch(r.text, /z{61}/);
+  }
 });
 
 /** They read a day in another way and refuse an impossible one, or cannot carry a copy of plain-values.mjs. */

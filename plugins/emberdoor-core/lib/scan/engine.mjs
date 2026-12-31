@@ -109,8 +109,9 @@ export function scan(options) {
   ctx.settingsSeen = [];
   effective.notes.forEach((n) => ctx.note(n));
   for (const e of suppressions.filter((s) => s.expires < today)) ctx.note(`suppression of ${e.ruleId} owned by ${e.owner} expired on ${e.expires}; the finding applies again`);
-  if (baseline?.created && !isDay(String(baseline.created).slice(0, 10))) ctx.note(`the baseline says it was created on ${safe(baseline.created, 40)}, which is not a day of the calendar: its age is not known`);
-  const age = baseline?.created ? (Date.parse(today) - Date.parse(baseline.created)) / 86_400_000 : 0;
+  const born = String(baseline?.created).slice(0, 10);
+  if (baseline?.created && !isDay(born)) ctx.note(`the baseline says it was created on ${safe(baseline.created, 40)}, which is not a day of the calendar: its age is not known`);
+  const age = isDay(born) ? (Date.parse(today) - Date.parse(born)) / 86_400_000 : 0;
   if (age > (config.baselineMaxAgeDays ?? 90)) ctx.note(`the baseline is ${Math.floor(age)} days old`);
   unapplied(ctx, o, files);
   const timeMs = o.timeLimitMs ?? LIMITS.timeMs;

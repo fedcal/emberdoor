@@ -19,10 +19,11 @@ import { startedDirectly } from '../lib/entry.mjs';
 import { difference, sampleSize } from '../lib/experiment.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
 import { isDay, isText } from '../lib/plain-values.mjs';
+import { cut } from '../lib/printable.mjs';
 
 const LIMIT = 'It does not say why the variants differ, or that the units were assigned at random. The day of a commit is the one its author recorded.';
 const within = (v, min, max) => Number.isFinite(v) && v > min && v < max;
-const dayWanted = (key, v) => `${key} as a day of the calendar, YYYY-MM-DD${isText(v) ? ` (it says ${v})` : ''}`;
+const dayWanted = (key, v) => `${key} as a day of the calendar, YYYY-MM-DD${isText(v) ? ` (it says ${cut(v, 40)})` : ''}`;
 
 function missing(r) {
   const out = [];
@@ -88,7 +89,7 @@ async function main([file, ...argv]) {
   let result;
   const done = () => check.finish({ limit: LIMIT, json: o.json, extra: result ? { result } : {} });
   if (o.error || !file || file.startsWith('--') || !(o.export || o.size)) { check.unmeasured(o.error ?? 'name the registration, then --export <file.csv> or --size'); return done(); }
-  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${cut(o.on, 40)} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
