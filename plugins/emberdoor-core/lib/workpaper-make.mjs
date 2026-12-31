@@ -74,3 +74,31 @@ export function makeWorkpaper(root, spec, { on = today() } = {}) {
   }
   return nothing(1, { findings: [`${spec.id} has ${VERSIONS} versions: choose another id`] });
 }
+
+/* ------------------------------------------------- a check that keeps its answer */
+
+export const PAPER_FLAG = 'workpaper';
+export const PAPER_OPTIONS = Object.freeze(['engagement', 'by', 'users']);
+
+/**
+ * The report of a check, with its workpaper when --workpaper asked for one. `report.paper` is a function that gives the
+ * specification. Without the flag it is dropped and nothing is written. A check that found something, or could not
+ * measure, never becomes a workpaper: the answer says so. `home` is { department, folder } of the plugin.
+ */
+export function withPaper({ paper, ...report }, { root, args, on }, home) {
+  if (!args[PAPER_FLAG]) return report;
+  const notes = report.notes ?? [];
+  if (report.findings.length || report.unmeasured.length) return { ...report, notes: [...notes, 'No workpaper was written: the check has to answer 0 first.'] };
+  const spec = paper();
+  const made = makeWorkpaper(root, {
+    ...spec, ...home, producedBy: args.by ?? spec.producedBy, engagement: args.engagement ?? null,
+    ...(args.users ? { intendedUsers: args.users.split(',').map((s) => s.trim()) } : {}),
+  }, { on });
+  return {
+    ...report, findings: made.findings.map((message) => ({ at: 'workpaper', rule: 'not-kept', message })), unmeasured: made.unmeasured,
+    notes: [...notes, ...(made.code === 0 ? [`workpaper: ${made.paper}`, `document: ${made.body}`] : [])], ...(made.code === 0 ? { workpaper: made.paper } : {}),
+  };
+}
+
+/** A cell of a table: a bar or a line break in a name would move the figures to another column. */
+export const cell = (s) => String(s ?? '').replace(/[\\|]/g, '\\$&').replace(/\s+/g, ' ');

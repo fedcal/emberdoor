@@ -96,6 +96,18 @@ There is no command that opens it again. An entry added later with a day inside 
 there, or a copy of it was kept somewhere else and is given with `--kept-seal`. A clean close also prints the day it used
 and each difference you accepted.
 
+For a bank account, `reconcile-account` compares the export with the journal line by line:
+
+```bash
+node scripts/match-statement.mjs 2026-01 --account 1000 --file bank/january.csv --root /path/to/project
+```
+
+It lists what is only on the statement and what is only in the journal. Two payments that could be either are shown, not chosen. How your bank
+writes days and amounts, and how many days may pass between the two, is yours to say in `accounting.statements`.
+
+`check-close.mjs 2026-01 --workpaper` keeps the close file: the figures, and the fingerprint of every file they come from. If one of them
+changes, `close-file-check.mjs 2026-01` exits 1, and so does the check of whatever was drawn from it.
+
 ## Planned invoices
 
 The register `invoice-intents` holds the invoices you mean to send, with the columns no country has to define. A tax rate
@@ -116,6 +128,9 @@ Three optional checks, each with its own register:
 | `close-checklist-check.mjs <period>` | `close-checklist` | a step still open before one that is done |
 | `statements-tie-check.mjs <period>` | `statement-lines` | an account on no line of the draft, or a line that is not the sum of its accounts |
 | `policy-pointer-check.mjs` | `accounting-policies` | an accounting choice with no paragraph or source, or more than 25 words quoted from a standard |
+
+`draft-statements` puts the second together with the close file and keeps the draft, with the notice that it is not a review or a
+compilation report. Without a close file it stops. `record-accounting-policy` writes a choice in the register and as a decision record.
 
 Choose the difference you accept in `accounting.tolerances.statements`; without it the draft is not measured. You or your
 accountant choose the layout.

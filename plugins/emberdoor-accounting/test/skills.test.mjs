@@ -12,7 +12,7 @@ const read = (...parts) => fs.readFileSync(path.join(PLUGIN, ...parts), 'utf8');
 const skills = fs.readdirSync(path.join(PLUGIN, 'skills')).map((name) => read('skills', name, 'SKILL.md'));
 
 test('the skills make none of the claims reserved to a profession', () => {
-  assert.equal(skills.length, 2);
+  assert.equal(skills.length, 5);
   for (const text of skills) assert.deepEqual(kernel.findClaims(text), []);
 });
 
@@ -47,18 +47,30 @@ test('the ignore lines cover every register of this plugin, under every name of 
       const file = `${state}/registers/${id}.${ext}`;
       assert.equal(git('check-ignore', file).stdout.trim(), file, file);
     }
+    assert.equal(git('check-ignore', `${state}/accounting/papers/close-2026-01.md`).status, 0, 'the documents of the workpapers');
   }
   assert.match(said.out, /do not cover: the documents/);
   assert.match(said.out, /git check-ignore \.emberdoor\/registers\/account-reconciliations\.json .*trial-balance\.csv/, 'the files this project has');
 });
 
-test('both skills offer those lines before anything is written, and no line of their own', () => {
+test('every skill offers those lines before anything is written, and no line of their own', () => {
   for (const text of skills) {
     assert.match(text, /ignore-lines\.mjs/);
     assert.doesNotMatch(text, /registers\/(journal|invoice-intents)\*|journal\*/);
   }
   const close = read('skills', 'close-period', 'SKILL.md');
   assert.ok(close.indexOf('ignore-lines.mjs') < close.indexOf('## 2.'), 'before the first balance is copied');
+});
+
+test('the decision record shown in record-accounting-policy holds its contract', async () => {
+  const { loadSchema, validate } = await import('../../emberdoor-core/lib/emberdoor.mjs');
+  const example = JSON.parse(/```json\n([\s\S]*?)```/.exec(read('skills', 'record-accounting-policy', 'SKILL.md'))[1]);
+  assert.deepEqual(validate(loadSchema('adr.v1', path.join(PLUGIN, '..', 'emberdoor-core', 'schemas')).schema, example), []);
+});
+
+test('the draft starts from the close file', () => {
+  const text = read('skills', 'draft-statements', 'SKILL.md');
+  assert.equal(/scripts\/([a-z-]+\.mjs)/.exec(text)[1], 'close-file-check.mjs');
 });
 
 const REPO = path.join(PLUGIN, '..', '..');

@@ -5,7 +5,7 @@
  *   node ignore-lines.mjs [--root <dir>]
  *
  * The registers hold balances, amounts and names. The lines name the folder and not its files, so that they
- * cover a register that is added later, and they name it under every name the state folder has had.
+ * cover a register that is added later, and they name it under every name the state folder has had. The documents of the workpapers are in accounting/.
  *
  * EXIT CODES: 0 printed · 2 the kernel is not there, or an option is not known. Reads no register, runs no
  * git and writes nothing: the person adds the lines. Node >= 22, standard library and the kernel.
@@ -28,11 +28,11 @@ function lines(root) {
   });
   return [
     'Lines for the .gitignore beside the state folder:', '',
-    ...kernel.STATE_DIRS.toReversed().map((name) => `${name}/registers/`), '',
+    ...kernel.STATE_DIRS.toReversed().flatMap((name) => [`${name}/registers/`, `${name}/accounting/`]), '',
     'They do not cover: the documents the entries and the statements point to, an export of the accounting program, and',
     'the page for the accountant. Those lie where you put them: add their folders too.', '',
     'To see whether they work, run this. Each path must come back; one that does not is not ignored, or git tracks it already:', '',
-    `git check-ignore ${files.join(' ')}`,
+    `git check-ignore ${[...files, `${state}/accounting/papers/close.md`].join(' ')}`,
   ];
 }
 

@@ -4,6 +4,7 @@ import { parseAmount } from './amount.mjs';
 import { configName, openBooks } from './books.mjs';
 import { checklistFindings, policyFindings, tieFindings } from './draft.mjs';
 import { kernel } from './kernel.mjs';
+import { closeFile, statementsPaper } from './papers.mjs';
 
 const forPeriod = (rows, id) => rows.filter((r) => kernel.normal(String(r.period)) === kernel.normal(String(id)));
 const done = (report, more, { says, boundary }) => ({
@@ -25,7 +26,7 @@ function acceptedDifference(root, money) {
   return units === null || units < 0n ? null : units;
 }
 
-export function checkStatements(root, period, { on } = {}) {
+export function checkStatements(root, period, { on, keep = false } = {}) {
   const { report, rows, money } = openBooks(root, { need: ['statement-lines', 'trial-balance', 'accounting-periods', 'chart-of-accounts'], on });
   const words = { says: 'This says that every account of the trial balance is on one line of the draft, and that each line is the sum of its accounts within the difference you accept.', boundary: 'This is a draft for an accountant, not financial statements. It does not say that the layout or a choice follows an accounting framework.' };
   if (money === null) return done(report, {}, words);
@@ -37,7 +38,10 @@ export function checkStatements(root, period, { on } = {}) {
     ...(lines.length ? [] : [`no line of a draft is listed for ${kernel.brief(period)}`]),
     ...(trial.length ? [] : [`the trial balance has no account for ${kernel.brief(period)}`]),
   ];
-  return done(report, missing.length ? { unmeasured: missing } : { findings: tieFindings(lines, trial, { money, tolerance }), notes: [`${trial.length} accounts on ${lines.length} lines.`] }, words);
+  if (missing.length) return done(report, { unmeasured: missing }, words);
+  const close = keep ? closeFile(root, period, { on }) : null;
+  const found = { findings: [...(close?.report.findings ?? []), ...tieFindings(lines, trial, { money, tolerance })], unmeasured: close?.report.unmeasured, notes: [`${trial.length} accounts on ${lines.length} lines.`] };
+  return { ...done(report, found, words), paper: () => statementsPaper(root, { period, lines, money }, close.paper) };
 }
 
 export function checkPolicies(root, { on } = {}) {

@@ -98,6 +98,18 @@ Nessun comando lo riapre. Una scrittura aggiunta dopo, con un giorno al suo inte
 al suo posto, oppure se ne hai tenuto una copia altrove e la passi con `--kept-seal`. Una chiusura pulita stampa anche il
 giorno usato e ogni differenza che hai accettato.
 
+Per un conto bancario, `reconcile-account` confronta l'estratto con il giornale riga per riga:
+
+```bash
+node scripts/match-statement.mjs 2026-01 --account 1000 --file bank/january.csv --root /percorso/del/progetto
+```
+
+Elenca ciò che è solo sull'estratto e ciò che è solo nel giornale. Due pagamenti che potrebbero essere l'uno o l'altro vengono mostrati,
+non scelti. Come la tua banca scrive giorni e importi, e quanti giorni possono passare tra i due, lo dici tu in `accounting.statements`.
+
+`check-close.mjs 2026-01 --workpaper` conserva il fascicolo di chiusura: le cifre e l'impronta di ogni file da cui vengono. Se uno di essi
+cambia, `close-file-check.mjs 2026-01` esce con 1, e così il controllo di tutto ciò che ne è stato ricavato.
+
 ## Fatture da emettere
 
 Il registro `invoice-intents` contiene le fatture che intendi inviare, con le colonne che nessun paese deve definire.
@@ -118,6 +130,9 @@ Tre controlli facoltativi, ciascuno con il suo registro:
 | `close-checklist-check.mjs <periodo>` | `close-checklist` | un passo ancora aperto prima di uno già fatto |
 | `statements-tie-check.mjs <periodo>` | `statement-lines` | un conto che non è in nessuna riga della bozza, o una riga che non è la somma dei suoi conti |
 | `policy-pointer-check.mjs` | `accounting-policies` | una scelta contabile senza paragrafo o fonte, o più di 25 parole citate da un principio |
+
+`draft-statements` unisce il secondo al fascicolo di chiusura e conserva la bozza, con l'avviso che non è una revisione né una relazione di
+compilazione. Senza fascicolo di chiusura si ferma. `record-accounting-policy` scrive una scelta nel registro e come decisione motivata.
 
 Scegli la differenza accettata in `accounting.tolerances.statements`; senza, la bozza non è misurabile. Lo schema lo scegliete tu o
 il tuo commercialista.

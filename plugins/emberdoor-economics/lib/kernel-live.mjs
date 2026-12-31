@@ -25,7 +25,7 @@ function kernelRoot() {
 const PARTS = ['emberdoor.mjs', 'registers.mjs', 'register-values.mjs', 'register-rows.mjs', 'reserved-acts.mjs', 'plugins.mjs', 'state-folders.mjs', 'printable.mjs',
   'contract-rules.mjs', 'signals.mjs', 'workpaper-make.mjs'];
 /** What is called here. A kernel without one of them would break half way, with the exit code of a finding. */
-const USED = ['artifactProblems', 'brief', 'checkRegister', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'loadDescriptions', 'makeWorkpaper', 'noticesFor', 'paths', 'printJson', 'readRows', 'rowsFile', 'signalProblems', 'stateName', 'today'];
+const USED = ['artifactProblems', 'brief', 'checkRegister', 'clean', 'config', 'cut', 'defaultPluginsDir', 'isDate', 'loadDescriptions', 'cell', 'withPaper', 'noticesFor', 'paths', 'printJson', 'readRows', 'rowsFile', 'signalProblems', 'stateName', 'today'];
 
 async function loadKernel() {
   const root = kernelRoot();

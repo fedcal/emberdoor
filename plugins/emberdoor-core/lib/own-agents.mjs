@@ -8,7 +8,7 @@ import { PRODUCT_NAMES } from './names.mjs';
 
 export const OWN_AGENTS = Object.freeze({
   accounting: [
-    'close-controller', 'ledger-preparer',
+    'close-controller', 'ledger-preparer', 'statements-preparer',
   ],
   ai: [
     'agent-architect', 'llm-evaluator', 'prompt-engineer', 'rag-engineer',

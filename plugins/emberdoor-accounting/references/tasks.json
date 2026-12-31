@@ -10,10 +10,18 @@
       "source": "ROADMAP M18, scope: journal balances, account codes exist",
       "covered": true,
       "assets": [
-        { "type": "check", "path": "scripts/check-journal.mjs" },
-        { "type": "skill", "path": "skills/keep-journal/SKILL.md" }
+        {
+          "type": "check",
+          "path": "scripts/check-journal.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/keep-journal/SKILL.md"
+        }
       ],
-      "tests": ["test/journal.test.mjs"]
+      "tests": [
+        "test/journal.test.mjs"
+      ]
     },
     {
       "id": "separate-preparer-and-approver",
@@ -21,8 +29,15 @@
       "driver": "R",
       "source": "ROADMAP M18, scope: approver distinct from preparer",
       "covered": true,
-      "assets": [{ "type": "check", "path": "scripts/check-journal.mjs" }],
-      "tests": ["test/journal.test.mjs"]
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-journal.mjs"
+        }
+      ],
+      "tests": [
+        "test/journal.test.mjs"
+      ]
     },
     {
       "id": "lock-closed-periods",
@@ -31,10 +46,19 @@
       "source": "ROADMAP M18, scope: period lock",
       "covered": true,
       "assets": [
-        { "type": "check", "path": "scripts/seal-journal.mjs" },
-        { "type": "check", "path": "scripts/check-journal.mjs" }
+        {
+          "type": "check",
+          "path": "scripts/seal-journal.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/check-journal.mjs"
+        }
       ],
-      "tests": ["test/journal.test.mjs", "test/close.test.mjs"]
+      "tests": [
+        "test/journal.test.mjs",
+        "test/close.test.mjs"
+      ]
     },
     {
       "id": "tie-out-trial-balance",
@@ -43,10 +67,18 @@
       "source": "ROADMAP M18, scope: the trial balance ties out",
       "covered": true,
       "assets": [
-        { "type": "check", "path": "scripts/check-close.mjs" },
-        { "type": "skill", "path": "skills/close-period/SKILL.md" }
+        {
+          "type": "check",
+          "path": "scripts/check-close.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/close-period/SKILL.md"
+        }
       ],
-      "tests": ["test/close.test.mjs"]
+      "tests": [
+        "test/close.test.mjs"
+      ]
     },
     {
       "id": "reconcile-open-accounts",
@@ -54,8 +86,97 @@
       "driver": "R",
       "source": "ROADMAP M18, scope: every balance-sheet account has a dated reconciliation",
       "covered": true,
-      "assets": [{ "type": "check", "path": "scripts/check-close.mjs" }],
-      "tests": ["test/close.test.mjs"]
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-close.mjs"
+        }
+      ],
+      "tests": [
+        "test/close.test.mjs"
+      ]
+    },
+    {
+      "id": "match-a-bank-statement",
+      "title": "Compare an account with the export of its bank, line by line, and list what is left on each side",
+      "driver": "R",
+      "source": "REQ-CONS-FIN-018 and skills/reconcile-account/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/match-statement.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/reconcile-account/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/papers.test.mjs"
+      ]
+    },
+    {
+      "id": "keep-a-close-file",
+      "title": "Keep what a close rests on, and say when a file behind it changed",
+      "driver": "R",
+      "source": "REQ-CONS-FIN-019 and scripts/close-file-check.mjs",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-close.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/close-file-check.mjs"
+        }
+      ],
+      "tests": [
+        "test/papers.test.mjs"
+      ]
+    },
+    {
+      "id": "tie-draft-statements",
+      "title": "Draft statements from a closed period, each line tied to its accounts",
+      "driver": "R",
+      "source": "REQ-CONS-FIN-018 and skills/draft-statements/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/statements-tie-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/draft-statements/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/draft.test.mjs",
+        "test/papers.test.mjs"
+      ]
+    },
+    {
+      "id": "point-accounting-choices",
+      "title": "Record an accounting choice with its paragraph, its person and the way not taken",
+      "driver": "H",
+      "source": "REQ-CONS-FIN-018 and skills/record-accounting-policy/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/policy-pointer-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/record-accounting-policy/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/draft.test.mjs",
+        "test/skills.test.mjs"
+      ]
     },
     {
       "id": "check-invoice-intents",
@@ -63,8 +184,15 @@
       "driver": "R",
       "source": "ROADMAP M18, scope: the invoice-intent file schema, jurisdiction-free columns",
       "covered": true,
-      "assets": [{ "type": "check", "path": "scripts/check-invoice-intents.mjs" }],
-      "tests": ["test/close.test.mjs"]
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-invoice-intents.mjs"
+        }
+      ],
+      "tests": [
+        "test/close.test.mjs"
+      ]
     },
     {
       "id": "match-bank-lines",
@@ -96,8 +224,15 @@
       "driver": "R",
       "source": "ROADMAP M19",
       "covered": true,
-      "assets": [{ "type": "check", "path": "scripts/check-invoice-rules.mjs" }],
-      "tests": ["test/invoice-rules.test.mjs"]
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-invoice-rules.mjs"
+        }
+      ],
+      "tests": [
+        "test/invoice-rules.test.mjs"
+      ]
     },
     {
       "id": "check-it-invoice-intents",
@@ -106,10 +241,18 @@
       "source": "ROADMAP M20",
       "covered": true,
       "assets": [
-        { "type": "check", "path": "scripts/check-invoice-rules.mjs" },
-        { "type": "check", "path": "scripts/check-invoice-statuses.mjs" }
+        {
+          "type": "check",
+          "path": "scripts/check-invoice-rules.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/check-invoice-statuses.mjs"
+        }
       ],
-      "tests": ["test/italy.test.mjs"]
+      "tests": [
+        "test/italy.test.mjs"
+      ]
     },
     {
       "id": "check-uk-digital-links",
@@ -117,8 +260,15 @@
       "driver": "R",
       "source": "ROADMAP M21",
       "covered": true,
-      "assets": [{ "type": "check", "path": "scripts/check-records-chain.mjs" }],
-      "tests": ["test/uk-chain.test.mjs"]
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-records-chain.mjs"
+        }
+      ],
+      "tests": [
+        "test/uk-chain.test.mjs"
+      ]
     },
     {
       "id": "declare-us-nexus-facts",
@@ -126,8 +276,15 @@
       "driver": "R",
       "source": "ROADMAP M22",
       "covered": true,
-      "assets": [{ "type": "check", "path": "scripts/check-nexus-facts.mjs" }],
-      "tests": ["test/us-nexus.test.mjs"]
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/check-nexus-facts.mjs"
+        }
+      ],
+      "tests": [
+        "test/us-nexus.test.mjs"
+      ]
     }
   ]
 }

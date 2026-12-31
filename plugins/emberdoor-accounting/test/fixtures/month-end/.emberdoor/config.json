@@ -1,0 +1,19 @@
+{
+  "accounting": {
+    "currency": "EUR",
+    "decimals": 2,
+    "tolerances": {
+      "reconciliation": "0"
+    },
+    "statements": {
+      "1000": {
+        "dateColumn": "Data",
+        "amountColumn": "Importo",
+        "textColumn": "Descrizione",
+        "dateFormat": "DD/MM/YYYY",
+        "decimal": ",",
+        "matchDays": 3
+      }
+    }
+  }
+}

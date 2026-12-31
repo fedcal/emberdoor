@@ -17,6 +17,11 @@
       "readBy": ["scripts/check-invoice-rules.mjs", "scripts/check-invoice-statuses.mjs", "scripts/check-records-chain.mjs", "scripts/check-nexus-facts.mjs"],
       "description": "Whose tax pack your records are compared with: eu, it, uk or us. No default. A country with no pack is reported as not covered."
     },
+    "statements": {
+      "type": "object",
+      "readBy": ["scripts/match-statement.mjs"],
+      "description": "For each account, how its bank writes an export: dateColumn, amountColumn (or inColumn and outColumn), textColumn, dateFormat, decimal, and matchDays, the days that may pass between an entry and its bank line. No default."
+    },
     "tolerances": {
       "type": "object",
       "readBy": ["scripts/check-close.mjs", "scripts/seal-journal.mjs", "scripts/statements-tie-check.mjs", "scripts/check-invoice-rules.mjs"],

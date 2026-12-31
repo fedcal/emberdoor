@@ -387,7 +387,8 @@
       "accepts": [],
       "roles": [
         {"agent": "emberdoor-accounting:ledger-preparer", "reason": "Turns documents and bank lines into journal entries; cost-engineer tracks budget consumption, not ledger entries."},
-        {"agent": "emberdoor-accounting:close-controller", "reason": "Runs a period close in order and stops at the first failed check; no other agent owns that order."}
+        {"agent": "emberdoor-accounting:close-controller", "reason": "Runs a period close in order and stops at the first failed check; no other agent owns that order."},
+        {"agent": "emberdoor-accounting:statements-preparer", "reason": "Drafts statements from a closed period and records accounting choices; close-controller ends where its draft starts."}
       ]
     },
     {

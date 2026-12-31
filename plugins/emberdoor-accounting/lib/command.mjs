@@ -9,13 +9,17 @@ import path from 'node:path';
 import { codeOf, listed, moreFindings, newReport } from './books.mjs';
 import { kernel, kernelProblem } from './kernel.mjs';
 
+/** The options of a script that can keep its answer as a workpaper. Written here too: they are read before the kernel is known. */
+const PAPER = { flag: 'workpaper', options: ['engagement', 'by', 'users'] };
+const HOME = { department: 'emberdoor-accounting', folder: 'accounting/papers' };
+
 /** --name value and bare words; `error` names what is not understood. */
-export function parseArgs(argv, names) {
+export function parseArgs(argv, names, flags = []) {
   const out = { rest: [], error: null };
   for (let i = 0; i < argv.length; i += 1) {
     const name = argv[i].replace(/^--/, '');
     if (!argv[i].startsWith('--')) out.rest.push(argv[i]);
-    else if (name === 'json' || name === 'help') out[name] = true;
+    else if (name === 'json' || name === 'help' || flags.includes(name)) out[name] = true;
     else if (!names.includes(name)) return { ...out, error: `unknown option ${argv[i]}` };
     else if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) return { ...out, error: `${argv[i]} needs a value` };
     else { out[name] = argv[i + 1]; i += 1; }
@@ -58,16 +62,23 @@ export function attempt(work, input) {
   try { return work(input); } catch (e) { return { ...newReport(), unmeasured: [`the check stopped: ${e.message}`] }; }
 }
 
+/** The answer, with its workpaper when one was asked for. The notes name it, so the report keeps lists only. */
+function withPaper(report, { root, args }) {
+  const { workpaper, ...answer } = kernel.withPaper(report, { root, args, on: args.on ?? kernel.today() }, HOME);
+  return answer;
+}
+
 /**
  * Run one script. `spec`: usage, names (its options), words [least, most] of bare words, and
- * work({ root, args }) which returns a report.
+ * work({ root, args }) which returns a report. With `papers`, the report has a function `paper` and --workpaper keeps a
+ * clean answer (workpaper-make.mjs in the kernel).
  */
-export function run({ usage, names = [], words = [0, 0], work }) {
-  const args = parseArgs(process.argv.slice(2), ['root', ...names]);
+export function run({ usage, names = [], words = [0, 0], papers = false, work }) {
+  const args = parseArgs(process.argv.slice(2), ['root', ...names, ...(papers ? PAPER.options : [])], papers ? [PAPER.flag] : []);
   if (args.help) { console.log(`usage: ${usage}`); return; }
   // The kernel first: without it nothing cleans the text of an argument before it is shown.
   const wrong = kernelProblem ?? args.error ?? (args.rest.length < words[0] || args.rest.length > words[1] ? `usage: ${usage}` : null)
     ?? (args.on !== undefined && !kernel.isDate(args.on) ? '--on must be a real day as YYYY-MM-DD' : null);
-  const report = wrong ? { ...newReport(), unmeasured: [wrong] } : attempt(work, { root: path.resolve(args.root ?? '.'), args });
+  const report = wrong ? { ...newReport(), unmeasured: [wrong] } : attempt((at) => (papers ? withPaper(work(at), at) : work(at)), { root: path.resolve(args.root ?? '.'), args });
   process.exitCode = print(report, process.argv.includes('--json')); // also when the arguments are wrong
 }

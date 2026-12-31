@@ -57,7 +57,8 @@ journal, because then it proves nothing.
 2. The balance is the one of the last day of the period. What you own has no sign; what you owe, and capital, has a minus.
 3. A difference you can explain goes in `openItems`, with the list of items in `openItemsList`. One you cannot
    explain stays a finding.
-4. Ask which unexplained difference the person accepts, and keep it as `accounting.tolerances.reconciliation` in
+4. For a bank account, `/emberdoor-accounting:reconcile-account` compares the export line by line and writes the list.
+5. Ask which unexplained difference the person accepts, and keep it as `accounting.tolerances.reconciliation` in
    the `config.json` of the state folder. Never propose a figure.
 
 ## 4. Check
@@ -73,6 +74,15 @@ It stops after the journal when that does not answer 0, then reports the trial b
 | 0 | ready to close | show the result, with the day it used and each difference that was accepted, and ask the person whether to close |
 | 1 | findings, each with its account or entry | look for the missing or double entry with the person; never raise the accepted difference to pass |
 | 2 | could not measure | ask the question it prints; the period stays open |
+
+When it answers 0, keep the close file:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/check-close.mjs" 2026-01 --workpaper --by "<who prepares it>"
+```
+
+It names the files the close rests on, with their fingerprints. `close-file-check.mjs 2026-01` says later whether one of them changed, and
+a draft of the statements is not made without it. After a change, check again and keep a new one: the first is not written over.
 
 ## 5. Close
 
@@ -109,6 +119,7 @@ The person sends the page; you do not.
 ## Done when
 
 - [ ] `check-close.mjs` answered 0 in this session, or what stopped it is stated.
+- [ ] The close file was written, or what stopped it is stated.
 - [ ] A person, by name, decided to close.
 - [ ] Every reconciliation names a statement from outside the books.
 - [ ] No sentence says that the accounts are correct or that a tax is due.
