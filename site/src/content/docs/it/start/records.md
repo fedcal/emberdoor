@@ -67,7 +67,7 @@ attività non avvia `git`, `ps` né `taskkill`.
 | `.claude/settings.json` | regole dei permessi e voci dei plugin, aggiunte quando esegui `emberdoor profile`; la riga di stato, solo con `--statusline` |
 | `.emberdoor/install-state.json` | che cosa ha scritto `emberdoor profile`, per poterlo annullare |
 | `.emberdoor/memory/` | i fatti salvati, il loro indice e ciò che è stato appreso dalle correzioni (`learned.jsonl`) |
-| `.emberdoor/metrics/` | eventi dei gate, conteggi dei token e tempi degli hook (`events.jsonl`, `timings.jsonl`): nomi e conteggi, nessun testo dei prompt; `replies.jsonl` conserva in hash gli identificativi delle risposte contate; che un grafo del codice è stato fatto, interrogato o trovato vecchio, mai la domanda |
+| `.emberdoor/metrics/` | eventi dei gate, conteggi dei token e tempi degli hook (`events.jsonl`, `timings.jsonl`): nomi e conteggi, nessun testo dei prompt; `replies.jsonl` tiene in hash gli identificativi delle risposte contate; che un grafo del codice è stato fatto, interrogato o trovato vecchio, mai la domanda |
 | `.emberdoor/audit/actions.jsonl` | una riga per ogni azione verso l'esterno o irreversibile eseguita |
 | `.emberdoor/audit/chain.jsonl` | la catena di hash sulle registrazioni di azioni e decisioni |
 | `.emberdoor/decisions.jsonl` | le decisioni che una persona prende con `emberdoor decide` |
