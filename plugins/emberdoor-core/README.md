@@ -49,10 +49,10 @@ Declared input → output: `session -> fact.v1`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `context-broker` | Use before planning or implementing when you would otherwise read many files to orient yourself. | `haiku` | `low` | all tools | `handoff.v2` → `.emberdoor/blackboard/context/context-broker.json` |
-| `emberdoor-orchestrator` | Use when a task needs more than one specialist, when work can be parallelised across independent areas, or when the user asks for a full delivery, audit or research cycle. Coordinates specialists, enforces contracts between waves and keeps the parent context small. | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/orchestrator.json` |
-| `memory-curator` | Use at the end of a working session, before compaction, or when the memory index has grown past its budget. The caller must extract the candidates first; this agent cannot see the session. | `haiku` | `low` | all tools | `fact.v1` through `memory_write` |
-| `runbook-author` | Use immediately after finishing a task that was error-prone or that someone will have to repeat, and whenever an existing runbook proved wrong or incomplete. Put the commands actually run, their output and the failed attempts into the dispatch prompt; this agent cannot see the session. | `sonnet` | `medium` | all tools | `.emberdoor/runbooks/<slug>.md` |
+| `context-broker` | Use before planning or coding, instead of reading many files. | `haiku` | `low` | all tools | `handoff.v2` → `.emberdoor/blackboard/context/context-broker.json` |
+| `emberdoor-orchestrator` | Use when one specialist is not enough, or for a full delivery, audit or research cycle. | `opus` | `high` | all tools | `handoff.v2` → `.emberdoor/blackboard/<wave>/orchestrator.json` |
+| `memory-curator` | Use at the end of a session or when the memory index is too big. Pass it the candidates, because it cannot see the session. | `haiku` | `low` | all tools | `fact.v1` through `memory_write` |
+| `runbook-author` | Use after a deploy, incident or migration that will recur. Pass it the commands, output and failed attempts, because it cannot see the session. | `sonnet` | `medium` | all tools | `.emberdoor/runbooks/<slug>.md` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -60,16 +60,16 @@ Declared input → output: `session -> fact.v1`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | Audit the coding agent's own configuration as an attack surface — permission rules and mode, every hook command and the writability of the script it executes, MCP servers and what they expose, installed plugins and marketplace provenance, and credentials reachable from any of them. Treats settings.json, hooks.json and .mcp.json as executable configuration rather than preferences, because each one runs code the user did not type. | agent configuration -> finding.v1[] + review.v1 |
-| `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | Work with Emberdoor I/O contracts — validate an artifact, choose the right schema for a handoff, or add a new contract version. | artifact -> validation result |
-| `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | Diagnose one finished Claude Code session from its local transcript and Emberdoor's metrics log. Reports the first failing tool call, the last step that worked, gate decisions, measured cost, repeated calls and unverified completion claims, each citing a file:line; unmeasurable dimensions are listed as not measured, and no transcript text is printed unless you ask for it. | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
+| `/emberdoor-core:audit-agent-surface [--scope user\|project\|all] [--path <dir>] [--fix] [--json]` | Audits the coding agent's own setup (permissions, hooks, MCP servers, plugins) for ways in. | agent configuration -> finding.v1[] + review.v1 |
+| `/emberdoor-core:contracts list \| validate <schema> <path> \| new <name>` | Validates an Emberdoor artifact, picks the schema for a handoff or adds a contract version. | artifact -> validation result |
+| `/emberdoor-core:diagnose-session <transcript.jsonl> [--excerpts] [--json] [--out <file>]` | Explains one finished Claude Code session from its transcript (failed calls, gates, cost). | transcript.jsonl + metrics log -> review.v1 with file:line evidence |
 | `/emberdoor-core:emberdoor-init [profile]` | Bootstrap Emberdoor in a project — create the .emberdoor state directory, wire settings and CLAUDE.md, pick a profile, and seed memory from what already exists. | project -> .emberdoor state |
-| `/emberdoor-core:handoff` | Hand work from one agent or session to the next without dumping context — write the artifact, summarise inside budget, and state what is unresolved. | work -> handoff.v2 |
-| `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | Capture, recall, curate and prune Emberdoor project memory. | session -> fact.v1 |
-| `/emberdoor-core:orchestrate [playbook] [goal]` | Run multi-agent work in waves against an Emberdoor playbook — delivery, audit, research or migration. | goal -> plan.v1 -> handoff.v2 per wave |
-| `/emberdoor-core:request-sign-off <file>` | Put a finished document before the person who must sign it, with the notice a regulated text carries, and check that the signed text has not changed. | document -> .emberdoor/registers/sign-offs.json row |
-| `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | Find, follow, create or revise an operational runbook. | procedure -> .emberdoor/runbooks/<slug>.md |
-| `/emberdoor-core:token-budget [report \| plan \| audit]` | Measure and reduce what a Claude Code session costs — where tokens go, which levers actually move the number, and how much Emberdoor's memory system is saving. | project -> token report |
+| `/emberdoor-core:handoff` | Passes work to the next agent or session as a written artifact. | work -> handoff.v2 |
+| `/emberdoor-core:memory capture \| recall <query> \| prune \| index` | Saves, finds and prunes project facts. | session -> fact.v1 |
+| `/emberdoor-core:orchestrate [playbook] [goal]` | Runs a task with several specialists in waves, with gates. | goal -> plan.v1 -> handoff.v2 per wave |
+| `/emberdoor-core:request-sign-off <file>` | Puts a finished document before its signer and checks that the signed text has not changed. | document -> .emberdoor/registers/sign-offs.json row |
+| `/emberdoor-core:runbook list \| get <slug> \| write <slug>` | Finds, follows, writes or corrects a runbook. | procedure -> .emberdoor/runbooks/<slug>.md |
+| `/emberdoor-core:token-budget [report \| plan \| audit]` | Shows where the tokens of a Claude Code session go and what lowers them. | project -> token report |
 <!-- gen:skills:end -->
 
 ## Hooks

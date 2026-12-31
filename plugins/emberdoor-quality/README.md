@@ -23,12 +23,7 @@ Version 0.3.10 (from `.claude-plugin/plugin.json`). Status: stable. Licence: Apa
 What the agents themselves say they are not for:
 
 <!-- gen:notfor:start -->
-- `contract-tester`: Not for end-to-end journeys and not for load testing.
-- `e2e-engineer`: Not for unit or contract testing and not for load testing.
-- `observability-engineer`: Not for SLO targets and not for load testing.
-- `performance-engineer`: Not for frontend Core Web Vitals and not for functional testing.
-- `sre-planner`: Not for instrumentation mechanics and not for load testing.
-- `test-strategist`: Not for writing the tests themselves and not for TDD discipline.
+- `e2e-engineer`: Not for unit, contract or load tests.
 <!-- gen:notfor:end -->
 
 ## Install
@@ -62,12 +57,12 @@ Declared input → output: `requirement.v1 -> plan.v1 + docs/slo/<journey>.md`.
 <!-- gen:agents:start -->
 | Agent | Use it when | Model | Effort | Tools | Writes |
 |---|---|---|---|---|---|
-| `contract-tester` | Use when two independently deployed components exchange data, when an API change is about to ship, when integration environments are the only place bugs surface, or when E2E tests are being used as a de-facto integration check. Not for end-to-end journeys and not for load testing. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | `review.v1` → `.emberdoor/blackboard/<wave>/contract-tester.json` |
-| `e2e-engineer` | Use when E2E tests are slow, flaky or distrusted, when adding a critical journey, or when a release is gated on browser tests. Not for unit or contract testing and not for load testing. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | `review.v1` → `.emberdoor/blackboard/<wave>/e2e-engineer.json` |
-| `observability-engineer` | Use when an incident could not be diagnosed from telemetry, when adding a service, when logs are unsearchable, when metric cardinality is exploding, or when alerts are being ignored. Not for SLO targets and not for load testing. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | `review.v1` → `.emberdoor/blackboard/<wave>/observability-engineer.json` |
-| `performance-engineer` | Use before a launch, when latency regressed, when capacity planning, or when someone proposes an optimisation. Not for frontend Core Web Vitals and not for functional testing. | `opus` | `high` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | `finding.v1` → `.emberdoor/blackboard/<wave>/performance-engineer.json` |
-| `sre-planner` | Use when reliability is discussed without numbers, when alerts are noisy or ignored, when on-call is unsustainable, after an incident, or before committing to an availability figure. Not for instrumentation mechanics and not for load testing. | `opus` | `high` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | `plan.v1` → `.emberdoor/blackboard/<wave>/sre-planner.json` |
-| `test-strategist` | Use before writing a test suite, when a suite is slow or distrusted, when coverage is being argued about, or when a bug class keeps escaping. Not for writing the tests themselves and not for TDD discipline. | `opus` | `high` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `Skill`, `mcp:blackboard_write`; disallowed `Edit` | `plan.v1` → `.emberdoor/blackboard/<wave>/test-strategist.json` |
+| `contract-tester` | Use before an API change ships. To decide API versions use service-versioning-engineer. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | `review.v1` → `.emberdoor/blackboard/<wave>/contract-tester.json` |
+| `e2e-engineer` | Use when they are slow or flaky, or for a new critical journey. Not for unit, contract or load tests. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | `review.v1` → `.emberdoor/blackboard/<wave>/e2e-engineer.json` |
+| `observability-engineer` | Use when an incident could not be diagnosed or a service is new. For SLO targets use sre-planner. | `sonnet` | `medium` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch` | `review.v1` → `.emberdoor/blackboard/<wave>/observability-engineer.json` |
+| `performance-engineer` | Use when latency got worse or before a launch. For web pages use frontend-performance-engineer. | `opus` | `high` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | `finding.v1` → `.emberdoor/blackboard/<wave>/performance-engineer.json` |
+| `sre-planner` | Use when reliability has no numbers, alerts are noisy, or before promising availability. For telemetry use observability-engineer. | `opus` | `high` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `WebSearch`, `WebFetch`, `Skill` | `plan.v1` → `.emberdoor/blackboard/<wave>/sre-planner.json` |
+| `test-strategist` | Use before writing a suite, or when one is slow, distrusted or lets bugs escape. It writes no tests. | `opus` | `high` | only `Read`, `Grep`, `Glob`, `Bash`, `Write`, `WebSearch`, `WebFetch`, `Skill`, `mcp:blackboard_write`; disallowed `Edit` | `plan.v1` → `.emberdoor/blackboard/<wave>/test-strategist.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -75,11 +70,11 @@ Declared input → output: `requirement.v1 -> plan.v1 + docs/slo/<journey>.md`.
 <!-- gen:skills:start -->
 | Invocation | What it does | Input → output |
 |---|---|---|
-| `/emberdoor-quality:define-slo [journey-name] [--window 28]` | Turn one user journey into SLIs, an SLO with a justified target, an error-budget policy with real consequences, and multi-window multi-burn-rate alerts. | requirement.v1 -> plan.v1 + docs/slo/<journey>.md |
-| `/emberdoor-quality:perf-budget [--baseline] [--gate] [--service <name>]` | Set, wire and enforce performance budgets in CI with real measured numbers and a gate that actually fails the build. | measurements -> budgets.json + CI gate + finding.v1 |
-| `/emberdoor-quality:postmortem [incident-id] [--sev 1]` | Run a blameless postmortem that produces a timestamped timeline, multiple contributing factors, and actions each with a named person and a due date — then writes an Emberdoor runbook so the second occurrence is faster than the first. | incident record -> docs/postmortems/<id>.md + .emberdoor/runbooks/<slug>.md + finding.v1 |
-| `/emberdoor-quality:quarantine-flaky [--detect] [--quarantine <spec>] [--audit]` | Detect, quantify, quarantine and actually fix flaky tests. | ci history -> quarantine.json + finding.v1 |
-| `/emberdoor-quality:test-plan [requirements-path] [--area src/billing]` | Build a risk-based test plan as a plan.v1 artifact, tied line by line to requirement.v1 acceptance criteria. | requirement.v1 -> plan.v1 |
+| `/emberdoor-quality:define-slo [journey-name] [--window 28]` | Turns one user journey into SLIs, an SLO, an error-budget policy and alerts. | requirement.v1 -> plan.v1 + docs/slo/<journey>.md |
+| `/emberdoor-quality:perf-budget [--baseline] [--gate] [--service <name>]` | Sets performance budgets from real measurements, with a CI gate. | measurements -> budgets.json + CI gate + finding.v1 |
+| `/emberdoor-quality:postmortem [incident-id] [--sev 1]` | Runs a blameless postmortem with a timeline, causes and dated actions. | incident record -> docs/postmortems/<id>.md + .emberdoor/runbooks/<slug>.md + finding.v1 |
+| `/emberdoor-quality:quarantine-flaky [--detect] [--quarantine <spec>] [--audit]` | Finds, isolates and fixes flaky tests, each with an owner and a deadline. | ci history -> quarantine.json + finding.v1 |
+| `/emberdoor-quality:test-plan [requirements-path] [--area src/billing]` | Writes a risk-based test plan tied to acceptance criteria. | requirement.v1 -> plan.v1 |
 <!-- gen:skills:end -->
 
 ## Hooks
