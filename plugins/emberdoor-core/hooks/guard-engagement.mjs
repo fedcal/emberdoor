@@ -54,7 +54,7 @@ async function stdin() {
 const refuse = (head, reasons = []) => {
   const shown = reasons.slice(0, MAX_REASONS).map((r) => `- ${plain(r).slice(0, 400)}`);
   if (reasons.length > MAX_REASONS) shown.push(`- and ${reasons.length - MAX_REASONS} more`);
-  process.stderr.write(`${[`Emberdoor gate \`guard-active-tests\` refused this command: ${plain(head)}`, ...shown, WAY].join('\n')}\n`);
+  process.stderr.write(`${[`Emberdoor gate \`guard-engagement\` refused this command: ${plain(head)}`, ...shown, WAY].join('\n')}\n`);
   return 2;
 };
 
@@ -64,7 +64,7 @@ function readInput(raw) {
   if (input === null || typeof input !== 'object' || Array.isArray(input)) return { problem: 'its input is not an object' };
   const call = input.tool_input;
   if (input.tool_name === 'Monitor' && call?.command === undefined && call?.ws) return { input, command: '' };
-  return typeof call?.command === 'string' ? { input, command: call.command } : { input, problem: 'its input holds no command' };
+  return typeof call?.command === 'string' ? { input, command: call.command } : { input, problem: 'hook input was unreadable: it holds no command' };
 }
 
 /** One line for each run. `now` is the moment the command was let through, not the one it ended. */

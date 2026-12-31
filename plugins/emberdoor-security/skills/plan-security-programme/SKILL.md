@@ -1,7 +1,7 @@
 ---
 name: plan-security-programme
 description: Put the open security risks and serious findings of every department in one order, each with a decision (fix, make smaller, accept until a day), a person and a date. Use when security work is spread over several reviews, when somebody asks what to fix first or which risks we accept, and before a planning meeting. It decides nothing for the user and does not look for new problems.
-allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
+allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *) mcp__plugin_emberdoor-core_emberdoor__blackboard_write
 user-invocable: true
 model: sonnet
 effort: medium

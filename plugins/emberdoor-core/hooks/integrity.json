@@ -7,7 +7,7 @@
     "hooks/announce-engagement.mjs": "01273195bc7068cb068ae0eaf98caf16401c8c4adf522152ff5fa8a6e4297041",
     "hooks/connector-gate.mjs": "a294a9f150371fee2b9d1be2dbf517a166727e3c2a4c7d036ac135ca05e636ad",
     "hooks/guard-bash.mjs": "a20fd95cee689b7dcf662b1fd7ed50d024dcfca1acde37f7cc78876d5ac0bdb0",
-    "hooks/guard-engagement.mjs": "a2d7f0dad63fa36959af7f6f65e03a8b2e64f7b96aca0c75e3019aa9da27bca5",
+    "hooks/guard-engagement.mjs": "2476059a0a2837d5b2edc044d7177481f113f6581d837a397fc0525177eba4df",
     "hooks/guard-write.mjs": "4e46a8d85cc471909ce4d73a457f24157ae8218d8f52955898d5001696a8ade0",
     "hooks/hooks.json": "2d6e5b166ce2d3457eae6c343b77c8d4ace09c07be72d9e34ca7d184992943e8",
     "hooks/lateral-inject.mjs": "6f0a4bc30c8dc5e2fbef49dc73d8832074c65fcdda357a3cd0f8055d90caff78",

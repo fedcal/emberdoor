@@ -944,7 +944,7 @@ describe('subagent-firewall: opt-in, the budget arithmetic, and what may switch 
  * unreadable payload read as nothing to block. A gate now denies it — exit 2, reason on stderr
  * (test/gate-fail-closed.test.mjs covers every arm). Every other hook stays fail-safe.
  */
-const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs']);
+const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs', 'guard-engagement.mjs']);
 
 describe('robustness: malformed JSON and missing fields never crash a hook; non-gates never write to stderr', () => {
   for (const file of ALL_HOOK_FILES) {
