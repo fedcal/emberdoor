@@ -11,6 +11,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { pluginsHome } from './marketplace.mjs';
 import { isOwnPluginKey, ownPlugin } from './names.mjs';
+import { unreadSettings } from './plugins.mjs';
 
 const isObj = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 const parsed = (file) => JSON.parse(fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));
@@ -34,8 +35,10 @@ function enabledKeys(root, home) {
   return [...state.values()].filter((e) => e.on).map((e) => e.key);
 }
 
-/** `{ status: 'ok', keys }`, or `{ status: 'cnm', reason }` when the record cannot be read. */
+/** `{ status: 'ok', keys }`, or `{ status: 'cnm', reason }` when the settings or the record cannot be read. */
 export function notInstalled({ root, home = os.homedir(), env = process.env }) {
+  const unread = unreadSettings({ root, home });
+  if (unread.length) return { status: 'cnm', reason: unread.map((f) => f.reason).join('; ') };
   const enabled = enabledKeys(root, home);
   if (!enabled.length) return { status: 'ok', keys: [] };
   const file = path.join(pluginsHome(env, home), 'installed_plugins.json');

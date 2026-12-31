@@ -54,6 +54,20 @@ for (const [name, settings, expected] of [
   });
 }
 
+for (const [name, settings, source, expected] of [
+  ['only the hooks of the organisation run', { allowManagedHooksOnly: true }, 'policy_settings', row('managed-hooks-only')],
+  ['with a plugin of ours that the same file switches on', { allowManagedHooksOnly: true, enabledPlugins: ON }, 'policy_settings', row('managed-hooks-only', 2)],
+  ['every hook off is the stronger answer', { allowManagedHooksOnly: true, disableAllHooks: true }, 'policy_settings', row('all-hooks-off')],
+  ['the key set to false', { allowManagedHooksOnly: false }, 'policy_settings', row('nothing-off')],
+  ['outside the managed settings the key does nothing', { allowManagedHooksOnly: true }, 'project_settings', row('nothing-off')],
+]) {
+  test(`allowManagedHooksOnly, ${name}: ${expected.holds}`, () => {
+    const p = project(settings);
+    change(p, { source });
+    assert.deepEqual(rows(p), [{ ...expected, source }]);
+  });
+}
+
 test('an entry taken away shows as fewer plugins on than the row before', () => {
   const p = project({ enabledPlugins: ON });
   change(p);

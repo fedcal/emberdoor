@@ -1112,14 +1112,16 @@ describe('emberdoor tokens plugin-surface accounting', () => {
     assert.match(r.stdout, /across 1 enabled plugin(?!s)/);
   });
 
-  test('an unreadable settings file is skipped rather than crashing the accounting', () => {
+  test('an unreadable settings file does not crash the accounting, and the surface is could-not-measure', () => {
     const dir = makeProject();
     runCli(dir, ['init']);
     writeSettings(dir, '{ trailing comma, }');
 
     const r = runCli(dir, ['tokens'], isolatedHome());
-    assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /plugin surface \(upper bound\)/, 'a settings file we cannot parse names no plugin');
+    assert.equal(r.status, 2, r.stderr);
+    assert.match(r.stdout, /memory index \(always loaded\)/, 'the rest is still counted');
+    assert.match(r.stdout, /plugin surface \(always loaded\) {2}could not measure/, 'a settings file we cannot parse says nothing about plugins');
+    assert.match(r.stderr, /\.claude\/settings\.json is not valid JSON/);
   });
 
   test('when the enabled plugins are not in this tree, the surface is zero and no advice is invented', () => {

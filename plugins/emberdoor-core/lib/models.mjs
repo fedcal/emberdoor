@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPlain } from './safe-write.mjs';
 import { ownPlugin } from './names.mjs';
-import { enabledPluginNames, pluginFolders, sameRelease } from './plugins.mjs';
+import { enabledPluginNames, pluginFolders, sameRelease, unreadSettings } from './plugins.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATA_DIR = path.join(HERE, '..', 'data');
@@ -255,13 +255,17 @@ export function defaultAgentDirs(root) {
   return dirs.filter((d) => { try { return fs.statSync(d).isDirectory(); } catch { return false; } });
 }
 
+/** The settings files the audit needs and cannot read, as could-not-measure rows. `ownOnly`: those of the project. */
+export const settingsNotRead = (root, { ownOnly = false } = {}) => unreadSettings({ root }).filter((f) => !ownOnly || !f.name.startsWith('~'))
+  .map((f) => ({ agent: f.name, rule: 'settings-unread', message: `${f.reason}, so the plugins it enables and the effort it sets are not known` }));
+
 export function readSettings(root) {
   const out = [];
   for (const f of ['settings.json', 'settings.local.json']) {
     const file = path.join(root, '.claude', f);
     let raw;
     try { raw = readPlain(file); } catch { continue; }
-    try { out.push({ file: path.join('.claude', f), data: JSON.parse(raw.replace(/^\uFEFF/, '')) }); } catch { /* unparseable settings are not this audit's concern */ }
+    try { out.push({ file: path.join('.claude', f), data: JSON.parse(raw.replace(/^\uFEFF/, '')) }); } catch { /* unreadSettings() names it, and the audit reports it */ }
   }
   return out;
 }

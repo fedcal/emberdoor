@@ -26,5 +26,5 @@ const root = projectRoot(typeof input.cwd === 'string' && input.cwd ? input.cwd 
 if (!emberdoorInitialised(root)) noOpinion();
 
 const file = typeof input.file_path === 'string' && path.isAbsolute(input.file_path) ? input.file_path : null;
-recordMetric(root, { kind: 'settings_change', source: input.source, ...settingsHold(file) });
+recordMetric(root, { kind: 'settings_change', source: input.source, ...settingsHold(file, { managed: input.source === 'policy_settings' }) });
 noOpinion();

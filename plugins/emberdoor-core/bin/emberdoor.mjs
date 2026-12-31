@@ -40,7 +40,7 @@ import { keyStatus } from '../lib/corrections-key.mjs';
 import { mayBecomeRule } from '../lib/harmless.mjs';
 import { ingestUsageFile, readEvents, summarizeUsage, totalsMayBeHigh } from '../lib/usage.mjs';
 import { rebuildMark, rebuildUsage } from '../lib/usage-rebuild.mjs';
-import { enabledPluginNames as enabledPluginsIn, pluginFolders } from '../lib/plugins.mjs';
+import { enabledPluginNames as enabledPluginsIn, pluginFolders, unreadSettings } from '../lib/plugins.mjs';
 import { migrateCommand } from '../lib/migrate.mjs';
 import { profileConfig, ownPlugin } from '../lib/names.mjs';
 import { stateBases } from '../lib/state-folders.mjs';
@@ -68,7 +68,7 @@ import { removeOfficeRecords } from '../lib/office-record.mjs';
 import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
 import { addStatusLine } from '../lib/statusline-setting.mjs';
 import {
-  loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, enabledAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
+  loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, enabledAgentDirs, readSettings, settingsNotRead, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
   ADVERSARIAL_CLASS,
 } from '../lib/models.mjs';
 import { loadEvals, diffModels, toCheckResult, overrideLine, EVALS_FILE } from '../lib/model-routing.mjs';
@@ -151,8 +151,15 @@ if (!fn) {
 // The last line of defence for issue #157: a command that meets a file-system error it did not
 // handle itself says which path and why in one line and exits 2 (could not measure). Anything
 // that is not a file-system error is a defect and keeps its stack trace.
+// Commands that ask which plugins are enabled. The others that do say it in their own words.
+const NEEDS_ENABLED = new Set(['tokens', 'packs', 'stacks', 'register', 'departments']);
 try {
   await fn(rest);
+  if (NEEDS_ENABLED.has(cmd) && !rest.includes('--plugins-dir') && !rest.includes('--budget')) {
+    const unread = unreadSettings({ root: ROOT });
+    for (const f of unread) console.error(`could-not-measure: ${f.reason}, so which plugins are enabled is not known`);
+    if (unread.length && !process.exitCode) process.exitCode = 2;
+  }
 } catch (err) {
   if (err.code === REFUSED) { console.error(`emberdoor ${cmd}: ${err.message}`); process.exit(1); }
   if (!isFsError(err)) throw err;
@@ -443,12 +450,14 @@ function models([sub, ...args]) {
   if (cls.error) return cnm(cls.error);
   const installed = opt.agents.length ? { dirs: [], missing: [] } : enabledAgentDirs(ROOT);
   const agents = readAgentDirs(opt.agents.length ? opt.agents : [...defaultAgentDirs(ROOT), ...installed.dirs]);
-  if (!agents.length) return cnm('no agent files found (looked in plugins/*/agents, in .claude/agents and in the enabled plugins of Emberdoor; pass --agents <dir>)');
+  const unread = settingsNotRead(ROOT, { ownOnly: opt.agents.length > 0 });
+  if (!agents.length) return cnm([...unread.map((u) => u.message), 'no agent files found (looked in plugins/*/agents, in .claude/agents and in the enabled plugins of Emberdoor; pass --agents <dir>)'].join('; '));
 
   const r = auditModels({ registry: reg.registry, classes: cls.classes, agents, today: opt.today, settings: readSettings(ROOT), everyAgent: !installed.dirs.length });
   const sc = auditScales(opt.scales, reg.registry, cls.classes);
   r.fail.push(...sc.fail); r.cnm.push(...sc.cnm); r.notes.push(...sc.notes);
   r.cnm.push(...installed.missing.map((agent) => ({ agent, rule: 'plugin-not-found', message: 'enabled, and not in the release of the running plugin, so its agents were not read' })));
+  r.cnm.push(...unread);
   r.exitCode = r.fail.length ? 1 : r.cnm.length ? 2 : 0;
   const disagree = Object.entries(cls.classes.agents).filter(([, e]) => e && typeof e === 'object' && e.independentClass && e.independentClass !== e.class);
   const withIndep = Object.values(cls.classes.agents).filter((e) => e && typeof e === 'object' && e.independentClass).length;
@@ -603,9 +612,11 @@ function tokens(args = []) {
   console.log(`  runbooks, retrieved on demand  ~${runbookTokens} tokens [estimated]`);
   console.log(`  blackboard artifacts           ~${bbTokens} tokens (never loaded wholesale) [estimated]`);
   const surface = pluginSurface();
+  const unread = unreadSettings({ root: ROOT });
   const unmeasured = surface.missing.length ? `could not measure ${surface.missing.join(', ')}: enabled, and no folder found` : '';
   const measured = surface.plugins > 0;
-  if (!measured && (unmeasured || !surface.scoped)) {
+  if (unread.length) console.log('  plugin surface (always loaded)  could not measure: which plugins are enabled is not known');
+  else if (!measured && (unmeasured || !surface.scoped)) {
     console.log(`  plugin surface (always loaded)  ${unmeasured || 'could not measure: no plugin folder found'}`);
   } else if (surface.scoped) {
     console.log(`  plugin surface (always loaded)  ${unmeasured ? 'at least ' : ''}~${surface.total} tokens — ${surface.agents} agent and ${surface.skills} skill descriptions across ${surface.plugins} enabled plugin${surface.plugins === 1 ? '' : 's'} [estimated]${unmeasured ? `; ${unmeasured}` : ''}`);
@@ -621,7 +632,7 @@ function tokens(args = []) {
   console.log(`  eager loading would cost       ~${eager} tokens per session [estimated]`);
   console.log(`  index-first costs              ~${lazy} tokens per session [estimated]`);
   if (eager > 0) console.log(`  saving                         ~${Math.max(0, eager - lazy)} tokens per session (${Math.round((1 - lazy / Math.max(eager, 1)) * 100)}%) [estimated]`);
-  if (surface.plugins > 0) {
+  if (surface.plugins > 0 && !unread.length) {
     console.log(`\n  The saving above is about memory only. Emberdoor ${surface.scoped ? 'also adds' : 'would add at most'} ~${surface.total} tokens [estimated]`);
     console.log('  of plugin surface to every session; disable the verticals you are not using.');
   }

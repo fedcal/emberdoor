@@ -420,7 +420,8 @@ prima di caricare la modifica. L'hook scrive una riga `settings_change`, chiunqu
 blocca mai:
 
 - `source`: `user_settings`, `project_settings`, `local_settings` o `policy_settings`;
-- `holds`: che cosa dice ora il file. `all-hooks-off`, `plugin-off` (un plugin di Emberdoor è a `false`),
+- `holds`: che cosa dice ora il file. `all-hooks-off`, `managed-hooks-only` (le impostazioni gestite hanno
+  `allowManagedHooksOnly`, quindi i gate girano solo se le impostazioni gestite accendono anche il plugin), `plugin-off` (un plugin di Emberdoor è a `false`),
   `nothing-off`, `no-file`, oppure `unread` quando non è stato possibile leggerlo;
 - `pluginsOn` e `pluginsOff`: quanti plugin di Emberdoor il file accende e spegne.
 

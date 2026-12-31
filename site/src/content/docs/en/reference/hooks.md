@@ -399,7 +399,8 @@ Record-only. Claude Code starts this event when a settings file changes during a
 the change. The hook writes one `settings_change` row, whoever made the change, and never blocks it:
 
 - `source`: `user_settings`, `project_settings`, `local_settings` or `policy_settings`;
-- `holds`: what the file says now. `all-hooks-off`, `plugin-off` (a plugin of Emberdoor is set to `false`),
+- `holds`: what the file says now. `all-hooks-off`, `managed-hooks-only` (the managed settings set
+  `allowManagedHooksOnly`, so the gates run only if managed settings also switch the plugin on), `plugin-off` (a plugin of Emberdoor is set to `false`),
   `nothing-off`, `no-file`, or `unread` when it could not be read;
 - `pluginsOn` and `pluginsOff`: how many plugins of Emberdoor the file switches on and off.
 

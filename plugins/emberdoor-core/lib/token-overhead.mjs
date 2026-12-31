@@ -17,7 +17,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { activeFacts, config, estimateTokens, emberdoorInitialised, OVERHEAD_BUDGET } from './emberdoor.mjs';
 import { eagerSurface } from './eager-surface.mjs';
-import { enabledPluginNames } from './plugins.mjs';
+import { enabledPluginNames, unreadSettings } from './plugins.mjs';
 import { recallText } from './prompt-recall.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
 import { NEW_STATE_DIR, stateName } from './state-folders.mjs';
@@ -86,8 +86,9 @@ function measureRecall(budget, root) {
 export function measureOverhead(root, { enabledOnly = false, home = os.homedir(), pluginsDir, today = new Date().toISOString().slice(0, 10) } = {}) {
   const budget = { ...OVERHEAD_BUDGET, ...config(root).overheadBudget };
   const enabled = enabledOnly ? enabledPluginNames({ root, home }) : null;
-  const eager = enabledOnly && !enabled
-    ? unmeasured(budget.eagerTokens, 'no settings file names an enabled plugin')
+  const unread = enabledOnly ? unreadSettings({ root, home }) : [];
+  const eager = enabledOnly && (unread.length || !enabled)
+    ? unmeasured(budget.eagerTokens, unread.map((f) => f.reason).join('; ') || 'no settings file names an enabled plugin')
     : measureEager(budget.eagerTokens, { pluginsDir, enabled });
   return { date: today, scope: enabledOnly ? 'enabled' : 'all', eager, recall: measureRecall(budget.recallTokens, root) };
 }
