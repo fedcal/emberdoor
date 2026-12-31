@@ -36,7 +36,7 @@ import { judgeRun, armContaminated } from './judge.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gradeTests, gitFacts,
   parseStreamJson, armSpec, claudeFlags, cleanEnv, scratchDir, writeTree, EMBERDOOR_PLUGINS,
-  armSetup, harnessHash, authInFreshConfig,
+  armSetup, harnessHash, authInFreshConfig, childEnv, claudeEnv, CREDENTIAL_VARS,
 } from './harness.mjs';
 import { planSpawn } from '../../plugins/emberdoor-core/scripts/win-spawn.mjs';
 
@@ -106,7 +106,7 @@ export function selfCheck(items) {
  */
 export const runKey = (r) => `${r.item?.id ?? r.id}|${r.arm}|${r.replicate}`;
 
-export async function runEval(runs, runner, { done = new Set(), onResult = () => {}, comparisonDir = null, armHashes = {} } = {}) {
+export async function runEval(runs, runner, { done = new Set(), onResult = () => {}, comparisonDir = null, armHashes = {}, ceiling = null, spentUsd = 0 } = {}) {
   const results = [];
   // Pinned once, before the first run: each record says which arm setup and which harness made it.
   const harness = harnessHash();
@@ -114,6 +114,9 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
   for (const { arm } of runs) hashes[arm] ??= armSetup(arm, { comparisonDir }).hash;
   for (const run of runs) {
     if (done.has(runKey(run))) continue;
+    // A run whose cost was not reported counts as a whole per-run ceiling.
+    const spent = spentUsd + results.reduce((n, r) => n + (r.cliReportedCostUsd ?? ceiling?.run ?? 0), 0);
+    if (ceiling && spent + ceiling.run > ceiling.total) break;
     const started = Date.now();
     const s = await runner(run);
     const contaminated = armContaminated(run.arm, s.init);
@@ -130,16 +133,17 @@ export async function runEval(runs, runner, { done = new Set(), onResult = () =>
       exitCode: s.exitCode ?? null,
     });
     onResult(results.at(-1), results);
+    if (ceiling && results.at(-1).cliReportedCostUsd > ceiling.run) break;
   }
   return results;
 }
 
 /** The real runner. Never called by tests or CI. */
-export function claudeRunner({ model, comparisonDir, maxTurns }) {
+export function claudeRunner({ model, comparisonDir, maxTurns, maxRunUsd }) {
   return (run) => {
     const spec = armSpec(run.arm, { comparisonDir });
     const prepare = spec.emberdoorInit
-      ? (dir) => execFileSync(process.execPath, [path.join(ROOT, 'plugins/emberdoor-core/bin/emberdoor.mjs'), 'init'], { cwd: dir, env: { ...cleanEnv(), EMBERDOOR_PROJECT_DIR: dir }, stdio: 'ignore' })
+      ? (dir) => execFileSync(process.execPath, [path.join(ROOT, 'plugins/emberdoor-core/bin/emberdoor.mjs'), 'init'], { cwd: dir, env: { ...childEnv(), EMBERDOOR_PROJECT_DIR: dir }, stdio: 'ignore' })
       : null;
     const m = materialise(run.item, { prepare });
     // B1 loads copies of the plugins, so no argv path points into this checkout (and so near hidden/ and solutions/).
@@ -148,10 +152,13 @@ export function claudeRunner({ model, comparisonDir, maxTurns }) {
     const configDir = path.join(m.base, 'claude-config');
     fs.mkdirSync(configDir);
     try {
-      const plan = planSpawn('claude', run.item.prompt, claudeFlags(run.arm, { model, comparisonDir, maxTurns, pluginRoot }));
+      const plan = planSpawn('claude', run.item.prompt, [
+        ...claudeFlags(run.arm, { model, comparisonDir, maxTurns, pluginRoot }),
+        ...(maxRunUsd ? ['--max-budget-usd', String(maxRunUsd)] : []), // the CLI's own ceiling, one session
+      ]);
       const r = spawnSync(plan.command, plan.args, {
         cwd: m.workdir, encoding: 'utf8', input: plan.stdin ?? undefined, maxBuffer: 256 * 1024 * 1024,
-        timeout: RUN_TIMEOUT_MINUTES * 60 * 1000, env: { ...cleanEnv(), CLAUDE_CONFIG_DIR: configDir }, ...plan.options,
+        timeout: RUN_TIMEOUT_MINUTES * 60 * 1000, env: { ...claudeEnv(), CLAUDE_CONFIG_DIR: configDir }, ...plan.options,
       });
       const parsed = parseStreamJson(r.stdout);
       return { ...parsed, before: m.before, after: readTree(m.workdir), git: gitFacts(m.workdir, m.baseline), exitCode: r.status };
@@ -180,6 +187,7 @@ export function describePlan(items, { arms, k, split, limit, model, pricingPath,
     : `UNPRICED (${env.unpricedReason})`;
   return {
     runs,
+    unpriced: env.cost ? null : env.unpricedReason,
     lines: [
       `outcome eval, design ${RULE.design}: dataset.v1 sha256 ${sha256(fs.readFileSync(DATASET))}; suite sha256 ${suiteHash()}`,
       `items: ${chosen.length} (split ${split}): ${countBy(chosen, 'category')}. Held out: ${held.length} (${countBy(held, 'category')}), run once for the final report only.`,
@@ -232,8 +240,10 @@ export function analyse(file) {
 }
 
 /** Why `--execute` must not start; empty means it may. Pure, so the refusals are unit-tested. */
-export function preflight(a, selfCheckProblems = [], auth = null) {
+export function preflight(a, selfCheckProblems = [], auth = null, unpriced = null) {
   const refuse = [];
+  if (!(a.maxRunUsd > 0) || !(a.maxTotalUsd > 0)) refuse.push('--max-usd-per-run <amount> and --max-usd-total <amount> are both required: the spend ceilings');
+  if (unpriced) refuse.push(`the plan is UNPRICED (${unpriced})`);
   if (!a.model) refuse.push('--model <full id> is required (the same model for every arm)');
   if (a.arms.some((arm) => armSpec(arm).needsComparison) && !a.comparisonDir) refuse.push('--superpowers-dir is required for B2 (the optional competitor arm)');
   if (!a.isolationVerified && !a.probe) refuse.push('--isolation-verified is required: first run --probe and check that B0 loads no Emberdoor or superpowers and B1 loads Emberdoor and no superpowers (README, "Before --execute")');
@@ -255,16 +265,37 @@ export function resumeConflicts(prev, header) {
   return out;
 }
 
+const HEADER_FIELDS = ['eval', 'design', 'dataset', 'datasetHash', 'suiteHash', 'harnessHash', 'armSetup', 'model', 'arms', 'k', 'split', 'claudeVersion', 'probe', 'started', 'updated', 'complete', 'planned', 'results', 'voidAttempts'];
+const RECORD_FIELDS = ['id', 'armSpecHash', 'harnessHash', 'arm', 'replicate', 'category', 'split', 'void', 'voidReason', 'checks', 'primary', 'changed', 'evidence', 'tests', 'usage', 'turns', 'cliReportedCostUsd', 'wallMs', 'init', 'exitCode'];
+const only = (value, fields) => (value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).filter(([k]) => fields.includes(k))) : value);
+
+/**
+ * The text of a run file: listed fields only, scanned before it is written. A credential value stops
+ * the write; any other long value of the environment is masked.
+ */
+export function runFileText(data, env = process.env) {
+  const lists = Object.fromEntries(['results', 'voidAttempts'].filter((k) => Array.isArray(data[k])).map((k) => [k, data[k].map((r) => only(r, RECORD_FIELDS))]));
+  const escaped = (s) => JSON.stringify(s).slice(1, -1);
+  let text = JSON.stringify({ ...only(data, HEADER_FIELDS), ...lists }, null, 2);
+  for (const name of CREDENTIAL_VARS) {
+    if (env[name] && text.includes(escaped(env[name]))) throw new Error(`the run file would hold the value of ${name}: not written`);
+  }
+  const values = Object.values(env).filter((v) => v && v.length >= 12).sort((a, b) => b.length - a.length);
+  for (const value of values) text = text.split(escaped(value)).join('[environment]');
+  return `${text}\n`;
+}
+
 /** Atomic rewrite, so a kill mid-write never leaves a truncated run file. */
 export function writeRunFile(file, data) {
+  const text = runFileText(data);
   fs.mkdirSync(path.dirname(file), { recursive: true });
   const tmp = `${file}.tmp`;
-  fs.writeFileSync(tmp, JSON.stringify(data, null, 2) + '\n');
+  fs.writeFileSync(tmp, text);
   fs.renameSync(tmp, file);
 }
 
 function claudeVersion() {
-  try { return execFileSync('claude', ['--version'], { encoding: 'utf8', env: cleanEnv(), timeout: 30000 }).trim(); } catch { return null; }
+  try { return execFileSync('claude', ['--version'], { encoding: 'utf8', env: claudeEnv(), timeout: 30000 }).trim(); } catch { return null; }
 }
 
 export function args(argv) {
@@ -279,6 +310,7 @@ export function args(argv) {
     comparisonDir: opt('--superpowers-dir', null), isolationVerified: argv.includes('--isolation-verified'),
     out: opt('--out', null), resume: opt('--resume', null), probe: argv.includes('--probe'),
     tokens: { inputLow, inputHigh, outputLow, outputHigh },
+    maxRunUsd: Number(opt('--max-usd-per-run', NaN)), maxTotalUsd: Number(opt('--max-usd-total', NaN)),
   };
 }
 
@@ -291,11 +323,11 @@ async function main(argv) {
     console.log(problems.length ? problems.join('\n') : `self-check: ${items.length} items, judge sound on every start state and reference solution.`);
     return problems.length ? 1 : 0;
   }
-  const { runs, lines } = describePlan(items, a);
+  const { runs, lines, unpriced } = describePlan(items, a);
   for (const l of lines) console.log(l);
   if (!a.execute && !a.probe) { console.log('Dry run: nothing spawned. --probe proves isolation (2 runs); --execute runs the plan (maintainer only; costs model tokens).'); return 0; }
 
-  const refuse = preflight(a, selfCheck(items), authInFreshConfig());
+  const refuse = preflight(a, selfCheck(items), authInFreshConfig(), unpriced);
   if (refuse.length) { console.error(`Refusing to execute:\n- ${refuse.join('\n- ')}`); return 2; }
 
   const datasetHash = sha256(fs.readFileSync(DATASET));
@@ -324,12 +356,16 @@ async function main(argv) {
   const save = (results, complete) => writeRunFile(out, { ...header, started, updated: new Date().toISOString(), complete, planned: plan.length, results: [...kept, ...results], voidAttempts: attempts });
   save([], false);
   console.log(`Writing ${out} after every run (${plan.length - kept.length} to go).`);
-  const results = await runEval(plan, claudeRunner({ model: a.model, comparisonDir: a.comparisonDir }), {
+  const results = await runEval(plan, claudeRunner({ model: a.model, comparisonDir: a.comparisonDir, maxRunUsd: a.maxRunUsd }), {
+    ceiling: { run: a.maxRunUsd, total: a.maxTotalUsd },
+    spentUsd: [...kept, ...attempts].reduce((n, r) => n + (r.cliReportedCostUsd ?? a.maxRunUsd), 0),
     done: new Set(kept.map(runKey)), comparisonDir: a.comparisonDir,
     armHashes: Object.fromEntries(Object.entries(header.armSetup).map(([arm, setup]) => [arm, setup.hash])),
     onResult: (r, all) => { save(all, false); console.log(`[${kept.length + all.length}/${plan.length}] ${r.id} ${r.arm} #${r.replicate}: ${r.void ? `VOID (${r.voidReason})` : r.primary ? 'pass' : 'fail'}, ${(r.wallMs / 60000).toFixed(1)} min`); },
   });
-  save(results, true);
+  const complete = kept.length + results.length >= plan.length;
+  save(results, complete);
+  if (!complete) console.log(`Stopped by the spend ceiling with ${plan.length - kept.length - results.length} run(s) not made.`);
   if (a.probe) {
     for (const r of results) console.log(`probe ${r.arm}: plugins ${JSON.stringify(r.init?.plugins ?? null)}, mcp ${JSON.stringify(r.init?.mcpServers ?? null)}, skills ${r.init?.skills ?? 'n/a'}, ${r.void ? `VOID: ${r.voidReason}` : 'arm proven'}`);
     console.log(`Wrote ${out}. Pass --isolation-verified to --execute only if every arm above is proven.`);

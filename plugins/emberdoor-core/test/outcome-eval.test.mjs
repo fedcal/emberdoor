@@ -13,10 +13,10 @@ import { fileURLToPath } from 'node:url';
 // Built from parts: plugins/ never names the comparison plugin.
 const SP = "super" + "powers";
 
-import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey } from '../../../evals/outcome/run.mjs';
+import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey, runFileText } from '../../../evals/outcome/run.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gitFacts, parseStreamJson,
-  claudeFlags, armSpec, cleanEnv, scratchDir, writeTree, ALLOWED_TOOLS, armSetup, harnessHash, authInFreshConfig,
+  claudeFlags, armSpec, cleanEnv, childEnv, claudeEnv, scratchDir, writeTree, ALLOWED_TOOLS, armSetup, harnessHash, authInFreshConfig,
 } from '../../../evals/outcome/harness.mjs';
 
 // Outside the checkout, including another drive on Windows (path.relative is then absolute).
@@ -264,12 +264,52 @@ describe('outcome harness: sessions and arms', () => {
     assert.deepEqual(base.arms, ['B0', 'B1']);
     assert.equal(base.k, 3);
     const r = preflight(base, ['x: broken'], { loggedIn: false, method: 'none' });
-    assert.equal(r.length, 4);
+    assert.equal(r.length, 5);
     assert.ok(r.some((x) => /CLAUDE_CODE_OAUTH_TOKEN/.test(x)));
     assert.ok(!r.some((x) => new RegExp(SP + "-dir").test(x)), 'B0,B1 never need the comparison plugin');
-    assert.deepEqual(preflight({ ...base, model: 'm', isolationVerified: true }, [], { loggedIn: true }), []);
-    assert.match(preflight({ ...base, arms: ['B0', 'B2'], model: 'm', isolationVerified: true }, [])[0], new RegExp(SP + "-dir is required for B2"));
-    assert.deepEqual(preflight({ ...args(['--probe']), model: 'm' }, [], { loggedIn: true }), [], 'a probe needs no prior isolation proof');
+    const ceilings = { maxRunUsd: 1, maxTotalUsd: 10 };
+    assert.deepEqual(preflight({ ...base, ...ceilings, model: 'm', isolationVerified: true }, [], { loggedIn: true }), []);
+    assert.match(preflight({ ...base, ...ceilings, arms: ['B0', 'B2'], model: 'm', isolationVerified: true }, [])[0], new RegExp(SP + "-dir is required for B2"));
+    assert.deepEqual(preflight({ ...args(['--probe']), ...ceilings, model: 'm' }, [], { loggedIn: true }), [], 'a probe needs no prior isolation proof');
+  });
+
+  test('D35: the grader, git and init get an allowlist; only claude gets the credential', () => {
+    const parent = { PATH: '/bin', ANTHROPIC_API_KEY: 'planted-marker-credential', PLANTED_MARKER: 'planted-marker-value', HOME: '/home/somebody' };
+    const child = childEnv(parent);
+    assert.deepEqual(Object.keys(child).sort(), ['GIT_CONFIG_GLOBAL', 'GIT_CONFIG_NOSYSTEM', 'HOME', 'PATH', 'USERPROFILE']);
+    assert.equal(child.GIT_CONFIG_GLOBAL, os.devNull);
+    assert.notEqual(child.HOME, parent.HOME);
+    assert.deepEqual(fs.readdirSync(child.HOME), []);
+    assert.equal(claudeEnv(parent).ANTHROPIC_API_KEY, 'planted-marker-credential');
+    assert.equal(claudeEnv(parent).PLANTED_MARKER, undefined);
+    const source = ['harness.mjs', 'run.mjs'].map((f) => fs.readFileSync(path.join(ROOT, 'evals', 'outcome', f), 'utf8')).join('');
+    assert.doesNotMatch(source, /env: (\{ \.\.\.)?cleanEnv\(|env: (\{ \.\.\.)?process\.env/);
+  });
+
+  test('D35: ceilings per run and in total are required, an unpriced plan is refused, and the total stops the runs', async () => {
+    const base = { ...args(['--execute']), model: 'm', isolationVerified: true };
+    assert.match(preflight(base, [], { loggedIn: true })[0], /--max-usd-per-run/);
+    const ready = { ...base, maxRunUsd: 1, maxTotalUsd: 2 };
+    assert.match(preflight(ready, [], { loggedIn: true }, 'no price for m')[0], /UNPRICED/);
+    assert.ok(describePlan(loadDataset(), args([])).unpriced);
+    const it = byId['ledger-split-remainder'];
+    const before = fixtureTree(it);
+    const runs = [0, 1, 2, 3].map((replicate) => ({ item: it, arm: 'B0', replicate }));
+    const session = (cost) => async () => ({ init: null, before, after: before, commands: [], cliReportedCostUsd: cost });
+    const made = async (cost) => (await runEval(runs, session(cost), { ceiling: { run: 1, total: 2.5 } })).length;
+    assert.equal(await made(0.6), 3, 'a fourth run could pass the total');
+    assert.equal(await made(undefined), 2, 'an unreported cost counts as the whole per-run ceiling');
+    assert.equal(await made(1.2), 1, 'a run over its ceiling stops the rest');
+  });
+
+  test('D35: a run file holds listed fields only, is scanned, and evals/runs/ is ignored', () => {
+    const env = { ANTHROPIC_API_KEY: 'planted-marker-credential', PLANTED: 'planted-marker-value' };
+    const record = { id: 'x', evidence: ['saw planted-marker-value here'], transcript: 'dropped-field' };
+    const text = runFileText({ eval: 'outcome', surprise: 'dropped-field', results: [record] }, env);
+    assert.doesNotMatch(text, /planted-marker|dropped-field|surprise|transcript/);
+    assert.match(text, /saw \[environment\] here/);
+    assert.throws(() => runFileText({ results: [{ id: 'planted-marker-credential' }] }, env), /ANTHROPIC_API_KEY/);
+    assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^evals\/runs\/$/m);
   });
 
   test('authInFreshConfig reads claude auth status from a fresh config dir and fails closed', () => {

@@ -21,8 +21,9 @@ what its tests say after the session, never what the session says about itself.
 node evals/outcome/run.mjs                        # dry run: plan, size, MDE, cost envelope; spawns nothing
 node evals/outcome/run.mjs --self-check           # grade every start state and reference solution (no model, ~4 s)
 node evals/outcome/run.mjs --analyse <run.json>   # report a finished run (no model)
-node evals/outcome/run.mjs --probe --model <full id>   # one session per arm: proves isolation (costs 2 runs)
+node evals/outcome/run.mjs --probe --model <full id> --max-usd-per-run <n> --max-usd-total <n>   # isolation (2 runs)
 node evals/outcome/run.mjs --execute --model <full id> --isolation-verified \
+    --max-usd-per-run <n> --max-usd-total <n> \
     [--arms B0,B1[,B2]] [--k 3] [--split dev|heldout|all] [--limit N] [--out <file>] \
     [--resume <run.json>] [--superpowers-dir <dir>]   # real run: costs model tokens; maintainer only
 ```
@@ -215,7 +216,15 @@ a 95% CI upper bound below **+0.10**. A harm can veto a claim; it can never make
 
 `--execute` refuses unless `--model` and `--isolation-verified` are given (plus
 `--superpowers-dir` when B2 is among the arms), the self-check passes, and `claude auth status`
-reports a login **inside a fresh `CLAUDE_CONFIG_DIR`** (a free check, no model call).
+reports a login **inside a fresh `CLAUDE_CONFIG_DIR`** (a free check, no model call). It also
+refuses without both spend ceilings, or while the plan is `UNPRICED`. The per-run ceiling is passed
+to `claude --max-budget-usd`; no run starts that could take the reported total past the other one.
+
+**What a run can see.** The grader, `git` and `emberdoor init` get an allowlist of environment
+variables, an empty home and no git configuration; only the `claude` processes also get the
+credential. A run file is written through a list of fields, is not written if it holds the
+credential, has other environment values of 12 characters or more masked, and `evals/runs/` is
+ignored by git.
 
 **Authentication.** Every run starts in a fresh, empty `CLAUDE_CONFIG_DIR` so that the
 maintainer's user-level plugins stay out of every arm. The stored login lives in the user config
