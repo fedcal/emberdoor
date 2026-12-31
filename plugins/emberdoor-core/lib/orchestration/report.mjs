@@ -151,7 +151,7 @@ const rate = (n, of) => (of ? `${n} of ${of} (${Math.round((100 * n) / of)}%)` :
 function renderWave(w) {
   return [
     `wave ${w.wave}: ${w.dispatched} subagent(s)`,
-    `  durable output  ${rate(w.durable, w.dispatched)}${w.durableNotKnown ? `; ${w.durableNotKnown} not known: a commit was made while they ran a command, and nobody can tell whose` : ''}`,
+    `  durable output  ${rate(w.durable, w.dispatched)}${w.durableNotKnown ? `; ${w.durableNotKnown} not known: nobody can tell whether they committed` : ''}`,
     `  turn limit      ${rate(w.turnLimit, w.dispatched)}`,
     `  salvage         ${w.interrupted ? rate(w.salvaged, w.interrupted) : 'nothing was interrupted'}`,
     ...(w.lost ? [`                  ${w.lost} more finished after the stop, but its commit or artifact is not there any more`] : []),

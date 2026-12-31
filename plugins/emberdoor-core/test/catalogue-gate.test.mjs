@@ -103,8 +103,6 @@ describe('the date of a verified fact', () => {
 });
 
 describe('what a shipped file and a description may contain', () => {
-  const home = (...parts) => parts.join('/');
-
   test('a bidirectional control character is refused by its number and never printed', () => {
     for (const n of [0x202e, 0x2066, 0x200f, 0x061c]) {
       const r = check({ 'plugins/emberdoor-x/lib/a.mjs': `const a = 1;\n// ok${bidi(n)} here\n` });
@@ -116,13 +114,13 @@ describe('what a shipped file and a description may contain', () => {
   });
 
   test('a path in a person\'s home folder is refused, and the message does not repeat the name', () => {
-    for (const p of [home('', 'Users', 'mrossi', 'work/a'), home('', 'home', 'mrossi', 'a'), ['C:', 'Users', 'mrossi', 'a'].join('\\'), `file://${home('', 'Users', 'mrossi', 'a')}`]) {
+    for (const p of ['/Users/mrossi/work/a', '/home/mrossi/a', 'C:\\Users\\mrossi\\a', 'file:///Users/mrossi/a']) {
       const r = check({ 'plugins/emberdoor-x/skills/close-books/references/a.md': `Run \`${p}\`.\n` });
       assert.equal(r.errors.length, 1, p);
       assert.match(r.errors[0], /references\/a\.md:1: contains a path in a person's home folder/);
       assert.ok(!r.errors[0].includes('mrossi'));
     }
-    for (const p of [home('', 'home', 'user', 'a'), home('', 'home', 'gradle', '.gradle'), home('https://www.example.org', 'home', 'docweb', 'x'), '/Users/<name>/a', '~/a']) assert.deepEqual(check({ 'plugins/emberdoor-x/a.md': `${p}\n` }).errors, [], p);
+    for (const p of ['/home/user/a', '/home/gradle/.gradle', 'https://www.example.org/home/docweb/x', '/Users/<name>/a', '~/a']) assert.deepEqual(check({ 'plugins/emberdoor-x/a.md': `${p}\n` }).errors, [], p);
   });
 
   test('a description as a block scalar is refused', () => {
