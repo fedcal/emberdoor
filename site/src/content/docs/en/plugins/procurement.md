@@ -56,7 +56,7 @@ The skill runs both. Two suppliers in one category are listed, not reported: one
 The criteria and their weights are written before anybody reads an offer. Four registers hold the need, the criteria, the offers and the
 scores. `node scripts/sourcing-lint.mjs` prints the weighted score of each offer. It exits **1** for an offer that came before the
 criteria, for a single offer with no reason, for a missing score, for a chosen supplier that lacks something it must have, and for one that will process personal data with no agreement. The
-highest score is not the choice: a person chooses, orders and pays.
+highest score is not the choice: a person chooses, orders and pays. The agent `sourcing-analyst` does this work inside a larger one.
 
 ## Agents
 

@@ -36,8 +36,7 @@ changed.
 
 ## 3. Is the report true? (`--health`)
 
-This is done by somebody who did not write the report: start `emberdoor-research:evidence-verifier` when it is installed, or a new
-agent. Give it the plan and the tracker export, and **not** the status report. It runs every command in the gate of each wave of the
+This is done by somebody who did not write the report: start `emberdoor-business:programme-assurer`. Give it the plan and the tracker export, and **not** the status report. It runs every command in the gate of each wave of the
 `plan.v1`, and writes one row of `programme-checks` for each: the plan, the wave, the command, what it answered, the day. Only then read the report, and fill in `reported`.
 
 Run only commands that read or test. One that deploys, sends or deletes is not a check: ask for another.

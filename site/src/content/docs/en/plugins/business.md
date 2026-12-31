@@ -74,6 +74,7 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 - It does not hire people or staff a wave. `emberdoor-pmo` covers delivery roles, and
   `emberdoor-core:emberdoor-orchestrator` runs waves.
 - It does not measure whether a role's output is good. No skill in this plugin does.
+- It never chooses for the person who decides, never signs for them, and never transfers a repository, a name or an access.
 
 ## Metrics
 

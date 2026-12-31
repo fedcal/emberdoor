@@ -311,7 +311,11 @@ agents are all in place.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
 - **Strategy and organisation** (`emberdoor-business`). It never chooses for the person who decides, never signs
-  for them, and never gives investment, legal or tax advice.
+  for them, and never gives investment, legal or tax advice. It never transfers a repository, a name or an access.
+- **Procurement** (`emberdoor-procurement`). It never chooses a supplier, orders, pays, signs or writes to one, and
+  it never says that a supplier is safe.
+- **Sustainability** (`emberdoor-sustainability`). It never says that a project, a product or a company is
+  sustainable, carbon neutral or in line with a reporting standard, and it never fills a gap with an estimate.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

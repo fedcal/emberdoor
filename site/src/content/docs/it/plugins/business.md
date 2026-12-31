@@ -75,6 +75,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 - Non assume persone e non organizza un'ondata. I ruoli di consegna stanno in `emberdoor-pmo`, e le
   ondate le esegue `emberdoor-core:emberdoor-orchestrator`.
 - Non misura se l'output di un ruolo sia buono. Nessuna skill di questo plugin lo misura.
+- Non sceglie mai al posto della persona che decide, non firma mai per lei e non trasferisce mai un repository, un nome o un accesso.
 
 ## Metriche
 

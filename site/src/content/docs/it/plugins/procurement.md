@@ -57,7 +57,7 @@ I criteri e i loro pesi si scrivono prima che qualcuno legga un'offerta. Quattro
 punteggi. `node scripts/sourcing-lint.mjs` stampa il punteggio pesato di ogni offerta. Esce con **1** per un'offerta arrivata prima dei
 criteri, per una sola offerta senza un motivo, per un punteggio che manca, per un fornitore scelto a cui manca una cosa obbligatoria, e per uno che tratterà dati personali senza un
 accordo. Il
-punteggio più alto non è la scelta: è una persona che sceglie, ordina e paga.
+punteggio più alto non è la scelta: è una persona che sceglie, ordina e paga. L'agente `sourcing-analyst` fa questo lavoro all'interno di uno più ampio.
 
 ## Agenti
 

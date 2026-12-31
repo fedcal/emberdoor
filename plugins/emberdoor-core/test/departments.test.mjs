@@ -66,3 +66,38 @@ test('a row that claims one of our ids is not printed in place of ours; hostile 
   fs.symlinkSync(path.join(root, 'gone.json'), own);
   assert.equal(run().code, 2);
 });
+
+/** The role agents of strategy, procurement and sustainability (ROADMAP M119, M121): one skill, its checks, one register row, one limit. */
+const ROLES = {
+  'emberdoor-business:programme-assurer': ['track-benefits', 'review.v1', ['programme-health.mjs', 'benefits-lint.mjs']],
+  'emberdoor-business:integration-planner': ['plan-combination', 'plan.v1', ['combination-lint.mjs']],
+  'emberdoor-procurement:sourcing-analyst': ['run-sourcing-event', 'adr.v1', ['sourcing-lint.mjs']],
+  'emberdoor-sustainability:sustainability-analyst': ['inventory-emissions', 'handoff.v2', ['emissions-inventory.mjs']],
+};
+
+test('each of these role agents has a row, a skill and checks that exist, and the contract its department emits', () => {
+  for (const [id, [skill, contract, scripts]] of Object.entries(ROLES)) {
+    const [plugin, name] = id.split(':');
+    const row = doc.departments.find((d) => d.id === plugin);
+    assert.ok(row.roles?.some((r) => r.agent === id), `${id} has no row in departments.json`);
+    assert.ok(row.emits.includes(contract), `${plugin} does not say that it emits ${contract}`);
+    const text = fs.readFileSync(path.join(pluginsDir, plugin, 'agents', `${name}.md`), 'utf8');
+    assert.match(text, new RegExp(`^skills: \\[[^\\]]*\\b${skill}\\b`, 'm'), id);
+    assert.ok(text.split('## Output contract')[1].includes(`\`${contract}\``), `${id} does not write ${contract}`);
+    for (const s of scripts) assert.ok(text.includes(s) && fs.existsSync(path.join(pluginsDir, plugin, 'scripts', s)), `${id}: ${s}`);
+    for (const s of text.match(/^skills: \[(.*)\]$/m)[1].split(', ')) assert.ok(fs.existsSync(path.join(pluginsDir, plugin, 'skills', s, 'SKILL.md')), `${id}: ${s}`);
+  }
+});
+
+test('what these departments never do is on the limits page and on their own page, in both languages', () => {
+  const docs = path.resolve(pluginsDir, '..', 'site', 'src', 'content', 'docs');
+  for (const [lang, title, never] of [['en', '## What a department never does', /\bnever\b/], ['it', '## Che cosa un reparto non fa mai', /\bmai\b/]]) {
+    const limits = fs.readFileSync(path.join(docs, lang, 'start', 'limits.md'), 'utf8').split(title)[1].split('\n## ')[0];
+    for (const id of new Set(Object.keys(ROLES).map((k) => k.split(':')[0]))) {
+      const item = limits.split('\n- ').find((i) => i.includes(`\`${id}\``)) ?? '';
+      assert.match(item, never, `${lang}: ${id} has no line on the limits page`);
+      const page = fs.readFileSync(path.join(docs, lang, 'plugins', `${id.replace('emberdoor-', '')}.md`), 'utf8').replace(/<!-- gen:(\w+):start -->[\s\S]*?<!-- gen:\1:end -->/g, '');
+      assert.match(page, never, `${lang}: ${id} has no line on its page`);
+    }
+  }
+});

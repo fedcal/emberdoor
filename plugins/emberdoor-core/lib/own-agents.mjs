@@ -17,7 +17,8 @@ export const OWN_AGENTS = Object.freeze({
     'audit-file-preparer', 'controls-tester', 'internal-audit-analyst',
   ],
   business: [
-    'decision-steward', 'evidence-grader', 'fleet-architect', 'process-analyst', 'strategy-analyst',
+    'decision-steward', 'evidence-grader', 'fleet-architect', 'integration-planner', 'process-analyst',
+    'programme-assurer', 'strategy-analyst',
   ],
   core: [
     'context-broker', 'memory-curator', 'orchestrator', 'runbook-author',
@@ -44,8 +45,8 @@ export const OWN_AGENTS = Object.freeze({
     'personal-brand-strategist', 'positioning-strategist',
   ],
   legal: [
-    'accessibility-compliance-analyst', 'ai-governance-analyst', 'compliance-engine', 'entity-records-preparer',
-    'licence-analyst', 'privacy-engineer',
+    'accessibility-compliance-analyst', 'ai-governance-analyst', 'compliance-engine', 'contract-reviewer',
+    'entity-records-preparer', 'licence-analyst', 'privacy-engineer',
   ],
   marketing: [
     'content-editor',
@@ -67,6 +68,9 @@ export const OWN_AGENTS = Object.freeze({
     'backlog-manager', 'delivery-reporter', 'flow-analyst', 'github-operator', 'requirements-analyst',
     'risk-manager', 'roadmap-planner', 'scrum-facilitator', 'slack-operator', 'tracker-operator',
   ],
+  procurement: [
+    'sourcing-analyst',
+  ],
   quality: [
     'contract-tester', 'e2e-engineer', 'observability-engineer', 'performance-engineer', 'sre-planner',
     'test-strategist',
@@ -86,6 +90,9 @@ export const OWN_AGENTS = Object.freeze({
   ],
   service: [
     'service-manager',
+  ],
+  sustainability: [
+    'sustainability-analyst',
   ],
   tax: [
     'tax-position-analyst',
