@@ -318,6 +318,16 @@ describe('a hidden part that a display rule shows', () => {
   });
 });
 
+describe('the same mistake in the markup of each framework', () => {
+  // The shapes are written by hand (each file says so): they show that generated ids, scope attributes and
+  // marker comments do not hide a mistake. They do not show that a real build of each framework was checked.
+  for (const framework of ['plain', 'react', 'vue', 'svelte', 'angular']) test(framework, () => {
+    const r = run(path.join(FIXTURES, 'frameworks', `${framework}.html`));
+    assert.equal(r.code, 1, r.out);
+    assert.deepEqual(r.kinds, ['placeholder-as-label', 'vague-text'], r.out);
+  });
+});
+
 test('one defect on many pages is one line, even when the pages have more or fewer of it', () => {
   const dir = fs.mkdtempSync(path.join(tmp, 'many-'));
   const button = '<button type="button">Print the page</button>';
