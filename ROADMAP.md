@@ -133,7 +133,7 @@ data. After it come the window and its menus (M176), the office of agents and th
 Emberdoor's own logo and kits (M179) and the check of menus, buttons and labels (M180), in §5.25; and one small first slice for each
 new sector (M181 to M186, §5.26). Those are built in parallel, now (D148), and the preview keeps priority over them. **None of it is available today.** The first preview
 is for Linux only (D150). The legal questions and when the name is made public were settled on 2026-12-31 (Q196, Q197). The logo is chosen (D153). The
-other open points are Q195 and those from Q202 to Q221, without Q208 and Q213, which are closed. Target dates are on GitHub's release milestones, not in this file.
+other open points are Q195 and those from Q202 to Q221, without Q208, Q213 and Q214, which are closed. Target dates are on GitHub's release milestones, not in this file.
 
 **Revision 2q, 2026-12-25: the application as a platform of tasks.** The maintainer put the task at the centre of the application (D157): taken from Jira or from a
 GitHub project, or created there; analysed in a document that a person corrects or approves; developed on a branch with its tests; merged, published, tried and closed. The
@@ -11759,7 +11759,7 @@ analyses of 2026-12-24, kept outside this repository, studied them. Each gives a
 those are milestones here; what comes after is in the table at the end of this section and starts when a first slice has been used.
 
 **None of this is needed for the preview, and none may delay it.** The six are built in parallel with the departments, now (D148), and the preview goes
-first whenever both wait for the same person (T45). Parts of M181 and M185 are on branches that are not merged, so no box is ticked here. Questions Q207 to Q220 are the analysts' (Q208 and Q213 are closed), each with the answer we would give.
+first whenever both wait for the same person (T45). Parts of M181 and M185 are on branches that are not merged, so no box is ticked here. Questions Q207 to Q220 are the analysts' (Q208, Q213 and Q214 are closed), each with the answer we would give.
 
 **What is the same in all six.** Node's own library only. Local files; no network, no model and no account in a check. Exit 0, 1 and 2 as in
 §5.21; with both faults and things not measured the exit is 1 and both lists are printed. Every run ends with what it does **not**
@@ -13031,7 +13031,6 @@ study was read) and none is a decision. Q196 and Q197, open since revision 2o an
 | Q210 | Which channels are really used, and which announcement is the first test? | M181 | Two channels, and the first release after the preview. With no answer: LinkedIn only |
 | Q211 | On Emberdoor's own content, is the use of a model declared also where no rule asks for it? | M179, M181 | Always recorded in the file; shown where a rule asks or the maintainer decides. With no answer: so |
 | Q212 | Are games a new plugin, `emberdoor-games`, off by default, or part of `emberdoor-quality`? | M184 | A new one, with one skill and no agent: its user is someone no plugin serves today. With no answer: built under that name on its branch, in no release |
-| Q214 | May the CI of Emberdoor download the real Godot, at one version and with its checksum, in a job of its own? | M184 | Yes: it is free, and nothing else proves that the stand-in tells the truth. With no answer: the *Engine* boxes stay open |
 | Q215 | `AUTHORING.md` says that all executable code is Node.js. May a small file in Godot's own language be copied into the user's project? | M184 | **Answered: no**, decided by the coordinating agent on 2026-12-31; the maintainer can object. Godot 4.8 leaves no line of its own at the end of a healthy run (measured on Linux arm64), so the user adds one `print` where it matters to them, and the page and the skill show which, with an example. Emberdoor puts no file in the project, and `AUTHORING.md` does not change. Not chosen, and to be looked at again if users get stuck at that step: a template, copied after a yes, that prints the end after a number of frames. It would prove that time passed, not that the game got anywhere |
 | Q216 | On which real game is it tried, and who plays it? | leaving `incubating` | A small Godot game and one person who did not make it. With no answer: it stays `incubating` |
 | Q217 | Is D54 made clearer with these words? "Emberdoor is supported on Claude Code. Other vendors' programs stay out until M105 starts. Anthropic's other surfaces are listed in the surface table with what is documented and what is measured; a surface is called supported only when its rules have been measured there." | M185 | Yes: D142 names the whole suite and D54 says "Claude Code only". With no answer: D54 stays as it is, and the page only lists what is documented |
@@ -13074,6 +13073,7 @@ study was read) and none is a decision. Q196 and Q197, open since revision 2o an
 |---|---|---|---|
 | Q183 | When new code duplicates something that exists, does Emberdoor advise or block? | D167 | **"Cercare sempre di fare refactor evitando la duplicazione del codice."** How far that goes (from the second copy on, one exception, only what the task touches, never blocking) is the coordinator's reading, marked as such in that row (M149) |
 | Q185 | Which styles after glassmorphism do you use in real projects? | D168 | **Layered elevation and dark first.** Both are recipes like glassmorphism, with limits and contrast measured; the other candidates stay refused, with the reason (M147) |
+| Q214 | May the CI of Emberdoor download the real Godot, at one version and with its checksum, in a job of its own? | the maintainer, relayed by the coordinator | **Yes.** `.github/workflows/godot-engine.yml` downloads one version and compares its SHA-512 before opening it. It has not run yet, so the *Engine* boxes of M184 stay open |
 
 ### 7.3 Research unknowns carried forward
 

@@ -3,7 +3,9 @@
 //   node trial.mjs <engine> [<folder with the addons gut and gdUnit4>] [--record <file.json>]
 // It builds small projects, each with one planted fault, and compares the exit codes with the ones the stand-in gives.
 // With the addons it also runs their tests, and --record keeps what each run printed, as the readers get it, for
-// recorded.json. Run on 2026-12-31 on Linux arm64 only; .github/workflows/godot-engine.yml, which is off, covers the others.
+// recorded.json. Run on 2026-12-31 on Linux arm64 only; .github/workflows/godot-engine.yml runs it on Linux x86_64.
+// The healthy game is also run without the check: its last line has to be its own. If the engine ever adds one, the end
+// marker of the user is no longer the only sign that a run reached its end.
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -118,6 +120,11 @@ for (const c of [...GAME_CASES, ...testCases]) {
   const r = check();
   const ok = c.expect.includes(r.status) && (!c.reason || r.stdout.includes(JSON.stringify(c.reason).slice(1, -1)));
   failed += ok ? 0 : 1;
+  if (c.name === 'healthy') {
+    const last = raw(root, home, ['--quit-after', '60']).output.trimEnd().split(/\r?\n/).at(-1);
+    failed += last === MARKER ? 0 : 1;
+    process.stdout.write(`\n== last line of a healthy run: ${JSON.stringify(last)}: ${last === MARKER ? 'the marker of the game, nothing of the engine' : 'DIFFERENT'}\n`);
+  }
   process.stdout.write(`\n== ${c.name}: exit ${r.status}, expected ${c.expect.join(' or ')}: ${ok ? 'as expected' : 'DIFFERENT'}\n${r.stdout}${r.stderr}`);
   if (recordTo && !c.twice) {
     put(root, files); // as before the check ran: it may have emptied one
