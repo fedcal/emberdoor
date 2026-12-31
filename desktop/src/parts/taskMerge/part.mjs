@@ -23,7 +23,7 @@ async function merge(kit) {
 
 async function look(kit, writeId) {
   const { project, taskMerge: { id, answer } } = kit.get();
-  await kit.act('taskMerge.look', { project: project.path, writeId }, (result) => load(kit, id, { ...answer, outcome: result.outcome }));
+  await kit.act('taskMerge.look', { project: project.path, writeId }, (result) => (isFor(kit, project, id) ? load(kit, id, { ...answer, outcome: result.outcome }) : undefined));
 }
 
 /** The panel of the merge (screen E-23): docs/requirements/app-tasks-plan.md, slice D1. */

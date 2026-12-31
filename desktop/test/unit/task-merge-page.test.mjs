@@ -36,7 +36,8 @@ function computer({ made = HEAD, git = 'found', press = () => true, facts = {} }
   const githubMerge = createGithubMerge(givenOf(), { startProgram: github.startProgram, now, wait: async () => {} });
   const dataStore = createMemoryStore().store;
   const writes = createWrites({ dataStore, askToConfirm: async () => press(github), tasks: { history: createHistory({ dataStore, now }), store: {} }, now, githubMerge });
-  const given = { project: { seen: () => '/work/orders' }, tasks: { store: { read: async () => RECORD }, facts: { read: async () => ({ ...known }) }, writes } };
+  const told = [];
+  const given = { project: { seen: () => '/work/orders' }, tell: (name) => told.push(name), tasks: { store: { read: async () => RECORD }, facts: { read: async () => ({ ...known }) }, writes } };
   const asked = commands(given, {
     calls: createGithubCalls({ gh: { start: (args, options) => github.startProgram('gh', args, options) }, now }),
     work: { read: async () => (here.git === 'found' ? { state: 'found', commit: here.made } : { state: here.git }) },
@@ -44,7 +45,8 @@ function computer({ made = HEAD, git = 'found', press = () => true, facts = {} }
   });
   const read = () => asked['taskMerge.read']({ id: TASK });
   const merge = (head = HEAD) => asked['taskMerge.merge']({ id: TASK, head });
-  return { github, asked, read, merge, know: (more) => Object.assign(known, more), move: (more) => Object.assign(here, more) };
+  const look = (writeId) => asked['taskMerge.look']({ id: TASK, writeId });
+  return { github, asked, read, merge, look, told, know: (more) => Object.assign(known, more), move: (more) => Object.assign(here, more) };
 }
 
 /** [what, the facts, why it is not merged, what is missing]: requirement 234 begins at "ready to merge", and interface 1.3 says what that takes. */
@@ -163,11 +165,61 @@ describe('what the computer side says before and after a merge', () => {
     assert.deepEqual([still.state, still.held, still.preview], ['read', writeId, null]);
     assert.equal((await s.merge()).outcome, 'stale');
   });
+  test('the rest of the page is read again after a merge, also one that nobody knows of, and after a look at it', async () => {
+    const s = computer();
+    await s.read();
+    assert.deepEqual([(await s.merge(NEW_HEAD)).outcome, s.told], ['stale', []], 'nothing was sent');
+    assert.deepEqual([(await s.merge()).outcome, s.told], ['done', ['task']]);
+    const other = computer();
+    await other.read();
+    other.github.goes = 'lost';
+    const { outcome, writeId } = await other.merge();
+    assert.deepEqual([outcome, other.told], ['unknown', ['task']]);
+    await other.look(writeId);
+    assert.deepEqual(other.told, ['task', 'task']);
+  });
   test('after a reading that is blocked there is nothing to press', async () => {
     const s = computer();
     s.github.runs = [];
     await s.read();
     assert.equal((await s.merge()).outcome, 'stale');
+  });
+});
+
+describe('the panel of the merge in the window', { skip: !ON.tasks }, () => {
+  const ORDERS = { name: 'orders', path: '/work/orders' };
+  /** The window on task A, with a merge that nobody knows the end of; the answer to a look comes when `answerLook` is called. */
+  async function looking() {
+    const reads = [];
+    let answerLook;
+    const looked = new Promise((resolve) => { answerLook = () => resolve({ ok: true, data: { outcome: 'done' } }); });
+    const replies = { 'app.state': { settings: defaultPreferences('en'), person: '', version: '0.0.0', project: null }, ...ANSWERS, 'project.choose': ORDERS };
+    const ask = async (command, input) => {
+      if (command === 'taskMerge.look') return looked;
+      if (command === 'taskMerge.read') { reads.push(input.id); return { ok: true, data: { ...VIEW, preview: null, held: `held-${input.id}` } }; }
+      return { ok: true, data: command === 'settings.change' ? input : replies[command] };
+    };
+    const session = createSession({ ask, parts: EVERY_PART });
+    await session.start();
+    await session.chooseProject();
+    await session.readMerge('A');
+    return { session, reads, answerLook };
+  }
+  test('an answer that comes late does not take the place of another task', async () => {
+    const { session, reads, answerLook } = await looking();
+    const look = session.lookMerge('held-A');
+    await session.readMerge('B');
+    answerLook();
+    await look;
+    const { id, view, answer } = session.getState().taskMerge;
+    assert.deepEqual([id, view.held, answer, reads], ['B', 'held-B', null, ['A', 'B']]);
+  });
+  test('an answer for the task that is still there is said, and the panel is read again', async () => {
+    const { session, reads, answerLook } = await looking();
+    const look = session.lookMerge('held-A');
+    answerLook();
+    await look;
+    assert.deepEqual([session.getState().taskMerge.answer.outcome, reads], ['done', ['A', 'A']]);
   });
 });
 

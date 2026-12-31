@@ -3,6 +3,8 @@
  * merge is prepared there and then through the one path for writing, so that all of it is on the page before the button: the
  * press sends that very preview, and a branch that has moved since is refused. Nothing is sent a second time by itself.
  *
+ * After a merge that was sent, and after a look at one, the rest of the page is told to read again: its step, and the ways back.
+ *
  * The step of the task is worked out here too, for the page and again at the press: the window only names a task and a commit.
  */
 import { createGithubCalls } from '../../computer/tasks/github-calls.mjs';
@@ -100,7 +102,7 @@ async function preparedOf(writes, change, id) {
   return { preview: { id: preview.id, account: plain(preview.account), rows }, blocker: null };
 }
 
-function createMerging({ tasks }, used) {
+function createMerging({ tasks, tell }, used) {
   /** What was last shown and may be merged: `{ folder, id, key, head, previewId }`. */
   let shown = null;
 
@@ -124,16 +126,21 @@ function createMerging({ tasks }, used) {
     shown = null;
     // Both may have changed while the page was there: an approval that was taken back, a new commit on this computer.
     if (await notYetOf(tasks, id) || whyNotRead(await used.work.read(folder, key), head)) return { outcome: 'stale' };
-    const result = await tasks.writes.send(previewId);
+    const result = await tasks.writes.send(previewId).finally(() => tell('task'));
     const failed = result.calls?.find(({ outcome }) => outcome !== 'done');
     return { outcome: result.outcome, reason: failed?.reason ?? null, detail: failed?.detail ?? null, writeId: result.writeId };
   }
 
-  return { read: limited(read, SELDOM), merge };
+  async function look({ writeId }) {
+    const result = await tasks.writes.look(String(writeId)).finally(() => tell('task'));
+    return { outcome: result.outcome };
+  }
+
+  return { read: limited(read, SELDOM), merge, look };
 }
 
 export function commands(given, adapters = {}) {
-  const { project, tasks } = given;
+  const { project } = given;
   const merging = createMerging(given, {
     calls: adapters.calls ?? createGithubCalls({ gh: ownWriter('gh', given), now: () => new Date() }),
     work: adapters.work ?? createTaskWork(given),
@@ -145,8 +152,7 @@ export function commands(given, adapters = {}) {
     'taskMerge.merge': project.changing ? project.changing(merge) : merge,
     'taskMerge.look': async (request) => {
       project.seen(request);
-      const result = await tasks.writes.look(String(request.writeId));
-      return { outcome: result.outcome };
+      return merging.look(request);
     },
   };
 }
