@@ -283,6 +283,13 @@ does not understand them.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 
+## What `emberdoor platform` does not do
+
+It fetches nothing and runs no file of the project: the changelog is a file you save, and an installed
+version is asked only of a short list of programs. It reads versions written as numbers under a
+Markdown heading. A class given to an entry is the judgement of a model or a person; the check confirms
+that each entry has one, is quoted as written and is backed, not that the class is right.
+
 ## What the document converter does not do
 
 The `docs-site` skill converts a document to Markdown only when every construct in it is in the
