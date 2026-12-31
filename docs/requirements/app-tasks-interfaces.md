@@ -292,9 +292,20 @@ interface TaskFacts {
   approvals: { file?: string, approval: Approval, valid: boolean, written?: false }[] | null;
   taskNow: Sha;                                 // SHA-256 of the canonical JSON of [title, text, conditions], from `read`
   delivery: { state: string, since: string } | null; // from the delivery record: of a task `in_release`, the state of its release. null: no record, or not read
+  deliveryRead?: DeliveryRead | null;           // which answer that was (below). Absent where nothing reads the record, null when the app itself failed
   run: { phase: string, waiting: number } | null;    // from interface 3; always null while the engine is switched off
   me: Account | null;                           // on the platform of this task. Null until somebody gives it (below)
   unread: string[];                             // the facts that are null because nobody could read them
+}
+
+interface DeliveryRead {
+  answer: 'known' | 'no-record' | 'not-used' | 'not-of-this-project' | 'not-read' | 'damaged' | 'contradictory';  // the last three are in `unread`
+  confirmed: true | false | null;               // whether GitHub says the same; null: it was not asked. Only `known` has true or false
+  recorded: { state: string, since: string } | null;  // the word of the record, also when it is contradicted
+  change: 'merged' | 'open' | 'none' | null;    // the word of GitHub; null: not known
+  reason: string | null;                        // of `not-read`
+  problems: { path: string, message: string }[];      // of `damaged`: texts from outside
+  readAt?: string;
 }
 
 type Step = 'to-do' | 'in-analysis' | 'analysis-ready' | 'in-development' | 'ready-to-merge' | 'merged'
@@ -349,14 +360,17 @@ No action is offered on a fact that is absent or was not read (review of F2). Th
 
 | Action | Has to be there | May be absent, but not unread |
 |---|---|---|
-| take | | the delivery record |
-| start again after a stop | | the approvals, the delivery record |
-| write or read the analysis | | the analysis, the delivery record |
-| approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | the delivery record, the run |
+| take | | |
+| start again after a stop | | the approvals |
+| write or read the analysis | | the analysis |
+| approve | the analysis **read whole** (version, digest, open points, missing parts), the approvals, the title, text and conditions of the task | the run |
 | bring the two sides together | | the analysis, the approvals, the delivery record, the platform's step, the run |
 | merge | the delivery record | the analysis, the approvals, the platform's step, the run. An answer to an analysis that is not there counts as an analysis not read |
 | publish for the trial | the delivery record | the approvals, the run |
 | try, production | the delivery record | the approvals: one that could not be read may be a withdrawal |
+
+**A delivery record that was not read holds back nothing before the merge** (the maintainer, 31 December 2026): taking, the analysis, the approval, a pause and going on after it work, and the page says that it was not read. A merge, a cancelling and all that comes after the merge take a record that is `known`, confirmed by GitHub and read at that moment.
+`tasks.facts.read(id, { fresh: true })` reads it so, and `isConfirmed(facts)` of `core/tasks/delivery-answer.mjs` says whether it is. Without `fresh` GitHub is not asked and `confirmed` is null: the button may be there, because it only opens the panel that asks. Whoever can push can add a false step to the record, so the merge also asks GitHub for the pull request and its checks, always.
 
 So the word of a platform alone never offers a merge, a publication, a trial or production: a card that somebody moved is not a check that passed. The step is still the platform's, and the reason says that only the platform says it.
 
