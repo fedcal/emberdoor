@@ -72,7 +72,7 @@ async function choiceAfter(seen, task, what, stamp) {
 }
 
 /** One press, written as one commit. */
-function createChange({ look, file, meOf, project, tell, now }) {
+function createChange({ look, branch, file, meOf, project, tell, now }) {
   return async function change({ folder, task }, request) {
     const { act, agent = null, kind = null } = request;
     if (!ACTS.includes(act)) throw new CommandError('team-not-read');
@@ -82,7 +82,7 @@ function createChange({ look, file, meOf, project, tell, now }) {
     if (seen.saved.state === 'unreadable') return refused('team-file-not-read');
     const me = await meOf(folder).catch(() => null);
     if (!me?.accountId) return refused('no-account');
-    const author = await file.author(folder);
+    const author = await branch.author(folder);
     if (!author) return refused('no-author');
     const at = atOf(now());
     const { choice, reason } = await choiceAfter(seen, task, { act, agent, kind }, { by: { provider: me.provider, accountId: me.accountId }, at });
@@ -117,7 +117,7 @@ export function commands(given, adapters = {}) {
   const ask = adapters.ask ?? createTeamProgram({ describe: (about) => given.workbench.describe(about) });
   const look = createLook({ branch, file, ask, stageFor: createStage({ tasks }) });
   const meOf = createAccount({ delivery: adapters.delivery ?? given.delivery, githubRead: adapters.githubRead ?? createGithubRead(given) });
-  const change = createChange({ look, file, meOf, project, tell, now: adapters.now ?? (() => new Date()) });
+  const change = createChange({ look, branch, file, meOf, project, tell, now: adapters.now ?? (() => new Date()) });
   giveTeamReader(createReader({ project, file }));
 
   const about = (act) => async (request) => {

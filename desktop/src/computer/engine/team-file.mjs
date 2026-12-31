@@ -8,7 +8,8 @@
  *                          one commit on the branch of this computer: `{ ok }` as `put` of analysis-branch.mjs answers.
  *                          `seen` is the version of the analysis and `tip` the commit that the file was read at: when
  *                          the branch is elsewhere by now, nothing is written
- *   author(project)        who signs it, as git has it, or null
+ *
+ * Who signs it is `author` of analysis-branch.mjs.
  */
 import { CommandError } from '../../core/command-error.mjs';
 import { folderOf } from '../../core/tasks/analysis.mjs';
@@ -67,10 +68,5 @@ export function createTeamFile(given, options) {
     }
   }
 
-  async function author(project) {
-    const [name, email] = [await work.asked(project, ['config', '--get', 'user.name']), await work.asked(project, ['config', '--get', 'user.email'])];
-    return name?.trim() && email?.trim() ? { name: name.trim(), email: email.trim() } : null;
-  }
-
-  return Object.freeze({ read, author, write: (...one) => given.project.changing(write)(...one) });
+  return Object.freeze({ read, write: (...one) => given.project.changing(write)(...one) });
 }

@@ -140,6 +140,13 @@ describe('the team file on its branch', { skip: process.platform === 'win32' && 
     assert.equal(s.tip(), at);
   });
 
+  test('without a name and an address in git nothing is written, and the reason is said', async () => {
+    const s = await open({ signed: false });
+    const at = s.tip();
+    assert.deepEqual(await s.change('add', { agent: ADDED }), { outcome: 'refused', reason: 'no-author' });
+    assert.equal(s.tip(), at);
+  });
+
   test('what the program of the plugin refuses is not written', async () => {
     const s = await open();
     const at = s.tip();
