@@ -43,15 +43,29 @@ const HOMES = {
 const homeOf = (state) => ({ e: [0, 0], ...HOMES[state] });
 
 /**
- * The rules of one score. Three movements may lie on a piece: what goes round (--l), the breath (--a) and what is done
- * once (--s), which is on top and gives way when it ends.
+ * In a large window, marked `data-large`, the two walks of the portrait are slower, and on its feet the body stays at one
+ * height: at twice the size the bobbing flashes over too much of a field of view (WCAG 2.3.1, scripts/check-flashes.mjs).
+ * A desk is small enough at every zoom, and walks as it does.
  */
-function scene(name, where, score, { state, once = false, ends = {} } = {}) {
+const SLOWER = 1.25;
+const level = (score) => score.replace(/g(-?[\d.]+),-(?:1[2-9]|20),/g, 'g$1,-14,');
+
+/**
+ * The rules of one score. Three movements may lie on a piece: what goes round (--l), the breath (--a) and what is done
+ * once (--s), which is on top and gives way when it ends. `walks` also writes the rules of a large window.
+ */
+function scene(name, where, score, { state, once = false, ends = {}, walks = false } = {}) {
   const home = homeOf(state);
   const marks = [...new Set([...score.matchAll(/ ~?([a-z])/g)].map(([, id]) => id))];
-  const { pieces, seconds } = read(`${score}/${once ? '.01' : '.8'}${marks.map((id) => ` ${id}${ends[id] ?? ''}`).join('')}`, home);
-  return Object.entries(pieces).map(([id, line]) => `${frames(`${name}-${id}`, line, { id, seconds })}
-${where}${where.endsWith('.f-roll') ? '' : ' '}.f-${PIECES[id]}{--${once ? 's' : 'l'}:${turns(`${name}-${id}`, seconds, once)}}`).join('\n');
+  const whole = `${score}/${once ? '.01' : '.8'}${marks.map((id) => ` ${id}${ends[id] ?? ''}`).join('')}`;
+  const { pieces, seconds } = read(whole, home);
+  const selector = (id) => `${where}${where.endsWith('.f-roll') ? '' : ' '}.f-${PIECES[id]}`;
+  const usual = Object.entries(pieces).map(([id, line]) => `${frames(`${name}-${id}`, line, { id, seconds })}
+${selector(id)}{--${once ? 's' : 'l'}:${turns(`${name}-${id}`, seconds, once)}}`);
+  if (!walks) return usual.join('\n');
+  const levelled = level(whole) === whole ? null : read(level(whole), home).pieces.g;
+  const large = Object.keys(pieces).map((id) => `[data-large] .fg-portrait${selector(id)}{--s:${turns(id === 'g' && levelled ? `${name}-level` : `${name}-${id}`, seconds * SLOWER, once)}}`);
+  return [...usual, ...(levelled ? [frames(`${name}-level`, levelled, { id: 'g', seconds })] : []), ...large].join('\n');
 }
 
 const live = (state) => `[data-live][data-w=${state}]`;
@@ -64,8 +78,8 @@ const AIR = '@keyframes f-air{0%,100%{transform:none}42%,52%{transform:translate
 
 const RULES = {
   /* comes in three steps, goes up on its chair, and the chair takes the weight; who uses a wheelchair rolls in and brakes */
-  'seat-taken': `${scene('sit', '[data-move=sit]', '/0 g-3,-12,56,1,0 n6 e-1.6,.4 r-16 l14/.22 g-6,-18,44 r18 l-16/.2 g-3,-12,33 n2/.22 g-6,-19,20 r-16 l16/.2 g-2,-13,9/.26 g1,-20,0,1.03 r14 l-14 n-3/.24! g0,1.5,0,.93 n7,2/.2 c0,1.2/.02 g0,-1,0,1.02 n-2/.3 g c', { once: true })}
-${scene('in', '[data-move=sit] .f-roll', '/0 g0,0,58,1,0/.25 g-2,0,46/1 g2.5/.3 g-1.2/.3 g', { once: true })}`,
+  'seat-taken': `${scene('sit', '[data-move=sit]', '/0 g-3,-12,56,1,0 n6 e-1.6,.4 r-16 l14/.22 g-6,-18,44 r18 l-16/.2 g-3,-12,33 n2/.22 g-6,-19,20 r-16 l16/.2 g-2,-13,9/.26 g1,-20,0,1.03 r14 l-14 n-3/.24! g0,1.5,0,.93 n7,2/.2 c0,1.2/.02 g0,-1,0,1.02 n-2/.3 g c', { once: true, walks: true })}
+${scene('in', '[data-move=sit] .f-roll', '/0 g0,0,58,1,0/.25 g-2,0,46/1 g2.5/.3 g-1.2/.3 g', { once: true, walks: true })}`,
   'worker-busy': `${breath('working')}${light('working')}`,
   /* takes a breath, comes to the tool with both hands, and only then begins */
   'worker-started': `${scene('start', fresh('working'), '/0 h0,6,14 b1,1.5 n4,1 e.6,.5/.28 h0,8,16 b3,-3 n1,-1/.42 h0,-5,2 b-5,1 n-8,1 e/.25 h b n', { state: 'working', once: true })}
@@ -93,8 +107,8 @@ ${scene('halt', fresh('stopped'), '/0 b-2 n-4,0 e-1.3,.9 l-14 r12/.3 b1,-3 n-1,-
   quiet: light('unknown'),
   /* leans forward, gets up, pushes the chair back and goes */
   'seat-freed': `${light('empty')}
-${scene('leave', '[data-move=leave]', '/0/.28 g-2,0,0,.94 n6 b0/.32 g2,-17,0,1.03 n-2 c0,0,-4/.2 g0,-14 c2,0,-3/.22 g5,-19,14 n5 r-16 l14 c/.2 g3,-13,26 r16 l-14/.22 g5,-19,40/.22 g3,-13,56,1,0', { once: true, ends: { g: '3,-13,56,1,0' } })}
-${scene('out', '[data-move=leave] .f-roll', '/0/.3 g2.5,0,-3/1.1 g-2,0,46/.25 g0,0,58,1,0', { once: true, ends: { g: '0,0,58,1,0' } })}`,
+${scene('leave', '[data-move=leave]', '/0/.28 g-2,0,0,.94 n6 b0/.32 g2,-17,0,1.03 n-2 c0,0,-4/.2 g0,-14 c2,0,-3/.22 g5,-19,14 n5 r-16 l14 c/.2 g3,-13,26 r16 l-14/.22 g5,-19,40/.22 g3,-13,56,1,0', { once: true, walks: true, ends: { g: '3,-13,56,1,0' } })}
+${scene('out', '[data-move=leave] .f-roll', '/0/.3 g2.5,0,-3/1.1 g-2,0,46/.25 g0,0,58,1,0', { once: true, walks: true, ends: { g: '0,0,58,1,0' } })}`,
 };
 /**
  * The whole sheet. `themes` says how a page shows each theme (light is the one without a mark), and `still` what an

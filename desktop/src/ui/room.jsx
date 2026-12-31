@@ -9,6 +9,7 @@ import { nameOf } from '../core/engine/places.mjs';
 import { plain } from '../core/plain.mjs';
 import { stripOf } from '../core/tasks/page.mjs';
 import { when } from '../core/when.mjs';
+import { LARGE_ZOOM } from '../core/zoom.mjs';
 import { Button } from './controls.jsx';
 import { Figure, FIGURES } from './figures.jsx';
 import { CycleLine } from './path.jsx';
@@ -75,11 +76,12 @@ function Room({ room: { id, desks }, title, tally, empty, turnOf, ...shared }) {
   );
 }
 
-/** What holds figures: it adopts their sheet, moves them, and marks the theme and a stop, which are the same for all of them. */
+/** What holds figures: it adopts their sheet, moves them, and marks the theme, a stop and a large window, the same for all. */
 function Ground({ children, style }) {
   const { platform, moves, theme } = useInterface();
   const root = platform.useDrawings(FIGURES);
-  return <View ref={root} {...platform.semantics({ data: { look: theme, motion: moves ? undefined : 'none' } })} style={style}>{children}</View>;
+  const large = platform.useWindowState().zoom >= LARGE_ZOOM ? 'yes' : undefined;
+  return <View ref={root} {...platform.semantics({ data: { look: theme, motion: moves ? undefined : 'none', large } })} style={style}>{children}</View>;
 }
 
 /** The desk of one worker, on a page of its own. */

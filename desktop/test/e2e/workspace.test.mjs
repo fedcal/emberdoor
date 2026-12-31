@@ -66,6 +66,17 @@ describe('the workspace', { skip }, () => {
     assert.ok(await moving() > 0);
   });
 
+  test('from 175% zoom on the figures are marked for a gentle walk, and not below', async () => {
+    await tell([desk('desk-1', DEVELOPER, 'working', { walk: 'sit', fresh: true })]);
+    const larger = () => s.page.locator('#zoom-in').click();
+    for (let i = 0; i < 3; i += 1) await larger();
+    await s.page.locator('main [data-large]').waitFor({ state: 'detached' });
+    await larger();
+    await s.page.locator('main [data-large]').first().waitFor({ state: 'attached' });
+    for (let i = 0; i < 4; i += 1) await s.page.locator('#zoom-out').click();
+    await s.page.locator('main [data-large]').waitFor({ state: 'detached' });
+  });
+
   test('forty desks have no sideways scroll at 320 wide, and nothing that a program can find is wrong', async () => {
     await tell(Array.from({ length: 40 }, (_, i) => desk(`desk-${i + 10}`, i % 2 ? DEVELOPER : REVIEWER, i % 3 ? 'delivered' : 'asking', { document: 'docs/tasks/70/guide.md' })));
     await loadAxe(s);

@@ -98,7 +98,9 @@ test('only transform and opacity move, and only what goes round has no end of it
   // Done once: a few seconds. What goes round is of who is heard only, and motion.mjs ends it (figure-motion.test.mjs).
   const once = [...all.matchAll(/(?:--s:|animation:)[\w-]+ ([\d.]+)s [^;}]*? 1 (?:both|backwards)/g)];
   assert.ok(once.length > 0 && once.every(([, seconds]) => Number(seconds) <= 20));
-  for (const [, selector, body] of all.matchAll(/([^{}]+)\{([^{}]*\binfinite\b[^{}]*)\}/g)) assert.match(selector, /\[data-live\]/, body);
+  const endless = [...all.matchAll(/([^{}]+)\{([^{}]*\binfinite\b[^{}]*)\}/g)];
+  assert.ok(endless.length > 0);
+  for (const [, selector, body] of endless) assert.match(selector, /\[data-live\]/, body);
 });
 
 test('a worker that ends stays seated, and gets up only when its seat is freed', () => {
@@ -228,10 +230,15 @@ test('the workflow starts when an agent, the interface or a figure changes', () 
  */
 const APPROVED_SHAPES = 'caa8b492dbeb02cc80da93c32da1ae9aff2fde318934448d3c7101036cb2343e';
 
-test('at rest every figure has the shapes that were approved', () => {
-  const shapes = (svg) => (svg.replace(/<g [^>]*data-part="sleeve"[^>]*>.*?<\/g>/g, '').match(/<(?:path|rect|circle|ellipse)\b[^>]*>/g) ?? []).sort().join('\n');
-  const all = Object.keys(TRADES).flatMap((name) => Object.keys(STATES).flatMap((state) => [desk, face, portrait].map((draw) => shapes(draw({ agent: `x:${name}`, word: 'agent', state })))));
-  assert.equal(createHash('sha256').update(all.join('\n\n')).digest('hex'), APPROVED_SHAPES);
+/** The same shapes in the order they are painted in, and the groups that are turned or moved: what covers what. */
+const PAINTED = 'ff5577f66e1fdba95acee91b61cce7f74f4ed03c288c5b877498f516b0018156';
+
+test('at rest every figure has the shapes that were approved, painted in the same order', () => {
+  const found = (svg) => svg.replace(/<g [^>]*data-part="sleeve"[^>]*>.*?<\/g>/g, '').match(/<(?:path|rect|circle|ellipse)\b[^>]*>|<g\b[^>]*\stransform="[^>]*>/g) ?? [];
+  const drawings = Object.keys(TRADES).flatMap((name) => Object.keys(STATES).flatMap((state) => [desk, face, portrait].map((draw) => found(draw({ agent: `x:${name}`, word: 'agent', state })))));
+  const hashOf = (write) => createHash('sha256').update(drawings.map((shapes) => write(shapes).join('\n')).join('\n\n')).digest('hex');
+  assert.equal(hashOf((shapes) => shapes.toSorted()), APPROVED_SHAPES);
+  assert.equal(hashOf((shapes) => shapes), PAINTED);
 });
 
 test('the pose before this one is said only where a gesture comes out of it', () => {
@@ -250,4 +257,25 @@ test('the figures stay small', () => {
   assert.ok(play <= 20 * KIB, `the largest play is ${play} bytes`);
   const largest = Math.max(...AGENTS.flatMap((agent) => Object.keys(STATES).map((state) => desk({ agent, word: 'agent', state }).length)));
   assert.ok(largest <= 9 * KIB, `the largest figure is ${largest} bytes`);
+});
+
+test('in a large window the portrait walks slower and level, and at a usual size and at a desk as approved', () => {
+  const walking = (css) => css.split('\n').filter((line) => line.startsWith('[data-large] .fg-portrait'));
+  const lines = walking(CSS);
+  const duration = (line) => Number(/--s:([\w-]+) ([\d.]+)s/.exec(line)?.[2]);
+  const piece = /^(.*?)\{--s:([\w-]+) ([\d.]+)s/;
+  const usual = new Map(CSS.split('\n').map((line) => piece.exec(line)).filter(Boolean).map(([, where, name, seconds]) => [where, { name, seconds: Number(seconds) }]));
+  assert.ok(lines.length > 0);
+  for (const line of lines) {
+    const [, where] = piece.exec(line.slice('[data-large] .fg-portrait'.length));
+    assert.match(where, /^\[data-move=(sit|leave)\]/);
+    assert.ok(Math.abs(duration(line) - usual.get(where).seconds * 1.25) < 0.02, line);
+  }
+  // Every piece that a walk moves is slower, so that they stay together.
+  assert.deepEqual(lines.map((line) => piece.exec(line.slice('[data-large] .fg-portrait'.length))[1]).toSorted(), [...usual.keys()].filter((where) => /^\[data-move=(sit|leave)\]/.test(where)).toSorted());
+  // The body goes level: on its feet it stays at one height.
+  for (const name of ['sit-level', 'leave-level']) {
+    const steps = [...new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^{}]*\\})*)\\}`).exec(CSS)[1].matchAll(/translate\([^,]+,(-?[\d.]+)px\)/g)].map(([, down]) => Number(down));
+    assert.deepEqual([...new Set(steps.filter((down) => down <= -12))], [-14], name);
+  }
 });

@@ -132,11 +132,13 @@ for (const how of ['the stop button', 'the setting of the computer']) {
   test(`${how}: released, who is heard goes on and nothing done once is done again`, async () => {
     const each = () => page.evaluate(() => [...room.querySelectorAll('.fg')].map(running));
     await page.evaluate(() => {
-      draw(kit.desk({ ...worker, state: 'delivered', fresh: true, since: ago(20_000) }), kit.desk({ ...worker, key: 'b', state: 'working', live: true, move: 'sit', since: ago(20_000) }), kit.desk({ ...worker, key: 'c', state: 'working', live: true, since: ago(70_000) }), kit.sheet({ from: 'a', to: 'b', since: ago(20_000) }));
+      draw(kit.desk({ ...worker, state: 'delivered', fresh: true, since: ago(20_000) }), kit.desk({ ...worker, key: 'b', state: 'working', live: true, move: 'sit', since: ago(0) }), kit.desk({ ...worker, key: 'c', state: 'working', live: true, since: ago(70_000) }), kit.sheet({ from: 'a', to: 'b', since: ago(20_000) }));
     });
     const [old, heard, silent] = await each();
     assert.deepEqual([old, silent], [0, 0]);
     assert.ok(heard > 3);
+    // The one who has just arrived is sitting down: that is there to be stopped.
+    assert.ok(await page.evaluate(() => times()['sit-g'] >= 0));
     await set(true);
     assert.equal(await page.evaluate(async () => { await frames(2); return moving(); }), 0);
     await set(false);
