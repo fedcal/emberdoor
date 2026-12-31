@@ -55,13 +55,14 @@ The plugin's own script gives the same answers without the kernel: `node scripts
 
 A line ends with `[matched]` only when the file is certain. That is a short, closed list: a relative path, or a prefix you
 mapped in `graph.aliases`, that one file alone fits; `paths` and `baseUrl` of a tsconfig that extends and references nothing; a
-package the importer's own `package.json` declares by folder or as `workspace:`, or maps in `imports`; a Python package, or a
-module, in the importer's own source root; a Java class in its own source root, or in `src/main/java` asked from the tests.
+package the importer's own `package.json` declares by folder or as `workspace:`, or maps in `imports`; a Python relative
+import, or a package or module beside the importer's top package when that folder is the top of the tree, a folder with
+`pyproject.toml`, `setup.py` or `setup.cfg`, or its `src`; a Java class in its own source root, or in `src/main/java` asked from the tests.
 
 Everything else that finds a file ends with `[possible: <why>]`: a tsconfig that extends another, `$lib` of SvelteKit, a
-package the importer does not declare, two files that both fit, `require` under another name, a Python module in another
-folder, a Java class in another source root. `impact` goes on through a possible link, lists what lies behind it last, and
-never counts it as reached. With only possible lines the exit code is 2.
+package the importer does not declare, two files that both fit, `require` under another name, a Python name of the
+standard library, a Python module in any other folder, a component with a file for one platform (`Button.ios.tsx`), a Java class in another source root. `impact` goes on through a possible link, lists what lies behind it last, and
+never counts it as reached. On a `references` line `[matched]` means that a text names the file, and no more. With only possible lines the exit code is 2.
 
 | Command | Answer |
 |---|---|

@@ -9,6 +9,7 @@ const targets = (g, from) => g.edges.filter((e) => e.kind === 'imports' && e.fro
 const reasons = (g, path) => g.build.unresolved.filter((u) => u.path === path).map((u) => `${u.line} ${u.reason}`);
 
 const PYTHON = {
+  'pyproject.toml': '',
   'src/shop/__init__.py': '', 'src/shop/orders.py': 'from . import money\nfrom .money import (\n    Price,\n    round_up as up,\n)\nimport shop.stock as stock, os\n',
   'src/shop/money.py': 'class Price: pass\n', 'src/shop/stock.py': 'from ..shop import money\n',
   'tests/test_orders.py': '"""from shop import nothing"""\nfrom shop.orders import place  # from shop import stock\nimport requests\ntry: import shop.stock\nexcept ImportError: pass\nname = "import shop.money"\n',
@@ -33,7 +34,8 @@ test('Python: a module that two folders hold gets no edge and is counted', () =>
 
 test('Python: an absolute import means the root, never a file inside a package', () => {
   const { g } = build({ 'types.py': '', 'app/__init__.py': '', 'app/types.py': '', 'app/main.py': 'import types\nfrom . import types\nimport only\n', 'app/only.py': '' });
-  assert.deepEqual(targets(g, 'app/main.py'), ['1 types.py', '2 app/types.py']);
+  assert.deepEqual(targets(g, 'app/main.py'), ['2 app/types.py'], 'types is in the standard library');
+  assert.deepEqual(reasons(g, 'app/main.py'), ['1 possible', '3 possible']);
 });
 
 test('Python: a lazy import (PEP 810, Python 3.15) is an import, and __main__ is not a file', () => {

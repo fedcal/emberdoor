@@ -1,10 +1,13 @@
 /**
  * The same as lib/resolve.mjs for Python and Java, with the same rule: certain is a closed list.
  *
- * Python: a relative import; an absolute one whose first name is a regular package or a module in the importer's own
- * source root, the first folder above it that is not a package. Java: a class file at the place its package says, in the
+ * Python: a relative import; an absolute one whose first name is a regular package or a module, and none of the standard
+ * library, in the importer's own source root, when that root is the top of the tree or of a project. The source root is the
+ * first folder above the importer that is not a package. In any other folder without __init__.py it would be right only
+ * for a file run as a script from there: in a web service that folder is a package imported from higher up. Java: a class file at the place its package says, in the
  * importer's own source root, or in src/main/java of the same module asked from src/<other>/java.
  */
+import fs from 'node:fs';
 import path from 'node:path';
 import { join, possible, shapeOf, upwards } from './resolve.mjs';
 
@@ -13,13 +16,10 @@ const moduleFile = (base, files) => (base === null ? null : ['/__init__.py', '.p
 const isPackage = (dir, files) => files.has(join(dir, '__init__.py'));
 
 /**
- * Loaded by the interpreter before any file of a project, so a file of that name is not what the import means:
- * `sys.builtin_module_names`, and what `sys.modules` holds at start-up, of CPython 3.15.2 on macOS. Other builds
- * compile in a few more.
+ * Names of the standard library (data/python-stdlib.json): the interpreter may hold the module before any file of a
+ * project is looked at, and in a folder that is no root it finds its own first.
  */
-const AT_START = new Set(('_abc _ast _asyncio _codecs _collections _collections_abc _contextvars _datetime _functools _imp _io _locale _opcode _operator _signal _sitebuiltins _sre _stat _string '
-  + '_suggestions _symtable _sysconfig _thread _tokenize _tracemalloc _types _typing _warnings _weakref abc atexit builtins codecs encodings errno faulthandler gc genericpath itertools '
-  + 'linecache marshal os posix posixpath pwd site stat sys time zipimport').split(' '));
+const STANDARD = new Set(JSON.parse(fs.readFileSync(new URL('../data/python-stdlib.json', import.meta.url), 'utf8')).names.flatMap((row) => row.split(' ')));
 
 /**
  * The files one Python import statement names, one record for each: the module, and every package Python loads on the
@@ -36,7 +36,7 @@ export function resolvePython(from, { level, module, names }, files, { folders, 
   // Only where the first step is: a statement may name thousands of modules.
   const near = level > 0 ? [own] : [...new Set(above.flatMap((d) => [d, join(d, 'src')]))].filter(startsIn);
   const projects = level > 0 ? [] : python.filter((b) => b !== null && !near.includes(b) && startsIn(b));
-  const proven = (b) => level > 0 || (b === own && !AT_START.has(steps[0]) && (steps.length === 1 || isPackage(join(b, steps[0]), files)));
+  const proven = (b) => level > 0 || (b === own && (b === '.' || python.includes(b)) && !STANDARD.has(steps[0]) && (steps.length === 1 ? moduleFile(join(b, steps[0]), files) !== null : isPackage(join(b, steps[0]), files)));
 
   /** The module `parts` with the packages on the way to it, in folder `b`; [] when it is not there. */
   const filesOf = (b, parts) => {
@@ -54,7 +54,7 @@ export function resolvePython(from, { level, module, names }, files, { folders, 
     const outside = level > 0 ? hits : hits.filter(([b]) => !isPackage(b, files));
     if (outside.length === 1 && proven(outside[0][0])) return outside[0][1].map((file) => ({ file }));
     const all = (outside.length ? outside : hits).flatMap(([, f]) => f);
-    return all.length ? [possible(all, 'in a folder that may not be on the module path')] : [];
+    return all.length ? [possible(all, STANDARD.has(steps[0]) ? 'unless Python loads its own module of that name' : 'in a folder that may not be on the module path')] : [];
   };
   const distinct = (all) => [...new Map(all.map((x) => [x.file ?? `?${x.reason}${(x.files ?? []).join('\0')}`, x])).values()];
   const lost = [{ reason: level > 0 ? 'missing' : 'not-in-tree' }];

@@ -52,7 +52,8 @@ export const USAGE = `emberdoor graph: what is in this project and what depends 
 
 exit 0 answered | 1 no match, ambiguous, stale, or a file that is not in the graph | 2 could not measure, which
 includes finding nothing while a place that may hold a use of the file was not read or not followed
-[matched] is an import whose file is certain; [possible] may be that file, or another, and is not counted as reached.
+[matched] on an imports line: the file is certain; on a references line: a text names the file, and no more. [possible]
+may be that file, or another, and is not counted as reached.
 An empty answer never means that nothing uses the file: search the text before you delete or move it.`;
 
 const LISTED = 10;

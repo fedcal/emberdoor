@@ -27,6 +27,10 @@ const CERTAIN = {
   'a workspace: package its own manifest declares': [{ 'a/package.json': '{"dependencies":{"@o/x":"workspace:*","y":"file:../y"}}', 'x/package.json': '{"name":"@o/x","main":"m.js"}', 'x/m.js': '', 'y/package.json': '{"main":"y.js"}', 'y/y.js': '', 'a/m.js': "require('@o/x');\nrequire('y');\n" }, 'a/m.js', ['x/m.js', 'y/y.js']],
   'a name in the imports of its own package.json': [{ 'package.json': '{"imports":{"#db":"./src/database.js"}}', 'src/database.js': '', 'm.js': "import '#db';\n" }, 'm.js', ['src/database.js']],
   'a Python package of the same source root': [{ 'app/__init__.py': '', 'app/x.py': '', 'app/in/__init__.py': '', 'app/in/m.py': 'import app.x\nfrom .. import x\n' }, 'app/in/m.py', ['app/__init__.py', 'app/x.py', 'app/x.py']],
+  'a Python module beside the importer, at the top of the tree': [{ 'util.py': '', 'm.py': 'import util\n' }, 'm.py', ['util.py']],
+  'a Python module in the root of a project, or in its src': [{ 'svc/pyproject.toml': '', 'svc/util.py': '', 'svc/m.py': 'import util\n', 'lib/setup.cfg': '', 'lib/src/pay.py': '', 'lib/src/n.py': 'import pay\n' }, 'svc/m.py', ['svc/util.py']],
+  'a Python module in the src of a project': [{ 'lib/setup.cfg': '', 'lib/src/pay.py': '', 'lib/src/n.py': 'import pay\n' }, 'lib/src/n.py', ['lib/src/pay.py']],
+  'a Python relative import, wherever the folder lies': [{ 'app/db/redis.py': '', 'app/db/x.py': 'from . import redis\n' }, 'app/db/x.py', ['app/db/redis.py']],
   'a Java class of the same source root, or of main asked from test': [{ 'src/main/java/p/A.java': 'package p;\n', 'src/main/java/q/B.java': 'package q;\nimport p.A;\n', 'src/test/java/q/T.java': 'package q;\nimport p.A;\n' }, 'src/test/java/q/T.java', ['src/main/java/p/A.java']],
 };
 for (const [name, [files, from, to]] of Object.entries(CERTAIN)) {
@@ -46,6 +50,14 @@ const MAYBE = {
   'a Python project somewhere else': [{ 'app/m.py': 'import requests\n', 'tests/fixtures/proj/setup.py': '', 'tests/fixtures/proj/requests/__init__.py': '' }, 'app/m.py', ['tests/fixtures/proj/requests/__init__.py']],
   'a Python module in a folder above': [{ 'src/shop/__init__.py': '', 'tests/t.py': 'import shop\n' }, 'tests/t.py', ['src/shop/__init__.py']],
   'a Python name the interpreter loads before any file': [{ 'time.py': '', 'm.py': 'import time\n' }, 'm.py', ['time.py']],
+  'logging.py beside the importer, in a folder that is no root': [{ 'app/core/logging.py': '', 'app/core/config.py': 'import logging\n', 'main.py': 'import app.core.config\n' }, 'app/core/config.py', ['app/core/logging.py']],
+  'email.py beside the importer, in a folder that is no root': [{ 'app/services/email.py': '', 'app/services/mailer.py': 'from email import message\n' }, 'app/services/mailer.py', ['app/services/email.py']],
+  'redis.py beside the importer, in a folder that is no root': [{ 'app/db/redis.py': '', 'app/db/x.py': 'import redis\n' }, 'app/db/x.py', ['app/db/redis.py']],
+  'a Python name of the standard library, also at the top of the tree': [{ 'pyproject.toml': '', 'logging.py': '', 'm.py': 'import logging\n' }, 'm.py', ['logging.py']],
+  'a Python name an earlier standard library had': [{ 'distutils/__init__.py': '', 'm.py': 'import distutils\n' }, 'm.py', ['distutils/__init__.py']],
+  'a Python folder without __init__.py, which an installed package comes before': [{ 'redis/client.py': '', 'm.py': 'from redis import client\n' }, 'm.py', ['redis/client.py']],
+  'a component with a file for one platform': [{ 'Button.tsx': '', 'Button.ios.tsx': '', 'm.tsx': "import './Button';\n" }, 'm.tsx', ['Button.ios.tsx', 'Button.tsx']],
+  'a component with files for platforms only': [{ 'ui/Card.android.js': '', 'm.js': "import './ui/Card';\n" }, 'm.js', ['ui/Card.android.js']],
   'a Java class of another source root': [{ 'one/p/A.java': 'package p;\n', 'two/q/B.java': 'package q;\nimport p.A;\n' }, 'two/q/B.java', ['one/p/A.java']],
 };
 for (const [name, [files, from, to]] of Object.entries(MAYBE)) {
@@ -111,6 +123,38 @@ test('a package.json script that names the file is a use, and other configuratio
     assert.match(r.text, new RegExp(`^  ${file}:\\d+  names it`, 'm'));
   }
   assert.equal(graph(project({ 'run/a.mjs': '', LICENSE: 'run/a.mjs\n', 'x.log': 'run/a.mjs\n' }), 'impact', 'run/a.mjs', '--live').code, 0);
+});
+
+const NAMED = {
+  'a script, without the ending': ['tools/run.js', { 'package.json': '{"scripts":{"x":"node tools/run"}}' }],
+  'a script that starts a file of its own folder': ['server.js', { 'package.json': '{"scripts":{"start":"node --watch server"}}' }],
+  'jest <rootDir>, in a settings file and without the ending': ['test/setup.js', { 'jest.config.json': '{"setupFiles":["<rootDir>/test/setup"]}' }],
+  'jest <rootDir>, in a source file': ['setup.js', { 'jest.config.js': "module.exports = { setupFiles: ['<rootDir>/setup.js'] };\n" }],
+  'the entry point of a Python project': ['shop/cli.py', { 'pyproject.toml': '[project.scripts]\nshop = "shop.cli:main"\n' }],
+  'a Python path in a string': ['shop/apps.py', { 'settings.py': "INSTALLED_APPS = ['shop.apps.ShopConfig']\n" }],
+};
+for (const [name, [file, by]] of Object.entries(NAMED)) {
+  test(`a place that may hold a use: ${name}`, () => {
+    const r = graph(project({ [file]: '', ...by }), 'impact', file, '--live');
+    assert.equal(r.code, 2, r.text);
+    assert.match(r.text, new RegExp(`^  ${Object.keys(by)[0].replaceAll('.', '\\.')}:\\d+  names it`, 'm'));
+  });
+}
+
+test('a word that is only like the name of a file is no place', () => {
+  const files = { 'run.js': '', 'shop/cli.py': '', 'package.json': '{"scripts":{"run":"eslint run"},"keywords":["cli"]}', 'x.toml': 'cli = "cli"\n', 'y.py': "print('cli')\n" };
+  for (const f of ['run.js', 'shop/cli.py']) { const r = graph(project(files), 'impact', f, '--live'); assert.equal(r.code, 0, r.text); }
+});
+
+test('neighbours with only possible lines is could not measure, as importers is', () => {
+  const r = graph(project({ 'app/db/redis.py': '', 'app/db/x.py': 'import redis\n' }), 'neighbours', 'app/db/redis.py', '--live', '--budget', '40');
+  assert.equal(r.code, 2, r.text);
+  assert.match(r.lines[0], /^could not measure: no certain edge of app\/db\/redis\.py was found, and 1 possible:$/);
+  assert.match(r.text, /search the text: /);
+});
+
+test('the help says what [matched] means on each kind of line', () => {
+  assert.match(graph(project({ 'a.js': '' }), 'help').text, /\[matched\] on an imports line[^]*on a references line/);
 });
 
 test('an import of the package a file belongs to is a place that may hold a use of it', () => {

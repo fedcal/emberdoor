@@ -48,7 +48,7 @@ that word when you report it. `--budget <tokens>` caps an answer and says how ma
 
 `[matched]` is an import whose file is certain: a relative path, or a form that nothing outside the files read can
 change. `[possible: <why>]` may be that file or another one: a tsconfig that extends another, `$lib`, a package its
-importer does not declare, a Python module in another folder, a Java class in another source root. Never report a
+importer does not declare, a Python module in a folder that is no project root or with a name of the standard library, a Java class in another source root. Never report a
 possible line as a fact: open it, or say that it is possible.
 
 ## Read an impact answer
