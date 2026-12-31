@@ -47,7 +47,7 @@ const ROOT_VAR = '${CLAUDE_PLUGIN_ROOT}';
 /** Checker files pinned when the plugin ships them (plugin-relative). */
 const PLUGIN_CHECKERS = ['lib/integrity.mjs', 'lib/doctor-checks.mjs'];
 /** Data that says what a gate asks or denies (plugin-relative). A gate that reads a new file adds it here. */
-const GATE_DATA = ['data/outward-tools.json', 'profiles/scales.json'];
+const GATE_DATA = ['data/outward-tools.json', 'profiles/scales.json', 'data/unattended-actions.json', 'data/reserved-acts.json'];
 /** Checker files outside any plugin, pinned in the checker's own plugin (repository-relative). */
 const REPO_CHECKERS = ['scripts/hook-integrity.mjs'];
 const SCRIPT = /\.(mjs|cjs|js|sh|bash|py)$/;

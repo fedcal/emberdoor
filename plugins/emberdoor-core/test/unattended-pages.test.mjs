@@ -1,0 +1,18 @@
+/** ROADMAP M136: the sheet printed in the guide can be used, and the limits page says what such a run does and does not do. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { sheetProblems } from '../lib/unattended/sheet.mjs';
+
+const DOCS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..', 'site', 'src', 'content', 'docs');
+const read = (loc, ...p) => fs.readFileSync(path.join(DOCS, loc, ...p), 'utf8').replace(/\r\n/g, '\n');
+const SAYS = { en: ['What a run with nobody present does and does not do', '**It does:**', '**It does not:**', 'Not measured'], it: ["Che cosa fa e non fa un'esecuzione senza nessuno presente", '**Che cosa fa:**', '**Che cosa non fa:**', 'Non misurato'] };
+for (const loc of ['en', 'it']) {
+  test(`${loc}: the sheet of the guide passes the check`, () => {
+    const sheet = JSON.parse(/```json\n([\s\S]+?)```/.exec(read(loc, 'how-to', 'leave-a-run-unattended.md'))[1]);
+    assert.deepEqual(sheetProblems(sheet, 'weekly-review'), []);
+  });
+  test(`${loc}: the limits page`, () => { const page = read(loc, 'start', 'limits.md'); for (const s of SAYS[loc]) assert.ok(page.includes(s), s); });
+}

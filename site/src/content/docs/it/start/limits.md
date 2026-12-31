@@ -345,6 +345,33 @@ agenti di ruolo o controlli in funzione; un reparto può ancora ricevere altri a
 
 Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato va comunque controllato da una persona.
 
+## Che cosa fa e non fa un'esecuzione senza nessuno presente
+
+Un'esecuzione avviata da un [foglio di esecuzione](/it/how-to/leave-a-run-unattended/), e ogni sessione in cui Claude Code
+non dice che una persona è presente, è trattata come un'esecuzione senza nessuno presente.
+
+**Che cosa fa:**
+
+- trattiene ogni azione verso l'esterno, a pagamento, irreversibile o di una professione regolamentata, la scrive e la elenca in `emberdoor decisions`;
+- compie un'azione di questo tipo quando hai autorizzato proprio quella, con importo e destinatario, per quella sola esecuzione. L'autorizzazione si usa una volta, ha un ultimo giorno ed è citata nel registro delle azioni;
+- lascia "awaiting a professional" (in attesa di un professionista) il risultato di una professione regolamentata, qualunque cosa il file dica di sé;
+- in un'esecuzione con foglio, trattiene anche ogni comando e ogni strumento che non sa classificare e che il foglio non elenca.
+
+**Che cosa non fa:**
+
+- non sa che cosa fa un programma. Un comando elencato nel foglio, per esempio una suite di test, può fare tutto ciò che il suo codice fa. Se conta, usa un container;
+- non compie ciò su cui un altro controllo fa una domanda. Un push forzato o la modifica di un file protetto restano rifiutati, anche con un'autorizzazione;
+- non impone il budget di token mentre lavora. Il resoconto finale confronta il totale dopo, quando Claude Code lo comunica;
+- nel resoconto non elenca un file ignorato da git, un file cancellato o uno fuori dal progetto;
+- non riconosce ogni risultato regolamentato. Conosce i file che il foglio nomina e quelli che contengono un avviso o una frase degli [atti riservati](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
+- non ferma un processo uscito di proposito dal suo gruppo, e non parte da sola. La pianificazione è tua;
+- non prova chi sei. Un programma che gira con il tuo account può imitarti, e nessun file locale lo impedisce.
+
+Non misurato: una vera sessione `claude -p`. I test usano un programma che la imita. Il segnale che una persona è presente
+(`CLAUDE_CODE_SESSION_ATTENDED`) è stato visto nella versione 2.1.358 e non è nella documentazione del fornitore; se una
+versione non lo imposta, un'azione che sarebbe chiesta viene trattenuta.
+[Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
+
 ## Richiesti e rifiutati
 
 Sono stati proposti come requisiti e non sono previsti. Il [registro dei requisiti](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md) li riporta uno per uno.

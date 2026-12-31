@@ -328,6 +328,33 @@ or checks in place, collected so far; a department can still get more role agent
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 
+## What a run with nobody present does and does not do
+
+A run started from a [run sheet](/en/how-to/leave-a-run-unattended/), and any session in which Claude Code does not say
+that a person is there, is treated as a run with nobody present.
+
+**It does:**
+
+- hold every action that is outward, paid, irreversible or part of a regulated profession, write it down, and list it in `emberdoor decisions`;
+- do such an action when you allowed exactly that one, with its amount and its recipient, for exactly that run. The permission is used once, has a last day, and is named in the ledger of actions;
+- keep an output of a regulated profession "awaiting a professional", whatever the file says of itself;
+- in a run with a sheet, hold also every command and tool that it cannot classify and that the sheet does not list.
+
+**It does not:**
+
+- know what a program does. A command you list in the sheet, such as a test suite, can do whatever its code does. Use a container when that matters;
+- do what another gate asks about. A forced push or a change to a protected file is still refused, also with a permission;
+- enforce the token budget while it runs. The wrap-up compares the total afterwards, when Claude Code reports it;
+- list, in the wrap-up, a file that git ignores, a deleted file or one outside the project;
+- recognise every regulated output. It knows the files that the sheet names, and those that carry a notice or a phrase of the [reserved acts](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
+- stop a process that left its group on purpose, or start by itself. The scheduler is yours;
+- prove who you are. A program that runs under your account can imitate you, and no local file prevents that.
+
+Not measured: a real `claude -p` session. The tests use a program that plays one. The sign that a person is there
+(`CLAUDE_CODE_SESSION_ATTENDED`) was seen in version 2.1.358 and is not in the vendor's documentation; if a version
+does not set it, an action that would be asked is held instead.
+[Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
+
 ## Asked for and declined
 
 These were proposed as requirements and are not planned. The [requirements register](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md) records each one.
