@@ -43,10 +43,10 @@ describe('the updater in the app', { skip: process.platform === 'win32' && 'the 
     for (const [who, answer] of Object.entries(seen)) assert.match(answer, /ERR_BLOCKED_BY_CLIENT/, who);
   });
 
-  test('the About page says who is asked, and that this copy asks nobody', async () => {
+  test('the About page of a copy that asks nobody says so, and names nobody who is asked', async () => {
     await s.page.locator('#view-about').click();
     const said = await s.page.locator('main').innerText();
-    assert.ok(said.includes(new URL(feedBase).hostname), said);
+    assert.ok(!said.includes(new URL(feedBase).hostname), said);
     assert.match(said, /development copy/);
     assert.equal(await s.page.locator('#updates-check').count(), 0);
     const [page] = await s.opening(() => s.page.locator('#updates-page').click());

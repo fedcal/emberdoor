@@ -35,7 +35,8 @@ export default function UpdatesPiece() {
   return (
     <Section id="updates" title={t('updates.title')}>
       <Words>{t('updates.installed', { version: updates.current })}</Words>
-      <Words quiet>{t(updates.asks?.downloads ? 'updates.what-is-sent' : 'updates.what-is-asked', updates.asks)}</Words>
+      {/* What is asked is said only by a copy that looks: one that is off has no address it writes to. */}
+      {phase !== 'off' && <Words quiet>{t(updates.asks?.downloads ? 'updates.what-is-sent' : 'updates.what-is-asked', updates.asks)}</Words>}
       <Found updates={updates} />
       {updateRefused && <Words tone="danger">{t(`updates.refused.${updateRefused}`)}</Words>}
       {phase !== 'off' && <Choices updates={updates} />}
