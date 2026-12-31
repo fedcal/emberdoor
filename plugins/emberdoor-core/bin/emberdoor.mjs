@@ -58,6 +58,7 @@ import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
+import { renderCommand } from '../lib/render-html.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
   loadRegistry, loadClasses, readAgentDirs, defaultAgentDirs, readSettings, auditModels, isoToday, REGISTRY_FILE, CLASSES_FILE,
@@ -120,6 +121,7 @@ const commands = {
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
+  render: (args) => { process.exitCode = renderCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   validateCmd,
   profile,
@@ -1139,6 +1141,8 @@ function help() {
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
+  emberdoor render <file.md> [--out <file.html>] [--lang <code>]
+                                  write a markdown artefact as one HTML file that opens without a network
   emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
