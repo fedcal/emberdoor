@@ -102,41 +102,97 @@ describe('from the forces to the options', () => {
 });
 
 describe('a choice that is hard to undo is guarded', () => {
-  const RULE = `node check.mjs`;
+  const RULE = 'node check.mjs';
+  const SAYS = 'queries the database itself';
   const adr = (command, more = '') => `# 7. Orders have one store\n\n## Context and forces\n\nQueries are repeated.\n\n## Options\n\nnone, repository\n\n## Consequences\n\nOne more layer.\n\n## Fitness function\n\n\`\`\`bash\n${command}\n\`\`\`\n${more}`;
-  const project = (command = RULE, more) => folder({
-    'check.mjs': "import fs from 'node:fs';\nif (/db\\.query/.test(fs.readFileSync('src/page.js', 'utf8'))) { console.error('src/page.js queries the database itself'); process.exit(1); }\n",
-    'src/page.js': 'export const page = 1;\n', 'adr.md': adr(command, more),
+  const project = (command = RULE, more = {}) => folder({
+    'check.mjs': "import fs from 'node:fs';\nconst page = fs.readFileSync('src/page.js', 'utf8');\nnew Function(page.replace(/^export /gm, ''));\nif (/db\\.query/.test(page)) { console.error('src/page.js queries the database itself'); process.exit(1); }\n",
+    'src/page.js': 'export const page = 1;\n', 'adr.md': adr(command), ...more,
   });
-  const prove = (root, ...more) => run('prove-rule.mjs', ['adr.md', '--break', 'src/page.js', '--line', "db.query('select 1')", ...more], root);
-  test('the command passes, then fails with the rule broken, and the files stay as they were', () => {
+  const LINE = "db.query('select 1')";
+  const prepare = (root, line = LINE, file = 'src/page.js', says = SAYS) => { const r = run('prove-rule.mjs', ['prepare', 'adr.md', '--break', file, '--line', line, '--says', says], root); const made = /^Prepared: (.+)$/m.exec(r.out)?.[1]; if (made) prepared.push(made); return { ...r, dir: made }; };
+  const prepared = [];
+  after(() => prepared.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
+  /** What a person or an agent does between the two calls: the command as a call of its own, in each copy. */
+  const start = (dir, command) => Object.fromEntries(['kept', 'broken'].map((copy) => { const r = spawnSync(command, { cwd: path.join(dir, copy), shell: true, encoding: 'utf8' }); fs.writeFileSync(path.join(dir, `${copy}.txt`), r.stdout + r.stderr); return [copy, String(r.status)]; }));
+  const record = (dir, codes) => run('prove-rule.mjs', ['record', dir, '--kept', codes.kept, '--broken', codes.broken]);
+  const prove = (root, command = RULE, line = LINE) => { const p = prepare(root, line); assert.ok(p.dir, p.out); return record(p.dir, start(p.dir, command)); };
+
+  test('the script never runs the command of the record: it prints it', () => {
+    const mark = path.join(folder({}), 'ran');
+    const root = project(`node -e "require('fs').writeFileSync('${mark.replaceAll('\\', '/')}', 'x')"`);
+    const p = prepare(root);
+    assert.equal(p.code, 2, 'nothing is proven yet');
+    assert.match(p.out, /NOT PROVEN YET/);
+    assert.ok(p.out.includes(mark.replaceAll('\\', '/')), 'the whole command is shown');
+    assert.equal(fs.existsSync(mark), false);
+    assert.doesNotMatch(fs.readFileSync(path.join(SKILL, 'scripts', 'prove-rule.mjs'), 'utf8'), /child_process|\beval\(|import\(|new Function/);
+    fs.rmSync(p.dir, { recursive: true });
+  });
+  test('the two runs give a proof that --check accepts, and the files stay as they were', () => {
     const root = project();
     const r = prove(root);
     assert.equal(r.code, 0, r.out);
-    assert.match(r.out, /Seen to fail[\s\S]*exit 1\n {4}src\/page\.js queries the database itself/);
     assert.equal(fs.readFileSync(path.join(root, 'src/page.js'), 'utf8'), 'export const page = 1;\n');
-    fs.writeFileSync(path.join(root, 'adr.md'), adr(RULE, r.out));
-    const done = run('prove-rule.mjs', ['adr.md', '--check'], root);
+    fs.writeFileSync(path.join(root, 'adr.md'), adr(RULE, `\n${r.out}`));
+    const done = run('prove-rule.mjs', ['check', 'adr.md'], root);
     assert.equal(done.code, 0, done.out);
+    fs.writeFileSync(path.join(root, 'adr.md'), adr('node other.mjs', `\n${r.out}`));
+    assert.match(run('prove-rule.mjs', ['check', 'adr.md'], root).out, /another command/);
   });
-  test('a record with no proof, no command or no options is a finding', () => {
-    const root = project();
-    assert.match(run('prove-rule.mjs', ['adr.md', '--check'], root).out, /nobody wrote that the command was seen to fail/);
-    fs.writeFileSync(path.join(root, 'adr.md'), '# 7\n\n## Context\n\nx\n');
-    const r = run('prove-rule.mjs', ['adr.md', '--check'], root);
+  test('what the command printed never reaches the proof', () => {
+    const root = project("node check.mjs || (echo TOKEN=canary-value-123456; exit 1)");
+    const r = prove(root, 'node check.mjs || (echo TOKEN=canary-value-123456; exit 1)');
+    assert.equal(r.code, 0, r.out);
+    assert.doesNotMatch(r.out, /canary|TOKEN/);
+  });
+  test('a failure for another reason is not a proof', () => {
+    const r = prove(project(), RULE, '}{');
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /failed for another reason/);
+    assert.equal(prepare(project(), LINE, 'src/page.js', 'select 1').code, 2, 'words that stand in the line itself would be found in any syntax error');
+  });
+  test('a command that guards nothing, one that fails today and one that could not run are told apart', () => {
+    const codes = (kept, broken) => record(prepare(project()).dir, { kept, broken });
+    assert.match(codes('0', '0').out, /still passes with the rule broken/);
+    assert.match(codes('3', '1').out, /does not follow the rule today/);
+    for (const c of ['127', '126', '9009', '124', '137']) assert.equal(codes('0', c).code, 2, c);
+    assert.equal(codes('0', 'x').code, 2);
+    assert.equal(codes('0', '1').code, 2, 'no output was kept, so nobody knows why it failed');
+  });
+  test('prose is not a proof', () => {
+    const root = project('true');
+    fs.writeFileSync(path.join(root, 'adr.md'), adr('true', '\nIt was never seen to fail; exit 1 would be expected.\n'));
+    const r = run('prove-rule.mjs', ['check', 'adr.md'], root);
     assert.equal(r.code, 1);
-    for (const what of [/the options/, /what was given up/, /no command/]) assert.match(r.out, what);
+    assert.match(r.out, /no proof/);
+    fs.writeFileSync(path.join(root, 'adr.md'), '# 7\n\n## Context\n\nx\n');
+    for (const what of [/the options/, /what was given up/, /no command/]) assert.match(run('prove-rule.mjs', ['check', 'adr.md'], root).out, what);
   });
-  test('a command that guards nothing, one that fails today and one that cannot run are told apart', () => {
-    const asleep = prove(project('node -e 0'));
-    assert.equal(asleep.code, 1);
-    assert.match(asleep.out, /still passes with the rule broken/);
-    const red = prove(project('node -e "process.exit(3)"'));
-    assert.equal(red.code, 1);
-    assert.match(red.out, /does not follow the rule today: exit 3/);
-    const lost = prove(project('no-such-command-here'));
-    if (process.platform !== 'win32') { assert.equal(lost.code, 2, lost.out); assert.match(lost.out, /not measured/); }
-    assert.equal(run('prove-rule.mjs', ['adr.md', '--break', '../x', '--line', 'y'], project()).code, 2);
+  test('nothing outside the copy is linked, read or written', { skip: process.platform === 'win32' }, () => {
+    const outside = folder({ 'real.js': 'export const real = 1;\n' });
+    const root = project(RULE, { 'package.json': '{"dependencies":{"dep":"1"}}', 'node_modules/dep/index.js': 'module.exports = 1;\n' });
+    fs.symlinkSync(outside, path.join(root, 'linked'));
+    fs.symlinkSync(path.join(outside, 'real.js'), path.join(root, 'src/link.js'));
+    for (const file of ['node_modules/dep/index.js', 'linked/real.js', 'src/link.js', '../x', path.join(outside, 'real.js')]) assert.equal(prepare(root, LINE, file).code, 2, file);
+    assert.equal(fs.readFileSync(path.join(outside, 'real.js'), 'utf8'), 'export const real = 1;\n');
+    assert.equal(fs.readFileSync(path.join(root, 'node_modules/dep/index.js'), 'utf8'), 'module.exports = 1;\n');
+    const p = prepare(root);
+    const links = fs.readdirSync(p.dir, { recursive: true, withFileTypes: true }).filter((e) => e.isSymbolicLink());
+    assert.deepEqual(links.map((l) => l.name), []);
+    assert.equal(fs.existsSync(path.join(p.dir, 'kept/node_modules')), false);
+    assert.match(p.out, /have no node_modules.*git worktree/s);
+    const r = record(p.dir, { kept: '1', broken: '1' });
+    assert.equal(r.code, 2, r.out);
+    assert.match(r.out, /not measured/);
+  });
+  test('record takes only a folder that prepare made, and removes that one only', () => {
+    const other = folder({ 'case.json': '{}', 'keep.txt': 'x' });
+    assert.equal(record(other, { kept: '0', broken: '1' }).code, 2);
+    assert.ok(fs.existsSync(path.join(other, 'keep.txt')));
+    const p = prepare(project());
+    record(p.dir, start(p.dir, RULE));
+    assert.equal(fs.existsSync(p.dir), false);
   });
 });
 

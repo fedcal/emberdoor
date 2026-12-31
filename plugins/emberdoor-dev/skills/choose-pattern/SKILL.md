@@ -129,12 +129,21 @@ checks that the reasoning is complete. It cannot know whether what you wrote is 
   a search, a test. Put it in the record under "Fitness function". Then see it fail:
 
 ```bash
-node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" docs/adr/0007-orders-store.md --break src/page.js --line "db.query('select 1')"
+node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" prepare docs/adr/0007-orders-store.md --break src/page.js --line "db.query('select 1')" --says "queries the database itself"
 ```
 
-  It runs the command on a copy of the repository, breaks the rule there and runs it again. Paste what it prints under the
-  command. Exit 1: the command passes with the rule broken, or the code does not follow the rule today. `--check` says
-  whether the record is complete. Read the record first: the script runs its command.
+  It starts nothing. It prints the command of the record and makes two copies of the repository, one with the rule broken.
+  Read the command: it comes from a document that others may have written. If it does only what the decision needs, start it
+  in each copy as a Bash call of its own, with its output in the file that is named, and give both exit codes to `record`:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" record <prepared folder> --kept 0 --broken 1
+```
+
+  Paste the block it prints under the command. Exit 1: the command passes with the rule broken, the code does not follow the
+  rule today, or it failed for another reason than the words of `--says`. Exit 2: not measured, which is also the answer when
+  the command needs `node_modules`: the copies have none, so use a git worktree with an install of its own. A copy is not a
+  sandbox. The output of the command does not go into the record, only the words of `--says`.
 
 ## Exit criteria
 
@@ -142,4 +151,4 @@ node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" docs/adr/0007-orders-store.md 
 2. "None" was compared, and the number that ruled it out is named, or it was chosen.
 3. The option chosen has its price and its warning signs written next to it.
 4. The idiom is that of the project's language.
-5. A choice that is hard to undo has an ADR and a command that was seen to fail: `prove-rule.mjs <adr.md> --check` exits 0.
+5. A choice that is hard to undo has an ADR and a command that was seen to fail: `prove-rule.mjs check <adr.md>` exits 0.
