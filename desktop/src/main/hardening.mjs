@@ -40,7 +40,17 @@ export const NOWHERE = Object.freeze({ mode: 'fixed_servers', proxyRules: 'http:
 /** No name is looked up, except those of `hosts`: the ones that the app itself, and not a page, has to reach. */
 export const resolverRules = (hosts = []) => ['MAP * ~NOTFOUND', ...hosts.map((host) => `EXCLUDE ${host}`)].join(', ');
 
+/**
+ * On Windows and Linux, Chromium downloads a spelling dictionary from a server of its own as soon as a session has a
+ * spellchecker, whether or not a page uses it: `spellcheck: false` on the window does not stop that.
+ */
+export function noDictionaries(session) {
+  session.setSpellCheckerEnabled(false);
+  session.setSpellCheckerLanguages([]);
+}
+
 export async function lockSession(session, { developerTools = false } = {}) {
+  noDictionaries(session);
   session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.setPermissionCheckHandler(() => false);
   session.setDevicePermissionHandler(() => false);

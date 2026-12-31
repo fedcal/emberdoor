@@ -228,14 +228,26 @@ test('words written with the characters of tags are read out, and looked at like
 });
 
 /**
+ * Microseconds of the processor for one call. Windows counts them in steps of 16 ms, so a short call is made again and
+ * again until there are some steps to count: one call alone reads as nothing, and any growth from nothing is enormous.
+ */
+function processorTime(act) {
+  const from = process.cpuUsage();
+  for (let calls = 1; ; calls += 1) {
+    act();
+    const { user, system } = process.cpuUsage(from);
+    if (user + system >= 50_000) return (user + system) / calls;
+  }
+}
+
+/**
  * How many times more work eight times the text is: about 8 when it grows with the length, 64 when with its square. It is
  * the time of the processor and not of the clock, so that other programs do not count, and the least of a few rounds.
  */
 function growthOf(read, piece, least = 16) {
   const workOf = (kib) => {
     const text = piece.repeat(Math.ceil((kib * 1024) / piece.length));
-    const rounds = [1, 2, 3].map(() => { const from = process.cpuUsage(); read(text); const { user, system } = process.cpuUsage(from); return user + system; });
-    return Math.max(1, Math.min(...rounds));
+    return Math.min(...[1, 2, 3].map(() => processorTime(() => read(text))));
   };
   workOf(least);
   return Math.min(...[1, 2, 3].map(() => workOf(8 * least) / workOf(least)));
@@ -262,7 +274,7 @@ const WHERE = {
 };
 
 test('no character that is not seen makes the reading grow with the square, wherever it stands', () => {
-  const work = (text) => { const from = process.cpuUsage(); readOutside(text); const { user, system } = process.cpuUsage(from); return Math.max(1, user + system); };
+  const work = (text) => processorTime(() => readOutside(text));
   for (const one of UNSEEN) {
     for (const [where, shape] of Object.entries(WHERE)) {
       const [small, large] = [shape(one, 4096), shape(one, 4096 * 8)];

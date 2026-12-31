@@ -68,7 +68,10 @@ test('only the pages of the app are reachable', () => {
 test('permissions, downloads, navigation and new windows are denied', () => {
   const session = { handlers: {}, setProxy: async (proxy) => { session.proxy = proxy; }, webRequest: { onBeforeRequest: (f) => { session.request = f; } }, on: (name, f) => { session.handlers[name] = f; } };
   for (const name of ['setPermissionRequestHandler', 'setPermissionCheckHandler', 'setDevicePermissionHandler']) session[name] = (f) => { session[name].given = f; };
+  session.setSpellCheckerEnabled = (on) => { session.spelling = on; };
+  session.setSpellCheckerLanguages = (languages) => { session.languages = languages; };
   lockSession(session);
+  assert.deepEqual([session.spelling, session.languages], [false, []], 'no dictionary is asked for');
   let allowed;
   session.setPermissionRequestHandler.given(null, 'media', (v) => { allowed = v; });
   assert.deepEqual([allowed, session.setPermissionCheckHandler.given(), session.setDevicePermissionHandler.given()], [false, false, false]);

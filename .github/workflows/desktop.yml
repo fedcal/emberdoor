@@ -26,7 +26,9 @@ jobs:
   build:
     name: Build and test, unsigned (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 25
+    # One run of the unit tests took 394 s on macOS and there are three, one for each state of the switches, about
+    # 19 minutes. Then the end-to-end tests, the package and its checks: the whole is over half an hour.
+    timeout-minutes: 50
     defaults:
       run:
         shell: bash
@@ -53,8 +55,8 @@ jobs:
         run: npm run vulnerabilities
       - name: Unit tests, with a coverage threshold for the core and the services
         run: npm run test:coverage
-      - name: Unit tests in each state of the switches, so that what the preview leaves out is checked too
-        run: npm run test:switches
+      - name: Unit tests in each other state of the switches, so that what the preview leaves out is checked too
+        run: npm run test:switches -- --others
       - name: Fetch the Electron binary (checked against the checksums in the locked package)
         run: node node_modules/electron/install.js
       - name: End-to-end test of the unpackaged app, with keyboard and contrast

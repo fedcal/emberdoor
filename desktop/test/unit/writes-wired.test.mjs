@@ -60,7 +60,9 @@ test('a change that names a rule is asked in a folder whose main branch gives no
 test('a change of a task of Jira goes to the program for Jira, which stops here because nobody gave the name of a key', async () => {
   const { tasks } = await wired();
   const answer = await tasks.writes.prepare({ kind: 'assignee', place: JIRA_PLACE, target: JIRA_TASK, with: { from: null, to: ME } });
-  assert.deepEqual([answer.state, answer.reason, answer.detail], ['no', 'not-signed-in', 'no-key-name']);
+  // On Windows the program for Jira is not started at all, and the app says so.
+  const why = process.platform === 'win32' ? ['program-missing', 'not-on-windows'] : ['not-signed-in', 'no-key-name'];
+  assert.deepEqual([answer.state, answer.reason, answer.detail], ['no', ...why]);
 });
 
 test('under the example nothing is written, also when it is opened while the question is there', async () => {

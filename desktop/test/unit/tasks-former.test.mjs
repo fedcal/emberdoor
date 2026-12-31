@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { createDigest } from '../../src/computer/tasks/digest.mjs';
 import { diskOf, identityIn, isGone } from '../../src/computer/tasks/folder-identity.mjs';
 import { CommandError } from '../../src/core/command-error.mjs';
@@ -50,8 +51,11 @@ async function before(t, tasks, { name = 'orders' } = {}) {
   const memory = createMemoryStore();
   const old = path.join(root, name);
   await mkdir(old);
-  // The folder was changed after it was made, as every project is.
+  // The folder was changed after it was made, as every project is. Linux stamps a file with a clock that moves every few
+  // milliseconds: a change at once would carry the very time the folder was made, and the disk would say nothing of it.
+  await setTimeout(20);
   await writeFile(path.join(old, 'a'), '');
+  assert.notEqual(await diskOf(old), null, 'the disk of this computer tells a folder from another');
   const app = start({ memory, folder: old });
   assert.equal(await app.former(), null);
   await app.store.save(tasks);

@@ -86,10 +86,11 @@ describe('limit 10: the code of the plugins sends nothing', () => {
     names.split(',').map((n) => n.trim().split(/\s+as\s+/)[0]).filter(Boolean).every((n) => ADDRESS_CHECKS.has(n)) ? '' : line));
   const connects = (text) => NETWORK.test(withoutAddressChecks(text));
 
-  /** The three clients limit 10 names. The page check opens the user's browser and loads no network module. */
+  /** The clients limit 10 names. The page check opens the user's browser and loads no network module. */
   const PROBE = 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs';
   const DELIVERY = 'plugins/emberdoor-delivery/lib/http.mjs';
   const JIRA = 'plugins/emberdoor-pmo/scripts/jira-read.mjs';
+  const JIRA_TASK = ['plugins/emberdoor-pmo/scripts/jira-task.mjs', 'plugins/emberdoor-pmo/scripts/lib/jira-calls.mjs'];
 
   const scripts = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
     const rel = `${dir}/${e.name}`;
@@ -100,7 +101,7 @@ describe('limit 10: the code of the plugins sends nothing', () => {
   test('only the latency probe, the delivery client and the Jira reader use the network', () => {
     const files = scripts('plugins');
     assert.ok(files.length > 50, `${files.length} scripts found`);
-    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, JIRA, PROBE]);
+    assert.deepEqual(files.filter((f) => connects(read(...f.split('/')))), [DELIVERY, JIRA, ...JIRA_TASK, PROBE]);
   });
 
   test('checking the text of an address is allowed; anything else of node:net, and a renamed fetch, is not', () => {

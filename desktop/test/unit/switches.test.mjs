@@ -13,6 +13,7 @@ import { EMPTY_LIST, holdersOf, idsOf, LIST_FILES, mayChoose, mayReach, partsOf,
 import { emptyLists, filesOfSrc, isShipped, leftOut, refuseOwnChoice, refuseToPackage, shippedWith } from '../../scripts/package.mjs';
 import { ANSWER, guard } from '../../scripts/release/guard.mjs';
 import { leftInside, switched } from '../../scripts/window.mjs';
+import { otherStates } from '../../scripts/test-switches.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
 const OFF = { format: 1, tasks: false, engine: false };
@@ -193,4 +194,12 @@ test('engine off asks for no answer, a dry run is refused too, and switches that
   await put(dry.root, ANSWER, JSON.stringify(YES));
   assert.equal(dry.check().release, false);
   assert.throws((await release(t, { format: 1, tasks: false, engine: true })).check, { name: 'Error', message: /engine needs/ });
+});
+
+test('a job that has run the tests in the committed state runs them in the other two', async (t) => {
+  const folder = await temporary(t);
+  await put(path.join(folder, 'src'), 'data/switches.json', JSON.stringify({ format: 1, tasks: false, engine: false }));
+  assert.deepEqual(otherStates(folder).map(({ name }) => name), ['tasks on', 'tasks and engine on']);
+  await put(path.join(folder, 'src'), 'data/switches.json', JSON.stringify({ format: 1, tasks: true, engine: false }));
+  assert.deepEqual(otherStates(folder).map(({ name }) => name), ['both switches off', 'tasks and engine on']);
 });

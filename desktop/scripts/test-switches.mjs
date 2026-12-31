@@ -2,10 +2,10 @@
 /**
  * The unit tests in each state of the two switches: npm run test:switches. A run of the sources takes its switches from
  * out/switches.json (src/core/switches.mjs), so this makes that file and removes it. Whoever has one of their own keeps
- * it: nothing starts.
+ * it: nothing starts. With --others the state that is committed is left out, for a job that has run the tests in it.
  */
 import { spawn } from 'node:child_process';
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,10 +27,16 @@ function choose(app, on) {
   }
 }
 
+/** The states other than the one that `src/data/switches.json` holds, which a run of the tests with no choice is in. */
+export function otherStates(app) {
+  const committed = JSON.parse(readFileSync(path.join(app, 'src', 'data', 'switches.json'), 'utf8'));
+  return STATES.filter(({ on }) => on.tasks !== committed.tasks || on.engine !== committed.engine);
+}
+
 /** The names of the states in which `run` did not answer true. Every state is run. */
-export async function runInEachState(app, run) {
+export async function runInEachState(app, run, states = STATES) {
   const failed = [];
-  for (const { name, on } of STATES) {
+  for (const { name, on } of states) {
     choose(app, on);
     try { if (!await run(name)) failed.push(name); } finally { rmSync(choiceIn(app), { force: true }); }
   }
@@ -54,7 +60,8 @@ const unitTests = (name) => new Promise((resolve, reject) => {
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const isStopped = stoppedBy(process);
-  const failed = await runInEachState(APP, async (name) => !isStopped() && unitTests(name));
-  console.log(failed.length === 0 ? '\nthe unit tests pass in each state of the switches' : `\nnot passed: ${failed.join(', ')}`);
+  const others = process.argv.includes('--others');
+  const failed = await runInEachState(APP, async (name) => !isStopped() && unitTests(name), others ? otherStates(APP) : STATES);
+  console.log(failed.length === 0 ? `\nthe unit tests pass in ${others ? 'each other' : 'each'} state of the switches` : `\nnot passed: ${failed.join(', ')}`);
   process.exitCode = failed.length === 0 ? 0 : 1;
 }
