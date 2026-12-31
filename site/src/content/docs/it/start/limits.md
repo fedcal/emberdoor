@@ -384,7 +384,7 @@ Queste righe sono istruzioni date agli agenti, non un gate, quindi il risultato 
 ## Che cosa fa e non fa un'esecuzione senza nessuno presente
 
 Sperimentale: non è ancora stato provato con una vera esecuzione senza nessuno presente; se una di due ipotesi su Claude Code è sbagliata, un'esecuzione rifiuta di partire o si ferma, non prosegue senza i suoi controlli.
-Le due ipotesi sono alla fine di questa sezione.
+Le due ipotesi sono alla fine di questa sezione, insieme a una terza che, se sbagliata, ha un effetto diverso.
 
 Emberdoor distingue tre casi, nei controlli che già giudicano un comando di shell, la scrittura di un file e la chiamata a un connettore:
 
@@ -422,8 +422,10 @@ dell'immagine di una macchina riporta un'autorizzazione già usata.
 - non impone il budget di token mentre lavora. Il resoconto finale confronta il totale dopo, quando Claude Code lo comunica;
 - nel resoconto non elenca un file ignorato da git, un file cancellato o uno fuori dal progetto;
 - non riconosce ogni risultato regolamentato. Conosce i file che il foglio nomina e quelli che contengono un avviso o una frase degli [atti riservati](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
-- non ferma un processo uscito di proposito dal suo gruppo, e non parte da sola. La pianificazione è tua;
+- non chiude tutto da sola. Il programma di avvio chiude la sessione quando un controllo ferma l'esecuzione, o quando gli si chiede di terminare; una sessione che lo ignora per 5 secondi viene uccisa. Ciò che la sessione aveva avviato può continuare, e se viene ucciso il programma di avvio stesso (`kill -9`) nulla chiude la sessione: i suoi controlli continuano, e rifiutano tutto quando scrivi il resoconto. Il supervisore della guida copre entrambi i casi, perché chiude l'intero gruppo di processi. Usalo. Un processo uscito di proposito dal gruppo non si vede;
+- non parte da sola. La pianificazione è tua;
 - non prova chi sei. Un programma con il tuo account può scrivere una decisione e un'autorizzazione come te, e nessun file sullo stesso computer lo impedisce. Lo impedirebbe solo una firma fatta con una chiave tenuta su un altro computer, ed Emberdoor non la prevede per le autorizzazioni;
+- non ti protegge dagli hook del progetto. `claude -p` esegue gli hook in `.claude/settings.json` del progetto senza chiedere se ti fidi della cartella ([pagina sugli hook](https://code.claude.com/docs/en/hooks)). Un hook così esegue qualunque comando, con il tuo account: può anche scrivere i segni da cui un'esecuzione capisce che i nostri controlli hanno risposto. Il foglio non fissa quel file e il programma di avvio non lo segnala. Leggilo prima di accettare un foglio in un progetto in cui scrivono altri;
 - non parte dove un'organizzazione consente solo i propri hook (`allowManagedHooksOnly`). Se quella policy è in un file su questo computer, viene indicata prima dell'avvio. Se arriva da un server o dalla gestione dei dispositivi non possiamo leggerla, e la sessione parte senza alcun compito.
 
 **Il segnale che una persona è presente** è la variabile `CLAUDE_CODE_SESSION_ATTENDED` con valore 1.
@@ -439,6 +441,8 @@ dell'immagine di una macchina riporta un'autorizzazione già usata.
 
 - una sessione riceve il compito da un hook, nel campo `initialUserMessage`. Se la tua versione non lo fa, la sessione non ha un compito e l'esecuzione non avviene;
 - gli hook di uno stesso evento lavorano in parallelo. Se lavorassero uno dopo l'altro, una chiamata potrebbe aspettare un controllo non ancora partito: è rifiutata e l'esecuzione finisce.
+
+**La terza.** Un hook che supera il suo limite di tempo deve bloccare la chiamata (`onFailure: "block"`, da Claude Code 2.1.295 in poi secondo la stessa pagina). Con una versione precedente, o di cui non si legge il numero, nessuna esecuzione parte. Se una versione futura non lo facesse, le chiamate viste dai controlli del plugin sarebbero comunque rifiutate, perché un controllo firma solo quando ha finito. Una chiamata a un altro strumento del foglio potrebbe passare mentre il nostro controllo è bloccato.
 
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 

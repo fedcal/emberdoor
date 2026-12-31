@@ -14,10 +14,12 @@
  * ORDER of enterRun: is that run under way, is its sheet still what the person accepted (or the run stops), is the call
  * one the sheet covers, does a permission for this run cover it. What cannot be classified waits.
  */
+import process from 'node:process';
 import { decide, gatePolicy, payloadCwd, recordMetric, toolInputOf, unreadableReason } from '../emberdoor.mjs';
 import { answerTo } from '../decisions.mjs';
 import { compileToolClasses } from '../outward-tools.mjs';
 import { findClaims } from '../reserved-acts.mjs';
+import { isHookEnd } from '../hook-end.mjs';
 import { HELD_CLASSES, classifyCall, classifyShell, loadActions } from './classify.mjs';
 import { inCi, presenceOf } from './presence.mjs';
 import { fingerprint, requestItem, sameCall } from './requests.mjs';
@@ -68,6 +70,17 @@ function judge(tool, call, { root, cfg, record }) {
   return { permission: { action, answer, hash, cls: HELD_CLASSES.includes(kind.class) ? kind.class : 'outward' } };
 }
 
+/**
+ * The answer that run-proof.mjs waits for, in the same moment, before it lets this call go on. It is written when the gate
+ * has given its own answer: one that is stopped by its time limit, or that crashes, leaves none.
+ */
+function signAtTheEnd(root, run, call) {
+  let crashed = false;
+  for (const event of ['uncaughtException', 'unhandledRejection']) process.prependListener(event, (e) => { crashed ||= !isHookEnd(e); });
+  // Nothing may fail here: it would change the exit code, which is the answer.
+  process.on('exit', (code) => { try { if (!crashed && (code === 0 || code === 2)) sign(root, run, call); } catch { /* no sign: the call is refused */ } });
+}
+
 export function enterRun(input, { problem = null, tool = input.tool_name } = {}) {
   const policy = gatePolicy(payloadCwd(input));
   const { run } = presenceOf();
@@ -75,8 +88,7 @@ export function enterRun(input, { problem = null, tool = input.tool_name } = {})
   const { root, cfg } = policy;
   const record = run && readRun(root, run);
   if (!record || record.endedAt) refuse('this session says it is a run with nobody present, and no run of that name is under way in this project on this computer. Nothing is done in its name.');
-  // The answer that run-proof.mjs waits for, in the same moment, before it lets this call go on.
-  if (input.tool_use_id) sign(root, run, String(input.tool_use_id));
+  if (input.tool_use_id) signAtTheEnd(root, run, String(input.tool_use_id));
   if (record.stopped) refuse(`this run was stopped: ${record.stopped}. Nothing more is done in it.`);
   const call = toolInputOf(input);
   if (problem || typeof tool !== 'string' || !call) decide('PreToolUse', 'deny', unreadableReason('unattended', problem ?? 'tool_name or tool_input is missing', input));

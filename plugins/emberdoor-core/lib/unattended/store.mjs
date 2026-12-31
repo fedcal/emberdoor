@@ -2,7 +2,8 @@
  * What a run with nobody present leaves on disk (ROADMAP M136), in two places.
  *
  * IN THE PERSON'S OWN FOLDER (`~/.claude/emberdoor/unattended/<project>/<sheet>/`), what decides:
- *   settings-<n>.json     what the session of that run is started with (lib/unattended/launch.mjs)
+ *   settings-<n>.json     what the session of that run is started with (lib/unattended/launch.mjs). The launcher removes it
+ *                         when the session has ended; a `wrap-up` by hand does not, because that session may still run
  *   signed-<n>-<hash>.json  a hook of the plugin answered in that run: at its start, or for one call. The wrap-up removes them
  *   run-<n>.json          started once, with the sheet and its digest as they were then
  *   grant-<hash>.json     one permission, not used yet. `emberdoor decide` writes it
@@ -54,24 +55,30 @@ export function readRun(root, run) {
   const doc = id && readOwn(runFile(root, id));
   return doc?.run === run && doc.sheet && doc.digest ? doc : null;
 }
-/** Throws EEXIST when the run was started before. */
-export const startRun = (root, record) => writeOwn(runFile(root, parseRun(record.run)), record, { exclusive: true });
+/** Throws EEXIST when the run was started before. A sign from before the start counts for nothing, so it goes. */
+export function startRun(root, record) {
+  writeOwn(runFile(root, parseRun(record.run)), record, { exclusive: true });
+  removeSigns(root, record.run);
+}
 export const updateRun = (root, record) => writeOwn(runFile(root, parseRun(record.run)), record);
 
+const settingsFile = (root, run) => { const { name, n } = parseRun(run); return path.join(ownFolder(root, name), `settings-${n}.json`); };
 /** Writes the settings of a run and returns the file. */
 export function writeSettings(root, run, settings) {
-  const { name, n } = parseRun(run);
-  const file = path.join(ownFolder(root, name), `settings-${n}.json`);
-  writeOwn(file, settings);
-  return file;
+  writeOwn(settingsFile(root, run), settings);
+  return settingsFile(root, run);
 }
+export const removeSettings = (root, run) => fs.rmSync(settingsFile(root, run), { force: true });
 
 /** The signs of the plugin's own hooks, by which a run knows that they are there: hooks/run-proof.mjs looks for them. */
 export const PLUGIN = 'the plugin started';
 export const PROMPT = 'the session got its prompt';
 const signFile = (root, run, what) => { const { name, n } = parseRun(run); return path.join(ownFolder(root, name), `signed-${n}-${sha256(what).slice(0, 32)}.json`); };
 export const sign = (root, run, what) => writeOwn(signFile(root, run, what), { run, what });
-export const signed = (root, run, what) => readOwn(signFile(root, run, what))?.what === what;
+export function signed(root, run, what) {
+  const s = readOwn(signFile(root, run, what));
+  return s?.run === run && s.what === what;
+}
 export function removeSigns(root, run) {
   const { name, n } = parseRun(run);
   const dir = ownFolder(root, name);

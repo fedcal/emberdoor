@@ -89,13 +89,13 @@ node <emberdoor-ops>/scripts/supervise-run.mjs \
 ```
 
 Se per 900 secondi la sessione non dice nulla, il supervisore termina il programma e tutto ciò che ha avviato nel
-suo gruppo, e l'ultima riga scrive il resoconto dell'esecuzione fermata. Indica più secondi di quanti ne richieda il tuo comando
+suo gruppo, e il programma di avvio scrive il resoconto dell'esecuzione fermata. L'ultima riga lo scrive se il programma di avvio non ne ha avuto il tempo; altrimenti dice che il resoconto c'è già. Indica più secondi di quanti ne richieda il tuo comando
 più lungo. Per fermare tu un'esecuzione, invia TERM al supervisore.
 
 ## 4. Leggi che cosa è successo
 
 L'esecuzione stampa il resoconto e lo conserva in `.emberdoor/unattended/weekly-review/wrap-up-1.json`: i file scritti, ogni
 azione autorizzata con la persona che l'ha autorizzata, che cosa aspetta, i file in attesa di un professionista, e i token
-quando Claude Code li comunica. Codice di uscita 0: niente richiede il tuo intervento. 1: qualcosa sì. 2: l'esecuzione non è partita, per esempio perché nessuno ha accettato il foglio com'è ora, o perché `emberdoor-core` non è attivo in quel progetto.
+quando Claude Code li comunica. Codice di uscita 0: niente richiede il tuo intervento. 1: qualcosa sì. 2: l'esecuzione non è partita, per esempio perché nessuno ha accettato il foglio com'è ora, perché `emberdoor-core` non è attivo in quel progetto, o perché Claude Code è precedente alla 2.1.295.
 
 Ciò che aspetta è anche in `emberdoor decisions`. Fallo tu, oppure chiedilo in un foglio successivo, poi rispondi `noted`.

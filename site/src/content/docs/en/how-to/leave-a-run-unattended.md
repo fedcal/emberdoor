@@ -88,13 +88,13 @@ node <emberdoor-ops>/scripts/supervise-run.mjs \
 ```
 
 When the session says nothing for 900 seconds, the supervisor ends the program and everything it started in its group, and
-the last line writes the account of the stopped run. Give more seconds than your longest single command takes. To stop a
+the launcher writes the account of the stopped run. The last line writes it when the launcher had no time to; otherwise it says that the account is there. Give more seconds than your longest single command takes. To stop a
 run yourself, send TERM to the supervisor.
 
 ## 4. Read what happened
 
 The run prints its wrap-up and keeps it in `.emberdoor/unattended/weekly-review/wrap-up-1.json`: the files written, each
 allowed action with the person who allowed it, what waits, the files awaiting a professional, and the tokens when Claude
-Code reports them. Exit code 0: nothing needs you. 1: something does. 2: the run did not start, for example because nobody accepted the sheet as it is now, or because `emberdoor-core` is not on in that project.
+Code reports them. Exit code 0: nothing needs you. 1: something does. 2: the run did not start, for example because nobody accepted the sheet as it is now, because `emberdoor-core` is not on in that project, or because Claude Code is older than 2.1.295.
 
 What waits is also in `emberdoor decisions`. Do it yourself, or ask for it in a later sheet, then answer `noted`.

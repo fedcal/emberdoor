@@ -6,9 +6,10 @@ import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { spawn } from './bounded-spawn.mjs';
+import { pathToFileURL } from 'node:url';
+import { spawn, spawnSync } from './bounded-spawn.mjs';
 import { queue } from '../lib/decisions.mjs';
-import { ownFolder } from '../lib/unattended/store.mjs';
+import { PLUGIN, ownFolder, sign, signed } from '../lib/unattended/store.mjs';
 import { ATTENDED, CLEAN, CORE, DROP, MAIL, OWN, PAY, PUSH, SHEET, accept, answer, begin, call, held, ledger, project, requests, writeSheet } from './unattended-fixture.mjs';
 
 const mail = { tool: MAIL.tool, input: { to: 'ann@example.com', subject: 'The week' } };
@@ -283,6 +284,32 @@ describe('is a person there?', () => {
     const hooks = fs.readFileSync(path.join(CORE, 'hooks', 'hooks.json'), 'utf8');
     assert.doesNotMatch(hooks, /unattended/);
   });
+});
+
+describe('a sign counts for its own run, and when its gate has finished', () => {
+  test('a sign from before the run is cleared, and one of another run is none', (t) => {
+    const root = project(t);
+    sign(root, 'weekly.1', PLUGIN);
+    const run = begin(root);
+    assert.equal(run, 'weekly.1');
+    assert.equal(signed(root, run, PLUGIN), false);
+    sign(root, run, PLUGIN);
+    assert.equal(signed(root, run, PLUGIN), true);
+    const dir = ownFolder(root, 'weekly');
+    const name = fs.readdirSync(dir).find((f) => f.startsWith('signed-1-'));
+    fs.copyFileSync(path.join(dir, name), path.join(dir, name.replace('signed-1-', 'signed-2-')));
+    assert.equal(signed(root, 'weekly.2', PLUGIN), false);
+  });
+  for (const [what, end, counts] of [['finishes', 'noOpinion()', true], ['is stopped by its time limit', "process.kill(process.pid, 'SIGKILL')", false], ['crashes', "throw new Error('x')", false]]) {
+    test(`a gate that ${what}: ${counts ? 'signed' : 'not signed'}`, (t) => {
+      const root = project(t, SHEET, { enforcement: 'off' });
+      const run = begin(root);
+      const lib = (f) => JSON.stringify(pathToFileURL(path.join(CORE, 'lib', f)).href);
+      const code = `import { failClosedOnCrash, noOpinion } from ${lib('emberdoor.mjs')}; import { enterRun } from ${lib('unattended/in-gates.mjs')}; failClosedOnCrash('x'); enterRun(${JSON.stringify({ cwd: root, tool_name: 'Bash', tool_input: { command: 'npm test' }, tool_use_id: 'toolu_5' })}); ${end};`;
+      spawnSync(process.execPath, ['--input-type=module', '-e', code], { cwd: root, env: { ...CLEAN, EMBERDOOR_RUN: run } });
+      assert.equal(signed(root, run, 'toolu_5'), counts);
+    });
+  }
 });
 
 describe('the gate of the plugin must answer for each call', () => {

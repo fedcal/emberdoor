@@ -3,30 +3,36 @@
  * node unattended-run.mjs start <sheet>      one run of a sheet, with nobody present (ROADMAP M136)
  * node unattended-run.mjs wrap-up <sheet>    the account of the last run, when it was stopped from outside
  *
- * Experimental: see EXPERIMENTAL below, which the help prints. The two assumptions are on the limits page.
+ * Experimental: see EXPERIMENTAL below, which the help prints. The assumptions are on the limits page.
  *
  * Your own scheduler (cron, launchd, a CI job) starts it: Emberdoor has no daemon. It starts `claude -p` once, with the
  * tools of the sheet and the name of the run in EMBERDOOR_RUN, and writes the wrap-up when that ends.
  * 0 the run ended and nothing waits, 1 something waits for a person or the run failed, 2 it could not be started.
  * It starts only a sheet that a person accepted as it is now (`emberdoor decide`), not from a shell an agent opened, and
- * never the same run twice. When a gate finds that the sheet or a file it names changed, it ends the session.
+ * never the same run twice, and not with a Claude Code older than the floor of data/runtime-support.json. It ends the
+ * session when a gate stops the run, for example because the sheet changed, or when it is asked to end itself.
  */
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { emberdoorInitialised, resolveProjectRoot } from '../lib/emberdoor.mjs';
 import { clean } from '../lib/printable.mjs';
 import { answerTo } from '../lib/decisions.mjs';
+import { loadRuntimeSupport } from '../lib/preflight.mjs';
+import { claudeVersionFromPath, compareVersions } from '../lib/runtime-version.mjs';
 import { allowedTools, builtInTools, promptOf, runSettings, whyNoGates } from '../lib/unattended/launch.mjs';
 import { RUN_ENV } from '../lib/unattended/presence.mjs';
 import { sheetItem } from '../lib/unattended/requests.mjs';
 import { sessionReader } from '../lib/unattended/session-output.mjs';
 import { readSheet } from '../lib/unattended/sheet.mjs';
-import { PROMPT, beat, nextNumber, readRun, signed, startRun, updateRun, writeSettings } from '../lib/unattended/store.mjs';
+import { PROMPT, beat, nextNumber, readRun, removeSettings, signed, startRun, updateRun, writeSettings } from '../lib/unattended/store.mjs';
 import { wrapUp } from '../lib/unattended/wrap-up.mjs';
 import { planCommand } from './win-spawn.mjs';
 
 const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
 const LOOK_MS = 1000;
+/** How long a session has to end when it is asked to. Shorter than the 10 seconds of supervise-run.mjs, so that the account is still written. */
+const END_MS = 5000;
+const REST_MS = 2000;
 const EXPERIMENTAL = 'experimental: not yet tried with a real unattended run; if one of two assumptions about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks';
 /** The vendor cuts what a hook gives as a prompt at 10,000 characters. */
 const LONGEST_PROMPT = 9500;
@@ -40,12 +46,38 @@ function runClaude(sheet, run, root, settings) {
   return new Promise((resolve, reject) => {
     const child = spawn(plan.command, plan.args, { ...plan.options, cwd: root, env: { ...env, ...plan.options?.env, [RUN_ENV]: run }, stdio: ['ignore', 'pipe', 'inherit'] });
     const session = sessionReader();
+    let force;
+    const end = () => { if (force) return; child.kill('SIGTERM'); force = setTimeout(() => kill(child), END_MS); };
     // A sign of life for the supervisor: whatever the session says.
     child.stdout.setEncoding('utf8').on('data', (d) => { session.push(d); try { beat(root, run); } catch { /* the supervisor then sees silence */ } });
-    const look = setInterval(() => { if (readRun(root, run)?.stopped) child.kill('SIGTERM'); }, LOOK_MS);
-    child.on('error', (e) => { clearInterval(look); reject(e); });
-    child.on('close', (code) => { clearInterval(look); resolve({ exit: code, session: session.end() }); });
+    const look = setInterval(() => { if (readRun(root, run)?.stopped) end(); }, LOOK_MS);
+    for (const name of ['SIGTERM', 'SIGINT', 'SIGHUP']) process.on(name, () => { try { markStopped(root, run, `the launcher got ${name}`); } finally { end(); } });
+    const over = () => { clearInterval(look); clearTimeout(force); };
+    const done = (code) => { over(); child.stdout.destroy(); resolve({ exit: code, session: session.end() }); };
+    child.on('error', (e) => { over(); reject(e); });
+    child.on('close', done);
+    // What the session left behind can hold its output open: the session is over all the same.
+    child.on('exit', (code) => { setTimeout(() => done(code), REST_MS).unref(); over(); });
   });
+}
+
+/** End a session that did not end when it was asked to. What it started itself is ended by supervise-run.mjs, not here. */
+function kill(child) {
+  if (process.platform === 'win32') spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { windowsHide: true, stdio: 'ignore' });
+  else child.kill('SIGKILL');
+}
+
+function markStopped(root, run, why) {
+  const record = readRun(root, run);
+  if (record && !record.stopped) updateRun(root, { ...record, stopped: why });
+}
+
+/** Why this Claude Code cannot be given a run, or null. Before the floor a hook over its time limit lets the call through. */
+function tooOld(root) {
+  const { floor } = loadRuntimeSupport().protections.find((p) => p.id === 'gate-failure-deny');
+  const { version, reason } = claudeVersionFromPath({ avoid: root });
+  if (!version) return `the version of claude is not known (${reason})`;
+  return compareVersions(version, floor) < 0 ? `claude is ${version}, and a run needs ${floor} or later: before it, a check that runs over its time limit lets the call through` : null;
 }
 
 function report(s) {
@@ -64,7 +96,7 @@ async function start(root, name) {
   const { sheet, problems, digest, pinned } = read;
   if (problems) return stop(2, problems.map((p) => `${name}: ${clean(p)}`).join('\n'));
   if (answerTo(root, sheetItem(name, read))?.choice !== 'accept') return stop(2, `${name}: no person accepted this sheet and the files it names as they are now, so it was not started. See emberdoor decisions`);
-  const off = whyNoGates(root);
+  const off = whyNoGates(root) ?? tooOld(root);
   if (off) return stop(2, `${off}, so no run is started`);
   if (promptOf(sheet).length > LONGEST_PROMPT) return stop(2, `${name}: goal and inputs together are too long: a session can be given ${LONGEST_PROMPT} characters`);
   let gates;
@@ -78,10 +110,10 @@ async function start(root, name) {
   try { ended = await runClaude(sheet, run, root, writeSettings(root, run, gates)); } catch (e) {
     wrapUp(root, run, { exit: 127 });
     return stop(2, `claude could not be started (${clean(e.message)})`);
-  }
+  } finally { removeSettings(root, run); }
   if (!signed(root, run, PROMPT)) {
     const why = 'emberdoor-core did not answer when the session started, so the session got nothing to do';
-    updateRun(root, { ...readRun(root, run), stopped: why });
+    markStopped(root, run, why);
     wrapUp(root, run, { ...ended, exit: ended.exit ?? null });
     return stop(2, `${run}: ${why}. Is the plugin installed and on for this project, in this release (claude plugin list), and may its hooks run?`);
   }
@@ -99,6 +131,6 @@ else {
   const last = problems ? 0 : nextNumber(root, name) - 1;
   const record = last > 0 && readRun(root, `${name}.${last}`);
   if (!record) stop(2, problems ? problems.map(clean).join('\n') : `${name} was never started`);
-  else if (record.endedAt) stop(2, `${record.run} already has its wrap-up`);
+  else if (record.endedAt) stop(2, `${record.run} already has its wrap-up, in the state folder: unattended/${name}/wrap-up-${last}.json`);
   else report(wrapUp(root, record.run));
 }

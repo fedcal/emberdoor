@@ -365,7 +365,7 @@ These lines are instructions given to the agents, not a gate, so a person still 
 ## What a run with nobody present does and does not do
 
 Experimental: not yet tried with a real unattended run; if one of two assumptions about Claude Code is wrong, a run refuses to start or stops, it does not go on without its checks.
-The two assumptions are at the end of this section.
+The two assumptions are at the end of this section, with a third one whose failure is different.
 
 Emberdoor looks at three cases, in the gates that already judge a shell command, a file write and a connector call:
 
@@ -402,8 +402,10 @@ runs that need none. What we cannot prevent: a restored backup or machine snapsh
 - enforce the token budget while it runs. The wrap-up compares the total afterwards, when Claude Code reports it;
 - list, in the wrap-up, a file that git ignores, a deleted file or one outside the project;
 - recognise every regulated output. It knows the files that the sheet names, and those that carry a notice or a phrase of the [reserved acts](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/data/reserved-acts.json);
-- stop a process that left its group on purpose, or start by itself. The scheduler is yours;
+- end everything by itself. The launcher ends the session when a gate stops the run, or when the launcher is asked to end; a session that ignores this for 5 seconds is killed. What the session had started can go on, and when the launcher itself is killed (`kill -9`) nothing ends the session: its gates go on, and refuse everything once you write the wrap-up. The supervisor of the guide closes both cases, because it ends the whole process group. Use it. A process that left the group on purpose is not seen;
+- start by itself. The scheduler is yours;
 - prove who you are. A program under your account can write a decision and a permission as you can, and no file on the same computer prevents that. Only a signature made with a key kept on another computer would, and Emberdoor does not have it for permissions;
+- protect you from hooks of the project. `claude -p` runs the hooks in the project's `.claude/settings.json` without asking whether you trust the folder ([hooks page](https://code.claude.com/docs/en/hooks)). Such a hook runs any command, with your account: it can also write the signs by which a run knows that our gates answered. The sheet does not fix that file and the launcher does not name it. Read it before you accept a sheet in a project that others write to;
 - start where an organisation lets only its own hooks run (`allowManagedHooksOnly`). When that policy is in a file on this computer it is named before the start. When it comes from a server or from device management we cannot read it, and the session starts with no task.
 
 **The sign that a person is there** is the variable `CLAUDE_CODE_SESSION_ATTENDED` with the value 1.
@@ -419,6 +421,8 @@ runs that need none. What we cannot prevent: a restored backup or machine snapsh
 
 - a session gets its task from a hook, in the field `initialUserMessage`. If your version does not do that, the session has no task and the run is not made;
 - the hooks of one event run side by side. If they ran one after the other, a call could wait for a gate that has not started: it is refused and the run ends.
+
+**The third one.** A hook that runs over its time limit must block the call (`onFailure: "block"`, in Claude Code 2.1.295 or later by the same page). On an older version, or one whose number cannot be read, no run starts. If a later version did not do it, the calls that our plugin's gates see would still be refused, because a gate signs only when it has finished. A call to another tool of the sheet could pass while our check hangs.
 
 [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/unattended-gate.test.mjs)
 

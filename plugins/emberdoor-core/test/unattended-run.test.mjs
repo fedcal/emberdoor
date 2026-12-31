@@ -7,9 +7,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from './bounded-spawn.mjs';
+import { spawn, spawnSync } from './bounded-spawn.mjs';
 import { CLEAN, CORE, DROP, MAIL, PAY, SHEET, accept, answer, begin, gateOf, held, ledger, project, requests, writeSheet } from './unattended-fixture.mjs';
 import { whyNoGates } from '../lib/unattended/launch.mjs';
+import { ownFolder } from '../lib/unattended/store.mjs';
 import { readSheet, sheetProblems } from '../lib/unattended/sheet.mjs';
 
 const ENV = CLEAN;
@@ -67,16 +68,19 @@ describe('what a sheet runs is named and fixed', () => {
  * calls through the gates of both. A call with `rule` is one that a permission rule of the person allows: like Claude
  * Code under `dontAsk`, it is done unless a gate refuses it.
  *   plugin    'on', 'off' (none of its hooks run), 'start' (its gates do not run)
+ *   version   what `claude --version` answers
+ *   deaf      it ignores the signal that asks it to end
  *   hooks     false: no hook runs but those of the organisation, as under `allowManagedHooksOnly`
  */
-function fakeClaude(t, calls, { exit = 0, wait = 0, plugin = 'on', hooks = true, dir, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
+function fakeClaude(t, calls, { exit = 0, wait = 0, plugin = 'on', hooks = true, dir, version = '2.1.358 (Claude Code)', deaf = false, usage = { input_tokens: 700, output_tokens: 50 } } = {}) {
   const bin = dir ?? fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-bin-')));
   t.after(() => fs.rmSync(bin, { recursive: true, force: true }));
   fs.writeFileSync(path.join(bin, 'claude'), `#!${process.execPath}
 const { spawnSync } = require('node:child_process'); const fs = require('node:fs');
 const argv = process.argv.slice(2); const keep = (name, v) => fs.writeFileSync(${JSON.stringify(bin)} + '/' + name, JSON.stringify(v));
-if (argv[0] === '--version') { process.stdout.write('2.1.358 (Claude Code)\\n'); process.exit(0); } // session-start.mjs asks it
-keep('args.json', argv);
+if (argv[0] === '--version') { process.stdout.write(${JSON.stringify(version)} + '\\n'); process.exit(0); } // session-start.mjs asks it
+keep('args.json', argv); keep('pid.json', process.pid);
+if (${deaf}) process.on('SIGTERM', () => {});
 const say = (o) => fs.writeSync(1, JSON.stringify(o) + '\\n');
 const settings = JSON.parse(fs.readFileSync(argv[argv.indexOf('--settings') + 1], 'utf8')); keep('settings.json', settings);
 const own = (name) => [process.execPath, [${JSON.stringify(path.join(CORE, 'hooks'))} + '/' + name]];
@@ -97,7 +101,7 @@ ${JSON.stringify(calls.map((c) => ({ ...c, gate: gateOf(c.tool) })))}.forEach((c
 setTimeout(() => { say({ type: 'result', usage: ${JSON.stringify(usage)}, permission_denials: denied }); process.exitCode = ${exit}; }, ${wait});
 `, { mode: 0o755 });
   const kept = (name) => () => JSON.parse(fs.readFileSync(path.join(bin, name), 'utf8'));
-  return { bin, args: kept('args.json'), settings: kept('settings.json'), prompt: kept('prompt.json') };
+  return { bin, args: kept('args.json'), settings: kept('settings.json'), prompt: kept('prompt.json'), pid: kept('pid.json') };
 }
 const launch = (root, bin, args = ['start', 'weekly'], env = {}) => spawnSync(process.execPath, [path.join(CORE, 'scripts', 'unattended-run.mjs'), ...args], { cwd: root, encoding: 'utf8', timeout: 60000, env: { ...ENV, EMBERDOOR_RUN_WAIT_MS: '1500', PATH: `${bin}${path.delimiter}${ENV.PATH}`, EMBERDOOR_PROJECT_DIR: root, ...env } });
 const wrap = (root, n = 1) => JSON.parse(fs.readFileSync(path.join(root, '.emberdoor', 'unattended', 'weekly', `wrap-up-${n}.json`), 'utf8'));
@@ -209,6 +213,63 @@ describe('unattended-run', { skip: process.platform === 'win32' ? 'could not mea
     assert.equal(r.status, 2);
     assert.match(r.stderr, /emberdoor-core is switched off/);
     assert.throws(args);
+  });
+  for (const [version, says] of [['2.1.294 (Claude Code)', /2\.1\.294.*2\.1\.295/s], ['no number', /printed no version/]]) {
+    test(`a Claude Code that answers "${version}" is not given a run`, async (t) => {
+      const root = repo(t);
+      await accept(root);
+      const { bin, args } = fakeClaude(t, [], { version });
+      const r = launch(root, bin);
+      assert.equal(r.status, 2);
+      assert.match(r.stderr, says);
+      assert.throws(args);
+      assert.ok(!fs.existsSync(path.join(root, '.emberdoor', 'unattended', 'weekly')), 'and the run was not begun');
+    });
+  }
+  const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
+  const POSIX = { skip: process.platform === 'win32' && 'the stand-in is a POSIX script' };
+  test('a session that ignores the signal to end is ended all the same', POSIX, async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const { bin, pid } = fakeClaude(t, [half(root)], { plugin: 'start', wait: 60000, deaf: true });
+    const r = launch(root, bin);
+    assert.equal(r.status, 1, r.stderr);
+    assert.match(r.stdout, /stopped, because the gate of emberdoor-core did not answer/);
+    assert.equal(alive(pid()), false);
+  });
+  test('a launcher that is asked to end takes the session with it, and writes the account', POSIX, async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const { bin, pid, prompt } = fakeClaude(t, [], { wait: 60000, deaf: true });
+    const child = spawn(process.execPath, [path.join(CORE, 'scripts', 'unattended-run.mjs'), 'start', 'weekly'], { cwd: root, stdio: 'ignore', env: { ...ENV, PATH: `${bin}${path.delimiter}${ENV.PATH}`, EMBERDOOR_PROJECT_DIR: root } });
+    const ended = new Promise((done) => { child.on('exit', done); });
+    for (const until = Date.now() + 60000; Date.now() < until;) { try { prompt(); break; } catch { await new Promise((r) => { setTimeout(r, 50); }); } }
+    child.kill('SIGTERM');
+    assert.equal(await ended, 1);
+    assert.equal(alive(pid()), false);
+    assert.match(wrap(root).stopped, /SIGTERM/);
+  });
+  test('something the session left behind does not keep the launcher waiting', POSIX, async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const { bin } = fakeClaude(t, []);
+    const file = path.join(bin, 'claude');
+    const left = path.join(bin, 'left.json');
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace('const denied', `const l = require('node:child_process').spawn(process.execPath, ['-e', 'setTimeout(() => {}, 50000)'], { stdio: ['ignore', 'inherit', 'ignore'], detached: true }); l.unref(); fs.writeFileSync(${JSON.stringify(left)}, String(l.pid));\nconst denied`));
+    const from = Date.now();
+    const r = launch(root, bin);
+    process.kill(Number(fs.readFileSync(left, 'utf8')), 'SIGKILL');
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(Date.now() - from < 40000, 'it did not wait for what was left');
+    assert.equal(wrap(root).tokens, 750);
+  });
+  test('a run leaves its record and nothing else in the folder of the person', async (t) => {
+    const root = repo(t);
+    await accept(root);
+    const { bin, settings } = fakeClaude(t, [{ tool: 'Bash', input: { command: 'npm test' } }]);
+    assert.equal(launch(root, bin).status, 0);
+    assert.ok(settings().hooks);
+    assert.deepEqual(fs.readdirSync(ownFolder(root, 'weekly')), ['run-1.json']);
   });
   test('a stand-in inside the project is not started, and nothing else is', async (t) => {
     const root = repo(t);
