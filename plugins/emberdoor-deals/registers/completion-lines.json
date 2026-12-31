@@ -1,0 +1,29 @@
+{
+  "format": "register.1",
+  "id": "completion-lines",
+  "title": "Lines of a completion statement",
+  "purpose": "Does every amount in the completion statement follow from a definition and from a record?",
+  "boundary": "A clean check says each line names a definition, a record and one currency. It does not add the statement up, and it does not say that the price is right.",
+  "requirements": ["REQ-CONS-FIN-032"],
+  "fields": {
+    "deal": {"type": "text", "about": "The deal, the same in every row.", "required": true},
+    "line": {"type": "text", "about": "What the line says.", "required": true},
+    "definition": {"type": "ref", "about": "The definition that lets it in.", "required": true, "to": "completion-definitions"},
+    "effect": {"type": "choice", "about": "Does it raise or lower the price?", "required": true, "values": ["raises", "lowers"]},
+    "amount": {"type": "number", "about": "The amount, never below zero: effect says which way it counts.", "required": true, "min": 0},
+    "currency": {"type": "text", "about": "Three letters, for example EUR.", "required": true, "pattern": "[A-Z]{3}"},
+    "asOf": {"type": "date", "about": "The day the amount is taken from.", "required": true},
+    "record": {"type": "evidence", "about": "The ledger, statement or invoice that shows it.", "required": true},
+    "kind": {"type": "choice", "about": "statement: a line of the statement. adjustment: a change to it.", "required": true, "values": ["statement", "adjustment"]},
+    "adjustedBy": {"type": "person", "about": "Who asked for the adjustment. Write the reason in notes."}
+  },
+  "rules": [
+    {"id": "one-currency", "kind": "agree", "by": ["deal"], "fields": ["currency"], "why": "Amounts in two currencies cannot be added."},
+    {"id": "one-day", "kind": "agree", "by": ["deal"], "fields": ["asOf"], "why": "Every line is taken on the same day, or cash is counted twice."},
+    {"id": "adjustment-without-reason", "kind": "need", "when": {"kind": "adjustment"}, "fields": ["adjustedBy", "notes"], "why": "An adjustment needs the person who asked for it, and why."},
+    {"id": "same-line-twice", "kind": "unique", "fields": ["deal", "line"], "why": "The same line is there twice, so it counts twice."}
+  ],
+  "example": [
+    {"id": "cl-1", "deal": "Example deal", "line": "Bank loan", "definition": "net-debt", "effect": "lowers", "amount": 120000, "currency": "EUR", "asOf": "2026-12-31", "record": "deal/loan-statement.pdf", "kind": "statement"}
+  ]
+}

@@ -81,3 +81,9 @@ test('a clean answer says what it does not mean, and JSON holds the same', () =>
   assert.equal(r.findings[0].act, 'audit-opinion');
   assert.equal(JSON.stringify(r).includes('Rossi'), false);
 });
+
+test('a file of an investigation does not say that a person committed a fraud (REQ-CONS-FIN-037)', () => {
+  const r = lint(put('case.md', 'The records are in English. The manager committed fraud in March.'));
+  assert.equal(r.code, 1);
+  assert.match(r.text, /committed fraud/);
+});

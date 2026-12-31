@@ -1,0 +1,26 @@
+{
+  "format": "register.1",
+  "id": "study-questions",
+  "title": "Questions of a study",
+  "purpose": "Does each question we ask serve something we must learn?",
+  "boundary": "A clean check says each question names a study and what it serves. Whether a question leads to an answer, or asks two things at once, is for a person to read.",
+  "requirements": ["REQ-CONS-MKT-033"],
+  "fields": {
+    "study": {"type": "ref", "about": "The study it belongs to.", "required": true, "to": "studies"},
+    "position": {"type": "number", "about": "Its place in the questionnaire.", "required": true, "min": 1, "whole": true},
+    "question": {"type": "text", "about": "The words the person reads.", "required": true},
+    "serves": {"type": "text", "about": "The objective of the study it serves, copied from there.", "required": true},
+    "kind": {"type": "choice", "about": "How it is answered.", "required": true, "values": ["open", "one-choice", "many-choices", "scale", "number"]},
+    "options": {"type": "list", "about": "The answers to choose from.", "of": {"type": "text"}},
+    "wordingReadBy": {"type": "person", "about": "Who read it for leading words and double questions.", "required": true}
+  },
+  "rules": [
+    {"id": "choices-missing", "kind": "need", "when": {"kind": ["one-choice", "many-choices", "scale"]}, "fields": ["options"], "why": "A closed question needs its answers."},
+    {"id": "same-place", "kind": "unique", "fields": ["study", "position"], "why": "Two questions have the same place."},
+    {"id": "same-question", "kind": "unique", "fields": ["study", "question"], "why": "The question is asked twice."},
+    {"id": "study-without-questions", "kind": "covered", "register": "studies", "field": "study", "why": "This study has no question."}
+  ],
+  "example": [
+    {"id": "sq-1", "study": "st-1", "position": 1, "question": "What did you want to do when you left the page?", "serves": "What they expected", "kind": "open", "wordingReadBy": "Ada Example"}
+  ]
+}

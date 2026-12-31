@@ -1,0 +1,32 @@
+{
+  "format": "register.1",
+  "id": "model-assumptions",
+  "title": "Assumptions of a model",
+  "purpose": "For each number a model rests on: where does it come from, who judged it, and when do we look at it again?",
+  "boundary": "A clean check says each recorded assumption has a value, a unit and somebody or something behind it. It does not say the value is right, that the model is, or that no assumption is hidden in the code.",
+  "requirements": ["REQ-CONS-FIN-038"],
+  "regulated": ["actuarial-opinion"],
+  "fields": {
+    "model": {"type": "text", "about": "The name of the model, the same in every row.", "required": true},
+    "assumption": {"type": "text", "about": "What is assumed, in one sentence.", "required": true},
+    "value": {"type": "text", "about": "The value, as the model uses it.", "required": true},
+    "unit": {"type": "text", "about": "What it is measured in, for example percent a year.", "required": true},
+    "setOn": {"type": "date", "about": "The day it was set.", "required": true, "notFuture": true},
+    "basis": {"type": "choice", "about": "published: a source gives it. table: a published table does. judgement: a person chose it.", "required": true, "values": ["published", "table", "judgement"]},
+    "source": {"type": "source", "about": "The page or document, and the day it was read."},
+    "publisher": {"type": "text", "about": "Who published the table."},
+    "edition": {"type": "text", "about": "Which edition of the table."},
+    "judgedBy": {"type": "person", "about": "Who chose the value. Write the reason in notes."},
+    "reviewBy": {"type": "date", "about": "The day to look at it again.", "required": true}
+  },
+  "rules": [
+    {"id": "published-without-source", "kind": "need", "when": {"basis": ["published", "table"]}, "fields": ["source"], "why": "A published value needs the place it was read."},
+    {"id": "table-without-edition", "kind": "need", "when": {"basis": "table"}, "fields": ["publisher", "edition"], "why": "Tables change from one edition to the next."},
+    {"id": "judged-by-nobody", "kind": "need", "when": {"basis": "judgement"}, "fields": ["judgedBy", "notes"], "why": "A chosen value needs the person who chose it, and why."},
+    {"id": "review-passed", "kind": "due", "field": "reviewBy", "why": "The day to look at this value again has passed."},
+    {"id": "one-value", "kind": "agree", "by": ["model", "assumption"], "fields": ["value", "unit"], "why": "The model cannot assume two values for one thing."}
+  ],
+  "example": [
+    {"id": "as-1", "model": "Refund reserve", "assumption": "Share of orders that are refunded", "value": "3.5", "unit": "percent of orders", "setOn": "2026-12-01", "basis": "judgement", "judgedBy": "Ada Example", "notes": "Mean of the last twelve months, without the sale of November", "reviewBy": "2099-06-30"}
+  ]
+}

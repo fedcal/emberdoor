@@ -1,0 +1,28 @@
+{
+  "format": "register.1",
+  "id": "valuation-assumptions",
+  "title": "Assumptions of a value range",
+  "purpose": "What does the range rest on, where does each number come from, and how far does the value move with it?",
+  "boundary": "A clean check says each recorded assumption has a source or a person behind it, and each key one a test of its effect. It does not say the numbers are right.",
+  "requirements": ["REQ-CONS-FIN-034"],
+  "regulated": ["valuation-for-reliance"],
+  "fields": {
+    "range": {"type": "ref", "about": "The value range it belongs to.", "required": true, "to": "valuation-ranges"},
+    "assumption": {"type": "text", "about": "What is assumed.", "required": true},
+    "value": {"type": "text", "about": "The value used.", "required": true},
+    "basis": {"type": "choice", "about": "source: a dated page or document gives it. judgement: the owner chose it.", "required": true, "values": ["source", "judgement"]},
+    "source": {"type": "source", "about": "The page or document, and the day it was read."},
+    "judgedBy": {"type": "person", "about": "Who chose it. Write the reason in notes."},
+    "key": {"type": "boolean", "about": "Does the value move a lot with it?", "required": true},
+    "sensitivity": {"type": "text", "about": "The low and high value if it changes, and by how much you changed it."}
+  },
+  "rules": [
+    {"id": "source-missing", "kind": "need", "when": {"basis": "source"}, "fields": ["source"], "why": "A number from outside needs the place and the day it was read."},
+    {"id": "judged-by-nobody", "kind": "need", "when": {"basis": "judgement"}, "fields": ["judgedBy", "notes"], "why": "A chosen number needs the person who chose it, and why."},
+    {"id": "key-without-sensitivity", "kind": "need", "when": {"key": true}, "fields": ["sensitivity"], "why": "The value moves with this number, and nobody showed how far."},
+    {"id": "range-without-assumption", "kind": "covered", "register": "valuation-ranges", "field": "range", "why": "A range with no recorded assumption cannot be checked."}
+  ],
+  "example": [
+    {"id": "va-1", "range": "val-1", "assumption": "Yearly profit stays as in 2026", "value": "28000 EUR", "basis": "judgement", "judgedBy": "Ada Example", "notes": "Two contracts run until 2029", "key": true, "sensitivity": "With 20% less profit: 64000 to 112000 EUR"}
+  ]
+}

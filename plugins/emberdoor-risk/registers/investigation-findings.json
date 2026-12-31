@@ -1,0 +1,31 @@
+{
+  "format": "register.1",
+  "id": "investigation-findings",
+  "title": "Investigation file: findings",
+  "purpose": "For each finding of an investigation: which collected evidence shows it, how did somebody try to prove it wrong, and who concluded?",
+  "boundary": "A clean check says each finding names its evidence, an attempt to refute it and the person who concluded. It does not say the finding is true, and it says nothing about anybody's liability.",
+  "requirements": ["REQ-CONS-FIN-035", "REQ-CONS-FIN-037"],
+  "regulated": ["expert-testimony"],
+  "fields": {
+    "case": {"type": "text", "about": "The name of the investigation, the same in every row.", "required": true},
+    "allegation": {"type": "text", "about": "What was alleged, in the words of whoever said it.", "required": true},
+    "finding": {"type": "text", "about": "What the records show: facts, no judgement of a person.", "required": true},
+    "evidenceIds": {"type": "list", "about": "The numbers of the entries in the evidence log.", "of": {"type": "text"}, "min": 1},
+    "state": {"type": "choice", "about": "open: still examined. shown: it stood the attempt to refute it. refuted: another explanation holds. not-determined: the records do not settle it.", "required": true, "values": ["open", "shown", "refuted", "not-determined"]},
+    "refutation": {"type": "text", "about": "Which innocent explanations were tried, and what the records said about each."},
+    "concludedBy": {"type": "person", "about": "The person who drew the conclusion."},
+    "concludedAs": {"type": "text", "about": "The role in which that person did, for example counsel or head of audit."},
+    "personalData": {"type": "choice", "about": "Does this row, or its evidence, describe a person who can be recognised?", "required": true, "values": ["none", "removed", "present"]},
+    "shownTo": {"type": "list", "about": "Who outside the investigation has seen or will see it.", "of": {"type": "text"}},
+    "releasedBy": {"type": "person", "about": "Who decided that these personal data may be shown. Write the reason in notes."}
+  },
+  "rules": [
+    {"id": "finding-without-evidence", "kind": "need", "when": {"state": ["shown", "refuted"]}, "fields": ["evidenceIds"], "why": "A finding that names no evidence is an opinion."},
+    {"id": "not-tried-to-refute", "kind": "need", "when": {"state": ["shown", "refuted"]}, "fields": ["refutation"], "why": "Nobody tried another explanation, so the finding has not been tested."},
+    {"id": "concluded-by-nobody", "kind": "need", "when": {"state": {"not": "open"}}, "fields": ["concludedBy", "concludedAs"], "why": "A conclusion belongs to a person with a role."},
+    {"id": "personal-data-leaves", "kind": "need", "when": {"personalData": "present", "shownTo": {"filled": true}}, "fields": ["releasedBy", "notes"], "why": "This row describes a person and somebody outside will read it: a person must decide that first, with a reason."}
+  ],
+  "example": [
+    {"id": "dup-1", "case": "payments-2026", "allegation": "Two suppliers were paid twice", "finding": "Invoice 118 was paid on 3 and on 9 March 2026, to the same account", "evidenceIds": ["1", "2"], "state": "shown", "refutation": "Two deliveries under one invoice number: the delivery notes list one", "concludedBy": "Ada Example", "concludedAs": "Head of administration", "personalData": "none"}
+  ]
+}

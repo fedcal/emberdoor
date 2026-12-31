@@ -1,0 +1,33 @@
+{
+  "format": "register.1",
+  "id": "studies",
+  "title": "Studies with people",
+  "purpose": "For each study: what will we decide with it, who is asked, what did they agree to, and when are their answers deleted?",
+  "boundary": "A clean check says each study has a plan, a consent text, a place for the answers and a day to delete them that has not passed. It does not say that the consent is valid or that the sample is good.",
+  "requirements": ["REQ-CONS-MKT-033", "REQ-CONS-MKT-035"],
+  "regulated": ["legal-advice"],
+  "fields": {
+    "title": {"type": "text", "about": "The name of the study.", "required": true},
+    "decision": {"type": "text", "about": "The decision that waits for the answers.", "required": true},
+    "objectives": {"type": "list", "about": "What you must learn, one entry each. A question names one of them.", "required": true, "of": {"type": "text"}, "min": 1},
+    "population": {"type": "text", "about": "Whom the answers must speak for.", "required": true},
+    "sampling": {"type": "text", "about": "How the people are chosen, and who is left out by it.", "required": true},
+    "mode": {"type": "choice", "about": "How they are asked.", "required": true, "values": ["interview", "online-form", "telephone", "on-paper", "test-session"]},
+    "analysisPlan": {"type": "text", "about": "What you will count or compare, written before the first answer.", "required": true},
+    "consent": {"type": "path", "about": "The text people read and accept before they answer.", "required": true, "file": true},
+    "answersIn": {"type": "text", "about": "Where the raw answers are kept. Not in the repository.", "required": true},
+    "pseudonymised": {"type": "boolean", "about": "Are names replaced by a code before anybody analyses the answers?", "required": true},
+    "readableBy": {"type": "list", "about": "Who may read the raw answers.", "required": true, "of": {"type": "person"}, "min": 1},
+    "deleteBy": {"type": "date", "about": "The day the raw answers are deleted.", "required": true},
+    "deletedOn": {"type": "date", "about": "The day they were.", "notFuture": true},
+    "deletedBy": {"type": "person", "about": "Who deleted them."}
+  },
+  "rules": [
+    {"id": "answers-kept-too-long", "kind": "due", "field": "deleteBy", "when": {"deletedOn": {"filled": false}}, "why": "The people were told that their answers would be gone by now."},
+    {"id": "deleted-by-nobody", "kind": "need", "when": {"deletedOn": {"filled": true}}, "fields": ["deletedBy"], "why": "Somebody deleted the answers: say who."},
+    {"id": "same-title", "kind": "unique", "fields": ["title"], "why": "Two studies with one name cannot be told apart."}
+  ],
+  "example": [
+    {"id": "st-1", "title": "Why people leave the order page", "decision": "Remove the account step or keep it", "objectives": ["Where they stop", "What they expected"], "population": "People who started an order in 2026", "sampling": "Every tenth, by e-mail; people without e-mail are left out", "mode": "online-form", "analysisPlan": "Share of answers for each reason, with the number of answers", "consent": "research/order-page/consent.md", "answersIn": "The form service, folder order-page", "pseudonymised": true, "readableBy": ["Ada Example"], "deleteBy": "2099-03-31"}
+  ]
+}

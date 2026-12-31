@@ -1,0 +1,40 @@
+{
+  "format": "register.1",
+  "id": "diligence-items",
+  "title": "Diligence requests and red flags",
+  "purpose": "For each question about the target: which document answered it, what worries us, and who follows it up?",
+  "boundary": "A clean check says each question has an answer from a document and each red flag an owner and a next step. It does not say the target is sound, or that the right questions were asked.",
+  "requirements": ["REQ-CONS-FIN-032"],
+  "fields": {
+    "target": {"type": "text", "about": "The company or project we look at, the same in every row.", "required": true},
+    "section": {"type": "choice", "about": "Which part of the examination it belongs to.", "required": true, "values": ["financial", "tax", "company-contracts", "technology-licences", "people", "data-protection"]},
+    "question": {"type": "text", "about": "What we asked, in one sentence.", "required": true},
+    "state": {"type": "choice", "about": "open: no answer yet. clear: a document answers it. red-flag: a document worries us. not-provided: they said no, or nothing came.", "required": true, "values": ["open", "clear", "red-flag", "not-provided"]},
+    "document": {"type": "evidence", "about": "The document that answers it, with its fingerprint when you hold a copy."},
+    "place": {"type": "text", "about": "The page, clause or line in that document."},
+    "worry": {"type": "text", "about": "What it could cost or stop, in one sentence."},
+    "followedUpBy": {"type": "person", "about": "Who takes it further."},
+    "nextStep": {"type": "text", "about": "What happens next: a question, a price change, a condition, or walking away."},
+    "askedOn": {"type": "date", "about": "The day it was asked.", "required": true, "notFuture": true}
+  },
+  "rules": [
+    {"id": "question-open", "kind": "forbid", "when": {"state": "open"}, "why": "Nobody has answered this question."},
+    {"id": "answer-without-document", "kind": "need", "when": {"state": ["clear", "red-flag"]}, "fields": ["document", "place"], "why": "An answer needs the document and the place in it."},
+    {"id": "red-flag-with-no-owner", "kind": "need", "when": {"state": ["red-flag", "not-provided"]}, "fields": ["worry", "followedUpBy", "nextStep"], "why": "A worry with no owner and no next step is forgotten at signing."},
+    {"id": "asked-twice", "kind": "unique", "fields": ["target", "question"], "why": "Two rows for one question can disagree."},
+    {"id": "no-financial-question", "kind": "count", "by": ["target"], "when": {"section": "financial"}, "min": 1, "why": "Nothing was asked about this part: ask, or record why not in notes."},
+    {"id": "no-tax-question", "kind": "count", "by": ["target"], "when": {"section": "tax"}, "min": 1, "why": "Nothing was asked about this part: ask, or record why not in notes."},
+    {"id": "no-company-contracts-question", "kind": "count", "by": ["target"], "when": {"section": "company-contracts"}, "min": 1, "why": "Nothing was asked about this part: ask, or record why not in notes."},
+    {"id": "no-technology-licences-question", "kind": "count", "by": ["target"], "when": {"section": "technology-licences"}, "min": 1, "why": "Nothing was asked about this part: ask, or record why not in notes."},
+    {"id": "no-people-question", "kind": "count", "by": ["target"], "when": {"section": "people"}, "min": 1, "why": "Nothing was asked about this part: ask, or record why not in notes."},
+    {"id": "no-data-protection-question", "kind": "count", "by": ["target"], "when": {"section": "data-protection"}, "min": 1, "why": "Nothing was asked about this part: ask, or record why not in notes."}
+  ],
+  "example": [
+    {"id": "q-1", "target": "Example Target", "section": "financial", "question": "Do the accounts agree with the bank?", "state": "clear", "document": "diligence/financial.pdf", "place": "page 2", "askedOn": "2026-12-10"},
+    {"id": "q-2", "target": "Example Target", "section": "tax", "question": "Were all returns filed?", "state": "clear", "document": "diligence/tax.pdf", "place": "page 2", "askedOn": "2026-12-10"},
+    {"id": "q-3", "target": "Example Target", "section": "company-contracts", "question": "Which contracts end when the owner changes?", "state": "clear", "document": "diligence/company-contracts.pdf", "place": "page 2", "askedOn": "2026-12-10"},
+    {"id": "q-4", "target": "Example Target", "section": "technology-licences", "question": "Which licences does the software depend on?", "state": "clear", "document": "diligence/technology-licences.pdf", "place": "page 2", "askedOn": "2026-12-10"},
+    {"id": "q-5", "target": "Example Target", "section": "people", "question": "Who can leave with the knowledge?", "state": "clear", "document": "diligence/people.pdf", "place": "page 2", "askedOn": "2026-12-10"},
+    {"id": "q-6", "target": "Example Target", "section": "data-protection", "question": "Were there breaches of personal data?", "state": "clear", "document": "diligence/data-protection.pdf", "place": "page 2", "askedOn": "2026-12-10"}
+  ]
+}

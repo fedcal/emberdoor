@@ -1,0 +1,23 @@
+{
+  "format": "register.1",
+  "id": "completion-definitions",
+  "title": "Definitions of a completion statement",
+  "purpose": "Which words of the contract decide what counts in the price at completion?",
+  "boundary": "A clean check says each recorded definition names its clause and who read it. It does not say the reading is the one a court or the other side would accept.",
+  "requirements": ["REQ-CONS-FIN-032"],
+  "regulated": ["legal-advice"],
+  "fields": {
+    "deal": {"type": "text", "about": "The deal, the same in every row.", "required": true},
+    "term": {"type": "text", "about": "The defined term, for example Net debt.", "required": true},
+    "counts": {"type": "text", "about": "What the contract says it holds, in your own words.", "required": true},
+    "clause": {"type": "text", "about": "The clause that defines it.", "required": true},
+    "contract": {"type": "evidence", "about": "The contract, with its fingerprint.", "required": true},
+    "readBy": {"type": "person", "about": "Who read the clause.", "required": true}
+  },
+  "rules": [
+    {"id": "one-definition", "kind": "unique", "fields": ["deal", "term"], "why": "One term with two definitions gives two prices."}
+  ],
+  "example": [
+    {"id": "net-debt", "deal": "Example deal", "term": "Net debt", "counts": "Bank loans less cash at bank on the completion day", "clause": "Schedule 4, part 2", "contract": "deal/agreement.pdf", "readBy": "Ada Example"}
+  ]
+}

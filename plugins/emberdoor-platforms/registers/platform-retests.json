@@ -1,0 +1,34 @@
+{
+  "format": "register.1",
+  "id": "platform-retests",
+  "title": "Retests before a platform release",
+  "purpose": "Before the vendor's next version arrives: is each of our customisations tested again, where, and with what result?",
+  "boundary": "A clean check says each customisation has a retest whose day has not passed, and none ran in production. It does not say the vendor's date is still the same, or that the release is safe.",
+  "requirements": ["REQ-CONS-TECH-063", "REQ-CONS-TECH-064"],
+  "fields": {
+    "customisation": {"type": "ref", "about": "The customisation to test again.", "required": true, "to": "customisations"},
+    "release": {"type": "text", "about": "The vendor's name for the version that is coming.", "required": true},
+    "releaseOn": {"type": "date", "about": "The day the vendor gives for it.", "required": true},
+    "vendorSource": {"type": "source", "about": "The vendor's page that gives that day, and when you read it.", "required": true},
+    "dueBy": {"type": "date", "about": "The last day to finish this retest.", "required": true},
+    "owner": {"type": "person", "about": "Who does it.", "required": true},
+    "test": {"type": "text", "about": "The test, or the steps by hand for a configuration.", "required": true},
+    "testFile": {"type": "path", "about": "The file of the test, when it is one that runs."},
+    "state": {"type": "choice", "about": "Where it stands.", "required": true, "values": ["to-do", "passed", "failed"]},
+    "ranOn": {"type": "date", "about": "The day it last ran.", "notFuture": true},
+    "ranIn": {"type": "choice", "about": "The purpose of the environment it ran in.", "values": ["development", "test", "production"]},
+    "result": {"type": "evidence", "about": "The output of that run."}
+  },
+  "rules": [
+    {"id": "retest-after-release", "kind": "compare", "field": "dueBy", "is": "<", "than": {"field": "releaseOn"}, "why": "The retest ends after the new version arrives."},
+    {"id": "retest-late", "kind": "due", "field": "dueBy", "when": {"state": {"not": "passed"}}, "why": "The day to finish this retest has passed."},
+    {"id": "retest-failed", "kind": "forbid", "when": {"state": "failed"}, "why": "This customisation does not work with the new version."},
+    {"id": "ran-in-production", "kind": "forbid", "when": {"ranIn": "production"}, "why": "A test must never run where the real data are."},
+    {"id": "no-result", "kind": "need", "when": {"state": ["passed", "failed"]}, "fields": ["ranOn", "ranIn", "result"], "why": "A result needs the day, the environment and the output."},
+    {"id": "one-release-one-day", "kind": "agree", "by": ["release"], "fields": ["releaseOn"], "why": "Two rows give two days for the same release."},
+    {"id": "customisation-not-retested", "kind": "covered", "register": "customisations", "field": "customisation", "why": "This customisation has no retest for a coming version."}
+  ],
+  "example": [
+    {"id": "rt-1", "customisation": "cust-1", "release": "Example release 2", "releaseOn": "2099-03-01", "vendorSource": {"title": "Example page", "url": "https://example.com/page", "checkedOn": "2026-12-24"}, "dueBy": "2099-02-15", "owner": "Ada Example", "test": "Create an order and read the invoice number", "state": "to-do"}
+  ]
+}
