@@ -94,13 +94,25 @@ async function emailOf(analysisBranch, folder) {
 const createAnswers = ({ filesOf, now }, judging) => async function answersIn(folder, task) {
   const files = await filesOf(folder, task.key);
   const there = (isLocal(task) ? files.here : files.there) ?? [];
-  if (there.length === 0) return { isRead: files.state === 'ok', all: [], strange: [], unclear: [] };
+  const onMain = files.onMain ?? [];
+  if (there.length === 0) return { isRead: files.state === 'ok', all: [], strange: [], unclear: [], onMain };
   const given = await judging(folder, task);
   const read = there.map((file) => ({ ...file, ...(file.text === null ? { approval: null, problems: [] } : approvalIn(file.text, { now: now().getTime() })) }));
   // Of an answer of this person nobody can say whether it is to their own work, when git does not say who they are.
   const isOwn = isAuthorUnknown(given) && read.some(({ approval }) => isSame(approval?.by, given.me));
-  return { isRead: files.state === 'ok' && given.rules.wasRead && !isOwn, ...standing(given, read) };
+  return { isRead: files.state === 'ok' && given.rules.wasRead && !isOwn, onMain, ...standing(given, read) };
 };
+
+/**
+ * Whether the main branch has the yes that `last` is about, and not that it was taken back, or it will not when it is taken back now.
+ * That one file is on the branch of the analysis alone until somebody merges it.
+ */
+function isYesAloneOnMain({ approvals }, last, onMain) {
+  if (!last || !['yes', 'withdrawn'].includes(last.answer)) return false;
+  const merged = (approvals ?? []).filter(({ file }) => onMain.some((name) => file?.endsWith(`/${name}`)));
+  const isTheYes = ({ valid, approval }) => valid && approval.answer === 'yes' && JSON.stringify(approval.subject) === JSON.stringify(last.subject);
+  return merged.some(isTheYes) && (last.answer === 'yes' || !merged.some(({ approval }) => approval === last));
+}
 
 /** The last yes of this person that is on the branch, also when nobody can be asked who they are. */
 const createOwnYes = ({ filesOf, waiting }) => async function ownYes(folder, task, last) {
@@ -138,7 +150,7 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
       const { last, lapsed, notValid } = answerOn(facts);
       const own = await ownYes(folder, task, last);
       const yes = await waiting.yes(folder, task.id);
-      const { strange, unclear } = await answersIn(folder, task);
+      const { strange, unclear, onMain } = await answersIn(folder, task);
       const right = mayApprove(given);
       const person = (account) => ({ name: nameIn(task, account), account: account.accountId, isMe: isSame(account, given.me) });
       return {
@@ -150,6 +162,7 @@ export function createLooking({ digest, filesOf, analysisBranch, mainBranchFile,
         last: last && { answer: last.answer, ...person(last.by), at: last.at, version: last.subject.version, document: last.subject.document, ownWork: last.ownWork, isStated: last.reason === STATED, reason: last.reason === STATED ? null : last.reason ?? null },
         change: last && lapsed ? changeOf({ lapsed, last, found, task, yes, digest }) : null,
         canWithdraw: !held && (facts.approvals === null ? own !== null : last?.answer === 'yes' && !lapsed && (isSame(last.by, given.me) || own !== null)),
+        toMerge: !held && !isLocal(task) && isYesAloneOnMain(facts, last, onMain),
         waits: held ? { reason: JSON.parse(held.text).reason ?? '' } : null,
         isUnknown: open.state !== 'ok' || open.writes.some((one) => one.task === task.id && isAnswerTo(task, one)),
       };

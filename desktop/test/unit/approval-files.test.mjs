@@ -93,6 +93,11 @@ describe('the files of the answers', () => {
       other.git('fetch', '-q');
       const after = await createApprovalFiles(other.given).read(other.folder, '70');
       assert.deepEqual(after.there.map(({ text }) => text), ['one', 'two']);
+      assert.deepEqual(after.onMain, ['1.json'], 'and which of them the main branch has is known');
+      await other.commit('main', { [`${FOLDER}/2.json`]: 'another two' });
+      other.git('push', '-q', 'origin', 'main');
+      other.git('fetch', '-q');
+      assert.deepEqual((await createApprovalFiles(other.given).read(other.folder, '70')).onMain, ['1.json'], 'another file under the same name is not that answer');
     } finally { await other.done(); }
   });
 });

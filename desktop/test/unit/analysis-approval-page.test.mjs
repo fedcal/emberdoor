@@ -231,6 +231,49 @@ describe('after a yes', () => {
     assert.match(s.words(), /The approval no longer counts[\s\S]*It was taken back[\s\S]*I read it wrong[\s\S]*Approve version 1/);
   });
 
+  test('after the merge a withdrawal has to be merged too, and the page says so before it and until it is, in both languages', async () => {
+    const SAID = {
+      en: [/The yes is on the main branch already\. The withdrawal goes on the branch analysis\/70, which has to be merged too/, /The withdrawal is not on the main branch yet\. Merge the branch analysis\/70/],
+      it: [/Il sì è già sul ramo principale\. Il ritiro va sul ramo analysis\/70, e anche quel ramo va unito/, /Il ritiro non è ancora sul ramo principale\. Unisci il ramo analysis\/70/],
+    };
+    for (const [language, [before, until]] of Object.entries(SAID)) {
+      const world = approvalsWorld();
+      await world.approve();
+      const s = await page(world, { language });
+      const isSaid = () => [before, until].map((one) => one.test(s.words()));
+      await s.press('withdraw-approval');
+      assert.deepEqual(isSaid(), [false, false], 'before the merge there is nothing to say');
+      world.onMain = ['1.json'];
+      await s.read();
+      assert.deepEqual(isSaid(), [true, false]);
+      s.type('approval-reason', 'Wrong');
+      world.outcome = 'cancelled';
+      await s.press('send-withdrawal');
+      assert.deepEqual(isSaid(), [false, false], 'as long as it is not sent there is nothing to merge');
+      world.outcome = 'done';
+      await s.press('write-withdrawal');
+      assert.deepEqual(isSaid(), [false, true]);
+      world.onMain = ['1.json', '2.json'];
+      await s.read();
+      assert.deepEqual(isSaid(), [false, false]);
+    }
+  });
+
+  test('the yes to a later version, which the main branch does not have, is taken back without a word about merging', async () => {
+    const world = approvalsWorld();
+    await world.approve();
+    world.save(whole({ changes: withTable({}), risks: 'Newer.' }));
+    await world.approve();
+    world.onMain = ['1.json'];
+    const s = await page(world);
+    await s.press('withdraw-approval');
+    assert.doesNotMatch(s.words(), /has to be merged too/);
+    s.type('approval-reason', 'Wrong');
+    await s.press('send-withdrawal');
+    assert.match(s.words(), /It was taken back/);
+    assert.doesNotMatch(s.words(), /not on the main branch yet/);
+  });
+
   test('one that is not written yet says that the others do not see it, and can be written or dropped', async () => {
     const s = await approved();
     s.world.outcome = 'cancelled';

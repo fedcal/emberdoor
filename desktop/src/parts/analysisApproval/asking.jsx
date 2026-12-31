@@ -99,7 +99,7 @@ function Press({ data: { version, stop, right, isUnknown } }) {
 export function Asking({ data }) {
   return (
     <>
-      {data.canWithdraw && <Withdrawing />}
+      {data.canWithdraw && <Withdrawing data={data} />}
       {data.isRead && data.stop !== 'merged' && <><Version data={data} /><Checks data={data} /><People data={data} /><After data={data} /><Press data={data} /></>}
     </>
   );

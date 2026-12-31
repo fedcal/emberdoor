@@ -1,7 +1,7 @@
 /** A yes that is there and how it is taken back, a no, and an answer that no longer counts, with what changed since (E-17). */
 import { visible } from '../../core/plain.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Button, Code, Difference, Facts, Field, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Difference, Facts, Field, Message, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** A name, or the number of an account that the task has no name for. */
@@ -24,7 +24,7 @@ function About({ last }) {
 }
 
 /** Taking a yes back: a reason first, then the dialog of the system. */
-export function Withdrawing() {
+export function Withdrawing({ data: { toMerge, branch } }) {
   const { t, session, state: { analysisApproval: { isAsking, reason } } } = useInterface();
   if (!isAsking) return <Row><Button id="withdraw-approval" onPress={() => session.askWithdrawal(true)}>{t('analysisApproval.withdraw')}</Button></Row>;
   const isEmpty = reason.trim() === '';
@@ -32,6 +32,7 @@ export function Withdrawing() {
     <Stack>
       <Field name="approval-reason" label={t('analysisApproval.reason')} hint={t('analysisApproval.reason.hint')} required value={reason} onChange={session.writeWithdrawal} />
       <Words>{t('analysisApproval.withdraw.explain')}</Words>
+      {toMerge && <Words>{t('analysisApproval.withdraw.to-merge', { branch })}</Words>}
       {isEmpty && <Words quiet>{t('analysisApproval.reason.first')}</Words>}
       <Row>
         <Button id="send-withdrawal" danger disabled={isEmpty} starts="analysisApproval.withdraw" onPress={session.withdrawApproval}>{t('analysisApproval.withdraw')}</Button>
@@ -41,7 +42,8 @@ export function Withdrawing() {
   );
 }
 
-export function Given({ data: { last, canWithdraw, path } }) {
+export function Given({ data }) {
+  const { last, canWithdraw, path } = data;
   const { t, session } = useInterface();
   return (
     <Section bare level={3} id="approval-given" title={t('analysisApproval.given', { version: last.version })} badge={<Badge tone="success" data={{ approval: 'yes' }}>{t('analysisApproval.is.approved')}</Badge>}>
@@ -50,7 +52,7 @@ export function Given({ data: { last, canWithdraw, path } }) {
       <Words>{t('analysisApproval.given.next')}</Words>
       <Words quiet>{t('analysisApproval.stated')}</Words>
       <Row><Button id="read-approved" onPress={session.readBeforeApproval}>{t('analysisApproval.read-again')}</Button></Row>
-      {canWithdraw ? <Withdrawing /> : <Words quiet>{t('analysisApproval.withdraw.not-you')}</Words>}
+      {canWithdraw ? <Withdrawing data={data} /> : <Words quiet>{t('analysisApproval.withdraw.not-you')}</Words>}
     </Section>
   );
 }
@@ -76,11 +78,12 @@ function Changed({ data: { lapsed, change, isLocal, readAt } }) {
 
 export function Lapsed({ data }) {
   const { t } = useInterface();
-  const { last, lapsed, waits } = data;
+  const { last, lapsed, waits, toMerge, branch } = data;
   return (
     <Section bare level={3} id="approval-lapsed" title={t('analysisApproval.lapsed')} badge={<Badge tone="warning" data={{ approval: lapsed }}>{t('analysisApproval.is.lapsed')}</Badge>}>
       <Words strong>{t(`analysisApproval.lapsed.${lapsed}`)}</Words>
       {lapsed !== 'withdrawn' && <Changed data={data} />}
+      {lapsed === 'withdrawn' && toMerge && <Message id="approval-to-merge" tone="warning">{t('analysisApproval.lapsed.to-merge', { branch })}</Message>}
       {!waits && last && <About last={last} />}
       <Words>{t('analysisApproval.lapsed.work')}</Words>
     </Section>

@@ -4,7 +4,8 @@
  *   read(project, key)    { state: 'ok', there, here }: the answers on the platform's branch, or on the main one after the merge, and those
  *                         on the branch of this computer. Each is `{ number, name, text }`, in the order of the numbers. `text` is null
  *                         for what is not a plain file that can be read, and `number` for a name that is not a number: both are shown,
- *                         and neither counts. Any other `state` is why nobody can say
+ *                         and neither counts. When the main branch has the analysis, `onMain` has the names of
+ *                         those of `there` that it has too, with the same text. Any other `state` is why nobody can say
  *   write(project, { key, seen, make, message, author, at, isLocal })
  *                         one more: `{ ok, commit, number }`. `make(number)` gives its text. For a task that is only here it is a commit
  *                         on the branch of this computer. For any other it is a commit after what the platform has, on no branch at
@@ -57,8 +58,11 @@ function createReader({ git, known }) {
     const there = found.there.get(key) ?? (found.onMain.has(key) ? found.main : null);
     if (!here && !there) return NONE;
     const folder = `${found.prefix}${folderOf(key)}/approvals/`;
-    const [platform, own] = await git.inOwn(project, (tools) => Promise.all([there, here].map((tip) => (tip ? filesAt(tools, tip, folder) : []))));
-    return platform && own ? { state: 'ok', there: platform, here: own } : { state: 'too-many' };
+    const main = found.onMain.has(key) ? found.main : null;
+    const [platform, own, merged] = await git.inOwn(project, (tools) => Promise.all([there, here, main].map((tip) => (tip ? filesAt(tools, tip, folder) : []))));
+    if (!platform || !own || !merged) return { state: 'too-many' };
+    const isMerged = ({ name, text }) => text !== null && merged.some((one) => one.name === name && one.text === text);
+    return { state: 'ok', there: platform, here: own, ...(main && { onMain: platform.filter(isMerged).map(({ name }) => name) }) };
   };
 }
 

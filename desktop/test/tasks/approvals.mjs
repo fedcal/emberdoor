@@ -51,7 +51,7 @@ function portsOf(world, { store, isLocal }) {
       sent: async (_, { commit }) => { if (world.isNoted === false) throw new Error('not noted'); world.sent.push(commit); world.there = [...world.there, world.made.get(commit)]; },
     },
     approvalFiles: {
-      read: async () => ({ state: 'ok', there: [...world.strange, ...listed(world.there)], here: isLocal ? [...world.strange, ...listed(world.here)] : listed(world.here) }),
+      read: async () => ({ state: 'ok', there: [...world.strange, ...listed(world.there)], here: isLocal ? [...world.strange, ...listed(world.here)] : listed(world.here), ...(world.onMain && { onMain: world.onMain }) }),
       /** On the branch of this computer only for a task that is only here; of another one there is just a commit. */
       write: async (_, { make, isLocal: isHere, record, text, seen }) => {
         if (record) { world.records.push({ ...record, text }); return { ok: true, commit: id(50 + world.records.length) }; }
@@ -72,7 +72,7 @@ function portsOf(world, { store, isLocal }) {
 export function approvalsWorld({ task = taskFrom(), approvers = [MARTA], members = [LUCA], writer = LUCAS, text = whole({ changes: withTable({}) }), store = createMemoryStore().store, unread = {} } = {}) {
   const isLocal = task.source.provider === 'local';
   const world = {
-    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
+    task, store, now: new Date(NOW), agreed: true, dialogs: [], me: MARTA, onMain: null, rules: { state: 'read', branch: 'main', commit: id(1), text: rulesText(approvers, members) },
     versions: [{ number: 1, commit: id(1), by: 'Luca', email: writer, at: NOW, text }], there: [], here: [], strange: [], records: [], trial: null, trialFails: false, made: new Map(), openIn: null, unsent: [], relation: 'same', isMerged: false,
     outcome: 'done', looked: 'unknown', open: [], sent: [], fetched: 0, platformTask: task, onAsk: () => {}, onLatest: () => {}, delivery: null, author: () => ({ name: 'Marta Riva', email: 'marta@example.invalid' }), isNoted: true, ...unread,
   };
