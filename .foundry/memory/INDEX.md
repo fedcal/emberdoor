@@ -31,6 +31,16 @@ Retrieval: ask the `emberdoor` MCP server (`memory_search`) for the full text of
 - **fact-0044** · constraint · SubagentStop on Claude Code 2.1.358 receives the handback text; a deny drops it `hooks` `subagents` `claude-code` `measured`
 - **fact-0047** · constraint · A Claude-built product may not offer claude.ai login or hold Claude credentials `legal` `claude` `credentials` `auth`
 - **fact-0240** · constraint · K-02 open: HubSpot MCP scopes untested, so the connector stays read-only `connectors` `hubspot` `M24`
+- **fact-0241** · constraint · What a model alias runs on is published, and differs by provider `models` `alias` `m68`
+- **fact-0242** · constraint · The caller's model parameter wins over an agent's own model field `models` `subagents` `m68`
+- **fact-0243** · constraint · inherit is the spawning agent's model; in a workflow, documented in part `models` `inherit` `workflow` `m68`
+- **fact-0244** · constraint · An effort level a model lacks runs as the highest supported level below it `models` `effort` `m68`
+- **fact-0245** · constraint · PreModelSwitch can deny a requested switch, not one Claude Code makes itself `models` `hooks` `m68`
+- **fact-0246** · constraint · The OpenTelemetry export counts tokens by type and names the subagent `models` `otel` `usage` `m69`
+- **fact-0247** · constraint · The transcript format is internal and may break a script on any release `models` `transcript` `usage` `m69`
+- **fact-0248** · constraint · Switching the model starts a fresh prompt cache; each model has its own `models` `cache` `hooks` `m69`
+- **fact-0249** · constraint · Unsettled: no documented way for a hook to stop a running wave or workflow `models` `budgets` `hooks` `m69`
+- **fact-0250** · constraint · Cache-read and cache-write token counts are exposed by the usage export `models` `cache` `otel` `m69`
 - **fact-0003** · convention · Published contract schemas are never edited; a breaking change adds vN+1 `contracts` `versioning`
 - **fact-0007** · convention · GitHub Actions are pinned by commit SHA, never by moving tag `ci` `security`
 - **fact-0010** · convention · Every plugin's tests run from one glob: plugins/*/test/*.test.mjs `testing` `ci` `hooks`

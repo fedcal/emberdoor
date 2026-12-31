@@ -1,0 +1,24 @@
+{
+  "_README": "What scripts/market-watch.mjs reads each quarter (ROADMAP M91, REQ-MKT-014). Repositories: the ones docs/research/parity/competitors-and-communication.md section 3.1 calls direct competitors. minStars is a proposal, to be changed by the maintainer. ourSentences are compared without case and emphasis.",
+  "v": 1,
+  "minStars": 500,
+  "repositories": [
+    "Dicklesworthstone/destructive_command_guard",
+    "kenryu42/claude-code-safety-net",
+    "Cygnux-Labs/Tracekit",
+    "duriantaco/skylos",
+    "coldteadotai/abide",
+    "karanb192/claude-code-hooks",
+    "me2resh/apexyard",
+    "rulebricks/claude-code-guardrails",
+    "tillmeier/claude-code-guardrails",
+    "steward-kit/steward-kit",
+    "brefledev/claudemd-prove-it"
+  ],
+  "searches": ["claude code guardrails", "claude code hooks", "coding agent guardrails", "claude code safety"],
+  "ourSentences": ["rules applied, not suggested"],
+  "pages": [
+    "https://code.claude.com/docs/en/hooks.md",
+    "https://code.claude.com/docs/en/plugin-evals.md"
+  ]
+}
