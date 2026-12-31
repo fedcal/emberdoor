@@ -6,6 +6,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { guardConfig } from '../lib/profile-guard.mjs';
 import { at, authorizedProject, gate, ledger, permission, planned, project } from './authorization-fixture.mjs';
 
 const COVERED = 'nmap -p 22,443 192.0.2.5';
@@ -253,4 +254,13 @@ test('no secret of the command reaches the record: a password, a cookie, a heade
   assert.equal(ledger(off).length, 6);
   const all = JSON.stringify([...ledger(root), ...ledger(off)]);
   assert.ok(!all.includes(secret) && !all.includes('5f4dcc'), all);
+});
+
+test('a profile cannot turn the gate off, also when an old reason is still in the settings', () => {
+  const wanted = { testAuthorizationGate: { disabled: true, reason: 'from a profile', since: '2026-12-31' } };
+  for (const now of [{}, { testAuthorizationGate: { disabled: false } }, { testAuthorizationGate: { disabled: false, reason: 'was a lab', since: '2026-01-01' } }]) {
+    const { config, withheld } = guardConfig(now, wanted);
+    assert.deepEqual(config, now);
+    assert.match(withheld.join(), /testAuthorizationGate/);
+  }
 });
