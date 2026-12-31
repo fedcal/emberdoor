@@ -1,6 +1,6 @@
 ---
 title: Economia dei token
-description: "Sette meccanismi che riducono il costo di una sessione, in ordine di impatto, ciascuno col codice che lo implementa, e come viene calcolata la stima."
+description: "Sette meccanismi per ridurre il costo di una sessione (risparmio non misurato), ciascuno col codice che lo implementa, e come si calcola la stima."
 sidebar:
   order: 3
 last_reviewed: "2026-12-24"
@@ -8,9 +8,10 @@ last_reviewed: "2026-12-24"
 
 Il controllo dei costi è un problema di ingegneria con leve misurabili, non un atteggiamento.
 Emberdoor ne implementa sette nel codice. Il settimo si limita a ricordare all'agente che cosa fare, e
-questa pagina lo dice.
+questa pagina lo dice. Quanto facciano risparmiare in una sessione vera non è stato misurato: ogni
+cifra qui è una stima.
 
-## I sette meccanismi, in ordine di impatto
+## I sette meccanismi, nell'ordine di impatto che ci aspettiamo
 
 ### 1. Context firewall
 
@@ -24,7 +25,7 @@ con il percorso, un riassunto dentro il budget e le eventuali domande bloccanti.
 
 Il gate è attivo a ogni livello di enforcement tranne `off`: con `warn` nega esattamente come con
 `gate`. Si regola con `handoffSummaryTokenBudget`, non con `enforcement`, quindi un profilo che
-abbassa l'enforcement (come `startup-mvp`) conserva il risparmio più grande.
+abbassa l'enforcement (come `startup-mvp`) conserva quello che ci aspettiamo sia il risparmio più grande.
 
 ### 2. Prima l'indice della memoria
 
@@ -155,7 +156,7 @@ configurazione di questo progetto, mai quanto ti ha fatturato Anthropic.
 
 ## Quanto aggiunge Emberdoor stesso, rispetto a un budget
 
-I meccanismi qui sopra fanno risparmiare token. Anche i plugin ne costano, e questa è la cifra da leggere prima di abilitarli tutti.
+I meccanismi qui sopra sono pensati per far risparmiare token; il risparmio non è stato misurato. Anche i plugin ne costano, e questa è la cifra da leggere prima di abilitarli tutti.
 
 ```bash
 emberdoor tokens --budget
@@ -236,6 +237,6 @@ grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 
 ## Dove va davvero il costo
 
-Prima di ottimizzare, controlla l'ordine. In una tipica sessione Emberdoor la classifica è: che cosa
+Prima di ottimizzare, controlla l'ordine. La classifica che ci aspettiamo in una sessione Emberdoor, non misurata, è: che cosa
 restituiscono i subagenti, che cosa è residente all'avvio della sessione, quale modello ha eseguito
 quale compito, e solo dopo tutto il resto. I primi tre hanno un meccanismo dietro.

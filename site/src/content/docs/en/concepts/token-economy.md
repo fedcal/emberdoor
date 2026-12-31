@@ -1,15 +1,16 @@
 ---
 title: Token economy
-description: "Seven mechanisms that reduce what a session costs, in order of impact, each with the code behind it, and how the estimate is computed."
+description: "Seven mechanisms built to reduce what a session costs (the saving has not been measured), each with the code behind it, and how the estimate is computed."
 sidebar:
   order: 3
 last_reviewed: "2026-12-24"
 ---
 
 Cost control is an engineering problem with measurable levers, not an attitude. Emberdoor implements
-seven of them in code. The seventh only reminds the agent, and this page says so.
+seven of them in code. The seventh only reminds the agent, and this page says so. How much they save in
+a real session has not been measured: every figure here is an estimate.
 
-## The seven mechanisms, in order of impact
+## The seven mechanisms, in the order of impact we expect
 
 ### 1. Context firewall
 
@@ -23,7 +24,7 @@ the path, a summary within budget, and any blocking question.
 
 The gate is active at every enforcement level except `off` — it denies at `warn` exactly as it does
 at `gate`. It is tuned with `handoffSummaryTokenBudget`, not with `enforcement`, so a profile that
-lowers enforcement (such as `startup-mvp`) keeps the largest saving.
+lowers enforcement (such as `startup-mvp`) keeps what we expect to be the largest saving.
 
 ### 2. Index-first memory
 
@@ -149,7 +150,7 @@ project's configuration costs, never what Anthropic billed you.
 
 ## What Emberdoor itself adds, against a budget
 
-The mechanisms above save tokens. The plugins also cost some, and this is the figure to read before you enable them all.
+The mechanisms above are built to save tokens; the saving has not been measured. The plugins also cost some, and this is the figure to read before you enable them all.
 
 ```bash
 emberdoor tokens --budget
@@ -229,6 +230,6 @@ grep -c '"kind":"subagent_return"' .emberdoor/metrics/events.jsonl
 
 ## Where the cost actually goes
 
-Before optimising, check the order. In a typical Emberdoor session the ranking is: what subagents
+Before optimising, check the order. The ranking we expect in an Emberdoor session, not measured, is: what subagents
 return, what is resident at session start, which model ran which task, and only then everything
 else. The first three are the ones with mechanisms behind them.
