@@ -187,53 +187,60 @@ descriptions of `emberdoor-core`, `emberdoor-dev` and `emberdoor-quality` were s
 plugins still have the long ones. **Whether Claude still chooses the right agent or skill was not measured with a model**:
 the [close pairs were compared by their words](https://github.com/fedcal/emberdoor/blob/main/docs/reviews/2026-12-31-short-descriptions.md), which does not show what a model chooses.
 
-**The cost of each plugin**, in tokens per session, so that you can enable only what you use:
+**The cost of each plugin**, so that you can enable only what you use, in the [two terms Claude Code shows](https://code.claude.com/docs/en/plugins/measure)
+for a plugin of its marketplace. *Every turn* is there whether or not you use the plugin; Claude Code highlights it from 2,000
+tokens up. *When invoked* is what one skill or agent adds when it is used, from the smallest to the largest of that plugin:
 
-| Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
-|---|---:|---:|
-| `emberdoor-business` | 3,801 | 3,024 |
-| `emberdoor-pmo` | 3,694 | 2,819 |
-| `emberdoor-growth` | 3,300 | 2,756 |
-| `emberdoor-dev` | 3,371 | 2,488 |
-| `emberdoor-legal` | 2,583 | 2,103 |
-| `emberdoor-research` | 2,323 | 1,893 |
-| `emberdoor-economics` | 2,001 | 1,575 |
-| `emberdoor-data` | 1,987 | 1,571 |
-| `emberdoor-ai` | 1,568 | 1,187 |
-| `emberdoor-oss` | 1,373 | 1,059 |
-| `emberdoor-marketing` | 1,264 | 1,053 |
-| `emberdoor-ops` | 1,273 | 979 |
-| `emberdoor-core` | 961 | 716 |
-| `emberdoor-assurance` | 797 | 659 |
-| `emberdoor-people` | 823 | 639 |
-| `emberdoor-security` | 782 | 626 |
-| `emberdoor-risk` | 698 | 559 |
-| `emberdoor-quality` | 707 | 538 |
-| `emberdoor-accounting` | 496 | 412 |
-| `emberdoor-procurement` | 522 | 400 |
-| `emberdoor-sustainability` | 455 | 362 |
-| `emberdoor-workflow` | 452 | 358 |
-| `emberdoor-sales` | 349 | 298 |
-| `emberdoor-support` | 336 | 285 |
-| `emberdoor-infra` | 369 | 281 |
-| `emberdoor-mobile` | 329 | 260 |
-| `emberdoor-platforms` | 325 | 256 |
-| `emberdoor-deals` | 255 | 214 |
-| `emberdoor-tax` | 244 | 194 |
-| `emberdoor-service` | 193 | 166 |
-| `emberdoor-office` | 183 | 152 |
-| `emberdoor-graph` | 182 | 142 |
-| `emberdoor-games` | 179 | 141 |
-| `emberdoor-standards` | 171 | 138 |
-| `emberdoor-delivery` | 176 | 137 |
-| **All 35 plugins** | **38,522** | **30,440** |
+| Plugin | Every turn, Claude Code's estimate | When invoked, each, Claude Code's estimate | Every turn, `emberdoor tokens --budget` |
+|---|---:|---:|---:|
+| `emberdoor-business` | 3,801 | 450 to 6,300 | 3,024 |
+| `emberdoor-pmo` | 3,694 | 2,100 to 6,500 | 2,819 |
+| `emberdoor-growth` | 3,300 | 2,200 to 11,700 | 2,756 |
+| `emberdoor-dev` | 3,372 | 610 to 7,800 | 2,488 |
+| `emberdoor-legal` | 2,583 | 440 to 6,100 | 2,103 |
+| `emberdoor-research` | 2,323 | 370 to 5,800 | 1,893 |
+| `emberdoor-economics` | 2,001 | 420 to 6,900 | 1,575 |
+| `emberdoor-data` | 1,987 | 830 to 5,300 | 1,571 |
+| `emberdoor-ai` | 1,568 | 3,700 to 6,000 | 1,187 |
+| `emberdoor-oss` | 1,373 | 3,400 to 7,200 | 1,059 |
+| `emberdoor-marketing` | 1,264 | 450 to 1,400 | 1,053 |
+| `emberdoor-ops` | 1,273 | 4,000 to 7,600 | 979 |
+| `emberdoor-core` | 961 | 740 to 3,200 | 716 |
+| `emberdoor-assurance` | 797 | 470 to 1,100 | 659 |
+| `emberdoor-people` | 823 | 560 to 1,900 | 639 |
+| `emberdoor-security` | 782 | 430 to 2,100 | 626 |
+| `emberdoor-risk` | 698 | 450 to 1,100 | 559 |
+| `emberdoor-quality` | 707 | 3,700 to 7,300 | 538 |
+| `emberdoor-accounting` | 496 | 440 to 2,200 | 412 |
+| `emberdoor-procurement` | 522 | 690 to 1,200 | 400 |
+| `emberdoor-sustainability` | 455 | 420 to 820 | 362 |
+| `emberdoor-workflow` | 452 | 580 to 1,400 | 358 |
+| `emberdoor-sales` | 349 | 500 to 890 | 298 |
+| `emberdoor-support` | 336 | 570 to 1,000 | 285 |
+| `emberdoor-infra` | 369 | 1,100 to 1,300 | 281 |
+| `emberdoor-mobile` | 329 | 850 to 890 | 260 |
+| `emberdoor-platforms` | 325 | 490 to 570 | 256 |
+| `emberdoor-deals` | 255 | 450 to 1,600 | 214 |
+| `emberdoor-tax` | 244 | 500 to 1,700 | 194 |
+| `emberdoor-service` | 193 | 510 to 740 | 166 |
+| `emberdoor-office` | 183 | 1,400 to 1,400 | 152 |
+| `emberdoor-graph` | 182 | 1,500 to 1,500 | 142 |
+| `emberdoor-games` | 179 | 1,600 to 1,600 | 141 |
+| `emberdoor-standards` | 171 | 1,300 to 1,300 | 138 |
+| `emberdoor-delivery` | 176 | 1,200 to 1,200 | 137 |
+| **All 35 plugins** | **38,523** | 370 to 11,700 | **30,440** |
 
-*Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
+*Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first two columns are the `Always-on` line and the `on-invoke` figures of
 `claude --plugin-dir <path>/plugins/<name> plugin details <name>`, run from an empty folder: in a folder where the plugin is
-already enabled the command can read the installed copy instead; the second is names, `description` and `when_to_use` at four
-characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
+already enabled the command can read the installed copy instead; the last is names, `description` and `when_to_use` at four
+characters per token. All are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. Every figure of the first column was read on 2026-12-31.
+once it passes 1% of the model's context window. MCP tool names and schemas are in no column.
+[`scripts/measure-plugin-cost.mjs`](https://github.com/fedcal/emberdoor/blob/main/scripts/measure-plugin-cost.mjs) reads them all in one run, on 2026-12-31, and a test keeps this table equal to its file.
+
+*The two estimates differ.* They cover the same text, and Claude Code's comes out 27% higher in total, from 16% to 36% by
+plugin. We count four characters per token; its documentation does not say how it counts, so we cannot say which is
+nearer to the tokens billed. Our ceiling of 5,000 is compared with our figure, and both are over it.
 
 ## What is recorded
 

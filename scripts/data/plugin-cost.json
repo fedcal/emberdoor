@@ -1,0 +1,501 @@
+{
+ "about": "Estimates of Claude Code, read by scripts/measure-plugin-cost.mjs. everyTurn: its Always-on figure. whenInvoked: its rounded on-invoke figure of each skill and agent. ours: names and descriptions at four characters per token. Not the tokens billed for a session.",
+ "measuredOn": "2026-12-31",
+ "claudeCode": "2.1.358",
+ "platform": "darwin",
+ "plugins": {
+  "emberdoor-accounting": {
+   "everyTurn": 496,
+   "whenInvoked": {
+    "close-period": 1600,
+    "keep-journal": 2200,
+    "ledger-preparer": 470,
+    "close-controller": 440
+   },
+   "ours": 412
+  },
+  "emberdoor-ai": {
+   "everyTurn": 1568,
+   "whenInvoked": {
+    "design-agent-tools": 4200,
+    "harden-prompt": 3700,
+    "build-rag-pipeline": 4300,
+    "build-eval-suite": 4200,
+    "agent-architect": 5500,
+    "prompt-engineer": 5100,
+    "rag-engineer": 6000,
+    "llm-evaluator": 5500
+   },
+   "ours": 1187
+  },
+  "emberdoor-assurance": {
+   "everyTurn": 797,
+   "whenInvoked": {
+    "prepare-audit-file": 1100,
+    "test-controls": 970,
+    "plan-internal-audit": 920,
+    "audit-file-preparer": 470,
+    "internal-audit-analyst": 540,
+    "controls-tester": 480
+   },
+   "ours": 659
+  },
+  "emberdoor-business": {
+   "everyTurn": 3801,
+   "whenInvoked": {
+    "check-change-message": 450,
+    "frame-strategy": 2400,
+    "review-decisions": 3200,
+    "compute-metrics": 670,
+    "deliberate-decision": 970,
+    "track-benefits": 970,
+    "grade-evidence": 2800,
+    "design-role-fleet": 3300,
+    "audit-agent-fleet": 3900,
+    "map-process": 1500,
+    "set-objectives": 840,
+    "set-decision-rights": 450,
+    "plan-combination": 630,
+    "run-premortem": 730,
+    "review-portfolio": 530,
+    "strategy-analyst": 490,
+    "process-analyst": 460,
+    "integration-planner": 860,
+    "decision-steward": 5800,
+    "programme-assurer": 1200,
+    "evidence-grader": 5900,
+    "fleet-architect": 6300
+   },
+   "ours": 3024
+  },
+  "emberdoor-core": {
+   "everyTurn": 961,
+   "whenInvoked": {
+    "audit-agent-surface": 3200,
+    "request-sign-off": 740,
+    "emberdoor-init": 2000,
+    "memory": 1900,
+    "handoff": 920,
+    "contracts": 1600,
+    "runbook": 740,
+    "diagnose-session": 3200,
+    "orchestrate": 2300,
+    "token-budget": 1900,
+    "context-broker": 1800,
+    "memory-curator": 2100,
+    "runbook-author": 1600,
+    "emberdoor-orchestrator": 3100
+   },
+   "ours": 716
+  },
+  "emberdoor-data": {
+   "everyTurn": 1987,
+   "whenInvoked": {
+    "evaluate-model": 3900,
+    "explore-dataset": 3800,
+    "productionise-notebook": 4000,
+    "run-experiment": 830,
+    "train-model": 3700,
+    "model-evaluator": 4600,
+    "data-analyst": 5300,
+    "ml-engineer": 4700,
+    "mlops-engineer": 5100
+   },
+   "ours": 1571
+  },
+  "emberdoor-deals": {
+   "everyTurn": 255,
+   "whenInvoked": {
+    "build-data-room": 1600,
+    "transaction-coordinator": 450
+   },
+   "ours": 214
+  },
+  "emberdoor-delivery": {
+   "everyTurn": 176,
+   "whenInvoked": {
+    "check-delivery": 1200
+   },
+   "ours": 137
+  },
+  "emberdoor-dev": {
+   "everyTurn": 3372,
+   "whenInvoked": {
+    "threat-model": 4600,
+    "find-existing-code": 3200,
+    "evolve-schema": 4500,
+    "audit-accessibility": 6100,
+    "python-service": 3700,
+    "choose-pattern": 2700,
+    "ux-review": 5800,
+    "keep-technology-registers": 950,
+    "write-adr": 3500,
+    "check-rendered-page": 3300,
+    "harden-headers": 5600,
+    "design-typography": 2900,
+    "optimise-query": 4900,
+    "design-tokens": 6700,
+    "design-api-contract": 5700,
+    "api-deprecation": 4700,
+    "angular-component": 4500,
+    "design-controls": 2900,
+    "design-palette": 3300,
+    "design-direction": 3000,
+    "write-migration": 5200,
+    "design-mobile-first": 2500,
+    "apply-visual-style": 1900,
+    "secret-hygiene": 5200,
+    "spring-endpoint": 4700,
+    "security-review": 5000,
+    "decompose-service": 4000,
+    "migration-engineer": 6300,
+    "persistence-engineer": 5400,
+    "security-architect": 6100,
+    "fastapi-engineer": 5600,
+    "integration-architect": 6400,
+    "database-architect": 7800,
+    "react-next-engineer": 1100,
+    "landscape-architect": 610,
+    "accessibility-engineer": 7100,
+    "service-versioning-engineer": 7100,
+    "identity-engineer": 6900,
+    "angular-engineer": 5800,
+    "supply-chain-guardian": 6700,
+    "domain-modeler": 5800,
+    "solution-architect": 5000,
+    "python-engineer": 5700,
+    "typescript-engineer": 4300,
+    "frontend-performance-engineer": 6000,
+    "spring-engineer": 6300,
+    "appsec-reviewer": 6500,
+    "ux-architect": 6600,
+    "protocol-engineer": 5800
+   },
+   "ours": 2488
+  },
+  "emberdoor-economics": {
+   "everyTurn": 2001,
+   "whenInvoked": {
+    "review-cost-base": 420,
+    "ai-spend-report": 3600,
+    "budget-tracking": 3900,
+    "cash-forecast": 2000,
+    "estimate-project": 3800,
+    "tco-model": 3000,
+    "business-plan": 4000,
+    "funding-analyst": 6900,
+    "finops-analyst": 5100,
+    "business-case-analyst": 5200,
+    "cost-engineer": 5000,
+    "treasury-analyst": 490,
+    "ai-cost-controller": 5800
+   },
+   "ours": 1575
+  },
+  "emberdoor-games": {
+   "everyTurn": 179,
+   "whenInvoked": {
+    "verify-game": 1600
+   },
+   "ours": 141
+  },
+  "emberdoor-graph": {
+   "everyTurn": 182,
+   "whenInvoked": {
+    "query-project-graph": 1500
+   },
+   "ours": 142
+  },
+  "emberdoor-growth": {
+   "everyTurn": 3300,
+   "whenInvoked": {
+    "audit-personal-brand": 9100,
+    "plan-launch": 6200,
+    "position-project": 7600,
+    "check-claim-sources": 2200,
+    "prepare-fundraise": 8000,
+    "build-audience": 9300,
+    "find-collaborators": 10700,
+    "fundraising-strategist": 11700,
+    "collaborator-scout": 11300,
+    "launch-strategist": 11200,
+    "audience-builder": 10000,
+    "positioning-strategist": 11200,
+    "personal-brand-strategist": 10100
+   },
+   "ours": 2756
+  },
+  "emberdoor-infra": {
+   "everyTurn": 369,
+   "whenInvoked": {
+    "audit-linux-host": 1100,
+    "prove-backups": 1300
+   },
+   "ours": 281
+  },
+  "emberdoor-legal": {
+   "everyTurn": 2583,
+   "whenInvoked": {
+    "privacy-review": 2700,
+    "accessibility-statement": 3000,
+    "compliance-scan": 2600,
+    "entity-register": 1300,
+    "licence-audit": 3200,
+    "keep-contracts": 970,
+    "review-contract": 1200,
+    "entity-records-preparer": 440,
+    "contract-reviewer": 490,
+    "privacy-engineer": 5200,
+    "licence-analyst": 5500,
+    "compliance-engine": 6100,
+    "accessibility-compliance-analyst": 4700,
+    "ai-governance-analyst": 5200
+   },
+   "ours": 2103
+  },
+  "emberdoor-marketing": {
+   "everyTurn": 1264,
+   "whenInvoked": {
+    "prepare-post": 1400,
+    "design-image-set": 800,
+    "prepare-video": 990,
+    "content-editor": 450,
+    "search-analyst": 760,
+    "social-manager": 1000,
+    "communications-lead": 700,
+    "tracking-architect": 930,
+    "marketing-planner": 750,
+    "media-analyst": 880
+   },
+   "ours": 1053
+  },
+  "emberdoor-mobile": {
+   "everyTurn": 329,
+   "whenInvoked": {
+    "check-mobile": 890,
+    "mobile-engineer": 850
+   },
+   "ours": 260
+  },
+  "emberdoor-office": {
+   "everyTurn": 183,
+   "whenInvoked": {
+    "office": 1400
+   },
+   "ours": 152
+  },
+  "emberdoor-ops": {
+   "everyTurn": 1273,
+   "whenInvoked": {
+    "containerise": 4000,
+    "provision-environment": 5200,
+    "release": 4200,
+    "deploy-strategy": 4000,
+    "scaffold-pipeline": 5200,
+    "release-engineer": 5900,
+    "pipeline-engineer": 6000,
+    "container-engineer": 5800,
+    "cloud-architect": 5800,
+    "iac-engineer": 6300,
+    "kubernetes-engineer": 7600
+   },
+   "ours": 979
+  },
+  "emberdoor-oss": {
+   "everyTurn": 1373,
+   "whenInvoked": {
+    "security-advisory": 5100,
+    "bootstrap-oss": 3800,
+    "version-bump": 3400,
+    "rfc": 3400,
+    "triage-inbox": 3400,
+    "governance-architect": 7200,
+    "issue-triager": 6000,
+    "release-communicator": 6100,
+    "community-manager": 6100
+   },
+   "ours": 1059
+  },
+  "emberdoor-people": {
+   "everyTurn": 823,
+   "whenInvoked": {
+    "plan-capacity": 1900,
+    "review-access": 890,
+    "check-hiring": 860,
+    "plan-learning": 620,
+    "capability-planner": 560
+   },
+   "ours": 639
+  },
+  "emberdoor-platforms": {
+   "everyTurn": 325,
+   "whenInvoked": {
+    "record-platform": 570,
+    "platform-fit-analyst": 510,
+    "platform-configuration-engineer": 490
+   },
+   "ours": 256
+  },
+  "emberdoor-pmo": {
+   "everyTurn": 3694,
+   "whenInvoked": {
+    "run-retrospective": 2400,
+    "sync-tracker": 2600,
+    "roadmap": 3700,
+    "forecast-delivery": 2100,
+    "jira-setup": 3300,
+    "slack-workflow": 2700,
+    "write-requirements": 4600,
+    "github-setup": 4600,
+    "risk-review": 4800,
+    "status-report": 4100,
+    "groom-backlog": 4300,
+    "run-sprint": 2600,
+    "flow-analyst": 3400,
+    "requirements-analyst": 5800,
+    "github-operator": 6500,
+    "risk-manager": 6200,
+    "tracker-operator": 3900,
+    "scrum-facilitator": 3600,
+    "delivery-reporter": 5300,
+    "slack-operator": 3500,
+    "roadmap-planner": 5300,
+    "backlog-manager": 5100
+   },
+   "ours": 2819
+  },
+  "emberdoor-procurement": {
+   "everyTurn": 522,
+   "whenInvoked": {
+    "keep-vendors": 1200,
+    "run-sourcing-event": 690,
+    "sourcing-analyst": 850
+   },
+   "ours": 400
+  },
+  "emberdoor-quality": {
+   "everyTurn": 707,
+   "whenInvoked": {
+    "postmortem": 4600,
+    "quarantine-flaky": 4700,
+    "test-plan": 3700,
+    "define-slo": 4400,
+    "perf-budget": 5400,
+    "contract-tester": 6100,
+    "performance-engineer": 6500,
+    "test-strategist": 6700,
+    "e2e-engineer": 6400,
+    "sre-planner": 7300,
+    "observability-engineer": 6500
+   },
+   "ours": 538
+  },
+  "emberdoor-research": {
+   "everyTurn": 2323,
+   "whenInvoked": {
+    "docs-site": 4400,
+    "evaluate-technology": 4400,
+    "report-survey": 600,
+    "synthesise-interviews": 700,
+    "api-reference": 4000,
+    "write-policy-brief": 560,
+    "research-domain": 4500,
+    "technology-roadmap": 370,
+    "write-readme": 3700,
+    "technical-writer": 4600,
+    "docs-architect": 5800,
+    "technology-strategist": 480,
+    "domain-researcher": 5200,
+    "tech-scout": 5500,
+    "evidence-verifier": 5100
+   },
+   "ours": 1893
+  },
+  "emberdoor-risk": {
+   "everyTurn": 698,
+   "whenInvoked": {
+    "enterprise-risk-register": 1100,
+    "plan-continuity": 900,
+    "map-obligations": 1000,
+    "obligations-analyst": 460,
+    "resilience-planner": 450
+   },
+   "ours": 559
+  },
+  "emberdoor-sales": {
+   "everyTurn": 349,
+   "whenInvoked": {
+    "check-promotions": 850,
+    "revenue-analyst": 500,
+    "pricing-analyst": 890
+   },
+   "ours": 298
+  },
+  "emberdoor-security": {
+   "everyTurn": 782,
+   "whenInvoked": {
+    "triage-vulnerabilities": 1700,
+    "record-incident": 2100,
+    "authorise-security-test": 1600,
+    "triage-alerts": 810,
+    "alert-triager": 430
+   },
+   "ours": 626
+  },
+  "emberdoor-service": {
+   "everyTurn": 193,
+   "whenInvoked": {
+    "transition-to-run": 740,
+    "service-manager": 510
+   },
+   "ours": 166
+  },
+  "emberdoor-standards": {
+   "everyTurn": 171,
+   "whenInvoked": {
+    "check-editions": 1300
+   },
+   "ours": 138
+  },
+  "emberdoor-support": {
+   "everyTurn": 336,
+   "whenInvoked": {
+    "report-experience": 570,
+    "support-analyst": 1000,
+    "journey-designer": 820
+   },
+   "ours": 285
+  },
+  "emberdoor-sustainability": {
+   "everyTurn": 455,
+   "whenInvoked": {
+    "set-sustainability-targets": 420,
+    "inventory-emissions": 550,
+    "sustainability-analyst": 820
+   },
+   "ours": 362
+  },
+  "emberdoor-tax": {
+   "everyTurn": 244,
+   "whenInvoked": {
+    "prepare-tax-questions": 1700,
+    "tax-position-analyst": 500
+   },
+   "ours": 194
+  },
+  "emberdoor-workflow": {
+   "everyTurn": 452,
+   "whenInvoked": {
+    "test-first": 580,
+    "debug-root-cause": 720,
+    "finish-branch": 730,
+    "receive-review": 800,
+    "request-review": 630,
+    "shape-change": 940,
+    "write-plan": 780,
+    "code-reviewer": 1400
+   },
+   "ours": 358
+  }
+ }
+}

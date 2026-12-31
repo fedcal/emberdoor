@@ -133,7 +133,9 @@ Il conteggio dei test è stato misurato il 2026-12-31 (macOS, Node v26.13.1, 545
 
 ## Quanto costa in token
 
-`emberdoor tokens --budget` stampa quanto aggiunge Emberdoor stesso. Il 2026-12-31, con **tutti i 35 plugin** abilitati, nomi, descrizioni e testo di avvio fanno circa 30.500 token per sessione, oltre il tetto di 5.000 che il progetto si è dato. Con il solo `emberdoor-core` sono circa 800: abilita solo i plugin che usi. Un prompt che non riguarda nessun fatto registrato ne aggiunge circa altri 131 (media di 20 prompt fissi sui 45 fatti di questo repository; tetto 150). Sono stime a quattro caratteri per token; i token fatturati di una sessione reale non sono stati misurati. Il [costo di ogni plugin](https://emberdoor.federicocalo.dev/it/concepts/token-economy/#quanto-aggiunge-emberdoor-stesso-rispetto-a-un-budget) è accanto alla stima di Claude Code.
+Secondo la stima di Claude Code (2.1.358, letta il 2026-12-31), **tutti i 35 plugin** insieme aggiungono **38.523 token a ogni turno**, e una skill o un agente ne aggiunge da 370 a 11.700 quando è usato. Sono i due termini che mostra il suo marketplace.
+
+`emberdoor tokens --budget` stampa la nostra stima di quanto aggiunge Emberdoor stesso. Il 2026-12-31, con tutti i plugin abilitati, nomi, descrizioni e testo di avvio fanno circa 30.500 token per sessione, oltre il tetto di 5.000 che il progetto si è dato. Con il solo `emberdoor-core` sono circa 800: abilita solo i plugin che usi. Un prompt che non riguarda nessun fatto registrato ne aggiunge circa altri 131 (media di 20 prompt fissi sui 45 fatti di questo repository; tetto 150). Sono stime a quattro caratteri per token; i token fatturati di una sessione reale non sono stati misurati. Il [costo di ogni plugin](https://emberdoor.federicocalo.dev/it/concepts/token-economy/#quanto-aggiunge-emberdoor-stesso-rispetto-a-un-budget) è elencato in tutte e due le stime, che sono diverse: la pagina dice di quanto.
 
 ## Requisiti
 

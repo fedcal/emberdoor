@@ -193,53 +193,60 @@ circa 3.740; il testo intero è passato nel corpo di ogni file, che si legge sol
 usata. Gli altri plugin hanno ancora quelle lunghe. **Se Claude sceglie ancora l'agente o la skill giusta non è stato
 misurato con un modello**: le [coppie vicine sono state confrontate sulle parole](https://github.com/fedcal/emberdoor/blob/main/docs/reviews/2026-12-31-short-descriptions.md), e questo non mostra che cosa sceglie un modello.
 
-**Il costo di ogni plugin**, in token per sessione, così puoi abilitare solo quelli che usi:
+**Il costo di ogni plugin**, così puoi abilitare solo quelli che usi, nei [due termini che Claude Code mostra](https://code.claude.com/docs/en/plugins/measure)
+per un plugin del suo marketplace. *A ogni turno* c'è sempre, che tu usi il plugin o no; Claude Code lo evidenzia da 2.000
+token in su. *Quando è usato* è quanto aggiunge una skill o un agente quando entra in gioco, dal più piccolo al più grande di quel plugin:
 
-| Plugin | Stima di Claude Code | `emberdoor tokens --budget` |
-|---|---:|---:|
-| `emberdoor-business` | 3.801 | 3.024 |
-| `emberdoor-pmo` | 3.694 | 2.819 |
-| `emberdoor-growth` | 3.300 | 2.756 |
-| `emberdoor-dev` | 3.371 | 2.488 |
-| `emberdoor-legal` | 2.583 | 2.103 |
-| `emberdoor-research` | 2.323 | 1.893 |
-| `emberdoor-economics` | 2.001 | 1.575 |
-| `emberdoor-data` | 1.987 | 1.571 |
-| `emberdoor-ai` | 1.568 | 1.187 |
-| `emberdoor-oss` | 1.373 | 1.059 |
-| `emberdoor-marketing` | 1.264 | 1.053 |
-| `emberdoor-ops` | 1.273 | 979 |
-| `emberdoor-core` | 961 | 716 |
-| `emberdoor-assurance` | 797 | 659 |
-| `emberdoor-people` | 823 | 639 |
-| `emberdoor-security` | 782 | 626 |
-| `emberdoor-risk` | 698 | 559 |
-| `emberdoor-quality` | 707 | 538 |
-| `emberdoor-accounting` | 496 | 412 |
-| `emberdoor-procurement` | 522 | 400 |
-| `emberdoor-sustainability` | 455 | 362 |
-| `emberdoor-workflow` | 452 | 358 |
-| `emberdoor-sales` | 349 | 298 |
-| `emberdoor-support` | 336 | 285 |
-| `emberdoor-infra` | 369 | 281 |
-| `emberdoor-mobile` | 329 | 260 |
-| `emberdoor-platforms` | 325 | 256 |
-| `emberdoor-deals` | 255 | 214 |
-| `emberdoor-tax` | 244 | 194 |
-| `emberdoor-service` | 193 | 166 |
-| `emberdoor-office` | 183 | 152 |
-| `emberdoor-graph` | 182 | 142 |
-| `emberdoor-games` | 179 | 141 |
-| `emberdoor-standards` | 171 | 138 |
-| `emberdoor-delivery` | 176 | 137 |
-| **Tutti i 35 plugin** | **38.522** | **30.440** |
+| Plugin | A ogni turno, stima di Claude Code | Quando è usato, ciascuno, stima di Claude Code | A ogni turno, `emberdoor tokens --budget` |
+|---|---:|---:|---:|
+| `emberdoor-business` | 3.801 | 450 a 6.300 | 3.024 |
+| `emberdoor-pmo` | 3.694 | 2.100 a 6.500 | 2.819 |
+| `emberdoor-growth` | 3.300 | 2.200 a 11.700 | 2.756 |
+| `emberdoor-dev` | 3.372 | 610 a 7.800 | 2.488 |
+| `emberdoor-legal` | 2.583 | 440 a 6.100 | 2.103 |
+| `emberdoor-research` | 2.323 | 370 a 5.800 | 1.893 |
+| `emberdoor-economics` | 2.001 | 420 a 6.900 | 1.575 |
+| `emberdoor-data` | 1.987 | 830 a 5.300 | 1.571 |
+| `emberdoor-ai` | 1.568 | 3.700 a 6.000 | 1.187 |
+| `emberdoor-oss` | 1.373 | 3.400 a 7.200 | 1.059 |
+| `emberdoor-marketing` | 1.264 | 450 a 1.400 | 1.053 |
+| `emberdoor-ops` | 1.273 | 4.000 a 7.600 | 979 |
+| `emberdoor-core` | 961 | 740 a 3.200 | 716 |
+| `emberdoor-assurance` | 797 | 470 a 1.100 | 659 |
+| `emberdoor-people` | 823 | 560 a 1.900 | 639 |
+| `emberdoor-security` | 782 | 430 a 2.100 | 626 |
+| `emberdoor-risk` | 698 | 450 a 1.100 | 559 |
+| `emberdoor-quality` | 707 | 3.700 a 7.300 | 538 |
+| `emberdoor-accounting` | 496 | 440 a 2.200 | 412 |
+| `emberdoor-procurement` | 522 | 690 a 1.200 | 400 |
+| `emberdoor-sustainability` | 455 | 420 a 820 | 362 |
+| `emberdoor-workflow` | 452 | 580 a 1.400 | 358 |
+| `emberdoor-sales` | 349 | 500 a 890 | 298 |
+| `emberdoor-support` | 336 | 570 a 1.000 | 285 |
+| `emberdoor-infra` | 369 | 1.100 a 1.300 | 281 |
+| `emberdoor-mobile` | 329 | 850 a 890 | 260 |
+| `emberdoor-platforms` | 325 | 490 a 570 | 256 |
+| `emberdoor-deals` | 255 | 450 a 1.600 | 214 |
+| `emberdoor-tax` | 244 | 500 a 1.700 | 194 |
+| `emberdoor-service` | 193 | 510 a 740 | 166 |
+| `emberdoor-office` | 183 | 1.400 a 1.400 | 152 |
+| `emberdoor-graph` | 182 | 1.500 a 1.500 | 142 |
+| `emberdoor-games` | 179 | 1.600 a 1.600 | 141 |
+| `emberdoor-standards` | 171 | 1.300 a 1.300 | 138 |
+| `emberdoor-delivery` | 176 | 1.200 a 1.200 | 137 |
+| **Tutti i 35 plugin** | **38.523** | 370 a 11.700 | **30.440** |
 
-*Metodo.* 2026-12-31, Emberdoor 0.3.10 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+*Metodo.* 2026-12-31, Emberdoor 0.3.10 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. Le prime due colonne sono la riga `Always-on` e le cifre `on-invoke` di
 `claude --plugin-dir <percorso>/plugins/<nome> plugin details <nome>`, eseguita da una cartella vuota: dove il plugin è già
-abilitato il comando può leggere la copia installata; la seconda conta nomi, `description` e `when_to_use` a quattro
-caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
+abilitato il comando può leggere la copia installata; l'ultima conta nomi, `description` e `when_to_use` a quattro
+caratteri per token. Sono tutte **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. Tutte le cifre della prima colonna sono state lette il 2026-12-31.
+quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna colonna.
+[`scripts/measure-plugin-cost.mjs`](https://github.com/fedcal/emberdoor/blob/main/scripts/measure-plugin-cost.mjs) le legge tutte in una volta, il 2026-12-31, e un test tiene questa tabella uguale al suo file.
+
+*Le due stime sono diverse.* Riguardano lo stesso testo, e quella di Claude Code è più alta del 27% in totale, dal 16% al 36% secondo
+il plugin. Noi contiamo quattro caratteri per token; la sua documentazione non dice come conta, quindi non possiamo dire quale
+sia più vicina ai token fatturati. Il nostro tetto di 5.000 si confronta con la nostra cifra, e tutte e due lo superano.
 
 ## Che cosa viene registrato
 
