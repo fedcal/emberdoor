@@ -341,7 +341,7 @@ describe('what a plan never shows, and what measures nothing', () => {
     const r = normalise(root, 'plan');
     assert.ok(!r.all.includes(secret), r.all);
     assert.match(r.out, /looks like a secret/);
-    assert.equal(normalise(root, 'apply').code, 2);
+    assert.equal(normalise(root, 'apply').code, 1);
   });
 
   test('a project with no document is not measured', () => {

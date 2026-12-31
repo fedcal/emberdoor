@@ -10,6 +10,9 @@ import { HTML_PRE, MARKUP_CONVERTERS, MARKUP_TABLES } from './doc-markup.mjs';
 
 export const TABLES = Object.freeze({ restructuredtext: RST_CONSTRUCTS, ...MARKUP_TABLES });
 
+/** A definition, an indented line, a list item, markup or a table row: the reader takes it as a title. */
+const NOT_A_TITLE = /^ {0,3}(\[[^\]]*\]:|\[\^|\d+[.)]\s|<|\|)|^( {4}|\t)/;
+
 /** Markdown headings written in the other style: `atx` (`#`) or `setext` (underlined, levels 1 and 2). */
 export function restyleHeadings(marked, style) {
   // A byte order mark is put back where it was: trimming a first line would drop it.
@@ -25,10 +28,11 @@ export function restyleHeadings(marked, style) {
     const atx = /^ {0,3}(#{1,6})[ \t]+/.exec(blocks[i]);
     if (style === 'atx' && !atx) {
       if ((blocks[i - 1] ?? '').trim()) outside('a title written on more than one line', i);
+      if (NOT_A_TITLE.test(lines[i])) outside('a line of dashes under something that is not a title', i);
       edits.set(i, [`${lines[i + 1].trim().startsWith('=') ? '#' : '##'} ${lines[i].trim()}`, 1]);
     } else if (style === 'setext' && atx && atx[1].length < 3) {
       const title = lines[i].replace(/^ {0,3}#{1,6}[ \t]+/, '').replace(/(?:[ \t]+#+)?[ \t]*$/, '');
-      if (!title || (lines[i - 1] ?? '').trim()) outside('a heading that cannot be underlined where it is', i);
+      if (!title || NOT_A_TITLE.test(title) || (lines[i - 1] ?? '').trim()) outside('a heading that cannot be underlined where it is', i);
       edits.set(i, [`${title}\n${(atx[1].length === 1 ? '=' : '-').repeat(Math.max(3, title.length))}`, 0]);
     }
   }
@@ -72,6 +76,47 @@ function linksIn(format) {
   return format === 'restructuredtext' ? [md, ...rows, { re: RST_IMAGE, take: (m) => [m[1], m[2]] }] : rows;
 }
 
+/**
+ * A line-by-line replacement that leaves code alone: a match is taken only where the reader's mask
+ * of the prose still shows it. `replace` gives the new text for a match.
+ */
+export function outsideCode(text, re, replace) {
+  const masked = readDocument(text).prose.split('\n');
+  return text.split('\n').map((line, i) => line.replace(re, (...m) => {
+    const at = m.at(-2);
+    // The mask drops a byte order mark, so the first line sits one place earlier there.
+    const shown = masked[i]?.slice(at - (i === 0 && line.startsWith('\uFEFF') ? 1 : 0));
+    return shown?.startsWith(m[1] ?? m[0]) ? replace(...m) : m[0];
+  })).join('\n');
+}
+
+/** Inline code as each format writes it; what is between the marks has to arrive byte for byte. */
+const INLINE_CODE = {
+  markdown: /(?<!`)`([^`\n]+)`(?!`)/g, restructuredtext: /``([^`\n]+)``/g, asciidoc: /(?<!`)`([^`\n]+)`(?!`)/g,
+  org: /(?<![\w=~])[=~]((?=\S)[^=~`\n]*[^\s=~`])[=~](?![\w=~])/g, mediawiki: null, html: /<code>([^<]*)<\/code>/g,
+};
+
+const withoutBlocks = (text) => text.replace(/^[ \t]*(`{3,}|~{3,})[^\n]*\n[\s\S]*?^[ \t]*\1[ \t]*$/gm, '');
+
+function inlineCode(text, format) {
+  const re = INLINE_CODE[format];
+  if (!re) return [];
+  const body = format === 'markdown' ? withoutBlocks(text) : format === 'html' ? text.replace(HTML_PRE, '') : text;
+  return [...body.matchAll(re)].map((m) => m[1]);
+}
+
+/** The words a converter may call markup, and how a line that holds them looks. */
+const MARKUP_WORDS = new Set(['code', 'block', 'sourcecode', 'image', 'alt', 'source', 'TITLE', 'BEGIN', 'SRC', 'END', 'link', 'syntaxhighlight', 'pre', 'lang']);
+const MARKUP_LINE = /^\s*(\.\. |:alt:|\[source|#\+|<\/?(syntaxhighlight|pre)|image::)|link:/;
+
+/** `\r\n`, `\n`, or null when a text has both or a carriage return alone. */
+export function lineEnds(text) {
+  const crlf = text.split('\r\n').length - 1;
+  if (text.replaceAll('\r\n', '').includes('\r')) return null;
+  if (!crlf) return '\n';
+  return crlf === text.split('\n').length - 1 ? '\r\n' : null;
+}
+
 /** `{ words: [[word, line]], targets }`: link targets are taken out of the text and listed apart. */
 function measure(text, format) {
   const words = [];
@@ -80,10 +125,15 @@ function measure(text, format) {
   let source = text.replace(/^\uFEFF/, '');
   // A tag is markup and not a word; its line breaks stay, so that the numbers of the lines do.
   const lines = source.split(/\r?\n/);
+  const code = format === 'markdown' ? readDocument(source).prose.split('\n') : [];
   for (const [i, raw] of lines.entries()) {
     const found = [];
     let line = raw;
-    for (const { re, take } of rules) line = line.replace(re, (...m) => { const [kept, target] = take(m); found.push([m.at(-2), target.replace(/^<|>$/g, '')]); return kept; });
+    for (const { re, take } of rules) {
+      const one = (...m) => { const [kept, target] = take(m); found.push([m.at(-2), target.replace(/^<|>$/g, '')]); return kept; };
+      // In Markdown a link written inside code is text, so it stays among the words.
+      line = line.replace(re, (...m) => (format !== 'markdown' || code[i]?.slice(m.at(-2)).startsWith(m[1]) ? one(...m) : m[0]));
+    }
     // The language of a preformatted block is written on the fence, so it is a word on both sides.
     if (format === 'html') line = line.replace(/<code class="language-([\w+-]+)">/g, ' $1 ').replace(/<[^>]*>/g, ' ');
     targets.push(...found.sort((a, b) => a[0] - b[0]).map((f) => f[1]));
@@ -135,6 +185,13 @@ const cells = (text) => text.split('\n').filter((l) => /^\s*\|/.test(l)).join('\
  * source is in the output or was consumed as markup at its line, and no other word is there.
  */
 export function lossOf(source, { text, consumed }, format, retarget = (t) => t) {
+  const ends = lineEnds(source);
+  if (ends === null || (text && lineEnds(text) !== ends)) return { line: 1, what: 'the line ends are not the same' };
+  for (const c of consumed) {
+    const line = source.split(/\r?\n/)[c.line - 1] ?? '';
+    const word = c.words.find((w) => !MARKUP_WORDS.has(w) || !MARKUP_LINE.test(line));
+    if (word !== undefined) return { line: c.line, what: `the word "${word}" was called markup and is not` };
+  }
   const before = measure(source, format);
   const after = measure(text, 'markdown');
   const used = consumed.map((c) => ({ line: c.line, words: [...c.words] }));
@@ -148,6 +205,7 @@ export function lossOf(source, { text, consumed }, format, retarget = (t) => t) 
     if (expected[i]?.[0] !== after.words[i]?.[0]) return { line: expected[i]?.[1] ?? source.split('\n').length, what: expected[i] ? `the word "${expected[i][0]}" is not in the output in its place` : 'the output has a word the source does not' };
   }
   if (JSON.stringify(codeBlocks(source, format)) !== JSON.stringify(codeBlocks(text, 'markdown'))) return { line: 1, what: 'a code block is not byte-identical' };
+  if (JSON.stringify(inlineCode(source, format)) !== JSON.stringify(inlineCode(text, 'markdown')) && INLINE_CODE[format]) return { line: 1, what: 'inline code is not byte-identical' };
   if (JSON.stringify(before.targets.map(retarget)) !== JSON.stringify(after.targets)) return { line: 1, what: 'the links or images are not the same' };
   if (format === 'markdown' && cells(source) !== cells(text)) return { line: 1, what: 'the table cells are not the same in number' };
   return null;

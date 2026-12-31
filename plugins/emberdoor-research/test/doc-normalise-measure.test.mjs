@@ -1,0 +1,41 @@
+/** "No content lost" is judged on the bytes and the code, not on what a converter says (findings H3, H4). */
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { bytes, cleanup, exists, planAndApply, project, read } from './normalise-helpers.mjs';
+import { CONVERTERS, attempt, lossOf, restyleHeadings } from '../skills/docs-site/scripts/lib/doc-convert.mjs';
+
+after(cleanup);
+
+test('inline code keeps every character, a link written inside it included', () => {
+  const root = project({ 'guide.rst': 'G\n=\n\ntext\n', 'a.md': '# A\n\nWrite `[b](guide.rst)` and follow [b](guide.rst).\n', 'b.md': '# B\n' });
+  planAndApply(root);
+  assert.equal(read(root, 'a.md').includes('`[b](guide.rst)`'), true, read(root, 'a.md'));
+  const got = CONVERTERS.restructuredtext('run ``a b``\n');
+  assert.match(lossOf('run ``a b``\n', { ...got, text: got.text.replace('a b', 'a  b') }, 'restructuredtext').what, /inline code/);
+});
+
+test('CRLF stays CRLF, code blocks included, and mixed line ends leave the file as it is', () => {
+  const rst = 'T\r\n=\r\n\r\nRun::\r\n\r\n  a\r\n  b\r\n';
+  const root = project({ 'c.rst': rst, 'm.rst': 'T\n=\n\r\nmixed\n' });
+  const { plan } = planAndApply(root);
+  assert.equal(bytes(root, 'c.md').toString(), '# T\r\n\r\nRun:\r\n\r\n```\r\na\r\nb\r\n```\r\n');
+  assert.match(plan.out, /left +m\.rst .*line ends/);
+  assert.ok(exists(root, 'm.rst'));
+  const got = CONVERTERS.restructuredtext('x\n');
+  assert.match(lossOf('x\r\n', got, 'restructuredtext').what, /line ends/);
+});
+
+test('a converter that claims a word of the text as markup is not believed', () => {
+  const source = 'keep this word\n';
+  const lie = { text: 'keep word\n', consumed: [{ line: 1, words: ['this'] }] };
+  assert.match(lossOf(source, lie, 'restructuredtext').what, /"this"/);
+  const image = '.. image:: a.png\n';
+  assert.equal(lossOf(image, CONVERTERS.restructuredtext(image), 'restructuredtext'), null);
+});
+
+test('a reference or footnote definition before a line of dashes is not turned into a heading', () => {
+  for (const source of ['[ref]: http://x.invalid/a\n---\n', '[^1]: a note\n---\n', '    code\n---\n', '1. item\n---\n', '<div>\n---\n']) {
+    const got = attempt(() => ({ text: restyleHeadings(source, 'atx') }));
+    assert.ok(got.outside || got.text === source, JSON.stringify([source, got.text]));
+  }
+});

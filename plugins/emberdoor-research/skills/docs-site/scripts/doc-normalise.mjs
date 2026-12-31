@@ -23,9 +23,8 @@ import { parseArgs } from 'node:util';
 import { stateBase, stateName } from '../../../lib/state-folders.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { checkAnchors, checkLinks, loadTree, readLinks } from './lib/consistency-checks.mjs';
-import { linksOf, readDocument } from './lib/markdown.mjs';
 import { CouldNotMeasure, detect, readText } from './lib/doc-detect.mjs';
-import { CONVERTERS, TABLES, attempt, headingStyle, lossOf, restyleHeadings } from './lib/doc-convert.mjs';
+import { CONVERTERS, TABLES, attempt, headingStyle, lineEnds, lossOf, outsideCode, restyleHeadings } from './lib/doc-convert.mjs';
 
 const USAGE = 'usage: node doc-normalise.mjs detect|plan|apply [--root <dir>] [--json] | constructs';
 const posix = path.posix;
@@ -109,12 +108,7 @@ function retarget(from, moves) {
 }
 
 /** Rewrites the links of a Markdown text, outside its code. */
-function rewriteLinks(text, map) {
-  const masked = readDocument(text).prose.split('\n');
-  return text.split('\n').map((line, i) => (linksOf(masked[i] ?? '').length
-    ? line.replace(/(\]\(\s*<?|^ {0,3}\[[^\]]+\]:[ \t]*<?)([^\s()<>]+)/g, (_, a, target) => a + map(target))
-    : line)).join('\n');
-}
+const rewriteLinks = (text, map) => outsideCode(text, /(\]\(\s*<?|^ {0,3}\[[^\]]+\]:[ \t]*<?)([^\s()<>]+)/g, (_, a, target) => a + map(target));
 
 /** The broken links and anchors of a tree of these paths, by the document consistency check. */
 function broken(paths, texts) {
@@ -136,8 +130,15 @@ function broken(paths, texts) {
 /** One document converted: `{ text }`, `{ left }` with the reason, or `{ lost }`. */
 function convert(doc, source, style, moves, converters) {
   const run = doc.format === 'markdown' ? () => ({ text: restyleHeadings(source, style), consumed: [] }) : () => converters[doc.format](source);
-  // A converted document takes the heading style of the project, so that a second plan is empty.
-  const result = attempt(() => { const out = run(); return { ...out, text: doc.format === 'markdown' ? out.text : restyleHeadings(out.text, style) }; });
+  // A converted document takes the heading style of the project, so that a second plan is empty,
+  // and keeps its line ends.
+  const ends = lineEnds(source);
+  if (ends === null) return { left: 'its line ends are mixed, so it is not rewritten' };
+  const result = attempt(() => {
+    if (doc.format === 'markdown') return run();
+    const out = converters[doc.format](source.replaceAll('\r\n', '\n'));
+    return { ...out, text: restyleHeadings(out.text, style).replaceAll('\n', ends) };
+  });
   if (result.outside) return { left: `outside the published list: ${result.outside.construct} at line ${result.outside.line}` };
   const map = retarget(doc.path, moves);
   const text = rewriteLinks(result.text, map);
