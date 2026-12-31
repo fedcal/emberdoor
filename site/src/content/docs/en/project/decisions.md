@@ -7,11 +7,11 @@ last_reviewed: "2026-12-31"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 140 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-31. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 142 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-31. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-140 decisions: 124 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+142 decisions: 126 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -155,6 +155,8 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d164"></a>**D164** | 2026-12-25 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | **current** <!-- count-exempt --> |
 | <a id="d165"></a>**D165** | 2026-12-25 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | **current** <!-- count-exempt --> |
 | <a id="d166"></a>**D166** | 2026-12-31 | A commit by the agent on the default branch (maintainer, revision 2r, 2026-12-31, relayed by the coordinator) | **Ask, if the project has not chosen otherwise.** A project may set the level to off, ask or deny. Closes Q173. | **current** <!-- count-exempt --> |
+| <a id="d169"></a>**D169** | 2026-12-31 | The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator) | **Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. | **current** <!-- count-exempt --> |
+| <a id="d170"></a>**D170** | 2026-12-31 | What `1.0.0` waits for (maintainer, 2026-12-31, relayed by the coordinator) | **`1.0.0` stays the whole product, all plugins stable together; only the paid measurement leaves its conditions.** Five boxes of M13 and M14 stay open and stop holding the Phase 1 gate, `1.0.0` and the public call for testers. What was not measured is stated as not measured. | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 

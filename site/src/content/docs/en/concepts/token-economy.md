@@ -1,15 +1,16 @@
 ---
 title: Token economy
-description: "Seven mechanisms that reduce what a session costs, in order of impact, each with the code behind it, and how the estimate is computed."
+description: "Seven mechanisms built to reduce what a session costs (the saving has not been measured), each with the code behind it, and how the estimate is computed."
 sidebar:
   order: 3
 last_reviewed: "2026-12-24"
 ---
 
 Cost control is an engineering problem with measurable levers, not an attitude. Emberdoor implements
-seven of them in code. The seventh only reminds the agent, and this page says so.
+seven of them in code. The seventh only reminds the agent, and this page says so. How much they save in
+a real session has not been measured: every figure here is an estimate.
 
-## The seven mechanisms, in order of impact
+## The seven mechanisms, in the order of impact we expect
 
 ### 1. Context firewall
 
@@ -149,7 +150,7 @@ project's configuration costs, never what Anthropic billed you.
 
 ## What Emberdoor itself adds, against a budget
 
-The mechanisms above save tokens. The plugins also cost some, and this is the figure to read before you enable them all.
+The mechanisms above are built to save tokens; the saving has not been measured. The plugins also cost some, and this is the figure to read before you enable them all.
 
 ```bash
 emberdoor tokens --budget

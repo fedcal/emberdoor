@@ -1,6 +1,6 @@
 ---
 title: Economia dei token
-description: "Sette meccanismi che riducono il costo di una sessione, in ordine di impatto, ciascuno col codice che lo implementa, e come viene calcolata la stima."
+description: "Sette meccanismi pensati per ridurre il costo di una sessione (il risparmio non è stato misurato), ciascuno col codice che lo implementa, e come viene calcolata la stima."
 sidebar:
   order: 3
 last_reviewed: "2026-12-24"
@@ -8,9 +8,10 @@ last_reviewed: "2026-12-24"
 
 Il controllo dei costi è un problema di ingegneria con leve misurabili, non un atteggiamento.
 Emberdoor ne implementa sette nel codice. Il settimo si limita a ricordare all'agente che cosa fare, e
-questa pagina lo dice.
+questa pagina lo dice. Quanto facciano risparmiare in una sessione vera non è stato misurato: ogni
+cifra qui è una stima.
 
-## I sette meccanismi, in ordine di impatto
+## I sette meccanismi, nell'ordine di impatto che ci aspettiamo
 
 ### 1. Context firewall
 
@@ -155,7 +156,7 @@ configurazione di questo progetto, mai quanto ti ha fatturato Anthropic.
 
 ## Quanto aggiunge Emberdoor stesso, rispetto a un budget
 
-I meccanismi qui sopra fanno risparmiare token. Anche i plugin ne costano, e questa è la cifra da leggere prima di abilitarli tutti.
+I meccanismi qui sopra sono pensati per far risparmiare token; il risparmio non è stato misurato. Anche i plugin ne costano, e questa è la cifra da leggere prima di abilitarli tutti.
 
 ```bash
 emberdoor tokens --budget
