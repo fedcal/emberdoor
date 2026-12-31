@@ -34,6 +34,7 @@ export const HOOKS_OFF_WHY = Object.freeze({
   unread: (rel) => `This change to \`${rel}\` is not valid JSON, so the gate cannot tell whether it switches the hooks off. Write the whole file as valid JSON. ${NO_WAY_OUT}`,
   before: (rel) => `\`${rel}\` cannot be read, is not valid JSON or is too long, so the gate cannot tell whether this change takes a plugin of Emberdoor off the list of those that are on. ${NO_WAY_OUT}`,
   folder: (rel) => `This command changes the folder \`${rel}\` as a whole, and the settings of Claude Code are in it, so the gate cannot tell whether it switches the hooks off. Name the files that it changes. ${NO_WAY_OUT}`,
+  place: (rel) => `This command changes \`${rel}\` and does not say which folder it is in, so the gate cannot tell whether it is a settings file of Claude Code, or whether it switches the hooks off. Write the whole path in the command. ${NO_WAY_OUT}`,
   shell: (rel) => `This command changes \`${rel}\`, the settings of Claude Code, and does not say what the file will hold, so the gate cannot tell whether it switches the hooks off. Make the change with the Write or Edit tool. ${NO_WAY_OUT}`,
 });
 
@@ -47,7 +48,7 @@ export function settingsHere({ cwd, projectDir = process.env.CLAUDE_PROJECT_DIR 
   const own = new Set(['.claude', foldName(path.basename(process.env.CLAUDE_CONFIG_DIR || '.claude'))]);
   const isFolderName = (n) => own.has(path.basename(n));
   let places = null;
-  return (file) => {
+  const here = (file) => {
     // Cheap first: the settings files are looked for on the disk only for a name that can be one, or a link.
     const names = both(file);
     if (!names.some((n) => /settings[^/\\]*\.json$/.test(n) || isFolderName(n))) return null;
@@ -58,6 +59,9 @@ export function settingsHere({ cwd, projectDir = process.env.CLAUDE_PROJECT_DIR 
     if (names.some((n) => places.files.has(n))) return 'file';
     return names.some((n) => places.folders.has(n)) ? 'folder' : null;
   };
+  /** Can `tail`, in a folder that nobody tells, be a settings file? */
+  const unplaced = (tail) => /^(?:managed-)?settings(?:\.local)?\.json$/.test(foldName(path.posix.basename(tail))) && ['.', ...own].includes(foldName(path.posix.basename(path.posix.dirname(tail))));
+  return Object.assign(here, { unplaced });
 }
 
 /** A string, closed or not, so that the search never starts again inside it: the time grows with the length only. */
@@ -109,6 +113,10 @@ export function afterTool(before, input) {
 /** The same question for a shell write with this inline content. Only one plain text, not added to a file, is known. */
 export function shellSwitchesOff(command, before, contents, what = 'file') {
   if (what === 'folder') return 'folder';
+  if (what === 'unplaced') {
+    const off = shellSwitchesOff(command, null, contents);
+    return off === 'before' || off === 'shell' ? 'place' : off;
+  }
   const plain = contents.length === 1 && !/>>|\btee\b[^|;&\n]*\s-\w*a|--append|add-content/i.test(command) && !/[%$`\\]/.test(contents[0]);
   if (!plain || !strictly(contents[0])) return 'shell';
   return switchedOff(before, contents[0]);
