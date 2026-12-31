@@ -82,7 +82,8 @@ export async function packsCommand(args, { root, out = console.log, errOut = con
   if (opt.sub === 'show') {
     let profile = null;
     if (opt.profile) {
-      try { profile = JSON.parse(fs.readFileSync(path.resolve(opt.profile), 'utf8').replace(/^﻿/, '')); } catch (e) { errOut(`cannot read profile: ${e.message}`); return 2; }
+      // The documented file keeps the facts under `facts`; a flat one is read too.
+      try { profile = JSON.parse(fs.readFileSync(path.resolve(opt.profile), 'utf8').replace(/^\uFEFF/, '')); profile = profile?.facts ?? profile; } catch (e) { errOut(`cannot read profile: ${e.message}`); return 2; }
     }
     const today = new Date().toISOString().slice(0, 10);
     const applies = (c) => {

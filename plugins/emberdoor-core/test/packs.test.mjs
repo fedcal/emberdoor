@@ -492,6 +492,8 @@ describe('emberdoor packs: the CLI agents read packs through', () => {
     assert.equal(later.start, 'scope only; from 2099-01-01, and part of it from 2099-03-02');
     assert.equal(now.start, undefined);
     assert.equal(show({ 'markets.us': false })[0].start, undefined, 'out of scope whatever the day');
+    const documented = { schema: 'emberdoor-legal.profile', confirmedBy: 'Ada', facts: { 'markets.us': true, 'data.employee': true, 'site.fixture-office': true } };
+    assert.equal(show(documented)[0].start, later.start, 'the documented file keeps its facts under "facts"');
 
     const { startNote } = await import('../lib/pack-days.mjs');
     const note = (text, today = '2027-01-01') => startNote(text, today);

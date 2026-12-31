@@ -81,7 +81,9 @@ async function main(argv) {
   const read = projectText(root, place);
   let profile = {};
   try { profile = read.text ? JSON.parse(read.text) : {}; } catch { check.unmeasured('the project profile is not valid JSON'); }
-  const answers = ['markets.eu', 'org.employees-in-eu'].map((k) => profile?.[k]);
+  // The documented file keeps the facts under `facts`; a flat one is read too.
+  const facts = profile?.facts ?? profile;
+  const answers = ['markets.eu', 'org.employees-in-eu'].map((k) => facts?.[k]);
   const eu = answers.includes(true);
   if (!eu && !answers.includes(false)) check.unmeasured('does the business operate in the EU? The project profile does not say (markets.eu, in .emberdoor/compliance/profile.json)');
 
@@ -96,6 +98,7 @@ async function main(argv) {
     const pay = payIn(ad.text);
     if (eu && !pay.length) check.find('no-pay', `${file} gives no pay amount or range. Applicants must otherwise receive it before the interview: who sends it, and when?`);
     ad.text.split(/\r?\n/).forEach((line, i) => { if (PAST_PAY.test(line) && !NEGATED.test(line)) check.find('past-pay', `${file}:${i + 1} asks about current or past pay`); });
+    if (bands?.code === 0 && !pay.length) check.fact(`${file} has no pay figure, so nothing was compared with a band`);
     if (bands?.code === 0 && pay.length) compare(check, file, pay, bands.rows, o.role ?? (/^#\s+(.+)$/m.exec(ad.text)?.[1] ?? ad.text.trim().split('\n')[0]).trim(), o.level);
   }
   return done();

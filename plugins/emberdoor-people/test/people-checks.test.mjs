@@ -12,7 +12,7 @@ import { description, project } from './helpers.mjs';
 
 const ON = '2026-12-31';
 const PROFILE = '.emberdoor/compliance/profile.json';
-const EU = { [PROFILE]: '{"markets.eu": true}' };
+const EU = { [PROFILE]: '{"schema": "emberdoor-legal.profile", "confirmedBy": "Ada", "facts": {"markets.eu": true}}' };
 const BAND = description('pay-bands').example[0];
 const LEAVER = description('joiners-leavers').example[0];
 const without = (row, ...fields) => Object.fromEntries(Object.entries(row).filter(([k]) => !fields.includes(k)));
@@ -25,6 +25,7 @@ test('job ad: pay given 0, no pay in the EU 1, unknown market or no ad 2', () =>
   assert.equal(ad(AD).code, 0);
   assert.deepEqual(rules(ad('# Backend engineer\n\nGreat team. We raised €20 million.\n')), ['no-pay']);
   assert.equal(ad('# Backend engineer\n', { files: { [PROFILE]: '{"markets.eu": false}' } }).code, 0, 'outside the EU nothing is asked');
+  assert.deepEqual(rules(ad('# Backend engineer\n', { files: { [PROFILE]: '{"markets.eu": true}' } })), ['no-pay'], 'a flat profile counts too');
   assert.equal(ad(AD, { files: {} }).code, 2);
   assert.equal(ad(AD, { files: { [PROFILE]: '{"markets.eu": "unknown"}' } }).code, 2);
   assert.equal(project({ files: EU }).script('job-ad-check.mjs', 'none.md').code, 2);
@@ -56,6 +57,8 @@ test('job ad: figures as people write them', () => {
   assert.deepEqual(one('€ 1.850,50 al mese'), [[1850.5, 1850.5, 'EUR', 'month']]);
   assert.deepEqual(one('$20 to $25 per hour'), [[20, 25, null, 'hour']]);
   assert.deepEqual(payIn('RAL 35.000 - 42.000 EUR'), [{ min: 35000, max: 42000, currency: 'EUR', per: 'year', line: 1 }]);
+  assert.deepEqual(one('12.000 € lordi annui'), [[12000, 12000, 'EUR', 'year']]);
+  assert.deepEqual(one('35.000,00 € - 42.000,00 € lordi'), [[35000, 42000, 'EUR', null]]);
   assert.deepEqual(one('we have 40 people and €5M of sales'), []);
 });
 
@@ -92,4 +95,8 @@ test('screening: other candidates, other sorting and a rule against ranking are 
   assert.equal(project({ files: { 'src/a.py': 'print(1)\n' } }).script('screening-check.mjs', 'src').code, 0);
   assert.equal(project({ files: { 'src/a.png': 'x' } }).script('screening-check.mjs', 'src').code, 2);
   assert.equal(project({}).script('screening-check.mjs', 'none').code, 2);
+  assert.equal(project({ files: { 'src/a.md': '' } }).script('screening-check.mjs', 'src').code, 2, 'only empty files');
+  const personal = project({ files: { 'cv/x.txt': 'Applicant Maria Rossi, illness in 2024: score 3, reject' } }).script('screening-check.mjs', 'cv');
+  assert.equal(personal.code, 1);
+  assert.doesNotMatch(JSON.stringify(personal), /Rossi|illness/);
 });

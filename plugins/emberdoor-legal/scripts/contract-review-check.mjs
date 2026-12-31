@@ -9,7 +9,7 @@
  * It never says whether a finding is right, or what a clause means.
  *
  * EXIT CODES: 0 every finding is tied · 1 one is not · 2 could not measure (a file is missing, empty or not in
- * the expected form, or the playbook has no topic). Node >= 22, standard library only.
+ * the expected form, the playbook has no topic, or the review has no finding). Node >= 22, standard library only.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -66,6 +66,7 @@ function main(argv) {
     if (playbook?.register !== 'contract-playbook' || !topics.length) throw new Error('the playbook has no topic');
     const review = json(rest[0], 'the review');
     if (review?.schema !== 'review.v1' || !Array.isArray(review.findings)) throw new Error('the review is not a review.v1');
+    if (!review.findings.length) throw new Error('the review has no finding, so nothing was tied to a clause: name each topic that was looked for in the reply');
     total = review.findings.length;
     found = reviewProblems(review, { topics, document: read(o.document, 'the document'), name: o.document });
   } catch (e) { console.error(`could not measure: ${e.message}`); return 2; }

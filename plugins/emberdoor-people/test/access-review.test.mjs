@@ -32,6 +32,7 @@ test('an account with no person, one unused for too long, and one that is not in
   const old = 'login,owner,last_used\nada,Ada Example,2026-10-01\n';
   assert.deepEqual(rules(run({ accounts: old })), ['unused-and-kept']);
   assert.equal(run({ accounts: old.replace('10-01', '10-02') }).code, 0, 'ninety days are allowed');
+  assert.deepEqual(rules(run({ accounts: old.replace('2026-10-01', '2026-10-01T09:30:00Z') })), ['unused-and-kept'], 'a time of day is read');
   assert.equal(run({ accounts: old, decisions: [{ ...DECISION, reason: 'Break-glass account' }] }).code, 0);
   assert.deepEqual(rules(run({ decisions: [DECISION, { ...DECISION, id: 'x', account: 'eve', decision: 'remove', carriedOutOn: '2026-12-21' }] })), ['not-in-the-export']);
 });

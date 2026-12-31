@@ -50,6 +50,7 @@ test('a sub-processor named in a privacy document without a DPA row exits 1', ()
   assert.equal(run([MAIL, HOST]).code, 0);
   assert.deepEqual(rules(run([MAIL])), ['not-a-vendor']);
   assert.deepEqual(rules(run([MAIL, without(HOST, 'dpa')])), ['no-dpa']);
+  assert.deepEqual(rules(run([MAIL, { ...HOST, dpa: 'legal/none.pdf' }])), ['no-dpa'], 'an agreement that is not there');
   assert.deepEqual(rules(run([MAIL, { ...HOST, state: 'ended' }])), ['ended-vendor']);
   assert.deepEqual(rules(run([MAIL, HOST, { ...HOST, id: 'c', name: 'Example Chat' }])), ['not-disclosed']);
   assert.equal(run([MAIL, HOST], '# Privacy\n\nWe use Example Mail.\n').code, 2, 'no list: not measured');
@@ -68,6 +69,7 @@ test('availability below a term prints the credit and exits 1; the lowest step r
   assert.match(first.findings[0].message, /= 20\.00 EUR$/);
   assert.match(run('98.5').findings[0].message, /= 50\.00 EUR$/);
   assert.equal(run('n/a').code, 2);
+  assert.match(score({ 'availability.csv': 'vendor;service;month;availability\nExample Mail;smtp;2026-11;99,5\n' }).findings[0].message, /= 20\.00 EUR$/);
   assert.equal(score({ 'availability.csv': 'vendor,service,month,availability\nExample Mail,imap,2026-11,99\n' }).code, 2, 'no term recorded');
 });
 
@@ -81,5 +83,7 @@ test('spend: a supplier with no row exits 1; totals keep currencies apart; a sha
   assert.deepEqual(rules(score({ 'spend.csv': `${head}Nobody Inc,1,EUR\n` })), ['vendor-not-recorded']);
   for (const bad of ['Example Mail,"1,500.00",EUR', 'Example Mail,1.005,EUR', 'Example Mail,1,euro']) assert.equal(score({ 'spend.csv': `${head}${bad}\n` }).code, 2, bad);
   assert.equal(score({ 'spend.csv': 'supplier,amount\nx,1\n' }).code, 2);
+  assert.ok(score({ 'spend.csv': 'vendor;amount;currency\nExample Mail;12.000,50;EUR\n' }).facts.includes('spend by vendor  Example Mail Ltd  12000.50 EUR'));
+  for (const bad of ['Example Mail,12.000,EUR', 'Example Mail,12.000 €,EUR']) assert.equal(score({ 'spend.csv': `${head}${bad}\n` }).code, 2, bad);
   assert.deepEqual(rules(score({ 'spend.csv': `${head}Example Mail,1,EUR\n` }, {}, { procurement: { categories: ['email'] } })), ['unknown-category']);
 });

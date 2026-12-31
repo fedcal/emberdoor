@@ -23,14 +23,14 @@ import { loadKernel, readRegister } from '../lib/kernel.mjs';
 const LIMIT = 'A credit is arithmetic on the terms you recorded: the contract may ask you to claim it in time.';
 const money = (cents, currency) => `${(cents / 100).toFixed(2)} ${currency}`;
 /** Cents, or null for a figure with more than two decimals: rounding it would hide a wrong export. */
-const toCents = (s) => { const n = decimal(s); return n === null || !/^-?\d+(\.\d{1,2})?$/.test(String(s).trim()) ? null : Math.round(n * 100); };
+const toCents = (s, comma) => { const n = decimal(s, comma); return n === null || Math.abs(n * 100 - Math.round(n * 100)) > 1e-6 || (!comma && /\.\d{3,}$/.test(String(s).trim())) ? null : Math.round(n * 100); };
 const add = (map, key, n) => new Map([...map, [key, (map.get(key) ?? 0) + n]]);
 
-function spend(check, rows, find) {
+function spend(check, { rows, comma }, find) {
   let byVendor = new Map();
   let byCategory = new Map();
   rows.forEach((r, i) => {
-    const cents = toCents(r.amount);
+    const cents = toCents(r.amount, comma);
     const currency = r.currency.trim();
     if (cents === null || !/^[A-Z]{3}$/.test(currency)) return check.unmeasured(`spend row ${i + 1}: the amount or the currency cannot be read`);
     const v = find(r.vendor);
@@ -44,9 +44,9 @@ function spend(check, rows, find) {
   print('spend by category', byCategory);
 }
 
-function credits(check, rows, find, terms) {
+function credits(check, { rows, comma }, find, terms) {
   rows.forEach((r, i) => {
-    const measured = decimal(r.availability);
+    const measured = decimal(r.availability, comma);
     const v = find(r.vendor);
     if (!v) return check.find('vendor-not-recorded', `availability row ${i + 1} names ${r.vendor || '(nobody)'}, who has no row in the vendors register`);
     if (measured === null || measured < 0 || measured > 100 || !/^\d{4}-(0[1-9]|1[0-2])$/.test(r.month.trim())) return check.unmeasured(`availability row ${i + 1}: the month or the per cent cannot be read`);
@@ -81,14 +81,14 @@ async function main(argv) {
   }
   if (o.spend) {
     const read = csvExport(kernel, root, o.spend, ['vendor', 'amount', 'currency']);
-    if (read.error) check.unmeasured(read.error); else spend(check, read.rows, find);
+    if (read.error) check.unmeasured(read.error); else spend(check, read, find);
   }
   if (o.availability) {
     const read = csvExport(kernel, root, o.availability, ['vendor', 'service', 'month', 'availability']);
     const terms = readRegister(kernel, 'service-terms', { root });
     if (read.error) check.unmeasured(read.error);
     else if (terms.code !== 0) check.register('service-terms', terms);
-    else credits(check, read.rows, find, terms.rows);
+    else credits(check, read, find, terms.rows);
   }
   return done();
 }

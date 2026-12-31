@@ -29,14 +29,14 @@ const PEOPLE = /\b(?:candidates?|applicants?|CVs?|r[ée]sum[ée]s|curricul(?:um|
 const RANKS = /\b(?:rank(?:s|ed|ing)?|scor(?:e|es|ed|ing)|rat(?:e|es|ed|ing)|shortlist\w*|reject\w*|filter(?:s|ed|ing)?|sort(?:s|ed|ing)?|(?:best|top|strongest|weakest) (?:\d+ )?(?:candidate|applicant|CV)s?|classific\w+|punteggi\w*|graduatori\w+|ordina\w*|scart\w+|preselezion\w+)\b/gi;
 const NEGATED = /\b(?:do not|don't|never|must not|cannot|not to|no|non|mai|senza)\s+(?:\w+\s+){0,3}$/i;
 
-/** The lines where applicants and a ranking word stand together, each with its text. */
+/** The lines where applicants and a ranking word stand together. Only the word is kept: the line may name a person. */
 export function rankingLines(text) {
   if (!HIRING.test(text)) return [];
   const people = [...text.matchAll(PEOPLE)].map((m) => m.index);
   const hits = [...text.matchAll(RANKS)].filter((m) => people.some((p) => Math.abs(p - m.index) <= NEAR) && !NEGATED.test(text.slice(Math.max(0, m.index - 40), m.index)));
-  const lines = text.split(/\r?\n/);
-  const numbers = [...new Set(hits.map((m) => text.slice(0, m.index).split(/\r?\n/).length))];
-  return numbers.map((n) => ({ line: n, text: lines[n - 1].trim().slice(0, 200) }));
+  const words = new Map();
+  for (const m of hits) { const n = text.slice(0, m.index).split(/\r?\n/).length; words.set(n, [...(words.get(n) ?? []), m[0].toLowerCase()]); }
+  return [...words].map(([line, found]) => ({ line, text: [...new Set(found)].join(', ') }));
 }
 
 function* walk(root, rel) {
@@ -69,13 +69,16 @@ function main(argv) {
   }
   if (!files.length && targets.length) check.unmeasured('there is no text file to read there');
   if (files.length > MAX_FILES) check.unmeasured(`more than ${MAX_FILES} files: name a smaller folder`);
+  let withText = 0;
   const places = files.slice(0, MAX_FILES).flatMap((file) => {
     const read = projectText(root, file);
     if (read.error && !/is empty$/.test(read.error)) check.unmeasured(read.error);
+    if (read.text) withText += 1;
     return rankingLines(read.text ?? '').map((l) => ({ file: file.split(path.sep).join('/'), ...l }));
   });
   for (const p of places) check.find('ranks-applicants', `${p.file}:${p.line}: ${p.text}`);
-  check.fact(`${files.length} file(s) read`);
+  if (files.length && !withText) check.unmeasured('every file there is empty or could not be read');
+  check.fact(`${withText} file(s) read`);
   return check.finish({ limit: LIMIT, json: o.json, extra: { signals: places.length ? [signal(places)] : [] } });
 }
 

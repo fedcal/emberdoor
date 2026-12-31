@@ -62,6 +62,7 @@ test('no playbook, an empty one, no document or no review: exit 2', () => {
   assert.equal(run(review(FINDING), { playbook: put('empty.json', { register: 'contract-playbook', rows: [] }) }).code, 2);
   assert.equal(run(review(FINDING), { document: none }).code, 2);
   assert.equal(run('not json').code, 2);
+  assert.equal(run(review()).code, 2, 'a review with no finding ties nothing');
 });
 
 test('the boundary check of the kernel reads the review: a ruling is found, the wording of the skill is not one', () => {

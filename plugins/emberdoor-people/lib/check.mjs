@@ -30,20 +30,28 @@ export function projectText(root, rel) {
   return text.trim() ? { text } : { error: `${rel} is empty` };
 }
 
-/** An export as { rows } with the columns it must have, or { error }. The separator is read from the header. */
+/** An export as { rows, comma } with the columns it must have, or { error }. The separator is read from the header. */
 export function csvExport(kernel, root, rel, need) {
   const read = projectText(root, rel);
   if (read.error) return read;
   const head = read.text.split(/\r?\n|\r/, 1)[0];
-  const parsed = kernel.parseCsv(read.text, { header: true, delimiter: !head.includes(',') && head.includes(';') ? ';' : ',' });
+  const comma = !head.includes(',') && head.includes(';');
+  const parsed = kernel.parseCsv(read.text, { header: true, delimiter: comma ? ';' : ',' });
   if (!parsed.ok) return { error: `${rel}: ${parsed.detail ?? parsed.reason}` };
   const absent = need.filter((c) => !parsed.header.includes(c));
   if (absent.length) return { error: `${rel} has no column ${absent.join(', ')}` };
-  return parsed.value.length ? { rows: parsed.value } : { error: `${rel} has no row of data` };
+  return parsed.value.length ? { rows: parsed.value, comma } : { error: `${rel} has no row of data` };
 }
 
-/** A plain decimal, or null: 1.500 and 1,5 are read as written, and "1,500.00" is nobody's guess. */
-export const decimal = (s) => (/^-?\d+(\.\d+)?$/.test(String(s).trim()) ? Number(s) : null);
+/**
+ * A figure, or null when it could be read two ways. `comma` is true for an export separated by ";", which writes
+ * 1.234,50 for what the others write 1234.50. "1,500.00" and "12.000 €" are nobody's guess.
+ */
+export function decimal(value, comma = false) {
+  const s = String(value).trim();
+  if (!comma) return /^-?\d+(\.\d+)?$/.test(s) ? Number(s) : null;
+  return /^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$/.test(s) ? Number(s.replaceAll('.', '').replace(',', '.')) : null;
+}
 
 /** Names compared without case or spacing: `example mail` and `Example  Mail` are one supplier. */
 export const sameName = (s) => String(s ?? '').normalize('NFC').trim().replace(/\s+/g, ' ').toLowerCase();

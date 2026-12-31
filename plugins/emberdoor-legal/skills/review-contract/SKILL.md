@@ -69,7 +69,7 @@ emberdoor.mjs notice check <review.json>
 ```
 
 The first exits 1 when a finding has no topic, no clause or words that are not in the text, and 2 when it could not
-measure. It reads the playbook as JSON, not as a spreadsheet. The second finds phrases only a lawyer may write. It looks
+measure, also when the review has no finding: then name in your reply every topic you looked for. It reads the playbook as JSON, not as a spreadsheet. The second finds phrases only a lawyer may write. It looks
 for known phrases, so read the review yourself as well. Repeat until both answer 0, and never remove a finding to get there.
 
 ## 5. Hand it over

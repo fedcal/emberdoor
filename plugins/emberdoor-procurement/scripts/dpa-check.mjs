@@ -65,6 +65,7 @@ async function main(argv) {
     const v = vendors.rows.find((r) => known(r).includes(sameName(name)));
     if (!v) check.find('not-a-vendor', `${name} is named in ${o.document} and has no row in the vendors register`);
     else if (v.state === 'ended') check.find('ended-vendor', `${name} is named in ${o.document} and its row says you no longer use it`);
+    else if (vendors.findings.some((f) => f.id === v.id && f.field === 'dpa' && v.dpa)) check.find('no-dpa', `${name} is named in ${o.document} and the agreement its row points at cannot be used: run emberdoor register check vendors`);
     else if (!v.dpa) check.find('no-dpa', `${name} is named in ${o.document} and its row has no data processing agreement`);
     else if (v.personalData !== true) check.find('no-personal-data', `${name} is named as a sub-processor and its row says it processes no personal data`);
   }

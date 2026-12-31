@@ -22,7 +22,8 @@ const PERIODS = {
   accessInactiveDays: 'After how many days without use must somebody write why an account stays?',
   accessReviewDays: 'How many days may pass between two reviews of one system?',
 };
-const day = (s) => { const t = /^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(`${s}T00:00:00Z`) : NaN; return Number.isNaN(t) ? null : t / 86_400_000; };
+/** The day of 2026-12-20 or of 2026-12-20T10:15:00Z. 20/12/2026 may be read two ways elsewhere, so it is not guessed. */
+const day = (s) => { const d = /^(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:.*)?$/.exec(s)?.[1]; const t = d ? Date.parse(`${d}T00:00:00Z`) : NaN; return Number.isNaN(t) ? null : t / 86_400_000; };
 
 function reviewSystem(check, review, rows, decisions, { today, inactive }) {
   const at = `${review.system}, `;
