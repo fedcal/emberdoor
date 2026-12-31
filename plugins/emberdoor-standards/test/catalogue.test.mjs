@@ -112,9 +112,15 @@ test('the lint: 1 when a quotation is too long, repeated, too frequent or withou
   finds(lintWith((rows) => { for (let i = 0; i < 11; i += 1) rows[i].note = `"one two three four" ${FROM}`; }), /11 quotations from iso 9001/);
 });
 
+test('the lint: 1 for any words of ISO, IEC or CIS, however few', () => {
+  for (const from of ['(ISO 9001:2026, 4.1)', '(IEC 62443:2018, 4.1)', '(CIS Controls v8.1, 7.1)']) {
+    finds(lintWith((rows) => { rows[0].note = `"one two three four" ${from}`; }), /the text of ISO, IEC and CIS is never repeated/);
+  }
+});
+
 test('the lint: ten quotations of 25 words with their source are within the limit', () => {
   const words = LONG.split(' ').slice(1).join(' ');
-  const r = lintWith((rows) => { for (let i = 0; i < 10; i += 1) rows[i].note = `«${words}» ${FROM}`; });
+  const r = lintWith((rows) => { for (let i = 0; i < 10; i += 1) rows[i].note = `«${words}» (PCI DSS v4.0.1, 6.3.2)`; });
   assert.equal(r.status, 0, r.stdout);
   assert.equal(quotationsIn(`"the scope" is a name`).length, 0);
   assert.equal(quotationsIn('"one two three four" (PCI DSS v4.0.1, 6.3.2)')[0].standard, 'pci dss');

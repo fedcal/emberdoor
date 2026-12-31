@@ -1,10 +1,13 @@
 /**
  * How much text of a standard a file may repeat (docs/adr/XXXX-limit-the-text-of-standards.md). A quotation is text between double quotation marks with
  * four words or more: shorter ones are names. Rules: at most 25 words, one per row, each followed by where it comes from,
- * for example (ISO/IEC 27001:2022, 6.1.3), and at most ten from one standard in one file.
+ * for example (PCI DSS v4.0.1, 6.3.2), at most ten from one standard in one file, and none at all from ISO, IEC or CIS.
  * It counts words; it cannot know that a sentence without quotation marks was copied. Node standard library only.
  */
 export const LIMITS = { words: 25, perRow: 1, perStandard: 10, shortest: 4 };
+
+/** Publishers whose words are never repeated: identifiers and our own description only. */
+const NEVER = /\b(?:iso|iec|cis)\b/;
 
 const QUOTED = /"([^"]+)"|“([^”]+)”|«([^»]+)»|„([^“”]+)[“”]/g;
 // The designation, its edition, then a clause or control identifier. The edition is asked for, not only the number.
@@ -34,7 +37,8 @@ export function overQuoted(parts, limits = LIMITS) {
     for (const q of all) if (q.standard) perStandard.set(q.standard, (perStandard.get(q.standard) ?? 0) + 1);
     return [
       ...all.filter((q) => q.words > limits.words).map((q) => `${name}: a quotation of ${q.words} words, and the limit is ${limits.words}`),
-      ...all.filter((q) => !q.standard).map(() => `${name}: a quotation that does not say where it comes from, as in (ISO/IEC 27001:2022, 6.1.3)`),
+      ...all.filter((q) => !q.standard).map(() => `${name}: a quotation that does not say where it comes from, as in (PCI DSS v4.0.1, 6.3.2)`),
+      ...all.filter((q) => q.standard && NEVER.test(q.standard)).map((q) => `${name}: a quotation from ${q.standard}, and the text of ISO, IEC and CIS is never repeated`),
       ...(all.length > limits.perRow ? [`${name}: ${all.length} quotations, and the limit is ${limits.perRow}`] : []),
     ];
   });

@@ -2,16 +2,16 @@
 
 <!-- adr.v1: number + title -->
 
-- **Status:** proposed
+- **Status:** accepted
 - **Date:** 2026-12-31
-- **Deciders:** maintainer (the 25-word limit is his decision D20; the stricter rule for ISO below is a proposal he has not decided)
+- **Deciders:** maintainer (the 25-word limit is his decision D20; he accepted the stricter rule for ISO, IEC and CIS on 2026-12-31, relayed by the coordinator)
 - **Decision class:** two-way door for our files; text that was published once cannot be recalled
 - **Supersedes:** —
 - **Superseded by:** —
 - **Review by:** the verdict of the `licence-analyst`, which milestone M71 asks for, and before the first release with the catalogue
 
-**The verdict of the `licence-analyst` is not in this record.** The person or agent who gives it did not work on it. Until
-then the box of M71 stays open, and nothing here is legal advice.
+**The verdict of the `licence-analyst` is not in this record.** The decision of the maintainer does not replace it: the box of
+M71 asks for both and stays open until the verdict is written here. Nothing here is legal advice.
 
 ## Context
 
@@ -54,7 +54,7 @@ the roadmap itself points them to `committee.iso.org`.
 - **Cons:** for ISO, even 25 words may need permission (D2).
 - **Cost:** build: done · run: none · reverse: none.
 
-### Option B — Keep D20 as the ceiling, quote nothing from ISO, IEC and CIS, and take ISO facts from Open Data only (proposed)
+### Option B — Keep D20 as the ceiling, quote nothing from ISO, IEC and CIS, and take ISO facts from Open Data only (chosen)
 
 - **Pros:** meets the strictest terms that were read; nothing is lost today, because no file of the plugin quotes anything.
 - **Cons:** a reader never sees the words of the standard, and our sentence may miss a nuance (costs precision).
@@ -70,8 +70,9 @@ the roadmap itself points them to `committee.iso.org`.
 
 <!-- adr.v1: decision -->
 
-Proposed: option B. Applied already, whatever the maintainer decides: the ceiling of D20 is checked by a program, the shipped
-files hold no quotation, and no row of the catalogue has a page of the ISO site as its source, and the packs for
+Option B, accepted on 2026-12-31. The text of ISO, IEC and CIS standards is never copied: only identifiers and our own
+descriptions. ISO facts come only from ISO Open Data. The ceiling of D20 holds for every other publisher. The shipped files hold
+no quotation, no row of the catalogue has a page of the ISO site as its source, and the packs for
 ISO/IEC 27001, secure development and SOC 2 describe each clause, control or criterion of ISO, CIS and AICPA in our own words
 instead of its title.
 
@@ -80,7 +81,8 @@ The rules that `catalogue-lint.mjs` checks:
 1. a quotation has at most 25 words and stands between double quotation marks;
 2. a row, a control or a heading holds at most one;
 3. a file holds at most ten from one standard;
-4. each one is followed by its source: designation, edition, and clause or control, as in `(ISO/IEC 27001:2022, 6.1.3)`.
+4. each one is followed by its source: designation, edition, and clause or control, as in `(PCI DSS v4.0.1, 6.3.2)`;
+5. none comes from ISO, IEC or CIS, however short.
 
 Rules that no program can check, and that a reviewer looks at: never a whole clause, a table, a figure, a list or a full
 definition; never the text of the CIS Benchmarks; never text taken from anything but a licensed copy.
