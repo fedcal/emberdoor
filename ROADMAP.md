@@ -7338,7 +7338,7 @@ directories"): from D34 on, that holds only for a key the team locks.
 **What the user configures:** the three layers above, and the managed layer (D76); team locks; the preflight's behaviour on an
 unsupported version (`warn` or `block`, by the security level of the gate's category, as ADR-0005
 states it: D45); per-hook stdin deadline and
-payload cap (both may be raised or lowered freely: D66, revision 2i; the defaults are 3000 ms and
+payload cap (both may be raised or lowered freely, those of a stop gate only raised: D66, revision 2i; the defaults are 3000 ms and
 1 MiB once confirmed on three operating systems).
 
 **Scope beyond configuration:**
@@ -7409,6 +7409,7 @@ payload cap (both may be raised or lowered freely: D66, revision 2i; the default
       (`.emberdoor/config.local.json`) is tracked by git, Emberdoor does not read it and `emberdoor
       doctor` exits non-zero naming the file; the per-hook stdin deadline and payload cap accept
       values above and below their defaults.
+      **Amended by D66 (2026-12-31):** those of a stop gate accept only values above the default.
 
 **Owner.** Agents; the maintainer signs ADR-0006.
 **State on 2026-12-08:** the version preflight is built on branch `work/m95-preflight`, which is
@@ -7514,7 +7515,8 @@ level table carrying a label and a limit.
 `standard`, `strict`, `locked`: the names are decided, D45); presets; an at-a-glance view
 (`emberdoor security`); team locks from M95. The floors are the ones ADR-0005 decides (D45); where
 that record differs from D34's "no floor except a team lock", the record governs. **The default equals
-today's behaviour**: nobody's protection changes by upgrading.
+today's behaviour**: nobody's protection changes by upgrading. D173 (2026-12-31) adds one exception: the new
+questions and refusals that the changelog lists hold for everybody.
 
 **Scope:** ADR-0005; levels, presets, merge and floor rules, disclosure at install and an audit
 trail of level changes; labels per cell: REQ-ECCX-022, -025, -027, -028, -029. New gates for the
@@ -7531,6 +7533,8 @@ patterns: REQ-ECCX-017, REQ-ECCP-003, REQ-ECCX-018, -019, -023, REQ-K410E-019.
       `docs/adr/0005-security-levels-as-category-decisions.md`, status accepted, in release 0.3.7.
 - [ ] A project that sets nothing has the same effective decisions before and after the change on
       the full existing gate test suite.
+      **Amended by D173 (2026-12-31):** except the new questions and refusals already approved, which the
+      release notes list, each with what is asked, when, and how to turn it off.
 - [ ] `emberdoor security` **(new)** prints the category × level table with one of `enforced`,
       `partial`, `advisory` in every cell, and a test fails on an unlabelled cell.
 - [ ] A level change is written to the local metrics log with the old value, the new value and
@@ -12180,7 +12184,7 @@ revision.
 | D63 | Enforcement level of the disciplines (maintainer, revision 2i, 2026-12-08) | **`tdd`, `design` and `debug` stay at `warn`, permanently; they never become blocking gates.** They are advice that is always present, not rules applied. The blocking gates are the existing ones: the completion gate, the shell and write gates, and contract validation. Answers Q34. | M90, M93, M94 |
 | D64 | Small changes at `solo` scale (maintainer, revision 2i, 2026-12-08) | **At `solo`, a small change may skip both the written plan and the two human approval steps.** "Small" is decided from changed files and contract signals; the value is not set (Q35 stays open for it). | M93 |
 | D65 | TDD replay corpus (maintainer, revision 2i, 2026-12-08) | **100 sessions.** Answers Q37. | M94 |
-| D66 | Per-hook deadline and payload cap (maintainer, revision 2i, 2026-12-08) | **Users may raise or lower both freely.** The defaults are 3000 ms of stdin idle and 1 MiB, once confirmed on three operating systems. Answers Q40. *Limit added on 2026-12-31 by the coordinating agent, not yet confirmed by the maintainer:* a stop gate's limits can only be raised, because at its limit it gives no opinion and a lower one would switch it off; `emberdoor doctor` says so. | M95 |
+| D66 | Per-hook deadline and payload cap (maintainer, revision 2i, 2026-12-08) | **Users may raise or lower both freely.** The defaults are 3000 ms of stdin idle and 1 MiB, once confirmed on three operating systems. Answers Q40. *Limit added on 2026-12-31 (maintainer, relayed by the coordinator):* the limits of the stop gates can only be raised, never lowered below the default, because at its limit a stop gate gives no opinion and a lower one would switch it off; `emberdoor doctor` says so. | M95 |
 | D67 | Hook latency in CI (maintainer, revision 2i, 2026-12-08) | **No hook-latency limit fails a build.** Latency is measured and published; it is never a CI gate. Drops the CI budget gate of REQ-BENCH-P-003. Answers Q51. | M100, M108, M109 |
 | D68 | Overlap policy of a parallel fan-out (maintainer, revision 2i, 2026-12-08) | **`refuse` by default**, not `warn`. Answers Q54. | M101 |
 | D69 | Checkpoint under context pressure (maintainer, revision 2i, 2026-12-08) | **Required by default**, not only signalled. Answers Q55. | M101 |
@@ -12264,6 +12268,7 @@ revision.
 | D163 | Merge, trial, production and approvals (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **Work is merged into a development branch, published for a trial and tried; then it goes to production.** The main branch is separate, and the application brings the development branch into it when production is approved. **The approvals are given in the application**, with the person's account, and by someone other than the author when the group has at least two people. Who works alone can approve, and that is recorded. | M188, M190, Q223 |
 | D164 | Two choices that differ from the advice (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **A task may also live only on this computer. The agents are drawn as human figures.** No photograph, no real face and always the label "agent" are the coordinator's conditions. | M187, M192 |
 | D165 | Claude in the application, when (maintainer, revision 2q, 2026-12-25, relayed by the coordinator) | **It is built now, with the Claude Code installed on the computer, and is not published until Anthropic answers.** That this moves M177 to `now` is the planner's reading. | M177, M187 to M189, M192, Q203 |
+| D173 | New questions for who sets nothing (maintainer, 2026-12-31, relayed by the coordinator) | **A project that sets nothing also gets the few new questions already approved, and the release notes list them.** Each entry says what is asked, when, and how to turn it off. The list is under "Changed" in `CHANGELOG.md`. Any later new question needs a decision of its own. | M97, M95, M98 |
 
 **The words of D135 and D136, as the maintainer wrote them** (2026-12-24, in Italian, relayed by the coordinator):
 
