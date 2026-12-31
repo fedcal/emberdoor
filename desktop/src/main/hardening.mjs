@@ -49,6 +49,14 @@ export function noDictionaries(session) {
   session.setSpellCheckerLanguages([]);
 }
 
+/**
+ * Every session, not only the one of the pages: the one that asks for updates would download a dictionary too. To be
+ * called before the app is ready, so that the first one is among them.
+ */
+export function quietSessions(app) {
+  app.on('session-created', noDictionaries);
+}
+
 export async function lockSession(session, { developerTools = false } = {}) {
   noDictionaries(session);
   session.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));

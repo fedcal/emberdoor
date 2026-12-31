@@ -29,7 +29,7 @@ import { createSettings } from '../services/settings.mjs';
 import { createWindowMemory } from '../services/window-memory.mjs';
 import { createEnding, watchEnding } from './ending.mjs';
 import { createAskPerson, createAskToConfirm, createAskToWrite, createIssueWords, createMayLeave } from './confirm.mjs';
-import { isTrustedSender, lockContents, lockSession, resolverRules, windowPreferences } from './hardening.mjs';
+import { isTrustedSender, lockContents, lockSession, quietSessions, resolverRules, windowPreferences } from './hardening.mjs';
 import { menuTemplate } from './menu.mjs';
 import { watchPage } from './page-watch.mjs';
 import { createPageHandler, START_PAGE } from './protocol.mjs';
@@ -234,6 +234,7 @@ if (refused !== null) {
   delete process.env.SSLKEYLOGFILE;
   app.commandLine.appendSwitch('host-resolver-rules', resolverRules(reachable(readUpdateConfig(SOURCE))));
   protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true } }]);
+  quietSessions(app);
   app.on('web-contents-created', (_event, contents) => lockContents(contents));
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
   app.whenReady().then(start).catch((error) => { console.error(`could not start: ${error.name}: ${error.message}`); app.exit(1); });

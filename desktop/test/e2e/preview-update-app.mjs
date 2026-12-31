@@ -10,7 +10,7 @@ import https from 'node:https';
 import path from 'node:path';
 import { assembleUpdater, reachable, readUpdateConfig } from '../../src/computer/update/assemble.mjs';
 import { nameFor } from '../../src/core/update/packages.mjs';
-import { noDictionaries } from '../../src/main/hardening.mjs';
+import { quietSessions } from '../../src/main/hardening.mjs';
 
 const [FEED, DOWNLOADS, ASSETS] = ['feed.example.test', 'downloads.example.test', 'assets.example.test'];
 const root = process.env.PREVIEW_ROOT;
@@ -58,8 +58,6 @@ async function say(name, updater, data, check = { manual: true }) {
 }
 
 async function start() {
-  // As the app does. Its proxy and its name rules are left out on purpose: here everything that is asked has to arrive.
-  noDictionaries(session.defaultSession);
   session.fromPartition('updates', { cache: false }).setCertificateVerifyProc((_request, answer) => answer(0));
   console.log(JSON.stringify({ name: 'names', heard: [], names: reachable(readUpdateConfig(source)) }));
 
@@ -79,4 +77,6 @@ async function start() {
   await off.updater.change({ enabled: false });
   await say('turned off', off.updater, off.data, {});
 }
+// As the app does. Its proxy and its name rules are left out on purpose: here everything that is asked has to arrive.
+quietSessions(app);
 app.whenReady().then(start).then(() => app.exit(0), (error) => { console.error(error); app.exit(2); });
