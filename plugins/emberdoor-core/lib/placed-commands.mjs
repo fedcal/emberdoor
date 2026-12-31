@@ -17,7 +17,7 @@ import { filledIn, surelyKnown, valuesOf } from './shell-values.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 /** Programs that start the command among their arguments. */
-const STARTS = new Set(['xargs', 'timeout', 'gtimeout', 'nice', 'stdbuf', 'caffeinate', 'setsid']);
+export const STARTS = new Set(['xargs', 'timeout', 'gtimeout', 'nice', 'stdbuf', 'caffeinate', 'setsid']);
 const STARTED = new Set(['git', 'rm', 'mv']);
 const MAX_DEPTH = 3;
 const HOME = /^(?:~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b)(?=[\\/]|$)/i;
