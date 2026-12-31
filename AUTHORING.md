@@ -723,7 +723,8 @@ versioned by filename: `finding.v1`, `adr.v1`, `plan.v1`, `requirement.v1`, `ris
 `check-result.v1`, `pack.v2`, `pack.v3`, `pack.v4`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
 by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the kernel loader (`lib/packs.mjs`).
 `pack.v4` is the same for a stack pack, which has no legal text: its rules are in
-`plugins/emberdoor-dev/packs/STACK-PACK.md`. `pack.v3` is its older form, still read.
+`plugins/emberdoor-dev/packs/STACK-PACK.md`. `pack.v4` is experimental: it can change in place
+until it is frozen. `pack.v3` is its older form, frozen and still read.
 `strike.v1` is the trace of the opt-in "Scan wide, strike narrow" pilot (M13); it is written under the agent name
 `<agent>.strike`, and its cross-field rules live in `lib/strike.mjs`.
 `tenant.v1` and `environment.v1` describe a delivery file, `.emberdoor/delivery.json`, that a person writes and

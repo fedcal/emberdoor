@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://emberdoor.federicocalo.dev/schemas/pack.v4.schema.json",
-  "title": "Pack (version 4)",
-  "description": "A stack pack: how to recognise a technology in a repository, the commands that verify it, the support dates it depends on, the checks and static tools that find defects, and what only a reader can judge. Version 4 adds to pack.v3 what a person must know before it starts (stack.runsCode), the checks a tool waits for (tools[].after) and the totals a tool prints (output.totals). pack.v3 is unchanged, stays loadable, and still holds the industry kind.",
+  "title": "Pack (version 4, experimental)",
+  "description": "EXPERIMENTAL: until it is frozen this schema can change in place, in any release; a pack that must not change with it uses pack.v3. A stack pack: how to recognise a technology in a repository, the commands that verify it, the support dates it depends on, the checks and static tools that find defects, and what only a reader can judge. Version 4 adds to pack.v3 what a person must know before it starts (stack.runsCode), the checks a tool waits for (tools[].after) and the totals a tool prints (output.totals). pack.v3 is unchanged, stays loadable, and still holds the industry kind.",
   "type": "object",
   "additionalProperties": false,
   "required": ["schema", "pack", "boundary", "stack"],

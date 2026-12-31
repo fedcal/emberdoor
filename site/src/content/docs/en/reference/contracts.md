@@ -11,7 +11,8 @@ a `PostToolUse` hook sends anything that does not validate straight back to the 
 it, with the list of violations.
 
 Schemas live in `plugins/emberdoor-core/schemas/*.schema.json`, are JSON Schema 2020-12, and are
-versioned by filename. **Breaking a schema means adding `*.v2`, never editing `*.v1`.**
+versioned by filename. **Breaking a schema means adding `*.v2`, never editing `*.v1`.** The one exception is a
+schema marked experimental in the table below: it can change until it is frozen.
 
 Two fields are required on every artifact:
 
@@ -49,7 +50,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `check-result.v1` | One run of one deterministic check, its exit code mapped to a status | the kernel check runner, `lib/checks.mjs` |
 | `pack.v2` | A jurisdiction, tax or standard pack: controls, normative force, crosswalks, runnable checks, validator data | any plugin's `packs/`, read by the kernel loader `lib/packs.mjs` |
 | `pack.v3` | The older form of a stack pack, still read; it does not say what code of the project runs | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
-| `pack.v4` | A stack pack: how the stack is recognised, the checks and the project's own tools it runs, what code of the project that starts, and what it leaves to a reader | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
+| `pack.v4` | Experimental: it can still change in place, in any release, until it is frozen. A stack pack: how the stack is recognised, the checks and the project's own tools it runs, what code of the project that starts, and what it leaves to a reader | `packs/` of a plugin, read by `lib/packs.mjs` and run by `emberdoor stacks` |
 | `strike.v1` | The trace of one "Scan wide, strike narrow" pass; opt-in pilot, off by default | a pilot agent, through `blackboard_write` under `<agent>.strike` |
 | `tenant.v1` | The delivery file of a project | a person; read by `emberdoor-delivery` |
 | `environment.v1` | One environment inside `tenant.v1` | a person; read by `emberdoor-delivery` |

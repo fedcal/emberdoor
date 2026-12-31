@@ -1,6 +1,7 @@
 # Writing a stack pack
 
-A stack pack is one JSON file, `packs/<id>.json`, in `pack.v4` with `"kind": "stack"`. Any plugin can ship
+A stack pack is one JSON file, `packs/<id>.json`, in `pack.v4` with `"kind": "stack"`. That format is experimental and
+can change until it is frozen; `pack.v3` is frozen and still read. Any plugin can ship
 one. The fields are described in `pack.v4.schema.json`, the rules the schema cannot hold are in
 `emberdoor-core/lib/stack-packs/rules.mjs`, and `node-typescript.json` beside this page is a whole example. This page
 says only what those three do not: how to decide.

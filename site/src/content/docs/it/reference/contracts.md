@@ -11,7 +11,8 @@ rispedisce ciò che non valida all'agente che l'ha scritto, con l'elenco delle v
 
 Gli schemi stanno in `plugins/emberdoor-core/schemas/*.schema.json`, sono JSON Schema 2020-12 e sono
 versionati nel nome del file. **Rompere uno schema significa aggiungere `*.v2`, mai modificare
-`*.v1`.**
+`*.v1`.** L'unica eccezione è uno schema segnato come sperimentale nella tabella qui sotto: può cambiare finché
+non è congelato.
 
 Due campi sono obbligatori in ogni artefatto:
 
@@ -49,7 +50,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in uno stato | il runner dei controlli del kernel, `lib/checks.mjs` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard: controlli, forza normativa, corrispondenze, controlli eseguibili, dati per i validatori | la cartella `packs/` di qualunque plugin, letta dal loader del kernel `lib/packs.mjs` |
 | `pack.v3` | La forma precedente di un pacchetto di stack, ancora letta; non dice quale codice del progetto viene eseguito | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
-| `pack.v4` | Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, quale codice del progetto fanno partire, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
+| `pack.v4` | Sperimentale: può ancora cambiare senza una nuova versione, in ogni rilascio, finché non è congelato. Un pacchetto di stack: come si riconosce lo stack, i controlli e gli strumenti del progetto che esegue, quale codice del progetto fanno partire, e che cosa lascia a chi legge | la cartella `packs/` di un plugin, letta da `lib/packs.mjs` ed eseguita da `emberdoor stacks` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow"; pilota opzionale, spento per default | un agente pilota, con `blackboard_write` sotto `<agente>.strike` |
 | `tenant.v1` | Il file di consegna di un progetto | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |

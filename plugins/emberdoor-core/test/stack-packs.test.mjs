@@ -509,7 +509,9 @@ describe('before a tool starts (pack.v4)', () => {
     assert.match(show(plugins), /Code of the project it runs:\n {2}The configuration of the linter is a program\./);
     assert.match(show(packs({ findings: [], unknown: [] }, { runsCode: null, tools: [] })), /Code of the project it runs:\n {2}none/);
     assert.equal(start(packs({ findings: [], unknown: [] }, { runsCode: null })).err, '');
+    // A pack.v3 of somebody else is read and run as before, and its tool starts.
     const older = pluginsWith([stackPack({ tools: [TOOL] })]);
+    assert.deepEqual([start(older).code, start(older).started], [0, true]);
     assert.match(start(older).err, /does not say what code of this project its tools run/);
   });
 
