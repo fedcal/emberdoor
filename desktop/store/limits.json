@@ -1,0 +1,26 @@
+{
+  "programs": ["git", "Node.js", "Claude Code"],
+  "stores": {
+    "msstore": {
+      "source": "https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/add-and-edit-store-listing-info",
+      "readOn": "2026-12-31",
+      "fields": {
+        "description": { "max": 10000, "required": true },
+        "shortDescription": { "max": 1000 },
+        "whatsNew": { "max": 1500 },
+        "shortTitle": { "max": 50 },
+        "features": { "max": 200, "items": 20 }
+      }
+    },
+    "winget": {
+      "source": "https://raw.githubusercontent.com/microsoft/winget-cli/master/schemas/JSON/manifests/v1.10.0/manifest.defaultLocale.1.10.0.json",
+      "readOn": "2026-12-31",
+      "fields": {
+        "packageName": { "min": 2, "max": 256, "required": true },
+        "shortDescription": { "min": 3, "max": 256, "required": true },
+        "description": { "min": 3, "max": 10000, "required": true },
+        "tags": { "max": 40, "items": 16 }
+      }
+    }
+  }
+}

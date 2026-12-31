@@ -84,6 +84,7 @@ export function loadStacks(file = STACKS_FILE) {
     scratchPrefixes: raw.scratchPrefixes ?? [],
     neutral_: compileNeutralisers(raw.neutralisers ?? {}),
     environment_: compileEnvironment(raw.environment ?? {}),
+    programNames_: Object.entries(raw.programNames ?? {}).map(([name, s]) => [name, new RegExp(s)]),
     noTests_: (raw.noTests ?? []).map((s) => new RegExp(s, 'm')),
     testsRan_: (raw.testsRan ?? []).map((s) => new RegExp(s, 'm')),
     notChecks_: new Set(raw.neutral?.notChecks ?? []),

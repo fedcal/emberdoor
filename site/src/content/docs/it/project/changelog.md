@@ -111,6 +111,16 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   adopted, checks of the flows of work F09 to F41, gap analysis, statement of applicability and evidence set, and
   `edition-watch.mjs`, which compares editions with their sources only when started with `--online`. No check says that
   a standard is met.
+- **Dated organisation profile and pages that open offline (M106).** A profile fact past its date is reported, a
+  sensitive value raises a question before a connector call, and `emberdoor render` writes a markdown file as one HTML
+  file that opens without a network.
+- **Usage by agent and by wave (M88).** `emberdoor usage ingest` reads the transcripts of a session's subagents;
+  `tokens` shows them by agent and `tokens --wave` by wave.
+- **Godot results (M184).** Coloured results of gdUnit4 and GUT are read, a run of GUT that left out a broken test file
+  is no longer credited, and a project file emptied by a game run is a fault.
+- A post with a first place or a trusted name about what is offered now asks for a source (M181), so a post that
+  passed before can fail. A weekly job fails when the desktop application's Electron is out of support, and the list of
+  programs, records and network calls is published.
 
 ### Changed
 

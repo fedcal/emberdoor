@@ -118,7 +118,7 @@ export default defineConfig({
             {
               label: 'Compared',
               translations: { it: 'Confronti' },
-              items: [{ slug: 'project/emberdoor-and-superpowers' }, { slug: 'start/why-emberdoor' }],
+              items: [{ slug: 'project/emberdoor-and-superpowers' }, { slug: 'start/why-emberdoor' }, { slug: 'start/records' }],
             },
             {
               label: 'Community',

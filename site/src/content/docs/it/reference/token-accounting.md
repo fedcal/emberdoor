@@ -71,6 +71,13 @@ emberdoor tokens
 Il formato è riconosciuto dal contenuto. `--wave` e `--workflow` etichettano le righe perché un
 budget le trovi. Ingerire due volte lo stesso contenuto non scrive nulla la seconda volta.
 
+Ingerendo `<sessione>.jsonl` si leggono anche i file `<sessione>/subagents/*.jsonl` che le stanno accanto.
+Ogni riga è attribuita all'agente che il trascritto nomina (`main` per la sessione stessa, `subagent` quando
+la riga di un subagente non ne nomina nessuno), quindi il blocco `byAgent` di `emberdoor tokens` somma al
+totale della sessione. `emberdoor tokens --wave <id>` stampa il totale e gli agenti delle righe ingerite con
+quell'etichetta `--wave`, ed esce con 2 quando non ce ne sono. Per misurare solo i subagenti di un'ondata,
+si ingeriscono i loro file di trascritto con la sua etichetta.
+
 **Conteggi, mai contenuto.** Ogni riga è un evento `usage` in `.emberdoor/metrics/events.jsonl`
 costruito da una lista di chiavi ammesse: `session`, `agent`, `skill`, `plugin`, `model`, `source`,
 `wave`, `workflow`, `input`, `output`, `cacheRead`, `cacheCreation` e `batch`. I campi nome devono
@@ -103,7 +110,9 @@ Ogni riga `[measured]` di `emberdoor tokens` ha la forma `<gruppo> <nome>  in N 
 $ emberdoor tokens   (measured section only)
 Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   total                          in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
+  byAgent
   session s1                     in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
+  agent main                     in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   model claude-sonnet-4-6        in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   wave audit-2026-12             in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   Cost: run the ai-spend-report aggregate script; with no pricing.json it prints <<UNPRICED>>.

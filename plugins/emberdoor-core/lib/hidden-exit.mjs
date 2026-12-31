@@ -12,7 +12,7 @@
  * Pure functions. Node standard library only.
  */
 import { loadStacks } from './stack-data.mjs';
-import { outputVerdict, summaryIn, summaries } from './run-output.mjs';
+import { outputVerdict, plain, summaryIn, summaries } from './run-output.mjs';
 import { INTERPRETERS } from './shell-edits.mjs';
 import { SUBST } from './switchboard-write.mjs';
 
@@ -97,7 +97,7 @@ export function echoed(args, codeAt) {
  * @returns {number|'unclear'|null} null: it is not in the output; 'unclear': two answers are
  */
 export function printedCode(patterns, output) {
-  const text = String(output ?? '').slice(-64 * 1024);
+  const text = plain(output);
   const found = new Set((patterns ?? []).flatMap((p) => [...text.matchAll(new RegExp(p, 'gm'))].map((m) => Number(m[1]))));
   return found.size > 1 ? 'unclear' : found.size ? [...found][0] : null;
 }
@@ -208,7 +208,7 @@ function endsThere(text, from, echoes, data) {
  * @param {boolean} alone  nothing after the run on its line prints, so what follows its summary is its own
  */
 export function showsFailure(output, exitCode, alone, data = loadStacks()) {
-  const text = String(output ?? '').slice(-64 * 1024);
+  const text = plain(output);
   const all = alone ? summaries(text, data) : [];
   if (all.some((s) => s.failed > 0) || (all.length && failsAfter(text, all.at(-1).end))) return true;
   return (Number.isInteger(exitCode) && exitCode !== 0) || TROUBLE.test(text) || (summaries(text, data).findLast((s) => s.failed !== null)?.failed ?? 0) > 0;
@@ -221,7 +221,7 @@ export function showsFailure(output, exitCode, alone, data = loadStacks()) {
  *   either way; seen: a summary was printed, so tests ran
  */
 export function hiddenVerdict(part, output, exitCode, data = loadStacks()) {
-  const text = String(output ?? '').slice(-64 * 1024);
+  const text = plain(output);
   const whole = outputVerdict({ ...part, ownOutput: true }, text, data);
   const nothing = { tests: null, verdict: null, seen: Boolean(whole.counts) || whole.positive === true };
   // What speaks against a pass is read everywhere; what speaks for it only where nothing else can have printed it.

@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadStacks } from './stack-data.mjs';
 import { unwrap } from './shell-classify.mjs';
-import { outputVerdict } from './run-output.mjs';
+import { outputVerdict, plain } from './run-output.mjs';
 
 export const OUTPUT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'test-output.json');
 
@@ -85,11 +85,6 @@ export function reaches(run, edit, data = loadStacks()) {
   if (ext) return known.has(ext) || (neutralFormats.has(ext) && !data.stacks.some((s) => s.extensions?.includes(ext)));
   return base.startsWith('.') || neutralNames.has(base);
 }
-
-// eslint-disable-next-line no-control-regex
-const COLOUR = /\u001b\[[\d;]{0,20}[A-Za-z]/g;
-/** The end of the output, where a summary is, without its colours. */
-const plain = (output) => String(output ?? '').slice(-64 * 1024).replace(COLOUR, '');
 
 const FAILURES = /\b[1-9]\d{0,8} (?:tests? )?(?:failed|failing|failures?|errors?)\b/i;
 /** Does the output count a failure of any kind, a log line included? Weaker than `speaksAgainst`. */

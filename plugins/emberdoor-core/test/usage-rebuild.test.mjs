@@ -103,7 +103,7 @@ describe('counting again from the start', () => {
 describe('what a rebuild refuses, and two at once', () => {
   const lock = (d) => path.join(metrics(d), 'rebuild.lock');
 
-  test('a recorded subagent file that is not among the files is named and stops it', () => {
+  test('the subagent files of a transcript are counted again without being named', () => {
     const d = project();
     const main = path.join(d, 's.jsonl');
     const sub = path.join(d, 's', 'subagents', 'agent-a.jsonl');
@@ -111,14 +111,13 @@ describe('what a rebuild refuses, and two at once', () => {
     fs.writeFileSync(main, `${reply('s', 'a', 10, 100)}\n`);
     fs.writeFileSync(sub, `${reply('s', 'z', 3, 30)}\n`);
     ingestUsageFile(d, main);
-    ingestUsageFile(d, sub);
-    const before = total(d);
+    assert.equal(cli(d, ['usage', 'ingest', '--rebuild', main]).status, 0);
+    assert.deepEqual(total(d), [13, 130]);
+    fs.rmSync(sub);
     const r = cli(d, ['usage', 'ingest', '--rebuild', main]);
     assert.equal(r.status, 2);
-    assert.match(r.stderr, /agent-a\.jsonl/);
-    assert.deepEqual(total(d), before);
-    assert.equal(cli(d, ['usage', 'ingest', '--rebuild', main, sub]).status, 0);
-    assert.deepEqual(total(d), before);
+    assert.match(r.stderr, /none of the files holds/);
+    assert.deepEqual(total(d), [13, 130]);
   });
 
   test('a reading that no file holds stops it unless the loss is accepted', () => {

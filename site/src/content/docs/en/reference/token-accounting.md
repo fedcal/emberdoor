@@ -70,6 +70,12 @@ emberdoor tokens
 The format is detected from the content. `--wave` and `--workflow` label the rows so a budget can
 find them. Ingesting the same content twice writes nothing the second time.
 
+Ingesting `<session>.jsonl` also reads `<session>/subagents/*.jsonl` beside it. Each row is attributed to
+the agent the transcript names (`main` for the session itself, `subagent` when a subagent line names none),
+so the `byAgent` block of `emberdoor tokens` adds up to the session. `emberdoor tokens --wave <id>` prints
+the total and the agents of the rows ingested with that `--wave` label, and exits 2 when there are none.
+To measure the subagents of one wave only, ingest their transcript files with its label.
+
 **Counts, never content.** Each row is a `usage` event in `.emberdoor/metrics/events.jsonl` built from
 an allowlist: `session`, `agent`, `skill`, `plugin`, `model`, `source`, `wave`, `workflow`, `input`,
 `output`, `cacheRead`, `cacheCreation` and `batch`. Name fields must look like identifiers, so a
@@ -101,7 +107,9 @@ Each `[measured]` row of `emberdoor tokens` has the form `<group> <name>  in N  
 $ emberdoor tokens   (measured section only)
 Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   total                          in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
+  byAgent
   session s1                     in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
+  agent main                     in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   model claude-sonnet-4-6        in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   wave audit-2026-12             in 1600  out 450  cache-read 17000  cache-write 500  cache-read ratio 0.89 [measured]
   Cost: run the ai-spend-report aggregate script; with no pricing.json it prints <<UNPRICED>>.

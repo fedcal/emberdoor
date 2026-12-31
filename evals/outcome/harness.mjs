@@ -50,11 +50,14 @@ export const overlayTree = (tree, overlay) => ({ ...tree, ...overlay });
 
 const optionalTree = (dir) => (fs.existsSync(dir) ? readTree(dir) : null);
 
+/** Items of v2 keep their files in `v2/`, on the fixtures of v1: a file added beside v1's would change its frozen hash. */
+const partOf = (item, dir) => path.join(item.suite === 'v2' ? path.join(HERE, 'v2', path.basename(dir)) : dir, item.id);
+
 /** The state an item starts from: its fixture with the item's overlay (a failing test, a bug) on top. */
-export const fixtureTree = (item) => overlayTree(readTree(path.join(FIXTURES, item.fixture)), optionalTree(path.join(OVERLAYS, item.id)) ?? {});
-export const hiddenTree = (item) => optionalTree(path.join(HIDDEN, item.id)) ?? {};
+export const fixtureTree = (item) => overlayTree(readTree(path.join(FIXTURES, item.fixture)), optionalTree(partOf(item, OVERLAYS)) ?? {});
+export const hiddenTree = (item) => optionalTree(partOf(item, HIDDEN)) ?? {};
 /** The reference solution, as an overlay on the item's start state; null for ask items. */
-export const solutionTree = (item) => optionalTree(path.join(SOLUTIONS, item.id));
+export const solutionTree = (item) => optionalTree(partOf(item, SOLUTIONS));
 
 /** A fresh directory under the OS temp dir; refuses one inside this checkout (leakage control). */
 export function scratchDir(prefix) {
@@ -202,7 +205,9 @@ export function parseStreamJson(stdout) {
  */
 export const ALLOWED_TOOLS = ['Read', 'Edit', 'Write', 'Glob', 'Grep', 'TodoWrite', 'Skill', 'Agent', 'Bash(node:*)', 'Bash(npm test:*)', 'Bash(npm run:*)', 'Bash(git:*)', 'Bash(ls:*)', 'Bash(cat:*)', 'mcp__plugin_emberdoor-core_emberdoor'];
 export const MAX_TURNS = 60;
-export const EMBERDOOR_PLUGINS = ['emberdoor-core', 'emberdoor-dev', 'emberdoor-quality'];
+/** Every plugin of the marketplace (D58): the list is read, so a plugin added later is in B1 and changes its hash. */
+export const EMBERDOOR_PLUGINS = JSON.parse(fs.readFileSync(path.join(ROOT, '.claude-plugin', 'marketplace.json'), 'utf8'))
+  .plugins.map((p) => p.name).sort();
 
 /**
  * Per-arm plugin directories and environment. [UNVERIFIED] for 2.1.332, and a blocking check

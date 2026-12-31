@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { limit, published } from '../lib/channels.mjs';
-import { findClaims } from '../lib/claims.mjs';
+import { figuresIn } from '../lib/claim-rule.mjs';
 import { saysModelMade } from '../lib/disclosure.mjs';
 import { createReport, exitCode, isDay } from '../lib/report.mjs';
 import { checkRights } from '../lib/rights.mjs';
@@ -215,16 +215,46 @@ describe('claims', () => {
     expect(checkPost(postPackage({ text: 'It cut review time by 40%.' })), 1, /number "40%" has no row/);
     expect(checkPost(postPackage({ text: 'Ha ridotto i tempi del 40 per cento.' })), 1, /"40 per cento" has no row/);
   });
+  // ROADMAP M181: each of the four, in each language, alone in a post that is clean without it.
+  const FOUR = {
+    en: { number: ['It is used by 1,200 teams.', '1,200'], percentage: ['It cut review time by 40%.', '40%'], quotation: ['"It saved our whole release process" — Ada Rossi', 'Ada'], rating: ['Our users give it 4.8/5.', '4.8/5'] },
+    it: { number: ['Lo usano 1.200 gruppi.', '1.200'], percentage: ['Ha ridotto i tempi del 40 per cento.', '40 per cento'], quotation: ['«Ci ha cambiato il lavoro di ogni giorno» — Ada Rossi', 'Ada'], rating: ['Chi lo usa gli dà 4,8/5.', '4,8/5'] },
+  };
+  for (const [lang, cases] of Object.entries(FOUR)) {
+    for (const [what, [text, shown]] of Object.entries(cases)) {
+      test(`${lang}: a ${what} with no source exits 1, and with one exits 0`, () => {
+        const kind = what === 'percentage' ? 'number' : what;
+        const r = checkPost(postPackage({ text }));
+        expect(r, 1, new RegExp(`${kind} ".*" has no row in claims`));
+        assert.ok(r.out.includes(shown), r.out);
+        const claims = [{ text, source: { url: 'https://example.com/m', checkedOn: ON } }];
+        expect(checkPost(postPackage({ text, change: (p) => ({ ...p, claims }) })), 0);
+      });
+    }
+  }
+  test('a first place and a name lent as proof, by the rules a page is read with', () => {
+    assert.deepEqual(figuresIn('We are the number one tool. Trusted by Acme').map((c) => c.kind), ['ranking', 'endorsement']);
+    assert.deepEqual(figuresIn('Siamo il numero uno. Scelto da Acme').map((c) => c.kind), ['ranking', 'endorsement']);
+  });
+  test('a first place or a trusted name that is not about what is offered passes', () => {
+    const honest = ['Our number one goal is a clear page.', 'Il problema numero uno resta la chiarezza.', 'We are not the number one tool.', "It isn't the number one choice.", 'Non siamo il numero uno.',
+      'A certificate trusted by Windows is needed.', 'A folder trusted by Claude Code runs its hooks.', 'Un certificato scelto da Windows si rinnova.', "Un'autorità scelta da Windows firma il file.", 'We are not trusted by Acme.'];
+    for (const text of honest) assert.deepEqual(figuresIn(text), [], text);
+    const claims = ['We are the number one tool.', 'Not only a tool: the number one tool.', 'Why not choose the number one tool?', 'Siamo il numero uno in Italia.', 'Trusted by Acme.', 'A tool trusted by Acme.', 'An open source tool trusted by Acme.', 'The app trusted by Acme.',
+      'Uno strumento scelto da Acme.', "Un'applicazione scelta da Acme.", 'It is not hard. Trusted by Acme.', 'The number one reason teams switch.'];
+    for (const text of claims) assert.equal(figuresIn(text).length, 1, text);
+    expect(checkPost(postPackage({ text: honest.join('\n') })), 0);
+  });
   test('rating, vague quantity and attributed quotation', () => {
-    assert.deepEqual(findClaims('Rated 4.8/5 by thousands of users').map((c) => c.kind), ['rating', 'vague quantity']);
-    assert.deepEqual(findClaims('«Ci ha cambiato il lavoro di ogni giorno» — Ada Rossi').map((c) => c.kind), ['quotation']);
-    assert.deepEqual(findClaims('Ada says "it saved our release process"').map((c) => c.kind), ['quotation']);
+    assert.deepEqual(figuresIn('Rated 4.8/5 by thousands of users').map((c) => c.kind), ['rating', 'vague quantity']);
+    assert.deepEqual(figuresIn('«Ci ha cambiato il lavoro di ogni giorno» — Ada Rossi').map((c) => c.kind), ['quotation']);
+    assert.deepEqual(figuresIn('Ada says "it saved our release process"').map((c) => c.kind), ['quotation']);
   });
   test('quoted words that nobody is said to have spoken are not a claim', () => {
-    assert.deepEqual(findClaims('Scrivere «non fare mai push forzati» nelle istruzioni non lo impedisce, anche se la conclusione è «non mi serve».'), []);
+    assert.deepEqual(figuresIn('Scrivere «non fare mai push forzati» nelle istruzioni non lo impedisce, anche se la conclusione è «non mi serve».'), []);
   });
   test('licence names, versions, dates and list numbers are not claims', () => {
-    assert.deepEqual(findClaims('1. Apache-2.0, ES2022, MP4\n2. version 0.3.4 and v2 on 2027-01-10, 10 gennaio 2027, January 10, 2027 #ai2027 https://example.com/a/12'), []);
+    assert.deepEqual(figuresIn('1. Apache-2.0, ES2022, MP4\n2. version 0.3.4 and v2 on 2027-01-10, 10 gennaio 2027, January 10, 2027 #ai2027 https://example.com/a/12'), []);
   });
   test('a claim row with a source read covers the number', () => {
     const claim = { text: 'by 40%', source: { url: 'https://example.com/m', checkedOn: ON } };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, test } from 'node:test';
-import { findClaims } from '../lib/claims.mjs';
+import { figuresIn } from '../lib/claim-rule.mjs';
 import { measureLoudness } from '../lib/loudness.mjs';
 import { createReport, inside } from '../lib/report.mjs';
 import { checkRights } from '../lib/rights.mjs';
@@ -33,9 +33,9 @@ test('M1: a setting of the wrong type answers 2, it does not switch its check of
 
 test('M2: common claims are seen', () => {
   for (const [text, fragment] of [['We are #1 in Europe', '1'], ['No.1 pick', '1'], ['1.000.000 di clienti', '1.000.000'], ['Save up-to-70% now', '70%'], ['answers in sub-50ms', '50'], ['only USD500', '500']]) {
-    assert.ok(findClaims(text).some((f) => f.fragment.includes(fragment)), `${text}: ${JSON.stringify(findClaims(text))}`);
+    assert.ok(figuresIn(text).some((f) => f.fragment.includes(fragment)), `${text}: ${JSON.stringify(figuresIn(text))}`);
   }
-  for (const text of ['Release 1.4.2 is out', 'MP4 and Apache-2.0, ES2022, H.264', '#launch2026 #web3']) assert.deepEqual(findClaims(text), [], text);
+  for (const text of ['Release 1.4.2 is out', 'MP4 and Apache-2.0, ES2022, H.264', '#launch2026 #web3']) assert.deepEqual(figuresIn(text), [], text);
 });
 
 test('M3: what cannot be read is said, not passed', () => {

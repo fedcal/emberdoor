@@ -119,11 +119,15 @@ export function parseOtlpMetrics(text) {
 /**
  * Parse a session transcript: only `message.id`, `message.model`, `message.usage` counts and the
  * session id of assistant lines are read. One API reply can span several lines that repeat the
- * same usage, so the last line per message id wins. Subagent transcripts live in their own
- * files and carry no agent name here, so per-agent figures need the OTLP source.
+ * same usage, so the last line per message id wins. A subagent's lines name it in
+ * `attributionAgent` (observed like the usage shape, not documented); a sidechain line without it
+ * is `subagent` and every other line is `main`, so the agents of a session add up to the session.
+ * `seen` holds the message ids another file of the same session already counted.
  */
-export function parseTranscript(text) {
-  return grouped(repliesOf(text).values());
+export function parseTranscript(text, seen = new Set()) {
+  const replies = [...repliesOf(text)].filter(([id]) => !seen.has(id));
+  for (const [id] of replies) seen.add(id);
+  return grouped(replies.map(([, reply]) => reply));
 }
 
 /** One entry per reply, by the message id the transcript carries: the last line of a reply wins. */
@@ -136,6 +140,8 @@ function repliesOf(text, file = '') {
     // A line with neither id nor uuid is told apart by its file and its own text.
     byMsg.set(o.message.id ?? o.uuid ?? `${file}\n${line.trim()}`, {
       session: o.sessionId, model: o.message.model, source: 'transcript',
+      agent: isName(o.attributionAgent) ? o.attributionAgent : o.isSidechain ? 'subagent' : 'main',
+      plugin: isName(o.attributionPlugin) ? o.attributionPlugin : undefined,
       input: u.input_tokens, output: u.output_tokens,
       cacheRead: u.cache_read_input_tokens, cacheCreation: u.cache_creation_input_tokens,
     });
@@ -146,8 +152,9 @@ function repliesOf(text, file = '') {
 function grouped(replies) {
   const groups = new Map();
   for (const m of replies) {
-    const id = `${m.session}|${m.model}`;
-    const cur = groups.get(id) ?? { session: m.session, model: m.model, source: 'transcript' };
+    const { session, model, source, agent, plugin } = m;
+    const id = `${session}|${model}|${agent}|${plugin}`;
+    const cur = groups.get(id) ?? { session, model, source, agent, plugin };
     for (const k of COUNT_KEYS) if (Number.isFinite(m[k])) cur[k] = (cur[k] ?? 0) + m[k];
     groups.set(id, cur);
   }
@@ -179,21 +186,26 @@ export function detectUsageFormat(text) {
 const batchOf = (hash) => hash.digest('hex').slice(0, 16);
 
 /**
- * The longest beginning of `text`, ended at a line, that was ingested before: a transcript and a metrics
+ * The longest beginning of `text`, ended at a line, that was ingested before, and the hashes of all of them: a transcript and a metrics
  * export grow by appending. It may have been read with or without its last newline.
  */
 function ingestedPrefix(text, batches) {
   const hash = crypto.createHash('sha256');
   let prefix = '';
+  const found = new Set();
+  const look = (end) => {
+    const batch = batchOf(hash.copy());
+    if (batches.has(batch)) { prefix = text.slice(0, end); found.add(batch); }
+  };
   let from = 0;
   for (let at = text.indexOf('\n'); at !== -1; at = text.indexOf('\n', from)) {
     hash.update(text.slice(from, at));
-    if (batches.has(batchOf(hash.copy()))) prefix = text.slice(0, at);
+    look(at);
     hash.update('\n');
-    if (batches.has(batchOf(hash.copy()))) prefix = text.slice(0, at + 1);
+    look(at + 1);
     from = at + 1;
   }
-  return prefix;
+  return { prefix, found };
 }
 
 const groupOf = (e) => JSON.stringify([e.source, e.session, e.agent, e.skill, e.plugin, e.model]);
@@ -237,12 +249,12 @@ function readLedger(root) {
  * null when that cannot be known: an earlier version, which kept no reply ids, recorded this session, and
  * the file is not an addition to what it read.
  */
-function newReplies(text, earlier, ledger, recorded, file) {
+function newReplies(text, earlier, ledger, recorded, identified, file) {
   const before = earlier ? repliesOf(earlier, file) : new Map();
   const all = [...repliesOf(text, file)].map(([id, reply]) => ({ key: replyKey(id), reply }));
   const had = new Map([...before].map(([id, reply]) => [replyKey(id), reply]));
   const unkeyed = recorded.filter((e) => e.source === 'transcript' && !ledger.batches.has(e.batch));
-  if (!earlier && unkeyed.length && all.some(({ reply }) => unkeyed.some((e) => e.session === reply.session))
+  if (!earlier && !identified && unkeyed.length && all.some(({ reply }) => unkeyed.some((e) => e.session === reply.session))
     && !all.some(({ key }) => ledger.replies.has(key))) return null;
   const counts = [];
   const fresh = all.flatMap(({ key, reply }) => {
@@ -271,40 +283,84 @@ export function totalsMayBeHigh(root) {
 
 /**
  * Detect the format, parse, label with an optional wave/workflow, and append each count once: the same
- * content is not recorded again, and a file that has grown since records only what was added.
- * Throws the file-system error when `file` cannot be read; the caller reports it. Returns
- * `{ format, written, duplicate }`: `format` "unknown" or `written` 0 means nothing was recorded,
- * and it is the caller's job to say so (a file that measured nothing is never a success line).
+ * content is not recorded again, and a file that has grown or changed records only what is new. Throws the
+ * file-system error when `file` cannot be read; the caller reports it. Returns
+ * `{ format, written, duplicate, notCounted? }`: `format` "unknown" or `written` 0 means nothing was
+ * recorded, and it is the caller's job to say so (a file that measured nothing is never a success line).
  */
 export function ingestUsageFile(root, file, { wave, workflow } = {}) {
   const text = fs.readFileSync(file, 'utf8');
   const format = detectUsageFormat(text);
   if (format === 'unknown') return { format, written: 0, duplicate: false };
-  const batch = crypto.createHash('sha256').update(text).digest('hex').slice(0, 16);
   const recorded = readEvents(root).filter((e) => e.kind === 'usage');
   const ledger = readLedger(root);
   const batches = new Set([...recorded.map((e) => e.batch), ...ledger.batches]);
-  const duplicate = { format, written: 0, duplicate: true };
-  if (batches.has(batch)) return duplicate;
-  const earlier = ingestedPrefix(text, batches);
-  let events;
-  let counts = [];
-  if (format === 'otel') events = earlier ? beyond(parseOtlpMetrics(text), parseOtlpMetrics(earlier)) : parseOtlpMetrics(text);
-  else {
-    const found = newReplies(text, earlier, ledger, recorded, path.resolve(file));
-    if (!found) return { format, written: 0, duplicate: false, notCounted: UNKNOWABLE };
-    ({ events, counts } = found);
+  // A subagent transcript read on its own still must not count what its session already holds.
+  const parent = path.basename(path.dirname(file)) === 'subagents' ? `${path.dirname(path.dirname(file))}.jsonl` : null;
+  if (parent && format === 'transcript' && fs.existsSync(parent)) {
+    for (const [id, reply] of repliesOf(fs.readFileSync(parent, 'utf8'))) {
+      if (!ledger.replies.has(replyKey(id))) ledger.replies.set(replyKey(id), reply);
+    }
   }
-  if (!events.length) return earlier || counts.length ? duplicate : { format, written: 0, duplicate: false };
-  const file_ = (name) => path.join(paths(root).metrics, name);
-  checkWritable(root, file_('events.jsonl')); // recordMetric never throws
-  // The ledger first: a count that is missed is better than one made twice.
-  safeAppend(root, file_(LEDGER), `${[{ b: batch }, ...counts].map((e) => JSON.stringify(e)).join('\n')}\n`,
-    { maxBytes: LEDGER_MAX_BYTES, rolled: LEDGER_ROLLED });
-  for (const e of events) {
-    recordMetric(root, toUsageEvent({ ...e, batch, wave, workflow }));
+  const target = (name) => path.join(paths(root).metrics, name);
+  const remember = (entries) => {
+    if (!entries.length) return;
+    checkWritable(root, target('events.jsonl')); // recordMetric never throws
+    safeAppend(root, target(LEDGER), `${entries.map((e) => JSON.stringify(e)).join('\n')}\n`,
+      { maxBytes: LEDGER_MAX_BYTES, rolled: LEDGER_ROLLED });
+  };
+  const result = { format, written: 0, duplicate: false };
+  let duplicates = 0;
+  let identified = false;
+  const sources = format === 'transcript' ? [text, ...subagentTranscripts(file)] : [text];
+  for (const source of sources) {
+    const batch = crypto.createHash('sha256').update(source).digest('hex').slice(0, 16);
+    const { prefix, found: before } = ingestedPrefix(source, batches);
+    if (batches.has(batch)) before.add(batch);
+    identified ||= before.size > 0;
+    // Naming the wave of what was recorded without one: the same rows again, with the name.
+    const unnamed = wave && !recorded.some((e) => before.has(e.batch) && e.wave)
+      ? recorded.filter((e) => before.has(e.batch)) : [];
+    for (const e of unnamed) recordMetric(root, toUsageEvent({ ...e, wave, workflow }));
+    result.written += unnamed.length;
+    let events;
+    let counts = [];
+    if (batches.has(batch)) {
+      duplicates += 1;
+      // An earlier version kept no reply ids: keep them now, so that a later change can be told apart.
+      if (format === 'transcript' && !ledger.batches.has(batch)) {
+        counts = [...repliesOf(source)].filter(([id]) => !ledger.replies.has(replyKey(id)))
+          .map(([id, reply]) => ({ r: replyKey(id), c: COUNT_KEYS.map((k) => reply[k] ?? 0) }));
+        remember(counts);
+        for (const { r, c } of counts) ledger.replies.set(r, Object.fromEntries(COUNT_KEYS.map((k, i) => [k, c[i]])));
+      }
+      continue;
+    }
+    if (format === 'otel') events = prefix ? beyond(parseOtlpMetrics(source), parseOtlpMetrics(prefix)) : parseOtlpMetrics(source);
+    else {
+      const fresh = newReplies(source, prefix, ledger, recorded, identified, path.resolve(file));
+      if (!fresh) { result.notCounted = UNKNOWABLE; continue; }
+      ({ events, counts } = fresh);
+    }
+    if (!events.length) { if (prefix || counts.length) duplicates += 1; continue; }
+    // The ledger first: a count that is missed is better than one made twice.
+    remember([{ b: batch }, ...counts]);
+    for (const { r, c } of counts) ledger.replies.set(r, Object.fromEntries(COUNT_KEYS.map((k, i) => [k, c[i]])));
+    batches.add(batch);
+    for (const e of events) recordMetric(root, toUsageEvent({ ...e, batch, wave, workflow }));
+    result.written += events.length;
   }
-  return { format, written: events.length, duplicate: false };
+  return { ...result, duplicate: result.written === 0 && duplicates > 0 };
+}
+
+/** The transcripts of a session's subagents: `<session>/subagents/*.jsonl` beside `<session>.jsonl`. */
+function subagentTranscripts(file) {
+  const dir = path.join(file.replace(/\.jsonl$/, ''), 'subagents');
+  if (dir === path.join(file, 'subagents') || !fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir, { withFileTypes: true })
+    .filter((e) => e.isFile() && e.name.endsWith('.jsonl'))
+    .map((e) => e.name).sort()
+    .map((name) => fs.readFileSync(path.join(dir, name), 'utf8'));
 }
 
 /* ------------------------------------------------------------ accounting */
@@ -337,7 +393,10 @@ const hasCache = (rows) => rows.some((r) => r.cacheRead !== undefined || r.cache
 export function summarizeUsage(events) {
   const usage = events.filter((e) => e.kind === 'usage');
   const otelSessions = new Set(usage.filter((e) => e.source === 'otel').map((e) => e.session));
-  const rows = usage.filter((e) => e.source !== 'transcript' || !otelSessions.has(e.session));
+  // A batch ingested again to name its wave is counted once, through the rows that carry the name.
+  const labelled = new Set(usage.filter((e) => e.wave && e.batch).map((e) => e.batch));
+  const rows = usage.filter((e) => (e.source !== 'transcript' || !otelSessions.has(e.session))
+    && (e.wave || !labelled.has(e.batch)));
   const group = (key) => {
     const m = new Map();
     for (const r of rows) { const k = r[key]; if (k) m.set(k, [...(m.get(k) ?? []), r]); }

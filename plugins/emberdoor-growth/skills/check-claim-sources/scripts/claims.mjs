@@ -1,88 +1,19 @@
 // Emberdoor: finds what a page offers as proof, in English and Italian. Apache-2.0. Pure functions.
 //
-// Lexical patterns, not understanding. A number counts only when the words round it offer it as proof,
-// so a price, a date, an opening hour, a telephone number or a version number is not one.
+// What the words of a page claim is decided in lib/claim-rule.mjs; this file reads the page round them:
+// boxes, logos, structured data and the place of a name.
 
 import { walk, textOf, blocksOf, decode } from './read-page.mjs';
 import { isSignature } from './signature.mjs';
+import { NUM, OFFER, proofIn, SIGNED } from '../../../lib/claim-rule.mjs';
 
 export const LANGUAGES = ['en', 'it'];
-
-const NUM = String.raw`(?<![\w.,/#-])\d{1,3}(?:[.,'\u00a0\u202f]\d{3})+|(?<![\w.,/#-])\d+(?:[.,]\d+)?`;
-const COUNT = `(?:${NUM})(?:\\s?(?:k|K|M|mila|million|milioni|billion|miliardi))?\\s?\\+?`;
-const NOUNS = 'customers?|clients?|users?|companies|businesses|teams?|developers?|downloads?|installs?|installations?|subscribers?|members?|students?|patients?|families|reviews?|projects?|orders?|stars|clienti|utenti|aziende|imprese|sviluppatori|installazioni|iscritti|abbonati|soci|studenti|pazienti|famiglie|recensioni|progetti|ordini';
-const BETWEEN = String.raw`(?:(?:happy|satisfied|paying|active|loyal|new|more|of|di|delle|dei)\s+){0,2}`;
-const OFFER = /\b(discount|off|sale|vat|tax|interest|deposit|service charge|cotton|wool|fee|commission|sconto|sconti|iva|saldi|interessi|acconto|caparra|cotone|lana|offerta|commissione)\b/i;
-const LIMIT = /(?:\bup to|\bfino a|\bmax(?:imum|imo)?|\bfor|\bper|\bincludes?|\binclude)\s*$/i;
-// "Save 20% on your order" is an offer; "we save 20% of the time" is a claim.
-const DEAL = /\b(?:save|risparmi(?:a|ate))\s+(?:il\s+)?\d+\s?%\s+(?:on|with|when|su|sul|sui|con)\b/i;
-const CAPPED = /(?:\bup to|\bfino a)\s[^.;:!?]*$/i;
-const INCLUDED = /^\s*(?:included|inclusi|per (?:month|year|seat)|al (?:mese|anno))/i;
-const STARS_CONTEXT = /rated|rating|reviews?|stars?|recension|valutazion|voto|stelle|★/i;
-
-// "RFC 3227 order" and "ISO 9001 projects" name a document, they count nothing.
-const IDENTIFIER = /\b(?:RFC|ISO|IEC|CVE|EN|SC|art\.?|article|articolo|version|versione)[\s-]*$/i;
-
-const magnitude = (number, text, at) => {
-  const value = Number(number.replace(/[.,'\u00a0\u202f](?=\d{3})/g, '').replace(',', '.'));
-  return value >= 100 || /\+|\d\s?(k|M)\b|mila|milion|billion|miliard/.test(number) || /(?:over|more than|oltre|più di)\s*$/i.test(text.slice(Math.max(0, at - 12), at));
-};
-
-/** Each rule: a pattern over one block, and a reason to let a match go. */
-const RULES = [
-  {
-    kind: 'number', what: 'a count of people or things',
-    pattern: new RegExp(`(${COUNT})\\s+${BETWEEN}(?:${NOUNS})(?![\\p{L}])`, 'giu'),
-    ignore: (m, text) => !magnitude(m[1], text, m.index) || IDENTIFIER.test(text.slice(0, m.index)) || LIMIT.test(text.slice(0, m.index)) || CAPPED.test(text.slice(0, m.index)) || INCLUDED.test(text.slice(m.index + m[0].length)),
-  },
-  {
-    kind: 'number', what: 'years of experience',
-    pattern: new RegExp(`(?:${NUM})\\s?\\+?\\s+(?:years?(?:\\s+of)?\\s+(?:experience|in business)|anni\\s+(?:di\\s+)?(?:esperienza|attività)|years['’]\\s+experience)`, 'giu'),
-  },
-  {
-    kind: 'number', what: 'a result given as a share or a multiple',
-    pattern: new RegExp(`(?:${NUM})\\s?(?:%|x(?![\\p{L}\\d])|×|\\s(?:times|volte))\\s+(?:(?:the|of|our|dei|delle|degli|dei nostri|di)\\s+)?(?:faster|slower|cheaper|quicker|more|less|fewer|better|higher|lower|increase|growth|reduction|satisfaction|satisfied|success|uptime|accuracy|(?:customers|clients|users|patients|students)|più|meno|in più|in meno|crescita|aumento|riduzione|soddisfatt[ioa]|successo|clienti|utenti|pazienti|studenti)(?![\\p{L}])`, 'giu'),
-    ignore: (m, text) => OFFER.test(text),
-  },
-  {
-    kind: 'number', what: 'a change given as a share',
-    pattern: new RegExp(`(?:increas|reduc|boost|cut|improv|grew|raise|sav|aument|ridu|ridott|miglior|cresc|rispar)[\\p{L}]*\\s+(?:[\\p{L}]+\\s+){0,4}?(?:by\\s+|del\\s+|dell['’]|fino al\\s+)?(?:${NUM})\\s?%`, 'giu'),
-    ignore: (m, text) => OFFER.test(text) || DEAL.test(text),
-  },
-  {
-    kind: 'number', what: 'a satisfaction or reliability figure',
-    pattern: new RegExp(`(?:satisfaction|success rate|uptime|accuracy|soddisfazione|tasso di successo)\\s*(?:of|:|del)?\\s*(?:${NUM})\\s?%`, 'giu'),
-  },
-  {
-    kind: 'ranking', what: 'a first place',
-    pattern: /(?:\b(?:the|il|la)\s+(?:#\s?1|n\.\s?°?\s?1)(?![\d.,])|#1\s+(?:for|choice|rated|ranked)\b|\b(?:number one|numero uno)\b)/gi,
-  },
-  { kind: 'ranking', what: 'a first place', pattern: /#1\s+[Ii]n\s+(?=\p{Lu})/gu },
-  { kind: 'rating', what: 'a score out of five', pattern: /(?<![\d/])[0-5](?:[.,]\d{1,2})?\s*(?:\/|out of|su)\s*5(?![\d/])/gi, ignore: (m, text) => !/[.,]\d/.test(m[0]) && !STARS_CONTEXT.test(text) },
-  { kind: 'rating', what: 'a star score', pattern: /★{3,}|(?<!\d)[0-5][.,]\d\s?(?:-\s?)?(?:stars?|stelle|★)|\b(?:rated|valutat[oaie])\s+[0-5][.,]\d\b|(?<!\d)5[-\s](?:star|stelle)\s+(?:reviews?|ratings?|recensioni)|\brecensioni\s+a\s+5\s+stelle/gi },
-  {
-    kind: 'endorsement', what: 'a name lent as proof',
-    pattern: /\b(?:[Tt]rusted|[Ll]oved) by (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}|\b[Ss]celt[oaie] da (?=\p{Lu})[\p{L}\p{N}&.\- ]{2,40}/gu,
-  },
-];
-
-export function inText(text) {
-  const found = [];
-  for (const rule of RULES) {
-    for (const m of text.matchAll(rule.pattern)) {
-      if (!rule.ignore?.(m, text)) found.push({ kind: rule.kind, what: rule.what, match: m[0].trim(), from: m.index, to: m.index + m[0].length });
-    }
-  }
-  // One stretch of words is one claim, whichever rules read it.
-  return found.sort((a, b) => a.from - b.from || b.to - a.to).filter((f, i, all) => !all.slice(0, i).some((g) => f.from < g.to && g.from < f.to));
-}
 
 const words = (s) => s.split(/\s+/).filter((w) => /\p{L}/u.test(w)).length;
 const label = (e) => `${e.attrs.class ?? ''} ${e.attrs.id ?? ''}`;
 const QUOTE_BOX = /(?:^|[-_ ])(?:testimonials?|testimonianz[ae]|recension[ei]|customer[-_]?quotes?|reviews|review[-_]?(?:card|quote|item|text))(?:$|[-_ ])/i;
 const LOGO_BOX = /logo[-_]?(?:wall|strip|grid|cloud|list|bar|row|s\b)|(?:^|[-_ ])(?:clients?|customers?|partners?|trusted(?:[-_]by)?|as[-_]seen(?:[-_](?:in|on))?|clienti|partners)(?:$|[-_ ])|(?:client|customer|partner|brand)[-_]?logos?/i;
 const LOGO_HEADING = /trusted by|our (?:clients|customers|partners)|as seen (?:in|on)|featured in|used by|i nostri (?:clienti|partner)|hanno scelto|dicono di noi|si fidano di noi|scelto da|chi ci ha scelto/i;
-const SIGNED = /[“"«]([^“”"«»]{25,400})[”"»]\s*(?:—|–|--)\s*\p{Lu}[\p{L}.' -]{1,40}/gu;
 const SIGNATURE = /\s*(?:—|–|--)\s*\p{Lu}[\p{L}\p{N}.,&' -]{1,60}$/u;
 // Words in quotation marks, then at most a name: no word of it starts with a small letter.
 const MARKED = /^[“"«]([^“”"«»]{1,2000})[”"»]\s*(?!.*(?:^|\s)\p{Ll}).{0,60}$/u;
@@ -199,7 +130,7 @@ function textClaims(root, all) {
   const out = [];
   const blocks = joinFigures(blocksOf(root).filter((b) => b.element.tag !== 'title' || b.text));
   for (const block of blocks) {
-    const found = inText(block.text);
+    const found = proofIn(block.text);
     for (const f of found) out.push({ ...f, block: block.text, at: block.at, element: block.element });
     if (found.length === 0 && block.joined && !OFFER.test(block.text) && words(block.text) >= 1) {
       out.push({ kind: 'number', what: 'a large figure with a label', match: block.text, block: block.text, at: block.at, element: block.element });
@@ -208,7 +139,7 @@ function textClaims(root, all) {
   }
   for (const e of all) {
     const texts = [e.tag === 'meta' ? e.attrs.content : null, e.attrs.alt, e.attrs['aria-label']].filter(Boolean).map(decode);
-    for (const text of texts) for (const f of inText(text)) out.push({ ...f, block: text, at: e.at, element: e });
+    for (const text of texts) for (const f of proofIn(text)) out.push({ ...f, block: text, at: e.at, element: e });
   }
   return out;
 }

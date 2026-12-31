@@ -2,8 +2,7 @@
  * `emberdoor usage ingest --rebuild <file>...` (#423): counts again from the start, from the sources
  * named. The measured events, the reply ids and their rolled files are moved together into a dated
  * folder beside them, and nothing is deleted. Gate events stay where they are. It refuses, touching
- * nothing, when a session on record is in none of the sources, when a subagent file that was read is left
- * out, and, unless the loss is accepted, when a recorded reading is held by none of them. While it runs a
+ * nothing, when a session on record is in none of the sources, when , and, unless the loss is accepted, when a recorded reading is held by none of them. While it runs a
  * lock names its process: a second one is refused, and a run that was killed leaves the totals marked
  * incomplete. The lock also names the folders already set aside, so the run that takes it over must still
  * account for what they hold: fewer files cannot lower the totals by coming second.
@@ -116,9 +115,6 @@ function unread(recorded, files, acceptLoss) {
   const missing = recorded.filter((e) => !held.has(e.batch));
   if (!missing.length) return null;
   const wanted = new Set(missing.map((e) => e.batch));
-  const left = files.flatMap(subagentFiles).filter((file) => !files.includes(file)
-    && [...readingsOf(fs.readFileSync(file, 'utf8'))].some((h) => wanted.has(h)));
-  if (left.length) return `subagent files that were read are not among the files given: ${left.join(', ')}. Name them too`;
   if (acceptLoss) return null;
   const sum = (k) => missing.reduce((n, e) => n + (e[k] ?? 0), 0);
   const sessions = [...new Set(missing.map((e) => e.session))].slice(0, 5).join(', ');
@@ -150,7 +146,9 @@ function setAside(root, now) {
  * `{ refused }` with the reason and nothing touched, or `{ aside, before, after }` with the totals before
  * and after. A file that cannot be read throws before anything is moved.
  */
-export function rebuildUsage(root, files, { wave, workflow, acceptLoss = false, now = new Date() } = {}) {
+export function rebuildUsage(root, given, { wave, workflow, acceptLoss = false, now = new Date() } = {}) {
+  // Ingesting a transcript reads its subagent files too, so they count among the sources.
+  const files = [...new Set(given.flatMap((file) => [file, ...subagentFiles(file)]))];
   const covered = new Set();
   for (const file of files) {
     const text = fs.readFileSync(file, 'utf8');

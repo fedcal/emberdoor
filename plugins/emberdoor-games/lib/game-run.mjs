@@ -69,9 +69,12 @@ async function checkTests(report, s, home) {
   const r = await runEngine(s.engine, ['--headless', '--path', s.root, ...args], { home, timeoutMs: s.timeoutSeconds * 1000 });
   listErrors(report, 'tests', errorLines(r.output ?? '', PATTERNS.scriptErrorLine, s.allowed));
   if (stopped(report, 'tests', r, s.timeoutSeconds)) return;
+  if (r.signal) return defect(report, 'tests', `the engine was ended by ${r.signal} while ${name} ran the tests`);
   const c = testCounts(r.output, runner);
   if (c.state === 'broken') defect(report, 'tests', `${name} found script errors and did not run the tests`);
   else if (c.state === 'none') unmeasured(report, 'tests', `${name} found no test to run (exit ${r.code}): nothing was tested`);
+  // On Windows a crash is no signal: it is a code, and the summary is missing.
+  else if (c.state === 'unread' && r.code !== 0) defect(report, 'tests', `the engine ended with exit ${r.code} before ${name} printed a summary`);
   else if (c.state === 'unread') unmeasured(report, 'tests', `no summary of ${name} can be read: nothing shows that tests ran`);
   else {
     note(report, `${name}: ${c.passed} passed, ${c.failed} failed`);
@@ -93,6 +96,13 @@ export async function verifyRun(report, settings) {
     else if (settings.runOnly) note(report, 'TESTS: not asked for. Nothing was tested.');
   });
   const diff = changes(before, snapshot(path.resolve(settings.root)));
+  // The engine drops its own import files; anything else that is gone or empty was somebody's work.
+  const own = (f) => !/\.(import|uid)$/.test(f);
+  // A file left with nothing in it is as lost as a deleted one.
+  for (const [word, files] of [['deleted', diff.removed.filter(own)], ['emptied', diff.emptied.filter(own)]]) {
+    for (const file of files.slice(0, SHOWN)) defect(report, 'files', `${word} by this run: ${file}`);
+    if (files.length > SHOWN) defect(report, 'files', `${files.length - SHOWN} more files ${word} by this run`);
+  }
   for (const [word, files] of Object.entries(diff)) {
     if (files.length) note(report, `${word} by this run: ${files.slice(0, SHOWN).join(', ')}${files.length > SHOWN ? ` and ${files.length - SHOWN} more` : ''}`);
   }

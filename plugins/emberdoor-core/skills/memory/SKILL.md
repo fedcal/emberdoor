@@ -76,6 +76,11 @@ Always search before planning, before proposing an architecture, and whenever th
 something "we decided". Never read `.emberdoor/memory/facts/` directly — that loads everything and
 defeats the design.
 
+## organisation profile
+
+What the organisation is goes in one fact per field, with an expiry: read
+`${CLAUDE_PLUGIN_ROOT}/references/organisation-profile.md` before writing one.
+
 ## prune
 
 ```bash

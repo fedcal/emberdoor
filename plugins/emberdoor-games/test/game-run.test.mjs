@@ -44,6 +44,14 @@ describe('a healthy run', () => {
     is(check(g), 0, /gdunit4: 3 passed, 0 failed/);
     assert.ok(g.calls()[3].args.includes('--ignoreHeadlessMode'));
   });
+
+  // GdUnitCSIMessageWriter.gd of v6.2.3 colours each piece of a line, whoever reads it.
+  test('the coloured summary of gdUnit4 is counted, green and red', () => {
+    const summary = (failures) => `\u001b[38;2;30;144;255mOverall Summary:\u001b[0m\u001b[38;2;205;207;210m 4 test cases | 0 errors | ${failures} failures | 0 flaky | 0 skipped | 0 orphans |\u001b[0m\n`;
+    const unit = (failures, code) => game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner: 'gdunit4' } }, scenario: { tests: out(summary(failures), { code }) } });
+    is(check(unit(0, 0)), 0, /gdunit4: 4 passed, 0 failed/);
+    is(check(unit(2, 100)), 1, /2 test\(s\) failed/);
+  });
 });
 
 describe('the six faults of GM-1, each with exit code 0 from the engine unless it says otherwise', () => {
@@ -62,7 +70,7 @@ describe('the six faults of GM-1, each with exit code 0 from the engine unless i
     assert.deepEqual(g.calls().map((c) => c.step), ['version', 'import'], 'nothing is run after a failed import');
   });
   test('4. no test found, by GUT and by gdUnit4', () => {
-    const gut = game({ scenario: { tests: out('Nothing was run.\n') } });
+    const gut = game({ scenario: { tests: out('\u001b[31m[GUT ERROR]:  \u001b[0mNothing was run.\n') } });
     is(check(gut), 2, /found no test to run \(exit 0\)/);
     const zero = game({ scenario: { tests: out('Totals\n------\nScripts            none\nTests              none\nPassing Tests      none\n') } });
     is(check(zero), 2, /found no test/);
@@ -159,6 +167,32 @@ describe('defects the exit code hides', () => {
     is(r, 0, /created by this run: icon\.png\.import/);
     assert.match(r.out, /changed by this run: project\.godot/);
   });
+  // ROADMAP M184, the fault planted by a reviewer who did not write the check.
+  test('7. a run that deletes a file of the project is a fault, not a clean run', () => {
+    const g = game({ files: { 'save/levels.json': '{}', 'old.png.import': '[remap]\n' }, scenario: { run: { out: `${BANNER}${MARKER}\n`, removes: ['save/levels.json'] } } });
+    is(check(g), 1, /DEFECT .*deleted by this run: save\/levels\.json/);
+    const imports = game({ files: { 'old.png.import': '[remap]\n' }, scenario: { import: { out: BANNER, removes: ['old.png.import'] } } });
+    is(check(imports), 0, /removed by this run: old\.png\.import/);
+  });
+  test('an import file that the run empties or deletes is a note, not a fault', () => {
+    const g = game({ files: { 'icon.png.import': 'x', 'main.gd.uid': 'uid://x' }, scenario: { run: out(`${MARKER}\n`, { writes: { 'icon.png.import': '' }, removes: ['main.gd.uid'] }) } });
+    const r = check(g);
+    is(r, 0, /emptied by this run: icon\.png\.import/);
+    assert.match(r.out, /removed by this run: main\.gd\.uid/);
+  });
+
+  test('7. a run that empties a file of the project is the same fault', () => {
+    for (const left of ['', '\n', ' \r\n\t', '\0\0\0']) {
+      const g = game({ files: { 'save/levels.json': '{"level": 3}' }, scenario: { run: { out: `${BANNER}${MARKER}\n`, writes: { 'save/levels.json': left } } } });
+      const r = check(g);
+      is(r, 1, /DEFECT .*emptied by this run: save\/levels\.json/);
+      assert.doesNotMatch(r.out, /changed by this run: save/);
+    }
+    const scene = game({ scenario: { import: { out: BANNER, writes: { 'project.godot': '' } } } });
+    is(check(scene), 1, /emptied by this run: project\.godot/);
+    const before = game({ files: { 'notes.txt': '' }, scenario: { run: { out: `${BANNER}${MARKER}\n`, writes: { 'notes.txt': '\n' } } } });
+    is(check(before), 0, /changed by this run: notes\.txt/);
+  });
 });
 
 describe('the first run', () => {
@@ -177,5 +211,37 @@ describe('the first run', () => {
     assert.ok(isAllowed(g.root, g.engine, g.home));
     assert.ok(!isAllowed(g.root, path.join(g.bin, 'scenario.json'), g.home), 'another engine asks again');
     is(check(g), 0);
+  });
+});
+
+// Printed by Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 on 2026-12-31 (engine/recorded.json), replayed by the stand-in.
+describe('what the real engine and the real runners printed', () => {
+  const { runs } = JSON.parse(fs.readFileSync(new URL('./engine/recorded.json', import.meta.url), 'utf8'));
+  const END = 'EMBERDOOR_TRIAL_END';
+  /** A signal does not exist on Windows: there the end of a crash is a code. */
+  const step = ({ output, exit, signal }) => ({ out: output, code: exit ?? 133, ...(signal && process.platform !== 'win32' ? { signal: 'SIGKILL' } : {}) });
+  const ofGame = {
+    healthy: [0, /end marker was printed/], 'error while running': [1, /run: SCRIPT ERROR: /], 'scene loses a part': [1, /Failed loading resource: res:\/\/gone\.tscn/],
+    'ends early': [2, /was not printed/], crashes: [1, /the engine (was ended by SIGKILL|ended with exit 133)/],
+  };
+  for (const [name, [code, reason]] of Object.entries(ofGame)) {
+    test(`game: ${name}`, () => { is(check(game({ scenario: { run: step(runs[name]) }, config: { run: { endMarker: END } } }), ['--run-only']), code, reason); });
+  }
+  const ofTests = {
+    pass: [0, /1 passed, 0 failed/], fail: [1, /1 test\(s\) failed/], pending: [0, /1 passed, 0 failed/], 'no test': [2, /found no test to run/],
+    'runtime error': [1, /SCRIPT ERROR: Cannot call method 'queue_free'/], 'does not parse': [1, /Parse Error/], 'one of two does not parse': [1, /Parse Error/],
+    crash: [1, /the engine (was ended by SIGKILL while|ended with exit 133 before) \w+ /],
+  };
+  for (const runner of ['gut', 'gdunit4']) {
+    for (const [name, [code, reason]] of Object.entries(ofTests)) {
+      test(`${runner}: ${name}`, () => {
+        is(check(game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner } }, scenario: { tests: step(runs[`${runner}: ${name}`]) } })), code, reason);
+      });
+    }
+  }
+  test('a test that asserts nothing: GUT says so, gdUnit4 counts it as passed', () => {
+    const of = (runner) => check(game({ files: { 'addons/gdUnit4/bin/GdUnitCmdTool.gd': '' }, config: { tests: { runner } }, scenario: { tests: step(runs[`${runner}: asserts nothing`]) } }));
+    is(of('gut'), 2, /no test passed/);
+    is(of('gdunit4'), 0, /1 passed/);
   });
 });

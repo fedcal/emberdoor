@@ -41,6 +41,9 @@ jobs:
         # Exit 1 on a static block in an agent file or an oversized Card or reference. The Card
         # reaches agents only through hooks/lateral-inject.mjs, and only when lateral.enabled is true.
         run: node scripts/sync-lateral-card.mjs --check
+      - name: What needs a source is one rule, and its copy is current (ROADMAP M181)
+        # Exit 1 when the copy in emberdoor-growth differs from emberdoor-marketing's file, or another script holds a piece of it.
+        run: node scripts/sync-claim-rule.mjs --check
       - name: Real-task coverage per plugin (ROADMAP 2.2)
         # Exit 1 when a tasks.json entry points at an asset or test that no longer exists, 2 when
         # nothing could be measured. Plugins without a catalogue are listed, not failed.
@@ -149,6 +152,19 @@ jobs:
           name: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}
           path: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json
           if-no-files-found: error
+
+  offline:
+    name: Kernel tests with the network disabled
+    needs: node-lts
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ needs.node-lts.outputs.newest }}
+      - name: Run the kernel suite and fail if any Node process asks for a socket (ROADMAP M89)
+        run: node plugins/emberdoor-core/test/offline/run.mjs
 
   tests-complete:
     name: Unit tests pass on every OS and Node line

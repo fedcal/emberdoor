@@ -63,6 +63,7 @@ import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
 import { platformCommand } from '../lib/platform/cli.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
+import { renderCommand } from '../lib/render-html.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import { removeOfficeRecords } from '../lib/office-record.mjs';
 import { noticeChecks, statuslineCommand } from '../lib/statusline.mjs';
@@ -129,6 +130,7 @@ const commands = {
   platform: (args) => { process.exitCode = platformCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
   impact: (args) => { process.exitCode = impactCommand(args); },
+  render: (args) => { process.exitCode = renderCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   graph: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-graph', module: 'lib/cli.mjs', args, root: ROOT }); },
   notify: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-office', module: 'lib/cli.mjs', args, root: ROOT }); },
@@ -586,7 +588,26 @@ function pluginSurface() {
   return { ...surface, scoped: Boolean(enabled), missing };
 }
 
+/** The measured tokens of one wave: exit 0 reported, 2 nothing was ingested for it. */
+function tokensOfWave(id) {
+  const s = summarizeUsage(readEvents(ROOT).filter((e) => e.kind === 'usage' && e.wave === id));
+  if (!id || !s.events) {
+    console.error(`could-not-measure: no ingested transcript or metric is labelled with the wave "${printable(id ?? '')}". Label one with: emberdoor usage ingest <file> --wave <id>`);
+    return 2;
+  }
+  console.log(`Measured tokens of wave ${printable(id)}`);
+  usageRow('total', s.total);
+  console.log('byAgent');
+  for (const [k, t] of Object.entries(s.byAgent)) usageRow(`agent ${k}`, t);
+  return 0;
+}
+
+function usageRow(name, t) {
+  console.log(`  ${name.padEnd(30)} in ${t.input}  out ${t.output}  cache-read ${t.cacheRead}  cache-write ${t.cacheCreation}  cache-read ratio ${t.cacheReadRatio} [measured]`);
+}
+
 function tokens(args = []) {
+  if (args[0] === '--wave') { process.exitCode = tokensOfWave(args[1]); return; }
   if (args.length) { process.exitCode = overheadCommand(args, { root: ROOT }); return; }
   const cfg = config(ROOT);
   const idx = fs.existsSync(P.index) ? fs.readFileSync(P.index, 'utf8') : '';
@@ -637,8 +658,9 @@ function printMeasured() {
     console.log('  docs/reference/token-accounting, then run: emberdoor usage ingest <file>');
     return;
   }
-  const row = (name, t) => console.log(`  ${name.padEnd(30)} in ${t.input}  out ${t.output}  cache-read ${t.cacheRead}  cache-write ${t.cacheCreation}  cache-read ratio ${t.cacheReadRatio} [measured]`);
+  const row = usageRow;
   row('total', s.total);
+  if (Object.keys(s.byAgent).length) console.log('  byAgent');
   for (const [title, group] of [['session', s.bySession], ['agent', s.byAgent], ['model', s.byModel], ['plugin', s.byPlugin], ['skill', s.bySkill], ['wave', s.byWave], ['workflow', s.byWorkflow]]) {
     for (const [k, t] of Object.entries(group)) row(`${title} ${k}`, t);
   }
@@ -1202,6 +1224,7 @@ function help() {
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
+  emberdoor tokens --wave <id>    measured tokens of the transcripts ingested for that wave, by agent
   emberdoor tokens --budget       what Emberdoor itself adds to a session and to a prompt, against the ceilings of
                                 overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
@@ -1211,6 +1234,8 @@ function help() {
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
+  emberdoor render <file.md> [--out <file.html>] [--lang <code>]
+                                  write a markdown artefact as one HTML file that opens without a network
   emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)

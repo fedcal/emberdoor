@@ -1,0 +1,5 @@
+[
+  { "number": "2025-014", "customer": "Rossi", "cents": 12000, "sent": true },
+  { "number": "2025-015", "customer": "Rossi", "cents": 12000, "sent": true },
+  { "number": "2025-016", "customer": "Verdi", "cents": 8000, "sent": false }
+]

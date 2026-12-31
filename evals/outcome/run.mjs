@@ -5,6 +5,7 @@
  *
  *   node evals/outcome/run.mjs                      # dry run: the plan, its size and cost envelope; spawns nothing
  *   node evals/outcome/run.mjs --self-check         # grade every reference solution and start state (no model)
+ *   node evals/outcome/run.mjs --self-check --candidate   # the same for the items proposed for dataset.v2
  *   node evals/outcome/run.mjs --analyse <run.json> # report a finished run (no model)
  *   node evals/outcome/run.mjs --probe --model <full id> --max-usd-per-run <n> --max-usd-total <n>   # isolation (2 runs)
  *   node evals/outcome/run.mjs --execute --model <full id> --isolation-verified --max-usd-per-run <n> --max-usd-total <n>
@@ -42,6 +43,8 @@ import { planSpawn } from '../../plugins/emberdoor-core/scripts/win-spawn.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const DATASET = path.join(HERE, 'dataset.v1.jsonl');
+/** The next dataset, not frozen: the pilot sets its item count (ROADMAP M84). It can be checked, never run. */
+export const CANDIDATE = path.join(HERE, 'v2', 'dataset.v2.candidate.jsonl');
 const SUITE_DIRS = ['fixtures', 'overlays', 'hidden', 'solutions'];
 
 export function loadDataset(file = DATASET) {
@@ -454,6 +457,12 @@ function claudeVersion() {
   try { return execFileSync('claude', ['--version'], { encoding: 'utf8', env: claudeEnv(), timeout: 30000 }).trim(); } catch { return null; }
 }
 
+const WITH_VALUE = ['--analyse', '--arms', '--k', '--split', '--limit', '--model', '--pricing', '--superpowers-dir', '--out', '--resume', '--tokens-in', '--tokens-out', '--max-usd-per-run', '--max-usd-total'];
+const ALONE = ['--execute', '--self-check', '--candidate', '--isolation-verified', '--probe'];
+
+/** The words of the command line that nothing reads: a wrong option would otherwise print the plan of something else. */
+export const unknownWords = (argv) => argv.filter((word, i) => !ALONE.includes(word) && !WITH_VALUE.includes(word) && !WITH_VALUE.includes(argv[i - 1]));
+
 export function args(argv) {
   const opt = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
   const pair = (s, lo, hi) => { if (!s) return [lo, hi]; const [a, b] = s.split(':').map(Number); return [a, b]; };
@@ -471,9 +480,14 @@ export function args(argv) {
 }
 
 async function main(argv) {
+  const unknown = unknownWords(argv);
+  if (unknown.length) { console.error(`Not an option here: ${unknown.join(' ')}. An option and its value are two words.`); return 2; }
   const a = args(argv);
+  if (argv.includes('--candidate') && a.analyse) { console.error('--candidate goes with --self-check only.'); return 2; }
   if (a.analyse) { console.log(analyse(a.analyse)); return 0; }
-  const items = loadDataset();
+  const candidate = argv.includes('--candidate');
+  if (candidate && !a.selfCheck) { console.error('The candidate of dataset.v2 is not frozen: --candidate goes with --self-check only.'); return 2; }
+  const items = loadDataset(candidate ? CANDIDATE : DATASET);
   if (a.selfCheck) {
     const problems = selfCheck(items);
     console.log(problems.length ? problems.join('\n') : `self-check: ${items.length} items, judge sound on every start state and reference solution.`);

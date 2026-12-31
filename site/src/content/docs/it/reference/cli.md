@@ -40,6 +40,7 @@ emberdoor — Emberdoor for Claude Code
                                 facts that fall outside the index token budget
   emberdoor tokens                report what this project's memory costs per session, each figure
                                 labelled estimated or measured
+  emberdoor tokens --wave <id>    measured tokens of the transcripts ingested for that wave, by agent
   emberdoor tokens --budget       what Emberdoor itself adds to a session and to a prompt, against the ceilings of
                                 overheadBudget (exit 0 within, 1 over, 2 could-not-measure) [--enabled] [--json]
   emberdoor usage ingest <file>   record measured token counts from OTLP metrics or a transcript [--wave n] [--workflow n]
@@ -49,6 +50,8 @@ emberdoor — Emberdoor for Claude Code
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
+  emberdoor render <file.md> [--out <file.html>] [--lang <code>]
+                                  write a markdown artefact as one HTML file that opens without a network
   emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
@@ -246,7 +249,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 124 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 127 files, 20 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -1067,8 +1070,10 @@ $ emberdoor tokens
 …
 Measured usage (from OpenTelemetry metrics or transcripts you ingested)
   total                          in 2000  out 460  cache-read 13000  cache-write 450  cache-read ratio 0.841 [measured]
+  byAgent
   session sess-1                 in 1200  out 340  cache-read 9000  cache-write 450  cache-read ratio 0.845 [measured]
   session sess-2                 in 800  out 120  cache-read 4000  cache-write 0  cache-read ratio 0.833 [measured]
+  agent main                     in 800  out 120  cache-read 4000  cache-write 0  cache-read ratio 0.833 [measured]
   model claude-sonnet-5          in 2000  out 460  cache-read 13000  cache-write 450  cache-read ratio 0.841 [measured]
   wave w1                        in 1200  out 340  cache-read 9000  cache-write 450  cache-read ratio 0.845 [measured]
   workflow delivery              in 1200  out 340  cache-read 9000  cache-write 450  cache-read ratio 0.845 [measured]

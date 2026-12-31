@@ -1,5 +1,5 @@
 {
-  "_": "What is known about Godot's output, as data. Every entry was read in source or documentation on the day given; none was observed from a running engine. A version that changes these messages changes this file.",
+  "_": "What is known about Godot's output, as data. Every entry was read in source or documentation on the day given, and compared with what Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 printed on Linux arm64 on 2026-12-31 (test/engine/recorded.json in the repository). A version that changes these messages changes this file.",
   "version": 1,
   "supportedMajor": 4,
   "sources": [

@@ -1,0 +1,28 @@
+name: Electron support window
+
+# Electron supports its latest three stable majors, so the application can fall out of support with no change
+# here (ROADMAP M170). The check reads the project's release list and fails the run when the version in
+# desktop/package.json is outside the window (exit 1) or when it could not learn it (exit 2).
+# Actions are pinned by commit SHA with the version in a trailing comment.
+
+on:
+  schedule:
+    - cron: '41 6 * * 1' # every Monday
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  support:
+    name: Electron is inside its support window
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: node desktop/scripts/check-support.mjs

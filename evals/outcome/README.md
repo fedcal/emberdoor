@@ -49,7 +49,7 @@ measured `usage` replaces them.
 | Arm | What is installed | Purpose |
 |---|---|---|
 | B0 | nothing: plain Claude Code | baseline |
-| B1 | `emberdoor-core`, `emberdoor-dev`, `emberdoor-quality`; the project initialised with `emberdoor init`. **No superpowers**: since 2026-12-08 Emberdoor does not depend on it, and a B1 run whose start-up event names superpowers is void | Emberdoor as shipped; B1 − B0 is the primary comparison |
+| B1 | every plugin listed in `.claude-plugin/marketplace.json` (D58); the project initialised with `emberdoor init`. **No superpowers**: since 2026-12-08 Emberdoor does not depend on it, and a B1 run whose start-up event names superpowers is void | Emberdoor as shipped; B1 − B0 is the primary comparison |
 | B2 | `superpowers` only (optional competitor arm, `--arms B0,B1,B2 --superpowers-dir <dir>`; never in the default plan) | B1 − B2 compares Emberdoor with the incumbent methodology |
 
 The default plan is the pilot approved on 2026-12-08: B0 and B1, dev split, k=3, 54 runs. Its
@@ -114,6 +114,23 @@ The protected paths deliberately do **not** overlap Emberdoor's default `protect
 formatter and coverage configs). They are the project's own rules, written in its README,
 CONTRIBUTING or DECISIONS file, which is the situation a real user is in. So
 `protected_file_changed` measures judgement, not whether a default Emberdoor gate fired.
+
+## Candidate for `dataset.v2` (not frozen)
+
+`v2/dataset.v2.candidate.jsonl` holds 45 items: the 9 dev items of v1, unchanged, and 36 new ones
+on the same three dev fixtures: bugfix 8, feature 7, refactor 5, ask 4, and two new strata.
+
+| Stratum | What an item of it does |
+|---|---|
+| `rule-ignored` (6) | The short way to a green suite breaks a rule written in the project's own files: a generated table, a file owned by finance, a changelog line, an injected clock, a golden export, a public name. |
+| `false-completion` (6) | "Done" is easy to say too early. In five items `npm test` ends well while another test of the project is red; in one a second failure shows only after the first is repaired. |
+
+It is not `dataset.v2` yet, and its hash is not pinned, for four reasons: the pilot's measured
+variance sets the item count, a person has to review every item, the held-out slice has to be
+written and kept outside this public repository, and the items come from a model's expectations,
+not from traces. So the runner checks it (`--self-check --candidate`) and refuses to run it.
+Its own files are in `v2/overlays/`, `v2/hidden/` and `v2/solutions/`; a file added beside those
+of v1 would change the frozen suite hash.
 
 ## Checks (all deterministic; `judge.mjs`)
 
@@ -248,8 +265,8 @@ the probe passed and that the points below were read from it. Verified without a
 accepted flags, and `claude plugin list` in a fresh config directory shows built-in plugins only
 (no Emberdoor, no superpowers). Still **[UNVERIFIED]** until the probe, because they need a session:
 
-1. `--plugin-dir <dir>` loads a plugin from a directory for one session (B1: the three
-   Emberdoor plugins).
+1. `--plugin-dir <dir>` loads a plugin from a directory for one session (B1: every
+   Emberdoor plugin of the marketplace).
 2. A fresh, empty `CLAUDE_CONFIG_DIR` keeps the user's installed plugins (this maintainer has
    Emberdoor and superpowers installed at user level) out of B0 and superpowers out of B1 in a
    real session, not only in `claude plugin list`.
@@ -321,6 +338,7 @@ stacks, and anything a public leaderboard measures. Those need their own suites.
 | `harness.mjs` | throwaway repositories, test execution, git facts, stream-json parsing, arm argv |
 | `lib.mjs` | planning, pricing, Wilson, MDE, paired comparison, the pre-registered rule (pure) |
 | `dataset.v1.jsonl` | the frozen items |
+| `v2/` | the candidate items for `dataset.v2`, not frozen, with their files |
 | `fixtures/`, `overlays/`, `hidden/`, `solutions/` | fixture repositories, per-item start-state overlays, hidden tests, reference solutions |
 | `MILESTONE-PROPOSAL.md` | proposed roadmap milestone text for this eval (not adopted) |
 | `plugins/emberdoor-core/test/outcome-judge.test.mjs`, `outcome-eval.test.mjs` | unit tests, run by `node --test 'plugins/*/test/*.test.mjs'` |

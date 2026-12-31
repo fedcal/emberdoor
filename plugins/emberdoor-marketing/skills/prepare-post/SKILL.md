@@ -28,7 +28,8 @@ Ask, and do not assume:
 2. **Does it promote a product or a service**, even a free one? `commercial: true` or `false`.
 3. **Which channels**, out of those with rows in `${CLAUDE_PLUGIN_ROOT}/data/channels.json`.
 4. **What may be claimed.** Every number, rating, vague quantity and attributed quotation needs a
-   source you opened. Without one, cut the sentence. Never invent a quotation, a user or a result.
+   source you opened, and so does a first place ("the number one tool") or a name lent as proof ("trusted by
+   Acme"): each has a row in `claims`. Without one, cut the sentence. Never invent a quotation, a user or a result.
 
 ## The folder
 

@@ -19,8 +19,9 @@ Two checks. Each answers **0** (what was checked is clean), **1** (defects) or *
 measure). A 2 is never reported as success, and no setting below is chosen for the user.
 
 The messages this plugin recognises were read in Godot's and the test runners' source on 2026-12-24
-(`data/godot.json`). **It has been tried against a stand-in engine only, never against Godot.** Say so
-when you report a result.
+(`data/godot.json`), and compared on 2026-12-31 with the real Godot 4.8, GUT 9.7.1 and gdUnit4 6.2.3 on **Linux
+arm64 only, on small invented projects**. On macOS, Windows and other versions it was never tried: say so when you
+report a result. gdUnit4 counts a test that asserts nothing as passed, and its output does not show it.
 
 ## When not to use
 

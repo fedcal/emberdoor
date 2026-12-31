@@ -10,7 +10,8 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { checkMedia } from '../lib/channels.mjs';
-import { checkClaimRows, findClaims } from '../lib/claims.mjs';
+import { figuresIn } from '../lib/claim-rule.mjs';
+import { checkClaimRows } from '../lib/claims.mjs';
 import { contrastRatio, showRatio } from '../lib/contrast.mjs';
 import { NOTICE } from '../lib/disclosure.mjs';
 import { readMedia } from '../lib/media.mjs';
@@ -113,7 +114,7 @@ const numbers = (s) => String(s).match(/\d+(?:\.\d+)?/g) ?? [];
 function checkFigures(ctx, drawn, where) {
   const { report, claims, dataText } = ctx;
   const known = new Set([...numbers(dataText), ...claims.flatMap((c) => numbers(c.text))]);
-  for (const f of findClaims(drawn)) {
+  for (const f of figuresIn(drawn)) {
     const bare = f.fragment.replace(/[^\d.,]/g, '').replace(/[.,]+$/, '');
     // A comma is a thousands separator in one language and the decimal mark in the other.
     const found = bare && [bare.replace(/,/g, ''), bare.replace(',', '.'), bare.replace(/\./g, '')].some((n) => known.has(n));

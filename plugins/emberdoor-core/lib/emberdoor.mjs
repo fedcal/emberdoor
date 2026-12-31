@@ -6,6 +6,7 @@
  * JSON Schema (2020-12 subset) validator, and token accounting.
  */
 
+import { refuseUnprotectable } from './profile-fields.mjs';
 import fs from 'node:fs';
 import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
@@ -740,6 +741,7 @@ export function refuseSecret(root, tool, subject, value) {
 
 export function writeFact(root, fact, today = null, schemaDir = null, { idFloor = 0 } = {}) {
   refuseSecret(root, 'memory_write', 'this fact', fact);
+  refuseUnprotectable(fact);
   const p = ensureDirs(root);
   return withFactLock(root, p, () => writeFactLocked(root, fact, today, schemaDir, p, idFloor));
 }
