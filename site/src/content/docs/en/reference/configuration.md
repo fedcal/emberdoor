@@ -153,6 +153,7 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `games.assets` | `object` | `emberdoor-games` | `scripts/check-assets.mjs` | `config.json: "games.assets" must be an object, got null — declared by emberdoor-games` |
 | `growth.claimGuard` | `boolean` | `emberdoor-growth` | `hooks/guard-claims.mjs` | `config.json: "growth.claimGuard" must be true or false, got null — declared by emberdoor-growth` |
 | `infra.backups` | `object` | `emberdoor-infra` | `registers/backups.json` | `config.json: "infra.backups" must be an object, got null — declared by emberdoor-infra` |
+| `marketing.socialChannels` | `array` | `emberdoor-marketing` |  | `config.json: "marketing.socialChannels" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.limitMaxAgeDays` | `number` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.limitMaxAgeDays" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.disclosureWording` | `array` | `emberdoor-marketing` | `lib/publication.mjs` | `config.json: "marketing.disclosureWording" must be an array, got null — declared by emberdoor-marketing` |
 | `marketing.approvers` | `array` | `emberdoor-marketing` | `scripts/check-post.mjs`, `scripts/check-video.mjs` | `config.json: "marketing.approvers" must be an array, got null — declared by emberdoor-marketing` |
@@ -166,16 +167,30 @@ unknown setting, and so is a declared key whose plugin is disabled.
 | `marketing.loudnessTarget` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTarget" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.loudnessTolerance` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.loudnessTolerance" must be a number, got null — declared by emberdoor-marketing` |
 | `marketing.truePeakMax` | `number` | `emberdoor-marketing` | `scripts/check-video.mjs` | `config.json: "marketing.truePeakMax" must be a number, got null — declared by emberdoor-marketing` |
+| `marketing.channelLimits` | `object` | `emberdoor-marketing` | `scripts/check-calendar.mjs` | `config.json: "marketing.channelLimits" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.paths` | `object` | `emberdoor-marketing` | `scripts/check-segments.mjs`, `scripts/check-plan.mjs`, `scripts/check-brand-kit.mjs` | `config.json: "marketing.paths" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.utmMediums` | `array` | `emberdoor-marketing` | `scripts/check-campaign-links.mjs` | `config.json: "marketing.utmMediums" must be an array, got null — declared by emberdoor-marketing` |
+| `marketing.listening` | `object` | `emberdoor-marketing` | `scripts/listen.mjs` | `config.json: "marketing.listening" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.disclosure` | `object` | `emberdoor-marketing` | `scripts/check-partners.mjs` | `config.json: "marketing.disclosure" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.report` | `object` | `emberdoor-marketing` | `scripts/campaign-report.mjs` | `config.json: "marketing.report" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.tracking` | `object` | `emberdoor-marketing` | `scripts/tracking-check.mjs` | `config.json: "marketing.tracking" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.site` | `object` | `emberdoor-marketing` | `scripts/check-site.mjs` | `config.json: "marketing.site" must be an object, got null — declared by emberdoor-marketing` |
+| `marketing.siteHosts` | `array` | `emberdoor-marketing` | `scripts/check-paid-search.mjs` | `config.json: "marketing.siteHosts" must be an array, got null — declared by emberdoor-marketing` |
+| `marketing.allowedDestinations` | `array` | `emberdoor-marketing` | `scripts/check-paid-search.mjs` | `config.json: "marketing.allowedDestinations" must be an array, got null — declared by emberdoor-marketing` |
 | `people.maxPeople` | `number` | `emberdoor-people` | `registers/skill-holders.json` | `config.json: "people.maxPeople" must be a number, got null — declared by emberdoor-people` |
 | `people.hoursPerWeek` | `number` | `emberdoor-people` | `registers/skill-needs.json` | `config.json: "people.hoursPerWeek" must be a number, got null — declared by emberdoor-people` |
 | `research.survey` | `object` | `emberdoor-research` | `scripts/report-survey.mjs` | `config.json: "research.survey" must be an object, got null — declared by emberdoor-research` |
 | `risk.exerciseIntervalDays` | `number` | `emberdoor-risk` | `registers/critical-activities.json` | `config.json: "risk.exerciseIntervalDays" must be a number, got null — declared by emberdoor-risk` |
 | `sales.promotions` | `object` | `emberdoor-sales` | `scripts/check-price-floor.mjs` | `config.json: "sales.promotions" must be an object, got null — declared by emberdoor-sales` |
 | `sales.catalogue` | `object` | `emberdoor-sales` | `scripts/check-catalogue.mjs` | `config.json: "sales.catalogue" must be an object, got null — declared by emberdoor-sales` |
+| `sales.pipeline` | `object` | `emberdoor-sales` | `scripts/check-pipeline.mjs`, `scripts/won-to-intent.mjs` | `config.json: "sales.pipeline" must be an object, got null — declared by emberdoor-sales` |
+| `sales.forecast` | `object` | `emberdoor-sales` | `scripts/forecast.mjs` | `config.json: "sales.forecast" must be an object, got null — declared by emberdoor-sales` |
+| `sales.answers` | `object` | `emberdoor-sales` | `scripts/answers-lint.mjs` | `config.json: "sales.answers" must be an object, got null — declared by emberdoor-sales` |
 | `security.alertQueue` | `object` | `emberdoor-security` | `registers/alert-queue.json` | `config.json: "security.alertQueue" must be an object, got null — declared by emberdoor-security` |
 | `security.vulnerabilityLists` | `object` | `emberdoor-security` | `scripts/triage-vulnerabilities.mjs` | `config.json: "security.vulnerabilityLists" must be an object, got null — declared by emberdoor-security` |
 | `security.incidents` | `object` | `emberdoor-security` | `scripts/check-incident.mjs` | `config.json: "security.incidents" must be an object, got null — declared by emberdoor-security` |
 | `support.experience` | `object` | `emberdoor-support` | `scripts/experience-metrics.mjs` | `config.json: "support.experience" must be an object, got null — declared by emberdoor-support` |
+| `support.assistant` | `object` | `emberdoor-support` | `scripts/check-assistant.mjs` | `config.json: "support.assistant" must be an object, got null — declared by emberdoor-support` |
 <!-- /gen:pluginKeys -->
 
 ## Default protected paths

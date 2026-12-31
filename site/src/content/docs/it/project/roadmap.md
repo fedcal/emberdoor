@@ -27,7 +27,7 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-280 caselle dei criteri di uscita su 1172 sono spuntate (24%).
+300 caselle dei criteri di uscita su 1172 sono spuntate (26%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
@@ -35,7 +35,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | --- | --- | --- | --- | --- |
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
 | <span lang="en">5.3 Phase 1: Foundation</span> | 79 | 111 | 71% | 79 / 104 |
-| <span lang="en">5.4 Phase 2: Business departments</span> | 10 | 80 | 13% | 10 / 74 |
+| <span lang="en">5.4 Phase 2: Business departments</span> | 23 | 80 | 29% | 23 / 74 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 13 | 40 | 33% | 13 / 35 |
 | <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 4 | 29 | 14% | 4 / 23 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 1 | 61 | 2% | 1 / 53 |
@@ -44,7 +44,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.10 1.0.0: Declare stability</span> | 0 | 6 | 0% | — |
 | <span lang="en">5.13 Track V: market validation (revision 2d; gates Phases 2–5, the standards work and multi-harness breadth)</span> | 25 | 93 | 27% | 25 / 88 |
 | <span lang="en">5.14 Revision 2e milestones: owned disciplines, evidence and trust (M92–M110)</span> | 40 | 193 | 21% | 40 / 193 |
-| <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 18 | 138 | 13% | 18 / 138 |
+| <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span> | 25 | 138 | 18% | 25 / 138 |
 | <span lang="en">5.16 Revision 2i milestones: what the analyses declined, and unattended runs (M135–M136)</span> | 0 | 10 | 0% | 0 / 10 |
 | <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span> | 3 | 26 | 12% | 3 / 26 |
 | <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span> | 0 | 10 | 0% | 0 / 10 |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 0 | 14 | 0% | 0 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 30 | 47 | 64% | 30 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 3 | 61 | 5% | 3 / 61 |
-| **Tutta la sezione 5** | **280** | **1172** | **24%** | **274 / 1115** |
+| **Tutta la sezione 5** | **300** | **1172** | **26%** | **294 / 1115** |
 
 ## In lavorazione adesso
 
@@ -148,7 +148,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.4 Phase 2: Business departments</span>
 
-17 milestone; 10 caselle su 74 spuntate.
+17 milestone; 23 caselle su 74 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -159,10 +159,10 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m21"></a>**M21** | <span lang="en">Accounting UK</span> | non iniziata, 0 di 2 | lavoro in corso | <span lang="en">`0.4.6`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M21+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m21--accounting-uk--target-046) |
 | <a id="m22"></a>**M22** | <span lang="en">Accounting US</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.4.7`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M22+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m22--accounting-us--target-047) |
 | <a id="m23"></a>**M23** | <span lang="en">Finance and controlling</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.4.8`</span> | [M18](#m18) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M23+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m23--finance-and-controlling--target-048) |
-| <a id="m24"></a>**M24** | <span lang="en">Sales and CRM</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">`0.4.9`</span> | [M18](#m18), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M24+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m24--sales-and-crm--target-049) |
-| <a id="m25"></a>**M25** | <span lang="en">Marketing</span> | non iniziata, 0 di 8 | lavoro in corso | <span lang="en">`0.4.10`</span> | [M11](#m11), [M15](#m15) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M25+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m25--marketing--target-0410) |
-| <a id="m26"></a>**M26** | <span lang="en">Social media</span> | in corso, 2 di 4 | lavoro in corso | <span lang="en">`0.5.0`</span> | [M25](#m25), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M26+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m26--social-media--target-050) |
-| <a id="m27"></a>**M27** | <span lang="en">Customer support</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">`0.5.1`</span> | [M10](#m10), [M15](#m15), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M27+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m27--customer-support--target-051) |
+| <a id="m24"></a>**M24** | <span lang="en">Sales and CRM</span> | completata | lavoro in corso | <span lang="en">`0.4.9`</span> | [M18](#m18), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M24+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m24--sales-and-crm--target-049) |
+| <a id="m25"></a>**M25** | <span lang="en">Marketing</span> | in corso, 4 di 8 | lavoro in corso | <span lang="en">`0.4.10`</span> | [M11](#m11), [M15](#m15) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M25+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m25--marketing--target-0410) |
+| <a id="m26"></a>**M26** | <span lang="en">Social media</span> | completata | lavoro in corso | <span lang="en">`0.5.0`</span> | [M25](#m25), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M26+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m26--social-media--target-050) |
+| <a id="m27"></a>**M27** | <span lang="en">Customer support</span> | completata | lavoro in corso | <span lang="en">`0.5.1`</span> | [M10](#m10), [M15](#m15), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M27+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m27--customer-support--target-051) |
 | <a id="m28"></a>**M28** | <span lang="en">People and HR</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.5.2`</span> | [M15](#m15) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M28+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m28--people-and-hr--target-052) |
 | <a id="m29"></a>**M29** | <span lang="en">Procurement and vendors</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">`0.5.3`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M29+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m29--procurement-and-vendors--target-053) |
 | <a id="m30"></a>**M30** | <span lang="en">Legal and contracts</span> | non iniziata, 0 di 3 | lavoro in corso | <span lang="en">`0.5.4`</span> | [M12](#m12) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M30+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m30--legal-and-contracts--target-054) |
@@ -285,7 +285,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.15 Revision 2g milestones: the firm layer and the departments (M111–M134)</span>
 
-24 milestone; 18 caselle su 138 spuntate.
+24 milestone; 25 caselle su 138 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -306,9 +306,9 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m125"></a>**M125** | <span lang="en">Department: risk, regulatory compliance, forensic and quantitative models</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M59](#m59), [M111](#m111), [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M125+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m125--department-risk-regulatory-compliance-forensic-and-quantitative-models--target-unassigned-d38-d39-starts-now) |
 | <a id="m126"></a>**M126** | <span lang="en">Department: deals and transactions</span> | non iniziata, 0 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M126+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m126--department-deals-and-transactions--target-unassigned-d38-d39-starts-now) |
 | <a id="m127"></a>**M127** | <span lang="en">Department: legal services</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M30](#m30), [M112](#m112), [M114](#m114) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M127+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m127--department-legal-services--target-unassigned-d38-d39-starts-now) |
-| <a id="m128"></a>**M128** | <span lang="en">Department: marketing, brand, content, social, media and communications</span> | non iniziata, 0 di 7 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M25](#m25), [M26](#m26), [M17](#m17), [M106](#m106), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M128+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m128--department-marketing-brand-content-social-media-and-communications--target-unassigned-d38-d39-starts-now) |
-| <a id="m129"></a>**M129** | <span lang="en">Department: sales, commerce and pricing</span> | in corso, 2 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M24](#m24), [M106](#m106), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M129+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m129--department-sales-commerce-and-pricing--target-unassigned-d38-d39-starts-now) |
-| <a id="m130"></a>**M130** | <span lang="en">Department: customer experience, service and loyalty</span> | in corso, 1 di 6 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M27](#m27), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M130+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m130--department-customer-experience-service-and-loyalty--target-unassigned-d38-d39-starts-now) |
+| <a id="m128"></a>**M128** | <span lang="en">Department: marketing, brand, content, social, media and communications</span> | in corso, 3 di 7 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M25](#m25), [M26](#m26), [M17](#m17), [M106](#m106), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M128+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m128--department-marketing-brand-content-social-media-and-communications--target-unassigned-d38-d39-starts-now) |
+| <a id="m129"></a>**M129** | <span lang="en">Department: sales, commerce and pricing</span> | in corso, 3 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M24](#m24), [M106](#m106), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M129+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m129--department-sales-commerce-and-pricing--target-unassigned-d38-d39-starts-now) |
+| <a id="m130"></a>**M130** | <span lang="en">Department: customer experience, service and loyalty</span> | in corso, 4 di 6 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M27](#m27), [M112](#m112) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M130+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m130--department-customer-experience-service-and-loyalty--target-unassigned-d38-d39-starts-now) |
 | <a id="m131"></a>**M131** | <span lang="en">Department: research and insight</span> | in corso, 1 di 4 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M112](#m112), [M113](#m113) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M131+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m131--department-research-and-insight--target-unassigned-d38-d39-starts-now) |
 | <a id="m132"></a>**M132** | <span lang="en">Industries: the industry-pack mechanism, the `emberdoor-industry` department and twelve packs</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M12](#m12), [M104](#m104), [M112](#m112), [M113](#m113), [M71](#m71) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M132+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m132--industries-the-industry-pack-mechanism-the-emberdoor-industry-department-and-twelve-packs--target-unassigned-d38-d39-starts-now) |
 | <a id="m133"></a>**M133** | <span lang="en">Industries: the healthcare and life-sciences pack</span> | non iniziata, 0 di 9 | lavoro in corso | <span lang="en">unassigned (D38, D39: starts now)</span> | [M132](#m132), [M112](#m112), [M113](#m113), [M72](#m72), [M60](#m60) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M133+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m133--industries-the-healthcare-and-life-sciences-pack--target-unassigned-d38-d39-starts-now) |

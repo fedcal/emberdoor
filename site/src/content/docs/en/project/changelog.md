@@ -15,6 +15,22 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Added
+
+- **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
+  account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
+  what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
+- **Sales checks (M24, M129).** `emberdoor-sales` now checks the pipeline, hands a won deal to an invoice intent,
+  backtests the forecast, and checks discounts, proposal amounts, price versions, willingness to pay, questionnaire
+  answers and monetisation options. `check-calendar` and the forecast are stricter than before: the forecast needs
+  `sales.forecast.backtestCategory`, and an amount that reads two ways needs `--decimal`.
+- **Marketing checks (M25, M26, M128).** `emberdoor-marketing` now checks campaign links, segments and their consent
+  basis, the calendar with the dated channel limits, asset use, the plan, the brand kit, the content inventory, public
+  replies, listening counts, partners, conversions, the data map, lifecycle messages, contacts, paid search, the
+  campaign report, the tracking plan and the built site.
+- A research note on how the social platforms ask a paid partnership to be disclosed, and a constraint fact on the
+  HubSpot connector (`fact-0240`).
+
 ## [0.3.10] — 2026-12-31
 
 ### Added
