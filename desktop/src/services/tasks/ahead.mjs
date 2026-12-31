@@ -21,7 +21,11 @@ export function readAhead({ ask, now, wordsOf = JSON.stringify, onNews = () => {
   let count = 0;
   const placeOf = (folder) => places.get(folder) ?? { last: null, pending: null, shown: null };
   const put = (folder, change) => { places.set(folder, { ...placeOf(folder), ...change }); };
-  const ageOf = ({ last }) => (last ? now().getTime() - last.at : Infinity);
+  /** An answer from later than now was kept before somebody set the clock back: nobody knows how old it is. */
+  const ageOf = ({ last }) => {
+    const age = last ? now().getTime() - last.at : Infinity;
+    return age < 0 ? Infinity : age;
+  };
 
   function arrived(folder, number, answer) {
     const { last, shown } = placeOf(folder);

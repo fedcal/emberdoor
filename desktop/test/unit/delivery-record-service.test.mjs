@@ -135,6 +135,12 @@ describe('a page never waits for the network', () => {
     await w.page();
     assert.deepEqual([w.asked.length, w.told], [1, ['task']]);
   });
+  test('a clock that was set back does not keep an answer for ever', async () => {
+    const w = world({ readings: [recorded(one('merged'))] });
+    await w.read();
+    w.now -= 3_600_000;
+    assert.deepEqual([shownOf(await w.page()), w.asked.length], [READING, 2]);
+  });
   test('nobody is told of an answer that says what the page has', async () => {
     const w = world({ readings: [NONE] });
     await w.read();
