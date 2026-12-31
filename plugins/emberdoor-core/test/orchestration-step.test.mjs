@@ -22,6 +22,8 @@ const STEPS = [
   ['NotAToolYet', {}],
 ];
 const board = (root, name = 'scout.json') => path.join(root, '.emberdoor', 'blackboard', 'w7', name);
+/** The name a refusal tells the run to use. */
+const nameIn = (why) => /`([^`]+-checkpoint)` as `agent`/.exec(why ?? '')?.[1];
 const written = (over = {}) => JSON.stringify({ schema: 'handoff.v2', producedBy: 'scout', to: ['main'], wave: 'w7', status: 'partial', artifacts: [{ path: 'src/a.mjs' }], summary: 'Half is done.', ...over });
 
 describe('the next step under context pressure', () => {
@@ -86,10 +88,48 @@ describe('the next step under context pressure', () => {
     const tool = (agent) => step(root, s, 'mcp__plugin_emberdoor-core_emberdoor__blackboard_write', { wave: 'w7', agent, schema: 'handoff.v2', data: {} });
     const file = (name) => step(root, s, 'Write', { file_path: board(root, name), content: written() });
     for (const out of [tool('scout'), tool('list'), file('scout.json'), file('list.json')]) assert.match(denialOf(out) ?? '', /would replace[\s\S]*-checkpoint/);
-    assert.equal(tool('scout-checkpoint'), null);
-    assert.equal(file('scout-checkpoint.json'), null);
-    fs.writeFileSync(board(root, 'scout-checkpoint.json'), written());
-    assert.equal(tool('scout-checkpoint'), null, 'a handoff may replace a handoff');
+    const own = nameIn(denialOf(tool('scout')));
+    assert.equal(tool(own), null);
+    assert.equal(file(`${own}.json`), null);
+    fs.writeFileSync(board(root, `${own}.json`), written());
+    assert.equal(tool(own), null, 'a run may write its own handoff again');
+    fs.writeFileSync(board(root, `${own}.json`), JSON.stringify({ schema: 'finding.v1' }));
+    assert.ok(denialOf(tool(own)), 'and nothing else than a handoff');
+  });
+
+  test('two runs of one agent in one wave get two names, and neither can replace the handoff of the other', () => {
+    const root = project();
+    const s = session([prompt()]);
+    const runs = ['a9cb48283d407ea1a', 'a9cb48283d407ea1b', 'scout-1', 'scout-2'];
+    const go = (id, name, input) => step(root, s, name, input, { agent_id: id, agent_type: 'acme:scout' });
+    const names = runs.map((id, i) => {
+      s.agent(id, `call-${i}`, full());
+      return nameIn(denialOf(go(id, 'Bash', { command: 'ls' })));
+    });
+    assert.equal(new Set(names).size, runs.length, names.join(' '));
+    for (const name of names) assert.match(name, /^scout-[a-z0-9]+-checkpoint$/);
+    assert.ok(names[0].includes('3d407ea1a'.slice(-8)), 'a piece of the id, so that a person can tell the runs apart');
+    fs.mkdirSync(path.dirname(board(root)), { recursive: true });
+    fs.writeFileSync(board(root, `${names[0]}.json`), written());
+    const file = (id, name) => go(id, 'Write', { file_path: board(root, `${name}.json`), content: written() });
+    const tool = (id, name) => go(id, 'mcp__plugin_emberdoor-core_emberdoor__blackboard_write', { wave: 'w7', agent: name, schema: 'handoff.v2', data: {} });
+    for (const write of [file, tool]) {
+      assert.match(denialOf(write(runs[1], names[0])) ?? '', new RegExp(`would replace[\\s\\S]*${names[1]}`));
+      assert.equal(write(runs[1], names[1]), null);
+      assert.equal(write(runs[0], names[0]), null);
+    }
+  });
+
+  test('the name fits the blackboard whatever the agent is called', () => {
+    const root = project();
+    const s = session([prompt()]);
+    for (const [i, type] of ['x'.repeat(90), 'acme:', '../..', undefined].entries()) {
+      s.agent(`b${i}`, `call-${i}`, full());
+      const over = { agent_id: `b${i}`, agent_type: type };
+      const name = nameIn(denialOf(step(root, s, 'Bash', {}, over)));
+      assert.match(name, /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/);
+      assert.equal(step(root, s, 'Write', { file_path: board(root, `${name}.json`), content: written() }, over), null, String(type));
+    }
   });
 
   test('an isolated subagent without a state folder of its own writes it on the blackboard of the main checkout', () => {

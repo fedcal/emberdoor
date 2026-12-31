@@ -25,7 +25,7 @@ import {
   readGateInput, recordMetric, setGateCwd, toolInputOf, validate,
 } from '../lib/emberdoor.mjs';
 import { contractProblems } from '../lib/contract-rules.mjs';
-import { beforeCheckpoint, HOW_TO_CHECKPOINT } from '../lib/orchestration/checkpoint.mjs';
+import { beforeCheckpoint, checkpointName, howToCheckpoint } from '../lib/orchestration/checkpoint.mjs';
 import { orchestrationSettings } from '../lib/orchestration/settings.mjs';
 import { mainCheckout } from '../lib/orchestration/stops.mjs';
 import { currentRun, pressureOf, stateHome, windowOf } from '../lib/orchestration/watch.mjs';
@@ -56,7 +56,8 @@ function problems(data) {
 }
 const boards = [projectRoot(cwd), policy.root, mainCheckout(projectRoot(cwd))].filter(emberdoorInitialised)
   .flatMap((root) => [root, fs.realpathSync(root)]).map((root) => paths(root).blackboard); // a tool may name the folder through a link or not
-const { go, wrong = [] } = beforeCheckpoint(input.tool_name, toolInputOf(input), { cwd, boards, problems });
+const own = checkpointName(input);
+const { go, wrong = [] } = beforeCheckpoint(input.tool_name, toolInputOf(input), { cwd, own, boards, problems });
 if (go) noOpinion();
 const override = policyOverride(policy, RULE);
 if (override) {
@@ -67,6 +68,6 @@ recordMetric(policy.root, { kind: 'gate_blocked', gate: RULE });
 decide('PreToolUse', 'deny', [
   `Emberdoor gate \`${RULE}\`: the context is ${Math.round(pressure.share * 100)}% full, and what this run has done is not written down since it passed ${Math.round(at * 100)}%. It is compacted when it is full.`,
   ...(wrong.length ? [`This handoff was not accepted:\n${wrong.slice(0, SHOWN).map((w) => `- ${oneLine(w).slice(0, 200)}`).join('\n')}`] : []),
-  `Write the handoff first, in a message of its own. ${HOW_TO_CHECKPOINT}`,
+  `Write the handoff first, in a message of its own. ${howToCheckpoint(own)}`,
   'Then every step goes again. If you have neither tool, end here and report what is done and what is left.',
 ].join('\n'));

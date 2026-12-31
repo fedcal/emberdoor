@@ -20,7 +20,7 @@ import path from 'node:path';
 import { addContext, config, emberdoorInitialised, noOpinion, oneLine, paths, readHookInput, recordMetric } from '../lib/emberdoor.mjs';
 import { sessionDirName } from '../lib/read-ledger.mjs';
 import { safeAppend } from '../lib/safe-write.mjs';
-import { HOW_TO_CHECKPOINT } from '../lib/orchestration/checkpoint.mjs';
+import { checkpointName, howToCheckpoint } from '../lib/orchestration/checkpoint.mjs';
 import { ESCAPES_FILE, escapesOf } from '../lib/orchestration/escapes.mjs';
 import { declaredTurns } from '../lib/orchestration/run.mjs';
 import { orchestrationSettings } from '../lib/orchestration/settings.mjs';
@@ -28,22 +28,22 @@ import { mainCheckout, startIds } from '../lib/orchestration/stops.mjs';
 import { currentRun, keepRun, pressureOf, stateHome, windowOf } from '../lib/orchestration/watch.mjs';
 
 const LAST_TURNS = 2;
-const HANDOFF = `${HOW_TO_CHECKPOINT} Commit what is worth keeping. Then go on.`;
 
 /** `{ notes, told }` for the turns `run` used of `max`. */
-function turnNote(run, max, at) {
+function turnNote(run, max, at, handoff) {
   const told = run.told.start === run.starts ? run.told : { ...run.told, start: run.starts, turns: 0, handoffs: run.handoffs };
   const atShare = Math.ceil(max * at);
   const late = max - LAST_TURNS;
   const due = run.turns >= atShare && !told.turns ? 'share' : run.turns >= late && told.turns < late && run.handoffs === told.handoffs ? 'late' : null;
   if (!due) return { notes: [], told };
   return {
-    notes: [`Emberdoor: ${run.turns} of the ${max} turns this subagent has are used, and at the limit it is stopped without a word. Write down what you have now. ${HANDOFF}`],
+    notes: [`Emberdoor: ${run.turns} of the ${max} turns this subagent has are used, and at the limit it is stopped without a word. Write down what you have now. ${handoff}`],
     told: { ...told, turns: run.turns, handoffs: run.handoffs },
   };
 }
 
 const input = await readHookInput();
+const HANDOFF = `${howToCheckpoint(checkpointName(input))} Commit what is worth keeping. Then go on.`;
 const root = stateHome(input.cwd);
 if (!root || !sessionDirName(input.session_id)) noOpinion();
 const cfg = config(root);
@@ -57,7 +57,7 @@ try {
     let told = run.told;
     const max = input.agent_id ? declaredTurns(input.agent_type, { root }) : null;
     if (max !== null) {
-      const turns = turnNote(run, max, settings.checkpointAt);
+      const turns = turnNote(run, max, settings.checkpointAt, HANDOFF);
       notes.push(...turns.notes);
       told = turns.told;
       if (turns.notes.length) recordMetric(root, { kind: 'checkpoint_asked', agent: input.agent_type, ...startIds(input), turns: run.turns, maxTurns: max });
