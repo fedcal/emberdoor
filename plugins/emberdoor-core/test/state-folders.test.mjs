@@ -45,7 +45,7 @@ const LOOSE = {
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
   verify: { gate: 'phrase', refuse: 'phrases', unrecognised: 'silent', subagents: false, profiles: { test: ['true'] }, claims: { done: ['test', 'lint'] }, stacks: [{ id: 'mine', markers: ['x'], recognise: { test: ['true'] } }] },
   tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
-  learning: { correctionSessions: 2, overrideSessions: 2, sessionRecap: true, recapDays: 900, importMaxBytes: 900000, transcripts: true },
+  learning: { correctionSessions: 2, overrideSessions: 2, sessionRecap: true, recapDays: 900, importMaxBytes: 900000 },
 };
 const STRICT = {
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, defaultBranchCommit: 'deny', verifyOnStop: true, protectedPaths: ['only/here/**'],
@@ -55,7 +55,7 @@ const STRICT = {
   connectors: { gate: true, toolClasses: { irreversible: ['^mcp__chat__'], outward: ['^mcp__notes__'] } },
   verify: { gate: 'receipt', refuse: 'claims', unrecognised: 'claim', subagents: true, profiles: { test: ['npm test'] }, claims: { done: ['test'] } },
   tdd: { level: 'warn', failFirst: true }, stacks: { packs: ['two'] },
-  learning: { correctionSessions: 0, overrideSessions: 0, sessionRecap: false, recapDays: 1, importMaxBytes: 10, transcripts: false },
+  learning: { correctionSessions: 0, overrideSessions: 0, sessionRecap: false, recapDays: 1, importMaxBytes: 10 },
 };
 const MIXED = { ...LOOSE, enforcement: 'warn', secretScan: true, scale: 'sme', lateralStrike: 'warn', defaultBranchCommit: 'ask' };
 

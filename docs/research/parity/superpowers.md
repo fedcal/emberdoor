@@ -441,9 +441,12 @@ lands. The counts above and in §8 are those of 2026-12-08 and were not made aga
 | Read a bounded part of a past session | episodic-memory `read` | REQ-SP-035 | `recall --read <session>:<line>` |
 | Private notes that are not project memory | private-journal-mcp | REQ-SP-036 | `emberdoor memory note` |
 | Keep an index up to date, say how much it holds, delete it | episodic-memory (background sync) | REQ-SP-037 | read on at each search; `recall --forget` |
-| Search by meaning, with embeddings | both | declined | needs a model and native modules, which the kernel does not take |
-| Summaries written by a model | episodic-memory | declined | a stored summary would be a second memory nobody reviewed |
-| Transcripts of other tools (Codex, Cursor, opencode) | episodic-memory | declined | D24: other harnesses are deferred |
+| Search by meaning, with embeddings | both | REQ-SP-038 | open |
+| Summaries of past sessions | episodic-memory | REQ-SP-039 | open |
+| Transcripts of other tools (Codex, Cursor, opencode) | episodic-memory | REQ-SP-040 | open |
+
+D59 calls all of them requirements, so what is open is work not done, not work refused. private-journal-mcp was not read: its
+capabilities come from its marketplace description, and reading it is part of REQ-SP-038.
 
 ### 3.5 Verdict counts by command
 
@@ -993,7 +996,7 @@ Note on `must` share: 10 of 31 requirements (32%) are P0, under the 60% cap.
 - **Priority:** P2.
 
 **Built 2026-12-31, with these differences:** a command (`emberdoor memory recall`), not two MCP tools, so that nothing is added to
-each session's tool list; the switch is `learning.transcripts`; only the project's own transcripts are read, so there are no
+each session's tool list; the switch is personal (`recall --on`), never a setting of the project; only the project's own transcripts are read, so there are no
 roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/recall.test.mjs`.
 
 ### REQ-SP-035 · Several words at once, and a bounded read around a hit
@@ -1020,6 +1023,34 @@ roots or excluded projects to configure. Test: `plugins/emberdoor-core/test/reca
   next recall.
 - **Acceptance criteria:** `recall.test.mjs`, third, fourth and fifth test.
 - **Home:** emberdoor-core. **Depends on:** REQ-SP-030.
+
+### REQ-SP-038 · Search past sessions by meaning
+
+- **Derives from:** episodic-memory and private-journal-mcp (local embeddings).
+- **Requirement:** a question finds a session that used other words for the same thing, on this computer only.
+- **State:** open. **What it needs:** a model that turns text into vectors and a way to run it. The kernel takes no runtime
+  dependency (fact-0002), so either an optional plugin outside the kernel, or a program the person already has and names in their
+  own settings; a decision of the maintainer between the two; the licence and size of the model; labelled questions to measure whether it
+  finds more than words do; and a reading of private-journal-mcp, which nobody has done.
+- **Home:** not decided.
+
+### REQ-SP-039 · Summaries of past sessions
+
+- **Derives from:** episodic-memory (summaries written by a model).
+- **Requirement:** a person can ask for a short summary of a past session, with the lines it rests on.
+- **State:** open. **What it needs:** a model call, which costs the person money and sends the text of the session to the model: it must be
+  asked for each time. A summary that is kept must wait as a candidate for a review, like an imported fact, or it becomes a second
+  memory. The recap (REQ-ECCP-009) holds ids and counts only and does not meet this.
+- **Home:** emberdoor-core. **Depends on:** REQ-SP-030.
+
+### REQ-SP-040 · Transcripts of other tools
+
+- **Derives from:** episodic-memory (Codex, Cursor, opencode, Oh My Pi).
+- **Requirement:** recall also reads the sessions of this project held by the other tools the person uses.
+- **State:** open. **What it needs:** for each tool, where it keeps its sessions and in what format, read from its documentation and tried on real
+  files; one reader each in place of `textOf` in `lib/recall/transcripts.mjs`; the same personal switch, one for each tool; and that D24, which
+  defers other harnesses, be opened for reading alone.
+- **Home:** emberdoor-core. **Depends on:** REQ-SP-030, D24.
 
 ### REQ-SP-031 · Discipline assets are harness-neutral in wording
 

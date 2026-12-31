@@ -7,8 +7,9 @@
  * file and its words, taken after recognised secrets were removed. An excerpt is read from the
  * transcript itself and redacted again before it is shown.
  *
- * What is searched: what the person wrote and what the model answered. Not the results of tools, not the
- * transcripts of subagents. No network, no model, Node standard library only.
+ * What is searched: what the person wrote and what the model answered, in this project's folder. Not the results of
+ * tools, not what a `!` command printed, not the transcripts of subagents, not what was said with the session moved to
+ * another folder. No network, no model, Node standard library only.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,7 +19,7 @@ import { ignoreFolder } from '../fact-cache.mjs';
 import { readSince } from '../orchestration/run.mjs';
 import { readInside, safeWrite } from '../safe-write.mjs';
 
-const FORMAT = 1;
+const FORMAT = 2;
 const MAX_MESSAGE = 20_000;
 /** Larger than the limit of the hooks, which have to answer at once: the longest session is the one most worth searching. */
 const MAX_SESSION_BYTES = 1024 * 1024 * 1024;
@@ -32,17 +33,21 @@ const places = (root) => { const own = keyFolder(); return { transcripts: path.j
 
 export const wordsOf = (text) => [...new Set((String(text).normalize('NFC').toLowerCase().match(/[\p{L}\p{N}_][\p{L}\p{N}_.-]*/gu) ?? []).map((w) => w.replace(/[.-]+$/, '')).filter((w) => w.length > 1))];
 
+/** What Claude Code puts into a message of the person: commands run with `!` and what they printed, notes. */
+const NOT_TYPED = /<(system-reminder|task-notification|bash-input|bash-stdout|bash-stderr|local-command-stdout|local-command-stderr)>[\s\S]*?(?:<\/\1>|$)/g;
+const DAY_AND_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+
 /** What a person or the model wrote in this record, or ''. */
 function textOf(r) {
   if ((r.type !== 'user' && r.type !== 'assistant') || r.isMeta || r.isCompactSummary || r.origin?.kind === 'task-notification') return '';
   const c = r.message?.content;
   const text = typeof c === 'string' ? c : Array.isArray(c) ? c.filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n') : '';
-  return text.replace(/<system-reminder>[\s\S]*?<\/system-reminder>/g, ' ').slice(0, MAX_MESSAGE).trim();
+  return text.replace(NOT_TYPED, ' ').slice(0, MAX_MESSAGE).trim();
 }
 
 const clean = (text) => flatten(redactString(text));
 
-/** The index of one transcript brought up to date: `{ messages, foreign }`, or null when it cannot be read. */
+/** The index of one transcript brought up to date, or null when it cannot be read. `here`: any of it was said in this project. */
 function indexed(place, name, root) {
   const file = path.join(place.transcripts, name);
   const kept = path.join(place.index, `${name.slice(0, -6)}.json`);
@@ -50,19 +55,25 @@ function indexed(place, name, root) {
   try { st = fs.statSync(file); } catch { return null; }
   let known = null;
   try { known = JSON.parse(readInside(place.own, kept) ?? 'null'); } catch { /* made again */ }
-  if (known?.format !== FORMAT || known.ino !== st.ino || known.offset > st.size) known = { format: FORMAT, ino: st.ino, offset: 0, line: 0, cwd: null, messages: [] };
+  if (known?.format !== FORMAT || known.ino !== st.ino || known.offset > st.size) known = { format: FORMAT, ino: st.ino, offset: 0, line: 0, inside: false, here: false, messages: [] };
   if (known.offset === st.size) return known;
   const next = { ...known, messages: [...known.messages] };
+  const seen = new Map();
+  const within = (cwd) => {
+    if (!seen.has(cwd)) { const rel = path.relative(root, real(cwd) ?? cwd); seen.set(cwd, rel !== '..' && !rel.startsWith(`..${path.sep}`) && !path.isAbsolute(rel)); }
+    return seen.get(cwd);
+  };
   const offset = readSince(file, known.offset, (r, at) => {
-    if (next.cwd === null && typeof r.cwd === 'string') next.cwd = r.cwd;
-    const text = textOf(r);
+    // Two folders can have one name in `projects`, and a session can move: each message counts where it was said.
+    // One that names no folder is where the one before it was, and nowhere before the first.
+    if (typeof r.cwd === 'string') next.inside = within(r.cwd);
+    next.here ||= next.inside;
+    const text = next.inside ? textOf(r) : '';
     // [line, first byte, bytes, who, when, words]
-    if (text) next.messages.push([known.line + at.line, at.from, at.bytes, r.type === 'user' ? 'you' : 'model', typeof r.timestamp === 'string' ? r.timestamp.slice(0, 19) : '', ` ${wordsOf(clean(text)).join(' ')} `]);
+    if (text) next.messages.push([known.line + at.line, at.from, at.bytes, r.type === 'user' ? 'you' : 'model', DAY_AND_TIME.exec(r.timestamp ?? '')?.[0] ?? '', ` ${wordsOf(clean(text)).join(' ')} `]);
   }, (lines) => { next.line = known.line + lines; }, MAX_SESSION_BYTES);
   if (offset === null) return null;
-  // Two folders can have one name in `projects`: a session of another one is not this project's.
-  const inside = next.cwd === null || (() => { const rel = path.relative(root, real(next.cwd) ?? next.cwd); return !rel.startsWith('..') && !path.isAbsolute(rel); })();
-  const result = inside ? { ...next, offset } : { ...next, offset, messages: [], foreign: true };
+  const result = { ...next, offset };
   if (offset !== known.offset) {
     ignoreFolder(place.own, place.own);
     safeWrite(place.own, kept, JSON.stringify(result), { mode: 0o600 });
@@ -102,12 +113,12 @@ export function searchTranscripts(root, { terms, matches, limit }) {
   try { names = fs.readdirSync(place.transcripts).filter((n) => SESSION_FILE.test(n)); } catch { return null; }
   if (!names.length) return null;
   const read = names.map((name) => ({ name, index: indexed(place, name, real(root) ?? root) }));
-  const found = read.filter((x) => x.index && !x.index.foreign).flatMap(({ name, index }) => index.messages.filter((m) => matches(m[5], m[4])).map((m) => ({ name, m })));
+  const found = read.filter((x) => x.index && x.index.here).flatMap(({ name, index }) => index.messages.filter((m) => matches(m[5], m[4])).map((m) => ({ name, m })));
   const hits = found.sort((a, b) => b.m[4].localeCompare(a.m[4])).slice(0, limit).map(({ name, m: [line, from, bytes, who, time] }) => {
     const r = recordAt(path.join(place.transcripts, name), from, bytes);
     return { where: `${name.slice(0, -6)}:${line}`, time, kind: who, text: around(r ? clean(textOf(r)) : '(the transcript changed since)', terms) };
   });
-  return { hits, total: found.length, sessions: read.filter((x) => x.index && !x.index.foreign).length, notRead: read.filter((x) => !x.index).map((x) => x.name.slice(0, -6)) };
+  return { hits, total: found.length, sessions: read.filter((x) => x.index && x.index.here).length, notRead: read.filter((x) => !x.index).map((x) => x.name.slice(0, -6)) };
 }
 
 /** The messages around `line` of one session, each redacted and cut, or null. */
@@ -115,7 +126,7 @@ export function readAround(root, session, line, around_) {
   const place = places(root);
   const name = `${session}.jsonl`;
   const index = SESSION_FILE.test(name) ? indexed(place, name, real(root) ?? root) : null;
-  if (!index || index.foreign) return null;
+  if (!index || !index.here) return null;
   const at = index.messages.findIndex((m) => m[0] >= line);
   if (at === -1) return [];
   return index.messages.slice(Math.max(0, at - around_), at + around_ + 1).map(([n, from, bytes, who, time]) => {

@@ -8,23 +8,24 @@
  *   sessionRecap        keep a recap of each session, ids and counts only. It is never injected (D71)
  *   recapDays           how long a recap is kept
  *   importMaxBytes      the largest bundle of facts `emberdoor memory import` reads (Q61 gave no figure)
- *   transcripts         let `emberdoor memory recall` search this project's session transcripts on this
- *                       machine (D74). Off until a person turns it on: they hold everything that was typed
+ *
+ * Whether `emberdoor memory recall` may read the session transcripts is not here: a committed file would decide it for
+ * everybody who opens the project. Each person says it in their own Claude Code folder (lib/recall/switch.mjs).
  */
 export const LEARNING_DEFAULTS = Object.freeze({
-  correctionSessions: 0, overrideSessions: 3, sessionRecap: true, recapDays: 90, importMaxBytes: 262144, transcripts: false,
+  correctionSessions: 0, overrideSessions: 3, sessionRecap: true, recapDays: 90, importMaxBytes: 262144,
 });
 
 // 1 is refused: what happened once is not repeated, and a correction would reach memory unreviewed.
 const sessions = (v) => Number.isInteger(v) && (v === 0 || v >= 2);
 const RULES = {
-  correctionSessions: sessions, overrideSessions: sessions, sessionRecap: (v) => typeof v === 'boolean', transcripts: (v) => typeof v === 'boolean',
+  correctionSessions: sessions, overrideSessions: sessions, sessionRecap: (v) => typeof v === 'boolean',
   recapDays: (v) => Number.isInteger(v) && v >= 1, importMaxBytes: (v) => Number.isInteger(v) && v >= 1 && v <= 16 * 1024 * 1024,
 };
 
 export const LEARNING_RULE = Object.freeze({
   check: (v) => v !== null && typeof v === 'object' && !Array.isArray(v) && Object.entries(v).every(([k, x]) => Object.hasOwn(RULES, k) && RULES[k](x)),
-  expected: 'an object of the form { "correctionSessions": 3, "overrideSessions": 3, "sessionRecap": true, "recapDays": 90, "importMaxBytes": 262144, "transcripts": false } (sessions: a whole number of 2 or more, or 0 to switch it off)',
+  expected: 'an object of the form { "correctionSessions": 3, "overrideSessions": 3, "sessionRecap": true, "recapDays": 90, "importMaxBytes": 262144 } (sessions: a whole number of 2 or more, or 0 to switch it off)',
 });
 
 export const learningSettings = (cfg) => ({ ...LEARNING_DEFAULTS, ...cfg?.learning });
@@ -37,6 +38,5 @@ export function strictestLearning(cfgs) {
   return {
     correctionSessions: latest('correctionSessions'), overrideSessions: latest('overrideSessions'),
     sessionRecap: all.every((l) => l.sessionRecap), recapDays: least('recapDays'), importMaxBytes: least('importMaxBytes'),
-    transcripts: all.every((l) => l.transcripts),
   };
 }

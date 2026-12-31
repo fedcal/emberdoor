@@ -180,9 +180,9 @@ test('a bundle that cannot be read is not measured: too large, not a bundle, mis
 });
 
 test('the learning settings are checked, and of two folders the one that keeps less wins', () => {
-  for (const bad of [{ overrideSessions: 1 }, { recapDays: 0 }, { importMaxBytes: 1e9 }, { transcripts: 'yes' }, { other: 1 }, null, []]) assert.equal(LEARNING_RULE.check(bad), false, JSON.stringify(bad));
+  for (const bad of [{ overrideSessions: 1 }, { recapDays: 0 }, { importMaxBytes: 1e9 }, { transcripts: true }, { other: 1 }, null, []]) assert.equal(LEARNING_RULE.check(bad), false, JSON.stringify(bad));
   assert.ok(LEARNING_RULE.check({ overrideSessions: 2 }) && LEARNING_RULE.check({}));
-  assert.deepEqual(strictestLearning([{ learning: { correctionSessions: 3, overrideSessions: 2, transcripts: true } }, { learning: { correctionSessions: 5, overrideSessions: 4, sessionRecap: false, recapDays: 7 } }]),
-    { correctionSessions: 5, overrideSessions: 4, sessionRecap: false, recapDays: 7, importMaxBytes: 262144, transcripts: false });
+  assert.deepEqual(strictestLearning([{ learning: { correctionSessions: 3, overrideSessions: 2 } }, { learning: { correctionSessions: 5, overrideSessions: 4, sessionRecap: false, recapDays: 7 } }]),
+    { correctionSessions: 5, overrideSessions: 4, sessionRecap: false, recapDays: 7, importMaxBytes: 262144 });
   assert.equal(strictestLearning([{ learning: { overrideSessions: 0 } }, {}]).overrideSessions, 0);
 });

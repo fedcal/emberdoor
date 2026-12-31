@@ -227,7 +227,8 @@ delle sessioni e artefatti sulla blackboard. Ogni parola deve esserci; `--after`
 Confronta parole, non significati: chi cerca «fattura» non trova «ricevuta».
 
 Può cercare anche nelle trascrizioni che Claude Code conserva delle sessioni di questo progetto. È spento finché non
-imposti `learning.transcripts` a `true`, per un motivo:
+esegui `emberdoor memory recall --on` in un tuo terminale. La scelta è solo tua: resta nella tua cartella di Claude Code, per questo
+progetto, e nessun file del progetto può farla al posto tuo. Il motivo:
 
 :::caution[Le trascrizioni contengono tutto ciò che hai scritto]
 Ogni messaggio, compreso ciò che hai incollato per errore: una password, il nome di un cliente, un commento privato.
@@ -239,12 +240,14 @@ riconosce affatto i dati personali.
   dal tuo account e mai nel progetto. Costruirlo e consultarlo non usa né la rete né un modello.
 - **Ciò che una ricerca stampa entra nella sessione che l'ha chiesta,** come l'output di qualsiasi altro comando, e
   quindi arriva al modello.
-- **Si cerca** in ciò che hai scritto tu e in ciò che il modello ha risposto. Non nell'output degli strumenti e non
-  nelle trascrizioni dei subagenti. Claude Code cancella le trascrizioni vecchie, e ciò che ha cancellato non si trova.
+- **Si cerca** in ciò che hai scritto tu e in ciò che il modello ha risposto mentre la sessione era nella cartella di
+  questo progetto. Non nell'output degli strumenti, non in ciò che ha stampato un comando lanciato con `!`, e non nelle
+  trascrizioni dei subagenti. Claude Code cancella le trascrizioni vecchie, e ciò che ha cancellato non si trova.
 - **Ogni risultato è un punto, non un'affermazione**: la sessione, la riga e il giorno. `emberdoor memory recall --read
   <sessione>:<riga>` stampa i messaggi intorno.
-- **Per tornare indietro**, `emberdoor memory recall --forget` cancella l'indice. Con l'impostazione spenta lo cancella
-  anche il recall successivo.
+- **Per tornare indietro**, `emberdoor memory recall --off` lo spegne e cancella l'indice. `--forget` cancella solo
+  l'indice. L'accensione viene rifiutata in una shell aperta da un agente, ma nulla impedisce a un programma che gira
+  con il tuo account di scrivere quel file.
 
 `emberdoor memory note <testo>` conserva una nota privata nella cartella scratch, che git ignora. Non è un fatto: non viene
 data a nessuna sessione e `memory_search` non la trova, solo `recall` la trova. Una nota con un segreto

@@ -14,7 +14,7 @@ import { brief, clean, printJson } from './register-values.mjs';
 
 const line = (s) => clean(s).replace(/\s+/g, ' ');
 /** Set by Claude Code in every shell it opens, for an agent and for the person who types "!" there. */
-const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
+export const AGENT_SHELL = ['CLAUDECODE', 'CLAUDE_CODE_SESSION_ID', 'AI_AGENT'];
 const SAID = {
   waiting: 'waits for a person', signed: 'signed', refused: 'refused', expired: 'the signature has expired',
   changed: 'changed after a person answered: it must be read again',
