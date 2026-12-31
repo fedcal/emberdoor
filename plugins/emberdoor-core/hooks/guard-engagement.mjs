@@ -32,11 +32,7 @@
  */
 import path from 'node:path';
 
-import { gateTools as tools, readGateRegister } from '../lib/engagement.mjs';
 import { findRuns, mayStart } from '../lib/engagement/command-runs.mjs';
-import { decideRun } from '../lib/engagement/engagement-decision.mjs';
-import { auditFile, readSwitch } from '../lib/engagement/gate-switch.mjs';
-import { governing, outsideLink } from '../lib/engagement/governing.mjs';
 import { withoutQuery } from '../lib/engagement/program-words.mjs';
 import { loadPrograms } from '../lib/engagement/programs.mjs';
 
@@ -68,7 +64,7 @@ function readInput(raw) {
 }
 
 /** One line for each run. `now` is the moment the command was let through, not the one it ended. */
-function record({ root, base }, input, runs, now, extra) {
+function record({ tools, auditFile }, { root, base }, input, runs, now, extra) {
   const file = auditFile(base);
   tools.safeMkdir(root, path.dirname(file));
   const word = (v) => (typeof v === 'string' ? v.slice(0, 200) : null);
@@ -85,6 +81,11 @@ async function main() {
   const { input, command, problem } = readInput(await stdin());
   const programs = loadPrograms();
   if (!problem && !mayStart(command, programs)) return 0;
+  // Most commands end above: the readers of the kernel are loaded only for the others.
+  const [{ gateTools: tools, readGateRegister }, { decideRun }, { auditFile, readSwitch }, { governing, outsideLink }] = await Promise.all([
+    import('../lib/engagement.mjs'), import('../lib/engagement/engagement-decision.mjs'), import('../lib/engagement/gate-switch.mjs'), import('../lib/engagement/governing.mjs'),
+  ]);
+  const writer = { tools, auditFile };
   const cwd = typeof input?.cwd === 'string' && input.cwd ? input.cwd : undefined;
   const { chain, root, folders, problem: twice } = governing(cwd, tools);
   if (problem) return chain.length ? refuse(`${problem}, and a gate that cannot see what it judges does not let it through`) : 0;
@@ -96,7 +97,7 @@ async function main() {
   const gate = readSwitch(folders);
   const place = root && { root, base: tools.stateBase(root) };
   if (gate.disabled) {
-    record(place, input, runs, now, () => ({ engagementGate: 'disabled', reason: gate.reason }));
+    record(writer, place, input, runs, now, () => ({ engagementGate: 'disabled', reason: gate.reason }));
     return 0;
   }
   const what = [...new Set(runs.map((r) => `${r.program} (${r.category})`))].join(', ');
@@ -110,7 +111,7 @@ async function main() {
   const reasons = decided.flatMap((d) => d.reasons ?? []);
   if (reasons.length) return refuse(`${what} is not covered by a written permission of ${root}`, [...new Set([...(gate.problem ? [gate.problem] : []), ...reasons])]);
   const of = new Map(runs.map((run, i) => [run, decided[i].allowed]));
-  record(place, input, runs, now, (run) => ({ engagementId: of.get(run).authorisation, test: of.get(run).test, authorisedBy: of.get(run).authorisation }));
+  record(writer, place, input, runs, now, (run) => ({ engagementId: of.get(run).authorisation, test: of.get(run).test, authorisedBy: of.get(run).authorisation }));
   return 0;
 }
 
