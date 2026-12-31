@@ -118,6 +118,10 @@ This plugin registers no hooks.
 the reason it moves. Two scripts make and check the sums. The `creditors` register keeps whom you owe, with
 the document. See [Forecast your cash](/en/how-to/forecast-your-cash/).
 
+`cash-forecast-check.mjs --workpaper` keeps a clean forecast with the fingerprint of the files it comes from. If a week closes below
+zero, the document lists questions for an insolvency professional, and `--signals` prints a notice for the people who work on the
+deals and on the decision. `--wave <wave>` answers 1 until both notices are there. You run it: nothing calls it by itself.
+
 ## The ledger, the budget and the months
 
 Three scripts read the registers of a project. The first two also need the journal and the chart of accounts of
@@ -138,6 +142,8 @@ total is missing exits 2: it is never taken for zero. Choose the difference you 
 
 Spending more than planned is printed and is not a finding. No interest is worked out: the script points to
 [Directive 2011/7/EU](https://publications.europa.eu/resource/celex/32011L0007), and each country publishes its own rate.
+`variance-report` keeps the comparison of one month as a workpaper: `reconcile-ledger-budget.mjs --period 2026-11 --workpaper`. A
+person gives the reasons.
 A template for a cash-flow statement is in `skills/business-plan/references/templates/cash-flow-statement.csv`.
 
 ## What makes up a cloud bill
@@ -164,6 +170,15 @@ programme ships with the plugin. Then three scripts compare your records with th
 
 Without the rules all three exit 2. Timesheets name people: keep `.emberdoor/registers/grant-timesheets.*` out of a shared
 repository. Whether a cost is accepted is for the funder.
+
+Before you apply, `screen-funding-call` puts each condition of the call beside a fact of the project. What nobody can answer becomes a
+question for the funder, and there is no overall answer. When a report is due, `grant-cost-statement` keeps the costs and the hours of
+the period in one document that names no person:
+
+```bash
+node scripts/screen-call.mjs --root /path/to/project
+node scripts/cost-statement-check.mjs --root /path/to/project --workpaper --from 2026-01-01 --to 2026-03-31
+```
 
 ## Never
 

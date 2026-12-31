@@ -119,6 +119,11 @@ Questo plugin non registra hook.
 motivo per cui si muove. Due script fanno i conti e li controllano. Il registro `creditors` tiene a chi devi
 quanto, con il documento. Vedi [Prevedere la cassa](/it/how-to/forecast-your-cash/).
 
+`cash-forecast-check.mjs --workpaper` conserva una previsione senza errori, con l'impronta dei file da cui viene. Se una settimana
+chiude sotto zero, il documento elenca le domande per un professionista della crisi d'impresa, e `--signals` stampa un avviso per chi
+segue le trattative e per chi prepara la decisione. `--wave <wave>` risponde 1 finché i due avvisi non ci sono. Lo esegui tu: nulla lo
+chiama da solo.
+
 ## Contabilità, budget e mesi di competenza
 
 Tre script leggono i registri di un progetto. I primi due hanno bisogno anche del libro giornale e del piano dei conti di
@@ -140,6 +145,8 @@ senza totale in contabilità esce con 2: non viene mai considerata zero. Scegli 
 
 Spendere più del previsto viene stampato e non è una segnalazione. Gli interessi non vengono calcolati: lo script rimanda alla
 [direttiva 2011/7/UE](https://publications.europa.eu/resource/celex/32011L0007), e ogni paese pubblica il proprio tasso.
+`variance-report` conserva il confronto di un mese come carta di lavoro: `reconcile-ledger-budget.mjs --period 2026-11 --workpaper`. I
+motivi li dà una persona.
 Un modello di rendiconto finanziario è in `skills/business-plan/references/templates/cash-flow-statement.csv`.
 
 ## Di che cosa è fatta una bolletta cloud
@@ -166,6 +173,15 @@ rileggerla. Il plugin non contiene nessun programma. Poi tre script confrontano 
 
 Senza le regole tutti e tre escono con 2. I fogli ore contengono nomi di persone: tieni `.emberdoor/registers/grant-timesheets.*`
 fuori da un repository condiviso. Se un costo è accettato lo decide chi finanzia.
+
+Prima di fare domanda, `screen-funding-call` mette ogni condizione del bando accanto a un fatto del progetto. Ciò a cui nessuno sa
+rispondere diventa una domanda per chi finanzia, e non c'è una risposta complessiva. Quando è ora di rendicontare,
+`grant-cost-statement` conserva i costi e le ore del periodo in un solo documento, che non nomina nessuna persona:
+
+```bash
+node scripts/screen-call.mjs --root /percorso/del/progetto
+node scripts/cost-statement-check.mjs --root /percorso/del/progetto --workpaper --from 2026-01-01 --to 2026-03-31
+```
 
 ## Mai
 

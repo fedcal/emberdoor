@@ -419,6 +419,12 @@
       "blind": false,
       "note": "Added 2026-12-25 (M115-M131). independentClass was set with the declaration visible, so it is not a blind label."
     },
+    "grant-reporting-preparer": {
+      "class": "implementation",
+      "independentClass": "implementation",
+      "blind": false,
+      "note": "Added 2026-12-31 (M122). independentClass was set with the declaration visible, so it is not a blind label."
+    },
     "ledger-preparer": {
       "class": "implementation",
       "independentClass": "implementation",

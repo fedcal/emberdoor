@@ -38,7 +38,79 @@
       ],
       "tests": [
         "test/cash-forecast.test.mjs",
-        "test/cash-cadence.test.mjs"
+        "test/cash-cadence.test.mjs",
+        "test/papers.test.mjs"
+      ]
+    },
+    {
+      "id": "compare-budget-and-ledger",
+      "title": "Compare a month's budget with the ledger, line by line, and leave the reasons to a person",
+      "driver": "R",
+      "source": "agents/treasury-analyst.md and skills/variance-report/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/reconcile-ledger-budget.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/variance-report/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/ledger.test.mjs",
+        "test/papers.test.mjs"
+      ]
+    },
+    {
+      "id": "screen-a-funding-call",
+      "title": "Compare each condition of a funding call with a fact of the project, and ask what nobody can answer",
+      "driver": "H",
+      "source": "agents/funding-analyst.md and skills/screen-funding-call/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/screen-call.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/screen-funding-call/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/papers.test.mjs"
+      ],
+      "notes": "The script reads the conditions that were copied. Whether they are all of them is for a person."
+    },
+    {
+      "id": "prepare-a-cost-statement",
+      "title": "Prepare the statement of costs of a reporting period, each cost with its entry, document and category",
+      "driver": "R",
+      "source": "agents/grant-reporting-preparer.md and skills/grant-cost-statement/SKILL.md",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/call-rules-check.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/timesheet-check.mjs"
+        },
+        {
+          "type": "check",
+          "path": "scripts/cost-statement-check.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/grant-cost-statement/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/grants.test.mjs",
+        "test/papers.test.mjs"
       ]
     },
     {

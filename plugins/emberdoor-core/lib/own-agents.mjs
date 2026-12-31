@@ -38,7 +38,7 @@ export const OWN_AGENTS = Object.freeze({
   ],
   economics: [
     'ai-cost-controller', 'business-case-analyst', 'cost-engineer', 'finops-analyst', 'funding-analyst',
-    'treasury-analyst',
+    'grant-reporting-preparer', 'treasury-analyst',
   ],
   growth: [
     'audience-builder', 'collaborator-scout', 'fundraising-strategist', 'launch-strategist',

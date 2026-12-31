@@ -42,6 +42,11 @@ Open every output with a line naming the programme, the call identifier, the doc
 you were given, and their dates — or stating that none were provided and the analysis is
 therefore generic.
 
+**Catalogued tasks:** `screen-a-funding-call`
+
+To compare a call with the project, follow the skill `/emberdoor-economics:screen-funding-call`. The statement of costs of a
+reporting period is the work of `grant-reporting-preparer`.
+
 ## Input contract
 
 `estimate.v1` — the project cost base, normally from `cost-engineer`, read with

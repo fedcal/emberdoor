@@ -78,6 +78,15 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/cash-forecast-check.mjs"
 emberdoor.mjs notice stamp .emberdoor/economics/cash-forecast.md --acts insolvency-appointment,financial-advice
 ```
 
+When the check answers 0, keep the forecast as a workpaper, so that a later change in the bank export or the plan is noticed:
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/cash-forecast-check.mjs" --workpaper --by "<who prepares it>"
+```
+
+It prints the path of the workpaper and of its document. The document holds the names of the plan: keep
+`.emberdoor/economics/papers` out of git as well.
+
 | Result | Meaning | Do |
 |---|---|---|
 | 0 | it adds up from the bank balance | go on, and read every `signal` line |
@@ -98,7 +107,11 @@ emberdoor.mjs register check creditors
 
 It never ranks anyone. A `priorityClass` is written only when a law or an adviser gives it, with the page
 or letter that says so. If a week closes below zero, do not advise which creditor to pay: write the
-questions for a professional.
+questions for a professional. The workpaper of such a forecast starts that list, and says that a professional has to read it.
+
+When the forecast is part of a wave, two others must know: who works on the deals, and who prepares the decision.
+`cash-forecast-check.mjs --signals` prints the two `signal.v1` rows; write them with `blackboard_write` as
+`<your name>.signals`. `cash-forecast-check.mjs --wave <wave>` answers 1 until both are there.
 
 ## 5. Answer
 
@@ -117,4 +130,5 @@ End with: the arithmetic holds; the plan may still miss something.
 
 - [ ] `cash-forecast-check.mjs` exits 0 on the file you quote.
 - [ ] Every figure in the answer stands in the generated table.
+- [ ] The workpaper was written, or what stopped it is stated.
 - [ ] Taxes, yearly payments and "not counted" lines were asked about and are named.

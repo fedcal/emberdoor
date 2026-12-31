@@ -286,7 +286,8 @@
         {"agent": "emberdoor-economics:business-case-analyst", "reason": "Builds the case for a spend and names the assumption that would overturn it."},
         {"agent": "emberdoor-economics:cost-engineer", "reason": "Estimates effort and cost with ranges and follows them against what was really spent."},
         {"agent": "emberdoor-economics:finops-analyst", "reason": "Explains a cloud bill by its drivers and prices the risk that each saving would buy."},
-        {"agent": "emberdoor-economics:funding-analyst", "reason": "Structures a budget, its evidence and its reports for a public grant."}
+        {"agent": "emberdoor-economics:funding-analyst", "reason": "Compares a call with the project and structures the budget of a public grant; it does not prepare the claim."},
+        {"agent": "emberdoor-economics:grant-reporting-preparer", "reason": "Ties each claimed cost and hour of a reporting period to the ledger and the call; funding-analyst plans, ledger-preparer records."}
       ]
     },
     {
