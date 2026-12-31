@@ -240,6 +240,13 @@ cases:
 own flag does. There is no override arm, because an override is the escape hatch of a gate, and
 this is not a gate.
 
+### The notice of reserved acts, switched off
+
+`hooks/notice-switch.mjs` runs when a session starts. If `boundaryNotice` in `.emberdoor/engagement-rules.json` is not what
+the ledger last said, it adds a row with `class: "setting"` and `action: "boundaryNotice: off"` or `on`. In that row `ts` is
+when the change was seen, and `agent` is `null`, because who edited the file is not known. A change undone before the next
+session is not seen.
+
 ### Row format
 
 Each row has these keys, in this order: `ts`, `agent`, `agentId`, `sessionId`, `class`, `tool`,

@@ -245,6 +245,13 @@ casi:
 registro. Non esiste un canale di override, perché un override è la via d'uscita di un gate, e
 questo non è un gate.
 
+### L'avviso degli atti riservati, quando è spento
+
+`hooks/notice-switch.mjs` parte all'inizio di una sessione. Se `boundaryNotice` in `.emberdoor/engagement-rules.json` non è
+quello che il registro dice per ultimo, aggiunge una riga con `class: "setting"` e `action: "boundaryNotice: off"` oppure
+`on`. In quella riga `ts` è quando il cambiamento è stato visto, e `agent` è `null`, perché non si sa chi ha modificato il
+file. Un cambiamento annullato prima della sessione successiva non si vede.
+
 ### Formato della riga
 
 Ogni riga ha queste chiavi, in quest'ordine: `ts`, `agent`, `agentId`, `sessionId`, `class`, `tool`,
