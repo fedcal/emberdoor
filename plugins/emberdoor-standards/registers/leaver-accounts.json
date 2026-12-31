@@ -4,7 +4,7 @@
   "title": "Accounts of the people who left",
   "purpose": "Which login did each person who left have on each system, so that an export can be searched for it?",
   "boundary": "A clean check says the rows are complete. The register of leavers holds initials, and an export holds logins: without this register nobody can say that a leaver is gone. It does not look at any system.",
-  "requirements": ["ROADMAP M75"],
+  "requirements": ["REQ-STD-011"],
   "fields": {
     "leaver": { "type": "text", "about": "The id of a row of joiners-leavers about this person.", "required": true },
     "system": { "type": "text", "about": "The system, written as in access-campaigns.", "required": true },

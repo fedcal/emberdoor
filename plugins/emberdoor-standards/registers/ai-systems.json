@@ -5,7 +5,7 @@
   "purpose": "Which AI systems do we build or use, who answers for each one, and what shows that it was tested?",
   "boundary": "A clean check says each system in use has an owner, a role, a test and somebody who watches it. It does not say in which class of a law it falls.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-003"
   ],
   "fields": {
     "system": {

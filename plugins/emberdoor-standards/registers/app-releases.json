@@ -5,7 +5,7 @@
   "purpose": "What was checked before each version went to a store, and is it released in steps?",
   "boundary": "A clean check says each version has a security check, a store policy that was read and a decision about the release in steps. It does not say that the store will accept it.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-004"
   ],
   "fields": {
     "app": {

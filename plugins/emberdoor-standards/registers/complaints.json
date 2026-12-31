@@ -5,7 +5,7 @@
   "purpose": "When was each complaint received, acknowledged, looked at, answered and closed, and what was the cause?",
   "boundary": "A clean check says each closed complaint went through every step. Write the number of the ticket, never the name or the words of the customer. The time to acknowledge is counted by flow F30.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-006"
   ],
   "fields": {
     "ticket": {

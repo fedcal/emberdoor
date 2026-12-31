@@ -5,7 +5,7 @@
   "purpose": "Which figure did we publish, and from which answers does it come?",
   "boundary": "A clean check says the figure names its answers. Flow F31 counts it again from them. It does not say that those who answered speak for the others.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-014"
   ],
   "fields": {
     "period": {

@@ -5,7 +5,7 @@
   "purpose": "Which attack does each detection rule look for, and was it ever seen to fire?",
   "boundary": "A clean check says each active rule was linted and tested. It does not say that an attack will be seen.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-009"
   ],
   "fields": {
     "rule": {

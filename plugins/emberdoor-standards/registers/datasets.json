@@ -5,7 +5,7 @@
   "purpose": "Which datasets do we keep, what checks them, where do they come from, and when is old data removed?",
   "boundary": "A clean check says each dataset has an owner, a check that ran and a job for old data. It does not say that the data is right.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-008"
   ],
   "fields": {
     "dataset": {

@@ -5,7 +5,7 @@
   "purpose": "What do our statements say about accessibility, and for which pages?",
   "boundary": "A clean check says each claim is written down as published. Whether the tests cover it is checked by flow F11 of emberdoor-standards.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-001"
   ],
   "fields": {
     "statement": {

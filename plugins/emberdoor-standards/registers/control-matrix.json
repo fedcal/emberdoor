@@ -5,7 +5,7 @@
   "purpose": "Which control answers for which risk, how often does it run, was it tested, and what was wrong?",
   "boundary": "A clean check says each control was tested and each weakness has a day. It does not give an opinion on internal control. Whether the same person may prepare and approve depends on the scale of the organisation, and flow F24 looks at it.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-007"
   ],
   "fields": {
     "control": {

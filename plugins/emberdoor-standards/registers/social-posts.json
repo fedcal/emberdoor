@@ -5,7 +5,7 @@
   "purpose": "Who confirmed each post before it went out, and does a paid one say so?",
   "boundary": "A clean check says each post was confirmed first and each paid one names its label. It does not read the post.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-015"
   ],
   "fields": {
     "post": {

@@ -5,7 +5,7 @@
   "purpose": "For each sale: on which basis did we contact the customer, where is the contract, and which invoice follows?",
   "boundary": "A clean check says the three are written down. It does not say that the basis is the right one.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-013"
   ],
   "fields": {
     "deal": {

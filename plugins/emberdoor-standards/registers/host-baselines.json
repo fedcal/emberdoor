@@ -5,7 +5,7 @@
   "purpose": "Does each host still look as our own policy says, and who decided about what differs?",
   "boundary": "A clean check says each host was compared and every difference has a decision. The policy is your own file: this is not a benchmark of somebody else.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-010"
   ],
   "fields": {
     "host": {

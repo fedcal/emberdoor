@@ -5,7 +5,7 @@
   "purpose": "Which pages were tested, against which level, by a program or by hand, and what is still open?",
   "boundary": "A clean check says each test has a scope, a level and a report. A program finds only part of the barriers, so a test by a program alone never settles a claim.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-002"
   ],
   "fields": {
     "scope": {

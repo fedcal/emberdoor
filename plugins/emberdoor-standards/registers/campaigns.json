@@ -5,7 +5,7 @@
   "purpose": "For each campaign: are its links marked, may we write to these people, and what proves what it says?",
   "boundary": "A clean check says links, consent and proof are written down. It does not say that a text is lawful.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-005"
   ],
   "fields": {
     "campaign": {

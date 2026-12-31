@@ -5,7 +5,7 @@
   "purpose": "For what do we use which personal data, on which basis, for how long, and was the risk for people looked at?",
   "boundary": "A clean check says each use has a purpose, a basis, a period and an answer about the impact assessment. It does not say that the basis is the right one: ask the person who answers for data protection. Write kinds of data here, never the data of a person.",
   "requirements": [
-    "ROADMAP 4.14.4"
+    "REQ-STD-012"
   ],
   "fields": {
     "use": {
