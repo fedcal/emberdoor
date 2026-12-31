@@ -3,7 +3,7 @@ title: emberdoor-marketing
 description: "Controlli su ciò che esce da un progetto per essere guardato: il pacchetto di un post, una serie di immagini, un video finito. Non pubblica e non genera nulla."
 sidebar:
   order: 14
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-marketing` è **in incubazione** e spento di default. Controlla i file che escono da un
@@ -129,3 +129,32 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 <!-- gen:hooks:start -->
 Questo plugin non registra hook.
 <!-- gen:hooks:end -->
+
+## Altri controlli
+
+Ogni script sta nella cartella `scripts/` del plugin, si esegue con `node`, non scrive alcun file e risponde 0, 1 o 2. L’intestazione dice quali file e colonne legge.
+
+| Script | Che cosa controlla |
+|---|---|
+| `check-campaign-links.mjs --links <file>` | i tag di campagna, il minuscolo, il medium ammesso, nessun dato personale |
+| `check-segments.mjs` | segmenti con evidenza graduata; una base di consenso per quelli contattati nell’UE |
+| `check-calendar.mjs` | il calendario editoriale: righe complete, niente scaduto o sovrapposto, indicazione di sponsorizzazione, lunghezza |
+| `check-assets.mjs` | ogni risorsa usata ha un diritto non scaduto per quel canale |
+| `check-plan.mjs` | il piano di marketing: valore di partenza, metrica nota, budget che torna |
+| `check-brand-kit.mjs` | i file del brand kit esistono e hanno i diritti |
+| `check-replies.mjs` | le bozze di risposta pubblica citano una fonte per prezzi, rimborsi e date |
+| `listen.mjs --export <csv>` | che cosa si dice, come conteggi per tema |
+| `check-partners.mjs` | le righe sponsorizzate rimandano a un partner e a una regola di trasparenza datata |
+| `check-conversions.mjs <report>` | le conversioni sono definite; i ritorni dichiarano modello e finestra |
+| `check-data-map.mjs --catalogue <json>` | per ogni campo cliente: sistema di riferimento e modo di cancellarlo |
+| `check-lifecycle.mjs` | i messaggi automatici hanno un responsabile, un modo di fermarli e una base |
+| `check-contacts.mjs <csv>` | ogni contatto ha una fonte, una data e una base |
+| `check-paid-search.mjs --export <csv> --site <dir>` | gli annunci puntano a pagine esistenti, con tag e a piano |
+| `campaign-report.mjs --export <csv>` | efficienza della spesa con il modello di attribuzione accanto |
+| `tracking-check.mjs --source <dir>` | le chiamate di analisi rispetto al piano di tracciamento |
+| `check-site.mjs <dir>` | titoli, descrizioni, canonical, robots, sitemap, pagine orfane, profondità, JSON-LD |
+
+## Che cosa il reparto non fa mai
+
+Non pubblica, non invia e non spende, e non dice mai che un’affermazione, un’indicazione di sponsorizzazione o una base di consenso è lecita.
+Sono istruzioni e limiti degli script, non un blocco: una persona controlla comunque il risultato.

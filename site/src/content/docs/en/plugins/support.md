@@ -3,7 +3,7 @@ title: emberdoor-support
 description: "Satisfaction figures computed from raw answers, each with its number of answers, period and response rate. Incubating."
 sidebar:
   order: 7.8
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-support` is **incubating** and off by default. Its first slice answers one question: what
@@ -84,3 +84,25 @@ This plugin registers no hooks.
 - The number of people asked is what you declare.
 - Not built: the knowledge-base check, loyalty terms, the journey map and service blueprint, the
   interface state check and the customer-facing assistant.
+
+## More checks
+
+Each script is in the plugin’s `scripts/` folder, runs with `node`, writes no file and answers 0, 1 or 2. Its header says which files and columns it reads.
+
+| Script | What it checks |
+|---|---|
+| `check-policy-refs.mjs --path <dir>` | a price or refund period cites `policy: <file>@<version>` |
+| `sla-breaches.mjs --tickets <csv> --calendar <json>` | breaches in business hours, holidays included |
+| `health-score.mjs --accounts <csv> --weights <json>` | a score with every component shown |
+| `staffing.mjs --arrivals <csv> --model <json>` | people per interval with Erlang C |
+| `check-journey.mjs --departments <json>` | each journey stage has an owner, a metric and graded pain points |
+| `check-blueprint.mjs` | each step has a failure path that something covers |
+| `check-ui-states.mjs` | each screen has empty, loading and error states |
+| `check-knowledge-base.mjs --export <csv>` | overdue articles and categories with no article |
+| `check-loyalty-terms.mjs` | each rule cites a clause; a change reaches three departments |
+| `check-assistant.mjs` | an assistant declaration is live only with an eval run; it runs no assistant |
+
+## What the department never does
+
+It never speaks to a customer, promises a refund or gives a loyalty balance a value.
+These lines are instructions and the limits of the scripts, not a gate, so a person still checks the output.

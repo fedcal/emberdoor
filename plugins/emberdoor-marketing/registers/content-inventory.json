@@ -1,0 +1,23 @@
+{
+  "format": "register.1",
+  "id": "content-inventory",
+  "title": "Content inventory",
+  "purpose": "What have we published, where did it come from, who made it, and when do we read it again?",
+  "boundary": "A clean check says each piece records how it was made and is inside its review date. It does not say the content is still true.",
+  "requirements": ["REQ-CONS-MKT-010"],
+  "fields": {
+    "where": { "type": "text", "about": "The path or the address of the piece.", "required": true },
+    "brief": { "type": "text", "about": "The id of the brief it answers." },
+    "source": { "type": "text", "about": "What it was made from." },
+    "madeWith": { "type": "choice", "about": "How it was made.", "required": true, "values": ["human", "ai-assisted", "ai-generated"] },
+    "reviewer": { "type": "person", "about": "Who read it last." },
+    "reviewBy": { "type": "date", "about": "The last day before it must be read again.", "required": true }
+  },
+  "rules": [
+    { "id": "review-overdue", "kind": "due", "field": "reviewBy", "why": "The piece is past its review date." },
+    { "id": "one-row-per-piece", "kind": "unique", "fields": ["where"], "why": "Two rows for one piece can disagree." }
+  ],
+  "example": [
+    { "id": "launch-post", "where": "https://example.com/blog/launch", "madeWith": "ai-assisted", "reviewBy": "2099-01-31" }
+  ]
+}

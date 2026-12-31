@@ -321,9 +321,12 @@ la tua lettura.
 
 ## Che cosa un reparto non fa mai
 
-Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno tutti i
-loro agenti di ruolo.
+Ogni pagina di reparto dice che cosa non fa mai. Queste sono le righe dei reparti che hanno agenti di ruolo
+o controlli in funzione.
 
+- **Marketing** (`emberdoor-marketing`). Non pubblica, non invia e non spende, e non dice mai che un’affermazione, un’indicazione di sponsorizzazione o una base di consenso è lecita.
+- **Vendite** (`emberdoor-sales`). Non decide un prezzo, non approva uno sconto, non contatta un cliente e non invia una risposta.
+- **Assistenza clienti** (`emberdoor-support`). Non parla con un cliente, non promette un rimborso e non dà un valore a un saldo fedeltà.
 - **Persone** (`emberdoor-people`). Non valuta, non mette in classifica e non confronta nessuno, e non
   dice mai chi assumere, pagare, promuovere, tenere o allontanare.
 - **Revisione interna** (`emberdoor-assurance`). Non emette mai un giudizio di revisione, un certificato

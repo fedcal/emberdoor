@@ -3,7 +3,7 @@ title: emberdoor-sales
 description: "Controlla un listino, le sue promozioni e l'esportazione prodotti di un negozio rispetto al prezzo minimo che scegli tu. In incubazione."
 sidebar:
   order: 7.7
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-sales` è **in incubazione** e disattivato per impostazione predefinita. La prima parte fa
@@ -102,3 +102,24 @@ Questo plugin non registra hook.
   promozione modificata non sono state realizzate.
 - Non realizzati: la scheda di strategia dei prezzi, quella delle opzioni di monetizzazione e
   l'analista dei prezzi.
+
+## Altri controlli
+
+Ogni script sta nella cartella `scripts/` del plugin, si esegue con `node`, non scrive alcun file e risponde 0, 1 o 2. L’intestazione dice quali file e colonne legge.
+
+| Script | Che cosa controlla |
+|---|---|
+| `check-pipeline.mjs --export <csv>` | fase, responsabile e data di chiusura, importo e valuta, contratto, permanenza nella fase |
+| `won-to-intent.mjs --export <csv> --quote <json>` | una trattativa vinta come riga di `invoice-intents` |
+| `forecast.mjs --deals <csv> --history <csv> --subscriptions <csv>` | ricavi ricorrenti, previsione per categoria e il suo errore passato |
+| `deal-check.mjs --deals <csv> --policy <json>` | sconti entro l’autorità di chi li concede |
+| `proposal-trace.mjs --proposal <file>` | ogni importo viene da una stima o da una versione del listino |
+| `check-price-versions.mjs` | un cambio di prezzo è registrato con il suo manifesto di impatto |
+| `wtp.mjs --responses <csv> --plan <json>` | disponibilità a pagare, solo da risposte grezze |
+| `monetisation-lint.mjs <folder>` | opzioni su ipotesi comuni, nessun prezzo basato su opinioni |
+| `answers-lint.mjs --answers <csv>` | le risposte ai questionari poggiano su evidenze recenti |
+
+## Che cosa il reparto non fa mai
+
+Non decide un prezzo, non approva uno sconto, non contatta un cliente e non invia una risposta.
+Sono istruzioni e limiti degli script, non un blocco: una persona controlla comunque il risultato.

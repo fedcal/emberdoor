@@ -3,7 +3,7 @@ title: emberdoor-support
 description: "Indicatori di soddisfazione calcolati dalle risposte grezze, ognuno con numero di risposte, periodo e tasso di risposta. In incubazione."
 sidebar:
   order: 7.8
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-support` è **in incubazione** e disattivato per impostazione predefinita. La prima parte
@@ -87,3 +87,25 @@ Questo plugin non registra hook.
 - Non realizzati: il controllo della base di conoscenza, le condizioni del programma fedeltà, la
   mappa del percorso e il service blueprint, il controllo degli stati dell'interfaccia e
   l'assistente rivolto ai clienti.
+
+## Altri controlli
+
+Ogni script sta nella cartella `scripts/` del plugin, si esegue con `node`, non scrive alcun file e risponde 0, 1 o 2. L’intestazione dice quali file e colonne legge.
+
+| Script | Che cosa controlla |
+|---|---|
+| `check-policy-refs.mjs --path <dir>` | un prezzo o un periodo di rimborso cita `policy: <file>@<versione>` |
+| `sla-breaches.mjs --tickets <csv> --calendar <json>` | violazioni in ore lavorative, festività comprese |
+| `health-score.mjs --accounts <csv> --weights <json>` | un punteggio con ogni componente in vista |
+| `staffing.mjs --arrivals <csv> --model <json>` | persone per intervallo con Erlang C |
+| `check-journey.mjs --departments <json>` | ogni fase del percorso ha un responsabile, una metrica e problemi graduati |
+| `check-blueprint.mjs` | ogni passo ha un percorso di errore coperto da qualcosa |
+| `check-ui-states.mjs` | ogni schermata ha gli stati vuoto, caricamento ed errore |
+| `check-knowledge-base.mjs --export <csv>` | articoli scaduti e categorie senza articolo |
+| `check-loyalty-terms.mjs` | ogni regola cita una clausola; un cambio raggiunge tre reparti |
+| `check-assistant.mjs` | una dichiarazione di assistente è attiva solo con una prova registrata; non esegue alcun assistente |
+
+## Che cosa il reparto non fa mai
+
+Non parla con un cliente, non promette un rimborso e non dà un valore a un saldo fedeltà.
+Sono istruzioni e limiti degli script, non un blocco: una persona controlla comunque il risultato.
