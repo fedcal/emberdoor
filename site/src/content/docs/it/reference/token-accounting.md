@@ -109,6 +109,15 @@ Measured usage (from OpenTelemetry metrics or transcripts you ingested)
 ```
 <!-- /gen:measured -->
 
+Una trascrizione si conta risposta per risposta, con l'identificativo del messaggio che porta: un file
+reimportato aggiunge solo il nuovo, comunque sia cambiato. Gli identificativi si conservano come hash in
+`.emberdoor/metrics/replies.jsonl`. Quando una versione precedente ha registrato la sessione e il file non è
+un'aggiunta a ciò che aveva letto, non si conta nulla e il comando dice perché (esito 2). Un'esportazione di
+metriche si confronta solo dall'inizio: va importata mentre cresce, non riscritta.
+
+I totali registrati prima della 0.4.1 possono essere troppo alti. Per misurare di nuovo, sposta
+`.emberdoor/metrics/events.jsonl` e reimporta le fonti.
+
 ## Etichette e rapporto di cache-read
 
 `emberdoor tokens` e l'MCP `token_report` marcano ogni cifra `estimated` o `measured`
