@@ -56,7 +56,7 @@ const CASES = {
   every_threat_has_a_mitigation_and_a_test: [() => wave([signed('security-architect')]), () => wave([signed('spring-engineer')])],
   tests_written_before_implementation: [() => wave([signed('test-strategist')]), () => wave([signed('spring-engineer')])],
   no_stubbed_acceptance_criteria: [() => wave([signed('test-strategist')]), () => wave([{ ...signed('test-strategist'), verdict: 'block' }])],
-  acceptance_criteria_verified_end_to_end: [() => wave([signed('e2e-engineer')]), () => wave([signed('e2e-engineer')], { unseen: true })],
+  acceptance_criteria_verified_end_to_end: [() => wave([signed('e2e-engineer')]), () => wave([{ ...signed('e2e-engineer'), verdict: 'block' }])],
   scope_is_bounded: [() => wave([signed('context-broker')]), () => wave([REVIEW])],
 };
 const evaluate = (root, key) => evaluateGate(root, { [key]: true }, 'w')[0];
@@ -83,7 +83,8 @@ test('no evidence is not a pass: an empty wave, no receipt, a receipt of another
   const broken = wave([REVIEW]);
   put(broken, '.emberdoor/blackboard/w/b.json', '{');
   assert.equal(evaluate(broken, 'all_artifacts_valid').state, 'could-not-measure');
-  assert.equal(evaluate(wave([REVIEW]), 'looks_good').state, 'could-not-measure');
+  assert.equal(evaluate(wave([REVIEW]), 'looks_good').state, 'question');
+  assert.equal(evaluate(wave([signed('e2e-engineer')], { unseen: true }), 'acceptance_criteria_verified_end_to_end').state, 'could-not-measure', 'nobody saw who signed');
   assert.equal(evaluate(wave([FINDING, REVIEW], { unseen: true }), 'no_critical_or_high_findings_open').state, 'fail', 'nobody saw who wrote the pass');
 });
 

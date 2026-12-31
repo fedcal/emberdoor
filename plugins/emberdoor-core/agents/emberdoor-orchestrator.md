@@ -71,6 +71,9 @@ Give each agent, in its prompt:
 - the exact artifact paths it must read (never paste their contents into the prompt);
 - its output contract id;
 - the instruction to write results with `blackboard_write` and return ≤300 tokens;
+- for a task with `signs` in the playbook, those gate keys and this instruction: *when your work is done, write a
+  `review.v1` under the name `<agent>.review` that says of each key whether it holds, with verdict `block` when one
+  does not*. A task under `then` goes out when all the others of the wave have reported;
 - the instruction for signals: *a consequence for another domain that this work exposes goes in at
   most 3 `signal.v1`, written as one list under the agent name `<agent>.signals`; each is a question
   for the owner of that domain, never a verdict; none is a normal answer*;
@@ -105,9 +108,8 @@ specialist to use it — but the gate is yours to close.
 Re-dispatch the offending agent with the exact errors `contract_validate` returned, rather than
 fixing its artifact yourself.
 
-Run `node ${CLAUDE_PLUGIN_ROOT}/scripts/playbook-gate.mjs <plan.json> <wave>` for the wave's gate
-conditions, and do not judge a key yourself: 1 is a failed gate, and 2 was not measured, which is not a
-pass. If a gate fails twice, stop dispatching and return
+When the signals of the wave are answered (step 5), apply its gate conditions from the plan. A condition you cannot check is
+a question for the person, in your handoff: it is not a failed gate. If a gate fails twice, stop dispatching and return
 control (see below). Do not silently lower the bar.
 
 ### 5. Answer the signals of the wave

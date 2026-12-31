@@ -28,7 +28,7 @@ import { findArgumentPlaceholders } from './lib/skill-placeholders.mjs';
 import { loadPluginConfigKeys } from '../plugins/emberdoor-core/lib/plugin-config.mjs';
 import { KERNEL_CONFIG_KEYS } from '../plugins/emberdoor-core/lib/emberdoor.mjs';
 import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
-import { gateKeys, gateRules } from '../plugins/emberdoor-core/lib/playbook-gates.mjs';
+import { gateKeys, gateRules, unsignedKeys } from '../plugins/emberdoor-core/lib/playbook-gates.mjs';
 import { directory } from '../plugins/emberdoor-core/lib/departments.mjs';
 import { workflowSyntaxError } from './lib/workflow-syntax.mjs';
 import { loadModelRules, checkModelDeclaration } from './lib/model-gate.mjs';
@@ -680,6 +680,7 @@ for (const plugin of fs.readdirSync(PLUGINS)) {
   const dir = path.join(PLUGINS, plugin, 'playbooks');
   if (!fs.existsSync(dir)) continue;
   for (const f of fs.readdirSync(dir).filter((x) => /\.ya?ml$/.test(x))) {
+    unsignedKeys(fs.readFileSync(path.join(dir, f), 'utf8')).forEach((m) => err(path.join(dir, f), m));
     for (const key of gateKeys(fs.readFileSync(path.join(dir, f), 'utf8'))) if (!Object.hasOwn(gateRules(), key)) err(path.join(dir, f), `the gate key "${key}" is not in data/playbook-gates.json, so nothing evaluates it`);
   }
 }

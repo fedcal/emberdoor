@@ -1,5 +1,5 @@
 {
-  "_comment": "What each gate key of a playbook means, and who answers it (ROADMAP M111, REQ-CONS-ORG-017). `computed`: lib/playbook-gates.mjs reads the artifacts of the wave. `attested`: a passing review.v1 of the named agent in that wave, seen being written by a hook. scripts/validate-assets.mjs refuses a playbook that uses a key that is not here. The split is our proposal, from the requirement.",
+  "_comment": "What each gate key of a playbook means, and who answers it (ROADMAP M111, REQ-CONS-ORG-017). `computed`: lib/playbook-gates.mjs reads the artifacts of the wave. `attested`: a passing review.v1 of the named agent in that wave, seen being written by a hook. scripts/validate-assets.mjs refuses a playbook that uses a key that is not here, or whose wave has nobody who signs it. The split is our proposal, from the requirement.",
   "schema": "playbook-gates.v1",
   "source": "docs/research/consulting/operating-model.md, REQ-CONS-ORG-017",
   "checkedOn": "2026-12-31",

@@ -8,6 +8,7 @@ waves:
     sequential:
       - agent: context-broker
         contract: handoff.v2
+        signs: [scope_is_bounded]
     gate:
       every_signal_has_a_disposition: true
       scope_is_bounded: true

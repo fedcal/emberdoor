@@ -4,10 +4,12 @@
  *
  *   gateRules()                        data/playbook-gates.json
  *   projectGates(root)                 { gates, problems }: ours, and the keys of the project in .emberdoor/gates.json
- *   gateKeys(yaml)                     the keys that a playbook uses, for scripts/validate-assets.mjs
- *   evaluateGate(root, gate, wave)     [{ key, state: pass | fail | could-not-measure, why }]
+ *   gateKeys(yaml), unsignedKeys(yaml) the keys that a playbook uses, and those nobody in the wave signs, for scripts/validate-assets.mjs
+ *   playbookWaves(yaml)                [{ id, gate: [key], tasks: [{ agent, contract, signs }], perFinding }]
+ *   evaluateGate(root, gate, wave)     [{ key, state: pass | fail | could-not-measure | question, why }]
  *
- * A wave with no artifact passes nothing: no evidence is not a pass.
+ * A wave with no artifact passes nothing: no evidence is not a pass. A key that nobody registered is a question for the
+ * person, not a failure: a plan may have conditions of its own.
  */
 
 import fs from 'node:fs';
@@ -55,6 +57,37 @@ export function gateKeys(yaml) {
     else if (/^(- )?gate:\s*$/.test(text.trim())) depth = at;
   }
   return [...keys];
+}
+
+/** The waves of a playbook. It reads the shape of references/playbook-format.md, not YAML at large. */
+export function playbookWaves(yaml) {
+  const waves = [];
+  let inGate = false;
+  for (const text of yaml.split(/\r?\n/)) {
+    const said = text.trim();
+    if (!said || said.startsWith('#')) continue;
+    const depth = text.length - text.trimStart().length;
+    if (depth === 0 && waves.length) break;
+    const [, key, value] = /^(?:- )?([\w-]+):\s*(.*)$/.exec(said) ?? [];
+    if (depth === 2 && said.startsWith('- id:')) { waves.push({ id: value, gate: [], tasks: [], perFinding: false }); inGate = false; continue; }
+    const wave = waves.at(-1);
+    if (!wave || !key) continue;
+    if (depth === 4) { inGate = key === 'gate'; if (key === 'parallel_per_finding') wave.perFinding = true; continue; }
+    if (inGate) wave.gate.push(key);
+    else if (key === 'agent') wave.tasks.push({ agent: value, contract: null, signs: [] });
+    else if (key === 'contract' && wave.tasks.length) wave.tasks.at(-1).contract = value;
+    else if (key === 'signs' && wave.tasks.length) wave.tasks.at(-1).signs = value.replace(/[[\]]/g, '').split(',').map((k) => k.trim()).filter(Boolean);
+  }
+  return waves;
+}
+
+/** A key that an agent answers is answered only when that agent is in the wave and is told to sign it. */
+export function unsignedKeys(yaml) {
+  const rules = gateRules();
+  return playbookWaves(yaml).flatMap((w) => w.gate.filter((k) => rules[k]?.kind === 'attested').flatMap((k) => {
+    const name = rules[k].by.split(':')[1];
+    return w.tasks.some((t) => t.agent === name && t.signs.includes(k)) ? [] : [`the wave ${w.id} has the gate key ${k}, and no task of ${name} in it says that it signs it`];
+  }));
 }
 
 const pass = (why) => ({ state: 'pass', why });
@@ -111,6 +144,8 @@ function attested(by, { files, seen }) {
   const r = assess(by, 'review', {}, { files, at: 0, seen, matrix: { ...reviewMatrix(), neverEligible: [] } });
   // In its own wave the agent also hands over its work: what counts here is that it signed.
   if (r.state === 'satisfied' || (r.state === 'missing' && r.took && r.seen)) return pass(`${by} signed it`);
+  // Nothing says that it was not that agent: nobody looked. It is not a pass, and not a failure either.
+  if (r.state === 'unverified producer' || (r.took && !r.seen)) return unknown(`${by}: signed, and no hook saw who wrote it`);
   return fail(r.state === 'missing' && !r.why ? `no review by ${by} in the wave` : `${by}: ${r.state}`);
 }
 
@@ -119,9 +154,9 @@ export function evaluateGate(root, gate, name) {
   const unmeasured = [...problems];
   const wave = readWave(root, name, unmeasured);
   const ctx = { root, wave, files: wave?.files ?? [], seen: witnesses(root) };
-  return Object.entries(gate).filter(([, on]) => on !== false).map(([key]) => {
+  return Object.entries(gate).filter(([, on]) => on !== false).map(([key, value]) => {
     const rule = Object.hasOwn(rules, key) ? rules[key] : null;
-    if (!rule) return { key, ...unknown('nobody registered what this key means') };
+    if (!rule) return { key, state: 'question', why: `${value === true ? '' : `${show(value)}: `}nobody registered what this key means: ask the person whether it holds` };
     if (key === 'project_test_command_passes') return { key, ...tests(root) };
     if (unmeasured.length) return { key, ...unknown(unmeasured.join('; ')) };
     if (!docsOf(ctx.files).length) return { key, ...unknown(`the wave ${name} has no artifact`) };

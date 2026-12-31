@@ -57,21 +57,25 @@ gate nobody could ever execute.
 3. **Dispatch one wave.** Emit every `Agent` call in the wave in a **single message** — that is
    what makes them run concurrently; one call per message is a queue, not a wave. Give each agent
    artifact *paths*, never artifact contents, its output contract id, and the instruction to write
-   results with `blackboard_write` and return ≤300 tokens.
-4. **Gate.** When the wave's agents have reported, call `contract_validate` yourself for every
+   results with `blackboard_write` and return ≤300 tokens. A task with `signs` in the playbook also gets those
+   keys, with their meaning from `data/playbook-gates.json`, and this instruction: when your work is done, write a
+   `review.v1` under the name `<agent>.review` that says of each key whether it holds, with verdict `block` when one does
+   not. The tasks under `then` go out when all the others of the wave have reported.
+4. **Validate.** When the wave's agents have reported, call `contract_validate` yourself for every
    artifact they name. Do not wait to be told by the `validate-contract` hook: it is a `PostToolUse`
    hook and it injects its violations into the context of the agent that made the write, not into
-   yours. Re-dispatch a failing agent with the errors `contract_validate` returned. Then run
-   `node ${CLAUDE_PLUGIN_ROOT}/scripts/playbook-gate.mjs <plan.json> <wave>`: it answers each key of the
-   wave's gate, so do not judge a key yourself. 0 goes on to step 3 for the next wave, 1 is a failed
-   gate, 2 was not measured and is not a pass: say which key and why.
+   yours. Re-dispatch a failing agent with the errors `contract_validate` returned.
 5. **Answer the signals.** An agent that noticed a consequence for another domain wrote at most 3
    `signal.v1` under `<agent>.signals`; ask for that in the dispatch. Give each one a `disposition`
    (`dispatched` to its owner, `finding`, or `discarded` with a reason) and write the whole list back.
    `emberdoor doctor` names the ones still pending.
-6. **Synthesise.** Read summaries with `blackboard_read`. Write the answer yourself; resolve
+6. **Gate.** Check each condition of the wave's gate yourself, with a command or in the artifacts. A condition you
+   cannot check goes to the user as a question: it is not a failed gate. `node "${CLAUDE_PLUGIN_ROOT}/scripts/playbook-gate.mjs"
+   <plan.json> <wave>` reports what the artifacts say of each key. It helps, and does not decide: this version has no hook
+   that sees who wrote a review, so a signed key reads `could-not-measure`. Then return to step 3 for the next wave.
+7. **Synthesise.** Read summaries with `blackboard_read`. Write the answer yourself; resolve
    disagreements between specialists explicitly rather than averaging them.
-7. **Record.** `memory_write` for every decision, constraint and risk the run produced.
+8. **Record.** `memory_write` for every decision, constraint and risk the run produced.
 
 ### Shape B — delegate the whole run (a plan too large to hold in this context)
 
@@ -82,7 +86,7 @@ When it returns, read its `handoff.v2`, verify with `contract_validate` the arti
 if `status` is `"blocked"` put the decision it states to the user — the orchestrator is a subagent
 and cannot ask anyone anything. A `status` of `"awaiting-reply"` is not an escalation: the wave
 finished its part and named who holds the baton, so re-dispatch or wait, and only `"blocked"` goes
-to the user. Then do step 7 yourself.
+to the user. Then do step 8 yourself.
 
 ## Isolation
 

@@ -18,12 +18,17 @@ waves:
   - id: <kebab-case>
     description: <why this wave exists as a separate step>
 
-    # Exactly one of `parallel`, `sequential` or `parallel_per_finding`.
+    # Exactly one of `parallel`, `sequential` or `parallel_per_finding`, and `then` when somebody must look afterwards.
     parallel:                      # tasks with no dependency on each other
       - agent: <agent name>        # must exist in an installed plugin
         contract: <schema id>      # the artifact it must produce
         isolation: worktree        # only when it writes files concurrently
+        signs: [<gate key>]        # the keys that this agent answers, with a review signed `<agent>.review`
     sequential:                    # tasks where each needs the previous result
+      - agent: <agent name>
+        contract: <schema id>
+
+    then:                          # tasks sent out when all the others of the wave have reported
       - agent: <agent name>
         contract: <schema id>
 
@@ -49,13 +54,19 @@ could have run in parallel, and parallelises work that cannot.
 is not defined yet. That is a signal to split it, not to leave the field out.
 
 **Gates are assertions the orchestrator must check itself, and they must be checkable.**
-Nothing in Emberdoor parses these files: there is no gate evaluator, and a playbook is read by an
-agent, not executed by a runtime. So a gate is a condition the orchestrating agent is required to
-verify explicitly — by running a named command, or by inspecting the artifacts on the blackboard —
-before it may move to the next wave. `all_artifacts_valid: true` qualifies, because
+A playbook is read by an agent, not executed by a runtime. So a gate is a condition the orchestrating
+agent is required to verify explicitly — by running a named command, or by inspecting the artifacts on
+the blackboard — before it may move to the next wave. `scripts/playbook-gate.mjs <plan.json> <wave>`
+reports what the artifacts say of each key; in this version it helps and does not decide. `all_artifacts_valid: true` qualifies, because
 `contract_validate` answers it; `quality_is_good: true` does not. If a condition can only be
 judged by a human, put it in `escalate_to_user` instead, where it belongs. Writing a gate no one
 can check is worse than writing none: it reads as a guarantee and behaves as a comment.
+
+**A key that an agent answers needs that agent in the wave, told to sign.** `data/playbook-gates.json`
+says which keys are computed and which are answered by a named agent. For the second kind, that agent has
+a task in the same wave with `signs: [<key>]`. It judges after the work is there, so when others do the
+work it goes under `then`. The asset check refuses a playbook where nobody signs. A key that is in neither
+list, such as a limit of your own plan, is a question to the person: it stops nothing by itself.
 
 **Every wave has the gate `every_signal_has_a_disposition: true`.** `emberdoor doctor` answers it: it
 prints how many `signal.v1` on the blackboard are pending. A consequence for another domain that nobody
@@ -77,7 +88,7 @@ that something will be wrong.
 ## Worked example
 
 `${CLAUDE_PLUGIN_ROOT}/playbooks/feature-delivery.yaml` — three waves (analysis, implementation,
-convergence), parallel within each, worktree isolation only in the wave that writes code, and gates
+convergence), parallel where nothing depends on another, worktree isolation only in the wave that writes code, and gates
 that check acceptance criteria rather than task completion.
 
 `${CLAUDE_PLUGIN_ROOT}/playbooks/audit.yaml` — scope, audit across lenses, adversarial verification

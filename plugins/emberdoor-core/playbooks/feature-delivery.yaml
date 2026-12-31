@@ -14,6 +14,7 @@ waves:
         contract: adr.v1
       - agent: security-architect
         contract: risk.v1
+        signs: [every_threat_has_a_mitigation_and_a_test]
       - agent: ux-architect
         contract: review.v1
     gate:
@@ -33,6 +34,12 @@ waves:
         isolation: worktree
       - agent: persistence-engineer
         isolation: worktree
+    # Sent out when the others have reported and their work is joined. It runs the project's test command last, in that
+    # checkout: the receipt of that run answers project_test_command_passes.
+    then:
+      - agent: test-strategist
+        contract: review.v1
+        signs: [tests_written_before_implementation, no_stubbed_acceptance_criteria]
     gate:
       every_signal_has_a_disposition: true
       tests_written_before_implementation: true
@@ -47,6 +54,9 @@ waves:
         contract: review.v1
       - agent: accessibility-engineer
         contract: review.v1
+      - agent: e2e-engineer
+        contract: review.v1
+        signs: [acceptance_criteria_verified_end_to_end]
       - agent: cost-engineer
         contract: estimate.v1
       - agent: emberdoor-orchestrator
