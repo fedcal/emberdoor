@@ -5,7 +5,12 @@
 //
 // { "status": "draft" | "needs-eval" | "live", "classes": [], "policies": { "<class>": ["<file>"] },
 // "escalation", "maxTurnsBeforeHuman", "disclosure", "actions": [ { "tool", "class" } ],
-// "evalRun": { "id", "classes": [], "policies": { "<file>": "<sha256>" } } }
+// "evalRun": { "id", "classes": [], "policies": { "<file>": "<sha256>" },
+//              "conversations": [ { "id", "messages": [ { "from": "customer" | "assistant" | "person", "handover"?: true } ] } ] } }
+//
+// The handover is judged on what the eval recorded, not on the number declared: in every conversation the assistant
+// answers at most `maxTurnsBeforeHuman` customer messages before it hands over, and is silent afterwards. A live
+// assistant needs one conversation that reaches the limit.
 // Config support.assistant: { "policyBoundClasses": [], "maxTurnsBeforeHuman": 6 }.
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -15,6 +20,39 @@ import { isObject, isText, program, readJson } from '../lib/report.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const BOUNDARY = 'Boundary: this reads the declaration and the recorded eval run. Whether the running assistant obeys it, and hands over, is for the eval and a person to show.';
+const FROM = ['customer', 'assistant', 'person'];
+
+/** The turns of one recorded conversation: how many were answered before the handover, or null when it cannot be read. */
+function turnsOf(messages) {
+  if (!Array.isArray(messages) || !messages.length || !messages.every((m) => FROM.includes(m?.from))) return null;
+  const at = messages.findIndex((m) => m.from === 'assistant' && m.handover === true);
+  const before = at < 0 ? messages : messages.slice(0, at);
+  return {
+    handed: at >= 0,
+    customer: messages.filter((m) => m.from === 'customer').length,
+    answered: before.filter((m, i) => m.from === 'customer' && before[i + 1]?.from === 'assistant').length,
+    spokeAgain: at >= 0 && messages.slice(at + 1).some((m) => m.from === 'assistant'),
+  };
+}
+
+function checkHandover(out, run, limit, live) {
+  const conversations = Array.isArray(run.conversations) ? run.conversations : [];
+  if (!conversations.length) { if (live) out.findings.push(`the eval run ${run.id} records no conversation, so no handover is shown`); return; }
+  let reached = false;
+  conversations.forEach((c, i) => {
+    const name = `conversation ${c?.id ?? i + 1}`;
+    const t = turnsOf(c?.messages);
+    if (!t) { out.unmeasured.push(`${name}: its messages cannot be read; each needs "from": ${FROM.join(', ')}`); return; }
+    if (t.answered > limit) out.findings.push(t.handed
+      ? `${name}: the assistant answered ${t.answered} messages before handing over, the limit is ${limit}`
+      : `${name}: the assistant answered ${t.answered} messages and never handed over, the limit is ${limit}`);
+    else if (!t.handed && t.customer > limit) out.findings.push(`${name}: it went past ${limit} customer messages and was never handed over`);
+    if (t.spokeAgain) out.findings.push(`${name}: the assistant answered again after handing over`);
+    if (t.handed && t.answered >= limit) reached = true;
+  });
+  if (live && !reached && !out.unmeasured.length) out.findings.push(`no conversation reaches ${limit} answered messages and is handed over: the limit was never tried`);
+}
+
 const IRREVERSIBLE = /(?:^|_|-)(delete|remove|refund|pay|send|publish|post|transfer|cancel|reply|invite)(?:_|-|$)/i;
 
 program(import.meta.url, ['assistant'], BOUNDARY, (args, out) => {
@@ -37,6 +75,7 @@ program(import.meta.url, ['assistant'], BOUNDARY, (args, out) => {
   if (doc.status === 'live' && !run) out.findings.push('status is live with no eval run');
   if (doc.status === 'live' && !isText(doc.disclosure)) out.findings.push('status is live with no line telling the customer it is an automated assistant');
   if (!run) return;
+  if (doc.maxTurnsBeforeHuman >= 1) checkHandover(out, run, Math.min(doc.maxTurnsBeforeHuman, config.maxTurnsBeforeHuman), doc.status === 'live');
   for (const c of bound) if (!run.classes?.includes(c)) out.findings.push(`the eval run ${run.id} does not cover ${c}`);
   for (const f of files) {
     const now = createHash('sha256').update(fs.readFileSync(path.resolve(args.root, f))).digest('hex');

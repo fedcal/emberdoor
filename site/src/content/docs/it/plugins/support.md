@@ -111,7 +111,7 @@ Ogni script sta nella cartella `scripts/` del plugin, si esegue con `node`, non 
 | `check-ui-states.mjs` | ogni schermata ha gli stati vuoto, caricamento ed errore |
 | `check-knowledge-base.mjs --export <csv>` | articoli scaduti e categorie senza articolo |
 | `check-loyalty-terms.mjs` | ogni regola cita una clausola; un cambio raggiunge tre reparti |
-| `check-assistant.mjs` | una dichiarazione di assistente è attiva solo con una prova registrata; non esegue alcun assistente |
+| `check-assistant.mjs` | una dichiarazione di assistente è attiva solo con una prova registrata, le cui conversazioni mostrano il passaggio a una persona entro i turni fissati; non esegue alcun assistente |
 
 ## Che cosa il reparto non fa mai
 

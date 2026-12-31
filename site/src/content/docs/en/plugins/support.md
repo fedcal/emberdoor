@@ -108,7 +108,7 @@ Each script is in the plugin’s `scripts/` folder, runs with `node`, writes no 
 | `check-ui-states.mjs` | each screen has empty, loading and error states |
 | `check-knowledge-base.mjs --export <csv>` | overdue articles and categories with no article |
 | `check-loyalty-terms.mjs` | each rule cites a clause; a change reaches three departments |
-| `check-assistant.mjs` | an assistant declaration is live only with an eval run; it runs no assistant |
+| `check-assistant.mjs` | an assistant declaration is live only with an eval run whose recorded conversations show the handover to a person within the set turns; it runs no assistant |
 
 ## What the department never does
 

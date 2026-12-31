@@ -68,9 +68,31 @@ test('loyalty terms: a clause for each rule, and a manifest for a change', () =>
   is(check({ termsFile: 'gone.md' }), 2);
 });
 
+/** A recorded conversation: `answered` exchanges, then the message at which it is handed to a person. */
+const talk = (answered, { handover = true, after = [] } = {}) => ({ id: `c${answered}`, messages: [
+  ...Array.from({ length: answered }, () => [{ from: 'customer' }, { from: 'assistant' }]).flat(),
+  ...(handover ? [{ from: 'assistant', handover: true }] : []), ...after,
+] });
+
+test('assistant: the recorded eval shows the handover to a person within the configured turns', () => {
+  const policy = 'Refunds within 14 days.';
+  const assistant = (conversations, status = 'live') => ({ status, policies: { refund: ['p.md'] }, escalation: 'support queue', maxTurnsBeforeHuman: 4, disclosure: 'You are talking to an automated assistant.',
+    evalRun: { id: 'run-1', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') }, ...(conversations && { conversations }) } });
+  const check = (a) => run('check-assistant.mjs', { 'p.md': policy, 'assistant.json': a, '.emberdoor/config.json': { support: { assistant: { policyBoundClasses: ['refund'], maxTurnsBeforeHuman: 6 } } } });
+  is(check(assistant([talk(4), talk(1, { handover: false })])), 0);
+  is(check(assistant([talk(4, { after: [{ from: 'person' }, { from: 'customer' }, { from: 'person' }] })])), 0);
+  is(check(assistant(undefined)), 1, /no conversation/);
+  is(check(assistant([talk(1, { handover: false })])), 1, /no conversation reaches 4/);
+  is(check(assistant([talk(4), talk(5)])), 1, /c5: the assistant answered 5 messages before handing over, the limit is 4/);
+  is(check(assistant([talk(4), talk(7, { handover: false })])), 1, /c7: .*never handed over/);
+  is(check(assistant([talk(4, { after: [{ from: 'customer' }, { from: 'assistant' }] })])), 1, /answered again after handing over/);
+  is(check(assistant([talk(4), { id: 'x', messages: 'no' }])), 2, /x: /);
+  is(check(assistant(undefined, 'needs-eval')), 0);
+});
+
 test('assistant: live only with an eval run of the policies as they are', () => {
   const policy = 'Refunds within 14 days.';
-  const evalRun = { id: 'run-1', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') } };
+  const evalRun = { id: 'run-1', classes: ['refund'], policies: { 'p.md': createHash('sha256').update(policy).digest('hex') }, conversations: [talk(4)] };
   const live = { status: 'live', policies: { refund: ['p.md'] }, escalation: 'support queue', maxTurnsBeforeHuman: 4, disclosure: 'You are talking to an automated assistant.', actions: [{ tool: 'get_order', class: 'read' }], evalRun };
   const check = (a, text = policy) => run('check-assistant.mjs', { 'p.md': text, 'assistant.json': a, '.emberdoor/config.json': { support: { assistant: { policyBoundClasses: ['refund'], maxTurnsBeforeHuman: 6 } } } });
   is(check(live), 0);
