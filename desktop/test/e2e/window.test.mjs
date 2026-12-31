@@ -132,9 +132,9 @@ describe('the window', () => {
     await fullScreenIs(s, false);
   });
 
-  for (const size of ['960 x 640', '1440 x 900', 'full screen']) {
-    for (const zoom of [100, 200]) {
-      test(`every page at ${size} and ${zoom}%: nothing sideways, nothing cut, the main action reached with the keyboard`, async (t) => {
+  for (const language of ['en', 'it']) for (const size of ['960 x 640', '1280 x 800', '1440 x 900', 'full screen']) {
+    for (const zoom of [80, 100, 200]) {
+      test(`every page in ${language} at ${size} and ${zoom}%: nothing sideways, nothing cut, the main action reached with the keyboard`, async (t) => {
         if (size === 'full screen') await ask(s, { fullScreen: true });
         else {
           const wanted = size.split(' x ').map(Number);
@@ -144,6 +144,8 @@ describe('the window', () => {
         await ask(s, { zoom });
         await zoomIs(s, zoom);
         await isDrawn(s, zoom);
+        await goTo(s.page, 'settings');
+        await s.page.locator(`#language-${language}`).click();
         for (const view of [...VIEWS, ...MORE_VIEWS, ...INNER_VIEWS]) {
           const action = PRIMARY[view] ?? ANY_ACTION;
           await goTo(s.page, view);
