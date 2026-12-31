@@ -1,10 +1,15 @@
 /**
- * `emberdoor delivery observe <environment> [--expect <file>] [--before <file>]`: what runs there now (REQ-DELIV-049, -063).
+ * `emberdoor delivery observe <environment> [--expect <file>] [--before <file>] [--yes]`: what runs there now (REQ-DELIV-049, -063).
  * Node standard library only.
  *
  * It runs the project's own `observe` command, once for each component, and nothing else: it deploys nothing. The command gets
  * EMBERDOOR_ENVIRONMENT and EMBERDOOR_COMPONENT, and prints one digest for each target, one on a line. No line: nothing runs
  * there. Exit 2 or anything it cannot say is could-not-measure.
+ *
+ * ASKED FIRST. The command stands in a file of the repository, so whoever can change that file could have it run here with what this shell
+ * holds. It is shown with the names of the variables that it gets, and it runs only after a yes: of the person at the terminal, or
+ * `--yes`, which the printed pipeline writes. It gets the plain variables of a shell and the ones that `credentials` of that environment
+ * names, and nothing else.
  *
  * `--expect` is the JSON of `promote` or of an earlier `observe`: the digests that were deployed. `--before` is what ran
  * before. A deploy command that was stopped, or that failed, says nothing about what happened, so the pipeline asks this next:
@@ -16,6 +21,7 @@
  */
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { saysYes } from './spend.mjs';
 import { readTenant } from './tenant.mjs';
 import { clean } from './text.mjs';
 
@@ -24,16 +30,35 @@ const ID = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const MAX_OUTPUT = 1_000_000;
 const MAX_TARGETS = 1000;
 const TIME_LIMIT_MS = 120_000;
+/** What a program needs to start and to find its own files: no secret has one of these names. */
+const PLAIN = ['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'LC_ALL', 'LC_CTYPE', 'TZ', 'TMPDIR', 'TEMP', 'TMP', 'CI', 'SystemRoot', 'ComSpec', 'PATHEXT', 'USERPROFILE', 'APPDATA', 'LOCALAPPDATA', 'ProgramFiles'];
 const EXIT = { observed: 0, deployed: 0, 'not-deployed': 1, mixed: 1, unknown: 2, 'could-not-measure': 2 };
 const REPORT = { command: 'observe', format: 1, tenant: null, environment: null, components: [], at: null };
 
 const end = (more, verdict, reason = null) => ({ ...REPORT, ...more, verdict, exitCode: EXIT[verdict], reason });
 
+/** The variables for the command. Windows writes some of the plain ones in another case; the name of a credential is exact. */
+export function environmentFor(environment, component, env) {
+  const [plain, own] = [new Set(PLAIN.map((n) => n.toLowerCase())), environment.credentials ?? []];
+  const kept = Object.entries(env).filter(([name]) => plain.has(name.toLowerCase()) || own.includes(name));
+  return { ...Object.fromEntries(kept), EMBERDOOR_ENVIRONMENT: environment.id, EMBERDOOR_COMPONENT: component.id };
+}
+
+/** Null when it may run, or why not. The command and the names are shown in every case. */
+async function asked(ctx, environment, yes) {
+  const names = environment.credentials ?? [];
+  ctx.tell(`This runs a command of your project: ${clean(JSON.stringify(environment.commands.observe), 2000)}`);
+  ctx.tell(`It gets the plain variables of this shell and ${names.length ? `these, by name: ${names.map((n) => clean(n)).join(', ')}` : 'no credential: this environment names none'}.`);
+  if (yes) return null;
+  if (!ctx.person.interactive) return 'the observe command was not run: nobody is there to say yes. In a pipeline, write --yes';
+  return saysYes(await ctx.person.ask('Run it? Write yes: ')) ? null : 'the observe command was not run: the answer was not yes';
+}
+
 /** What one component runs: { id, targets: [digest], status: 'pass' | 'could-not-measure', reason }. */
 function observeOne(ctx, environment, component, limit) {
   const [program, ...args] = environment.commands.observe;
   const r = spawnSync(program, args, {
-    cwd: ctx.root, env: { ...ctx.env, EMBERDOOR_ENVIRONMENT: environment.id, EMBERDOOR_COMPONENT: component.id },
+    cwd: ctx.root, env: environmentFor(environment, component, ctx.env),
     encoding: 'utf8', timeout: limit, killSignal: 'SIGKILL', maxBuffer: MAX_OUTPUT, windowsHide: true, stdio: ['ignore', 'pipe', 'inherit'],
   });
   const no = (reason) => ({ id: component.id, targets: [], status: 'could-not-measure', reason });
@@ -80,7 +105,7 @@ const WHY = {
   unknown: 'nobody can say what runs there: a person has to look before anything is deployed again',
 };
 
-export function observe(ctx, { key, expect = null, before = null }) {
+export async function observe(ctx, { key, expect = null, before = null, yes = false }) {
   const read = readTenant(ctx.root, ctx.kernel);
   if (!read.tenant) return end({}, 'could-not-measure', `the delivery file cannot be used: ${read.problems[0].text}`);
   const environment = read.tenant.environments.find((e) => e.id === key);
@@ -89,6 +114,8 @@ export function observe(ctx, { key, expect = null, before = null }) {
   const file = (name) => { const text = ctx.kernel.readInside(ctx.root, path.resolve(ctx.root, name)); return text === null ? null : digestsIn(text); };
   const [expected, old] = [expect && file(expect), before && file(before)];
   if ((expect && !expected) || (before && !old)) return end(base, 'could-not-measure', 'the file with the digests is not there, or it holds none that can be used');
+  const refused = await asked(ctx, environment, yes);
+  if (refused) return end(base, 'could-not-measure', refused);
   const here = environment.components ?? read.tenant.components.map((c) => c.id);
   const seen = read.tenant.components.filter((c) => here.includes(c.id)).map((c) => observeOne(ctx, environment, c, ctx.observeLimitMs ?? TIME_LIMIT_MS));
   const more = { ...base, components: seen, at: new Date(ctx.now?.() ?? Date.now()).toISOString().replace(/\.\d+Z$/, 'Z') };

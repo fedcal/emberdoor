@@ -104,7 +104,7 @@ function environmentJobs(tenant, environment, { on, needs, ask }) {
   const look = job({
     id: `look-${name}`, on, needs: [id, functional.id], secretsOf: environment, approvedBy,
     steps: [...TRUSTED, { id: 'deployed', use: 'fetch', name: `deploy-${name}` },
-      { id: 'still', when: 'good', emberdoor: ['observe', name, '--expect', 'emberdoor-promotion.json', '--json'], into: 'emberdoor-still.json' }, keep(`look-${name}`)],
+      { id: 'still', when: 'good', emberdoor: ['observe', name, '--yes', '--expect', 'emberdoor-promotion.json', '--json'], into: 'emberdoor-still.json' }, keep(`look-${name}`)],
   });
   return [deploy, functional, look];
 }

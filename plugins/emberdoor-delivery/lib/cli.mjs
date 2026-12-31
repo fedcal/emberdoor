@@ -62,8 +62,9 @@ export const USAGE = `emberdoor delivery: check and record the way to production
   emberdoor delivery hotfix <item> [--remote <name>] [--json]
         make the branch hotfix/<item> on the commit that runs in production, not on the main branch. It
         skips development only, and the next release is refused until it holds the change
-  emberdoor delivery observe <environment> [--expect <file>] [--before <file>] [--json]
-        what runs there now, as your own observe command says. With the digests that were deployed and
+  emberdoor delivery observe <environment> [--expect <file>] [--before <file>] [--yes] [--json]
+        what runs there now, as your own observe command says. It shows the command and asks first; --yes is
+        for a pipeline. With the digests that were deployed and
         the ones of before: 0 the new ones run, 1 they do not, 2 nobody knows
   emberdoor delivery artifact <component> --of <file>
         name@sha256:... of one component, from the answer of promote or observe, for your deploy command
@@ -104,7 +105,7 @@ const COMMANDS = {
   why: { flags: ['fetch'], values: ['remote'], key: 'required', run: why, render: renderWhy },
   promote: { flags: ['before-approval', 'read-only', 'page'], values: ['check', 'release', 'task', 'branch', 'commit', 'remote'], run: promote, render: renderPromote },
   results: { values: ['environment', 'commit', 'since'], key: 'required', run: results, render: renderResults },
-  observe: { values: ['expect', 'before'], key: 'required', run: observe, render: renderObserve },
+  observe: { flags: ['yes'], values: ['expect', 'before'], key: 'required', run: observe, render: renderObserve },
   hotfix: { values: ['remote'], key: 'required', run: hotfix, render: renderHotfix },
   artifact: { values: ['of'], key: 'required', run: artifact, render: renderArtifact },
   pipeline: { values: ['at', 'address'], run: pipeline, render: renderPipelineCommand },

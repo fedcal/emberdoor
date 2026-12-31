@@ -39,7 +39,7 @@ function wayBack(environment, components) {
   if (environment.rollback?.strategy !== 'previous-digest') return [];
   const when = { after: 'decide', found: 'settled', unproven: environment.commands.verify ? 'verify' : null };
   const steps = [...components].reverse().map((c) => deployStep(environment, `back-${c.id}`, c, FILES.before, when));
-  return [...steps, { id: 'returned', when, emberdoor: ['observe', environment.id, '--expect', FILES.before, '--json'], into: FILES.returned }];
+  return [...steps, { id: 'returned', when, emberdoor: ['observe', environment.id, '--yes', '--expect', FILES.before, '--json'], into: FILES.returned }];
 }
 
 /**
@@ -53,12 +53,12 @@ export function rehearsalJob(tenant, environment, { ask }) {
   return {
     id: `rehearse-${environment.id}`, environment,
     steps: [
-      { id: 'before', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.before },
+      { id: 'before', when: 'good', emberdoor: ['observe', environment.id, '--yes', '--json'], into: FILES.before },
       { id: 'decide', when: 'good', emberdoor: ['promote', '--check', environment.id, ...ask, '--read-only', '--json'], into: FILES.decided },
       ...components.map((c, i) => deployStep(environment, `deploy-${c.id}`, c, FILES.decided, i === 0 ? 'good' : { after: `deploy-${components[i - 1].id}` })),
-      { id: 'settled', when: after, emberdoor: ['observe', environment.id, '--expect', FILES.decided, '--before', FILES.before, '--json'], into: FILES.after },
+      { id: 'settled', when: after, emberdoor: ['observe', environment.id, '--yes', '--expect', FILES.decided, '--before', FILES.before, '--json'], into: FILES.after },
       ...[...components].reverse().map((c) => deployStep(environment, `back-${c.id}`, c, FILES.before, after)),
-      { id: 'returned', when: after, emberdoor: ['observe', environment.id, '--expect', FILES.before, '--json'], into: FILES.returned },
+      { id: 'returned', when: after, emberdoor: ['observe', environment.id, '--yes', '--expect', FILES.before, '--json'], into: FILES.returned },
       ...(environment.commands.verify ? [{ id: 'verify', when: 'good', command: environment.commands.verify, minutes }] : []),
     ],
   };
@@ -71,7 +71,7 @@ export function rehearsalJob(tenant, environment, { ask }) {
 export const resumeJob = (environment) => ({
   id: `resume-${environment.id}`, environment,
   steps: [
-    { id: 'seen', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.after },
+    { id: 'seen', when: 'good', emberdoor: ['observe', environment.id, '--yes', '--json'], into: FILES.after },
     ...(environment.commands.verify ? [{ id: 'verify', when: 'good', command: environment.commands.verify, minutes: environment.timeoutMinutes ?? DEFAULT_MINUTES }] : []),
   ],
 });
@@ -83,10 +83,10 @@ export function deployJob(tenant, environment, { ask }) {
   return {
     id: `deploy-${environment.id}`, environment,
     steps: [
-      { id: 'before', when: 'good', emberdoor: ['observe', environment.id, '--json'], into: FILES.before },
+      { id: 'before', when: 'good', emberdoor: ['observe', environment.id, '--yes', '--json'], into: FILES.before },
       { id: 'decide', when: 'good', emberdoor: ['promote', '--check', environment.id, ...ask, '--read-only', '--json'], into: FILES.decided },
       ...deploys,
-      { id: 'settled', when: { after: 'decide' }, emberdoor: ['observe', environment.id, '--expect', FILES.decided, '--before', FILES.before, '--json'], into: FILES.after },
+      { id: 'settled', when: { after: 'decide' }, emberdoor: ['observe', environment.id, '--yes', '--expect', FILES.decided, '--before', FILES.before, '--json'], into: FILES.after },
       ...verify,
       ...wayBack(environment, components),
     ],

@@ -4,6 +4,7 @@
  *
  *   priceOf(root, model, kernel)       -> { known, input, output, currency, asOf } | { known: false }
  *   noticeOf({ item, model, limitUsd, price })   -> [line]
+ *   saysYes(answer)              -> boolean     the one word that starts anything
  *   mayStart({ interactive, limitUsd, answer })  -> { start, reason }
  *
  * The price is the user's own file, with the day it was read. A price that is missing, zero, without a day or
@@ -48,7 +49,8 @@ export function noticeOf({ item, model, limitUsd, price }) {
 }
 
 const YES = /^(y|yes)$/i;
+export const saysYes = (answer) => YES.test(String(answer ?? '').trim());
 export function mayStart({ interactive, limitUsd, answer }) {
   if (!interactive) return limitUsd ? { start: true, reason: null } : { start: false, reason: 'nobody is there to say yes, and no limit is set: write limits.modelUsdPerRun in the delivery file' };
-  return YES.test(String(answer ?? '').trim()) ? { start: true, reason: null } : { start: false, reason: 'the answer was not yes' };
+  return saysYes(answer) ? { start: true, reason: null } : { start: false, reason: 'the answer was not yes' };
 }

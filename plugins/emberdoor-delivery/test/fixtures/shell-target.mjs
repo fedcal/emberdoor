@@ -31,6 +31,8 @@ cat "$at"/*
 
 /** The example tenant with every command of an environment as a shell script. */
 export const shellTenant = (edit = () => {}) => example((t) => {
+  // The scripts find their target by this name, so each environment has to name it.
+  for (const e of t.environments) e.credentials = [...(e.credentials ?? []), 'TARGET'];
   for (const e of t.environments) e.commands = { deploy: ['sh', 'ci/deploy.sh'], observe: ['sh', 'ci/observe.sh'], verify: ['sh', 'ci/smoke.sh'] };
   edit(t);
 });
