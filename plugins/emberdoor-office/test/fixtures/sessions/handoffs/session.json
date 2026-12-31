@@ -1,0 +1,171 @@
+{
+  "recorded": {
+    "with": "2.1.358 (Claude Code)",
+    "on": "darwin",
+    "model": "scripted, on 127.0.0.1"
+  },
+  "truth": {
+    "session": "5e07f34c-ad36-4f1b-bf17-e5657867c2e2",
+    "main": {
+      "calls": [
+        {
+          "id": "toolu_sqvzguc9tjd",
+          "tool": "Agent",
+          "from": "2026-12-31T18:40:08.248Z",
+          "to": "2026-12-31T18:40:12.155Z",
+          "failed": false,
+          "behind": false
+        },
+        {
+          "id": "toolu_kxwo4jy84nk",
+          "tool": "Agent",
+          "from": "2026-12-31T18:40:12.421Z",
+          "to": "2026-12-31T18:40:16.871Z",
+          "failed": false,
+          "behind": false
+        },
+        {
+          "id": "toolu_8ca63mo7vac",
+          "tool": "Agent",
+          "from": "2026-12-31T18:40:17.098Z",
+          "to": "2026-12-31T18:40:20.589Z",
+          "failed": false,
+          "behind": false
+        }
+      ]
+    },
+    "agents": [
+      {
+        "id": "a2934a08c192dd583",
+        "type": "emberdoor-dev:domain-modeler",
+        "call": "toolu_sqvzguc9tjd",
+        "began": "2026-12-31T18:40:08.273Z",
+        "ended": "2026-12-31T18:40:11.739Z",
+        "calls": [
+          {
+            "id": "toolu_tb2m9so6cai",
+            "tool": "Bash",
+            "from": "2026-12-31T18:40:08.660Z",
+            "to": "2026-12-31T18:40:10.891Z",
+            "failed": false,
+            "behind": false
+          },
+          {
+            "id": "toolu_zkvgo4rpn3k",
+            "tool": "Write",
+            "from": "2026-12-31T18:40:11.126Z",
+            "to": "2026-12-31T18:40:11.496Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      },
+      {
+        "id": "a07174dd803dbefdb",
+        "type": "emberdoor-dev:spring-engineer",
+        "call": "toolu_kxwo4jy84nk",
+        "began": "2026-12-31T18:40:12.431Z",
+        "ended": "2026-12-31T18:40:16.557Z",
+        "calls": [
+          {
+            "id": "toolu_5nt4tqqc8kh",
+            "tool": "Bash",
+            "from": "2026-12-31T18:40:12.794Z",
+            "to": "2026-12-31T18:40:15.916Z",
+            "failed": false,
+            "behind": false
+          },
+          {
+            "id": "toolu_o9wb1kre69",
+            "tool": "Write",
+            "from": "2026-12-31T18:40:16.131Z",
+            "to": "2026-12-31T18:40:16.323Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      },
+      {
+        "id": "aaad45d3df73b8ed4",
+        "type": "emberdoor-quality:test-strategist",
+        "call": "toolu_8ca63mo7vac",
+        "began": "2026-12-31T18:40:17.102Z",
+        "ended": "2026-12-31T18:40:20.330Z",
+        "calls": [
+          {
+            "id": "toolu_iqca58gadue",
+            "tool": "Bash",
+            "from": "2026-12-31T18:40:17.495Z",
+            "to": "2026-12-31T18:40:19.720Z",
+            "failed": false,
+            "behind": false
+          },
+          {
+            "id": "toolu_tkn3b6lf4fg",
+            "tool": "Write",
+            "from": "2026-12-31T18:40:19.945Z",
+            "to": "2026-12-31T18:40:20.118Z",
+            "failed": false,
+            "behind": false
+          }
+        ]
+      }
+    ],
+    "handoffs": [
+      {
+        "agent": "a2934a08c192dd583",
+        "from": "domain-modeler",
+        "to": [
+          "spring-engineer"
+        ],
+        "status": "complete",
+        "at": "2026-12-31T18:40:11.126Z"
+      },
+      {
+        "agent": "a07174dd803dbefdb",
+        "from": "spring-engineer",
+        "to": [
+          "test-strategist"
+        ],
+        "status": "awaiting-reply",
+        "at": "2026-12-31T18:40:16.131Z"
+      },
+      {
+        "agent": "aaad45d3df73b8ed4",
+        "from": "test-strategist",
+        "to": [
+          "spring-engineer"
+        ],
+        "status": "blocked",
+        "at": "2026-12-31T18:40:19.945Z"
+      }
+    ]
+  },
+  "files": [
+    {
+      "path": "config.json",
+      "text": "{ \"enforcement\": \"gate\" }\n",
+      "at": "2026-12-31T18:40:07.140Z"
+    },
+    {
+      "path": "metrics/events.jsonl",
+      "text": "{\"ts\":\"2026-12-31T18:40:11.424Z\",\"kind\":\"contract_violation\",\"schema\":\"handoff.v2\",\"count\":1}\n{\"ts\":\"2026-12-31T18:40:11.891Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-dev:domain-modeler\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:40:16.271Z\",\"kind\":\"contract_violation\",\"schema\":\"handoff.v2\",\"count\":1}\n{\"ts\":\"2026-12-31T18:40:16.635Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-dev:spring-engineer\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:40:20.104Z\",\"kind\":\"contract_violation\",\"schema\":\"handoff.v2\",\"count\":1}\n{\"ts\":\"2026-12-31T18:40:20.395Z\",\"kind\":\"subagent_return\",\"agent\":\"emberdoor-quality:test-strategist\",\"tokens\":2}\n{\"ts\":\"2026-12-31T18:40:21.127Z\",\"kind\":\"session_end\",\"reason\":\"other\",\"session\":\"5e07f34c-ad36-4f1b-bf17-e5657867c2e2\"}\n",
+      "at": "2026-12-31T18:40:21.129Z"
+    },
+    {
+      "path": "blackboard/w1/domain-modeler.json",
+      "text": "{\n  \"schema\": \"handoff.v2\",\n  \"producedBy\": \"domain-modeler\",\n  \"to\": [\n    \"spring-engineer\"\n  ],\n  \"wave\": \"w1\",\n  \"status\": \"complete\",\n  \"artifacts\": [],\n  \"summary\": \"A sample.\"\n}",
+      "at": "2026-12-31T18:40:11.246Z"
+    },
+    {
+      "path": "blackboard/w1/spring-engineer.json",
+      "text": "{\n  \"schema\": \"handoff.v2\",\n  \"producedBy\": \"spring-engineer\",\n  \"to\": [\n    \"test-strategist\"\n  ],\n  \"wave\": \"w1\",\n  \"status\": \"awaiting-reply\",\n  \"artifacts\": [],\n  \"summary\": \"A sample.\"\n}",
+      "at": "2026-12-31T18:40:16.196Z"
+    },
+    {
+      "path": "blackboard/w1/test-strategist.json",
+      "text": "{\n  \"schema\": \"handoff.v2\",\n  \"producedBy\": \"test-strategist\",\n  \"to\": [\n    \"spring-engineer\"\n  ],\n  \"wave\": \"w1\",\n  \"status\": \"blocked\",\n  \"artifacts\": [],\n  \"summary\": \"A sample.\"\n}",
+      "at": "2026-12-31T18:40:20.010Z"
+    }
+  ]
+}
