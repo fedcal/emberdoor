@@ -16,7 +16,7 @@ import { queue } from './decisions.mjs';
 import { paths } from './emberdoor.mjs';
 import { agentsHere, departmentOf } from './engagement-intake.mjs';
 import { entry, readBytes, readText, why } from './read-whole.mjs';
-import { DAY_MS, clean, instant, isObject } from './register-values.mjs';
+import { DAY_MS, agentSlug, clean, instant, isObject } from './register-values.mjs';
 import { missingNotices } from './reserved-acts.mjs';
 import { readEvents, summarizeUsage } from './usage.mjs';
 
@@ -47,11 +47,24 @@ export function wavesOf(root, id, unmeasured = []) {
 
 const ANSWER_WAITS = new Set(['awaiting-reply', 'blocked']);
 
-function openHandoffs(waves, now) {
-  const all = waves.flatMap((w) => w.files.flatMap((f) => f.docs.filter((d) => String(d.schema).startsWith('handoff.')).map((d) => ({ d, at: f.at, file: f.file }))));
-  return all.filter(({ d }) => ANSWER_WAITS.has(d.status))
-    .map(({ d, at, file }) => ({ file, from: d.producedBy, to: [].concat(d.to ?? []), status: d.status, days: Math.max(0, Math.floor((now - at) / DAY_MS)) }));
+/** Did `to` write anything after the question? Recognised from who produced it: no reply names its question. */
+function replied(to, at, files, agents) {
+  const its = (d) => agentSlug(String(d.producedBy ?? '')) === agentSlug(to) || [to, `emberdoor-${to}`].includes(departmentOf(d.producedBy ?? '', agents));
+  return files.some((f) => f.at > at && f.docs.some(its));
 }
+
+/** Every hand-over of the waves. `asks`: it waits for somebody; `answered`: each of them wrote afterwards. */
+function handoffs(waves, { now, agents, waiting }) {
+  const files = waves.flatMap((w) => w.files);
+  return files.flatMap((f) => f.docs.filter((d) => String(d.schema).startsWith('handoff.')).map((d) => {
+    const to = [].concat(d.to ?? []).filter((t) => typeof t === 'string');
+    const asks = ANSWER_WAITS.has(d.status);
+    const heard = (t) => (t.trim().toLowerCase() === 'user' ? !waiting.some((i) => i.subject.split('#')[0].endsWith(`/${f.file}`)) : replied(t, f.at, files, agents));
+    return { file: f.file, from: d.producedBy, to, status: d.status, days: Math.max(0, Math.floor((now - f.at) / DAY_MS)), asks, answered: asks && to.length > 0 && to.every(heard) };
+  }));
+}
+
+const signalsOf = (waves) => waves.flatMap((w) => w.files.flatMap((f) => f.docs.filter((d) => d.schema === 'signal.v1').map((d) => ({ file: f.file, id: d.id, answered: isObject(d.disposition) }))));
 
 /** Tokens of the usage records labelled with a wave of this engagement. No label, no guess from the time. */
 function spend(root, id) {
@@ -71,14 +84,16 @@ export function engagementState(doc, { root, now = new Date(), agents = agentsHe
   const others = [...new Set(docs.map((d) => departmentOf(d.producedBy ?? '', agents)).filter((d) => d && d !== 'emberdoor-core' && !doc.departments.includes(d)))];
   const q = queue(root);
   const inWaves = (s) => waves.some((w) => s.includes(`/${w.wave}/`));
+  const waiting = q.waiting.filter((i) => inWaves(i.subject));
+  const sent = handoffs(waves, { now, agents, waiting });
   let used = null;
   try { used = spend(root, doc.id); } catch (e) { unmeasured.push(`the usage records cannot be read (${why(e)})`); }
   return {
     id: doc.id, title: doc.title, status: doc.status, days: Math.max(0, Math.floor((now - instant(doc.opened)) / DAY_MS)),
     departments: doc.departments.map((id) => ({ id, artifacts: count(id) })), notAsked: others,
     waves: waves.map((w) => ({ wave: w.wave, artifacts: w.files.reduce((n, f) => n + f.docs.length, 0), last: w.files.length ? new Date(Math.max(...w.files.map((f) => f.at))).toISOString() : null })),
-    handoffs: openHandoffs(waves, now),
-    waiting: q.waiting.filter((i) => inWaves(i.subject)).map((i) => ({ id: i.id, question: i.question })),
+    handoffs: sent.filter((h) => h.asks && !h.answered), sent, signals: signalsOf(waves),
+    waiting: waiting.map((i) => ({ id: i.id, question: i.question })),
     spend: used, budget: doc.budget?.tokens ?? null, unmeasured,
   };
 }
@@ -101,6 +116,7 @@ export function closingFindings(doc, state, { root }) {
   return [
     ...deliverableFindings(doc, root),
     ...state.handoffs.map((h) => `${h.file} is ${h.status}, for ${h.to.join(', ') || 'nobody'}, for ${h.days} days`),
+    ...state.signals.filter((s) => !s.answered).map((s) => `${s.file}: the signal ${s.id} has no disposition`),
     ...state.waiting.map((w) => `${w.id} waits for a person: ${w.question}`),
     ...state.unmeasured.map((u) => `could not measure: ${u}`),
   ];

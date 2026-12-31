@@ -21,6 +21,10 @@ export const RULES_FILE = 'engagement-rules.json';
 export const ceremonies = () => JSON.parse(fs.readFileSync(new URL('../data/engagement-ceremonies.json', import.meta.url), 'utf8')).values;
 export const shippedScales = () => loadScales(fileURLToPath(new URL('../profiles/scales.json', import.meta.url))).scales;
 
+/** Rules with no default: until a person chooses, what depends on them is not measured. */
+const OPEN = Object.freeze({ overdueDays: { ok: (v) => Number.isInteger(v) && v >= 1, expected: 'a whole number of days, 1 or more', about: 'after how many days an unanswered hand-over is overdue' } });
+export const openRules = () => OPEN;
+
 function ownRules(root) {
   const file = path.join(paths(root).base, RULES_FILE);
   try {
@@ -36,11 +40,12 @@ export function loadRules(root) {
   const { own, problem } = ownRules(root);
   const name = `.emberdoor/${RULES_FILE}`;
   const wrong = Object.entries(own).flatMap(([key, value]) => {
+    if (Object.hasOwn(OPEN, key)) return OPEN[key].ok(value) ? [] : [`${name}: "${key}" must be ${OPEN[key].expected}, got ${show(value)}`];
     if (!Object.hasOwn(table, key)) return [`${name}: unknown rule "${key}": nothing reads it`];
     return table[key].choices.includes(value) ? [] : [`${name}: "${key}" must be ${table[key].choices.join(' or ')}, got ${show(value)}`];
   });
-  const overrides = Object.entries(own).filter(([key, value]) => Object.hasOwn(table, key) && table[key].choices.includes(value))
-    .map(([key, value]) => ({ key, scale: table[key][scale], value }));
+  const overrides = Object.entries(own).filter(([key, value]) => (Object.hasOwn(OPEN, key) ? OPEN[key].ok(value) : Object.hasOwn(table, key) && table[key].choices.includes(value)))
+    .map(([key, value]) => ({ key, scale: table[key]?.[scale] ?? null, value }));
   return {
     scale,
     values: { ...Object.fromEntries(Object.entries(table).map(([k, v]) => [k, v[scale]])), ...Object.fromEntries(overrides.map((o) => [o.key, o.value])) },

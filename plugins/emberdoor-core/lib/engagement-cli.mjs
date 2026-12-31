@@ -13,8 +13,9 @@ import { AGENT_SHELL, askAtTerminal } from './decisions-cli.mjs';
 import { loadSchema, paths, validate } from './emberdoor.mjs';
 import { VERBS, keepEngagement, listEngagements, move, openEngagement, readEngagement } from './engagement.mjs';
 import { acceptance, intake, staffing, unnamedWaves } from './engagement-intake.mjs';
-import { ceremonies, loadRules } from './engagement-rules.mjs';
+import { ceremonies, loadRules, openRules } from './engagement-rules.mjs';
 import { closingFindings, engagementState, wavesOf } from './engagement-state.mjs';
+import { sweep } from './engagement-sweep.mjs';
 import { readText, why } from './read-whole.mjs';
 import { clean, isFilled, isObject, printJson } from './register-values.mjs';
 import { today } from './registers.mjs';
@@ -27,6 +28,7 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
        emberdoor engagement needed <plan.json>            is this request worth an engagement?
        emberdoor engagement check <id>                    can what is asked be done here?
        emberdoor engagement staff <id> [--json]           who would work on it
+       emberdoor engagement sweep [--json]                what was forgotten in all of them
        emberdoor engagement stamp <id>                    writes the missing notices on the deliverables
        emberdoor engagement change <id> <fields.json>     adds or replaces optional fields
        emberdoor engagement hold <id> --reason "..." | resume <id>
@@ -34,7 +36,8 @@ const USAGE = `usage: emberdoor engagement open <request.json>            a reco
      by the person who decides, in a terminal of their own:
        emberdoor engagement accept <id> --by "Your Name"
        emberdoor engagement decline <id> --by "Your Name" --reason "..."
-       emberdoor engagement close <id> --by "Your Name" [--learned "..." | --nothing-learned "why"] [--outcome "..."]`;
+       emberdoor engagement close <id> --by "Your Name" [--learned "..." | --nothing-learned "why"] [--outcome "..."]
+       emberdoor engagement outcome <id> --by "Your Name" --outcome "what became of the expected result"`;
 const OPTIONS = ['by', 'reason', 'learned', 'nothing-learned', 'outcome'];
 
 class Stop extends Error { constructor(code, message) { super(message); this.code = code; } }
@@ -185,6 +188,30 @@ function status(root, { rest: [id], json }, { out, errOut, now }) {
   return unmeasured.length ? 2 : 0;
 }
 
+function sweepAll(root, { json }, { out, errOut, now }) {
+  const s = sweep(root, { rules: rules(root), now });
+  if (json) out(printJson(s));
+  else {
+    s.findings.forEach((f) => out(`found: ${line(f)}`));
+    s.notes.forEach((n) => out(line(n)));
+    s.counts.forEach((c) => out(c.of ? `${c.what}: ${c.done} of ${c.of}` : `${c.what}: none to count`));
+  }
+  s.unmeasured.forEach((u) => errOut(`could not measure: ${line(u)}`));
+  return s.unmeasured.length ? 2 : s.findings.length ? 1 : 0;
+}
+
+async function outcome(root, { rest: [id], by, outcome: text }, ctx) {
+  const doc = valid(root, id);
+  if (doc.status !== 'closed') throw new Stop(1, `${id} is ${doc.status}: what became of it is known only when it is closed`);
+  if (!isFilled(text)) throw new Stop(2, USAGE);
+  if (by !== doc.request.decisionOwner) throw new Stop(1, `${line(doc.request.decisionOwner)} says what became of it`);
+  await confirm(doc, 'What became of it', [`expected: ${doc.expectedResult ?? 'not written'}`, `outcome: ${text}`], ctx);
+  unchanged(root, doc);
+  keep(root, { ...doc, outcome: text });
+  ctx.out(`${id}: outcome recorded`);
+  return 0;
+}
+
 function stamp(root, { rest: [id] }, { out }) {
   const doc = valid(root, id);
   if (!doc.boundary?.length) { out('no reserved act is near this work: there is no notice to write'); return 0; }
@@ -285,13 +312,14 @@ function printRules(root, _opt, { out }) {
   out(`scale ${r.scale}`);
   for (const [k, v] of Object.entries(r.values)) {
     const own = r.overrides.find((o) => o.key === k);
-    out(`  ${k}: ${v}${own ? ` (this project; the scale says ${own.scale})` : ''}: ${table[k].about}`);
+    out(`  ${k}: ${v}${own && own.scale !== null ? ` (this project; the scale says ${own.scale})` : ''}: ${(table[k] ?? openRules()[k]).about}`);
   }
+  Object.entries(openRules()).filter(([k]) => !Object.hasOwn(r.values, k)).forEach(([k, o]) => out(`  ${k}: not set: ${o.about}`));
   if (r.problems.length) throw new Stop(2, r.problems.map(line).join('\n'));
   return 0;
 }
 
-const DO = { open, needed, check, staff, status, stamp, change, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
+const DO = { open, needed, check, staff, status, sweep: sweepAll, stamp, change, outcome, rules: printRules, ...Object.fromEntries(Object.keys(VERBS).map((v) => [v, (root, opt, ctx) => step(v, root, opt, ctx)])) };
 
 export async function engagementCommand([verb, ...args], { root, out = console.log, errOut = console.error, now = new Date(), io = {} } = {}) {
   const terminal = { env: process.env, interactive: Boolean(process.stdin.isTTY && process.stdout.isTTY), ask: askAtTerminal, ...io };

@@ -171,6 +171,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # che cos
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # chi ci lavorerebbe
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # fasi, passaggi aperti, spesa
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # avvisi sui documenti regolati
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # passaggi e segnali senza risposta, verifiche scadute
 ```
 
 `accept`, `close` e `decline` spettano alla persona nominata nella richiesta. Il comando li rifiuta in una shell
@@ -185,6 +186,8 @@ lavoro. La spesa è la somma delle registrazioni d'uso etichettate con quelle fa
 
 Il rigore dipende dalla scala del progetto (`engagement.mjs rules`). Per cambiare un valore, scrivilo in
 `.emberdoor/engagement-rules.json`, per esempio `{ "intake": "require" }`. Una chiave che nessuno legge è un errore.
+`overdueDays` non ha un valore predefinito: finché non lo scrivi, il controllo dice che non sa quali passaggi sono in
+ritardo. Riconosce una risposta da chi ha scritto dopo la domanda, dall'ora dei file: un clone appena fatto può ingannarlo.
 
 ### Date di supporto
 

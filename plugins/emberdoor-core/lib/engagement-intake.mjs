@@ -34,7 +34,8 @@ export function agentsHere({ pluginsDir = defaultPluginsDir() } = {}) {
 
 /** The department of an agent, by its name with or without the plugin in front. */
 export function departmentOf(agent, agents) {
-  const [first, ...rest] = String(agent).split(':');
+  // An agent signs its signals and its reviews with an ending: `spring-engineer.signals`.
+  const [first, ...rest] = String(agent).replace(/\.(signals|review|strike)$/, '').split(':');
   const name = agentSlug(rest.length ? rest.join(':') : first);
   const own = agents.filter((a) => a.name === name && (!rest.length || a.plugin === first.trim()));
   return own.length === 1 ? own[0].plugin : null;

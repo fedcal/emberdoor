@@ -156,6 +156,49 @@ test('the waves of an engagement are found by its name, and what no record says 
   assert.equal((await run(root, ['status', 'eng-0001'])).code, 2);
 });
 
+test('the sweep names what was forgotten, counts with the number of cases, and says when no limit is set', async () => {
+  const root = await opened();
+  await run(root, ['accept', 'eng-0001', ...by]);
+  const none = await run(root, ['sweep']);
+  assert.equal(none.code, 0);
+  assert.match(none.text, /questions answered: none to count/);
+  const wave = '.emberdoor/blackboard/eng-0001.build/';
+  const old = (f, days) => { const t = new Date(NOW - days * 86_400_000); fs.utimesSync(f, t, t); };
+  old(put(root, `${wave}spring-engineer.json`, { ...HANDOFF, producedBy: 'spring-engineer', to: ['emberdoor-legal'], status: 'awaiting-reply' }), 9);
+  old(put(root, `${wave}risk-manager.json`, { ...HANDOFF, to: ['no-such-agent'], status: 'complete' }), 9);
+  const signal = { schema: 'signal.v1', producedBy: 'spring-engineer.signals', id: 's1' };
+  put(root, `${wave}spring-engineer.signals.json`, [signal]);
+  const unset = await run(root, ['sweep']);
+  assert.equal(unset.code, 2);
+  assert.match(unset.text, /no limit is set/);
+  put(root, '.emberdoor/engagement-rules.json', { overdueDays: 7 });
+  const late = await run(root, ['sweep']);
+  assert.equal(late.code, 1);
+  for (const re of [/no-such-agent: there is no such/, /waited 9 days for emberdoor-legal \(limit 7\)/, /signal s1 has no disposition/, /questions answered: 0 of 1/, /addressee that exists: 1 of 2/]) assert.match(late.text, re);
+  assert.doesNotMatch(late.text, /%/);
+  assert.match((await run(root, ['close', 'eng-0001', ...by, '--learned', 'x'])).text, /signal s1/);
+  put(root, `${wave}privacy-engineer.json`, { schema: 'review.v1', producedBy: 'emberdoor-legal:privacy-engineer' });
+  put(root, `${wave}spring-engineer.signals.json`, [{ ...signal, disposition: { outcome: 'discarded', by: 'x', reason: 'y' } }]);
+  put(root, `${wave}risk-manager.json`, { ...HANDOFF, to: ['emberdoor-dev'], status: 'complete' });
+  const done = await run(root, ['sweep']);
+  assert.deepEqual([done.code, /questions answered: 1 of 1/.test(done.text)], [0, true], done.text);
+});
+
+test('a closed engagement comes back on its review day, until the person says what became of it', async () => {
+  const root = await opened({ expectedResult: 'More orders', reviewOn: new Date(NOW.getTime() + 86_400_000 * 2).toISOString().slice(0, 10) });
+  await run(root, ['accept', 'eng-0001', ...by]);
+  assert.equal((await run(root, ['outcome', 'eng-0001', ...by, '--outcome', 'x'])).code, 1);
+  await run(root, ['close', 'eng-0001', ...by, '--nothing-learned', 'small']);
+  assert.equal((await run(root, ['sweep'])).code, 0);
+  const lines = [];
+  const later = () => engagementCommand(['sweep'], { root, now: new Date(NOW.getTime() + 86_400_000 * 5), out: (s) => lines.push(s), errOut: (s) => lines.push(s) });
+  assert.equal(await later(), 1);
+  assert.match(lines.join('\n'), /eng-0001 is to be looked at since .*More orders/);
+  assert.equal((await run(root, ['outcome', 'eng-0001', '--by', 'Bo Verdi', '--outcome', 'x'])).code, 1);
+  assert.equal((await run(root, ['outcome', 'eng-0001', ...by, '--outcome', 'Ten more a week'])).code, 0);
+  assert.equal(await later(), 0);
+});
+
 test('a regulated deliverable is stamped by the command, and without the notice the work does not close, at any scale', async () => {
   const fields = { boundary: ['legal-advice'], jurisdictions: ['IT'], deliverables: [{ id: 'note', kind: 'page', path: 'note.md' }] };
   for (const scale of ['solo', 'enterprise']) {

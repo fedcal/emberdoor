@@ -170,6 +170,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" check eng-0001     # what ca
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" staff eng-0001     # who would work on it
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" status eng-0001    # waves, open hand-overs, spending
 node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" stamp eng-0001     # notices on regulated deliverables
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" sweep              # unanswered hand-overs and signals, reviews due
 ```
 
 `accept`, `close` and `decline` belong to the person named in the request. The command refuses them in a shell
@@ -183,6 +184,8 @@ labelled with those waves; with none it reads "unknown".
 
 How strict this is follows the scale of the project (`engagement.mjs rules`). To change a value, write it in
 `.emberdoor/engagement-rules.json`, for example `{ "intake": "require" }`. A key that nothing reads is an error.
+`overdueDays` has no default: until you set it, the sweep says that it cannot tell which hand-overs are overdue.
+It recognises a reply by who wrote after the question, from the time of the files, so a fresh clone can mislead it.
 
 ### Support dates
 
