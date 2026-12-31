@@ -8,6 +8,9 @@
 // The catalogue is { "connectors": [ { "id" } ] }: every tool it lists must be in the map.
 import { check, isText } from '../lib/inputs.mjs';
 
+// Words that say there is no way to delete.
+const NO_PATH = /^\s*(none|no|n\/?a|not available|nessuno|no path|tbd|todo|-|\?)\s*\.?\s*$/i;
+
 check(import.meta.url, {
   title: 'customer data map',
   values: ['map', 'catalogue'],
@@ -21,7 +24,7 @@ check(import.meta.url, {
   for (const t of map.tools) {
     for (const f of t?.fields ?? []) {
       if (typeof f?.personal !== 'boolean' || typeof f.systemOfRecord !== 'boolean') { found(`${t.id}.${f?.name}`, 'say "personal" and "systemOfRecord" as true or false'); continue; }
-      if (f.personal && (!isText(f.deletion) || f.deletion === 'none')) found(`${t.id}.${f.name}`, 'personal data with no deletion path');
+      if (f.personal && (!isText(f.deletion) || NO_PATH.test(f.deletion))) found(`${t.id}.${f.name}`, 'personal data with no deletion path');
       if (f.personal && /manual/i.test(f.deletion ?? '') && !isText(f.owner)) found(`${t.id}.${f.name}`, 'a manual deletion step needs an owner');
       if (f.systemOfRecord) records.set(f.name, [...(records.get(f.name) ?? []), t.id]);
     }
@@ -30,6 +33,7 @@ check(import.meta.url, {
   if (!args.catalogue) { missing('--catalogue', 'without a connector catalogue a tool left out of the map is not seen'); return; }
   const catalogue = json(args.catalogue);
   if (!catalogue) return;
+  if (!Array.isArray(catalogue.connectors) || !catalogue.connectors.length) { missing(args.catalogue, 'has no "connectors" list'); return; }
   const listed = new Set(map.tools.map((t) => t?.id));
-  for (const c of catalogue.connectors ?? []) if (!listed.has(c?.id)) found(c?.id, 'is in the connector catalogue and not in the map');
+  for (const c of catalogue.connectors) if (!listed.has(c?.id)) found(c?.id, 'is in the connector catalogue and not in the map');
 });

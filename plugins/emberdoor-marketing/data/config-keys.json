@@ -2,6 +2,7 @@
   "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
   "namespace": "marketing",
   "keys": {
+    "socialChannels": { "type": "array", "about": "The channels the word social covers in the asset rights register." },
     "limitMaxAgeDays": {
       "type": "number",
       "readBy": [

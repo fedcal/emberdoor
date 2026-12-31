@@ -63,12 +63,11 @@ export function check(moduleUrl, { title, notCovered, values = [], flags = [] },
 
 export { isDay };
 
-/** true, false or 'unknown': one fact of .emberdoor/compliance/profile.json. */
+/** true, false or 'unknown': one of the `facts` of .emberdoor/compliance/profile.json. */
 export function profileFact(root, fact) {
   let profile;
   try { profile = JSON.parse(fs.readFileSync(path.join(stateBase(root), 'compliance', 'profile.json'), 'utf8')); } catch { return 'unknown'; }
-  const [family, name] = fact.split('.');
-  const v = profile?.[fact] ?? profile?.[family]?.[name];
+  const v = profile?.facts?.[fact];
   return typeof v === 'boolean' ? v : 'unknown';
 }
 

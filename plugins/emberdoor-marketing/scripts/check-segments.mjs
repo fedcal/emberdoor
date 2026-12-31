@@ -21,9 +21,11 @@ check(import.meta.url, {
     const at = s?.id ?? '(no id)';
     if (!isText(s?.id) || !isText(s.rule)) found(at, 'needs an "id" and a selection "rule"');
     if (!isNumber(s?.size) || !isText(s.sizeSource) || !isDay(s.sizeOn)) found(at, 'the size needs a number, a source and a day');
-    if (s?.synthetic === true) found(at, 'the evidence is synthetic: this input cannot carry a grade');
+    if (![undefined, true, false].includes(s?.synthetic)) missing(at, `"synthetic" is ${JSON.stringify(s.synthetic)}: say true or false`);
+    else if (s?.synthetic === true) found(at, 'the evidence is synthetic: this input cannot carry a grade');
     else if (!/^[A-E]$/.test(s?.grade ?? '')) found(at, 'has no evidence grade from A to E');
-    if (s?.mailing !== true) continue;
+    if (typeof s?.mailing !== 'boolean') { missing(at, 'say "mailing" as true or false'); continue; }
+    if (!s.mailing) continue;
     if (eu === 'unknown') missing(at, 'is mailed, and the profile does not say whether markets.eu applies');
     else if (eu && !isText(s.consentBasis)) found(at, 'is mailed in the EU and records no consent basis');
   }

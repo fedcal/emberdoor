@@ -27,7 +27,7 @@ test('each of the five calendar checks finds its own defect', () => {
 
 test('no calendar, no columns or no limit is not measured', () => {
   is(check(null), 2);
-  is(check([row()], {}), 2, /channelLimits/);
+  is(check([row({ channel: 'blog' })], {}), 2, /channelLimits/);
   const dir = tmp();
   put(dir, 'content-calendar.csv', 'date\n2027-01-01\n');
   is(run('check-calendar.mjs', ['--root', dir]), 2, /no column/);

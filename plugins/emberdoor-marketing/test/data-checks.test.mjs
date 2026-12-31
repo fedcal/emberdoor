@@ -12,7 +12,7 @@ const project = (files, config = {}) => {
   return dir;
 };
 const is = (r, code, text) => { assert.equal(r.code, code, r.out + r.err); if (text) assert.match(r.out, text); };
-const eu = { '.emberdoor/compliance/profile.json': { 'markets.eu': true } };
+const eu = { '.emberdoor/compliance/profile.json': { schema: 'emberdoor-legal.profile', facts: { 'markets.eu': true } } };
 const registry = { '.emberdoor/registers/metric-registry.json': { rows: ['signups', 'm-spend', 'm-ctr', 'm-cpc', 'm-cpa'].map((id) => ({ id })) } };
 const table = (head, ...rows) => `${head}\n${rows.join('\n')}\n`;
 

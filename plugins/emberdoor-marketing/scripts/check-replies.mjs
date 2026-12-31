@@ -8,11 +8,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { check, isText } from '../lib/inputs.mjs';
+import { DATE, PERIOD, PRICE, STRONG_TERM, declaredVersion, withoutCode } from '../lib/statements.mjs';
 
 const CLAIMS = [
-  ['a price', /(?:[€$£]\s?\d|\d\s?(?:€|EUR\b|USD\b|GBP\b|euros?\b))/iu],
-  ['a refund term', /\b(refunds?|money[\s-]back|rimbors\w*|recesso)\b/iu],
-  ['a date', /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}[/.]\d{1,2}[/.]\d{2,4}\b|\b\d{1,2}(?:st|nd|rd|th)?\s+(?:january|february|march|april|may|june|july|august|september|october|november|december|gennaio|febbraio|marzo|aprile|maggio|giugno|luglio|agosto|settembre|ottobre|novembre|dicembre)\b/iu],
+  ['a price', (t) => PRICE.test(t)],
+  ['a refund term', (t) => STRONG_TERM.test(t)],
+  ['a period', (t) => PERIOD.test(t)],
+  ['a date', (t) => DATE.test(t)],
 ];
 
 check(import.meta.url, {
@@ -28,10 +30,16 @@ check(import.meta.url, {
     const at = d?.id ?? '(no id)';
     if (!isText(d?.text) || !isText(d.source)) { found(at, 'needs a "text" and a "source" ("none" when there is none)'); continue; }
     if (d.supportCase === true) note(`${at} is a support case: hand it to support`);
-    const stated = CLAIMS.filter(([, re]) => re.test(d.text)).map(([what]) => what);
+    const text = withoutCode(d.text);
+    const stated = CLAIMS.filter(([, states]) => states(text)).map(([what]) => what);
     if (d.source === 'none') { if (stated.length) found(at, `states ${stated.join(' and ')} with no source`); continue; }
     if (/^https?:\/\//i.test(d.source)) continue;
-    const file = d.source.replace(/@[\w.-]+$/, '');
-    if (!fs.existsSync(path.resolve(root, file))) found(at, `cites ${file}, which does not exist`);
+    const [, file, version] = /^(.*?)(?:@([\w.-]*\w))?$/u.exec(d.source);
+    let cited;
+    try { cited = fs.readFileSync(path.resolve(root, file), 'utf8'); } catch { found(at, `cites ${file}, which does not exist or cannot be read`); continue; }
+    const declared = declaredVersion(cited);
+    if (version === undefined) { if (declared !== undefined) found(at, `cites ${file} and no version; the file is at version ${declared}`); }
+    else if (declared === undefined) missing(at, `${file} has no "version:" line, so @${version} cannot be checked`);
+    else if (declared !== version) found(at, `cites ${file}@${version}, the file is at version ${declared}`);
   }
 });

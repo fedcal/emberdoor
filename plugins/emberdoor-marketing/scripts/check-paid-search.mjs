@@ -11,6 +11,14 @@ import path from 'node:path';
 import { check, pages } from '../lib/inputs.mjs';
 import { missingTags } from '../lib/utm.mjs';
 
+/** The same scheme and host, and the path or something under it. */
+function covers(allowed, url) {
+  let a;
+  try { a = new URL(allowed); } catch { return false; }
+  const under = a.pathname.replace(/\/?$/, '/');
+  return a.protocol === url.protocol && a.host === url.host && (url.pathname === a.pathname || url.pathname.startsWith(under));
+}
+
 check(import.meta.url, {
   title: 'paid search',
   values: ['export', 'site', 'media-plan'],
@@ -30,7 +38,7 @@ check(import.meta.url, {
     try { url = new URL(r.url); } catch { found(at, 'the destination is not an address'); continue; }
     const where = decodeURIComponent(url.pathname).replace(/^\/|\/$/g, '');
     const local = config.siteHosts?.includes(url.host) && [where, `${where}.html`, `${where ? `${where}/` : ''}index.html`].some((p) => built.has(p));
-    if (!local && !config.allowedDestinations?.some((a) => r.url.startsWith(a))) found(at, `${url.host}${url.pathname} is not in the built site or the allowed destinations`);
+    if (!local && !config.allowedDestinations?.some((a) => covers(a, url))) found(at, `${url.host}${url.pathname} is not in the built site or the allowed destinations`);
     const absent = missingTags(url);
     if (absent.length) found(at, `no ${absent.join(', ')}`);
     if (!planned.has(r.campaign)) found(at, 'the campaign has no row in the media plan');

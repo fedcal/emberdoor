@@ -26,6 +26,7 @@ check(import.meta.url, {
   }
   for (const f of report.figures) {
     if (!defined.has(f?.conversion)) found(f?.conversion, 'is cited and not defined');
+    if (!['count', 'return'].includes(f?.kind)) missing(f?.conversion, `the kind ${JSON.stringify(f?.kind)} is not "count" or "return"`);
     if (f?.kind === 'return' && (!isText(f.model) || !isText(String(f.window ?? '')))) found(f.conversion, 'a return figure names no attribution model and window');
   }
 });

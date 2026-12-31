@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { check, isText } from '../lib/inputs.mjs';
+import { keys, sources as codeOf } from '../lib/calls.mjs';
 
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*');
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).filter((e) => e.name !== 'node_modules' && !e.name.startsWith('.'))
@@ -33,14 +34,20 @@ check(import.meta.url, {
     if (!isText(e?.name) || !isText(e.consent) || !isText(e.owner)) found(e?.name, 'an event needs a name, a consent category and an owner');
     for (const p of e?.properties ?? []) if (personal.has(String(p).toLowerCase())) found(e.name, `the property ${p} is personal data`);
   }
-  const call = new RegExp(`(?:${calls.map(escape).join('|')})\\s*['"\`]([^'"\`]+)['"\`](?:\\s*,\\s*\\{([^{}]*)\\})?`, 'g');
+  const begins = calls.map((c) => `${/^[\w$]/.test(c) ? '(?<![\\w$])' : ''}${escape(c)}`);
+  const call = new RegExp(`(?:${begins.join('|')})\\s*['"\`]([^'"\`]+)['"\`](\\s*,\\s*(?=\\{))?`, 'g');
   const emitted = new Set();
   for (const file of sources) {
-    for (const [, name, body] of fs.readFileSync(file, 'utf8').matchAll(call)) {
-      emitted.add(name);
-      const at = `${path.relative(root, file)}: ${name}`;
-      if (!planned.has(name)) found(at, 'is emitted and not in the plan');
-      for (const [, key] of (body ?? '').matchAll(/(?:^|,)\s*['"]?([A-Za-z_]\w*)/g)) if (personal.has(key.toLowerCase())) found(at, `sends ${key}, which is personal data`);
+    for (const part of codeOf(file, fs.readFileSync(file, 'utf8'))) {
+      for (const match of part.code.matchAll(call)) {
+        const [whole, name, object] = match;
+        // A call written inside a string is text, not a call.
+        if (part.bare[match.index] !== part.code[match.index]) continue;
+        emitted.add(name);
+        const at = `${path.relative(root, file)}: ${name}`;
+        if (!planned.has(name)) found(at, 'is emitted and not in the plan');
+        if (object) for (const key of keys(part, match.index + whole.length)) if (personal.has(key.toLowerCase())) found(at, `sends ${key}, which is personal data`);
+      }
     }
   }
   for (const name of planned.keys()) if (!emitted.has(name)) found(name, 'is in the plan and never emitted');

@@ -25,6 +25,7 @@ check(import.meta.url, {
   const partners = new Map(doc.partners.map((p) => [p?.id, p]));
   for (const [i, r] of rows.entries()) {
     const at = `calendar row ${i + 2}`;
+    if (!['yes', 'no'].includes(r.sponsored.toLowerCase())) { missing(at, `"sponsored" is "${r.sponsored}": write yes or no`); continue; }
     const sponsored = r.sponsored.toLowerCase() === 'yes';
     const partner = partners.get(r.partner);
     if (sponsored && !partner) { found(at, 'is sponsored and resolves to no partner row'); continue; }
