@@ -9,8 +9,8 @@
 // hold change-impact.json (change-impact.v1). It chooses no price.
 import fs from 'node:fs';
 import path from 'node:path';
-import { startedDirectly } from '../lib/entry.mjs';
-import { finish, isFile, isObject, readJson } from '../lib/report.mjs';
+import { program } from '../lib/inputs.mjs';
+import { isFile, isObject, readJson } from '../lib/report.mjs';
 
 const BOUNDARY = 'Boundary: this checks how the options are recorded. It does not say a grade is fair, and it neither chooses nor sets a price.';
 
@@ -46,8 +46,10 @@ export function lint(dir) {
   return out;
 }
 
-if (startedDirectly(import.meta.url)) {
-  const [dir, ...rest] = process.argv.slice(2).filter((a) => a !== '--json');
-  const json = process.argv.includes('--json');
-  process.exitCode = finish(dir && !rest.length ? lint(path.resolve(dir)) : { findings: [], unmeasured: ['give one case folder'], checked: 0, boundary: BOUNDARY }, json);
-}
+program(import.meta.url, ['_'], BOUNDARY, (args, out) => {
+  if (!args._) { out.unmeasured.push('give one case folder'); return; }
+  const got = lint(path.resolve(args.root, args._));
+  out.findings.push(...got.findings);
+  out.unmeasured.push(...got.unmeasured);
+  out.checked = got.checked;
+});

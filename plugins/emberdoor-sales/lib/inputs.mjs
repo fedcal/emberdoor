@@ -55,6 +55,7 @@ export function program(moduleUrl, names, boundary, work) {
     const name = argv[i].startsWith('--') ? argv[i].slice(2) : null;
     if (name === 'json') args.json = true;
     else if (['root', ...names].includes(name) && argv[i + 1] !== undefined) args[name] = argv[(i += 1)];
+    else if (names.includes('_') && !name && !args._) args._ = argv[i];
     else out.unmeasured.push(`unknown argument ${argv[i]}`);
   }
   try {
