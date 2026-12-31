@@ -43,9 +43,9 @@ export const NO_CLOCK = `data:text/javascript,${encodeURIComponent('performance.
 let asked = 0;
 
 /** The answer to a command and the work it took: `took` ms of processor time, `clock` ms since the hook started, `steps`. */
-export async function askWithWork(command, { tool = 'Bash', load = [] } = {}) {
+export async function askWithWork(command, { tool = 'Bash', load = [], cwd = ROOT } = {}) {
   const file = path.join(ROOT, `docs/work-${asked += 1}`);
-  const said = await askHook('guard-bash.mjs', { tool_name: tool, tool_input: { command } }, ROOT, { flags: [...load, TELLS_WORK].flatMap((m) => ['--import', m]), env: { GATE_TEST_WORK: file } });
+  const said = await askHook('guard-bash.mjs', { tool_name: tool, tool_input: { command } }, cwd, { flags: [...load, TELLS_WORK].flatMap((m) => ['--import', m]), env: { GATE_TEST_WORK: file, CLAUDE_PROJECT_DIR: cwd } });
   return { said, ...JSON.parse(fs.readFileSync(file, 'utf8')) };
 }
 

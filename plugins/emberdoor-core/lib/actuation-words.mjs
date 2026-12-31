@@ -13,6 +13,7 @@
 import fs from 'node:fs';
 
 import { baseName, commandsOf, programAt } from './command-words.mjs';
+import { step } from './judge-budget.mjs';
 
 const FILE = new URL('../data/actuation-patterns.json', import.meta.url);
 let loaded;
@@ -45,19 +46,36 @@ function onlyPrints(program, all) {
 }
 const matches = (need, word) => (need === '*' ? true : need.endsWith('*') ? word.startsWith(need.slice(0, -1)) : word === need);
 
+const byProgram = (families) => { const out = new Map(); for (const f of families) for (const p of f.programs) out.set(p, [...(out.get(p) ?? []), f]); return out; };
+/** The families that count here, by the name of their programs. Made once for each of the two answers. */
+const ready = new Map();
+function familiesFor(declared) {
+  if (!ready.has(declared)) ready.set(declared, byProgram(actuationPatterns().families.filter((f) => declared || !f.declared)));
+  return ready.get(declared);
+}
+
 function inWords(words, families) {
-  const out = [];
-  for (let i = 0; i < words.length; i += 1) {
-    if (words[i].quoted && /\s/.test(words[i].text)) continue;
-    const name = baseName(words[i].text);
-    const rest = words.slice(i + 1).map((w) => w.text);
-    const hit = families.find((f) => f.programs.includes(name) && (!f.needs || rest.some((w) => f.needs.some((n) => matches(n, w)))));
-    if (hit && !out.some((o) => o.id === hit.id) && !onlyPrints(name, rest)) out.push({ id: hit.id, what: hit.what, program: name });
-  }
-  return out;
+  const found = new Map();
+  /** The last word that belongs to a family's commands: it counts for each program in front of it. */
+  const last = new Map();
+  const lastOf = (f) => {
+    if (!last.has(f)) { step(words.length * f.needs.length); last.set(f, words.findLastIndex((w) => f.needs.some((n) => matches(n, w.text)))); }
+    return last.get(f);
+  };
+  words.forEach((w, i) => {
+    if (w.quoted && /\s/.test(w.text)) return;
+    const name = baseName(w.text);
+    const hit = families.get(name)?.find((f) => !f.needs || lastOf(f) > i);
+    if (!hit || found.has(hit.id)) return;
+    step(words.length - i);
+    if (!onlyPrints(name, words.slice(i + 1).map((x) => x.text))) found.set(hit.id, { id: hit.id, what: hit.what, program: name });
+  });
+  return [...found.values()];
 }
 
 function ownIn(words, own) {
+  if (!own.length) return null;
+  step(words.length * own.length);
   const text = ` ${words.map((w) => w.text).join(' ')} `;
   const hit = own.find((phrase) => text.includes(` ${phrase.trim()} `) || words.some((w) => baseName(w.text) === phrase.trim().toLowerCase()));
   return hit ? { id: 'own-command', what: 'is on the list of this project (industry.actuationCommands)', program: hit.trim() } : null;
@@ -78,14 +96,15 @@ function unknownIn(words, declared, { telling, what }) {
 
 const COPIES = new Set(['cp', 'mv', 'rsync', 'install', 'ditto', 'dd', 'tee', 'copy', 'xcopy']);
 export function actuationsIn(text, { declared = false, own = [] } = {}) {
-  const { families, devices, openers, copies, unknown } = actuationPatterns();
-  const active = families.filter((f) => declared || !f.declared);
+  const { devices, openers, copies, unknown } = actuationPatterns();
+  const active = familiesFor(declared);
   const device = new RegExp(devices.pattern);
   const opened = new RegExp(openers.pattern);
   const mounted = new RegExp(copies.pattern);
   const toDevice = (file) => (device.test(file) ? { id: devices.id, what: devices.what, program: file } : null);
   const toDrive = (list) => (list.some((w) => /\.uf2$/i.test(w)) && list.some((w) => mounted.test(w)) ? { id: copies.id, what: copies.what, program: list.find((w) => /\.uf2$/i.test(w)) } : null);
   return commandsOf(text).flatMap(({ words: all, writes }) => {
+    step(all.length + writes.length);
     const words = all.slice(programAt(all));
     const texts = words.map((w) => w.text);
     const program = baseName(texts[0] ?? '');
@@ -102,6 +121,7 @@ export const actuationIn = (text, options) => actuationsIn(text, options)[0] ?? 
 /** [{ command, setting }]: `emberdoor robotics simulate` starts the command of robotics.simulation.command, and so on. */
 export function settingsStartedBy(text) {
   return commandsOf(text).flatMap(({ words }) => {
+    step(words.length);
     const first = baseName(words[programAt(words)]?.text ?? '');
     const at = words.findIndex((w) => /^emberdoor(?:\.mjs)?$/.test(baseName(w.text)));
     const rest = at === -1 || (first !== 'emberdoor' && ONLY_NAMES.has(first)) ? [] : words.slice(at + 1).map((w) => w.text).filter((w) => !w.startsWith('-'));

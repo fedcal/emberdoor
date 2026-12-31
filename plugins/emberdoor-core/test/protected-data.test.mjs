@@ -106,6 +106,18 @@ describe('the start of a session', () => {
 
 describe('shell commands', () => {
   test('every way of the corpus to print a declared file is seen', () => assert.deepEqual(READS.filter((c) => !inCommand(c)), []));
+  test('quotes with a dollar are read, with their escapes', () => {
+    const forms = ["cat $'data/patients/list.csv'", 'cat $"data/patients/list.csv"', "cat $'data/patients/\\x6cist.csv'", "cat $'data/patients/\\154ist.csv'", "cat $'data/patients/\\u006cist.csv'", "cat da$'ta/pat'ients/list.csv",
+      "cat < $'data/patients/list.csv'", "grep -r x $'data'", "F=$'data/patients/list.csv'; cat $F", "cd $'data/patients' && cat list.csv", `bash -c "cat \\$'data/patients/list.csv'"`, "git show $'HEAD:data/patients/list.csv'"];
+    assert.deepEqual(forms.filter((c) => !inCommand(c)), []);
+  });
+  test('a pattern or an expansion that can be a declared file is refused', () => {
+    const forms = ['cat data/patients/[l].csv', 'cat data/patients/[!x]ist.csv', 'cat data/[p]atients/list.csv', 'cat {data/patients/*,x}', 'cat **/list.csv', 'cat ${F:-data/patients/list.csv}', 'cat < ${F-data/patients/list.csv}', 'cat ${A:-${B:-data/patients/list.csv}}',
+      'cat data/$F/list.csv', 'cat "$PWD/data/patients/list.csv"', 'cat $(pwd)/data/patients/list.csv', 'cat "$ROOT/data/patients/list.csv"', `cat ${root}/data/pat*/list.csv`, `for f in ${Array.from({ length: 60 }, (_, i) => `src/${i}.js`).join(' ')} data/patients/list.csv; do cat $f; done`, 'A=data; B=$A/patients; C=$B/list.csv; cat $C'];
+    assert.deepEqual(forms.filter((c) => !inCommand(c)), []);
+    const others = ['cat src/[p]atients.js', 'cat ${F:-src/patients.js}', 'cat $F', 'cat src/$F', 'cat "$DIR/src/patients.js"', 'cat "$OUT/list.csv"', "grep -n 'a[0-9]*' src/patients.js", "awk '{print $1}' src/patients.js", 'cat data/R*', 'cat src/{patients,b}.js', "cat $'src/patients.js'"];
+    assert.deepEqual(others.filter((c) => inCommand(c)), []);
+  });
   test('and what only looks like one is not', () => assert.deepEqual(NOT_READS.filter((c) => inCommand(c)), []));
   test('git: a change or a commit that holds a declared file is not printed, any other is', () => {
     const git = (...a) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.org', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a], { cwd: root, stdio: ['ignore', 'pipe', 'ignore'] });

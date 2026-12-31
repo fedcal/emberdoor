@@ -19,15 +19,16 @@ import path from 'node:path';
 import { globToRegExp, matchFiles } from './check-kinds.mjs';
 import { baseName, commandsOf, programAt } from './command-words.mjs';
 import { config } from './emberdoor.mjs';
+import { step, stepDisk } from './judge-budget.mjs';
 import { gitPrints } from './protected-git.mjs';
 import { gitParts, toPosix } from './switchboard-write.mjs';
 import { readPlain } from './safe-write.mjs';
 import { stateBases } from './state-folders.mjs';
+import { fold, isOpen, partsOf, patternsOf, reaches } from './word-places.mjs';
 import { shown } from './write-rules.mjs';
 
 const WILD = /[*?{[]/;
 const posix = (p) => p.replace(/\\/g, '/');
-const fold = (s) => s.normalize('NFC').toLowerCase();
 
 /** A folder stands for all that is in it; `./` and a final `/` change nothing. */
 function globsOf(declared) {
@@ -59,6 +60,7 @@ export function protectedSets(policy) {
 
 /** The path as given and the one the disk opens, so that a link does not lead around the rule. */
 function spellings(file) {
+  stepDisk();
   const out = [path.resolve(file)];
   try { out.push(fs.realpathSync(file)); } catch { /* not there yet, or not readable: the name is judged */ }
   return [...new Set(out)];
@@ -86,7 +88,28 @@ export function protectedFile(file, sets) {
   return null;
 }
 
-const filesOf = (root, globs) => globs.flatMap((g) => { const m = matchFiles(root, g); return m.overflow ? [null] : m.files; });
+/** The files of a declared path, null among them when there are too many to list. Read once for each judgement. */
+function filesOf(root, p) {
+  p.read ??= new Map();
+  if (!p.read.has(root)) { stepDisk(); p.read.set(root, p.globs.flatMap((g) => { const m = matchFiles(root, g); return m.overflow ? [null] : m.files; })); }
+  const files = p.read.get(root);
+  step(files.length);
+  return files;
+}
+/** The fixed beginning of a declared path, up to its first wildcard, as parts. */
+const fixedParts = (p) => { const all = p.globs[0].split('/').filter(Boolean); const wild = all.findIndex((s) => WILD.test(s)); return wild === -1 ? all : all.slice(0, wild); };
+/** The names of a declared path for lib/word-places.mjs: its files and the folders above them. */
+function placesOf(root, p) {
+  p.places ??= new Map();
+  if (!p.places.has(root)) {
+    const files = path.isAbsolute(p.declared) ? [null] : filesOf(root, p);
+    const open = files.includes(null);
+    const names = new Set();
+    for (const f of open ? [fixedParts(p).join('/')] : files) { const parts = partsOf(f); step(parts.length); parts.forEach((_, i) => names.add(parts.slice(0, i + 1).join('/'))); }
+    p.places.set(root, { names: [...names], open });
+  }
+  return p.places.get(root);
+}
 /** Is there a declared file below `dir`, with a name that `accepts` takes? A tree too large to walk counts as yes: the caller cannot tell. */
 export function protectedUnder(dir, sets, accepts = () => true) {
   const top = realRoot(path.resolve(dir));
@@ -94,9 +117,9 @@ export function protectedUnder(dir, sets, accepts = () => true) {
     const base = realRoot(root);
     for (const p of paths) {
       if (path.isAbsolute(p.declared)) { if (within(top, p.declared)) return p.declared; continue; }
-      const prefix = path.join(base, p.globs[0].split('/').filter((_, i, a) => !a.slice(0, i + 1).some((s) => WILD.test(s))).join('/'));
+      const prefix = path.join(base, ...fixedParts(p));
       if (within(top, prefix) === null && within(prefix, top) === null) continue;
-      if (filesOf(base, p.globs).some((f) => f === null || (accepts(f) && within(top, path.join(base, f)) !== null))) return p.declared;
+      if (filesOf(base, p).some((f) => f === null || (accepts(f) && within(top, path.join(base, f)) !== null))) return p.declared;
     }
   }
   return null;
@@ -119,19 +142,20 @@ function candidates(word) {
   return [...new Set(first.flatMap((w) => [w, w.replace(/^[@<]/, '')]))].filter(Boolean);
 }
 
+/** No system opens a longer name. */
+const LONGEST = 4096;
 function wordHit(word, cwd, sets) {
   for (const c of candidates(word)) {
-    if (c.length > 2000) continue;
-    const abs = path.resolve(cwd, home(c));
-    if (!WILD.test(c)) { const hit = protectedFile(abs, sets); if (hit) return hit; continue; }
-    let re;
-    try { re = globToRegExp(fold(posix(abs))); } catch { continue; }
-    for (const { root, paths } of sets) for (const p of paths) {
-      if (path.isAbsolute(p.declared)) continue;
+    step(c.length);
+    if (c.length > LONGEST) continue;
+    // As it is written, first: a file can have a `[` in its name, and all that is below a declared folder is declared.
+    const hit = protectedFile(path.resolve(cwd, home(c)), sets);
+    if (hit) return hit;
+    if (!isOpen(c)) continue;
+    for (const pattern of patternsOf(home(c), cwd)) for (const { root, paths } of sets) for (const p of paths) {
       const base = realRoot(root);
-      const files = filesOf(base, p.globs);
-      const parts = (f) => f.split('/').map((_, i, a) => a.slice(0, i + 1).join('/'));
-      if (files.some((f) => f === null || parts(f).some((x) => [root, base].some((r) => re.test(fold(posix(path.join(r, x)))))))) return p.declared;
+      const places = placesOf(base, p);
+      if ((path.isAbsolute(p.declared) ? [''] : [...new Set([root, base])]).some((r) => reaches(pattern, partsOf(r), places))) return p.declared;
     }
   }
   return null;
@@ -145,12 +169,15 @@ const searched = (words, sets) => (words.some(LEAVES_OUT) ? sets.map((s) => ({ .
 
 export function protectedInCommand({ texts, cwd, sets }) {
   if (!sets.length) return null;
+  const starts = prefixes(sets);
   for (const text of texts) {
     let here = cwd;
-    for (const { words: list, reads } of commandsOf(text)) {
+    const commands = commandsOf(text);
+    for (const { words: list, reads } of commands) {
+      step(list.length + reads.length);
       const words = list.slice(programAt(list)).map((w) => w.text);
       const name = baseName(words[0] ?? '');
-      if ((name === 'cd' || name === 'pushd') && words[1]) { here = path.resolve(here, home(words[1])); continue; }
+      if ((name === 'cd' || name === 'pushd') && words[1]) { step(here.length); here = path.resolve(here, home(words[1])); continue; }
       const read = reads.map((r) => wordHit(r, here, sets)).find(Boolean);
       if (read) return { declared: read, name };
       const { args, at } = name === 'git' ? gitCall(words.slice(1), here) : { args: words.slice(1), at: here };
@@ -159,12 +186,12 @@ export function protectedInCommand({ texts, cwd, sets }) {
       // `git -C data show HEAD:data/a.csv`: a path after a commit starts at the top of the repository.
       const hit = args.map((w) => wordHit(w, at, sets) ?? (at === here ? null : wordHit(w, here, sets))).find(Boolean);
       if (hit) return { declared: hit, name };
-      const inText = list.filter((w) => w.quoted && /[\s(]/.test(w.text)).flatMap((w) => prefixes(sets).filter((p) => w.text.includes(p.start)))[0];
+      const inText = list.filter((w) => w.quoted && /[\s(]/.test(w.text)).flatMap((w) => { step(w.text.length * starts.length); return starts.filter((p) => w.text.includes(p.start)); })[0];
       if (inText && !['git', 'gh'].includes(name)) return { declared: inText.declared, name };
       const through = searchesThrough(name, args, at, sets) ?? (name === 'git' ? gitPrints(args, at, (file) => protectedFile(file, sets)) : null);
       if (through) return { declared: through, name };
     }
-    const handed = handedOn(text, cwd, sets);
+    const handed = handedOn(commands, cwd, sets);
     if (handed) return handed;
   }
   return null;
@@ -180,8 +207,8 @@ const STARTS = /^(?:-(?:exec|execdir|ok|okdir|x|X)|--exec(?:-batch)?)$/;
 const FEEDS = new Set(['xargs', 'gxargs', 'parallel']);
 const GIVEN = /^\s+$|\s$|\$\{?\w/;
 /** A search that prints names, and a program of the same line that opens the names it is given: `find … | xargs head`. */
-function handedOn(text, cwd, sets) {
-  const commands = commandsOf(text).map(({ words }) => { const w = words.slice(programAt(words)).map((x) => x.text); return { name: baseName(w[0] ?? ''), args: w.slice(1) }; });
+function handedOn(read, cwd, sets) {
+  const commands = read.map(({ words }) => { const w = words.slice(programAt(words)).map((x) => x.text); return { name: baseName(w[0] ?? ''), args: w.slice(1) }; });
   const opens = commands.some(({ name, args }) => {
     if (FEEDS.has(name)) { const inner = args.findIndex((a, i) => !a.startsWith('-') && !/^-[nPLIsdE]$/.test(args[i - 1] ?? '')); return inner !== -1 && !NO_CONTENT.has(baseName(args[inner])); }
     return !NO_CONTENT.has(name) && !LISTS.has(name) && !['read', 'for', 'git'].includes(name) && !/^\w+=/.test(name) && args.some((a) => GIVEN.test(a));
@@ -189,7 +216,8 @@ function handedOn(text, cwd, sets) {
   if (!opens) return null;
   let here = cwd;
   for (const { name, args } of commands) {
-    if ((name === 'cd' || name === 'pushd') && args[0]) { here = path.resolve(here, home(args[0])); continue; }
+    step(args.length);
+    if ((name === 'cd' || name === 'pushd') && args[0]) { step(here.length); here = path.resolve(here, home(args[0])); continue; }
     if (!(LISTS.has(name) && LISTS.get(name)(args))) continue;
     const wanted = args.filter((_, i) => /^-i?name$/.test(args[i - 1] ?? '')).map((g) => { try { return globToRegExp(fold(g)); } catch { return null; } });
     const accepts = (f) => !wanted.length || wanted.some((re) => !re || re.test(fold(f.split('/').at(-1))));

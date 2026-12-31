@@ -7,8 +7,11 @@
  *
  * It reads quotes, escapes, comments and redirections, and runs nothing. A variable that gets its value in the same
  * line (`D=data; cat $D/a`, `for f in a b; do cat $f; done`) is replaced by it; any other stays as it is written.
+ * A command whose variables take more than MAX_COPIES combinations of values is read with each value once, not with
+ * each combination. Every loop is linear in the text it reads and counted (lib/judge-budget.mjs).
  */
 import { step } from './judge-budget.mjs';
+import { decodeAnsiC } from './switchboard-write.mjs';
 
 const MAX_DEPTH = 4;
 /** Programs whose quoted argument is a command line of its own. `sudo` and `docker exec` are not: they start one program. */
@@ -44,8 +47,14 @@ function split(text) {
   };
   let i = 0;
   while (i < text.length) {
+    // `$'west'` and `$"west"` are quotes too, the first with escapes: `$'\x77est'`.
+    if (text[i] === '$' && text[i + 1] === '"') i += 1;
     const c = text[i];
-    if (c === "'") {
+    if (c === '$' && text[i + 1] === "'") {
+      let end = i + 2;
+      while (end < text.length && text[end] !== "'") end += text[end] === '\\' ? 2 : 1;
+      add(decodeAnsiC(text.slice(i + 2, end))); quoted = true; i = end + 1;
+    } else if (c === "'") {
       const end = text.indexOf("'", i + 1);
       const stop = end === -1 ? text.length : end;
       add(text.slice(i + 1, stop)); quoted = true; i = stop + 1;
@@ -81,32 +90,63 @@ export function programAt(words) {
   return i;
 }
 
-const MAX_VALUES = 20;
-/** { NAME: [values] } of the assignments and the `for` loops of the line. */
+const MAX_COPIES = 400;
+/** { NAME: Set of values } of the assignments and the `for` loops of the line. */
 function valuesIn(commands) {
   const values = new Map();
-  const add = (name, value) => { const list = values.get(name) ?? []; if (list.length < MAX_VALUES && !list.includes(value)) values.set(name, [...list, value]); };
+  const add = (name, value) => { const known = values.get(name); if (known) known.add(value); else values.set(name, new Set([value])); };
   for (const { words } of commands) {
+    step(words.length);
     const at = /^(?:export|declare|local|readonly|typeset)$/.test(words[0]?.text) ? 1 : 0;
-    for (const w of words.slice(at)) { const m = /^(\w+)=(.*)$/s.exec(w.text); if (m) add(m[1], m[2]); else if (!at || !w.text.startsWith('-')) break; }
-    const loop = words[0]?.text === 'for' && words[2]?.text === 'in';
-    if (loop) for (const w of words.slice(3)) add(words[1].text, w.text);
+    for (let i = at; i < words.length; i += 1) { const m = /^(\w+)=(.*)$/s.exec(words[i].text); if (m) add(m[1], m[2]); else if (!at || !words[i].text.startsWith('-')) break; }
+    if (words[0]?.text === 'for' && words[2]?.text === 'in') for (let i = 3; i < words.length; i += 1) add(words[1].text, words[i].text);
   }
   return values;
 }
 
+const NAMED = /\$(?:(\w+)|\{(\w+)\})/g;
+/** One choice of a value for each variable that `texts` name, after the other: every combination, or each value once. */
+function choices(texts, values) {
+  const names = new Set();
+  for (const t of texts) { step(t.length); if (t.includes('$')) for (const [, a, b] of t.matchAll(NAMED)) if (values.has(a ?? b)) names.add(a ?? b); }
+  if (!names.size) return [];
+  const lists = [...names].map((name) => ({ name, list: values.get(name) }));
+  const all = lists.reduce((n, { list }) => Math.min(n * list.length, MAX_COPIES + 1), 1);
+  const count = all <= MAX_COPIES ? all : lists.reduce((n, { list }) => Math.max(n, list.length), 0);
+  return Array.from({ length: count }, (_, copy) => {
+    step(lists.length);
+    let turn = copy;
+    return new Map(lists.map(({ name, list }) => { const value = list[turn % list.length]; if (all <= MAX_COPIES) turn = Math.floor(turn / list.length); return [name, value]; }));
+  });
+}
+const put = (text, chosen) => { step(text.length + 1); return text.includes('$') ? text.replace(NAMED, (whole, a, b) => { const value = chosen.get(a ?? b); if (value === undefined) return whole; step(value.length); return value; }) : text; };
+/** A word without quotes is split where the value has spaces, and one that comes out empty is no word. */
+function putWord(w, chosen) {
+  const text = put(w.text, chosen);
+  if (text === w.text || w.quoted) return [{ ...w, text }];
+  return text.trim() ? text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, quoted: false })) : [{ text: ' ', quoted: false }];
+}
+
 /** The commands with the values of the line in place of its variables: one command for each value a variable takes. */
 function withValues(commands) {
-  const values = valuesIn(commands);
-  if (!values.size) return commands;
-  const used = (c) => [...values.keys()].filter((n) => [...c.words.map((w) => w.text), ...c.writes, ...c.reads].some((t) => new RegExp(`\\$(?:${n}\\b|\\{${n}\\})`).test(t)));
-  const put = (t, n, v) => t.replace(new RegExp(`\\$(?:${n}\\b|\\{${n}\\})`, 'g'), () => v);
-  const words = (w, n, v) => { const text = put(w.text, n, v); return text === w.text || w.quoted ? [{ ...w, text }] : text.trim() ? text.split(/\s+/).filter(Boolean).map((t) => ({ text: t, quoted: false })) : [{ text: ' ', quoted: false }]; };
-  const each = (c, names) => names.reduce((list, n) => list.flatMap((x) => values.get(n).map((v) => ({ words: x.words.flatMap((w) => words(w, n, v)), writes: x.writes.map((t) => put(t, n, v)), reads: x.reads.map((t) => put(t, n, v)) }))).slice(0, MAX_VALUES), [c]);
-  // Twice: a value can name another variable of the line.
-  return commands.flatMap((c) => each(c, used(c))).flatMap((c) => each(c, used(c)));
+  const raw = valuesIn(commands);
+  if (!raw.size) return commands;
+  const lists = new Map([...raw].map(([name, set]) => [name, [...set]]));
+  // A value can name another variable of the line, and that one a third.
+  const values = new Map([...lists].map(([name, list]) => {
+    const seen = new Set();
+    for (const v of list) {
+      const chosen = seen.size < MAX_COPIES ? choices([v], lists) : [];
+      if (chosen.length) for (const c of chosen) seen.add(put(v, c)); else seen.add(v);
+    }
+    return [name, [...seen]];
+  }));
+  return commands.flatMap((c) => {
+    const chosen = choices([...c.words.map((w) => w.text), ...c.writes, ...c.reads], values);
+    return chosen.length ? chosen.map((x) => ({ words: c.words.flatMap((w) => putWord(w, x)), writes: c.writes.map((t) => put(t, x)), reads: c.reads.map((t) => put(t, x)) })) : [c];
+  });
 }
-export const commandsOf = (text) => { const all = commandsIn(text); step(all.length); return withValues(all); };
+export const commandsOf = (text) => withValues(commandsIn(text));
 
 function commandsIn(text, depth = 0) {
   step(text.length);

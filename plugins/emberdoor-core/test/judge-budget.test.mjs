@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { DISK_MS, MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stepDisk, stopBudget } from '../lib/judge-budget.mjs';
+import { DISK_MS, MAX_MS, MAX_STEPS, refuseTooLarge, startBudget, step, stepDisk, stepsUsed as stepsUsedNow, stopBudget } from '../lib/judge-budget.mjs';
 import * as call from '../lib/decide-call.mjs';
 import { queue } from '../lib/decisions.mjs';
 import { ON, cleanUp, project } from './helpers/decision-project.mjs';
@@ -16,7 +16,10 @@ import { judgeShellWrites } from '../lib/shell-writes.mjs';
 import { tokenize } from '../lib/switchboard-write.mjs';
 import { valuesOf } from '../lib/shell-values.mjs';
 import { NO_CLOCK, ROOT, STATE, askHook, askInTime, askWithWork, failing } from './shell-gate-fixture.mjs';
-import { bashShapes, many, pwshShapes } from './large-command-shapes.mjs';
+import { actuationsIn, settingsStartedBy } from '../lib/actuation-words.mjs';
+import { protectedInCommand, protectedSets } from '../lib/protected-data.mjs';
+import { isRelease } from '../lib/release-decisions.mjs';
+import { bashShapes, many, pwshShapes, wordShapes } from './large-command-shapes.mjs';
 
 after(cleanUp);
 const WRITE = `echo x > ${STATE}/config.json`;
@@ -35,6 +38,51 @@ describe('each loop that grows with the command', () => {
       });
     }
   }
+});
+
+describe('the rules that read programs and words', () => {
+  const data = fs.mkdtempSync(path.join(ROOT, 'data-'));
+  fs.mkdirSync(path.join(data, 'patients')); fs.mkdirSync(path.join(data, STATE)); fs.mkdirSync(path.join(data, '.git'));
+  fs.writeFileSync(path.join(data, 'patients', 'a.csv'), 'x');
+  fs.writeFileSync(path.join(data, STATE, 'config.json'), JSON.stringify({ industry: { protectedDataPaths: ['patients'] } }));
+  const judges = {
+    'commands that reach a machine': (t) => actuationsIn(t, { declared: true, own: ['move arm'] }),
+    'commands of a setting': (t) => settingsStartedBy(t),
+    'releases': (t) => isRelease(t),
+    'declared data': (t) => protectedInCommand({ texts: [t], cwd: data, sets: protectedSets({ root: data, chain: [data] }) }),
+  };
+  /** The least processor time of a few turns, in ms: what the machine does beside it only adds. */
+  const cost = (work) => Math.min(...[1, 2, 3].map(() => { const at = process.cpuUsage(); work(); const { user, system } = process.cpuUsage(at); return (user + system) / 1000; }));
+  const [SMALL, TIMES] = [4_000, 8];
+  for (const [rule, judge] of Object.entries(judges)) {
+    test(`${rule}: a command ${TIMES} times as long takes about ${TIMES} times the work`, () => {
+      const small = wordShapes(SMALL);
+      const wrong = [];
+      for (const [name, large] of Object.entries(wordShapes(SMALL * TIMES))) {
+        const [a, b] = [cost(() => judge(small[name])), cost(() => judge(large))];
+        if (b > Math.max(a, 2) * TIMES * 3) wrong.push(`${name}: ${a.toFixed(1)} ms, then ${b.toFixed(1)} ms`);
+      }
+      assert.deepEqual(wrong, []);
+    });
+  }
+  test('every one of these loops is counted', () => {
+    try {
+      for (const [rule, judge] of Object.entries(judges)) for (const [name, text] of Object.entries(wordShapes(30_000))) {
+        startBudget(() => {}, { now: () => 0 });
+        judge(text);
+        assert.ok(stepsUsedNow() >= text.length, `${rule}, ${name}: ${stepsUsedNow()} steps for ${text.length} characters`);
+      }
+    } finally { stopBudget(); }
+  });
+  test('a machine command, a settings write and a declared file behind a long command are still answered, in time', async () => {
+    for (const [name, long] of Object.entries({ ...wordShapes(30_000), 'folders, one in the other': many('cd d#;', 97_000), 'one program many times, only printing': `${many('make ', 60_000)}--help flash`, 'programs that start another': many('npx ', 97_000), 'questions to git': many('git show;git show a#;', 12_000) })) {
+      await Promise.all([[ROOT, 'west flash', /physical-actuation|config-write|too large to judge/], [data, 'cat patients/a.csv', /protected-data-path|too large to judge/], [data, WRITE, /config-write|too large to judge/]].map(async ([cwd, last, answer]) => {
+        const { said, took } = await askWithWork(`${long}\n${last}`, { cwd });
+        assert.match(said, answer, `${name}, then ${last}`);
+        assert.ok(took <= LIMIT, `${name}, then ${last}: ${Math.round(took)} ms`);
+      }));
+    }
+  });
 });
 
 describe('the steps end a judgement, not the clock', () => {

@@ -10,9 +10,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { stepDisk } from './judge-budget.mjs';
 import { runGit } from './safe-git.mjs';
 
 const TIMEOUT_MS = 2000;
+/** A start of git counts as this many questions to the disk; the clock is asked before each. */
+const GIT_READS = 50;
 /** With one of these the command prints names or counts. */
 const NAMES_ONLY = /^(?:--(?:stat|name-only|name-status|shortstat|numstat|dirstat|summary|raw|no-patch|quiet|check)(?:=.*)?|-s)$/;
 const PATCH = /^(?:-p|-u|--patch|--patch-with-stat|-c|--cc|-U\d+|--unified(?:=.*)?|-G.*|-L.*)$/;
@@ -55,7 +58,7 @@ export function gitPrints(all, cwd, declaredOf) {
   // `show HEAD:file` names its file, and the caller judged it by that name.
   const revisions = words.filter((w) => !isPath(w) && !w.includes(':'));
   if (!revisions.length && words.some((w) => w.includes(':'))) return null;
-  const git = (a) => runGit(cwd, a, { timeoutMs: TIMEOUT_MS, maxBuffer: 20_000_000 });
+  const git = (a) => { stepDisk(GIT_READS); return runGit(cwd, a, { timeoutMs: TIMEOUT_MS, maxBuffer: 20_000_000 }); };
   let files;
   let top;
   try {

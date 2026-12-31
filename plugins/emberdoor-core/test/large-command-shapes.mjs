@@ -121,6 +121,32 @@ export const bashShapes = (write) => Object.fromEntries(Object.entries({
   'secrets': many('echo AKIA# > a; '),
 }).map(([name, command]) => [name, `${command}\n${write}`]));
 
+/** Loops of the rules that read a command as programs and words (lib/command-words.mjs), each up to `size` characters. */
+export const wordShapes = (size = SIZE) => ({
+  'words': many('rm ', size),
+  'words that differ': `echo ${many('a# ', size)}`,
+  'values, not used': many('a#=1;', size),
+  'values, used': many('a#=1;echo $a#;', size),
+  'values, used by one command': `${many('a#=1;', size / 2)}echo ${many('$a# ', size / 2)}`,
+  'values, one from the other': many('a#=$b#;b#=$c#;', size),
+  'values of one name': many('a=f#;', size),
+  'values of one name, used': `${many('a=f#;', size)}cat $a`,
+  'values on one line': `${many('a#=1 ', size)}rm`,
+  'a loop over many names': `for a in ${many('f# ', size)}; do cat $a; done`,
+  'quotes after a dollar': many("$'a\\x41' $\"b\" ", size),
+  'commands': many('a#;', size),
+  'groups': many('{ a#; };', size),
+  'substitutions': many('$(a#) ', size),
+  'shells': many("sh -c 'a #';", size),
+  'redirections': many('a >f# <g#;', size),
+  'folders': many('cd d#;cd ..;', size),
+  'patterns': `cat ${many('*a#* ', size)}`,
+  'stars of one pattern': `cat ${many('*a', Math.min(size, 4000))}`,
+  'values not known': `cat ${many('$x/b/c# ', size)}`,
+  'lists': `cat ${many('{a,b}# ', size)}`,
+  'searches': many('find . -name a#;', size),
+});
+
 export const pwshShapes = (write) => Object.fromEntries(Object.entries({
   'statements': many('a#; '),
   'strings': many('"a#" '),

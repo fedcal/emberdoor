@@ -11,6 +11,7 @@ import { baseName, commandsOf, programAt } from './command-words.mjs';
 import { config } from './emberdoor.mjs';
 import { chosenPacks, the } from './industry.mjs';
 import { openDecisions } from './industry-packs.mjs';
+import { step } from './judge-budget.mjs';
 import { stateName } from './state-folders.mjs';
 
 const PUBLISH = { npm: ['publish', 'version'], pnpm: ['publish', 'version'], yarn: ['publish', 'version'], bun: ['publish'], cargo: ['publish', 'release'], twine: ['upload'], poetry: ['publish'], uv: ['publish'], flit: ['publish'], hatch: ['publish'], gem: ['push'], docker: ['push'], podman: ['push'], helm: ['push'], mvn: ['deploy', 'release:perform', 'release:prepare'], mvnw: ['deploy', 'release:perform', 'release:prepare'], gradle: ['publish', 'publishToMavenCentral', 'publishAllPublicationsToMavenCentralRepository'], gradlew: ['publish', 'publishToMavenCentral'], goreleaser: ['release'], vsce: ['publish'], eas: ['submit', 'update'], fastlane: ['release', 'deliver', 'supply', 'pilot', 'upload_to_app_store', 'upload_to_play_store'], dotnet: ['push'], nuget: ['push'], gh: ['release'], glab: ['release'] };
@@ -25,6 +26,7 @@ const SCRIPTS = new Set(['make', 'gmake', 'just', 'task', 'pnpm', 'yarn', 'invok
 const OWN_SCRIPT = /^(?:release|publish)(?::[\w-]+)?$/;
 
 function publishes(words) {
+  step(words.length);
   const name = baseName(words[0] ?? '');
   const args = words.slice(1);
   if (args.some((a) => DRY.has(a))) return false;

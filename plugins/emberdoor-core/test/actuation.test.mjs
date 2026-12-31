@@ -48,6 +48,15 @@ describe('the corpus', () => {
     const seen = new Set([...corpus.asked, ...corpus.declared].map((c) => actuationIn(c, { declared: true })?.id));
     assert.deepEqual(actuationPatterns().families.map((f) => f.id).filter((id) => !seen.has(id) && id !== 'cargo-probe'), []);
   });
+  test('quotes with a dollar are read, with their escapes', () => {
+    const forms = ["$'west' flash", "west $'flash'", 'west $"flash"', '$"west" flash', "$'\\x77est' flash", "$'esptool.py' write_flash 0 a.bin", "echo 1 > $'/dev/ttyUSB0'", 'echo 1 > $"/dev/ttyUSB0"', "bash -c $'west flash'", "A=$'west'; $A flash"];
+    assert.deepEqual(forms.filter((c) => !actuationIn(c)), []);
+    assert.equal(actuationIn("echo $'west flash'"), null);
+  });
+  test('a program that only prints does not hide the same one after it', () => {
+    assert.equal(actuationIn('west flash && west --help')?.id, 'west');
+    assert.equal(actuationIn('west --help flash'), null);
+  });
   test('the broad words are asked only in a project that declared a machine', () => {
     assert.deepEqual(corpus.declared.filter((c) => actuationIn(c)), []);
     assert.deepEqual(corpus.declared.filter((c) => !actuationIn(c, { declared: true })), []);

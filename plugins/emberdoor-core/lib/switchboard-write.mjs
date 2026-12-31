@@ -112,7 +112,7 @@ export const quoteReadings = (cmd) => (/\\["\\$`\n]/.test(String(cmd)) ? [{ dqEs
 const GLUED = (cmd, at) => /^[^\s;|&()<>$`'"\\]*[$`'"\\]?/.exec(cmd.slice(at, at + 256))[0].replace(/[$`'"\\]$/, SUBST);
 
 /** Decode the body of an ANSI-C `$'…'` string. */
-function decodeAnsiC(body) {
+export function decodeAnsiC(body) {
   let out = '';
   for (let i = 0; i < body.length; i += 1) {
     const ch = body[i];
