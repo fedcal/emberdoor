@@ -5,7 +5,7 @@
  *   node tax-workpaper-check.mjs <workpaper.json> [--root <dir>] [--on YYYY-MM-DD] [--json]
  *
  * Whoever wrote it. It compares the trial balance the figures cite with the one in the newest close file, looks for empty
- * cells under a heading that starts with "Rate", and for sentences only a professional may write.
+ * cells under a heading that speaks of a rate ("VAT rate %", "Aliquota"), and for sentences only a professional may write.
  *
  * EXIT CODES: 0 it does · 1 findings (another trial balance than the closed one, no review asked, a file that changed) · 2
  * could not measure (no close file, an empty rate and no table of rates, a workpaper that cannot be read). 2 wins over 1.

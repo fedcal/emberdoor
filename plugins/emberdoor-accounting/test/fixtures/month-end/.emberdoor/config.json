@@ -12,6 +12,7 @@
         "textColumn": "Descrizione",
         "dateFormat": "DD/MM/YYYY",
         "decimal": ",",
+        "currency": "EUR",
         "matchDays": 3
       }
     }

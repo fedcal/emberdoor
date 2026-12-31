@@ -34,7 +34,7 @@ const source = { title: 'Example authority, rates', url: 'https://example.org/ra
 const FIGURES = [
   { id: 'sales', line: 'Sales', country: 'XX', period: '2026', accounts: ['4000'], closedPeriod: '2026-01', needsRate: true, rate: '10', rateSource: source, question: 'Is a sale to another country part of this?' },
   { id: 'costs', line: 'Rent and customers', country: 'XX', period: '2026', accounts: ['5000', '1100'], closedPeriod: '2026-01', needsRate: false },
-  { id: 'paid', line: 'Paid in advance', country: 'XX', period: '2026', amount: '40.00', document: 'documents/rent.txt', needsRate: false },
+  { id: 'paid', line: 'Paid in advance', country: 'XX', period: '2026', amount: '40.00', currency: 'EUR', document: 'documents/rent.txt', needsRate: false },
 ];
 /** The invented month of the accounting plugin, sealed and closed. */
 function closed(figures = FIGURES) {
@@ -60,6 +60,43 @@ test('024.4: the figures come from the closed balance, and the workpaper asks fo
   for (const [script, ...more] of [['workpaper-verify.mjs'], ['claims-lint.mjs'], ['dated-values-check.mjs', '--on', '2026-12-31']]) { const c = p.core(script, paperIn(r), ...more); assert.equal(c.code, 0, `${script}: ${c.all}`); }
   const c = p.run('tax-workpaper-check.mjs', paperIn(r));
   assert.equal(c.code, 0, c.all);
+});
+
+test('an account named twice in one figure is a finding, and its balance is not counted twice', () => {
+  const p = closed(edit(FIGURES, 'costs', { accounts: ['5000', '1100', ' 5000 '] }));
+  const r = p.run('tax-figures.mjs', '2026', '--workpaper');
+  assert.equal(r.code, 1, r.all);
+  assert.match(r.all, /account-named-twice: it names .*5000/);
+  assert.equal(p.kept().length, 1, 'only the close file');
+});
+
+test('an amount of a document in another currency, or in none, is asked about and never written as one of the books', () => {
+  const other = closed(edit(FIGURES, 'paid', { amount: '1500.00', currency: 'USD' })).run('tax-figures.mjs', '2026', '--workpaper');
+  assert.equal(other.code, 2, other.all);
+  assert.match(other.all, /is in USD and the books are in EUR: nothing was converted/);
+  const none = closed(edit(FIGURES, 'paid', { currency: undefined })).run('tax-figures.mjs', '2026', '--workpaper');
+  assert.equal(none.code, 2, none.all);
+  assert.match(none.all, /in which currency is the amount of "Paid in advance"/);
+  assert.equal(closed(edit(FIGURES, 'paid', { amount: '40.005' })).run('tax-figures.mjs', '2026').code, 1);
+});
+
+test('after the closing entries of the year a balance of nothing is not the figure of the year', () => {
+  const p = project(at('emberdoor-accounting', 'test', 'fixtures', 'january'));
+  const reg = (name) => `.emberdoor/registers/${name}`;
+  const line = (id, account, debit, credit) => `${id},4,2026-01-31,closing,${account},${debit},${credit},Close the year,documents/deed.txt,Ada Example,Bruno Example,\n`;
+  p.write(reg('journal.csv'), `${p.read(reg('journal.csv')).trimEnd()}\n${line('4-a', '4000', '0.30', '')}${line('4-b', '5000', '', '120.50')}${line('4-c', '3000', '120.20', '')}`);
+  p.write(reg('trial-balance.csv'), p.read(reg('trial-balance.csv')).replace('3000,,5000.00', '3000,,4879.80').replace('4000,,0.30', '4000,,0').replace('5000,120.50,', '5000,0,'));
+  p.write(reg('account-reconciliations.json'), p.read(reg('account-reconciliations.json')).replace('"-5000.00"', '"-4879.80"'));
+  assert.equal(p.books('seal-journal.mjs', 'entries', '--by', 'Ada Example').code, 0);
+  const close = p.books('check-close.mjs', '2026-01', '--workpaper');
+  assert.equal(close.code, 0, close.all);
+  p.rows('tax-figures', FIGURES);
+  const r = p.run('tax-figures.mjs', '2026', '--workpaper');
+  assert.equal(r.code, 2, r.all);
+  assert.match(r.all, /"Sales" would be the balance left after the closing entry 4, which emptied 4000/);
+  assert.match(r.all, /"Rent and customers"/);
+  p.rows('tax-figures', [{ ...FIGURES[1], accounts: ['1100'] }, FIGURES[2]]);
+  assert.equal(p.run('tax-figures.mjs', '2026').code, 0, 'an account that no closing entry touched');
 });
 
 test('024.2: a figure from another trial balance than the closed one: 1', () => {
@@ -114,6 +151,27 @@ test('024.3: the same in a workpaper somebody else wrote', () => {
   assert.equal(p.run('tax-workpaper-check.mjs', paper).code, 1);
   p.write('notes.json', '{"a": 1}');
   assert.equal(p.run('tax-workpaper-check.mjs', 'notes.json').code, 2);
+});
+
+test('024.3: an empty rate is never 0, whatever the heading over it is called', () => {
+  const p = closed();
+  const paper = paperIn(p.run('tax-figures.mjs', '2026', '--workpaper'));
+  const { body } = JSON.parse(p.read(paper));
+  const whole = p.read(body);
+  for (const head of ['Rate %', 'Tax rate', 'VAT rate %', 'Applicable rate', '**Rate**', 'Aliquota %', 'Aliquota IVA', 'Taux', 'Steuersatz', 'Tipo impositivo', '%']) {
+    const table = (cell) => `\n| Country | Figure | ${head} |\n|---|---|---|\n| XX | Sales | ${cell} |\n`;
+    for (const cell of ['', '-', '\u2014', 'n/a', '...']) {
+      p.write(body, whole + table(cell));
+      const r = p.run('tax-workpaper-check.mjs', paper);
+      assert.equal(r.code, 2, `"${head}" "${cell}": ${r.all}`);
+    }
+    p.write(body, whole + table('10'));
+    assert.equal(p.run('tax-workpaper-check.mjs', paper).code, 0, head);
+  }
+  p.write(body, `${whole}\nFigure | Rate\n--- | ---\nSales |\n`);
+  assert.equal(p.run('tax-workpaper-check.mjs', paper).code, 2, 'a table with no line at its sides');
+  p.write(body, `${whole}\n| Figure | Reduced rate | Full rate |\n|---|---|---|\n| Sales | 10 | |\n`);
+  assert.equal(p.run('tax-workpaper-check.mjs', paper).code, 2, 'the second of two rates');
 });
 
 test('no close file: 2; an account the balance does not have: 1; no figure for the year: 2', () => {

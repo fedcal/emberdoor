@@ -72,10 +72,36 @@ test('2: nobody said how the bank writes, a day or an amount that can be read tw
 });
 
 test('two columns for money in and out, an American day, and a thousands sign', () => {
-  const spec = { dateColumn: 'Date', inColumn: 'Credit', outColumn: 'Debit', dateFormat: 'MM/DD/YYYY', decimal: '.', matchDays: 0 };
+  const spec = { dateColumn: 'Date', inColumn: 'Credit', outColumn: 'Debit', dateFormat: 'MM/DD/YYYY', decimal: '.', currency: 'USD', matchDays: 0 };
   const { lines } = readLines('Date,Debit,Credit\n01/31/2026,"1,250.00",\n01/30/2026,,$12.5\n01/29/2026,-3.00,\n', spec, 2);
   assert.deepEqual(lines.map((l) => [l.date, l.units]), [['2026-01-31', -125000n], ['2026-01-30', 1250n], ['2026-01-29', -300n]]);
   assert.match(readLines('Date,Debit,Credit\n01/31/2026,(5.00),\n', spec, 2).error, /row 2/, 'brackets could mean minus');
+});
+
+test('a statement in another currency than the books is never paired with them, nor called by their currency', () => {
+  const lines = (change, head = (l) => l) => (text) => text.split('\n').map((l) => (l.startsWith('Data;') ? head(l) : /^\d\d\//.test(l) ? change(l) : l)).join('\n');
+  const cases = [lines((l) => l.replace(/,(\d\d);/, ',$1 USD;')), lines((l) => l.replace(/;(-?\d)/, ';$$ $1')), lines((l) => `${l};USD`, (l) => `${l};Divisa`)];
+  for (const [i, change] of cases.entries()) {
+    const m = month('month-end');
+    const before = read(m, 'bank/january.csv');
+    assert.notEqual(change(before), before);
+    fs.writeFileSync(path.join(m.root, 'bank/january.csv'), change(before));
+    const r = match(m, '--workpaper');
+    assert.equal(r.exit, 2, `case ${i}: ${r.said}`);
+    assert.match(r.said, /speaks of \\?"(?:USD|\$)\\?", and the account is said to be in EUR/);
+    configured(m, { currency: 'USD' });
+    const said = match(m, '--workpaper');
+    assert.equal(said.exit, 2, 'an account in dollars, books in euro');
+    assert.match(said.said, /nothing was converted/);
+    configured(m, { currency: undefined });
+    assert.match(match(m).said, /in which currency is this account/);
+    assert.deepEqual(kept(m), []);
+  }
+});
+
+test('the reader of currencies is one file, copied from emberdoor-economics', () => {
+  const at = (plugin) => fs.readFileSync(new URL(`../../${plugin}/lib/currency-marks.mjs`, import.meta.url), 'utf8');
+  assert.equal(at('emberdoor-accounting'), at('emberdoor-economics'));
 });
 
 const close = (m, ...args) => m.run('check-close.mjs', '2026-01', ...args);

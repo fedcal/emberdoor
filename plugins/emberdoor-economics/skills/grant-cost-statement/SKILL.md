@@ -49,7 +49,9 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/cost-statement-check.mjs" --workpaper --from
 ```
 
 It checks the costs and the hours of the period once more, and writes nothing unless both are clean. `--engagement` is the id of the
-agreed work; without it no evidence pack can be made. The document names no person. Costs dated outside the period are left out, and it
+agreed work; without it no evidence pack can be made. A statement is for one call: with costs of
+several in the period it answers 2 until `--call <name>` says which. The timesheets give it hours and no names, and the description of
+each cost is copied as it is written: before it goes out, look for names there. Costs dated outside the period are left out, and it
 says how many.
 
 ## 4. The files behind it

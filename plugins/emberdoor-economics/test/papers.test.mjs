@@ -136,6 +136,23 @@ test('042.2: the cost statement of a funded project is kept, and its three check
   assert.match(doc.limitations.join(), /1 cost is dated outside/);
 });
 
+test('costs of two calls are never added up: one statement for each', () => {
+  const p = project('funded-project-q1');
+  p.rows('grant-call-rules', (rows) => [...rows, { ...rows[0], id: 'other', call: 'OTHER-2026' }]);
+  p.rows('grant-costs', (rows) => rows.map((c) => (c.id === 'hosting' ? { ...c, call: 'OTHER-2026' } : c)));
+  assert.equal(p.run('cost-statement-check.mjs', '--on', '2026-04-10').code, 0, 'the check of the costs needs no choice');
+  const both = p.run('cost-statement-check.mjs', ...Q1);
+  assert.equal(both.code, 2, both.all);
+  assert.match(both.all, /which call is the statement for\? The period has costs of OTHER-2026, EXAMPLE-2026/);
+  assert.equal(p.run('cost-statement-check.mjs', ...Q1, '--call', 'NONE').code, 2);
+  assert.deepEqual(p.kept(), []);
+  for (const [call, total] of [['EXAMPLE-2026', '300.00'], ['OTHER-2026', '120.50']]) {
+    const doc = p.json(paperIn(p.run('cost-statement-check.mjs', ...Q1, '--call', call)));
+    assert.equal(doc.computed[0].figure, total);
+    assert.match(fs.readFileSync(p.file(doc.body), 'utf8'), new RegExp(`^# Costs to claim from ${call},`, 'm'));
+  }
+});
+
 test('042.2: the files behind the statement go into one folder, each with its fingerprint', () => {
   const p = project('funded-project-q1');
   assert.equal(p.run('cost-statement-check.mjs', ...Q1, '--engagement', 'example-2026').code, 0);

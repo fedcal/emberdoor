@@ -31,12 +31,14 @@ Open the export with the person and copy its headings exactly. Keep the answers 
 ```json
 { "accounting": { "statements": { "1000": {
   "dateColumn": "Data", "amountColumn": "Importo", "textColumn": "Descrizione",
-  "dateFormat": "DD/MM/YYYY", "decimal": ",", "matchDays": 3
+  "dateFormat": "DD/MM/YYYY", "decimal": ",", "currency": "EUR", "matchDays": 3
 } } } }
 ```
 
 - Two columns for money in and money out: `inColumn` and `outColumn` in the place of `amountColumn`.
 - `03/04/2026` fits two formats and `1.234` two amounts. If the file does not settle it, ask.
+- `currency` is the one of the account. Ask; do not take it from the books. An account in another currency than the books, or an
+  export that names another one, answers 2: nothing is converted.
 - `matchDays` is how many days may pass between an entry and its bank line. The person chooses. Never propose a figure, and never raise
   it to make a line find a partner.
 

@@ -20,7 +20,7 @@
     "statements": {
       "type": "object",
       "readBy": ["scripts/match-statement.mjs"],
-      "description": "For each account, how its bank writes an export: dateColumn, amountColumn (or inColumn and outColumn), textColumn, dateFormat, decimal, and matchDays, the days that may pass between an entry and its bank line. No default."
+      "description": "For each account, how its bank writes an export: dateColumn, amountColumn (or inColumn and outColumn), textColumn, dateFormat, decimal, the currency of the account, and matchDays, the days that may pass between an entry and its bank line. No default."
     },
     "tolerances": {
       "type": "object",

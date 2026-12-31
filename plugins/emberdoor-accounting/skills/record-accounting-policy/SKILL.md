@@ -5,7 +5,7 @@ user-invocable: true
 argument-hint: "\"<what the choice is about>\""
 model: sonnet
 effort: medium
-allowed-tools: Read Grep Glob WebFetch Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
+allowed-tools: Read Grep Glob Bash(emberdoor.mjs register show *) Bash(emberdoor.mjs register check *) Bash(emberdoor.mjs register example *)
 disallowed-tools: mcp__*
 metadata:
   emberdoor.vertical: accounting

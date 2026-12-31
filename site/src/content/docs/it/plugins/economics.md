@@ -177,7 +177,8 @@ fuori da un repository condiviso. Se un costo è accettato lo decide chi finanzi
 
 Prima di fare domanda, `screen-funding-call` mette ogni condizione del bando accanto a un fatto del progetto. Ciò a cui nessuno sa
 rispondere diventa una domanda per chi finanzia, e non c'è una risposta complessiva. Quando è ora di rendicontare,
-`grant-cost-statement` conserva i costi e le ore del periodo in un solo documento, che non nomina nessuna persona:
+`grant-cost-statement` conserva i costi e le ore del periodo in un solo documento, per un solo bando (`--call <nome>` se il
+periodo ha costi di più bandi). Dai fogli ore prende le ore e nessun nome, e copia la descrizione di ogni costo come l'hai scritta:
 
 ```bash
 node scripts/screen-call.mjs --root /percorso/del/progetto

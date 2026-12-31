@@ -65,6 +65,10 @@ The books are closed with [`emberdoor-accounting`](/en/plugins/accounting/) firs
 never taken for zero. If the trial balance changes after the close, both scripts exit 1. The document asks for the review of a professional
 and works out no tax.
 
+No figure is written on a guess. An amount from a document needs its currency: another one than that of the books answers 2, and nothing
+is converted. So does an account that the closing entries of the year emptied, because its balance says nothing of the year. An account
+named twice in one figure answers 1.
+
 `personal-tax-pack` is for a person with a trade of their own. It lists every file of a year with its fingerprint, and says which kind of
 record has nothing in it. It cannot see a missing month.
 

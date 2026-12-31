@@ -47,12 +47,32 @@ function amount(n, decimals) {
   return `${n < 0n ? '-' : ''}${decimals ? `${digits.slice(0, -decimals)}.${digits.slice(-decimals)}` : digits}`;
 }
 
+/** The entries that empty the accounts at the end of a year, among those of the period: after them a balance says nothing of the year. */
+function emptied(row, { journal, periods }) {
+  const period = periods.find((p) => same(p.id, row.closedPeriod));
+  if (!period) return { unmeasured: `the register accounting-periods has no ${kernel.brief(row.closedPeriod)}, so nobody can say whether the balances of "${kernel.brief(row.line)}" are those before the year was closed` };
+  const by = journal.filter((l) => l.kind === 'closing' && l.date >= period.first && l.date <= period.last && row.accounts.some((a) => same(a, l.account)));
+  const names = (k) => [...new Set(by.map((l) => kernel.brief(l[k])))].join(', ');
+  return by.length ? { unmeasured: `"${kernel.brief(row.line)}" would be the balance left after the closing entry ${names('entry')}, which emptied ${names('account')}: write the balance before it as an amount, with its currency and the document that shows it` } : null;
+}
+
+/** The amount of a document. The table is in one currency, so another one, or none, is asked about and never renamed. */
+function fromDocument(row, { decimals, currency }) {
+  if (row.currency !== currency) return { unmeasured: row.currency ? `the amount of "${kernel.brief(row.line)}" is in ${row.currency} and the books are in ${currency}: nothing was converted. Write the amount in ${currency}, with a document that shows it` : `in which currency is the amount of "${kernel.brief(row.line)}"? (currency, in tax-figures)` };
+  const n = units(row.amount, decimals);
+  return n === null ? { finding: { at: `figure ${kernel.brief(row.id)}`, rule: 'unreadable-amount', message: `its amount has more than ${decimals} decimals`, why: 'Nothing is rounded or guessed' } } : { shown: amount(n, decimals) };
+}
+
 /** Debit is positive: costs and what you own have no sign, sales and what you owe have a minus. */
-function fromAccounts(row, trial, decimals) {
+function fromAccounts(row, { trial, ...books }, decimals) {
+  const twice = row.accounts.filter((a, i) => row.accounts.findIndex((b) => same(a, b)) !== i);
+  if (twice.length) return { finding: { at: `figure ${kernel.brief(row.id)}`, rule: 'account-named-twice', message: `it names ${twice.map((a) => kernel.brief(a)).join(', ')} more than once`, why: 'A balance is counted once in a figure' } };
   const mine = trial.filter((t) => same(t.period, row.closedPeriod));
   const found = row.accounts.map((a) => ({ a, t: mine.find((t) => same(t.account, a)) }));
   const missing = found.filter((f) => !f.t).map((f) => f.a);
   if (missing.length) return { finding: { at: `figure ${kernel.brief(row.id)}`, rule: 'account-not-there', message: `the trial balance of ${kernel.brief(row.closedPeriod)} has no account ${missing.map((a) => kernel.brief(a)).join(', ')}`, why: why.closed } };
+  const after = emptied(row, books);
+  if (after) return after;
   const balances = found.map(({ t }) => ['debit', 'credit'].map((k) => (t[k] === undefined || t[k] === '' ? 0n : units(t[k], decimals))));
   if (balances.flat().includes(null)) return { finding: { at: `figure ${kernel.brief(row.id)}`, rule: 'unreadable-amount', message: 'a balance is not an amount in the currency of the books', why: 'Nothing is rounded or guessed' } };
   return { shown: amount(balances.reduce((n, [d, c]) => n + d - c, 0n), decimals) };
@@ -65,21 +85,21 @@ function missingRate({ line, country }, rates) {
     : { unmeasured: `which rate stands beside "${kernel.brief(line)}"? The rate is empty and tax-rates has none for ${kernel.brief(country)}` };
 }
 
-export function figures(root, { 'tax-figures': rows, 'trial-balance': trial, 'tax-rates': rates }, { decimals, on }) {
+export function figures(root, { 'tax-figures': rows, 'trial-balance': trial, 'tax-rates': rates, journal, 'accounting-periods': periods }, { currency, decimals, on }) {
   const closes = new Map([...new Set(rows.filter((r) => r.accounts?.length).map((r) => r.closedPeriod))].map((p) => [p, closedBalance(root, p, on)]));
-  const lines = rows.map((row) => ({ row, ...(row.accounts?.length ? fromAccounts(row, trial, decimals) : { shown: row.amount }), ...(row.needsRate && !row.rate ? { rate: missingRate(row, rates) } : {}) }));
+  const lines = rows.map((row) => ({ row, ...(row.accounts?.length ? fromAccounts(row, { trial, journal, periods }, decimals) : fromDocument(row, { currency, decimals })), ...(row.needsRate && !row.rate ? { rate: missingRate(row, rates) } : {}) }));
   const all = [...closes.values()];
   return {
     lines, closes: all,
     findings: [...all.flatMap((c) => c.findings ?? []), ...lines.flatMap((l) => [l.finding, l.rate?.finding].filter(Boolean))],
-    unmeasured: [...all.flatMap((c) => c.unmeasured), ...lines.flatMap((l) => l.rate?.unmeasured ?? [])],
+    unmeasured: [...all.flatMap((c) => c.unmeasured), ...lines.flatMap((l) => [l.unmeasured, l.rate?.unmeasured].filter(Boolean))],
   };
 }
 
 export function figuresPaper(root, { lines, closes }, { period, currency }) {
   const register = (id) => path.relative(root, kernel.rowsFile(root, id).file).split(path.sep).join('/');
   const trial = closes[0]?.path ?? null;
-  const rated = lines.filter((l) => l.row.needsRate);
+  const rated = lines.filter((l) => l.row.rate);
   const source = ({ row }) => ({ id: kernel.paperId('rate', row.id), publisher: row.rateSource.title, url: row.rateSource.url, retrieved: row.rateSource.checkedOn, expires: row.rateSource.expires });
   const row = (cells) => `| ${cells.join(' | ')} |`;
   const questions = lines.filter((l) => l.row.question);
@@ -88,7 +108,7 @@ export function figuresPaper(root, { lines, closes }, { period, currency }) {
     text: (mark) => [`# Figures for the tax adviser, ${kernel.cell(period)}`, '', `Amounts in ${currency}. A balance in debit has no sign, one in credit has a minus. No tax was worked out: whether a figure belongs in a return is for the adviser.`, '',
       row(['Country', 'Figure', 'Comes from', 'Amount', RATE]), row(['---', '---', '---', '---:', '---:']),
       ...lines.map((l) => row([l.row.country, kernel.cell(l.row.line), l.row.accounts?.length ? `accounts ${kernel.cell(l.row.accounts.join(', '))}, closed ${kernel.cell(l.row.closedPeriod)}` : kernel.cell(fileOf(l.row.document)),
-        `${l.shown} ${l.row.accounts?.length ? mark(trial) : local(fileOf(l.row.document)) ? mark(fileOf(l.row.document)) : ''}`.trim(), l.row.needsRate ? `${l.row.rate} [src:${kernel.paperId('rate', l.row.id)}]` : NO_RATE])), '',
+        `${l.shown} ${l.row.accounts?.length ? mark(trial) : local(fileOf(l.row.document)) ? mark(fileOf(l.row.document)) : ''}`.trim(), l.row.rate ? `${l.row.rate} [src:${kernel.paperId('rate', l.row.id)}]` : NO_RATE])), '',
       ...(questions.length ? ['## Questions', '', ...questions.map((l) => `- ${kernel.cell(l.row.line)}: ${kernel.cell(l.row.question)}`), ''] : [])].join('\n'),
     inputs: [register('tax-figures'), ...(trial ? [trial] : []), ...closes.map((c) => c.paper), ...lines.filter((l) => !l.row.accounts?.length).map((l) => fileOf(l.row.document)).filter(local)],
     sources: rated.map(source),
@@ -97,17 +117,23 @@ export function figuresPaper(root, { lines, closes }, { period, currency }) {
   };
 }
 
-/** The rows of every table of the document that has a column for the rate. */
+/** A column that holds a rate, in the words of the languages people write to an adviser in. */
+const IS_RATE = /\brates?\b|%|\bper ?cent|\baliquot|\btaux\b|satz\b|\btipo (?:impositivo|de gravamen)\b/i;
+const NO_VALUE = /^(?:[-\u2013\u2014?.\u2026_\s*]*|n\/?a|none|tbc|tbd|todo|unknown|missing)$/i;
+const cellsOf = (line) => line.trim().replace(/^\||(?<!\\)\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
+const RULE = /^\s*\|?\s*:?-+:?\s*(?:\|\s*:?-+:?\s*)*\|?\s*$/;
+
+/** The cells under every heading that speaks of a rate, in every table of the document. */
 function rateCells(body) {
-  const out = [];
-  let head = null;
-  for (const text of body.split(/\r?\n/)) {
-    if (!text.trim().startsWith('|')) { head = null; continue; }
-    const cells = text.trim().replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => c.trim());
-    if (!head) head = cells;
-    else if (!cells.every((c) => /^:?-+:?$/.test(c)) && head.some((h) => /^(tax )?rate\b/i.test(h))) out.push({ line: cells[head.findIndex((h) => /figure|line/i.test(h))] ?? cells[0], country: cells[head.findIndex((h) => /country/i.test(h))] ?? '', rate: cells[head.findIndex((h) => /^(tax )?rate\b/i.test(h))] ?? '' });
-  }
-  return out;
+  const lines = body.split(/\r?\n/);
+  return lines.flatMap((rule, i) => {
+    if (i === 0 || !RULE.test(rule) || !rule.includes('-') || !lines[i - 1].includes('|')) return [];
+    const head = cellsOf(lines[i - 1]);
+    const rated = head.flatMap((h, at) => (IS_RATE.test(h) ? [at] : []));
+    const end = lines.findIndex((l, n) => n > i && !l.includes('|'));
+    const at = (cells, re) => cells[head.findIndex((h) => re.test(h))];
+    return lines.slice(i + 1, end === -1 ? undefined : end).map(cellsOf).flatMap((cells) => rated.map((n) => ({ line: at(cells, /figure|line/i) ?? cells[0], country: at(cells, /country/i) ?? '', rate: cells[n] ?? '' })));
+  });
 }
 
 export function paperFindings(root, doc, { body, rates, on }) {
@@ -127,7 +153,7 @@ export function paperFindings(root, doc, { body, rates, on }) {
       if (closed.sha256 && closed.sha256 !== trial.sha256) findings.push(finding('not-the-closed-balance', `its figures come from another trial balance than the one closed in ${closed.paper}`, why.closed));
     }
   }
-  for (const c of rateCells(body).filter((x) => /^(?:|-+|\?+|n\/?a|tbc|tbd|unknown)$/i.test(x.rate))) {
+  for (const c of rateCells(body).filter((x) => NO_VALUE.test(x.rate))) {
     const m = missingRate(c, rates);
     if (m.finding) findings.push(m.finding); else unmeasured.push(m.unmeasured);
   }

@@ -13,6 +13,7 @@
     "accounts": { "type": "list", "of": { "type": "text" }, "about": "The accounts whose balances make the figure. A script adds them up." },
     "closedPeriod": { "type": "text", "about": "The accounting period whose trial balance is used, as in its close file: 2026-12." },
     "amount": { "type": "text", "about": "Only for a figure that is in no account: the amount in the document, as text with a point before the decimals.", "pattern": "-?[0-9]+([.][0-9]+)?" },
+    "currency": { "type": "text", "about": "Only with an amount: its currency in the document, as three capital letters. An amount in another currency than the books is not added or converted.", "pattern": "[A-Z]{3}" },
     "document": { "type": "evidence", "about": "The document that shows that amount." },
     "needsRate": { "type": "boolean", "about": "true when the adviser needs a rate beside this figure.", "required": true },
     "rate": { "type": "text", "about": "The rate in percent, as text, copied from the source. Never from memory.", "pattern": "[0-9]+([.][0-9]+)?" },

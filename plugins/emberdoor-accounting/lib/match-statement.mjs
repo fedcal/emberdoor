@@ -38,6 +38,7 @@ export function matchStatement(root, periodId, { account: code, file, on } = {})
   const spec = kernel.config(root).accounting?.statements?.[account.id];
   const asked = specProblems(spec);
   if (asked.length) return stop(...asked.map((q) => `${q} (set accounting.statements.${kernel.brief(account.id)} in ${configName(root)})`));
+  if (spec.currency !== books.money.currency) return stop(`the account is in ${spec.currency} and the books are in ${books.money.currency}: nothing was converted, so nothing was compared`);
   const { text, error } = readFile(root, file);
   const read = error ? { error } : readLines(text, spec, books.money.decimals);
   if (read.error) return stop(read.error);

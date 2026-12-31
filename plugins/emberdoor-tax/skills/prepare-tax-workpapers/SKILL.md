@@ -36,7 +36,8 @@ Ask the adviser which figures they need: their list, or last year's workpaper. W
 memory may be the one of another country. One row of `tax-figures` for each (`emberdoor.mjs register show tax-figures`):
 
 - `line` in the adviser's words, `country`, `period`;
-- `accounts` with `closedPeriod`, or `amount` with the `document` that shows it;
+- `accounts` with `closedPeriod`, or `amount` with its `currency` and the `document` that shows it. Never write an amount under another
+  currency than the one in the document, and never convert it: the adviser says which rate and which day;
 - `needsRate`: true when the adviser wants a rate beside the figure. Copy `rate` from the official page, read today, with `rateSource`. A rate
   from memory is not written: leave it empty, and the check asks;
 - `question`: what the adviser has to decide.
@@ -51,8 +52,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/tax-figures.mjs" 2026 --workpaper --by "<who
 | Result | Meaning | Do |
 |---|---|---|
 | 0 | each figure has its origin | run the second line; it prints the path of the workpaper |
-| 1 | an account is not there, a file changed after the close, or a rate is missing that the table has | correct the row, or close the period again |
-| 2 | no close file, no figures, or an empty rate with no table | ask the question it prints |
+| 1 | an account is not there or is named twice, a file changed after the close, or a rate is missing that the table has | correct the row, or close the period again |
+| 2 | no close file, no figures, an empty rate with no table, an amount in another currency, or an account that the closing entries of the year emptied | ask the question it prints. For an emptied account, ask for the balance before those entries, with its document |
 
 The workpaper asks for the review of a professional and names nobody: the person who reviews it writes their own name.
 

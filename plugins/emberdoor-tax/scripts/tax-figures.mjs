@@ -8,9 +8,9 @@
  * Reads the registers tax-figures and trial-balance and, when the project keeps it, tax-rates. Balances are
  * added up here; no tax is. The books must be closed: the close file of emberdoor-accounting is looked for.
  *
- * EXIT CODES: 0 every figure has its origin · 1 findings (an account that is not there, a file changed after
- * the close, a rate that the table has and the row does not) · 2 could not measure (no figures, no close
- * file, an empty rate and no table). 2 wins over 1. It writes only with --workpaper, and files nothing.
+ * EXIT CODES: 0 every figure has its origin · 1 findings (an account that is not there or is named twice, a file
+ * changed after the close, a rate that the table has and the row does not) · 2 could not measure (no figures, no
+ * close file, an empty rate and no table, a balance after the closing entries, an amount in another currency). 2 wins over 1. It writes only with --workpaper, and files nothing.
  * Node >= 22, standard library and the kernel.
  */
 import { readRegisters, run } from '../lib/command.mjs';
@@ -29,7 +29,7 @@ run({
   boundary: 'This says where each figure comes from. It does not say how much tax there is, or that a figure belongs in a return.',
   work: ({ root, args, on }) => {
     const [period] = args.rest;
-    const { report, rows } = readRegisters(root, ['tax-figures'], ['trial-balance', 'tax-rates'], on);
+    const { report, rows } = readRegisters(root, ['tax-figures'], ['trial-balance', 'tax-rates', 'journal', 'accounting-periods'], on);
     const mine = rows['tax-figures'].filter((r) => String(r.period) === period);
     const books = money(root);
     const missing = [...(books ? [] : [`which currency are the books in, and with how many decimals? (accounting.currency and accounting.decimals in ${kernel.stateName(root)}/config.json)`]), ...(mine.length || report.unmeasured.length ? [] : [`tax-figures has no figure for ${kernel.brief(period)}`])];

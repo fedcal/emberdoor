@@ -65,6 +65,10 @@ Prima la contabilità va chiusa con [`emberdoor-accounting`](/it/plugins/account
 Un'aliquota vuota non viene mai presa per zero. Se il bilancio di verifica cambia dopo la chiusura, i due script escono con 1. Il documento
 chiede la revisione di un professionista e non calcola nessuna imposta.
 
+Nessuna cifra viene scritta per supposizione. L'importo di un documento deve avere la sua valuta: se non è quella della contabilità la
+risposta è 2, e non viene convertito nulla. Lo stesso vale per un conto azzerato dalle scritture di chiusura dell'anno, perché il suo
+saldo non dice nulla dell'anno. Un conto nominato due volte nella stessa cifra dà 1.
+
 `personal-tax-pack` è per chi ha un'attività in proprio. Elenca ogni file di un anno con la sua impronta e dice quale tipo di documento è
 vuoto. Un mese mancante non lo può vedere.
 

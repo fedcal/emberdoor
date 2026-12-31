@@ -6,9 +6,10 @@
  *                                              of the other side it may be, and nobody chose
  *
  * `spec` says how this bank writes things: dateColumn, amountColumn (or inColumn and outColumn), textColumn, dateFormat,
- * decimal. Nothing is guessed: "01/02/2026" is two days, "1.234" two amounts, and two payments of one amount may be either.
+ * decimal, currency. A line that speaks of another currency stops the reading. Nothing is guessed: "01/02/2026" is two days, "1.234" two amounts, and two payments of one amount may be either.
  */
 import { parseAmount } from './amount.mjs';
+import { currencyClash } from './currency-marks.mjs';
 import { kernel } from './kernel.mjs';
 
 const DAY_MS = 86_400_000;
@@ -17,7 +18,7 @@ export const DATE_FORMATS = Object.freeze({
   'DD/MM/YYYY': /^(?<d>\d{1,2})[/.-](?<m>\d{1,2})[/.-](?<y>\d{4})(?: .*)?$/,
   'MM/DD/YYYY': /^(?<m>\d{1,2})[/.-](?<d>\d{1,2})[/.-](?<y>\d{4})(?: .*)?$/,
 });
-const KNOWN = ['dateColumn', 'amountColumn', 'inColumn', 'outColumn', 'textColumn', 'dateFormat', 'decimal', 'matchDays'];
+const KNOWN = ['dateColumn', 'amountColumn', 'inColumn', 'outColumn', 'textColumn', 'dateFormat', 'decimal', 'currency', 'matchDays'];
 
 const named = (v) => typeof v === 'string' && v.trim() !== '';
 
@@ -30,6 +31,7 @@ export function specProblems(spec) {
     ...(named(spec.amountColumn) !== (named(spec.inColumn) && named(spec.outColumn)) ? [] : ['amountColumn, or inColumn and outColumn: which headings are over the amounts?']),
     ...(Object.hasOwn(DATE_FORMATS, spec.dateFormat ?? '') ? [] : [`dateFormat: how is a day written? (${Object.keys(DATE_FORMATS).join(', ')})`]),
     ...([',', '.'].includes(spec.decimal) ? [] : ['decimal: which sign stands before the cents? ("," or ".")']),
+    ...(/^[A-Z]{3}$/.test(spec.currency ?? '') ? [] : ['currency: in which currency is this account, as a three-letter code?']),
     ...(Number.isInteger(spec.matchDays) && spec.matchDays >= 0 ? [] : ['matchDays: how many days may pass between the entry and the bank line?']),
   ];
 }
@@ -57,7 +59,7 @@ function table(text, names) {
     if (!got.ok) continue;
     const rows = got.value.map((r) => r.map((c) => c.trim()));
     const head = rows.findIndex((r) => names.every((n) => r.includes(n)));
-    if (head !== -1) return { rows: rows.slice(head + 1), first: head + 2, at: (name) => rows[head].indexOf(name) };
+    if (head !== -1) return { rows: rows.slice(head + 1), above: rows.slice(0, head), heading: rows[head], first: head + 2, at: (name) => rows[head].indexOf(name) };
   }
   return null;
 }
@@ -67,6 +69,10 @@ export function readLines(text, spec, decimals) {
   const names = [spec.dateColumn, ...amounts.map(([n]) => n), ...(named(spec.textColumn) ? [spec.textColumn] : [])];
   const found = table(text.replace(/^\uFEFF/, ''), names);
   if (!found) return { error: `no line of the statement holds the headings ${names.map((n) => `"${kernel.brief(n)}"`).join(', ')}` };
+  const money = amounts.map(([n]) => found.at(n));
+  const words = [spec.dateColumn, ...(named(spec.textColumn) ? [spec.textColumn] : [])].map(found.at);
+  const other = currencyClash({ ...found, rows: found.rows.filter((r) => money.some((i) => r[i])) }, { amounts: money, words }, spec.currency);
+  if (other !== null) return { error: `the statement speaks of "${kernel.brief(other)}", and the account is said to be in ${spec.currency}: nothing was converted or compared` };
   const lines = [];
   for (const [i, row] of found.rows.entries()) {
     const line = found.first + i;

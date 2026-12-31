@@ -175,7 +175,8 @@ repository. Whether a cost is accepted is for the funder.
 
 Before you apply, `screen-funding-call` puts each condition of the call beside a fact of the project. What nobody can answer becomes a
 question for the funder, and there is no overall answer. When a report is due, `grant-cost-statement` keeps the costs and the hours of
-the period in one document that names no person:
+the period in one document, for one call (`--call <name>` when the
+period has costs of several). It takes hours from the timesheets and no names, and copies the description of each cost as you wrote it:
 
 ```bash
 node scripts/screen-call.mjs --root /path/to/project
