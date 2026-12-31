@@ -26,8 +26,11 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   ([limits](https://emberdoor.federicocalo.dev/en/start/limits/)).
 - `emberdoor/corrections.key`, which the learning from corrections keeps in your Claude Code settings folder, now has a
   `.gitignore` beside it, so a settings folder kept in git does not take it. A key that is already there gets one at the
-  next correction; if yours is already in a commit, delete it, and only the count of sessions starts again. A relative
-  `CLAUDE_CONFIG_DIR` is no longer followed for this key: it is kept in `~/.claude`, and that count starts again too.
+  next correction. If git already tracks yours, `emberdoor doctor` now says so: run `git rm --cached` on it, commit, then
+  delete it. Only the count of sessions starts again.
+- With a relative `CLAUDE_CONFIG_DIR`, a deny or ask rule written under a former name of Emberdoor now holds from every
+  folder of the project. `emberdoor migrate --apply` no longer writes in the folder that path names, and the key above is
+  kept in `~/.claude`, where its count starts again. `emberdoor doctor` asks for a full path.
 
 ### Changed
 
@@ -40,6 +43,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- One session can no longer count more than once for a repeated correction, whatever its id looks like in the stored list.
 - A `corrections.key` that cannot be read or made is no longer silent: Emberdoor says so when you give a preference that
   would have counted, and `emberdoor doctor` and `emberdoor memory candidates` give the reason. The sessions already
   stored are kept, where the next correction used to empty them. A key cut short is replaced; before, it switched the

@@ -20,7 +20,8 @@ import { declaredServers, probeServer } from './mcp-probe.mjs';
 import { installedPlugins, isEmberdoor, hookOverlaps, ruleFileAgents, nameCollisions, isOwnPlugin } from './coexistence.mjs';
 import { connectorTierCheck, defaultFiles } from './connector-tiers.mjs';
 import { learnedName, refusals, unexplained } from './learning.mjs';
-import { keyStatus, relativeSetting } from './corrections-key.mjs';
+import { keyInGit, keyStatus } from './corrections-key.mjs';
+import { relativeSetting } from './renamed-rules.mjs';
 import { connectorDoctorChecks } from './connectors.mjs';
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
@@ -95,15 +96,33 @@ export function refusalChecks(root) {
 
 /**
  * The key that tells the sessions of this computer (lib/corrections-key.mjs). While the learning is off nothing
- * depends on it, so only a key that git could take is named.
+ * depends on it, so only a key that git has or could take, and a relative setting, are named.
  */
 export function learningKeyChecks({ learning } = {}) {
   const k = keyStatus();
-  const out = [];
-  if (!k.ignored) out.push({ status: 'note', label: `repeated corrections: ${k.file} has no .gitignore beside it: if that folder is kept in git, the key can reach a commit`, detail: 'The next correction writes one. If the key was already committed, delete the key: the count starts again.' });
-  if (!(learning?.correctionSessions > 0)) return out;
+  const git = keyInGit(k.file);
   const relative = relativeSetting();
-  if (relative) out.push({ status: 'note', label: `CLAUDE_CONFIG_DIR is a relative path (${shown(relative)}), so the learning from corrections keeps its key in ~/.claude instead` });
+  const out = [];
+  if (!k.ignored) {
+    out.push({
+      status: 'note', label: `repeated corrections: ${k.file} has no .gitignore beside it: if that folder is kept in git, the key can reach a commit`,
+      detail: 'The next correction writes one.',
+    });
+  }
+  if (git.tracked === 'yes') {
+    out.push({
+      status: 'note', label: `repeated corrections: git tracks ${k.file}: whoever has that repository has the key`,
+      detail: `Run git -C "${git.dir}" rm --cached ${git.name} and commit, then delete the key: the count starts again. To delete it is not enough: git would take the new one.`,
+    });
+  }
+  if (git.tracked === 'unknown') out.push({ status: 'cnm', label: `repeated corrections: could-not-measure — git did not say whether it tracks ${k.file}` });
+  if (relative) {
+    out.push({
+      status: 'note', label: `CLAUDE_CONFIG_DIR is a relative path (${shown(relative)}): it names another folder in each place a command starts from`,
+      detail: 'Set it to a full path. Until then the learning from corrections keeps its key in ~/.claude, and `emberdoor migrate` does not write your own settings.',
+    });
+  }
+  if (!(learning?.correctionSessions > 0)) return out;
   if (k.status === 'ok') return [...out, { status: 'ok', label: 'the sessions of this computer can be counted for repeated corrections' }];
   if (k.status === 'absent') return [...out, { status: 'ok', label: 'repeated corrections: no session counted yet on this computer; the first correction makes the key' }];
   const then = k.status === 'short' ? 'the next correction replaces it, and the count starts again' : 'until it is repaired no session counts; the sessions already stored are kept';

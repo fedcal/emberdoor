@@ -137,7 +137,7 @@ describe('where the rules come from', () => {
     put(path.join(root, '.claude', 'settings.local.json'), `\uFEFF${JSON.stringify({ permissions: { deny: ['local'] } })}`);
     put(path.join(managed, 'managed-settings.json'), { permissions: { deny: ['managed'] } });
     put(path.join(managed, 'managed-settings.d', '10-team.json'), { permissions: { ask: ['drop-in'] } });
-    const files = settingsFiles({ cwd: path.join(root, 'packages', 'a'), configDir: home, managedDirs: [managed] });
+    const files = settingsFiles({ cwd: path.join(root, 'packages', 'a'), configDirs: [home], managedDirs: [managed] });
     const rules = permissionRules(files);
     assert.deepEqual([...rules.deny].sort(), ['local', 'managed', 'project', 'user']);
     assert.deepEqual([...rules.ask].sort(), ['drop-in', 'project-ask']);
@@ -149,7 +149,7 @@ describe('where the rules come from', () => {
     fs.writeFileSync(path.join(main, '.git', 'worktrees', 'w', 'commondir'), '../..\n');
     fs.writeFileSync(path.join(tree, '.git'), `gitdir: ${path.join(main, '.git', 'worktrees', 'w')}\n`);
     put(path.join(main, '.claude', 'settings.local.json'), { permissions: { deny: ['from-main'] } });
-    const rules = permissionRules(settingsFiles({ cwd: tree, configDir: home, managedDirs: [] }));
+    const rules = permissionRules(settingsFiles({ cwd: tree, configDirs: [home], managedDirs: [] }));
     assert.deepEqual(rules.deny, ['from-main']);
   });
 

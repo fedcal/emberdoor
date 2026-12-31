@@ -12,12 +12,11 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { relativeSetting } from './renamed-rules.mjs';
+import { runGit } from './safe-git.mjs';
 import { isPlain } from './safe-write.mjs';
 
 const KEY_BYTES = 32;
-
-/** The setting that is not followed, or null. */
-export const relativeSetting = (env = process.env) => (env.CLAUDE_CONFIG_DIR && !path.isAbsolute(env.CLAUDE_CONFIG_DIR) ? env.CLAUDE_CONFIG_DIR : null);
 
 function keyFolder(env = process.env) {
   const claude = env.CLAUDE_CONFIG_DIR && !relativeSetting(env) ? env.CLAUDE_CONFIG_DIR : path.join(os.homedir(), '.claude');
@@ -59,6 +58,25 @@ export function keyStatus() {
   } catch (e) {
     return answer('could-not-measure', { reason: `${file} cannot be read or made (${e.code ?? e.message})` });
   }
+}
+
+const upward = (dir) => (path.dirname(dir) === dir ? [dir] : [dir, ...upward(path.dirname(dir))]);
+
+/**
+ * Does git track the key? Then a `.gitignore` does nothing for it, and a new key goes into the next commit. Asked of
+ * the place it really is in, also when it was deleted. A repository kept elsewhere (`--work-tree`) is not seen.
+ * @returns {{ tracked: 'yes'|'no'|'unknown', dir: string, name: string }}
+ */
+export function keyInGit(file) {
+  const dir = upward(path.dirname(file)).find((d) => fs.existsSync(d)) ?? path.dirname(file);
+  const answer = (tracked, at = path.join(dir, path.relative(dir, file))) => ({ tracked, dir: path.dirname(at), name: path.basename(at) });
+  if (!path.isAbsolute(file)) return answer('no');
+  try {
+    const at = fs.existsSync(file) ? fs.realpathSync.native(file) : path.join(fs.realpathSync.native(dir), path.relative(dir, file));
+    const from = upward(path.dirname(at)).find((d) => fs.existsSync(d));
+    if (!upward(from).some((d) => fs.existsSync(path.join(d, '.git')))) return answer('no', at);
+    try { runGit(from, ['ls-files', '--error-unmatch', '--', path.relative(from, at)]); return answer('yes', at); } catch (e) { return answer(e.status === 1 ? 'no' : 'unknown', at); }
+  } catch { return answer('unknown'); }
 }
 
 /** Whole or not at all: another session may read it at this moment. Without `over`, a key that is there stays. */

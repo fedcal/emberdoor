@@ -1,6 +1,6 @@
 // The key that tells the sessions this computer saw (lib/corrections-key.mjs): where it is, who makes it, and what
 // is said when it cannot be used. Every test has its own project and its own Claude Code folder.
-import { test, describe, beforeEach, afterEach } from 'node:test';
+import { test, describe, beforeEach, afterEach, mock } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 import { ensureDirs, listFacts, paths } from '../lib/emberdoor.mjs';
 import { correctionKey, listCandidates, pendingCount, recordCorrections, removeCandidates } from '../lib/corrections.mjs';
+import { keyStatus, makeKey } from '../lib/corrections-key.mjs';
 import { promoteRepeated } from '../lib/learning.mjs';
 
 const PLUGIN = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -49,6 +50,7 @@ beforeEach(() => {
   env = process.env.CLAUDE_CONFIG_DIR; process.env.CLAUDE_CONFIG_DIR = claude;
 });
 afterEach(() => {
+  mock.restoreAll();
   if (env === undefined) delete process.env.CLAUDE_CONFIG_DIR; else process.env.CLAUDE_CONFIG_DIR = env;
   fs.rmSync(box, { recursive: true, force: true });
 });
@@ -94,10 +96,57 @@ describe('the key stays out of git, and out of the project', () => {
     assert.equal(fs.readFileSync(path.join(folder(), '.gitignore'), 'utf8'), '*\n');
     assert.doesNotMatch(cli('doctor'), /corrections\.key/);
   });
-  test('a .gitignore of the person is left as it is', () => {
-    putKey(); fs.writeFileSync(path.join(folder(), '.gitignore'), 'mine\n');
+  for (const [what, prepare] of Object.entries({ 'a key': () => putKey(), 'no key yet': () => fs.mkdirSync(folder()), 'a key cut short': () => putKey(crypto.randomBytes(5)) })) {
+    test(`a .gitignore of the person is left as it is, beside ${what}`, () => {
+      prepare(); fs.writeFileSync(path.join(folder(), '.gitignore'), 'mine\n');
+      say(RULE, 'a');
+      assert.equal(fs.readFileSync(path.join(folder(), '.gitignore'), 'utf8'), 'mine\n');
+      assert.equal(fs.readFileSync(keyFile()).length, 32);
+    });
+  }
+  test('the .gitignore comes first: when it cannot be written, no key is made, and that is told', () => {
+    const write = fs.writeFileSync;
+    mock.method(fs, 'writeFileSync', (file, ...rest) => {
+      if (String(file).endsWith('.gitignore')) throw Object.assign(new Error('no'), { code: 'EACCES' });
+      return write(file, ...rest);
+    });
+    const made = makeKey({ create: true });
+    assert.equal(made.status, 'could-not-measure'); assert.equal(made.key, null); assert.match(made.reason, /EACCES/);
+    assert.deepEqual(everyFile(folder()), []);
+  });
+
+  const git = (...a) => spawnSync('git', ['-C', claude, '-c', 'user.name=t', '-c', 'user.email=t@example.com', ...a], { encoding: 'utf8' });
+  const commitKey = () => { putKey(); git('init', '-q'); git('add', '-f', 'emberdoor/corrections.key'); return git('commit', '-qm', 'one').status === 0; };
+  test('a key that git already tracks is named, with a .gitignore beside it too, and the advice works', (t) => {
+    if (!commitKey()) return t.skip('no git here');
+    const told = /note\s+[^\n]*git tracks[^\n]*corrections\.key[^\n]*\n[^\n]*rm --cached/;
     say(RULE, 'a');
-    assert.equal(fs.readFileSync(path.join(folder(), '.gitignore'), 'utf8'), 'mine\n');
+    assert.ok(fs.existsSync(path.join(folder(), '.gitignore')));
+    assert.match(cli('doctor'), told);
+    learning(0); assert.match(cli('doctor'), told, 'with the learning off too');
+    learning(3); fs.rmSync(keyFile()); assert.match(cli('doctor'), told, 'and when only the key was deleted: git would take the new one');
+    say(RULE, 'b');
+    assert.match(git('status', '--porcelain').stdout, /corrections\.key/);
+    git('rm', '-q', '--cached', 'emberdoor/corrections.key'); git('commit', '-qm', 'two'); fs.rmSync(keyFile());
+    say(RULE, 'c');
+    assert.equal(git('status', '--porcelain', '--untracked-files=all').stdout, '');
+    assert.doesNotMatch(cli('doctor'), /git tracks/);
+  });
+  test('the same when the Claude Code folder is a link into the repository, or the key is', (t) => {
+    if (!commitKey()) return t.skip('no git here');
+    const other = path.join(box, 'other', 'emberdoor');
+    try {
+      fs.symlinkSync(claude, path.join(box, 'linked'), 'junction');
+      fs.mkdirSync(other, { recursive: true }); fs.symlinkSync(keyFile(), path.join(other, 'corrections.key'));
+    } catch { return t.skip('no links here'); }
+    for (const at of ['linked', 'other']) {
+      process.env.CLAUDE_CONFIG_DIR = path.join(box, at);
+      assert.match(cli('doctor'), /note\s+[^\n]*git tracks/, at);
+    }
+  });
+  test('when git cannot say, doctor says that, and not that all is well', () => {
+    putKey(); fs.writeFileSync(path.join(claude, '.git'), 'gitdir: nowhere\n');
+    assert.match(cli('doctor'), /CNM\s+[^\n]*could-not-measure[^\n]*git[^\n]*corrections\.key/);
   });
   test('a relative CLAUDE_CONFIG_DIR is not followed: neither written nor read in the project, and doctor says so', () => {
     process.env.CLAUDE_CONFIG_DIR = 'conf';
@@ -113,7 +162,54 @@ describe('the key stays out of git, and out of the project', () => {
   });
 });
 
+describe('the key itself', () => {
+  const keyIn = (name) => { process.env.CLAUDE_CONFIG_DIR = path.join(box, name); return makeKey({ create: true }).key; };
+  const apart = (one, two) => { assert.equal(one.length, 32); assert.notDeepEqual(one, two); assert.ok(new Set(one).size > 8); };
+  test('is another one in every folder', () => apart(keyIn('one'), keyIn('two')));
+  test('on a disk without hard links as well', () => {
+    mock.method(fs, 'linkSync', () => { throw Object.assign(new Error('no'), { code: 'EPERM' }); });
+    apart(keyIn('one'), keyIn('two'));
+    assert.deepEqual(everyFile(path.join(box, 'one', 'emberdoor')), ['.gitignore', 'corrections.key']);
+  });
+  test('of a session that was faster is kept', () => {
+    const write = fs.writeFileSync; const other = crypto.randomBytes(32);
+    mock.method(fs, 'writeFileSync', (file, ...rest) => { write(file, ...rest); if (String(file).endsWith('.tmp')) write(keyFile(), other); });
+    assert.deepEqual(makeKey({ create: true }).key, other);
+    assert.deepEqual(fs.readFileSync(keyFile()), other);
+  });
+  test('is not made without a home folder that has a full path', () => {
+    const { CLAUDE_CONFIG_DIR, ...rest } = process.env;
+    const r = spawnSync(process.execPath, [path.join(PLUGIN, 'hooks', 'prompt-context.mjs')], { cwd: root, encoding: 'utf8', input: JSON.stringify({ cwd: root, prompt: RULE, session_id: 'a' }), env: { ...rest, HOME: 'home', USERPROFILE: 'home', EMBERDOOR_PROJECT_DIR: root } });
+    assert.match(JSON.parse(r.stdout).systemMessage, /no home folder/);
+    assert.equal(fs.existsSync(path.join(root, 'home')), false);
+  });
+});
+
+test('a session counts once, whatever form its id is written in: only text is an id', () => {
+  say(RULE, 'a');
+  const [line] = stored(); const [seen] = line.sessions;
+  putStore(`${JSON.stringify({ ...line, sessions: [seen, { ...seen, id: ['a'] }, { ...seen, id: [['a']] }] })}\n`);
+  assert.deepEqual(counts(), [1]);
+  recordCorrections(root, [RULE], new Date('2026-12-02T10:00:00Z'), ['b']);
+  assert.deepEqual(counts(), [1]);
+  assert.deepEqual(stored()[0].sessions.filter((s) => typeof s.id !== 'string' && s.id[0] === 'b'), []);
+});
+
 describe('a key that cannot be used is told, and costs no count', () => {
+  test('a pipe in its place is refused, and nothing waits on it', (t) => {
+    fs.mkdirSync(folder());
+    if (process.platform === 'win32' || spawnSync('mkfifo', [keyFile()]).status !== 0) return t.skip('no pipes here');
+    const code = `import { makeKey } from ${JSON.stringify(new URL('../lib/corrections-key.mjs', import.meta.url).href)}; console.log(makeKey({ create: true }).reason)`;
+    const r = spawnSync(process.execPath, ['--input-type=module', '-e', code], { encoding: 'utf8', timeout: 10_000 });
+    assert.match(r.stdout, /not a regular file/);
+  });
+  test('a key that cannot be read is never replaced', () => {
+    const real = putKey(); const read = fs.readFileSync;
+    mock.method(fs, 'readFileSync', (file, ...rest) => { if (String(file) === keyFile()) throw Object.assign(new Error('no'), { code: 'EACCES' }); return read(file, ...rest); });
+    assert.equal(makeKey({ create: true }).status, 'could-not-measure');
+    mock.restoreAll();
+    assert.deepEqual(keyStatus().key, real);
+  });
   test('unreadable: the stored sessions stay on the disk, and count again once it is back', () => {
     say(RULE, 'a'); say(RULE, 'b');
     const key = fs.readFileSync(keyFile());
@@ -142,6 +238,7 @@ describe('a key that cannot be used is told, and costs no count', () => {
       say(RULE, 'a');
       try { spoil(); } catch { return t.skip('no links here'); }
       assert.match(cli('doctor'), /CNM\s+[^\n]*could-not-measure[^\n]*corrections\.key/);
+      assert.match(keyStatus().reason, /not a regular file|leads nowhere/);
       assert.match(hook(RULE, 'b').systemMessage, /corrections\.key/);
       assert.equal(hook("That's not what I asked for.", 'b'), null, 'a sentence that never counts loses nothing');
       const list = cli('memory', 'candidates');

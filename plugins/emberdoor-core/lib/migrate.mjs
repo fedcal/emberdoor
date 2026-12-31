@@ -36,7 +36,7 @@ import {
   currentProduct, hookLocator, instructionsBlock, ownServer, projectServerIsOurs, recordableServers, repointHooks, repointRecord, repointServers,
   rewireInstructions,
 } from './own-entries.mjs';
-import { managedSettingsDirs, settingsFiles, userSettingsFile } from './renamed-rules.mjs';
+import { managedSettingsDirs, relativeSetting, settingsFiles, userConfigDirs, userSettingsFile } from './renamed-rules.mjs';
 
 const CORE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MEMORY_DIRS = ['agent-memory', 'agent-memory-local'];
@@ -102,6 +102,7 @@ const projectObject = (ctx, file) => ownObject(file, ctx.root, toPosix(path.rela
 function ownSettings(ctx) {
   const project = ['settings.json', 'settings.local.json']
     .map((n) => ({ file: path.join(ctx.root, '.claude', n), base: ctx.root, label: `.claude/${n}`, project: true }));
+  if (!ctx.userSettings) return project; // unsureSettings() says why
   const user = { file: ctx.userSettings, base: path.dirname(ctx.userSettings), label: ctx.userSettings, project: false };
   return [...project, ...(project.some((p) => p.file === user.file) ? [] : [user])];
 }
@@ -132,7 +133,7 @@ function settingsPlan(ctx, { file, base, label, project }) {
 /** Every settings file that is read, those of the folders below too: { file, data, raw, error, written, below }. */
 function readSettings(ctx) {
   const own = new Set(ownSettings(ctx).filter((t) => confined(t.base, t.file).ok).map((t) => t.file));
-  const files = settingsFiles({ cwd: ctx.root, configDir: path.dirname(ctx.userSettings), managedDirs: ctx.managedDirs });
+  const files = settingsFiles({ cwd: ctx.root, configDirs: ctx.configDirs, managedDirs: ctx.managedDirs });
   const below = ctx.below.folders.flatMap(settingsIn).filter((f) => !files.includes(f));
   return [...files.map((file) => ({ file, below: false })), ...below.map((file) => ({ file, below: true }))]
     .map((s) => ({ ...s, ...readObject(s.file), written: own.has(s.file) }));
@@ -140,7 +141,7 @@ function readSettings(ctx) {
 
 /** What a person has to translate in places we never write, each with its file and line. */
 function byHandPlan(ctx) {
-  const agents = [path.join(ctx.root, '.claude'), path.dirname(ctx.userSettings), ...ctx.below.folders];
+  const agents = [path.join(ctx.root, '.claude'), ...ctx.configDirs, ...ctx.below.folders];
   return {
     check: [
       ...ctx.settings.filter((s) => s.below).flatMap((s) => (s.error ? [`${s.file} ${s.error}`] : rulesByHand(s, ctx))),
@@ -169,8 +170,12 @@ export function installHeldBy(root, settled) {
   return serverHeldBy(ctx, readSettings(ctx), (s) => path.resolve(s.file) === path.resolve(settled));
 }
 
+/** The person's own settings file, or null when a relative CLAUDE_CONFIG_DIR leaves open which one it is. */
+const ownUserSettings = () => (relativeSetting() ? null : userSettingsFile());
+const configDirsOf = (root, userSettings) => (userSettings ? [path.dirname(userSettings)] : userConfigDirs([root]));
+
 const installContext = (root) => ({
-  root, product: currentProduct(CORE_ROOT), userSettings: userSettingsFile(), managedDirs: managedSettingsDirs(), below: claudeFoldersBelow(root),
+  root, product: currentProduct(CORE_ROOT), userSettings: ownUserSettings(), configDirs: configDirsOf(root, ownUserSettings()), managedDirs: managedSettingsDirs(), below: claudeFoldersBelow(root),
 });
 
 /**
@@ -258,10 +263,22 @@ function recordPlan(ctx, after) {
   };
 }
 
+/** Is it a file that may be the person's own, or may not? */
+const isUnsure = (ctx, s) => !ctx.userSettings && !s.written && ctx.configDirs.some((d) => path.join(d, 'settings.json') === s.file);
+/** What is missing in such a file: said as left undone, because nobody else will do it. */
+function unsureSettings(ctx) {
+  return {
+    blocked: ctx.settings.filter((s) => s.data && isUnsure(ctx, s)).flatMap(({ file, data }) => [
+      ...['deny', 'ask'].flatMap((k) => missingTwins(data.permissions, k, ctx.product, ctx).map((r) => `add ${k} rule ${r}`)),
+      ...(ctx.server ? missingRejections(data, ctx.product).map((key) => `add "${ctx.product}" to ${key}`) : []),
+    ].map((what) => `${file}: ${what} (CLAUDE_CONFIG_DIR is a relative path, so it is not certain that this file is yours: set it to a full path and run the command again, or change the file yourself)`)),
+  };
+}
+
 /** Settings we do not write, an administrator's or those of a folder above: what is missing there. */
 function foreignSettings(ctx) {
   const notes = ctx.settings.filter((s) => !s.written && !s.below && s.data).flatMap(({ file, data }) => [
-    ...['deny', 'ask', 'allow'].flatMap((k) => missingTwins(data.permissions, k, ctx.product, ctx).map((twin) => `${file}: ${k} rule to add yourself: ${twin}`)),
+    ...(isUnsure(ctx, { file }) ? ['allow'] : ['deny', 'ask', 'allow']).flatMap((k) => missingTwins(data.permissions, k, ctx.product, ctx).map((twin) => `${file}: ${k} rule to add yourself: ${twin}`)),
     ...['deny', 'ask'].flatMap((k) => openRules(data.permissions, k, ctx.product, ctx).map((r) => `${file}: ${k} rule to check yourself, because it cannot be translated: ${r}`)),
   ]);
   return { notes };
@@ -300,20 +317,20 @@ function folderPlan(ctx) {
  * What there is to do in `root`: { steps: [{ lines, apply }], check, blocked, notes, kept: [line],
  * paste: [{ label, allow }] }.
  */
-export function migrationPlan({ root, userSettings = userSettingsFile(), managedDirs = managedSettingsDirs() }) {
+export function migrationPlan({ root, userSettings = ownUserSettings(), managedDirs = managedSettingsDirs() }) {
   const product = currentProduct(CORE_ROOT);
   const pluginsDir = path.dirname(CORE_ROOT);
   const repo = path.dirname(pluginsDir);
   const checkout = path.basename(pluginsDir) === 'plugins' && fs.existsSync(path.join(repo, 'scripts', 'install.mjs')) ? repo : null;
   const base = {
-    root, product, checkout, locate: hookLocator(pluginsDir, product), userSettings, managedDirs, server: projectServerIsOurs(root), below: claudeFoldersBelow(root),
+    root, product, checkout, locate: hookLocator(pluginsDir, product), userSettings, configDirs: configDirsOf(root, userSettings), managedDirs, server: projectServerIsOurs(root), below: claudeFoldersBelow(root),
   };
   const ctx = { ...base, settings: readSettings(base) };
   const settings = ownSettings(ctx).map((target) => ({ file: target.file, plan: settingsPlan(ctx, target) }));
   const servers = serversPlan(ctx, settings.filter((s) => s.plan.blocked?.length).map((s) => s.file));
   const parts = [
     byHandPlan(ctx), ...settings.map((s) => s.plan), servers, instructionsPlan(ctx), recordPlan(ctx, servers.after),
-    memoryPlan(ctx), foreignSettings(ctx), gateFiles(ctx), folderPlan(ctx),
+    memoryPlan(ctx), unsureSettings(ctx), foreignSettings(ctx), gateFiles(ctx), folderPlan(ctx),
   ];
   const all = (key) => parts.flatMap((p) => p[key] || []);
   return { steps: all('steps'), check: all('check'), blocked: all('blocked'), notes: all('notes'), kept: all('kept'), paste: all('paste') };

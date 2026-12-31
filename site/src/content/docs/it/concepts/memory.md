@@ -186,8 +186,8 @@ Una sessione conta solo se l'ha vista questo computer: ciò che un progetto port
 Per distinguerle Emberdoor tiene `emberdoor/corrections.key`, 32 byte casuali, nella cartella di impostazioni di Claude
 Code (`CLAUDE_CONFIG_DIR`, o `~/.claude`), con un `.gitignore` accanto. Lo crea la prima correzione che dai dopo aver acceso la
 funzione, e nient'altro. Un `CLAUDE_CONFIG_DIR` relativo non viene seguito, perché porterebbe dentro il progetto. Cancellare
-la chiave fa solo ripartire il conteggio. Se tieni la cartella di impostazioni in git e la chiave è già in un commit,
-cancellala. Quando la chiave non si può leggere nessuna sessione conta: Emberdoor lo dice alla successiva preferenza di quel
+la chiave fa solo ripartire il conteggio. Se git la segue già, `emberdoor doctor` lo dice: esegui
+`git rm --cached emberdoor/corrections.key` in quella cartella, fai un commit, e poi cancella la chiave. Quando la chiave non si può leggere nessuna sessione conta: Emberdoor lo dice alla successiva preferenza di quel
 tipo, `emberdoor doctor` ne dà il motivo, e le sessioni già salvate restano.
 
 Il limite da conoscere: una preferenza che non hai più resta una regola, e le sessioni successive la seguono

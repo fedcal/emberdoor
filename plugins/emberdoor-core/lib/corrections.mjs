@@ -150,6 +150,8 @@ export function correctionKey(sentence) {
 }
 
 const SESSION_ID = /^[\w-]{1,64}$/;
+/** Only text: the mark is made on the text of an id, and `['a']` has the same text as `'a'`. */
+const isSession = (id) => typeof id === 'string' && SESSION_ID.test(id);
 
 /**
  * A session counts only when this machine saw it, in this project: the store sits in the project, so
@@ -164,7 +166,7 @@ function markOf(key, root, sentence, id) {
 /** The sessions of `c` that were counted here, each once. */
 function counted(root, c, key) {
   if (!key || !Array.isArray(c.sessions)) return [];
-  const own = c.sessions.filter((s) => SESSION_ID.test(String(s?.id ?? '')) && s.mark === markOf(key, root, c.sentence, s.id));
+  const own = c.sessions.filter((s) => isSession(s?.id) && s.mark === markOf(key, root, c.sentence, s.id));
   return [...new Map(own.map((s) => [s.id, s])).values()];
 }
 
@@ -199,7 +201,7 @@ export function recordCorrections(root, sentences, now = new Date(), session = n
   const clean = new Map(sentences.map((s) => storable(redactUrlCredentials(String(s))).slice(0, MAX_SENTENCE_CHARS))
     .filter(Boolean).reverse().map((s) => [correctionKey(s), s]));
   if (!clean.size) return 0;
-  const usable = SESSION_ID.test(String(session ?? ''));
+  const usable = isSession(session);
   const { key } = makeKey({ create: usable && config(root).learning.correctionSessions > 0 });
   const seen = usable && key;
   const at = now.toISOString();

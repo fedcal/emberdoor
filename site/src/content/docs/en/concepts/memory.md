@@ -184,8 +184,8 @@ A session counts only when this computer saw it: what a project brings with it c
 To tell them apart Emberdoor keeps `emberdoor/corrections.key`, 32 random bytes, in your Claude Code settings folder
 (`CLAUDE_CONFIG_DIR`, or `~/.claude`), with a `.gitignore` beside it. The first correction you give after turning this on
 makes it, and nothing else does. A relative `CLAUDE_CONFIG_DIR` is not followed, because it would lead into the project.
-Deleting the key only starts the count again. If you keep your settings folder in git and the key is already in a commit,
-delete it. When the key cannot be read no session counts: Emberdoor says so at the next such preference, `emberdoor doctor`
+Deleting the key only starts the count again. If git already tracks it, `emberdoor doctor` says so: run
+`git rm --cached emberdoor/corrections.key` in that folder, commit, and then delete the key. When the key cannot be read no session counts: Emberdoor says so at the next such preference, `emberdoor doctor`
 gives the reason, and the sessions already stored are kept.
 
 The limit to know: a preference you no longer hold stays a rule, and later sessions follow it until you
