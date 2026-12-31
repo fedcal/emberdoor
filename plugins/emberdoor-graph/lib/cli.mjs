@@ -18,6 +18,8 @@ import { answer, caveats } from './answer.mjs';
 import { viewPage } from './view.mjs';
 import { concerning, searchNames } from './concerns.mjs';
 import { clean } from './query.mjs';
+import { onDay } from './records.mjs';
+import { doubtful } from './report.mjs';
 import { record } from './metrics.mjs';
 import { hasState } from './state-folders.mjs';
 
@@ -197,6 +199,7 @@ function status(root, settings, out) {
   out(`${s.built.nodes.filter((n) => n.kind === 'file').length} files, ${s.built.edges.length} edges, ${s.built.build.unresolved.length} unresolved imports; tree ${s.built.build.digest.slice(0, 12)}`);
   out(skippedLine(s.built.build.skipped, s.ignored));
   coverage(s.built).forEach((l) => out(l));
+  doubtful(s.doubts).forEach((l) => out(l));
   if (!s.fresh) out(s.hint);
   return s.fresh ? 0 : 1;
 }
@@ -235,6 +238,9 @@ const searchCommand = (graph, root) => (files) => {
   return graph.build.ignoreRules === 'git' ? `git -C ${quoted(root)} grep --untracked -nF ${words}${left}` : `grep -rnF ${words} ${quoted(root)}${left}`;
 };
 
+/** The names of records read on this day: a fact whose last day is past has expired. The stored graph keeps the date. */
+const asOfToday = (graph) => { const today = new Date().toISOString().slice(0, 10); return { ...graph, nodes: graph.nodes.map((n) => (n.kind === 'fact' ? { ...n, name: onDay(n.name, today) } : n)) }; };
+
 /** Says why the stored graph gives no answer. */
 function refuseStale(root, state, out) {
   record(root, 'graph_stale');
@@ -247,10 +253,10 @@ function view(root, settings, o, out) {
   if (o.live) throw new CouldNotMeasure('view writes its page beside the stored graph, and --live stores nothing');
   const state = compare(root, settings);
   if (!state.fresh && !o.allowStale) return refuseStale(root, state, out);
-  const graph = state.fresh ? state.built : state.stored;
+  const graph = asOfToday(state.fresh ? state.built : state.stored);
   const page = viewPage(graph, {
-    possible: state.fresh ? state.open.filter((x) => x.files) : [], limit: settings.viewNodeLimit,
-    notes: [...(state.fresh ? [] : ['STALE: from the stored graph, which was not verified against the tree; possible links are not in it']), ...caveats(graph)],
+    possible: state.fresh ? state.open.filter((x) => x.files) : [], doubts: state.fresh ? state.doubts : [], limit: settings.viewNodeLimit,
+    notes: [...(state.fresh ? doubtful(state.doubts) : ['STALE: from the stored graph, which was not verified against the tree; possible links are not in it']), ...caveats(graph)],
   });
   out(clean(`wrote ${writeView(root, page, settings.artifact)} (${Math.ceil(Buffer.byteLength(page) / 1024)} KB): open it in a browser. It makes no request, and it holds the names of your files`));
   return 0;
@@ -261,12 +267,12 @@ function ask(root, settings, command, o, out) {
   const texts = range ? range.files : names(root, o.args.slice(1));
   if (!texts.length && (range || command === 'impact')) { out('no changed file'); return 0; }
   const live = o.live ? build(root, settings) : null;
-  const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, gone: live.gone, unopened: live.unopened } : compare(root, settings);
+  const state = live ? { fresh: true, built: live.graph, dangling: live.dangling, open: live.open, gone: live.gone, doubts: live.doubts, unopened: live.unopened } : compare(root, settings);
   if (!state.fresh && !o.allowStale) return refuseStale(root, state, out);
   // Answers come from the graph just built. The stored one is used only when asked for, stale.
-  const graph = state.fresh ? state.built : state.stored;
+  const graph = asOfToday(state.fresh ? state.built : state.stored);
   const places = (files, uses) => concerning(files, { graph, uses, open: state.fresh ? state.open : [], unopened: state.unopened, each: (f) => scan(root, settings, f), check: deadline(settings.deadlineSeconds) });
-  const result = answer(graph, command, texts, { gone: state.fresh ? state.gone : [], below: range?.below, groups: o.groups, onlyMap: o.map, format: o.format, places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
+  const result = answer(graph, command, texts, { gone: state.fresh ? state.gone : [], doubts: state.fresh ? state.doubts : [], below: range?.below, groups: o.groups, onlyMap: o.map, format: o.format, places, search: searchCommand(graph, root), maybe: state.fresh ? state.open.filter((x) => x.files) : [], budget: o.budget ?? settings.queryBudget, depth: o.depth ?? settings.queryDepth, dangling: state.fresh ? state.dangling : [] });
   record(root, 'graph_lookup', { results: result.lines.length });
   if (o.json) out(printable(JSON.stringify({ fresh: state.fresh, code: result.code, results: result.results ?? [], possible: result.possible ?? [], messages: [...(o.budget ? ['note: --budget does not shorten --json'] : []), ...(result.results ? (result.notes ?? []) : result.lines)] })));
   else [...(state.fresh ? [] : ['STALE', 'from the stored graph, which was not verified against the tree']), ...result.lines].forEach((l) => out(l));

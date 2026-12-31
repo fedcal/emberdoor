@@ -1,6 +1,6 @@
 /** The graph as text other tools read. Computed from sorted ids, so the same graph gives the same file. */
 import { folderOfGroup, groupEdges } from './group.mjs';
-import { clean } from './query.mjs';
+import { clean, titled } from './query.mjs';
 
 export const FORMATS = Object.freeze(['graphml', 'dot', 'mermaid', 'svg']);
 /** More nodes than this cannot be read in a drawing: it shows the groups instead. */
@@ -29,7 +29,7 @@ function graphml(graph, groups, gaps) {
 const dot = (graph, groups, gaps) => [
   ...gaps.map((g) => `// ${clean(g)}`),
   'digraph project {',
-  ...graph.nodes.map((n) => `  ${dotted(n.id)} [label=${dotted(n.path ?? n.name)}, kind=${dotted(n.kind)}];`),
+  ...graph.nodes.map((n) => `  ${dotted(n.id)} [label=${dotted(titled(n))}, kind=${dotted(n.kind)}];`),
   ...graph.edges.map((e) => `  ${dotted(e.from)} -> ${dotted(e.to)} [kind=${dotted(e.kind)}, basis=${dotted(e.basis)}];`),
   '}',
 ];

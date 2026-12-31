@@ -120,10 +120,24 @@ o frontespizio comincia con `REQ-` vengono letti per i percorsi che nominano. `s
 documento, il suo titolo e la riga; il testo resta dov'è, e non vi viene scritto nulla.
 
 ```text title="I documenti di un file"
-docs/adr/0003-api.md:12  constrains  0003 One API  [matched, through src/api/]
+docs/adr/0003-api.md:12  constrains  0003 One API (accepted)  [matched, through src/api/]
+docs/adr/0002-store.md:9  constrains  0002 One store (superseded)  [matched]
+packages/a/docs/adr/0001-pay.md:7  constrains  0001 Pay (status not read)  [possible: `src/pay.mjs` could be packages/a/src/pay.mjs or src/pay.mjs]
 ```
 
-È provato solo che il percorso viene nominato. Apri il documento per sapere se vale ancora.
+Dopo il titolo di una decisione c'è lo stato con cui cominciano il suo frontespizio, la riga `Status:` o il titolo `Status`, quando è una
+parola inglese per uno stato (proposed, draft, accepted, approved, rejected, deprecated, superseded, withdrawn, obsolete); altrimenti
+`status not read`, stato non letto. Un fatto con un ultimo giorno mostra `until` o, dopo quel giorno (UTC), `expired`. Un fatto sostituito da
+uno più recente non è segnalato.
+
+Un percorso è `[matched]` quando gli corrisponde un solo file o una sola cartella, a partire dalla cartella del documento o da una di
+quelle sopra. È `[possible]`, con ciò che potrebbe essere, quando ne corrispondono due, quando è solo la fine di un percorso più lungo, quando è un
+nome senza cartella che hanno più file, e quando è un modello come `src/*.test.mjs` o `docs/<name>.md`. Un modello o un nome che corrisponde a più di 50
+file è contato in una sola nota e non elencato per ogni file. `status` conta le parole senza un file certo, e `report` nomina le prime
+dieci, insieme ai modelli che non corrispondono a nulla. Quando si è trovato solo un documento che forse nomina il file, il codice di uscita è 2.
+
+È provato solo che il percorso viene nominato. Apri il documento prima di basarti su di esso. Una decisione in un formato diverso da
+Markdown non viene letta come decisione: le risposte contano quei file, e una risposta vuota nomina quelli che contengono il percorso.
 
 ## Gruppi, mappa ed esportazioni
 
@@ -145,7 +159,7 @@ né la rete. La pagina stessa dice al browser di eseguire solo gli script che co
   ciascuna. Ogni voce è un pulsante che apre ciò che la tocca, quindi la pagina si usa anche senza mouse e senza il disegno.
 - **Cartelle e ricerca** arrivano a ogni file.
 
-Con più di 150 file, pacchetti e documenti (`graph.viewNodeLimit`) la pagina si apre sui gruppi e lo dice. Una vista con più
+Una cartella è disegnata solo quando un documento la nomina. Con più di 150 file, pacchetti, documenti e cartelle di questo tipo (`graph.viewNodeLimit`) la pagina si apre sui gruppi e lo dice. Una vista con più
 riquadri disegna i primi, dice quanti ne restano e li elenca tutti. La pagina è stata aperta in Chrome su macOS; altri browser e
 lettori di schermo non sono stati provati.
 

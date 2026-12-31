@@ -61,7 +61,9 @@ anything, and say how many files lie further away.
 
 A line that ends in `test` is a test by its name. A `constrains` line is a fact, runbook, decision or requirement that
 names the file or a folder above it: open the record before you change what it is about, because naming a path is
-all that is proven.
+all that is proven. The status after its title is the one it states: do not rely on a decision that is `superseded`,
+`rejected` or `status not read`, or on a fact that is `expired`, before you read it. A `[possible]` line gives the other
+paths or the pattern the words could mean.
 
 To review a range of commits, `review-scope main..HEAD --live` prints the changed files, their direct dependents, their
 tests and those records. It exits 1 when a changed file is not in the tree any more and 2 when no certain import was

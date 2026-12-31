@@ -145,3 +145,38 @@ test('REQ-GRAPH-018: two pages of one graph are the same bytes, and hold no fold
   assert.equal(page(a), page(b));
   assert.ok(!page(a).includes(path.basename(a)));
 });
+
+/** Every view of a project with a decision on a folder, a possible record and a possible import between groups. */
+const LINKED = {
+  'src/pay.mjs': '', 'docs/adr/0002-y.md': '# 2. Y\nEverything in `src/` is pure.\n', 'web/a.ts': "import '../lib/b';\n", 'lib/b.ts': '', 'lib/b.js': '',
+  'docs/adr/0003-z.md': '# 3. Z\n\nStatus: superseded\n\nSee `lib/b.*`.\n', 'docs/lib/b.txt': '',
+};
+test('a record on a folder is shown with the files of that folder, and has a line in the drawing', () => {
+  const root = built(LINKED);
+  assert.equal(graph(root, 'view').code, 0);
+  const m = modelOf(page(root));
+  const all = m.view('all');
+  const pay = m.view(all.boxes.find((b) => b.text === 'src/pay.mjs').key);
+  assert.ok(pay.lines.some((l) => /^0002 Y \(status not read\) constrains src \[matched\], docs\/adr\/0002-y\.md line 2$/.test(l.text)), JSON.stringify(pay.lines));
+  assert.ok(pay.boxes.some((b) => b.text.startsWith('0002 Y')));
+  const adr = all.boxes.findIndex((b) => b.text.startsWith('0002 Y'));
+  assert.ok(all.lines.some((l) => l.from === adr && all.boxes[l.to]?.text === 'src'), 'the box of the decision has a line');
+  assert.ok(all.boxes.some((b) => b.text === '0003 Z (superseded)'));
+});
+
+test('the groups say what records and possible links lead from one to another, and never that none was found when one exists', () => {
+  const root = built(LINKED);
+  graph(root, 'view');
+  const lines = plain(modelOf(page(root)).view('groups').lines);
+  const text = lines.map((l) => l.text).join('\n');
+  assert.match(text, /^docs: 1 record line\(s\) name src, the first at docs\/adr\/0002-y\.md line 2$/m);
+  assert.match(text, /^web: 1 possible link\(s\) to lib, the first at web\/a\.ts line 1$/m);
+  assert.match(text, /^docs: 1 record line\(s\) may name lib, the first at docs\/adr\/0003-z\.md line 5$/m);
+  assert.deepEqual([...new Set(lines.filter((l) => l.possible).map((l) => /possible|may/.test(l.text)))], [true]);
+  const wide = built({ ...Object.fromEntries(Array.from({ length: 60 }, (_, i) => [`t/f${i}.mjs`, ''])), 'docs/adr/0001-x.md': '`t/*.mjs`\n' });
+  graph(wide, 'view');
+  const v = modelOf(page(wide));
+  assert.match(plain(v.view('all').lines).map((l) => l.text).join('\n'), /the pattern `t\/\*\.mjs` fits 60 files/);
+  const one = v.view(v.view('all').entries.find((b) => b.text === 't/f0.mjs').key);
+  assert.match(one.none, /1 name\(s\) or pattern\(s\) of records fit too many files/);
+});

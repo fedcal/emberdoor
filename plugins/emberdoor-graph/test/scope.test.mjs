@@ -19,7 +19,7 @@ test('REQ-GRAPH-016: four lists: what changed, what depends on it directly, its 
   assert.deepEqual(under(r, 'changed'), ['a.mjs']);
   assert.deepEqual(under(r, 'dependents'), ['b.mjs:1  imports  a.mjs  [matched]']);
   assert.deepEqual(under(r, 'tests'), ['a.test.mjs:1  imports  a.mjs  [matched]']);
-  assert.deepEqual(under(r, 'records'), ['docs/adr/0001-a.md:2  constrains  a.mjs  [matched]  0001 A']);
+  assert.deepEqual(under(r, 'records'), ['docs/adr/0001-a.md:2  constrains  a.mjs  [matched]  0001 A (status not read)']);
   assert.match(r.text, /a place to look, not proof/);
   assert.match(r.text, /the tree as it is now/);
 });

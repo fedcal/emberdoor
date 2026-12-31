@@ -13,7 +13,7 @@ import { EXTRACTORS, RUN, readers } from './extract.mjs';
 import { PACKAGE, join, manifests, possible, resolveLink, resolveSpecifier, shapeOf } from './resolve.mjs';
 import { javaIndex, resolveJava, resolvePython } from './resolve-langs.mjs';
 import { groupFiles } from './group.mjs';
-import { missing, named } from './records.mjs';
+import { pointed } from './naming.mjs';
 import { redact } from './redact.mjs';
 
 const ROOT_ID = 'root';
@@ -26,7 +26,7 @@ export const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /** `%`, `#` and `~` separate the parts of an id, so inside a part they are written as codes. */
 const part = (s) => s.normalize('NFC').replace(/[%#~]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
 export const fileId = (rel) => `file:${ROOT_ID}/${part(rel)}`;
-const folderId = (rel) => `directory:${ROOT_ID}/${part(rel)}`;
+export const folderId = (rel) => `directory:${ROOT_ID}/${part(rel)}`;
 
 /** Names are free text; a graph string never looks like an absolute path. */
 const safeName = (name) => {
@@ -70,7 +70,7 @@ function extract(f, check) {
 /** Collects what a file adds: a repeated edge of one line is one edge. */
 function contribution(file, { records, errors, weight }) {
   const edges = new Map();
-  const c = { nodes: [], unresolved: [], open: [], dangling: [], gone: [], errors, redacted: 0, weight, edges: [] };
+  const c = { nodes: [], unresolved: [], open: [], dangling: [], gone: [], doubts: [], errors, redacted: 0, weight, edges: [] };
   const from = fileId(file);
   const edge = (to, kind, basis, line, extractor, extra = {}) => {
     const key = `${to}\0${kind}\0${extractor}\0${line}\0${extra.group ?? ''}\0${extra.source ?? ''}`;
@@ -110,6 +110,7 @@ function relate(file, extracted, tree, check) {
       if (to.base !== undefined) c.dangling.push({ path: file, line, base: to.base });
     }
   };
+  const record = records.some((r) => r.records?.length);
   for (const r of records) {
     check();
     for (const i of r.imports ?? []) {
@@ -145,16 +146,24 @@ function relate(file, extracted, tree, check) {
       const title = redact(x.name);
       if (title.redacted) c.redacted += 1;
       const id = `${x.kind}:${ROOT_ID}/${part(file)}#${part(x.rid)}${times > 1 ? `~${times}` : ''}`;
-      c.nodes.push({ id, kind: x.kind, path: file, name: safeName(`${x.rid} ${title.text.slice(0, 200)}`.trim()), line: x.line });
-      const pointed = new Set();
-      for (const m of x.mentions) {
-        const to = named(file, m.target, tree.files, tree.folders);
-        const end = to === null ? null : to.file === undefined ? folderId(to.folder) : fileId(to.file);
-        const lost = end === null ? missing(file, m.target, tree.files, tree.folders) : null;
-        if (lost !== null && !within(tree.left, lost)) c.gone.push({ path: file, line: m.line, rid: x.rid, target: lost });
-        if (end === null || pointed.has(end)) continue; // the first line that names it is enough
-        pointed.add(end);
-        edge(end, 'constrains', 'matched', m.line, r.extractor, { source: id });
+      c.nodes.push({ id, kind: x.kind, path: file, name: safeName(`${`${x.rid} ${title.text.slice(0, 200)}`.trim()}${x.standing ?? ''}`), line: x.line });
+      const to = new Set();
+      const certain = (t, line) => { const end = t.file === undefined ? folderId(t.folder) : fileId(t.file); if (!to.has(end)) { to.add(end); edge(end, 'constrains', 'matched', line, r.extractor, { source: id }); } }; // the first line that names it is enough
+      const one = new Set(); // words of a quoted path with a space
+      for (const m of [...x.mentions].sort((a, b) => (a.parts ? 0 : 1) - (b.parts ? 0 : 1))) {
+        if (one.has(`${m.line}\0${m.target}`)) continue;
+        const t = pointed(file, m.target, tree, { check });
+        if (m.parts) {
+          if (t?.file !== undefined) { certain(t, m.line); m.parts.forEach((p) => one.add(`${m.line}\0${p}`)); }
+          continue;
+        }
+        if (t === null) continue;
+        const row = { path: file, line: m.line, rid: x.rid, kind: 'constrains', source: id };
+        if (t.gone !== undefined) { if (!within(tree.left, t.gone)) c.gone.push({ path: file, line: m.line, rid: x.rid, target: t.gone }); }
+        else if (t.lost !== undefined) c.doubts.push({ ...row, why: t.lost, ...(t.wide ? { wide: t.wide } : {}) });
+        else if (t.files) c.doubts.push({ ...row, files: t.files, folders: t.folders, why: t.why });
+        else if (m.after && t.file !== undefined && pointed(file, m.after, tree, { loose: true }) === null) c.doubts.push({ ...row, files: [t.file], folders: [], why: `\`${redact(m.target).text}\` may be the end of a path with a space` });
+        else certain(t, m.line);
       }
     }
     const seen = new Map();
@@ -169,8 +178,10 @@ function relate(file, extracted, tree, check) {
       edge(id, 'contains', 'matched', h.line, r.extractor);
     }
     for (const l of r.links ?? []) {
-      const to = resolveLink(file, l.target, tree.files);
-      if (to !== null) edge(fileId(to), 'references', 'matched', l.line, r.extractor);
+      const near = l.how === 'link' ? resolveLink(file, l.target, tree.files, { near: true }) : null;
+      const t = r.extractor !== 'markdown' || near !== null ? { file: near ?? resolveLink(file, l.target, tree.files) ?? undefined } : pointed(file, l.target, tree, { loose: true });
+      if (t?.file !== undefined) edge(fileId(t.file), 'references', 'matched', l.line, r.extractor);
+      else if (t?.files && !record) c.doubts.push({ path: file, line: l.line, kind: 'references', source: fileId(file), files: t.files, folders: [], why: t.why });
     }
   }
   return finish();
@@ -247,6 +258,7 @@ export function build(root, settings, { maxRecords = MAX_TOTAL_RECORDS, reuse = 
     dangling: all.flatMap((p) => p.dangling),
     open: all.flatMap((p) => p.open ?? []),
     gone: all.flatMap((p) => p.gone ?? []).sort((a, b) => cmp(a.path, b.path) || a.line - b.line || cmp(a.target, b.target)),
+    doubts: all.flatMap((p) => p.doubts ?? []).sort((a, b) => cmp(a.path, b.path) || a.line - b.line || cmp(a.why, b.why)),
     unopened,
     graph: {
       schema: 'graph.v1',

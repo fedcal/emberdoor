@@ -89,14 +89,19 @@ svg { display: block; }
 <script type="application/json" id="data">{{data}}</script>
 <script id="model">
 /** What each view shows. Touches no page, so a test runs it as it is. */
-const model = ({ nodes, edges, groups, links, possible, limit }) => {
+const model = ({ nodes, edges, groups, links, possible, folders: named, between, wide, limit }) => {
   const [KIND, NAME, PATH, LINE] = [0, 1, 2, 3];
   const textOf = (i) => { const n = nodes[i]; return n[KIND] === 'heading' ? `${n[PATH]} line ${n[LINE]}: ${n[NAME]}` : n[KIND] === 'file' || n[KIND] === 'directory' ? n[PATH] : n[NAME]; };
   const nodeBox = (i) => ({ key: `node:${i}`, text: textOf(i), kind: nodes[i][KIND] });
   const groupBox = (i) => ({ key: `group:${i}`, text: groups[i][0], kind: `${groups[i][2].length} files` });
-  const proven = edges.map(([from, to, kind, basis, path, line]) => ({ from, to, text: `${textOf(from)} ${kind} ${textOf(to)} [${basis}], ${path} line ${line}` }));
-  const maybe = possible.map(([from, to, line, why]) => ({ from, to, possible: true, text: `${textOf(from)} imports ${textOf(to)} [possible: ${why}], ${textOf(from)} line ${line}` }));
+  const proven = edges.map(([from, to, kind, basis, path, line]) => ({ from, to, kind, text: `${textOf(from)} ${kind} ${textOf(to)} [${basis}], ${path} line ${line}` }));
+  const maybe = possible.map(([from, to, line, why, kind, path]) => ({ from, to, kind, possible: true, text: `${textOf(from)} ${kind} ${textOf(to)} [possible: ${why}], ${path} line ${line}` }));
+  // A name or a pattern of a record that fits too many files to have a line for each.
+  const open = wide.map(([from, text]) => ({ from, possible: true, text: `${textOf(from)} constrains [possible], ${text}` }));
   const every = [...proven, ...maybe];
+  const inside = new Map(edges.flatMap(([from, to, kind]) => (kind === 'contains' && nodes[from][KIND] === 'directory' ? [[to, from]] : [])));
+
+  const drawn = new Set(named);
 
   /** `ids` are drawn as far as the limit goes; the lists hold all of them. Lines point at places in `boxes`, or at none. */
   const show = (title, ids, box, lines) => {
@@ -105,22 +110,25 @@ const model = ({ nodes, edges, groups, links, possible, limit }) => {
     return {
       title, entries: ids.map(box), boxes: drawn.map(box), lines: lines.map((l) => ({ ...l, from: at.get(l.from), to: at.get(l.to) })),
       left: ids.length > drawn.length ? `The drawing has ${drawn.length} of ${ids.length} boxes. The lists have all of them.` : '',
+      none: `none was found in what was read${wide.length ? `; ${wide.length} name(s) or pattern(s) of records fit too many files to be listed for each, and stand in the list of all files` : ''}`,
     };
   };
-  const among = (ids) => { const set = new Set(ids); return every.filter((l) => set.has(l.from) && set.has(l.to)); };
+  const among = (ids) => { const set = new Set(ids); return [...every.filter((l) => set.has(l.from) && set.has(l.to)), ...open.filter((l) => set.has(l.from))]; };
   const view = (key) => {
     const [what, index] = key.split(':');
     const i = Number(index);
     if (what === 'group' && groups[i]) return show(`Group ${groups[i][0]}`, groups[i][2], nodeBox, among(groups[i][2]));
     if (what === 'node' && nodes[i]) {
-      const lines = every.filter((l) => l.from === i || l.to === i);
-      return show(`${textOf(i)}, and what touches it`, [...new Set([i, ...lines.flatMap((l) => [l.from, l.to])])], nodeBox, lines);
+      const above = new Set();
+      for (let at = inside.get(i); at !== undefined; at = inside.get(at)) above.add(at);
+      const lines = [...every.filter((l) => l.from === i || l.to === i || (l.kind === 'constrains' && above.has(l.to))), ...open.filter((l) => l.from === i)];
+      return show(`${textOf(i)}, and what touches it`, [...new Set([i, ...lines.flatMap((l) => (l.to === undefined ? [l.from] : [l.from, l.to]))])], nodeBox, lines);
     }
     if (what === 'all') {
-      const ids = nodes.flatMap((n, k) => (n[KIND] === 'heading' || n[KIND] === 'directory' ? [] : [k]));
+      const ids = nodes.flatMap((n, k) => (n[KIND] === 'heading' || (n[KIND] === 'directory' && !drawn.has(k)) ? [] : [k]));
       return show('Files, packages and records', ids, nodeBox, among(ids));
     }
-    return show('Groups of files', groups.map((g, k) => k), groupBox, links.map(([from, to, count, path, line]) => ({ from, to, text: `${groups[from][0]} uses ${groups[to][0]}: ${count} edge(s), the first at ${path} line ${line}` })));
+    return show('Groups of files', groups.map((g, k) => k), groupBox, links.map(([from, to, count, path, line]) => ({ from, to, text: `${groups[from][0]} uses ${groups[to][0]}: ${count} edge(s), the first at ${path} line ${line}` })).concat(between.map(([from, to, name, what, count, path, line]) => ({ from, to: to ?? undefined, possible: !what.endsWith(' name'), text: `${groups[from][0]}: ${count} ${what} ${to === null ? name : groups[to][0]}, the first at ${path} line ${line}` }))));
   };
 
   const folders = new Map([['', { folders: new Set(), files: [] }]]);
@@ -235,7 +243,7 @@ function show(key, focus) {
   get('title').textContent = shown.title;
   get('left').textContent = shown.left;
   get('entries-title').textContent = `Entries (${shown.entries.length})`;
-  get('edges-title').textContent = shown.lines.length ? `Edges (${shown.lines.length})` : 'Edges: none was found in what was read';
+  get('edges-title').textContent = shown.lines.length ? `Edges (${shown.lines.length})` : `Edges: ${shown.none}`;
   fill(get('entries'), shown.entries, entry);
   fill(get('edges'), shown.lines, (l) => el('li', {}, l.text));
   draw(shown);

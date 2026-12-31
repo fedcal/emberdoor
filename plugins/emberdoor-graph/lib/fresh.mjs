@@ -20,7 +20,7 @@ export function changes(before, after) {
 
 /** `text` is the stored file and `stored` the same, parsed. `built` is what to answer from. */
 export function freshness(root, settings, text, stored) {
-  const { graph: built, shown, ignored, dangling, open, gone, unopened } = build(root, settings);
+  const { graph: built, shown, ignored, dangling, open, gone, doubts, unopened } = build(root, settings);
   const extractors = built.build.extractors.filter((x) => !stored.build.extractors.some((g) => g?.id === x.id && g.version === x.version)).map((x) => x.id);
-  return { fresh: serialise(built) === text, built, dangling, open, gone, unopened, ...changes(stored, built), extractors, shown, ignored };
+  return { fresh: serialise(built) === text, built, dangling, open, gone, doubts, unopened, ...changes(stored, built), extractors, shown, ignored };
 }

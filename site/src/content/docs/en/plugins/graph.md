@@ -116,10 +116,23 @@ heading or front matter starts with `REQ-` are read for the paths they name. `sh
 record, its title and the line; the text of the record stays where it is, and nothing is written to it.
 
 ```text title="Records of a file"
-docs/adr/0003-api.md:12  constrains  0003 One API  [matched, through src/api/]
+docs/adr/0003-api.md:12  constrains  0003 One API (accepted)  [matched, through src/api/]
+docs/adr/0002-store.md:9  constrains  0002 One store (superseded)  [matched]
+packages/a/docs/adr/0001-pay.md:7  constrains  0001 Pay (status not read)  [possible: `src/pay.mjs` could be packages/a/src/pay.mjs or src/pay.mjs]
 ```
 
-Naming a path is all that is proven. Open the record to see whether it still holds.
+After the title of a decision stands the status its front matter, its `Status:` line or its `Status` heading begins with, when that is an
+English word for one (proposed, draft, accepted, approved, rejected, deprecated, superseded, withdrawn, obsolete); otherwise
+`status not read`. A fact with a last day shows `until` or, past that day (UTC), `expired`. A fact that a newer one replaces is not marked.
+
+A path is `[matched]` when one file or folder fits it, from the folder of the record or from one of the folders above it. It is
+`[possible]`, with what it could be, when two fit, when it is only the end of a longer path, when it is a name without a folder that
+several files have, and when it is a pattern such as `src/*.test.mjs` or `docs/<name>.md`. A pattern or a name that fits more than 50 files is
+counted in one note and not listed for each file. `status` counts the words with no certain file, and `report` names the first ten, with the
+patterns that fit nothing. When a record that may name the file is all that was found, the exit code is 2.
+
+Naming a path is all that is proven. Open the record before you rely on it. A decision in another format than Markdown is not
+read as a record: the answers count those files, and an empty answer names the ones that contain the path.
 
 ## Groups, map and exports
 
@@ -141,7 +154,7 @@ network. Its own policy tells the browser to run only the scripts inside it and 
   button that opens what touches it, so the page works without a mouse and without the drawing.
 - **Folders and search** reach every file.
 
-With more than 150 files, packages and records (`graph.viewNodeLimit`) the page opens on the groups and says so. A view with
+A folder is drawn only where a record names it. With more than 150 files, packages, records and such folders (`graph.viewNodeLimit`) the page opens on the groups and says so. A view with
 more boxes than that draws the first ones, says how many are left, and lists them all. The page was opened in Chrome on macOS;
 other browsers and screen readers were not tried.
 

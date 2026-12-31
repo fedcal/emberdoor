@@ -110,3 +110,11 @@ test('every published limit names its test, in both languages, and the limits pa
     assert.match(fs.readFileSync(path.join(DOCS, loc, 'start', 'limits.md'), 'utf8'), new RegExp(`\\(/${loc}/plugins/graph/#`), loc);
   }
 });
+
+test('a tiny budget holds, and the sentence on proof is never the part left out', () => {
+  const root = project({ 'a.mjs': '', 'b.mjs': "import './a.mjs';\n", 'c.mjs': "import './a.mjs';\n" });
+  const map = graph(root, 'report', '--map', '--live', '--budget', '12');
+  assert.ok(Math.ceil(`${map.text}\n`.length / 4) <= 12, map.text);
+  assert.match(map.text, /omitted \(budget 12\)/);
+  assert.match(graph(root, 'impact', 'a.mjs', '--live', '--budget', '30').text, /a place to look, not proof/);
+});

@@ -6,6 +6,8 @@ const TOP = 10;
 /** A map without --budget has a bound all the same. */
 export const MAP_BUDGET = 2000;
 const cmp = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
+/** Counts the words of records that are no certain link; `report` names them. */
+export const doubtful = (doubts) => { const n = doubts.filter((x) => x.rid).length; return n ? [`${n} path(s) that records name have no certain file or folder: shown as [possible], or not followed (report names them)`] : []; };
 const LIMIT = 'note: groups follow declared packages and folders; a subsystem across folders is not one';
 const top = (rows, all = rows.length) => [...rows.slice(0, TOP), ...(all > TOP ? [`… ${all - TOP} more`] : [])];
 
@@ -72,8 +74,8 @@ export function cycles(graph) {
   }).sort((a, b) => cmp(a.chain[0], b.chain[0]));
 }
 
-/** `gone` are the paths a record names that are not there; `counts` and `notes` are lines the caller has. */
-export function report(graph, { gone, counts, notes, budget }) {
+/** `gone` are the paths a record names that are not there, `doubts` its words that may be one of several; `counts` and `notes` are lines the caller has. */
+export function report(graph, { gone, doubts, counts, notes, budget }) {
   const label = new Map(graph.nodes.map((n) => [n.id, n.path ?? n.name]));
   const by = new Map();
   for (const e of graph.edges) if (e.kind === 'imports' && e.to.startsWith('file:')) by.set(e.to, (by.get(e.to) ?? new Set()).add(e.from));
@@ -87,7 +89,8 @@ export function report(graph, { gone, counts, notes, budget }) {
     ['Import cycles', top(loops.map((c) => `${c.chain.map((id) => label.get(id)).join(' -> ')}${c.size + 1 > c.chain.length ? `  (one of the cycles among ${c.size} files)` : ''}`))],
     ['Groups with the most edges over their border', top(wide.map((g) => `${folderOfGroup(g)}  ${count.get(g.id).across} across, ${count.get(g.id).inside} inside`))],
     ['Records that name a path which is not in the tree', top(gone.map((x) => `${x.path}:${x.line}  ${x.rid}  ${x.target}`))],
+    ['Words of records that are no certain path', top(doubts.filter((x) => x.rid).map((x) => `${x.path}:${x.line}  ${x.rid}  ${x.why}`))],
   ];
   const rows = sections.flatMap(([title, lines]) => [`## ${title}`, '', ...(lines.length ? lines.map(clean) : ['none found in what was read']), '']);
-  return { code: 0, lines: withinBudget(['# Project graph report', ''], rows, [...notes, LIMIT], budget), results: { mostImported: most.slice(0, TOP).map(([file, n]) => ({ file, count: n })), cycles: loops.map((c) => c.chain.map((id) => label.get(id))), gone }, notes: [...notes, LIMIT] };
+  return { code: 0, lines: withinBudget(['# Project graph report', ''], rows, [...notes, LIMIT], budget), results: { mostImported: most.slice(0, TOP).map(([file, n]) => ({ file, count: n })), cycles: loops.map((c) => c.chain.map((id) => label.get(id))), gone, doubts: doubts.filter((x) => x.rid).map(({ path, line, rid, why }) => ({ path, line, rid, why })) }, notes: [...notes, LIMIT] };
 }

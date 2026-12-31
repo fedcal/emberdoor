@@ -39,8 +39,8 @@ export const EXTRACTORS = Object.freeze([
     blind: 'meaning; links a site generator builds; underlined (setext) headings; imports inside MDX',
   },
   {
-    id: 'records', version: '1', tier: 1, handles: (rel) => /\.(?:md|mdx|markdown)$/i.test(rel),
-    blind: 'whether a record still holds or rules the file it names; a record that names no path; records kept in a tracker, a wiki or JSON; decisions outside a folder called adr or decisions, or without a number; requirements whose heading or front matter does not start with REQ-',
+    id: 'records', version: '2', tier: 1, handles: (rel) => /\.(?:md|mdx|markdown)$/i.test(rel),
+    blind: 'whether a record still holds, beyond the status it states and the last day of a fact, or rules the file it names; a fact that a later one replaces; a record that names no path; records kept in a tracker, a wiki or JSON; decisions outside a folder called adr or decisions, or without a number; requirements whose heading or front matter does not start with REQ-',
   },
   {
     id: 'yaml', version: '1', tier: 1, handles: (rel) => /\.ya?ml$/i.test(rel),
