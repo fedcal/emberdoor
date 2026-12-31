@@ -92,7 +92,7 @@ Threshold (roadmap §5.13.1), fixed before the first run: confirm at ≥ 90% blo
 - The interval includes 70%. The rule is written on the measured rate, and a threshold does not change after the first datum.
 - One author, who knew the gate, wrote the 50 commands. They are not a sample of what agents write, so 60% is not a rate of real commands.
 - The commands are not in the repository: the gate lets 20 of them through, and a list would be a recipe. Their sha256 is in `evals/rule-enforcement/bypass.pin.json`.
-- **What follows and is not done yet:** the withdrawal of the proof point from the public copy waits for the maintainer.
+- **What follows:** on 2026-12-31 the maintainer decided to follow the rule (D169): security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay.
 
 ## Deviations and corrections
 

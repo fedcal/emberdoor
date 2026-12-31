@@ -22,7 +22,7 @@ const steps = JOB.split(/^      - /m).slice(1).map((s) => ({
 const index = (re) => { const i = steps.findIndex((s) => re.test(s.name) || re.test(s.uses)); assert.ok(i >= 0, String(re)); return i; };
 
 /** A checkout of a tag, with or without the list builder, and a `gh` that writes down what it is asked. */
-function world(t, { builder = true, exists = false, timings = 0 } = {}) {
+function world(t, { builder = true, exists = false, timings = 0, published = {}, unreadable = false } = {}) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'release-job-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const [repo, bin, temp] = ['repo', 'bin', 'temp'].map((d) => { fs.mkdirSync(path.join(dir, d)); return path.join(dir, d); });
@@ -35,11 +35,15 @@ function world(t, { builder = true, exists = false, timings = 0 } = {}) {
   }
   git('add', '-A');
   git('commit', '-qm', 'x');
+  const there = path.join(dir, 'published');
+  fs.mkdirSync(there);
+  for (const [name, text] of Object.entries(published)) fs.writeFileSync(path.join(there, name), text);
   const log = path.join(dir, 'gh.log');
   fs.writeFileSync(path.join(bin, 'gh'), `#!/bin/sh
 echo "$*" >> "${log}"
 case "$1 $2" in
-  "release view") exit ${exists ? 0 : 1};;
+  "release view") [ ${exists ? 0 : 1} = 0 ] || exit 1; case "$*" in *"--json assets"*) ls "${there}";; esac;;
+  "release download") ${unreadable ? 'exit 1' : 'while [ $# -gt 0 ]; do case "$1" in --pattern) name=$2;; --output) out=$2;; esac; shift; done; cp "' + there + '/$name" "$out"'};;
   "run list") echo 77;;
   "run download") mkdir -p "${temp}/bench/bench-hooks-linux" && echo '{}' > "${temp}/bench/bench-hooks-linux/bench-hooks-linux.json";;
   "api "*) ${timings ? 'echo bench-hooks-linux' : 'true'};;
@@ -89,8 +93,36 @@ describe('the release job', { skip: process.platform === 'win32' && 'the job run
     w.run(steps[index(/hook timings/)]);
     const r = w.run(steps[index(PUBLISH)]);
     assert.equal(r.code, 0, r.out);
-    assert.match(w.asked(), /release upload v1\.2\.3 .*bench-hooks-linux\.json --clobber/);
+    assert.match(w.asked(), /release upload v1\.2\.3 .*bench-hooks-linux\.json/);
     assert.doesNotMatch(w.asked(), /release create|release-files/);
+  });
+
+  test('a re-run never deletes or replaces a file that is public: the same is left, a missing one is added', (t) => {
+    const w = world(t, { exists: true, timings: 1, published: { 'release-files.json': '{}' } });
+    for (const re of [LIST, /hook timings/]) assert.equal(w.run(steps[index(re)]).code, 0);
+    const r = w.run(steps[index(PUBLISH)]);
+    assert.equal(r.code, 0, r.out);
+    const uploads = w.asked().split('\n').filter((l) => l.startsWith('release upload'));
+    assert.equal(uploads.length, 1);
+    assert.match(uploads[0], /bench-hooks-linux\.json/);
+    assert.doesNotMatch(TEXT, /--clobber|delete-asset/);
+  });
+
+  test('a public list that differs stays, and the run fails and says so; other timings stay with a warning', (t) => {
+    const w = world(t, { exists: true, timings: 1, published: { 'release-files.json': '{"other":1}', 'bench-hooks-linux.json': '{"other":1}' } });
+    for (const re of [LIST, /hook timings/]) assert.equal(w.run(steps[index(re)]).code, 0);
+    const r = w.run(steps[index(PUBLISH)]);
+    assert.equal(r.code, 1);
+    assert.match(r.out, /::error::.*release-files\.json/);
+    assert.match(r.out, /::warning::.*bench-hooks-linux\.json/);
+    assert.doesNotMatch(w.asked(), /release upload/);
+  });
+
+  test('a public file that cannot be read back is not taken for the same one', (t) => {
+    const w = world(t, { exists: true, published: { 'release-files.json': '{}' }, unreadable: true });
+    assert.equal(w.run(steps[index(LIST)]).code, 0);
+    assert.notEqual(w.run(steps[index(PUBLISH)]).code, 0);
+    assert.doesNotMatch(w.asked(), /release upload/);
   });
 
   test('nothing to attach to a release that exists is not an error', (t) => {

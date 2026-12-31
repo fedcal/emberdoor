@@ -192,12 +192,30 @@ jobs:
           assets=("$RUNNER_TEMP"/assets/*.json)
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "release $TAG already exists; its notes stay as they are"
-            if [ "${#assets[@]}" -gt 0 ]; then gh release upload "$TAG" "${assets[@]}" --clobber --repo "$GITHUB_REPOSITORY"; fi
+            # A public file is never replaced: replacing deletes it first, and a cut there loses it. The same
+            # file is left alone, a missing one is added, and one that differs stays and is reported.
+            names=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+            differs=0
+            for file in ${assets[@]+"${assets[@]}"}; do
+              name=$(basename "$file")
+              if ! grep -qxF -- "$name" <<< "$names"; then
+                gh release upload "$TAG" "$file" --repo "$GITHUB_REPOSITORY"
+                continue
+              fi
+              gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "$name" --output "$RUNNER_TEMP/public-$name"
+              if cmp -s "$file" "$RUNNER_TEMP/public-$name"; then continue; fi
+              if [ "$name" = release-files.json ]; then
+                echo "::error::the public $name differs from the one of this tag; it stays as it is, and a person has to look at it"
+                differs=1
+              else
+                echo "::warning::the public $name differs from the one of this run; it stays as it is"
+              fi
+            done
             # A creation that was cut off can leave a draft.
             if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ]; then
               gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
             fi
-            exit 0
+            exit "$differs"
           fi
           flags=(--verify-tag)
           if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
