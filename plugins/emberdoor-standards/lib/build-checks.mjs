@@ -12,7 +12,7 @@ import { setting } from './settings.mjs';
 
 const KEY = 'standards.buildChecks';
 /** The exact names of tools, and of actions that mean one thing only. */
-const KINDS = {
+export const KINDS = {
   tests: { name: 'tests', known: ['test', 'tests', 'unit-test', 'unit-tests', 'integration-test', 'integration-tests', 'e2e', 'e2e-test', 'e2e-tests', 'npm-test', 'vitest', 'jest', 'mocha', 'pytest', 'junit', 'playwright', 'cypress', 'phpunit', 'rspec', 'xunit', 'nunit', 'go-test', 'cargo-test', 'dotnet-test'] },
   weakCode: { name: 'a search for weak code', known: ['sast', 'codeql', 'codeql-action', 'semgrep', 'bandit', 'gosec', 'brakeman', 'spotbugs'] },
   weakDependencies: { name: 'a search for weak dependencies', known: ['sca', 'dependency-audit', 'dependency-check', 'dependency-review', 'dependency-review-action', 'osv-scanner', 'trivy', 'grype', 'govulncheck', 'npm-audit', 'pnpm-audit', 'yarn-audit', 'pip-audit', 'cargo-audit', 'composer-audit', 'bundler-audit'] },

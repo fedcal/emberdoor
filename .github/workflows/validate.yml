@@ -175,17 +175,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - name: Fail unless every matrix leg succeeded
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Fail unless every matrix leg succeeded, and keep the result (flow F04)
         env:
           RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: |
-          echo "upstream results: $RESULTS"
-          for r in $RESULTS; do
-            if [ "$r" != "success" ]; then
-              echo "::error::an upstream job ended as '$r', not 'success'"
-              exit 1
-            fi
-          done
+        run: node scripts/keep-check.mjs tests --out kept
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: check-result-tests
+          path: kept/check-result-tests.json
+          overwrite: true # a job that is run again replaces its own result
+          if-no-files-found: error
 
   manifests:
     name: Manifests satisfy the platform validator
@@ -305,17 +309,64 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Scan tracked files with the same rules the write gate uses
-        run: |
-          set -euo pipefail
-          patterns='AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|sk-ant-[A-Za-z0-9_-]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----'
-          # Vendor-published documentation examples are filtered out by value, not by excluding
-          # whole files: excluding a file would create a place where a real secret could hide.
-          examples='AKIAIOSFODNN7EXAMPLE|AKIAI44QH8DHBEXAMPLE|wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
-          # No file is excluded: an excluded file is a permanent place for a real
-          # secret to hide. The value filter below covers the vendor doc examples.
-          if git grep -nIE "$patterns" -- . | grep -vE "$examples"; then
-            echo "::error::potential credential found in tracked files"
-            exit 1
-          fi
-          echo "no credentials found"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Look for credentials in the tracked files, and keep the result (flow F04)
+        # No file is left out: a file left out is a place where a real credential can hide. The examples that the
+        # vendors publish are left out by value (scripts/lib/kept-checks.mjs).
+        run: node scripts/keep-check.mjs secret-scan --out kept
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: check-result-secret-scan
+          path: kept/check-result-secret-scan.json
+          overwrite: true # a job that is run again replaces its own result
+          if-no-files-found: error
+
+  dependencies:
+    name: Known weaknesses in the locked dependencies, kept and reported
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: npm audit on the two lock files, with nothing installed (flow F04)
+        # Reported, not blocking: an advisory can appear on any day, without a change here. The record says what was found.
+        run: node scripts/keep-check.mjs npm-audit --out kept --report-only site desktop
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: check-result-npm-audit
+          path: kept/check-result-npm-audit.json
+          overwrite: true # a job that is run again replaces its own result
+          if-no-files-found: error
+
+  weak-code:
+    name: What code scanning says of this commit, kept and reported
+    # The default setup of CodeQL analyses each push to main by itself. This job waits for that analysis and starts none.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    permissions:
+      contents: read
+      security-events: read # to read the analyses and whether an alert is open
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Read the analysis of this commit, and keep the result (flow F04)
+        # Reported, not blocking. The log and the record are public, so they never say how many alerts are open, or where.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/keep-check.mjs codeql --out kept --report-only 20 /language:actions /language:javascript-typescript
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: check-result-codeql
+          path: kept/check-result-codeql.json
+          overwrite: true # a job that is run again replaces its own result
+          if-no-files-found: error

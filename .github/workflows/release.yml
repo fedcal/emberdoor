@@ -156,6 +156,23 @@ jobs:
           gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'bench-hooks-*' --dir "$RUNNER_TEMP/bench"
           gh release upload "$TAG" "$RUNNER_TEMP"/bench/*/bench-hooks-*.json --clobber --repo "$GITHUB_REPOSITORY"
 
+      - name: Publish the four check results of the tagged commit with the release (flow F04)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.verify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          # Only the push to main keeps the four: code scanning reads main.
+          run=$(gh run list --workflow validate.yml --commit "$SHA" --branch main --event push --status success --limit 1 \
+            --repo "$GITHUB_REPOSITORY" --json databaseId --jq '.[0].databaseId // empty')
+          test -n "$run" || { echo "::error::no successful Validate run of the push to main to take the results from"; exit 1; }
+          count=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$run/artifacts" --paginate \
+            --jq '.artifacts[] | select(.name | startswith("check-result-")) | .name' | wc -l)
+          if [ "$count" -eq 0 ]; then echo "::warning::the Validate run $run is older than the check results; none published"; exit 0; fi
+          [ "$count" -eq 4 ] || { echo "::error::expected 4 check results in the Validate run $run, found $count"; exit 1; }
+          gh run download "$run" --repo "$GITHUB_REPOSITORY" --pattern 'check-result-*' --dir "$RUNNER_TEMP/checks"
+          gh release upload "$TAG" "$RUNNER_TEMP"/checks/*/check-result-*.json --clobber --repo "$GITHUB_REPOSITORY"
+
   smoke-install:
     name: Smoke install of the tag in a clean Claude Code config
     needs: [verify, plugin-tags]
