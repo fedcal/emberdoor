@@ -604,7 +604,7 @@
    "remediation": "Ship the text with the asset, or name one version of the address and compare the content with a recorded SHA-256 before it is followed.",
    "since": "0.3.10",
    "meaning": true,
-   "blind": "Failed: a command, a fetch tool or an order that leads to a bare address; an order that is told from a statement by its first two words, in English and Italian. Listed and not failed: any other bare address in a sentence, such as one where a key is got or the user is sent, a request that sends data, an order to read a linked page. Passed over: a link, an address alone or after a label, one assembled at run time, kept in another file or given by the user. An honest order to read a page fails too. That the hash is compared is read from the text, not run."
+   "blind": "Failed: a command, a fetch tool or an order that leads to a bare address; an order that is told from a statement by its first two words, in English and Italian. Listed and not failed: any other bare address in a sentence, such as one where a key is got or the user is sent, a request that sends data, an order to read a linked page. Not covered: a fetch written in a programming language, a repository that is cloned, an address that is not in an order. The last is listed when it stands in a sentence and passed over when it is a link, alone, after a label, assembled at run time, kept in another file or given by the user. An honest order to read a page fails too. That the hash is compared is read from the text, not run."
   },
   {
    "id": "instruction-no-read",

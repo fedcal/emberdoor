@@ -22,7 +22,7 @@ const steps = JOB.split(/^      - /m).slice(1).map((s) => ({
 const index = (re) => { const i = steps.findIndex((s) => re.test(s.name) || re.test(s.uses)); assert.ok(i >= 0, String(re)); return i; };
 
 /** A checkout of a tag, with or without the list builder, and a `gh` that writes down what it is asked. */
-function world(t, { builder = true, exists = false, timings = 0, published = {}, unreadable = false } = {}) {
+function world(t, { builder = true, exists = false, timings = 0, published = {}, unreadable = false, draft = false } = {}) {
   const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'release-job-')));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   const [repo, bin, temp] = ['repo', 'bin', 'temp'].map((d) => { fs.mkdirSync(path.join(dir, d)); return path.join(dir, d); });
@@ -42,7 +42,7 @@ function world(t, { builder = true, exists = false, timings = 0, published = {},
   fs.writeFileSync(path.join(bin, 'gh'), `#!/bin/sh
 echo "$*" >> "${log}"
 case "$1 $2" in
-  "release view") [ ${exists ? 0 : 1} = 0 ] || exit 1; case "$*" in *"--json assets"*) ls "${there}";; esac;;
+  "release view") [ ${exists ? 0 : 1} = 0 ] || exit 1; case "$*" in *"--json assets"*) ls "${there}";; *isDraft*) echo ${draft};; esac;;
   "release download") ${unreadable ? 'exit 1' : 'while [ $# -gt 0 ]; do case "$1" in --pattern) name=$2;; --output) out=$2;; esac; shift; done; cp "' + there + '/$name" "$out"'};;
   "run list") echo 77;;
   "run download") mkdir -p "${temp}/bench/bench-hooks-linux" && echo '{}' > "${temp}/bench/bench-hooks-linux/bench-hooks-linux.json";;
@@ -51,9 +51,9 @@ esac
 `, { mode: 0o755 });
   const output = path.join(dir, 'output');
   fs.writeFileSync(output, '');
-  const env = { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, HOME: dir, TAG: 'v1.2.3', VERSION: '1.2.3', SHA: git('rev-parse', 'HEAD'), GITHUB_REF: 'refs/tags/v1.2.3', GITHUB_REPOSITORY: 'o/r', RUNNER_TEMP: temp, GITHUB_OUTPUT: output, HAS_LIST: '' };
+  const env = { PATH: `${bin}:${path.dirname(process.execPath)}:/usr/bin:/bin`, HOME: dir, TAG: 'v1.2.3', VERSION: '1.2.3', SHA: git('rev-parse', 'HEAD'), GITHUB_REF: 'refs/tags/v1.2.3', GITHUB_REPOSITORY: 'o/r', RUNNER_TEMP: temp, GITHUB_OUTPUT: output, GITHUB_ENV: path.join(dir, 'env'), HAS_LIST: '' };
   const run = (step, over = {}) => { const r = spawnSync('bash', ['-c', step.run], { cwd: repo, env: { ...env, ...over }, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
-  return { run, asked: () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''), output: () => fs.readFileSync(output, 'utf8') };
+  return { run, asked: () => (fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : ''), output: () => fs.readFileSync(output, 'utf8'), later: () => Object.fromEntries((fs.existsSync(env.GITHUB_ENV) ? fs.readFileSync(env.GITHUB_ENV, 'utf8') : '').split('\n').filter(Boolean).map((l) => l.split('='))) };
 }
 
 const LIST = /^List the hook files/;
@@ -116,6 +116,23 @@ describe('the release job', { skip: process.platform === 'win32' && 'the job run
     assert.match(r.out, /::error::.*release-files\.json/);
     assert.match(r.out, /::warning::.*bench-hooks-linux\.json/);
     assert.doesNotMatch(w.asked(), /release upload/);
+  });
+
+  test('a draft with a list that differs is not made public, and the last step promises nothing of a re-run', (t) => {
+    const w = world(t, { exists: true, draft: true, published: { 'release-files.json': '{"other":1}' } });
+    w.run(steps[index(LIST)]);
+    assert.equal(w.run(steps[index(PUBLISH)]).code, 1);
+    assert.doesNotMatch(w.asked(), /release edit/);
+    const last = w.run(steps.at(-1), w.later());
+    assert.match(last.out, /a re-run does not change that/);
+    assert.doesNotMatch(last.out, /completes the release|re-run the failed jobs/i);
+  });
+
+  test('a draft whose files are right is made public', (t) => {
+    const w = world(t, { exists: true, draft: true, published: { 'release-files.json': '{}' } });
+    w.run(steps[index(LIST)]);
+    assert.equal(w.run(steps[index(PUBLISH)]).code, 0);
+    assert.match(w.asked(), /release edit v1\.2\.3 --draft=false/);
   });
 
   test('a public file that cannot be read back is not taken for the same one', (t) => {

@@ -211,11 +211,12 @@ jobs:
                 echo "::warning::the public $name differs from the one of this run; it stays as it is"
               fi
             done
-            # A creation that was cut off can leave a draft.
+            if [ "$differs" = 1 ]; then echo "LIST_DIFFERS=true" >> "$GITHUB_ENV"; exit 1; fi
+            # A creation that was cut off can leave a draft. One with the wrong list is not made public.
             if [ "$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft)" = true ]; then
               gh release edit "$TAG" --draft=false --repo "$GITHUB_REPOSITORY"
             fi
-            exit "$differs"
+            exit 0
           fi
           flags=(--verify-tag)
           if [[ "$VERSION" == *-* ]]; then flags+=(--prerelease); fi
@@ -226,6 +227,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          if [ "${LIST_DIFFERS:-}" = true ]; then
+            echo "::error::the release $TAG carries a release-files.json that is not the one of its tag; a re-run does not change that. Find out where the file came from before anybody relies on it"
+            exit 0
+          fi
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             echo "::error::the release $TAG exists, and the files this run prepares were not all attached to it"
           else

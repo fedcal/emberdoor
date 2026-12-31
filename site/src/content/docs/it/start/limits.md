@@ -276,7 +276,7 @@ versione precedente ne ha lasciati uscire con 0 ben 70.
   contati, e danno uscita 0 quando nessuno li nomina e sono dati, documenti o fuori dalle cartelle
   dell'agente.
 - La prima parte non è finita (M96): il criterio sui codici di uscita attende una revisione indipendente;
-  il SARIF non è convalidato con uno schema versionato; l'analisi di Emberdoor stesso in CI non è bloccante;
+  lo schema del SARIF è scaricato dalla CI e non è nel repository; l'analisi di Emberdoor stesso in CI non è bloccante;
   `emberdoor doctor --security` non esiste. Non c'è un tasso generale di
   rilevamento o di falsi positivi: l'unica misura sono i campioni di un revisore, e di quelli scritti per le
   regole più recenti ne sono stati colti 16 su 70.

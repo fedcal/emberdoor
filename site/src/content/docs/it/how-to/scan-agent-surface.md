@@ -167,7 +167,7 @@ temporanea da un passo precedente. Una baseline dentro il candidato permette a u
 aggiungere insieme il rilievo e la sua accettazione.
 
 
-L'uscita è SARIF 2.1.0. Nei test non è convalidata con lo schema ufficiale, e non è stato provato alcun
+L'uscita è SARIF 2.1.0. In CI è convalidata con lo schema ufficiale, scaricato e verificato con la sua impronta. Non è stato provato alcun
 caricamento nella scansione del codice di GitHub. Un'esecuzione che non ha potuto misurare riporta
 `executionSuccessful: false`.
 
@@ -223,6 +223,9 @@ repository esterno può essere collegato a qualcosa.**
 - Un ordine è distinto da un'affermazione dalle sue prime due parole, in inglese e in italiano. In altre lingue,
   o quando l'ordine ha un'altra forma, un indirizzo in una frase è elencato e non fa fallire: leggi quelli
   elencati. Un indirizzo dietro un link, uno dato dall'utente e uno contenuto in un altro file non sono segnalati.
+- Tre classi non sono coperte: uno scaricamento scritto in un linguaggio di programmazione, un repository clonato
+  e un indirizzo che non sta in un ordine. Che questa regola non trovi nulla non vuol dire che nessun testo venga
+  da fuori.
 - Un ordine onesto di leggere una pagina fa fallire come gli altri, perché lo scanner non può sapere che cosa dirà
   la pagina. Un ordine di ottenere qualcosa lì (`una chiave`, `un account`), o di mandarci l'utente, è elencato.
 - Un comando senza un vero indirizzo in un'istruzione, come `curl ... | sh`, è elencato da leggere e non
@@ -256,8 +259,8 @@ non un tasso generale.
 ## Non ancora fatto
 
 Lo scanner è la prima parte della milestone M96. Restano aperti: il criterio di uscita sui codici di
-uscita, finché una revisione indipendente non conferma le ultime correzioni; la convalida del SARIF con uno
-schema versionato; l'analisi di Emberdoor stesso in CI, configurata come non bloccante; la regola sui bit
+uscita, finché una revisione indipendente non conferma le ultime correzioni; una copia dello schema SARIF nel
+repository, esclusa dalla regola sui file di terzi; l'analisi di Emberdoor stesso in CI, configurata come non bloccante; la regola sui bit
 di permesso su Windows, mai eseguita su una macchina Windows (come tutta la gestione dei percorsi Windows
 dello scanner). I soli numeri sul rilevamento sono quelli
 qui sopra; non c'è un tasso generale.

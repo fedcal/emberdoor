@@ -265,8 +265,8 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
 - An acceptance is bound to the file or value it names, not to what that file imports.
 - What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and
   give exit 0 when nothing names them and they are data, documents or outside the agent folders.
-- The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
-  validated against a committed schema; the self-scan in CI is non-blocking;
+- The first slice is not finished (M96): the exit-code box awaits an independent review; the SARIF
+  schema is fetched by CI and is not in the repository; the self-scan in CI is non-blocking;
   there is no `emberdoor doctor --security`. There is no general detection or false-positive rate: one
   reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 

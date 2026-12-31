@@ -159,7 +159,7 @@ temporary folder by an earlier step. A baseline inside the candidate lets one pu
 and its acceptance together.
 
 
-The output is SARIF 2.1.0. It has not been validated in the tests against the official schema, and no
+The output is SARIF 2.1.0. CI validates it against the official schema, which it fetches and checks by hash. No
 upload to GitHub code scanning has been tried. A run that could not measure says
 `executionSuccessful: false`.
 
@@ -208,6 +208,8 @@ external repository may be connected to anything.**
 - An order is told from a statement by its first two words, in English and Italian. In other languages, or when
   the order is written in another form, an address in a sentence is listed and does not fail: read the listed
   ones. An address behind a link, one given by the user, and one that another file holds are passed over.
+- Three classes are not covered: a fetch written in a programming language, a repository that is cloned, and an
+  address that is not in an order. No finding from this rule does not mean that no text comes from outside.
 - An honest order to read a page fails like any other, because the scanner cannot know what the page will say.
   An order to get a thing there (`a key`, `an account`), or to send the user there, is listed.
 - A command in an instruction with no real address, such as `curl ... | sh`, is listed to be read and
@@ -240,7 +242,7 @@ the fixes that followed. These are one reviewer's sets, not a general rate.
 ## Not done yet
 
 The scanner is the first slice of milestone M96. Open: the exit-code exit box, until an independent
-review confirms the latest fixes; validation of SARIF against a committed schema; the self-scan in CI, which is
+review confirms the latest fixes; a copy of the SARIF schema in the repository, which its rule on third-party files excludes; the self-scan in CI, which is
 configured as non-blocking; and the permission-bit rule on Windows, never run on a Windows machine (nothing
 of the scanner's Windows path handling has been).
 The only detection numbers are those above; there is no general rate.
