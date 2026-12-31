@@ -71,7 +71,10 @@
         "state": [
           "to-confirm",
           "open"
-        ]
+        ],
+        "source": {
+          "filled": true
+        }
       },
       "why": "The date has passed and nothing shows it was done."
     },

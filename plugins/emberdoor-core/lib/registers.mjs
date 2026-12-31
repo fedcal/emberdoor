@@ -204,6 +204,8 @@ export function checkRows(d, rows, opts = {}) {
     return ids.get(id);
   };
 
+  /** A source with no address or no day it was read is no source: a condition that waits for one does not meet it. */
+  const unsound = new Map();
   const seen = new Map();
   for (const r of wrapped) {
     const id = normal(r.row.id);
@@ -217,7 +219,7 @@ export function checkRows(d, rows, opts = {}) {
       if (!isFilled(v)) { if (spec.required) add(r, f, 'missing-field', `is empty: ${spec.about}`); continue; }
       const found = valueProblems(spec, v, { on, root, files, agents });
       for (const p of found) if (p.unmeasured) unmeasured.push(`row ${r.label}, ${f}: ${p.message}`); else add(r, f, p.rule, p.message);
-      if (found.length) continue;
+      if (found.length) { if (spec.type === 'source') unsound.set(r, { ...unsound.get(r), [f]: null }); continue; }
       const one = spec.type === 'list' ? spec.of : spec;
       for (const x of [].concat(v)) {
         if (one.type === 'ref' && hasOther(one.to) && !idsOf(one.to).has(normal(x))) add(r, f, 'unknown-reference', `${show(x)} is not in the register ${one.to}`);
@@ -233,7 +235,7 @@ export function checkRows(d, rows, opts = {}) {
     if (absent.length || (rule.kind === 'covered' && !hasOther(rule.register)) || (rule.kind === 'files' && !files)) continue;
     const ctx = {
       rows: wrapped, on, now, root, files: opts.files, known, maxWalk, others: own, val: (v) => (isObject(v) ? settings[v.setting] : v),
-      hit: rule.kind === 'covered' ? [] : wrapped.filter((r) => matches(rule.when, r.row, on)),
+      hit: rule.kind === 'covered' ? [] : wrapped.filter((r) => matches(rule.when, { ...r.row, ...unsound.get(r) }, on)),
     };
     for (const f of RULES[rule.kind](rule, ctx)) if (f.unmeasured) unmeasured.push(f.unmeasured); else add(f.r, f.field, rule.id, f.message, rule.why);
   }
