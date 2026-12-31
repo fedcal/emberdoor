@@ -14,13 +14,29 @@ export const EVIL = `x\n${FORGED}\r${FORGED}\n\u001b[8mhid\u009b8m\u202e\u3164\u
 /** The same without a line break, for a place where one would end the value. */
 export const CODES = 'x\u001b[8mhid\u009b8m\u202e\u3164\u2800y';
 
+/** The same as a file name: Windows takes no character below a space in one. */
+const NAME = 'xhid\u009b8m\u202e\u3164\u2800y';
+
 const row = (value) => `${JSON.stringify(value)}\n`;
 const week = { week: 1, start: '2026-12-28', end: '2027-01-03', opening: '1.00', receipts: '0.00', payments: '0.00', closing: '1.00' };
+
+const LOCKED = {
+  [`docs/adr/0003-${NAME}.md`]: '# 0003. Price\n\n- **Date:** 2026-12-01\nlockedUntil: 2027-03-01\n',
+  [`docs/adr/0004-${NAME}.md`]: '# 0004. Price again\n\n- **Date:** 2027-01-10\n- **Supersedes:** 0003\n',
+};
+const METRIC = { '.emberdoor/config.json': {}, '.emberdoor/registers/metric-registry.json': { register: 'metric-registry', rows: [{ metric: 'revenue', aggregate: EVIL, export: EVIL, unit: EVIL, formula: EVIL, window: EVIL, column: EVIL }] } };
 
 export const CASES = [
   { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'a field name', files: { 'f.json': { schema: 'finding.v1', [EVIL]: 1, severity: EVIL } }, args: ['validate', 'finding.v1', 'f.json'] },
   { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'the name of a profile', files: { '.emberdoor/config.json': {} }, args: ['profile', EVIL] },
   { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'the title of a runbook', files: { '.emberdoor/config.json': {}, '.emberdoor/runbooks/a.md': `---\ntitle: ${CODES}\ntrigger: y\n---\n# ${CODES}\n` }, args: ['runbooks'] },
+  { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'the file name of a runbook', files: { '.emberdoor/config.json': {}, [`.emberdoor/runbooks/${NAME}.md`]: '---\ntitle: x\ntrigger: y\n---\n# x\n' }, args: ['runbooks'] },
+  { script: 'plugins/emberdoor-core/bin/emberdoor.mjs', text: 'the title of a fact', files: { '.emberdoor/config.json': {}, '.emberdoor/memory/facts/fact-0001.md': `---\nid: fact-0001\ntype: decision\ntitle: invoice ${CODES}\nconfidence: high\n---\ninvoice\n` }, args: ['memory', 'search', 'invoice'] },
+  { script: 'plugins/emberdoor-business/scripts/review-due.mjs', text: 'the file name of a locked decision', files: LOCKED, args: ['--root', '.', '--check-locks', '--on', '2027-01-10'] },
+  { script: 'plugins/emberdoor-business/scripts/review-due.mjs', text: 'the same, as JSON', files: LOCKED, args: ['--root', '.', '--check-locks', '--on', '2027-01-10', '--json'] },
+  { script: 'plugins/emberdoor-business/scripts/metric-compute.mjs', text: 'the unit of a metric', files: METRIC, args: ['--metric', 'revenue', '--root', '.'] },
+  { script: 'plugins/emberdoor-business/scripts/metric-compute.mjs', text: 'the same, as JSON', files: METRIC, args: ['--metric', 'revenue', '--root', '.', '--json'] },
+  { script: 'plugins/emberdoor-dev/scripts/node-typescript/check.mjs', text: 'a compiler option', files: { 'package.json': {}, 'tsconfig.json': { compilerOptions: { strict: EVIL } } }, args: ['strict'] },
   { script: 'plugins/emberdoor-quality/skills/quarantine-flaky/scripts/flake-report.mjs', text: 'the name of a test and its message', files: { 'runs/1/a.xml': `<testsuite><testcase name="${EVIL}" classname="s"><failure message="${EVIL}"/></testcase></testsuite>` }, args: ['runs'] },
   { script: 'plugins/emberdoor-quality/skills/quarantine-flaky/scripts/flake-report.mjs', text: 'the same, as JSON', files: { 'runs/1/a.xml': `<testsuite><testcase name="${EVIL}" classname="s"><failure message="${EVIL}"/></testcase></testsuite>` }, args: ['runs', '--json'] },
   { script: 'plugins/emberdoor-quality/skills/perf-budget/scripts/perf-gate.mjs', text: 'the id of a budget', files: { 'b.json': { noiseFloorPercent: 1, budgets: [{ id: EVIL, target: 'a', metric: 'm', budget: 1 }] }, 'r.json': { a: { m: 2 } }, 'h/x.json': {} }, args: ['b.json', 'r.json', 'h'] },
@@ -70,7 +86,6 @@ export const ARGUMENT_ONLY = [
   'plugins/emberdoor-business/scripts/comms-check.mjs',
   'plugins/emberdoor-business/scripts/decision-rights-lint.mjs',
   'plugins/emberdoor-business/scripts/deliberation-lint.mjs',
-  'plugins/emberdoor-business/scripts/metric-compute.mjs',
   'plugins/emberdoor-business/scripts/okr-lint.mjs',
   'plugins/emberdoor-business/scripts/process-lint.mjs',
   'plugins/emberdoor-business/scripts/programme-health.mjs',
@@ -85,7 +100,6 @@ export const ARGUMENT_ONLY = [
   'plugins/emberdoor-dev/scripts/dotnet/check.mjs',
   'plugins/emberdoor-dev/scripts/go/check.mjs',
   'plugins/emberdoor-dev/scripts/jvm/check.mjs',
-  'plugins/emberdoor-dev/scripts/node-typescript/check.mjs',
   'plugins/emberdoor-dev/scripts/python/check.mjs',
   'plugins/emberdoor-dev/scripts/react-next/check.mjs',
   'plugins/emberdoor-dev/skills/apply-visual-style/scripts/check-glass.mjs',

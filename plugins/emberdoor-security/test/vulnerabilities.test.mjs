@@ -207,6 +207,12 @@ test('probability and percentile carry their own names, and absence from a list 
   assert.match(other.text, /no CVE number, so the lists cannot be asked/);
 });
 
+test('the lines of a vulnerability stand under it', async () => {
+  const { text } = await check({ rows: [reachable()] }, { json: false });
+  assert.match(text, /^ {2}\S/m);
+  assert.match(text, /^ {6}on the KEV list since/m);
+});
+
 test('a score with no suffix is reported as CVSS-B and never as a risk rating', async () => {
   const setup = { rows: [reachable({ cvssNomenclature: undefined })] };
   assert.deepEqual((await check(setup)).report.groups.reachable[0].cvss, { score: 9.1, nomenclature: 'CVSS-B', assumed: true, version: '4.0' });

@@ -6,6 +6,8 @@
  * `heuristic: true` marks a 0 that a person must confirm; the pack runner reports it as review.
  */
 
+import { printJson } from '../../lib/printable.mjs';
+
 export const nothing = Object.freeze({ findings: [], unknown: [] });
 /** Nothing seen by a check that cannot prove absence. */
 export const nothingSeen = Object.freeze({ findings: [], unknown: [], heuristic: true });
@@ -24,6 +26,6 @@ export const lineAt = (text, index) => text.slice(0, index).split('\n').length;
 export function run(checks) {
   const name = process.argv[2] ?? '';
   const answer = Object.hasOwn(checks, name) ? checks[name](process.cwd()) : unknown(`usage: check.mjs ${Object.keys(checks).join(' | ')}`);
-  console.log(JSON.stringify(answer, null, 2));
+  console.log(printJson(answer));
   process.exitCode = answer.findings.length ? 1 : answer.unknown.length ? 2 : 0;
 }

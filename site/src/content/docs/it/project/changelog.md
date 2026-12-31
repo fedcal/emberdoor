@@ -107,8 +107,8 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   checks answered 2 in that case, and some answered 1. Now 1 means "at least one finding", 2 means "nothing was found for
   sure, and something was not measured", and 0 means "everything was measured and nothing was found". What was not measured
   is still printed. A finding that only follows from a file nobody could read, such as a missing signature beside a
-  damaged list of decisions, still gives 2. **If your CI treats 1 and 2 differently, read this list.** With a finding and
-  something not measured, these go from 2 to 1:
+  damaged list of decisions, or an agent of a roster whose file could not be opened, still gives 2. **If your CI treats
+  1 and 2 differently, read this list.** With a finding and something not measured, these go from 2 to 1:
   - the `emberdoor` commands `register check`, `notice check`, `decisions`, `signoff check`, `records check`,
     `records anchor`, `eol check` and `stacks check`;
   - accounting: `check-close`, `check-invoice-intents`, `check-journal`, `seal-journal`, and the checks new in 0.4.0;
@@ -116,7 +116,7 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
   - dev: `node-typescript/check.mjs` and the checks of the other stack packs;
   - economics: `cash-forecast-check`, and the ledger, grant and timesheet checks new in 0.4.0. Tax:
     `crossborder-facts-check`. Mobile: every check;
-  - research: `doc-consistency`, `report-survey`. Sales: `check-catalogue`, `check-price-floor`. Standards:
+  - research: `doc-consistency`, `report-survey`. Sales: `check-price-floor`. Standards:
     `find-old-editions`. Support: `experience-metrics`;
   - security: `check-incident`, `check-ir-runbook`, `check-test-authorisation`, `triage-vulnerabilities`.
 - **A command called in the wrong way answers 2 in every check.** `emberdoor validate` without its arguments or with an
@@ -132,9 +132,10 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 - **Text from a file can no longer print a line that looks like the answer of a check.** A name, a title or a message
   with a line break, a terminal code or an invisible letter is now printed on one line, with the character written out or
-  replaced by a space, and in `--json` as an escape. This concerns the `emberdoor` commands and `flake-report`, `perf-gate`, `slo-calc`,
-  `aggregate-events`, `cash-forecast`, `cash-forecast-check`, `review-due`, `fleet-lint`, `record-check`, `review-status`,
-  `review-package`, `doc-consistency`, `index-data-room`, `jira-read`, the four security checks named above and the design,
+  replaced by a space, and in `--json` as an escape. This concerns the `emberdoor` commands and `flake-report`, `perf-gate`,
+  `slo-calc`, `aggregate-events`, `cash-forecast`, `cash-forecast-check`, `review-due`, `fleet-lint`, `metric-compute`, the
+  JSON of the stack checks, `record-check`, `review-status`, `review-package`, `doc-consistency`, `index-data-room`,
+  `jira-read`, the four security checks named above and the design,
   page and reuse checks of `emberdoor-dev`. A test runs the reporting scripts on such a text and lists those it cannot reach.
 - **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
   was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
