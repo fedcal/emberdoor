@@ -135,7 +135,7 @@ test('a page that was opened again says so, also after the project has started i
   const project = { name: 'pay', path: '/work/pay' };
   const found = { state: 'found', version: '1.0', enabled: true };
   const start = async (restarted) => {
-    const answers = { 'app.state': { settings: { language: 'en', theme: 'system' }, person: '', version: '', project, restarted }, 'delivery.read': readDelivery(STRICT), 'project.inspect': { node: found, claude: found, emberdoor: found } };
+    const answers = { 'jira.read': { state: 'none' }, 'app.state': { settings: { language: 'en', theme: 'system' }, person: '', version: '', project, restarted }, 'delivery.read': readDelivery(STRICT), 'project.inspect': { node: found, claude: found, emberdoor: found } };
     const session = createSession({ parts: PARTS, ask: async (command) => { await new Promise(setImmediate); return { ok: true, data: answers[command] ?? null }; } });
     await session.start();
     const { status } = session.getState();
