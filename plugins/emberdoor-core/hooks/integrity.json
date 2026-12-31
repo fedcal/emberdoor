@@ -4,8 +4,8 @@
   "files": {
     "data/outward-tools.json": "4d5b9d40d1bcccdfed6c8005e864f7f6b48328098f5bb0b86d7a6a095c233e0e",
     "hooks/connector-gate.mjs": "a294a9f150371fee2b9d1be2dbf517a166727e3c2a4c7d036ac135ca05e636ad",
-    "hooks/guard-bash.mjs": "cd307b2bcf63a9197dc907a47169b8d4a82ade8f618aa245c90149703f98f977",
-    "hooks/guard-read.mjs": "b62677d167806e3d0ac064c4f593bd2457805afd22ceed798049a419d1c3ea15",
+    "hooks/guard-bash.mjs": "cb5b85a44c42b938b0fa3439e83a7605c80b1e51f1f0b223660ed9cff6cf99a1",
+    "hooks/guard-read.mjs": "2f3469f27c63ab1d2ea4edb8f539651aa040afa84db2cbdbe2f490fab52e6104",
     "hooks/guard-write.mjs": "2be09e342662870f3f99e0fe482a51fc312095dd432f57a4b63dff2bce575d36",
     "hooks/hooks.json": "3772abe4e91f9e956f3e0b9148a353e462ad5297a051c65ad957e11a498b9b76",
     "hooks/lateral-inject.mjs": "ad56d310cb799ac539407ca5b5457b88404a10975238a294a249acdae4b65bbf",

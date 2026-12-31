@@ -1009,12 +1009,12 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
-| `author-industry-pack` | `sonnet` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs packs lint *)`, `Bash(emberdoor.mjs industry packs)`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+| `author-industry-pack` | `sonnet` | `high` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs packs lint *)`, `Bash(emberdoor.mjs industry packs)`; Strumenti vietati: `mcp__*` |  | no |
 | `index-evidence` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry index *)`, `Bash(emberdoor.mjs industry check *)`, `Bash(emberdoor.mjs industry decisions *)`, `Bash(emberdoor.mjs industry release *)`, `Bash(emberdoor.mjs industry lot *)`, `Bash(emberdoor.mjs industry packs)`; Strumenti vietati: `mcp__*` |  | no |
 | `profile-sector` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry profile *)`, `Bash(emberdoor.mjs industry packs)`; Strumenti vietati: `mcp__*` |  | no |
 | `record-decision` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry decisions *)`; Strumenti vietati: `mcp__*` |  | no |
-| `trace-hazards` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry hazards *)`, `Bash(emberdoor.mjs industry decisions *)`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
-| `trace-lifecycle` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry lifecycle *)`, `Bash(emberdoor.mjs industry index *)`, `Write`, `Edit`; Strumenti vietati: `mcp__*` |  | no |
+| `trace-hazards` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry hazards *)`, `Bash(emberdoor.mjs industry decisions *)`; Strumenti vietati: `mcp__*` |  | no |
+| `trace-lifecycle` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry lifecycle *)`, `Bash(emberdoor.mjs industry index *)`; Strumenti vietati: `mcp__*` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 
@@ -1038,7 +1038,7 @@ Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice n
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
-| `assess-robot-use-case` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Write`, `Bash(emberdoor.mjs robotics assess *)`, `Bash(emberdoor.mjs industry decisions *)`; Strumenti vietati: `mcp__*` |  | no |
+| `assess-robot-use-case` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics assess *)`, `Bash(emberdoor.mjs industry decisions *)`; Strumenti vietati: `mcp__*` |  | no |
 | `gate-simulation` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics simulate *)`, `Bash(emberdoor.mjs robotics simulate)`; Strumenti vietati: `mcp__*` |  | no |
 | `review-firmware` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics firmware *)`, `Bash(emberdoor.mjs robotics firmware)`, `Bash(emberdoor.mjs robotics build *)` |  | no |
 | `review-robot-package` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics workspace *)`, `Bash(emberdoor.mjs robotics workspace)`, `Bash(emberdoor.mjs robotics review *)`, `Bash(emberdoor.mjs robotics review)` |  | no |

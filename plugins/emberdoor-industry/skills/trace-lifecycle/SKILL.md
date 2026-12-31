@@ -1,7 +1,7 @@
 ---
 name: trace-lifecycle
 description: Check that every requirement has a test that carries its identifier, that no test names a requirement that is gone, and that what changed since the last release has a design decision and a place in the release record. Use before a release of software that must show its trace. Not for writing requirements (write-requirements) or choosing tests (test-plan).
-allowed-tools: Read Grep Glob Bash(emberdoor.mjs industry lifecycle *) Bash(emberdoor.mjs industry index *) Write Edit
+allowed-tools: Read Grep Glob Bash(emberdoor.mjs industry lifecycle *) Bash(emberdoor.mjs industry index *)
 disallowed-tools: mcp__*
 argument-hint: "[--range a..b]"
 user-invocable: true

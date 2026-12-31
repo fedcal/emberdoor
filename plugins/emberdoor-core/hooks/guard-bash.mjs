@@ -447,8 +447,11 @@ function personQuestion() {
 function physicalQuestion(readings) {
   const found = actuationQuestion({ policy, texts: readings });
   if (!found) return null;
-  recordMetric(root, { kind: found.decision === 'deny' ? 'gate_blocked' : 'gate_escalated', gate: 'physical-actuation', tool, family: found.family });
-  if (found.decision === 'deny') decide('PreToolUse', 'deny', `Emberdoor gate \`physical-actuation\` blocked this command: this project sets industry.actuation to "deny".\n${found.why}`);
+  if (found.decision === 'deny') {
+    recordMetric(root, { kind: 'gate_blocked', gate: 'physical-actuation', tool, family: found.family });
+    decide('PreToolUse', 'deny', `Emberdoor gate \`physical-actuation\` blocked this command: this project sets industry.actuation to "deny".\n${found.why}`);
+  }
+  recordMetric(root, { kind: 'gate_escalated', gate: 'physical-actuation', tool, family: found.family });
   return { gate: 'physical-actuation', why: found.why, wayOut: 'This rule has no override: a person answers each time.' };
 }
 function escalatePhysical(readings) {

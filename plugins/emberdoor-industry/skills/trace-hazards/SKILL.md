@@ -1,7 +1,7 @@
 ---
 name: trace-hazards
 description: Check that each hazard in a risk file has a control, each control a test that exists, and each risk that is left a person who accepted it; for a machine, that safety functions rest on a recorded decision. Use before releasing software that can harm someone. Not for security threats (threat-model) or project risks (risk-review).
-allowed-tools: Read Grep Glob Bash(emberdoor.mjs industry hazards *) Bash(emberdoor.mjs industry decisions *) Write Edit
+allowed-tools: Read Grep Glob Bash(emberdoor.mjs industry hazards *) Bash(emberdoor.mjs industry decisions *)
 disallowed-tools: mcp__*
 argument-hint: "[<hazard file>]"
 user-invocable: true

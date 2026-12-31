@@ -7,9 +7,14 @@ import { MAIN } from './office.mjs';
 
 const PAGES = 'https://emberdoor.federicocalo.dev/en/reference/gates/';
 /** The gates that have a page of their own. A test reads the folder of those pages. */
-export const DOCUMENTED = Object.freeze(['chmod-777', 'command-too-long', 'connector', 'curl-pipe-shell', 'db-drop', 'emberdoor-config', 'emberdoor-config-write', 'git-clean-force', 'git-commit-default-branch', 'git-discard-work', 'git-push-force',
-  'git-reset-hard-remote', 'history-rewrite', 'hooks-off', 'person-decision', 'project-folder-removal', 'protected-path','read-before-write', 'rm-recursive-force', 'second-state-folder', 'secrets', 'skill-shell-command', 'strike-check',
-  'subagent-firewall', 'unreadable-input', 'verify-before-claiming']);
+export const DOCUMENTED = Object.freeze([
+  'chmod-777', 'command-too-long', 'connector', 'curl-pipe-shell', 'db-drop', 'emberdoor-config',
+  'emberdoor-config-write', 'git-clean-force', 'git-commit-default-branch', 'git-discard-work', 'git-push-force',
+  'git-reset-hard-remote', 'history-rewrite', 'hooks-off', 'open-decision', 'person-decision', 'physical-actuation',
+  'project-folder-removal', 'protected-data-path', 'protected-path', 'read-before-write', 'rm-recursive-force',
+  'second-state-folder', 'secrets', 'skill-shell-command', 'strike-check', 'subagent-firewall', 'unreadable-input',
+  'verify-before-claiming',
+]);
 export function pageOf(gate) {
   const name = gate.startsWith('secret:') ? 'secrets' : gate === 'connector-approver' ? 'connector' : gate;
   return DOCUMENTED.includes(name) ? `${PAGES}${name}/` : PAGES;

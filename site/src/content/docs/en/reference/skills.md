@@ -1009,12 +1009,12 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `author-industry-pack` | `sonnet` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs packs lint *)`, `Bash(emberdoor.mjs industry packs)`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+| `author-industry-pack` | `sonnet` | `high` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs packs lint *)`, `Bash(emberdoor.mjs industry packs)`; Disallowed tools: `mcp__*` |  | no |
 | `index-evidence` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry index *)`, `Bash(emberdoor.mjs industry check *)`, `Bash(emberdoor.mjs industry decisions *)`, `Bash(emberdoor.mjs industry release *)`, `Bash(emberdoor.mjs industry lot *)`, `Bash(emberdoor.mjs industry packs)`; Disallowed tools: `mcp__*` |  | no |
 | `profile-sector` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry profile *)`, `Bash(emberdoor.mjs industry packs)`; Disallowed tools: `mcp__*` |  | no |
 | `record-decision` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry decisions *)`; Disallowed tools: `mcp__*` |  | no |
-| `trace-hazards` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry hazards *)`, `Bash(emberdoor.mjs industry decisions *)`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
-| `trace-lifecycle` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry lifecycle *)`, `Bash(emberdoor.mjs industry index *)`, `Write`, `Edit`; Disallowed tools: `mcp__*` |  | no |
+| `trace-hazards` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry hazards *)`, `Bash(emberdoor.mjs industry decisions *)`; Disallowed tools: `mcp__*` |  | no |
+| `trace-lifecycle` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs industry lifecycle *)`, `Bash(emberdoor.mjs industry index *)`; Disallowed tools: `mcp__*` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 
@@ -1038,7 +1038,7 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `assess-robot-use-case` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Write`, `Bash(emberdoor.mjs robotics assess *)`, `Bash(emberdoor.mjs industry decisions *)`; Disallowed tools: `mcp__*` |  | no |
+| `assess-robot-use-case` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics assess *)`, `Bash(emberdoor.mjs industry decisions *)`; Disallowed tools: `mcp__*` |  | no |
 | `gate-simulation` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics simulate *)`, `Bash(emberdoor.mjs robotics simulate)`; Disallowed tools: `mcp__*` |  | no |
 | `review-firmware` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics firmware *)`, `Bash(emberdoor.mjs robotics firmware)`, `Bash(emberdoor.mjs robotics build *)` |  | no |
 | `review-robot-package` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs robotics workspace *)`, `Bash(emberdoor.mjs robotics workspace)`, `Bash(emberdoor.mjs robotics review *)`, `Bash(emberdoor.mjs robotics review)` |  | no |

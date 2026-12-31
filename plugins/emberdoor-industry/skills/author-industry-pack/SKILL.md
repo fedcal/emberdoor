@@ -1,7 +1,7 @@
 ---
 name: author-industry-pack
 description: Write or revise the data file that tells Emberdoor what an industry expects: its questions, the records with their owners, dated sources and the decisions left to people. Use when no installed pack covers a field or a source has changed. Not for the controls of a law, which go in a compliance pack (emberdoor-legal), or for a stack of tools.
-allowed-tools: Read Grep Glob Bash(emberdoor.mjs packs lint *) Bash(emberdoor.mjs industry packs) Write Edit
+allowed-tools: Read Grep Glob Bash(emberdoor.mjs packs lint *) Bash(emberdoor.mjs industry packs)
 disallowed-tools: mcp__*
 argument-hint: "<industry id>"
 user-invocable: true

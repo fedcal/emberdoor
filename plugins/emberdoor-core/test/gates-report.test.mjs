@@ -21,6 +21,7 @@ import {
   classifyLine, summarise, readGateLog, gatesCommand, RULE_ID, BUILT_IN_GATES, OTHER_BUCKET,
 } from '../lib/gates-report.mjs';
 import { COMMIT, DISCARD, REMOVAL } from '../lib/shell-questions.mjs';
+import { GATE as PROTECTED_DATA } from '../lib/protected-data.mjs';
 import { SECRETS } from '../lib/secrets.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -390,7 +391,8 @@ describe('emberdoor gates report: the built-in gate registry', () => {
         else if (expr === 'rule.id') for (const m of text.matchAll(/\bid:\s*'([^']+)'/g)) ids.add(m[1]);
         // Any `secret:${<name>.id}` template: the name of the loop variable is not part of the contract.
         else if (/^`secret:\$\{\w+\.id\}`$/.test(expr)) for (const s of SECRETS) ids.add(`secret:${s.id}`);
-        else if (expr === 'GATE') ids.add(/const GATE = '([^']+)'/.exec(text)[1]);
+        else if (expr === 'GATE') ids.add(/const GATE = '([^']+)'/.exec(text)?.[1] ?? PROTECTED_DATA);
+        else if (expr === 'PROTECTED_DATA') ids.add(PROTECTED_DATA);
         else if (expr === 'question.gate') for (const id of [COMMIT, DISCARD, REMOVAL]) ids.add(id);
         else assert.fail(`${path.basename(file)}: gate id expression ${expr} is not known to this test; add its ids to BUILT_IN_GATES and teach the test`);
       }

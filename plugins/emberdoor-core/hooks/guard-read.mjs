@@ -31,5 +31,6 @@ const direct = protectedFile(target, sets);
 const below = !direct && grep && args.output_mode === 'content' ? protectedUnder(target, sets) : null;
 const declared = direct && !(grep && args.output_mode !== 'content') ? direct : below;
 if (!declared) noOpinion();
-recordMetric(policy.root, { kind: 'gate_blocked', gate: GATE, tool: grep ? 'Grep' : 'Read' });
+const { root } = policy;
+recordMetric(root, { kind: 'gate_blocked', gate: GATE, tool: grep ? 'Grep' : 'Read' });
 decide('PreToolUse', 'deny', readReason(declared, direct ? 'this file' : 'the lines of this search'));

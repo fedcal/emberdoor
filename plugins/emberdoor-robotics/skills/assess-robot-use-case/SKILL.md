@@ -1,7 +1,7 @@
 ---
 name: assess-robot-use-case
 description: Follow a robot use case through its four steps, assessment, simulation, test on the hardware and rollout, and show what holds each one. Use at the start of a robot project, before buying hardware, or to see what is missing before the next step. Not for estimating cost (cost-engineer).
-allowed-tools: Read Grep Glob Write Bash(emberdoor.mjs robotics assess *) Bash(emberdoor.mjs industry decisions *)
+allowed-tools: Read Grep Glob Bash(emberdoor.mjs robotics assess *) Bash(emberdoor.mjs industry decisions *)
 disallowed-tools: mcp__*
 argument-hint: "<use case file>"
 user-invocable: true
