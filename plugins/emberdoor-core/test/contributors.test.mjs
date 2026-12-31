@@ -13,9 +13,9 @@ import { kindsOfFiles } from '../../../scripts/lib/contributors-github.mjs';
 import { pageEn, pageIt } from '../../../site/scripts/lib/contributors-pages.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
-const REAL = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/contributors.json'), 'utf8'));
-/** The committed file with the creator alone, for the tests that add people of their own. */
-const ALONE = { ...REAL, people: REAL.people.slice(0, 1) };
+const PUBLISHED = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/contributors.json'), 'utf8'));
+// The published list grows with every contributor, so the tests below start from the creator alone.
+const REAL = { ...PUBLISHED, people: PUBLISHED.people.filter((p) => p.github === PUBLISHED.creator.github) };
 const user = (login, type = 'User') => ({ login, type, html_url: `https://github.com/${login}` });
 const FED = user('fedcal');
 const AT = '2027-01-05T10:00:00Z';
@@ -78,9 +78,12 @@ const EVERYONE = {
 };
 
 describe('contributors proposal', () => {
-  test('the committed file is publishable and lists no invented person', () => {
-    assert.deepEqual(validate(REAL), []);
-    assert.deepEqual(REAL.people.map((p) => p.github), ['fedcal', 'riteshyadav33302111-cell']);
+  test('the committed file is publishable: the creator first, and each person once with their own profile', () => {
+    assert.deepEqual(validate(PUBLISHED), []);
+    const logins = PUBLISHED.people.map((p) => p.github);
+    assert.equal(logins[0], 'fedcal');
+    assert.equal(new Set(logins.map((l) => l.toLowerCase())).size, logins.length);
+    for (const p of PUBLISHED.people) assert.equal(p.profile, `https://github.com/${p.github}`);
   });
 
   test('a dry run prints the difference, exits 1 and writes nothing', async (t) => {
@@ -106,7 +109,7 @@ describe('contributors proposal', () => {
 
   test('it only adds: a given name, link and kind stay', () => {
     const old = { github: 'Ada', profile: 'https://github.com/Ada', name: 'Ada L.', link: 'https://example.org', contributions: ['design'], since: '2027-01-09' };
-    const data = { ...ALONE, people: [...ALONE.people, old] };
+    const data = { ...REAL, people: [...REAL.people, old] };
     const out = merge(data, { people: [{ ...old, name: undefined, contributions: ['code'], since: '2027-01-01' }], automations: [] });
     assert.deepEqual(out.data.people[1], { ...old, contributions: ['code', 'design'] });
     assert.deepEqual(out.lines, ['~ Ada: add code']);
@@ -114,7 +117,7 @@ describe('contributors proposal', () => {
   });
 
   test('a person left out is removed and not proposed again, with no trace of who in the data file', async (t) => {
-    const listed = { ...ALONE, people: [...ALONE.people, { github: 'ada', profile: 'https://github.com/ada', contributions: ['code'], since: '2027-01-02' }] };
+    const listed = { ...REAL, people: [...REAL.people, { github: 'ada', profile: 'https://github.com/ada', contributions: ['code'], since: '2027-01-02' }] };
     const file = copy(t, listed);
     const local = path.join(path.dirname(file), 'contributors.leave-out');
     const at = async (argv, world = fake(EVERYONE)) => {
@@ -150,7 +153,7 @@ describe('contributors proposal', () => {
   });
 
   test('the repository keeps no list of who said no', () => {
-    assert.equal('leftOut' in REAL, false);
+    assert.equal('leftOut' in PUBLISHED, false);
     assert.match(validate({ ...REAL, leftOut: [] }).join('; '), /leftOut/);
     assert.match(fs.readFileSync(path.join(ROOT, '.gitignore'), 'utf8'), /^scripts\/data\/contributors\.leave-out$/m);
   });
