@@ -137,6 +137,27 @@ describe('no answer is could-not-measure, exit 2, never enforced', () => {
   });
 });
 
+describe('the refs that may deploy', () => {
+  const POLICIES = `GET ${REPO}/environments/production/deployment-branch-policies?per_page=100`;
+  const CUSTOM = { protected_branches: false, custom_branch_policies: true };
+  const list = (...rules) => ({ json: { total_count: rules.length, branch_policies: rules.map(([type, name], id) => ({ id, name, type })) } });
+  const notesOf = async (policy, policies) => {
+    const production = { ...reviewers('production', 1002), deployment_branch_policy: policy };
+    const r = await onlineJson({ ...answers({ isPrivate: true, production }), ...(policies ? { [POLICIES]: policies } : {}) });
+    const c = r.cap('approval:production');
+    assert.equal(c.state, 'enforced');
+    return c.notes.filter((n) => n.code.startsWith('refs-')).map((n) => [n.code, n.values.tags ?? null]);
+  };
+  test('every ref, no tag, the tags by name, and what was not read', async () => {
+    assert.deepEqual(await notesOf(null), [['refs-any', null]]);
+    assert.deepEqual(await notesOf({ protected_branches: true, custom_branch_policies: false }), [['refs-no-tag', null]]);
+    assert.deepEqual(await notesOf(CUSTOM, list(['branch', 'main'], ['branch', 'hotfix/*'])), [['refs-no-tag', null]]);
+    assert.deepEqual(await notesOf(CUSTOM, list(['branch', 'main'], ['tag', 'v*'])), [['refs-tags', ['v*']]]);
+    for (const bad of [{ status: 403, json: {} }, { json: { total_count: 31, branch_policies: [] } }, { json: { total_count: 1, branch_policies: [{ name: 'x', type: 'odd' }] } }]) assert.deepEqual(await notesOf(CUSTOM, bad), [['refs-not-read', null]]);
+    assert.deepEqual(await notesOf(undefined), [['refs-not-read', null]]);
+  });
+});
+
 describe('the calls', () => {
   test('are read-only, go to the platform of the tenant, and print no credential (-003, -065)', async () => {
     for (const args of [[], ['--json']]) {

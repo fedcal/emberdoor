@@ -34,6 +34,7 @@ import { say } from '../messages.mjs';
 import * as github from './github.mjs';
 import * as githubReader from './github-reader.mjs';
 import * as githubPipeline from './github-pipeline.mjs';
+import { createVersions } from './github-versions.mjs';
 import * as githubWorkflows from './github-workflows.mjs';
 import { createGhSend } from './github-cli.mjs';
 import { joinParts } from '../platform-parts.mjs';
@@ -97,6 +98,13 @@ export function openAdapter(kind, tenant, ctx) {
   if (kind === 'facts') return openFacts(tenant, ctx);
   const { provider } = tenant.forge;
   return openOne({ module: moduleOf(ADAPTERS[kind], provider), connected: tenant.forge, platform: loadPlatforms().forge[provider].name, missing: 'platform-not-supported' }, tenant, ctx);
+}
+
+/** The published versions of Emberdoor itself, asked for with no credential: nothing of the project is sent. */
+export function openVersions(ctx) {
+  const repository = new URL(githubPipeline.PUBLIC_REPOSITORY).pathname.slice(1);
+  const client = createClient({ provider: 'GitHub', baseUrl: github.BASE_URL, headers: github.headers(null), operations: loadOperations(), ...ctx.http?.client, readOnly: true });
+  return createVersions({ repository, client });
 }
 
 /**

@@ -297,7 +297,7 @@ nothing ran there before, or the promotion was not allowed) or `could-not-measur
 ## `pipeline`
 
 `file` is where the platform looks for it, `lines[]` the whole pipeline, line by line, and `notes[]` what a person should know. Exit 0 it was made, 1 the
-delivery file or a value in it cannot be used, 2 there is no `--at <commit>` or no version of Emberdoor writes a pipeline for the platform.
+delivery file or a value in it cannot be used, 2 there is no `--at <commit>`, it is not the commit of a published version of Emberdoor, nobody could ask, `--address` is not a plain https address, or no version of Emberdoor writes a pipeline for the platform.
 Nothing is written. The pipeline takes Emberdoor at that one commit and compares it before each use.
 
 ## `lines`
@@ -447,6 +447,10 @@ waits for a yes at a terminal. Without a terminal it starts only when the delive
 | `no-variable-named` | `part` | forge.credentials.token names no variable |
 | `variable-not-set` | `variable`, `platform` | the variable &lt;variable> is not set, so &lt;platform> was not asked |
 | `variable-holds-something-else` | `variable`, `platform` | the variable &lt;variable> does not hold a credential of &lt;platform>, so nothing was sent |
+| `refs-not-read` | `platform`, `environment` | which branches and tags may deploy to "&lt;environment>" was not read from &lt;platform> |
+| `refs-any` | `platform`, `environment` | every branch and every tag may deploy to "&lt;environment>" |
+| `refs-no-tag` | `platform`, `environment` | the rule of "&lt;environment>" names no tag: a deployment that starts from a published release has the ref of its tag, so &lt;platform> refuses it |
+| `refs-tags` | `platform`, `environment`, `tags` | tags that may deploy to "&lt;environment>": &lt;tags>. Whoever may create one chooses what is deployed, and who may do that was not read |
 | `repository-not-found` |  | the repository was not found, or the credential may not see it |
 | `answer-about-another` | `platform`, `asked` | &lt;platform> answered about something other than &lt;asked> |
 | `answer-shape` | `platform` | &lt;platform> answered in a shape this version does not know |

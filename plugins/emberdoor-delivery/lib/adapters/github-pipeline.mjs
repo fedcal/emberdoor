@@ -1,7 +1,7 @@
 /**
  * The pipeline of lib/pipeline.mjs as a workflow of GitHub Actions. Node standard library only. It gives a text and writes nothing.
  *
- *   render(jobs, { tenant, actions, emberdoorAt, notes }) -> text
+ *   render(jobs, { tenant, actions, emberdoorAt, emberdoorFrom, version, notes }) -> text
  *
  * No value of an event or of the delivery file is put into a shell line as it is: events come in as environment variables, and an
  * argument is quoted for the shell. An argument with `${{` is refused, because the platform would replace it before any shell reads it.
@@ -125,14 +125,14 @@ for file in found/*/emberdoor-*.json; do
   done < said.txt
 done`;
 
-function useStep(step, { job, actions, emberdoorAt }) {
+function useStep(step, { job, actions, emberdoorAt, emberdoorFrom }) {
   const action = (name, values) => ({ uses: actions[name].uses, version: actions[name].version, with: values });
   switch (step.use) {
     case 'change': return action('checkout', { ref: '${{ env.EMBERDOOR_COMMIT }}', 'persist-credentials': false });
     // Only the job that writes the record keeps a credential in the clone, and only that one can push.
     case 'default-branch': return action('checkout', { ref: '${{ github.event.repository.default_branch }}', 'fetch-depth': 0, 'persist-credentials': job.writesRecord });
     case 'setup': return action(step.action, step.with);
-    case 'emberdoor': return { env: { EMBERDOOR_FROM: PUBLIC_REPOSITORY, EMBERDOOR_AT: emberdoorAt }, shell: 'bash', run: FETCH };
+    case 'emberdoor': return { env: { EMBERDOOR_FROM: emberdoorFrom ?? PUBLIC_REPOSITORY, EMBERDOOR_AT: emberdoorAt }, shell: 'bash', run: FETCH };
     case 'artifact': return artifactStep(step);
     case 'keep': return action('upload', { name: step.name, path: 'emberdoor-*.json', 'if-no-files-found': 'error' });
     case 'fetch': return action('download', { name: step.name });
@@ -188,15 +188,15 @@ function yaml(value, depth = 0) {
   }).join('\n');
 }
 
-export function render(jobs, { tenant, actions, emberdoorAt, notes = [] }) {
+export function render(jobs, { tenant, actions, emberdoorAt, emberdoorFrom = null, version = null, notes = [] }) {
   withoutExpressions(tenant);
   const body = {
     name: 'emberdoor-delivery',
     on: { pull_request: { branches: [tenant.forge.defaultBranch ?? 'main'] }, release: { types: ['published'] }, ...(jobs.some((j) => j.only) ? { workflow_dispatch: { inputs: formOf(jobs) } } : {}) },
     ...(jobs.some((j) => j.only) ? { 'run-name': "${{ github.event_name == 'workflow_dispatch' && format('{0} {1}: {2}', inputs.job, inputs.environment, inputs.reason) || '' }}" } : {}),
     permissions: {},
-    jobs: Object.fromEntries(jobs.map((j) => [j.id, jobOf(j, { tenant, actions, emberdoorAt })])),
+    jobs: Object.fromEntries(jobs.map((j) => [j.id, jobOf(j, { tenant, actions, emberdoorAt, emberdoorFrom })])),
   };
-  const head = ['Made by `emberdoor delivery pipeline` from the delivery file. Make it again after a change of that file.', 'It has no schedule and calls no paid service of its own. Your platform holds production, not this file.', ...notes];
+  const head = ['Made by `emberdoor delivery pipeline` from the delivery file. Make it again after a change of that file.', 'It has no schedule and calls no paid service of its own. Your platform holds production, not this file.', ...(version ? [`Emberdoor ${version} is commit ${emberdoorAt}.`] : []), ...notes];
   return `${head.map((l) => `# ${l.replace(/[\r\n]+/g, ' ')}`).join('\n')}\n${yaml(body)}\n`;
 }

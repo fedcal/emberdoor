@@ -39,13 +39,21 @@ function known(t, env, { facts, online, name }) {
     return manual({ finding: broken, plan: offered, notes: [say('environment-not-on-platform', { platform: name.name, environment: env.forgeEnvironment }), ...byTicket, say('anyone-can-deploy')] });
   }
   const asked = say('approval-asked', { platform: name.name, repository: t.forge.repository, environment: env.forgeEnvironment });
+  const refs = refsNote(read.refs ?? null, { platform: name.name, environment: env.forgeEnvironment });
   if (!read.approval.enforced) {
     return manual({
       finding: broken, plan: offered,
-      notes: [...byTicket, say('anyone-can-deploy'), ...(broken ? [say('no-required-reviewer')] : []), ...(online.private === false ? [say('public-can-add-reviewer')] : []), asked],
+      notes: [...byTicket, say('anyone-can-deploy'), ...(broken ? [say('no-required-reviewer')] : []), ...(online.private === false ? [say('public-can-add-reviewer')] : []), asked, refs],
     });
   }
-  return cap(id, 'enforced', name, { ...base, notes: [asked, say('only-named-jobs-wait'), ...enforcedNotes(t, env, read.approval)] });
+  return cap(id, 'enforced', name, { ...base, notes: [asked, say('only-named-jobs-wait'), ...enforcedNotes(t, env, read.approval), refs] });
+}
+
+/** Which branches and tags may deploy there: a release is deployed from its tag, so a rule without tags stops every one. */
+function refsNote(refs, about) {
+  if (!refs) return say('refs-not-read', about);
+  if (refs.any) return say('refs-any', about);
+  return refs.tags.length ? say('refs-tags', { ...about, tags: refs.tags }) : say('refs-no-tag', about);
 }
 
 /** What an enforced approval still lets through, and where the file and the platform disagree. */

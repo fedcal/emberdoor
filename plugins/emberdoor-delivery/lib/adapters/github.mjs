@@ -1,5 +1,5 @@
 /**
- * GitHub, read-only. The three calls `check --online` needs, and no other.
+ * GitHub, read-only. The calls `check --online` needs, and no other.
  *
  * Token: a fine-grained one limited to the repository, with "Metadata: read" and "Actions: read"
  * (https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens,
@@ -50,6 +50,22 @@ export function approvalOf(data) {
   };
 }
 
+/**
+ * Which refs may deploy: { any, tags }, or null when the answer does not say. The rule is compared with the ref of the run, which is
+ * `refs/tags/<tag>` for a published release (https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
+ * and .../events-that-trigger-workflows, read 2026-12-31). `null` lets every ref deploy; protected branches alone let no tag
+ * (https://docs.github.com/en/rest/deployments/environments, read 2026-12-31).
+ */
+async function refsOf(client, at, policy) {
+  if (policy === null) return { any: true, tags: [] };
+  if (!isObject(policy)) return null;
+  if (policy.custom_branch_policies !== true) return policy.protected_branches === true ? { any: false, tags: [] } : null;
+  const r = await client.request('environment.read', `${at}/deployment-branch-policies?per_page=100`);
+  const list = r.status === 'ok' ? r.data?.branch_policies : null;
+  if (!Array.isArray(list) || list.length !== r.data.total_count || !list.every((p) => typeof p?.name === 'string' && ['branch', 'tag'].includes(p.type))) return null;
+  return { any: false, tags: list.filter((p) => p.type === 'tag').map((p) => p.name) };
+}
+
 export function create({ tenant, client }) {
   const repo = tenant.forge.repository.split('/').map(encodeURIComponent).join('/');
   return {
@@ -68,11 +84,12 @@ export function create({ tenant, client }) {
       return r.data.name === name ? { status: 'ok', protected: r.data.protected } : unusable('answer-about-another', { asked: name });
     },
     async readEnvironment(name) {
-      const r = await client.request('environment.read', `/repos/${repo}/environments/${encodeURIComponent(name)}`);
+      const at = `/repos/${repo}/environments/${encodeURIComponent(name)}`;
+      const r = await client.request('environment.read', at);
       if (r.status !== 'ok') return r;
       const approval = approvalOf(r.data);
       if (!approval) return unusable('answer-shape');
-      return same(r.data.name, name) ? { status: 'ok', approval } : unusable('answer-about-another', { asked: name });
+      return same(r.data.name, name) ? { status: 'ok', approval, refs: await refsOf(client, at, r.data.deployment_branch_policy) } : unusable('answer-about-another', { asked: name });
     },
   };
 }

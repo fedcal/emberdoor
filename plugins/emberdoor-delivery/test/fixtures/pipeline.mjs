@@ -4,11 +4,14 @@ import fs from 'node:fs';
 import { pipelineAdapter } from '../../lib/adapters/index.mjs';
 import { loadPipelineStacks } from '../../lib/data.mjs';
 import { readYaml } from '../../lib/yaml.mjs';
-import { emberdoorJson, project, tenant } from './project.mjs';
+import { pipelineAt } from '../../lib/pipeline-files.mjs';
+import { kernel } from './kernel.mjs';
+import { project, tenant } from './project.mjs';
 
 export const AT = 'e'.repeat(40);
 export function generated(edit = (t) => t, { at = AT, folder = project(tenant(edit)) } = {}) {
-  const r = emberdoorJson(folder, ['pipeline', '--at', at]);
+  const data = pipelineAt({ root: folder, kernel }, { at });
+  const r = { status: data.exitCode, data, all: JSON.stringify(data) };
   if (r.status !== 0) return { ...r, folder };
   const text = `${r.data.lines.join('\n')}\n`;
   const adapter = pipelineAdapter(tenant(edit));

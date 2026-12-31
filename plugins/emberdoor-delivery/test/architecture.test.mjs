@@ -112,10 +112,10 @@ describe('a real platform is only read', () => {
   test('every client for a real platform can only read, whatever a caller passes', () => {
     assert.deepEqual(holding(/createClient\(/, files.filter((f) => f.rel !== 'lib/http.mjs')), ['lib/adapters/index.mjs']);
     const { text } = files.find((f) => f.rel === 'lib/adapters/index.mjs');
-    assert.equal(text.split('createClient(').length - 1, 2);
+    assert.equal(text.split('createClient(').length - 1, 3);
     assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: !writes \}/);
     assert.equal(text.split('writes: true').length - 1, 1, 'only the part that puts the check on a commit');
-    assert.match(text, /\.\.\.ctx\.http\?\.client, readOnly: true \}/);
+    assert.equal(text.match(/\.\.\.ctx\.http\?\.client, readOnly: true \}/g).length, 2);
   });
 
   test('check and read import nothing that can reach git or the record', () => {

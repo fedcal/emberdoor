@@ -10,7 +10,7 @@ import { pipelineFor } from '../lib/pipeline.mjs';
 import { problemsIn } from '../lib/pipeline-rules.mjs';
 import { CORE, MARKER_TOKEN, PLUGIN, cleanEnv, cleanTemps, emberdoorJson, project, tempDir, tenant } from './fixtures/project.mjs';
 import { AT, MODELS, generated, stepOf } from './fixtures/pipeline.mjs';
-import { recordingServer } from './fixtures/server.mjs';
+import { fakeTime, recordingServer } from './fixtures/server.mjs';
 import { kernel } from './fixtures/kernel.mjs';
 
 const servers = [];
@@ -130,6 +130,45 @@ describe('Emberdoor at one exact commit (ADR-0009, section 2)', { skip: process.
   test('without a whole commit no pipeline is made: a version nobody chose is not guessed', () => {
     for (const at of [[], ['--at', 'main'], ['--at', AT.slice(0, 12)]]) assert.equal(emberdoorJson(project(tenant()), ['pipeline', ...at]).status, 2);
     assert.equal(stepOf(jobs, 'build', 'emberdoor').env.EMBERDOOR_FROM, 'https://github.com/fedcal/emberdoor');
+  });
+
+  test('only the commit of a published version is taken, its name is printed, and nothing of the project is sent', async () => {
+    const TAGS = 'GET /repos/fedcal/emberdoor/tags?per_page=100&page=1';
+    const release = (tag, more = {}) => ({ [`GET /repos/fedcal/emberdoor/releases/tags/${tag}`]: { json: { tag_name: tag, draft: false, prerelease: false, ...more } } });
+    const tags = (...names) => ({ [TAGS]: { json: names.map((name) => ({ name, commit: { sha: AT } })) } });
+    const ask = async (routes, more = []) => {
+      const server = await recordingServer(routes);
+      const out = [];
+      const env = { FORGE_READ_TOKEN: MARKER_TOKEN };
+      const time = fakeTime();
+      const status = await run(['pipeline', '--at', AT, ...more], { root: project(tenant()), kernel, env, out: (s) => out.push(s), errOut: (s) => out.push(s), http: { client: { baseUrl: server.url, now: time.now, sleep: time.sleep } } });
+      await server.close();
+      assert.ok(server.calls.every((c) => c.authorization === null));
+      return [status, out.join('\n')];
+    };
+    const [good, text] = await ask({ ...tags('v9.9.9'), ...release('v9.9.9') });
+    assert.equal(good, 0, text);
+    assert.match(text, new RegExp(`# Emberdoor v9\\.9\\.9 is commit ${AT}`));
+    const refused = [{ [TAGS]: { json: [] } }, tags('nightly'), tags('v9.9.9'), { ...tags('v9.9.9'), ...release('v9.9.9', { draft: true }) }, { ...tags('v9.9.9'), ...release('v9.9.9', { prerelease: true }) }, { [TAGS]: { status: 500, json: {} } }];
+    for (const routes of refused) {
+      const [status, said] = await ask(routes);
+      assert.equal(status, 2, said);
+      assert.doesNotMatch(said, /runs-on/);
+    }
+    const [mirror, from] = await ask({ ...tags('v9.9.9'), ...release('v9.9.9') }, ['--address', 'https://git.example.org/tools/emberdoor']);
+    assert.equal(mirror, 0, from);
+    assert.match(from, /EMBERDOOR_FROM: "https:\/\/git\.example\.org\/tools\/emberdoor"/);
+    assert.doesNotMatch(from, /github\.com\/fedcal\/emberdoor/);
+    for (const bad of ['http://git.example.org/e', 'https://user:secret@git.example.org/e', 'https://git.example.org/e?x=1', '/tmp/e', 'https://git.example.org/../e', 'https://git.example.org/${{ x }}']) assert.equal((await ask({}, ['--address', bad]))[0], 2, bad);
+  });
+
+  test('the rule that ADR-0009 asks for fits the ref of the event that deploys to production', () => {
+    const deploys = Object.values(jobs).filter((j) => j.environment === 'production' || j.environment?.name === 'production');
+    assert.ok(deploys.length > 0);
+    for (const j of deploys) assert.match(j.if, /github\.event_name == '(release|workflow_dispatch)'/);
+    const adr = fs.readFileSync(new URL('../../../docs/adr/0009-record-and-check-delivery-on-the-users-platforms.md', import.meta.url), 'utf8');
+    assert.match(adr, /`refs\/tags\/<tag>`/);
+    assert.doesNotMatch(adr, /must accept deployments from the main branch/);
   });
 
   test('it is fetched, compared and run where there is no Claude Code', () => {

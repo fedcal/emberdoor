@@ -10,7 +10,7 @@
 - **Superseded by:** —
 - **Review by:** the end of the closing trial (M163 by script, M164 with real accounts), before the first release of the cycle
 - **Reviewed:** on 2026-12-31 an agent in the role `solution-architect`, which wrote neither, judged two designs of this record as they were in commit `34c306f3e`: how the pipeline fetches Emberdoor (section 2), and `resume` (section 11).
-  Both stand, with nine changes, R1 to R9, which are marked where they are made. The architect has still to read them
+  Both stand, with nine changes, R1 to R9, which are marked where they are made. The code follows each of them, and the architect has still to read that
 - **Building before the decision:** on 2026-12-24 the maintainer said "develop everything, at the end we do the tests" (relayed by the coordinator, who read it as leave to build on this record now). That is not an acceptance: the status stays `proposed`, the formats can change, and they are frozen only at the first release, after the trial (`ROADMAP.md` D132, Q192)
 
 Number 0008 is taken by a record on branch `wave1/m95`, not merged when this was written. A first draft
@@ -194,7 +194,10 @@ the pipeline file of the commit or ref of the event ([GitHub](https://docs.githu
 also in the job that writes the record. That job is as trustworthy as every person who can push. Accepted for the first release: forks are left out, and who can push a branch can usually push to the record too. The next step, when a rule of the platform lets
 only the pipeline write the record, is two files: the build runs from the change, and the job of the record starts after it from the default branch (`workflow_run` on GitHub; the other platforms were not looked at).
 
-**Not built yet (R4, R5).** `pipeline --at` takes any full commit: it does not look whether that commit is one of a published release of Emberdoor. The address is fixed in the code, so a runner that cannot reach the public repository cannot use the pipeline, and the committed copy of the table does not exist.
+**Only a published version (R4).** `pipeline --at` accepts a commit only when the public repository has a release for it that is neither a draft nor a trial, and prints the name of that version beside the commit. Otherwise, or when nobody can say, it ends with exit 2.
+It asks with no credential and sends nothing of the project.
+
+**Another address (R5).** `pipeline --address <address>` names a mirror, for a runner that cannot reach the public repository. The comparison with the commit makes that safe. The committed copy of the table is **not built**.
 The permanent address has to be settled before the first pipeline is given to anyone, because every job holds it.
 
 An event only says where to look. Its content is never taken as the fact, so a duplicated, late or lost event is harmless.
@@ -394,6 +397,7 @@ A hotfix cannot start from main when main holds work that is not accepted:
 - the **default branch**, for what a person starts by hand there (`resume`): that run has the ref of the branch it was started on.
 
 Whoever may create a tag of that pattern chooses the commit, and with it the pipeline file. So a rule of the platform has to say who may create such tags. The approval of a person stays in front of production in every case.
+`check --online` reads the rule of the environment and says when no tag, or every ref, may deploy, or that it could not read it. It does not read who may create the tags, and says so.
 None of this was tried on a real GitHub.
 
 ### 8. The receipt
@@ -542,6 +546,18 @@ Exactly-once is not promised. Order is kept per task and per release, never betw
 
 There is **no outbox**: Emberdoor changes no state together with a message. Its only writes are the record itself and a check that is recomputed.
 
+### One adapter for each platform
+
+A task is an item on a tracker, changes on a code platform and runs of a pipeline, and a project may have the three from three vendors. So the facts come from three parts, each chosen by its own `provider` and each with its own credential:
+
+| Part | Gives | When it does not answer |
+|---|---|---|
+| tracker | the item: its state and who has it | the task changes no state and says why. No condition of a release is in it, so a release goes on |
+| code platform | branches, changes, the release and its commit, the review, the check | nothing is judged: exit 2 |
+| pipeline | builds, tests, deployments, what ran, approvals, the runs of an environment | nothing is judged: exit 2 |
+
+`lib/platform-parts.mjs` joins them. No adapter knows another one, and a test puts three together that share no line. No version ships such a part yet.
+
 ### Limits, retries, dead letters
 
 | Hop | Bound | At the bound |
@@ -617,7 +633,8 @@ node --test plugins/emberdoor-delivery/test/architecture.test.mjs
 This file did not exist when the record was written: M153 writes the test for the core, the operations and the states; its rules on a generated pipeline are added in M155. It must fail when: the core names a provider, a build tool or a
 cloud; an operation has no tier; the engine writes anything but the record and its check; a capability marked "Emberdoor" is not in the list of REQ-DELIV-067; a generated pipeline
 calls a model, has a schedule, or deploys to production without a platform approval; an import is neither Node's nor Emberdoor's; or a pair of states outside the two tables is
-accepted. The record becomes `accepted` only with the command passing. Wired into: the repository's test job, through `plugins/*/test/*.test.mjs`.
+accepted. Since the review it also fails, by other files of the same folder, when: a job waits for a run of the record that names no task and no release (`pipeline.test.mjs`); a record of a newer format is called damaged (`record-format.test.mjs`);
+a halt that only the record holds lets a promotion through (`halt.test.mjs`); a tracker and a code platform of two vendors need a common module (`parts.test.mjs`); or this record names a rule for the environment that does not fit the ref of the event that deploys (`pipeline.test.mjs`). The record becomes `accepted` only with the command passing. Wired into: the repository's test job, through `plugins/*/test/*.test.mjs`.
 Failure means: give the work back to the platform, move the provider's knowledge to its adapter, or write a new record.
 
 ## Implementation notes

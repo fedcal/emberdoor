@@ -63,9 +63,10 @@ export const USAGE = `emberdoor delivery: check and record the way to production
         the ones of before: 0 the new ones run, 1 they do not, 2 nobody knows
   emberdoor delivery artifact <component> --of <file>
         name@sha256:... of one component, from the answer of promote or observe, for your deploy command
-  emberdoor delivery pipeline --at <commit> [--json]
+  emberdoor delivery pipeline --at <commit> [--address <address>] [--json]
         print a pipeline for your platform, made from the delivery file, that takes Emberdoor at that one
-        commit. Read it, then put it in the project yourself: nothing is written
+        commit, which has to be the one of a published version. --address is a mirror that your runner can
+        reach. Read it, then put it in the project yourself: nothing is written
   emberdoor delivery lines <file> [--environment <id>] [--json]
         what an answer of results, one-build or observe says, as lines that a pipeline puts on the commit
   emberdoor delivery results <kind> [--environment <id>] [--commit <id>] [--since <time>] [--json]
@@ -101,7 +102,7 @@ const COMMANDS = {
   observe: { values: ['expect', 'before'], key: 'required', run: observe, render: renderObserve },
   hotfix: { values: ['remote'], key: 'required', run: hotfix, render: renderHotfix },
   artifact: { values: ['of'], key: 'required', run: artifact, render: renderArtifact },
-  pipeline: { values: ['at'], run: pipeline, render: renderPipelineCommand },
+  pipeline: { values: ['at', 'address'], run: pipeline, render: renderPipelineCommand },
   lines: { values: ['environment'], key: 'required', run: lines, render: renderLines },
   'one-build': { key: 'required', run: oneBuild, render: renderOneBuild },
   evidence: { values: ['commit', 'remote'], run: evidence, render: renderEvidence },
