@@ -26,7 +26,7 @@ const BOUND = ['dpop', 'mtls'];
 const LONGEST_ACCESS_MINUTES = 60;
 const IN_BROWSER = /local\s*storage|session\s*storage|indexed\s*db/i;
 /** "never localStorage" rules a place out: that part of the sentence is not where the token is. */
-const RULED_OUT = /\b(?:never|not|no|without|instead of|rather than)\b(?:(?!\bbut\b)[^,;.])*/gi;
+const RULED_OUT = /\b(?:never|not|no|without|instead of|rather than)\b(?:(?!\bbut\b|\s[-\u2013\u2014]\s)[^,;:.])*/gi;
 const NO_ANSWER = /^(?:none|no|nothing|n\/?a|todo|tbd|to do|-+|\?+)\.?$/i;
 const said = (v) => text(v) && !NO_ANSWER.test(v.trim());
 

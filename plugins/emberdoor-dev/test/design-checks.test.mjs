@@ -167,7 +167,7 @@ test('an access token that lives for hours needs its reason: 1', () => {
 
 test('a storage place is read for what it says: IndexedDB is refused, a place that is ruled out is not', () => {
   const kept = (storage) => shop({ tokens: [{ ...TOKEN, storage }] });
-  for (const place of ['IndexedDB', 'indexed db', 'sessionStorage', 'not in memory but localStorage', 'localStorage, never a cookie']) says(kept(place), 1, /any script of the page/);
+  for (const place of ['IndexedDB', 'indexed db', 'sessionStorage', 'not in memory but localStorage', 'localStorage, never a cookie', 'not httpOnly: localStorage', 'no cookie - localStorage']) says(kept(place), 1, /any script of the page/);
   for (const place of ['memory, never localStorage', 'memory (not in localStorage or IndexedDB)', 'a cookie instead of localStorage']) says(kept(place), 0);
 });
 
