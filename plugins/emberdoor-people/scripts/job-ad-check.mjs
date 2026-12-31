@@ -32,10 +32,12 @@ const PROMISE = /(?:\b(?:not|never|non|mai)|n['\u2019]t)\s+(?!forget|dimentic)(?
 const SIGNS = { '€': 'EUR', '£': 'GBP', euro: 'EUR', euros: 'EUR', pound: 'GBP', pounds: 'GBP', sterline: 'GBP', $: null, dollar: null, dollars: null, dollari: null };
 /** Money that is not the pay of the job, named before the figure or just after it. */
 const OTHER_MONEY = /revenue|sales|turnover|profit|margin|fatturato|ricavi|utile|\bbonus|referral|meal|voucher|buon[io] pasto|ticket|welfare|benefit|raised|funding|allowance|rimbors|premio|relocation|(?:training|learning|formazione) budget|budget (?:di |per la )?formazione|charity|raccolto|reimburs|expenses|customers? (?:pays?|spends?)|client[ei] (?:paga|spend)|subscription|abbonament|priced? (?:at|from|is)|prezz[oi] |equipment|attrezzatur|hardware|(?:laptop|computer|portatile|phone|telefono|monitor) (?:of|worth|di|da|up to|fino a)\b/i;
-/** The same, when it is the thing right after the figure: "a €1,500 laptop". */
-const THING = /^(?:laptop|computer|portatile|phone|telefono|monitor|desk|scrivania|plan|piano)\b/i;
+/** The same, when it is the thing right after the figure: "a €1,500 laptop". Not "a desk-based role" or "a phone support position". */
+const THING = /^(?:laptop|computer|portatile|phone|telefono|monitor|desk|scrivania|plan|piano)\b(?![-\u2010\u2011]|\s+(?:(?!(?:for|to|with|per|di|in|of|at)\b)\p{L}+\s+){0,2}(?:based|role|position|job|post)\b)/iu;
+/** The figure right after the word for pay is the pay, even when a thing follows it: "Salary: €40,000 (desk based)". */
+const NAMED = new RegExp(`(?:${PAY_WORD.source})\\p{L}*[\\s:*_|]*(?:(?:of|is|from|up to|di|da|fino a)\\s+)?$`, 'iu');
 /** What may stand between a figure and the thing it is for: "200 euro al mese di rimborso". */
-const BETWEEN = /^(?:\s|[-(]|(?:al|all['’]|per|a|an|di|of|for|in|towards?|the|month|mese|anno|year|hour|ora|lord[io]|gross|net|nett[io])(?![\p{L}]))+/iu;
+const BETWEEN = /^(?:\s|\(|(?:al|all['’]|per|a|an|una?|di|of|for|in|towards?|the|month|mese|anno|year|hour|ora|lord[io]|gross|net|nett[io])(?![\p{L}]))+/iu;
 const MORE = /\s(?:and|e|with|con|includ\p{L}+|inclus\p{L}+|oltre)\s/iu;
 const LEFT_OUT = /(?:excluding|without|before|not including|esclus[oi]|senza)\s+(?:\p{L}+\s+)?bonus/giu;
 const CLAUSE = /,\s|\s\+\s|\s(?:plus|più|and an?|oltre a\p{L}*|e un[ao]?)\s/giu;
@@ -80,7 +82,10 @@ export function payIn(text) {
       const near = around(clause.before + m[0] + clause.after, clause.before.length, clause.before.length + m[0].length, SENTENCE);
       const beside = near.after.split(MORE)[0].replace(BETWEEN, '');
       const after = beside.split(/\s+/).slice(0, 2).join(' ');
-      if (THING.test(beside) || OTHER_MONEY.test(near.before) || OTHER_MONEY.test(after)) return [];
+      const named = NAMED.test(near.before);
+      // "Salary: €40,000 - benefits": after the pay and a dash, another subject begins.
+      const other = OTHER_MONEY.test(after) && !(named && /^[-–—]/.test(beside));
+      if (other || (THING.test(beside) && !named) || OTHER_MONEY.test(near.before)) return [];
       const bothK = m[5] && /k$/i.test(m[5].trim()) && !/k$/i.test(m[2].trim()) && Number(m[2]) < 1000;
       const min = figure(m[2], bothK);
       const max = m[5] ? figure(m[5]) : min;

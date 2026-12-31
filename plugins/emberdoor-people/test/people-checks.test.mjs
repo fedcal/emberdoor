@@ -79,6 +79,10 @@ test('job ad: pay in Italian words, under its label, and money that is not the p
   for (const s of ['Our customers pay from €99 per month.', 'Good pay and a €1,500 laptop.', 'Stipendio competitivo e 200 euro al mese di rimborso.', 'I clienti pagano 99 euro al mese, lo stipendio è buono.', 'Competitive salary, €500 for equipment.',
     'Salary: competitive, with €50 per month towards expenses', 'Ottima retribuzione, un computer da 1.500 euro.', 'Retribuzione da definire, 300 euro per attrezzatura.']) assert.deepEqual(all(s), [], s);
   for (const s of ['Salary €40,000 a year and benefits', 'Salary for our customer success role: €40,000 a year', 'Retribuzione: 40.000 euro annui con benefit', 'Laptop, phone and a salary of €40,000 a year', 'Retribuzione 40.000 euro all\'anno e rimborso spese']) assert.equal(all(s)[0]?.[0], 40000, s);
+  // The thing is named after the pay because the job is about it, or because it is another offer.
+  for (const [s, min] of [['Salary: £45,000 - desk based role', 45000], ['Salary €45,000 for a desk-based role', 45000], ['Salary: €40,000 - phone support position', 40000], ['RAL 35.000 euro - scrivania in sede', 35000],
+    ['Salary: €40,000 (desk based)', 40000], ['We offer a gross €40,000 for a desk job', 40000], ['Good pay: we offer €38,000 for a phone support role', 38000], ['Salary €40,000 a year - laptop provided', 40000], ['Retribuzione: 30.000 euro per un lavoro da scrivania', 30000], ['Stipendio: 1.500 euro, computer incluso', 1500], ['Pay €40,000 - expenses reimbursed', 40000], ['Salary: €40,000 a year - benefits', 40000]]) assert.equal(all(s)[0]?.[0], min, s);
+  for (const s of ['Good pay and a €1,500 desk.', 'Competitive salary and €300 for a desk or a phone', 'Great pay, €800 (phone)', 'Salary: competitive - €1,000 laptop', 'Pay: €500 bonus', 'Ottimo stipendio e 400 euro per una scrivania']) assert.deepEqual(all(s), [], s);
   assert.deepEqual(all('Paga oraria: 12,50 euro'), [[12.5, 12.5, 'EUR', 'hour']]);
   assert.deepEqual(rules(ad('# Backend\n\nCompetitive salary. Referral bonus of 500 €\n')), ['no-pay']);
 });
