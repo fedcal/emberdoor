@@ -64,6 +64,7 @@ import { transcriptCommand } from '../lib/diagnose-session.mjs';
 import { benchCommand } from '../lib/bench-hooks.mjs';
 import { scanCommand } from '../lib/scan/cli.mjs';
 import { inventoryCommand, inventoryCheck } from '../lib/inventory/cli.mjs';
+import { planCommand } from '../lib/plan-lint.mjs';
 import { impactCommand } from '../lib/change-impact.mjs';
 import { runPluginCommand } from '../lib/plugin-commands.mjs';
 import {
@@ -126,6 +127,7 @@ const commands = {
   scan: (args) => { process.exitCode = scanCommand(args, { root: ROOT }); },
   inventory: (args) => { process.exitCode = inventoryCommand(args, { root: ROOT }); },
   // From the folder it runs in: in a worktree, ROOT may be the main checkout, on another branch.
+  plan: (args) => { process.exitCode = planCommand(args, { root: ROOT }); },
   impact: (args) => { process.exitCode = impactCommand(args); },
   delivery: async (args) => { process.exitCode = await runPluginCommand({ plugin: 'emberdoor-delivery', module: 'lib/cli.mjs', args, root: ROOT }); },
   security: (args) => { process.exitCode = securityCommand(args, { root: ROOT }); },
@@ -1243,6 +1245,8 @@ function help() {
   emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
+  emberdoor plan lint <plan.json> what can be computed about a plan.v2: a task with no test, a step that cannot be run, a
+                                task against a recorded decision (exit 0 none, 1 findings, 2 could-not-measure)
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader

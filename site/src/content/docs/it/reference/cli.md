@@ -70,6 +70,18 @@ emberdoor — Emberdoor for Claude Code
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
+  emberdoor config show           the configuration in effect, one line per key (exit 0 every layer file that
+                                exists was read and no personal value was refused, 1 a value was refused or
+                                a tracked local file is ignored, 2 a layer file could not be read)
+                                [--origin] adds where each value comes from, its lock and what a personal
+                                layer did to it  [--strict] exits 1 when a key is loosened  [--json]
+  emberdoor security              what Emberdoor blocks, asks and misses, one row per category [--json]
+                                [--table] every category at every level  [--explain <category>]
+                                (exit 0 printed, 1 a mistake in securityLevels, 2 could-not-measure)
+  emberdoor hooks list            every hook the enabled plugins register, from one registry: class, state in
+                                this project, the key that switches it off and what a crash does (exit 0
+                                every hook is declared, 1 one is not, 2 could-not-measure) [--json]
+                                [--plugins-dir <dir>]
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -101,6 +113,8 @@ emberdoor — Emberdoor for Claude Code
   emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
+  emberdoor plan lint <plan.json> what can be computed about a plan.v2: a task with no test, a step that cannot be run, a
+                                task against a recorded decision (exit 0 none, 1 findings, 2 could-not-measure)
   emberdoor impact links [<event>]    which departments a change touches: a price, a market, a policy
   emberdoor stacks [list]         the stacks this repository uses, the files that show it, the pack for each
   emberdoor stacks show <pack>    what a stack pack runs here, and what it leaves to a reader
@@ -218,6 +232,25 @@ $ emberdoor doctor
   ok   config.json present and parses as JSON
   ok   every setting in config.json has the right type
   ok   enforcement level is valid ("gate")
+ note  security levels in effect (all of it: emberdoor security)
+         emberdoor security | gates ON (enforcement: gate, team)
+         category    level    origin  what Emberdoor does                          label    does NOT catch
+         shell       standard team    destructive commands: denies                 partial  child processes
+         git         standard team    commands that lose history: denies           partial  run-time text
+         network     standard team    a download piped to a shell: denies          partial  sockets, DNS
+         fileWrites  standard team    protected paths: asks; unread files: asks    enforced child processes
+         secrets     standard team    writing a credential: denies                 enforced unknown shapes
+         connectors  standard team    MCP calls that send or cannot be undone: asks enforced server behaviour
+         last change of a level: none in the log
+ note  disciplines
+         discipline   level     key                 layer    when
+         design       warn      disciplines.design  default  before a source change with no approved design
+         tests first  warn      tdd.level           default  at the end of a turn, in the receipt
+         debug        warn      disciplines.debug   default  before one more fix after several failed ones
+         completion   gate      verifyOnStop        team     at the end of a turn
+         plan         no level  -                   -        only when emberdoor plan lint is run
+         review       no level  -                   -        only when review-status.mjs is run
+         finish       no level  -                   -        only when the finish-branch skill is run
   ok   Claude Code 2.1.337 (read from AI_AGENT, which Claude Code sets for the hooks and tools it starts)
   ok   protection active: a gate that outlasts its timeout or cannot start denies the call (`onFailure: "block"`) — Claude Code 2.1.295 or later
   ok   protection active: shell commands that a skill injects while it loads are checked by guard-bash (`PreSkillShellCommand`) — Claude Code 2.1.332 or later
@@ -236,7 +269,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 120 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 152 files, 21 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -301,6 +334,20 @@ Un errore d'uso esce con 2. `build` richiede un progetto in cui è già stato es
 lo crea. È una prima parte (M137): i documenti esistenti sono elencati e non convertiti, e le interfacce
 pubbliche non sono misurate. Vedi
 [Fai l'inventario di un repository esistente](/it/how-to/inventory-a-repository/).
+
+## `emberdoor plan lint`
+
+Legge un file `plan.v2` e dice ciò che si può calcolare prima che cominci la prima attività: un'attività senza un passo di
+test, un passo `run` o `verify` senza comando o senza risultato atteso, una dipendenza che manca o gira in tondo, e un'attività che fa ciò che una decisione registrata rifiuta. Non scrive nulla.
+
+| Comando | Cosa fa | Uscita |
+|---|---|---|
+| `plan lint <plan.json> [--json]` | stampa ogni problema con l'attività e la regola | 0 nessuno, 1 problemi, 2 non misurabile |
+
+Il confronto con le decisioni legge i titoli dei fatti attivi, e solo quelli che rifiutano qualcosa a chiare lettere, come
+"non usiamo X" o "Y, non X". Non capisce il significato: l'ultima riga dice quante decisioni sono state confrontate e
+quante richiedono un lettore. Un'attività che nomina l'id del fatto lo ha già affrontato. Un'attività che cambia solo
+documenti richiede un controllo, non un test.
 
 ## `emberdoor impact`
 
