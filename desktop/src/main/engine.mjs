@@ -74,7 +74,7 @@ export async function createEngineSide({ electron, dataStore, workbench, tasks, 
     release: createRelease({ engine: port, history: tasks.history, dataStore, askToConfirm, person: about.person, now, time }),
   });
   const { runs } = createRuns({
-    engine: port, factsOf: (id) => tasks.facts.read(id), teamOf, note,
+    engine: port, factsOf: (id) => tasks.facts.read(id, { waits: true }), teamOf, note,
     onRecord: (listener) => dataStore.subscribe(({ collection, id }) => { if (TASKS.test(collection) && typeof id === 'string') listener(id); }),
   });
   return { engine, runs, engineCheck };

@@ -8,8 +8,10 @@
  * its name is in `unread`, which the page says. A fact without a reader is null.
  *
  * A reader that has more to say than that is given with `{ tells: '<name>' }`: it answers `{ value, unread, how }`, and `how` is
- * beside the fact under that name. `read(id, { fresh: true })` asks every reader for what is there now, before something that
- * cannot be taken back. Two facts have no reader to give: the run
+ * beside the fact under that name. `read(id, { fresh: true })` tells every reader to look at what is there now, before something that
+ * cannot be taken back. The approvals do not yet: they are what this computer last fetched, so who needs them as they are now
+ * fetches them first. Without `fresh` a reader may answer "not read" at once and tell the window later; with `waits: true`, for
+ * work that has nobody in front of it, it answers when it knows. Two facts have no reader to give: the run
  * is the engine's, and the approvals come judged from the service that writes them, so that no part can say that one is valid.
  */
 import { textToHash } from '../../core/tasks/task.mjs';
@@ -19,11 +21,11 @@ export const FACTS = Object.freeze(['mapped', 'analysis', 'delivery', 'me']);
 export function createFacts({ tasks: { store }, digest, runOf, approvalsOf }) {
   const readers = new Map();
   const OWN = { run: { read: (task) => runOf(task.id) }, approvals: { read: (task) => approvalsOf(task) } };
-  const readOne = async (name, task, fresh) => {
+  const readOne = async (name, task, how) => {
     const { read, tells } = OWN[name] ?? readers.get(name) ?? {};
     const beside = (how) => (tells ? { [tells]: how } : {});
     try {
-      const said = (await read?.(task, { fresh })) ?? null;
+      const said = (await read?.(task, how)) ?? null;
       return tells ? { name, value: said.value, failed: said.unread, more: beside(said.how) } : { name, value: said };
     } catch { return { name, value: null, failed: true, more: beside(null) }; }
   };
@@ -34,10 +36,10 @@ export function createFacts({ tasks: { store }, digest, runOf, approvalsOf }) {
       readers.set(name, { read, tells });
     },
     /** The facts, or null for a task that the app does not have. */
-    async read(id, { fresh = false } = {}) {
+    async read(id, { fresh = false, waits = false } = {}) {
       const task = await store?.read(id);
       if (!task) return null;
-      const read = await Promise.all([...FACTS, 'approvals', 'run'].map((name) => readOne(name, task, fresh)));
+      const read = await Promise.all([...FACTS, 'approvals', 'run'].map((name) => readOne(name, task, { fresh, waits })));
       return { ...Object.assign({}, ...read.map(({ more }) => more)), task, taskNow: digest.sha256(textToHash(task)), ...Object.fromEntries(read.map(({ name, value }) => [name, value])), unread: read.filter(({ failed }) => failed).map(({ name }) => name) };
     },
   });
