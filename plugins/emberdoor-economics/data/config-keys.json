@@ -4,11 +4,13 @@
   "keys": {
     "treasury": {
       "type": "object",
+      "members": ["horizonWeeks"],
       "readBy": ["scripts/cash-forecast.mjs"],
       "description": "horizonWeeks: how many weeks ahead the cash forecast looks. No default: without it, or --weeks, the forecast is not made."
     },
     "tolerances": {
       "type": "object",
+      "members": ["bankBalance"],
       "readBy": ["scripts/cash-forecast-check.mjs"],
       "description": "bankBalance: the largest difference you accept between the forecast's opening balance and the bank export, in the currency of the forecast. No default: a difference with no limit chosen is reported as not measured."
     }

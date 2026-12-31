@@ -10,7 +10,8 @@
  *     "namespace": "acme",                         one top-level key of config.json, an object
  *     "keys": {
  *       "ledger": { "type": "boolean", "readBy": ["hooks/x.mjs"], "description": "..." },
- *       "auth":   { "type": ["string", "object"] }
+ *       "auth":   { "type": ["string", "object"] },
+ *       "limits": { "type": "object", "members": ["bank"] }     the only settings it may hold
  *     }
  *   }
  *
@@ -62,8 +63,12 @@ function parseDeclaration(raw, reserved) {
     if (!types.length || !types.every((t) => PLUGIN_KEY_TYPES.includes(t))) {
       return { error: `key "${name}" has type ${JSON.stringify(isObject(decl) ? decl.type : decl)}; use one or more of ${PLUGIN_KEY_TYPES.join(', ')}` };
     }
+    if (decl.members !== undefined && !(Array.isArray(decl.members) && decl.members.length && decl.members.every((m) => NAME.test(m)) && types.includes('object'))) {
+      return { error: `key "${name}" has "members", which must be a list of key names, on a key that may be an object` };
+    }
     keys[name] = {
       types,
+      ...(decl.members ? { members: decl.members } : {}),
       readBy: Array.isArray(decl.readBy) ? decl.readBy.filter((x) => typeof x === 'string') : [],
       description: typeof decl.description === 'string' ? decl.description : '',
     };
@@ -81,6 +86,8 @@ function issuesOf(ns, entry, value) {
     if (!decl) issues.push(`config.json: unknown setting "${ns}.${shown(key)}" — ${entry.plugin} declares no such key`);
     else if (!decl.types.some((t) => TYPE_CHECK[t](v))) {
       issues.push(`config.json: "${ns}.${key}" must be ${expected(decl.types)}, got ${shownJson(v)} — declared by ${entry.plugin}`);
+    } else if (decl.members && isObject(v)) {
+      issues.push(...Object.keys(v).filter((m) => !decl.members.includes(m)).map((m) => `config.json: unknown setting "${ns}.${key}.${shown(m)}" — ${entry.plugin} reads only ${decl.members.join(', ')} there`));
     }
   }
   return issues;
