@@ -1,5 +1,26 @@
 {
-  "network": ["desktop/src/computer/update/transport.mjs", "plugins/emberdoor-delivery/lib/http.mjs", "plugins/emberdoor-pmo/scripts/jira-read.mjs", "plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs"],
+  "ways": {
+    "modules": ["net", "tls", "http", "https", "http2", "dgram", "dns", "dns/promises", "inspector", "inspector/promises", "undici", "ws", "axios", "got", "node-fetch"],
+    "pure": { "net": ["isIP", "isIPv4", "isIPv6", "BlockList", "SocketAddress"] },
+    "globals": ["fetch", "WebSocket", "WebSocketStream", "EventSource", "XMLHttpRequest", "WebTransport", "RTCPeerConnection", "sendBeacon", "process.binding"],
+    "electron": ["net", "autoUpdater", "fetch", "loadURL", "downloadURL", "openExternal", "resolveHost", "preconnect", "setFeedURL"]
+  },
+  "network": {
+    "plugins/emberdoor-delivery/lib/http.mjs": ["fetch"],
+    "plugins/emberdoor-pmo/scripts/jira-read.mjs": ["fetch"],
+    "plugins/emberdoor-quality/skills/perf-budget/scripts/perf-probe.mjs": ["http", "https"],
+    "desktop/src/computer/update/assemble.mjs": ["electron.autoUpdater", "electron.fetch", "fetch"],
+    "desktop/src/computer/update/transport.mjs": ["electron.fetch", "fetch"]
+  },
+  "noConnection": {
+    "desktop/src/computer/update/downloads.mjs": { "ways": ["electron.fetch", "fetch"], "why": "a function of its own with this name: it stores what transport.mjs downloads" },
+    "desktop/src/computer/update/squirrel.mjs": { "ways": ["electron.autoUpdater", "electron.setFeedURL"], "why": "the installer of the system gets a feed that is a file on this disk" },
+    "desktop/src/core/update/check.mjs": { "ways": ["electron.fetch"], "why": "calls the function of downloads.mjs" },
+    "desktop/src/main/main.mjs": { "ways": ["electron.loadURL", "electron.openExternal"], "why": "loads the page of the application from its own files, and hands a link to the browser of the person" }
+  },
+  "otherScripts": {
+    "infra/scripts/collect-host.sh": "a person copies it to a server and runs it there: it writes one new folder, which the person names, and connects to nothing"
+  },
   "records": [
     { "path": ".emberdoor/config.json, overrides.json, .gitignore", "writers": ["core/bin/emberdoor.mjs"],
       "en": "`emberdoor init` writes the settings of the project, and adds lines to `.gitignore`",

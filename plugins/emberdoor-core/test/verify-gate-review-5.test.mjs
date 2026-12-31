@@ -233,7 +233,11 @@ describe('a runner that finds no test and exits 0', () => {
     const root = project({ cfg: { verify: { profiles: { test: ['./addons/gdUnit4/runtest.sh -a test'] } } } });
     const run = (output) => stop(root, CLAIM, [user('x'), edit(inside(root, 'src/a.gd')), sh('./addons/gdUnit4/runtest.sh -a test', output)]);
     unproved(run('Discover tests\nNo test cases found, abort test run!\nExit code: 0'), /no test ran/);
-    verified(run('Discover tests\nExit code: 0'));
+    // Its console reporter always ends with this line, coloured (GdUnitConsoleTestReporter.gd, _print_summary); without it nothing shows a test.
+    const overall = (failures) => `\u001b[38;2;30;144;255mOverall Summary:\u001b[0m\u001b[38;2;205;207;210m 4 test cases | 0 errors | ${failures} failures | 0 flaky | 0 skipped | 0 orphans |\u001b[0m\nExit code: 0`;
+    verified(run(`Discover tests\n${overall(0)}`));
+    unproved(run(`Discover tests\n${overall(2)}`), /2 failed tests|failed test/);
+    warned(run('Discover tests\nExit code: 0'), /shows no test that ran/);
   });
 });
 

@@ -1,0 +1,27 @@
+{
+  "_": "The files the desktop application keeps (ROADMAP M89), in the words of the page start/records in each language. The first six are in the application's own data folder. test/records-inventory.test.mjs compares this list with desktop/src and with the pages.",
+  "records": [
+    { "path": "settings.json", "writers": ["desktop/src/services/settings.mjs"],
+      "en": "your choices about the application, such as its language and its look",
+      "it": "le tue scelte sull'applicazione, come la lingua e l'aspetto" },
+    { "path": "window.json", "writers": ["desktop/src/services/window-memory.mjs"],
+      "en": "size, place and zoom of the window",
+      "it": "dimensione, posizione e zoom della finestra" },
+    { "path": "log.json", "writers": ["desktop/src/services/log.mjs"],
+      "en": "the last 200 operations: when, which one, how it ended; no names, folders or values",
+      "it": "le ultime 200 operazioni: quando, quale, come è finita; nessun nome, cartella o valore" },
+    { "path": "updates.json, update-name.json", "writers": ["desktop/src/parts/updates/computer.mjs"],
+      "en": "your choice about updates, and a random name that decides when this copy is offered a new version; it is never sent",
+      "it": "la tua scelta sugli aggiornamenti, e un nome casuale che decide quando a questa copia si propone una nuova versione; non viene mai inviato" },
+    { "path": "updates/", "writers": ["desktop/src/computer/update/downloads.mjs", "desktop/src/computer/update/squirrel.mjs"],
+      "en": "the last version downloaded, one at a time; only a build that checks for updates makes it",
+      "it": "l'ultima versione scaricata, una alla volta; la crea solo una versione che cerca gli aggiornamenti" },
+    { "path": "*.kept", "writers": ["desktop/src/computer/json-store.mjs"],
+      "en": "a copy of one of the files above that could not be read, kept instead of being overwritten",
+      "it": "la copia di uno dei file qui sopra che non si riusciva a leggere, tenuta invece di sovrascriverla" },
+    { "path": ".emberdoor/delivery.json", "writers": ["desktop/src/computer/delivery-writer.mjs"],
+      "en": "in a project, not in this folder: how the project goes to production. The application asks before it writes it, and writes nothing else in a project",
+      "it": "in un progetto, non in questa cartella: come il progetto arriva in produzione. L'applicazione chiede prima di scriverlo, e in un progetto non scrive altro" }
+  ],
+  "writeHelpers": ["desktop/src/computer/files.mjs", "desktop/src/computer/replace.mjs", "desktop/src/main/main.mjs", "desktop/src/services/records.mjs"]
+}

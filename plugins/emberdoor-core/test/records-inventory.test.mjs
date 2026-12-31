@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from './bounded-spawn.mjs';
 import { fileURLToPath } from 'node:url';
+import { codeOf, loads, waysIn } from './connections.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, '..', '..', '..');
@@ -17,7 +18,7 @@ const WRITES = /\b(writeFileSync|writeFile|appendFileSync|appendFile|createWrite
 const sources = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => {
   const rel = `${dir}/${e.name}`;
   if (e.isDirectory()) return ['test', 'node_modules'].includes(e.name) ? [] : sources(rel);
-  return /\.(mjs|cjs|js)$/.test(e.name) ? [rel] : [];
+  return /\.(mjs|cjs|js|jsx|html)$/.test(e.name) ? [rel] : [];
 });
 const short = (rel) => rel.replace('plugins/emberdoor-', '');
 /** A line that writes a file: comments, imports, definitions and writes to an open stream are not. */
@@ -35,19 +36,51 @@ describe('the inventory is complete', () => {
   });
 
   test('every script that can start a program is listed', () => {
-    const found = files.filter((f) => /from 'node:child_process'/.test(read(f))).map(short).sort();
+    const found = files.filter((f) => loads(read(f), 'child_process')).map(short).sort();
     assert.deepEqual(found, Object.keys(inventory.programs).sort());
   });
 
-  test('every script that opens a connection is listed, and named on the pages', () => {
-    const opens = /(^|[^.\w])fetch\(|=\s*(globalThis\.)?fetch\b|\bhttps?\.(request|get)\(|from 'node:(http|https|http2|tls|dgram)'|new WebSocket\(/;
-    const found = [...files, ...sources('desktop/src')].filter((rel) => read(rel).split('\n')
-      .some((l) => !/^\s*(\/\/|\*)|function fetch\(/.test(l) && opens.test(l)));
-    assert.deepEqual(found.sort(), [...inventory.network].sort());
+  test('every script that opens a connection is listed with the ways it uses, and named on the pages', () => {
+    const all = [...files, ...sources('desktop/src')];
+    const found = Object.fromEntries(all.map((rel) => [rel, waysIn(read(rel), inventory.ways, { electron: rel.startsWith('desktop/') })]).filter(([, ways]) => ways.length));
+    const listed = { ...inventory.network, ...Object.fromEntries(Object.entries(inventory.noConnection).map(([rel, { ways }]) => [rel, ways])) };
+    assert.deepEqual(found, listed);
+    assert.deepEqual(Object.keys(inventory.network).filter((rel) => rel in inventory.noConnection), []);
+    for (const { why } of Object.values(inventory.noConnection)) assert.ok(why.length > 20);
     for (const lang of ['en', 'it']) {
       const page = read(`site/src/content/docs/${lang}/start/records.md`);
-      for (const rel of inventory.network) assert.ok(page.includes(path.posix.basename(rel)), `${lang}: ${rel}`);
+      for (const rel of Object.keys(inventory.network)) assert.ok(page.includes(path.posix.basename(rel)), `${lang}: ${rel}`);
     }
+  });
+
+  test('a new connection is noticed in every spelling, in the plugins and in the application', () => {
+    const plugin = {
+      fetch: ["await fetch('https://x');", "await globalThis.fetch(u);", "globalThis['fetch'](u)", 'const { fetch: f } = globalThis;', 'const go = fetch;', 'run({ fetch })', 'const s = `${await fetch(u)}`;', 'global?.fetch(u)', "const r = /['\"]/; fetch(u)"],
+      net: ["import net from 'node:net';", "import { connect } from 'net';", 'import * as n from "node:net";', "const { connect } = await import('node:net');", "require('net').connect(9)", "process.getBuiltinModule('net')", "createRequire(import.meta.url)('net')", "const req = createRequire(u); req('node:net')", "export * from 'node:net';", "import { isIP,\n  Socket } from 'node:net';"],
+      http: ["import http from 'node:http';", "import { request } from 'http';", "import 'node:http'"],
+      https: ["import { get } from 'https';", "require('node:https').get(u)"],
+      tls: ["import tls from 'node:tls';", "await import(`node:tls`)"],
+      http2: ["import http2 from 'node:http2';"], dgram: ["import dgram from 'dgram';"], 'dns/promises': ["import { resolve } from 'node:dns/promises';"],
+      WebSocket: ['new WebSocket(u)', 'new globalThis.WebSocket(u)'], EventSource: ['new EventSource(u)'], sendBeacon: ['navigator.sendBeacon(u)'],
+    };
+    for (const [way, texts] of Object.entries(plugin)) for (const text of texts) assert.deepEqual(waysIn(text, inventory.ways), [way], text);
+    const app = {
+      'electron.net': ["import { net } from 'electron';", 'electron.net.request(u)', 'const { app, net } = electron;'],
+      'electron.fetch': ['session.defaultSession.fetch(u)', 'own.fetch(u)'], 'electron.autoUpdater': ['autoUpdater.checkForUpdates()'],
+      'electron.loadURL': ['window.loadURL(u)'], 'electron.openExternal': ['shell.openExternal(u)'], 'electron.downloadURL': ['contents.downloadURL(u)'],
+    };
+    for (const [way, texts] of Object.entries(app)) for (const text of texts) assert.ok(waysIn(text, inventory.ways, { electron: true }).includes(way), text);
+  });
+
+  test('a word that opens nothing is not taken for a connection', () => {
+    for (const text of ["import { isIPv4, isIPv6 } from 'node:net';", '// fetch( the page', '/* new WebSocket(u) */', "const t = 'fetch(u)';", 'const re = /fetch\\(/;', 'downloads.fetch(v)', 'prefetch(u)', 'const t = `use fetch(u)`;', "has('http')"]) {
+      assert.deepEqual(waysIn(text, inventory.ways), [], text);
+    }
+  });
+
+  test('every script of another language that writes or connects is listed', () => {
+    const scripts = (dir) => fs.readdirSync(path.join(REPO, dir), { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? (e.name === 'test' ? [] : scripts(`${dir}/${e.name}`)) : /\.(sh|bash|py|ps1|rb|pl)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+    assert.deepEqual(scripts('plugins').map(short), Object.keys(inventory.otherScripts));
   });
 
   for (const lang of ['en', 'it']) {
@@ -57,6 +90,35 @@ describe('the inventory is complete', () => {
       for (const client of ['perf-probe.mjs', 'lib/http.mjs', 'jira-read.mjs']) assert.ok(page.includes(client), client);
     });
   }
+});
+
+describe('what the desktop application keeps', () => {
+  const app = JSON.parse(read('plugins/emberdoor-core/data/app-records.json'));
+  const own = sources('desktop/src');
+  const WRITES_DISK = /\b(?:writeFile|appendFile|createWriteStream|copyFile|cp|rename|mkdir|mkdtemp|symlink)(?:Sync)?\b|\bwriteJson\(|\bcreateRecords\(|\.setPath\(|\blocalStorage\b|\bindexedDB\b|\bsafeStorage\b/;
+
+  test('every file of it that writes is in the inventory', () => {
+    const found = own.filter((rel) => WRITES_DISK.test(codeOf(read(rel)))).sort();
+    assert.deepEqual(found, [...new Set([...app.records.flatMap((r) => r.writers), ...app.writeHelpers])].sort());
+  });
+
+  test('every collection it saves is one of the listed files', () => {
+    const names = own.flatMap((rel) => (/createRecords\(/.test(read(rel)) && !rel.endsWith('/records.mjs')
+      ? [...read(rel).matchAll(/collection: '([\w-]+)'|\[((?:'[\w-]+'(?:, )?)+)\]\.map\(\(collection\)/g)].flatMap((m) => m[1] ?? [...m[2].matchAll(/'([\w-]+)'/g)].map((x) => x[1])) : []));
+    assert.equal(names.length, 5);
+    for (const name of names) assert.ok(app.records.some((r) => r.path.includes(`${name}.json`)), name);
+  });
+
+  test('the pages say which files, in which folder, and how to delete them', async () => {
+    const { dataDirectory } = await import('../../../desktop/src/computer/update/system.mjs');
+    const id = path.basename(dataDirectory('x'));
+    for (const lang of ['en', 'it']) {
+      const page = read(`site/src/content/docs/${lang}/start/records.md`);
+      for (const r of app.records) assert.ok(page.includes(`| \`${r.path}\` | ${r[lang]} |`), `${lang}: ${r.path}`);
+      for (const folder of [`~/Library/Application Support/${id}`, `%APPDATA%\\${id}`, `~/.config/${id}`]) assert.ok(page.includes(`\`${folder}\``), `${lang}: ${folder}`);
+      assert.match(page, lang === 'en' ? /### To delete them/ : /### Per cancellarli/);
+    }
+  });
 });
 
 describe('the offline run', () => {
