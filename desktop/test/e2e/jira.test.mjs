@@ -1,7 +1,7 @@
 /**
- * Jira in the real app, hidden: it is connected on its page, the tasks are read, one is taken, and it is disconnected. The program of the product that speaks with Jira is the
- * real one; only Jira and the key are invented. In the installed plugin stands a small program that hands the question over
- * to this test, on this computer, and prints the answer.
+ * Jira in the real app, hidden: it is connected on its page, the tasks are read, one is taken, and it is disconnected. The program of
+ * the product that speaks with Jira is the real one; only Jira and the key are invented. In the installed plugin stands a small
+ * program that hands the question over to this test, on this computer, and prints the answer.
  */
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +15,7 @@ import { ON } from '../../src/parts/index.mjs';
 import { deliveryText } from '../named-there.mjs';
 import { fileOf, KEY, ME, SIGN_IN, SITE } from '../tasks/jira.mjs';
 import { ALLOWED, answers, issue, listOf } from '../tasks/jira-pages.mjs';
-import { stand } from '../../../plugins/emberdoor-pmo/test/jira-stand-in.mjs';
+import { drop, stand } from '../../../plugins/emberdoor-pmo/test/jira-stand-in.mjs';
 import { loadAxe, runAxe } from './axe.mjs';
 import { CUT, setSize, setTheme, stopsOf } from './drawn.mjs';
 import { goTo, launch } from './launch.mjs';
@@ -40,14 +40,17 @@ async function openJira() {
   const site = await stand({ ...ALLOWED, ...listOf(issue(70)) });
   Object.defineProperty(site.jira, 'now', { get: () => Date.now() });
   const asked = [];
+  /** While it is held nobody answers: the program waits. */
+  let held = null;
   const door = http.createServer(async (req, res) => {
     let text = '';
     for await (const part of req) text += part;
     asked.push(text);
+    if (held) { held.push(res); return; }
     res.end(JSON.stringify(await site.run(JSON.parse(text))));
   });
   await new Promise((up) => { door.listen(0, '127.0.0.1', up); });
-  return { site, asked, port: door.address().port, close() { door.closeAllConnections(); door.close(); site.close(); } };
+  return { site, asked, port: door.address().port, hold() { held = []; }, release() { held.forEach((res) => res.destroy()); held = null; }, close() { door.closeAllConnections(); door.close(); site.close(); } };
 }
 
 /** The plugin with that program, beside the one that is there already. */
@@ -77,10 +80,15 @@ async function withFiles(s) {
 describe('the tasks of Jira', { skip }, () => {
   let s;
   let jira;
+  /** What broke in the window, and what the app wrote where a log would be. */
+  const broken = [];
+  let written = '';
   /** Waits for it, and says what was on the page when it does not come. */
   const shows = (locator) => locator.waitFor().catch(async (cause) => { throw new Error(`${cause.message}\non the page: ${await s.page.locator('main').innerText()}`, { cause }); });
   before(async () => {
     s = await launch();
+s.page.on('pageerror', (error) => broken.push(error.stack));
+    for (const stream of [s.app.process().stdout, s.app.process().stderr]) stream?.on('data', (text) => { written += text; });
     jira = await openJira();
     await installProgram(s, jira.port);
     await withFiles(s);
@@ -92,21 +100,42 @@ describe('the tasks of Jira', { skip }, () => {
 
   const at = (id) => s.page.locator(`#${id}`);
   const text = () => s.page.locator('#page').innerText();
+  /** Without the card: before Jira answered, its button asks and does not open the page. */
+  const openDirectly = async () => { await goTo(s.page, 'jira'); await shows(at('title')); };
+  /** The whole page, also below the fold, as pictures one after the other: the page scrolls inside the window, so one picture has only what is in sight. */
+  async function pictures(name) {
+    if (!process.env.PICTURES) return;
+    const page = s.page.locator('#page');
+    const { whole, seen } = await page.evaluate((e) => ({ whole: e.scrollHeight, seen: e.clientHeight }));
+    for (let part = 0; part * seen < whole; part += 1) {
+      await page.evaluate((e, top) => { e.scrollTop = top; }, part * seen);
+      await s.page.screenshot({ path: path.join(process.env.PICTURES, `${name}-${part + 1}.png`), scale: 'css' });
+    }
+    await page.evaluate((e) => { e.scrollTop = 0; });
+  }
   const openPage = async (button = 'next-jira') => { await goTo(s.page, 'connect'); await at(button).press('Enter'); await shows(at('title')); };
-  /** In both themes, wide and narrow: nothing is cut and no program finds a barrier. `show` brings the page back after the theme was changed. */
+  async function setLanguage(language) {
+    await goTo(s.page, 'settings');
+    await at(`language-${language}`).click();
+    await s.page.locator(`html[lang=${language}]`).waitFor();
+  }
+  /** In both themes and languages, wide and narrow: nothing is cut and no program finds a barrier. `show` brings the page back after those were changed. */
   async function drawn(state, show) {
-    for (const theme of ['light', 'dark']) {
+    for (const [theme, language] of [['light', 'en'], ['dark', 'it']]) {
       await setTheme(s, theme);
+      await setLanguage(language);
       await show();
       for (const [width, height] of [[1280, 800], [320, 640]]) {
         await setSize(s, width, height);
         const what = `${state}, ${theme}, ${width}`;
         assert.deepEqual(await s.script(CUT), [], what);
         assert.deepEqual((await runAxe(s)).wrong, [], what);
-        if (process.env.PICTURES) await s.page.screenshot({ path: path.join(process.env.PICTURES, `${state}-${width}-${theme}.png`), fullPage: true });
+        await pictures(`${state}-${width}-${theme}`);
       }
       await setSize(s, 1280, 800);
     }
+    await setLanguage('en');
+    await show();
   }
   /** Every file of the app and of the project. */
   async function filesIn(folder) {
@@ -165,7 +194,7 @@ describe('the tasks of Jira', { skip }, () => {
     await s.answerDialogs(1);
     jira.site.jira.faults['GET /myself'] = answers({}, 401);
     await at('connect-link').press('Enter');
-    await shows(at('link-not-made'));
+    await shows(at('link-not-made-title'));
     delete jira.site.jira.faults['GET /myself'];
     assert.match(await text(), /Jira does not accept the key/);
     assert.equal(await at('email').inputValue(), EMAIL);
@@ -175,8 +204,34 @@ describe('the tasks of Jira', { skip }, () => {
     await drawn('refused', openPage);
   });
 
-  test('a yes asks Jira once, and the page says who answered and what this account may do', async () => {
+  test('a check that takes long can be stopped, and nothing is said of the key', async () => {
     await openPage();
+    jira.hold();
+    try {
+      await at('connect-link').press('Enter');
+      await shows(at('stop-check'));
+      await drawn('checking', async () => { await openDirectly(); await shows(at('stop-check')); });
+      await at('stop-check').press('Enter');
+      await shows(at('connect-link'));
+    } finally { jira.release(); }
+    assert.equal(await at('link-not-made-title').count(), 0);
+    await drawn('card-unchecked', () => goTo(s.page, 'connect'));
+    await openDirectly();
+    assert.equal(await at('email').inputValue(), EMAIL);
+  });
+
+  test('a Jira that does not answer is not a key that is wrong', async () => {
+    jira.site.jira.faults['GET /myself'] = drop;
+    try {
+      await at('connect-link').press('Enter');
+      await shows(at('link-not-made-title'));
+    } finally { delete jira.site.jira.faults['GET /myself']; }
+    assert.match(await text(), /Jira did not answer[\s\S]*I do not know yet whether the key is right/);
+    await drawn('silent', async () => { await openDirectly(); await shows(at('link-not-made-title')); });
+  });
+
+  test('a yes asks Jira once, and the page says who answered and what this account may do', async () => {
+    await openDirectly();
     const before = jira.asked.length;
     await at('connect-link').press('Enter');
     await shows(at('who-answered'));
@@ -185,7 +240,28 @@ describe('the tasks of Jira', { skip }, () => {
     await drawn('linked', openPage);
     await goTo(s.page, 'connect');
     await shows(s.page.locator('[data-platform=jira][data-connection=connected]'));
+    await drawn('card-linked', () => goTo(s.page, 'connect'));
     assert.equal(jira.asked.length, before + 1, 'it is shown again without asking');
+  });
+
+  test('an account that may only read, and one that does not see the project, are said', async () => {
+    const { faults } = jira.site.jira;
+    const allowed = faults['GET /mypermissions'];
+    const none = { havePermission: false };
+    try {
+      await openPage();
+      faults['GET /mypermissions'] = answers({ permissions: { BROWSE_PROJECTS: { havePermission: true }, TRANSITION_ISSUES: none, ASSIGN_ISSUES: none, ADD_COMMENTS: none, CREATE_ISSUES: none } });
+      await at('check-link').press('Enter');
+      await shows(s.page.getByText('this account can only read'));
+      await drawn('read-only', openPage);
+      faults['GET /mypermissions'] = answers({}, 404);
+      await at('check-link').press('Enter');
+      await shows(at('no-project-title'));
+      assert.equal(await at('bring-tasks').count(), 0);
+      await drawn('blind', openPage);
+    } finally { faults['GET /mypermissions'] = allowed; }
+    await at('check-link').press('Enter');
+    await shows(at('bring-tasks'));
   });
 
   test('the tasks are read and nothing is written; the program is given the name of the key and never the key', async () => {
@@ -216,16 +292,30 @@ describe('the tasks of Jira', { skip }, () => {
     await s.answerDialogs(0);
     await at('forget-link').press('Enter');
     assert.deepEqual((await s.asked()).buttons, ['Leave it connected', 'Disconnect']);
+    await shows(s.page.locator('#status').getByText('Nothing changed.'));
     await shows(at('who-answered'));
     await s.answerDialogs(1);
     await at('forget-link').press('Enter');
     await shows(at('link-gone'));
     assert.match(await text(), /still in the variable TEST_JIRA_KEY/);
-    assert.deepEqual([await s.script(CUT), (await runAxe(s)).wrong], [[], []]);
+    for (const [width, height] of [[1280, 800], [320, 640]]) {
+      await setSize(s, width, height);
+      assert.deepEqual([await s.script(CUT), (await runAxe(s)).wrong], [[], []], `${width}`);
+      await pictures(`gone-${width}-dark`);
+    }
+    await setSize(s, 1280, 800);
     for (const [name, inside] of await filesIn(path.join(s.data, 'data')).catch(() => [])) assert.ok(!inside.includes(EMAIL), name);
     await goTo(s.page, 'connect');
     await shows(s.page.locator('[data-platform=jira][data-connection=normal]'));
     await goTo(s.page, 'tasks');
     await shows(s.page.getByText('Task 70').first());
+  });
+
+  test('in all of this the window never broke, and the key is in no file, no log and nothing that a program was given', async () => {
+    assert.deepEqual(broken, []);
+    for (const secret of [KEY, PASTED]) {
+      assert.ok(!written.includes(secret), 'what the app wrote');
+      for (const [name, inside] of await filesIn(s.home)) assert.ok(!inside.includes(secret), name);
+    }
   });
 });
