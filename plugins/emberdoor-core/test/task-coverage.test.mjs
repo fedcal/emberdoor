@@ -71,6 +71,17 @@ describe('assessPlugin', () => {
     assert.ok(r.errors.some((e) => e.includes('scripts/lint.mjs') && e.includes('does not exist')), r.errors.join('\n'));
   });
 
+  test('a register is named by its id in quotes, as a test calls it: the bare word does not count', () => {
+    const task = covered({ assets: [{ type: 'check', path: 'registers/services.json' }] });
+    const errors = (body) => assessPlugin(path.join(repo({
+      'plugins/emberdoor-demo/registers/services.json': '{}', 'plugins/emberdoor-demo/test/lint.test.mjs': body,
+      [`plugins/emberdoor-demo/${CATALOGUE_REL}`]: catalogue([task]),
+    }), 'plugins'), 'emberdoor-demo').errors;
+    assert.deepEqual(errors("check('services')\n"), []);
+    assert.deepEqual(errors("read('registers/services.json')\n"), []);
+    assert.match(errors('// it says nothing of our services\n').join(), /mention none of its assets/);
+  });
+
   test('a deleted test is an error', () => {
     const r = assessPlugin(path.join(repo({ 'plugins/emberdoor-demo/test/lint.test.mjs': null }), 'plugins'), 'emberdoor-demo');
     assert.ok(r.errors.some((e) => e.includes('test/lint.test.mjs') && e.includes('does not exist')), r.errors.join('\n'));
@@ -176,7 +187,8 @@ describe('the CLI', () => {
   test('EXIT CRITERION: `node scripts/task-coverage.mjs emberdoor-business` prints covered/total and exits 0', () => {
     const r = cli(null, 'emberdoor-business');
     assert.equal(r.code, 0, r.out + r.err);
-    assert.match(r.out, /emberdoor-business\s+4\/9 covered/);
+    const { tasks } = JSON.parse(fs.readFileSync(path.join(REPO, 'plugins', 'emberdoor-business', CATALOGUE_REL), 'utf8'));
+    assert.ok(r.out.replace(/ +/g, ' ').includes(`emberdoor-business ${tasks.filter((t) => t.covered).length}/${tasks.length} covered`), r.out);
     assert.equal(r.err, '');
   });
 
