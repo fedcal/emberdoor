@@ -18,6 +18,10 @@ license: Apache-2.0
 The examiner should spend the visit on the substance, not on missing documents. This skill says which
 item has its document, which has a reason, and which has neither.
 
+**First: is this work agreed?** Run the check `engagement ready assurance` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## Before writing
 
 1. Ask for the request list as it was received, and who sent it. Without a list there is nothing to

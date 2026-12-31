@@ -383,6 +383,10 @@ funzionano anche senza questo plugin.
 Nessuno di loro accetta, chiude, rifiuta o rinuncia a una revisione: il comando lo nega nella shell di un agente. I due
 agenti sono stati controllati come file, e non sono stati misurati su lavori reali.
 
+Le skill di contabilità, fisco, revisione, operazioni e rischi, e il registro legale della società, chiedono prima di tutto se un
+incarico accettato nomina il loro reparto e dice chi lo ha chiesto, per quale soggetto, dove, per quale periodo e chi leggerà il
+lavoro. Se manca, si fermano ed elencano che cosa manca. Un solo incarico può coprire un anno dello stesso lavoro.
+
 ## Il file delle affermazioni
 
 `/emberdoor-business:grade-evidence <claims.json>` legge un oggetto JSON con un array `claims` non vuoto. Ogni affermazione ha

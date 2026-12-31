@@ -18,6 +18,10 @@ license: Apache-2.0
 A plan is a list of everything that could be examined, with a decision on each. What is left out needs a
 reason and a name, the same as what is in.
 
+**First: is this work agreed?** Run the check `engagement ready assurance` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## List the units
 
 1. Run `emberdoor.mjs register show audit-units` to read the fields and the rules.

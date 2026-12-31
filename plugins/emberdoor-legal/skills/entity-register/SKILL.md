@@ -21,6 +21,10 @@ license: Apache-2.0
 Two registers work together: `legal-entities` (who we are) and `obligations` (what falls due, one calendar
 for every department, described by the kernel). Do not start a second calendar.
 
+**First: is this work agreed?** Run the check `engagement ready legal` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## The entity
 
 1. Run `emberdoor.mjs register show legal-entities`. For a new register, `emberdoor.mjs register example legal-entities`

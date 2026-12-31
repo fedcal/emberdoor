@@ -18,6 +18,10 @@ You look for the reason not to sign while it still costs nothing.
 **When not to use it.** Your own documents, for a buyer: `/emberdoor-deals:build-data-room`. What the target is worth:
 `/emberdoor-deals:indicative-valuation`. Whether a clause holds, or a tax is due: a professional.
 
+**First: is this work agreed?** Run the check `engagement ready deals` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## 1. Ask first
 
 1. What is bought (shares, assets, code, a contract), and what would make the owner walk away?

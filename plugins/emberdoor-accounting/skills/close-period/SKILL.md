@@ -19,6 +19,10 @@ license: Apache-2.0
 later change is found, as long as the last seal is kept somewhere else. It does not mean the accounts are correct, and nothing is filed. Never add, subtract or
 round an amount yourself.
 
+**First: is this work agreed?** Run the check `engagement ready accounting` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## When not to use it
 
 - Entries are still missing: `/emberdoor-accounting:keep-journal` first.

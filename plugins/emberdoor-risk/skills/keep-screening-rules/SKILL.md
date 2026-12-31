@@ -15,6 +15,10 @@ license: Apache-2.0
 
 An examiner follows one line: the obligation, the rule, its limit, the test. This register is that line.
 
+**First: is this work agreed?** Run the check `engagement ready risk` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 **Ask first** who decided that such obligations apply to this product, and where that is recorded in the obligations map
 (`/emberdoor-risk:map-obligations`). If nobody has, stop: whether they apply is not for you to say. If a person has decided
 that they do not, save `"rows": [], "emptyBecause": "<who decided, and when>"`.

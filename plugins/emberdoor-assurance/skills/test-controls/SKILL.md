@@ -17,6 +17,10 @@ license: Apache-2.0
 
 One row is one test of one control over one period. Someone who was not there must be able to repeat it.
 
+**First: is this work agreed?** Run the check `engagement ready assurance` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## Before testing
 
 1. Run `emberdoor.mjs register show control-tests` to read the fields and the rules.

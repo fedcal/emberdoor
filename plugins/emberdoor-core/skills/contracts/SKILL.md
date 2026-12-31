@@ -69,6 +69,15 @@ concrete failure path is speculation, not a finding. Fix the content, not the sc
    Over-required schemas get worked around.
 3. Never edit a published `vN` schema. Add `vN+1` and migrate consumers deliberately.
 
+## Before a department starts
+
+```bash
+node "${CLAUDE_PLUGIN_ROOT}/scripts/engagement.mjs" ready <department>   # accounting, tax, assurance, deals, risk, legal
+```
+
+0 and "may start": an engagement that a person accepted names the department and says what the work needs. 1: it is accepted and a
+field is missing. 2: there is none, and the message lists the fields. After 1 or 2 the skill that asked stops.
+
 ## Check finished work
 
 Any department can run these before work leaves its hands. Each exits 0 when clean, 1 for a finding, or 2

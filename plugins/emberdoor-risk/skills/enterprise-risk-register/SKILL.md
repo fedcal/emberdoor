@@ -18,6 +18,10 @@ license: Apache-2.0
 A risk nobody owns, or nobody looks at again, is only a worry. Here every row has a person, a
 treatment and a day.
 
+**First: is this work agreed?** Run the check `engagement ready risk` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## Fill it
 
 1. Run `emberdoor.mjs register show enterprise-risks` to read the fields and the rules. If the project has no

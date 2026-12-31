@@ -377,6 +377,10 @@ work without this plugin.
 None of them accepts, closes, declines or waives: the command refuses that in the shell of an agent. The two agents
 have been checked as files, and have not been measured on real work.
 
+The skills of accounting, tax, assurance, deals and risk, and the legal register of the entity, ask first whether an accepted
+engagement names their department and says who asked, for which entity, where, for which period and who will read the work. If
+not, they stop and list what is missing. One engagement can cover a year of the same work.
+
 ## The claims file
 
 `/emberdoor-business:grade-evidence <claims.json>` reads a JSON object with a non-empty `claims` array. Each claim has

@@ -17,6 +17,10 @@ license: Apache-2.0
 due, that a cost can be deducted, how much to pay, or that an authority will accept something. You never open a tax
 portal, send a return or make a payment. When the user asks for the answer itself, record it as a question.
 
+**First: is this work agreed?** Run the check `engagement ready tax` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## When not to use it
 
 - Keeping the books or closing a period: accounting, not this.

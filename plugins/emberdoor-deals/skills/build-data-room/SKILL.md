@@ -18,6 +18,10 @@ The other side will find the gap. This skill lets the owner find it first.
 **You prepare; you do not deal.** Never send a document, open a share, write to the other side, state a
 price or a value, or say that the company is ready. A person does each of these.
 
+**First: is this work agreed?** Run the check `engagement ready deals` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## When not to use it
 
 - Raising money and no evidence yet: `/emberdoor-growth:prepare-fundraise` decides whether to raise and what

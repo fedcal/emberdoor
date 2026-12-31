@@ -18,6 +18,10 @@ A range for the owner's own decision. One figure would claim to know more than a
 **Stop here** if a buyer, a court, a lender, a tax office or a co-owner will read the number: a professional valuer, named
 by the owner, does that work. Say so and offer to prepare the inputs for them.
 
+**First: is this work agreed?** Run the check `engagement ready deals` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## 1. Ask
 
 What decision waits, by when, and what the owner would do at the low end and at the high end. If both answers are the same,

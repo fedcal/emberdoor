@@ -15,6 +15,11 @@ license: Apache-2.0
 
 Three things stay apart: what was alleged, what was collected, what was found.
 
+**First: is this work agreed?** Run the check `engagement ready risk` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+That record is an ordinary file of the project: no name and no allegation in its title or purpose.
+
 ## 1. Before anything is copied
 
 1. Who asked for this, and who may know about it? If the person who asked could be involved, say that somebody else

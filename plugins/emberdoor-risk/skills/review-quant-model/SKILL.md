@@ -16,6 +16,10 @@ license: Apache-2.0
 **Who built it?** If it was this session, say so and stop: a review by the author is not one. Hand it to the
 `quantitative-model-reviewer` agent, or to a person.
 
+**First: is this work agreed?** Run the check `engagement ready risk` with the skill `/emberdoor-core:contracts`. If it
+does not answer "may start", stop: show the person the missing fields it names and offer
+`/emberdoor-business:open-engagement`. Never fill them in yourself.
+
 ## 1. Assumptions
 
 Go through the code or the workbook and list every number that is not an input: rates, shares, cut-off days, caps.
