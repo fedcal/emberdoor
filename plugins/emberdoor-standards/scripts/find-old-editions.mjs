@@ -16,19 +16,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isDay, readCatalogue } from '../lib/catalogue.mjs';
+import { readCatalogue } from '../lib/catalogue.mjs';
 import { citationsIn, searchable } from '../lib/citations.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { readExceptions } from '../lib/exceptions.mjs';
 import { listFiles, realPathOf, textOf } from '../lib/files.mjs';
 import { namedAsImage } from '../lib/images.mjs';
+import { isDay, today } from '../lib/plain-values.mjs';
 import { clean } from '../lib/printable.mjs';
 
 const SHIPPED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'standards.json');
 const BOUNDARY = 'Boundary: this finds the spellings the catalogue lists, on one line or across a line break. It does not see an edition cited without its year, a standard the catalogue does not hold, text packed inside another format, or whether a text agrees with what it cites.';
 const SHOWN = 40;
 const CAN_ALLOW = ['images'];
-const today = () => new Date().toISOString().slice(0, 10);
 const real = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
 
 export function parseArgs(argv) {

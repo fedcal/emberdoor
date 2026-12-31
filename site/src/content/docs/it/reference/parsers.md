@@ -119,7 +119,7 @@ giorni in `(from, to]`.
 | Modulo | Esportazioni |
 |---|---|
 | `result.mjs` | `COULD_NOT_MEASURE`, `ok`, `cnm`, `guard`, `dict` |
-| `text.mjs` | `MAX_INPUT_BYTES`, `decodeText`, `normalizeNewlines`, `readLines` |
+| `text.mjs` | `MAX_INPUT_BYTES`, `decodeText`, `normalizeNewlines`, `readLines`, `lineAt` |
 | `csv.mjs` | `parseCsv` |
 | `ini.mjs` | `parseIni` |
 | `properties.mjs` | `parseProperties` |

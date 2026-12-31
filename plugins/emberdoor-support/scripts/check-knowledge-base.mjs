@@ -15,7 +15,7 @@ const BOUNDARY = 'Boundary: an article listed for a category may still not answe
 program(import.meta.url, ['index', 'export', 'on'], BOUNDARY, (args, out) => {
   const doc = json(args, out, args.index ?? 'knowledge-base.json');
   const on = args.on ?? today();
-  if (!isDay(on)) out.unmeasured.push('--on must be YYYY-MM-DD');
+  if (!isDay(on)) out.unmeasured.push(`--on must be a day of the calendar, YYYY-MM-DD, got ${on}`);
   if (!doc || !isDay(on)) return;
   if (!Array.isArray(doc.articles) || !doc.articles.length) { out.unmeasured.push('the index has no "articles"'); return; }
   const covered = new Set();

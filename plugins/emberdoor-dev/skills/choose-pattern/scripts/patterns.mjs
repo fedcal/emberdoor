@@ -14,6 +14,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { isDay } from '../../../lib/plain-values.mjs';
 import { visibleLine } from '../../../lib/printable.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -29,7 +30,7 @@ const text = (v) => typeof v === 'string' && v.trim().length > 0;
 function sourceProblems(s, today) {
   const out = [];
   if (!s || !/^https:\/\/\S+$/.test(s.url ?? '')) out.push('no source address');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(s?.read ?? '') || Number.isNaN(Date.parse(s.read)) || s.read > today) out.push('no day on which the source was read');
+  if (!isDay(s?.read) || s.read > today) out.push(`no day on which the source was read${text(s?.read) ? `: "read" says ${s.read}` : ''}`);
   if (!text(s?.says)) out.push('not said what the source supports');
   return out;
 }

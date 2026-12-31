@@ -20,7 +20,7 @@ program(import.meta.url, ['export', 'on'], BOUNDARY, (args, out, config) => {
     if (strays.length) out.unmeasured.push(`sales.pipeline names ${[...new Set(strays)].map((s) => `"${s}"`).join(', ')}, which is not in .stages`);
   }
   const on = args.on ?? new Date().toISOString().slice(0, 10);
-  if (!isDay(on)) out.unmeasured.push('--on must be YYYY-MM-DD');
+  if (!isDay(on)) out.unmeasured.push(`--on must be a day of the calendar, YYYY-MM-DD, got ${on}`);
   if (!rows || out.unmeasured.length) return;
   const ages = [];
   for (const d of rows) {

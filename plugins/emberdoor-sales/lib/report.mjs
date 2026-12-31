@@ -1,24 +1,12 @@
-// Exit codes and reading, shared by this plugin's checks: 1 with at least one finding, also
-// when something else was not measured; 2 with none and something not measured.
+// Reading, shared by this plugin's checks. Their arguments and exit codes: check-program.mjs.
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { visibleLine, printJson } from './printable.mjs';
+import { isObject } from './plain-values.mjs';
 import { stateBase } from './state-folders.mjs';
 
-export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export { isObject };
 export const isFile = (f) => { try { return fs.statSync(f).isFile(); } catch { return false; } };
-
-export function parseArgs(argv) {
-  const out = { root: process.cwd(), json: false, unknown: [] };
-  for (let i = 0; i < argv.length; i += 1) {
-    const a = argv[i];
-    if (a === '--json') out.json = true;
-    else if (['--root', '--on', '--export'].includes(a) && argv[i + 1] !== undefined) out[a.slice(2)] = argv[(i += 1)];
-    else out.unknown.push(a);
-  }
-  return out;
-}
 
 /** { value } or { error }. */
 export function readJson(file) {
@@ -31,16 +19,4 @@ export function readJson(file) {
 export function salesConfig(root) {
   const got = readJson(path.join(stateBase(root), 'config.json'));
   return isObject(got.value?.sales) ? got.value.sales : {};
-}
-
-export function finish({ findings, unmeasured, boundary, checked, ...more }, json) {
-  const code = findings.length ? 1 : unmeasured.length ? 2 : 0;
-  if (json) console.log(printJson({ code, checked, findings, unmeasured, ...more, boundary }));
-  else {
-    for (const f of findings) console.log(`finding: ${visibleLine(f)}`);
-    for (const u of unmeasured) console.log(`could not measure: ${visibleLine(u)}`);
-    console.log(`${checked} checked, ${findings.length} finding(s), ${unmeasured.length} not measured`);
-    console.log(boundary);
-  }
-  return code;
 }

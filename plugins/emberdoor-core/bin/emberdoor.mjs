@@ -427,7 +427,7 @@ function models([sub, ...args]) {
     else if (a === '--evals') opt.evals = path.resolve(val() || '');
     else { console.error(`unknown option ${visibleLine(a)}`); process.exitCode = 2; return; }
   }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(opt.today || '')) { console.error('--today takes YYYY-MM-DD'); process.exitCode = 2; return; }
+  if (!isCalendarDate(opt.today)) { console.error(`--today takes a day of the calendar, YYYY-MM-DD, not ${visibleLine(opt.today ?? 'nothing')}`); process.exitCode = 2; return; }
 
   const argv = ['models', 'audit', ...args];
   const emit = (exitCode, summary, findings, reasonDetail) => {

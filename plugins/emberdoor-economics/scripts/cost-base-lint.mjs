@@ -15,6 +15,7 @@ import path from 'node:path';
 import { args, createCheck, doubtfulFigures } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It does not say which cost is too high. Tax is in or out as you wrote it.';
 const IN_A_YEAR = { month: 12, quarter: 4, year: 1 };
@@ -27,8 +28,8 @@ async function main(argv) {
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const now = o.on ? new Date(`${o.on}T12:00:00`) : new Date();
-  if (Number.isNaN(now.getTime())) { check.unmeasured('--on is not a date'); return done(); }
   const register = readRegister(kernel, 'cost-lines', { root, now });
   check.register('cost-lines', register);
   const unread = register.rows.filter((r) => !/^[A-Z]{3}$/.test(r.currency ?? '') || !Number.isFinite(r.amount) || !IN_A_YEAR[r.period]);

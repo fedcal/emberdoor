@@ -13,11 +13,12 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildReleaseFiles } from '../plugins/emberdoor-core/lib/release-anchor.mjs';
 import { pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
+import { visibleLine } from '../plugins/emberdoor-core/lib/printable.mjs';
 
 const PLUGINS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'plugins');
 
 function fail(why) {
-  console.error(`release-files: ${why}\nusage: node scripts/release-files.mjs --out <file> [--commit <sha>]`);
+  console.error(`release-files: ${visibleLine(why)}\nusage: node scripts/release-files.mjs --out <file> [--commit <sha>]`);
   process.exitCode = 2;
 }
 
@@ -35,7 +36,7 @@ function main(argv) {
   const list = buildReleaseFiles(plugins, { version: [...versions][0], commit: options.commit ?? null });
   fs.writeFileSync(options.out, `${JSON.stringify(list, null, 2)}\n`);
   const count = Object.values(list.plugins).reduce((n, p) => n + Object.keys(p.files).length, 0);
-  console.log(`${options.out}: ${count} files of ${plugins.length} plugins, version ${list.version}`);
+  console.log(`${visibleLine(options.out)}: ${count} files of ${plugins.length} plugins, version ${list.version}`);
   return undefined;
 }
 

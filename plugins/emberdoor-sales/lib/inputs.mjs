@@ -1,16 +1,13 @@
-// What the sales checks read, and how each answers (exit codes: report.mjs).
+// What the sales checks read, and how each answers (exit codes: check-program.mjs).
+import fs from 'node:fs';
 import path from 'node:path';
 
+import { program as runProgram } from './check-program.mjs';
 import { parseCsv } from './csv.mjs';
-import { startedDirectly } from './entry.mjs';
-import { visibleLine, printJson } from './printable.mjs';
-import { finish, isObject, readJson, salesConfig } from './report.mjs';
-import fs from 'node:fs';
+import { isDay, isNumber, isObject, isText } from './plain-values.mjs';
+import { readJson, salesConfig } from './report.mjs';
 
-export const isText = (v) => typeof v === 'string' && v.trim() !== '';
-export const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
-export const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)
-  && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+export { isDay, isNumber, isText };
 /**
  * An amount written as digits with a point. "1,000" or "" is not a number, and neither is "1.000":
  * a dot before groups of three digits separates thousands in one country and decimals in another.
@@ -51,28 +48,6 @@ export function csv(args, out, name, columns) {
 }
 
 /** `work(args, out, config)` fills out.findings and out.unmeasured. Whatever stops it is not measured. */
-export function program(moduleUrl, names, boundary, work) {
-  if (!startedDirectly(moduleUrl)) return;
-  const args = { root: process.cwd(), json: false };
-  const out = { findings: [], unmeasured: [], lines: [], boundary, checked: 0 };
-  const argv = process.argv.slice(2);
-  for (let i = 0; i < argv.length; i += 1) {
-    const name = argv[i].startsWith('--') ? argv[i].slice(2) : null;
-    if (name === 'json' || (name === 'backtest' && names.includes(name))) args[name] = true;
-    else if (['root', ...names].includes(name) && argv[i + 1] !== undefined) args[name] = argv[(i += 1)];
-    else if (names.includes('_') && !name && !args._) args._ = argv[i];
-    else out.unmeasured.push(`unknown argument ${argv[i]}`);
-  }
-  try {
-    if (!out.unmeasured.length) work(args, out, salesConfig(args.root));
-  } catch (e) {
-    out.unmeasured.push(e.message);
-  }
-  if (!args.json) {
-    if (out.document) console.log(printJson(out.document));
-    for (const l of out.lines) console.log(visibleLine(l));
-  }
-  process.exitCode = finish(out, args.json);
-}
+export const program = (moduleUrl, names, boundary, work) => runProgram(moduleUrl, names, boundary, (args, out) => work(args, out, salesConfig(args.root)), { checked: 0 });
 
 export const registry = (stateDir) => new Set((readJson(path.join(stateDir, 'registers', 'metric-registry.json')).value?.rows ?? []).map((r) => r?.id));

@@ -19,9 +19,9 @@ test('clean code is 0, though a third_party folder holds the same defects', { sk
   assert.deepEqual([r.code, r.item('cppcheck').status, r.unchanged], [0, 'clean', true]);
 });
 
-test('a file Cppcheck could not parse makes the answer 2, and what it did find is kept', { skip: NO_STAND_IN }, () => {
+test('with a file Cppcheck could not parse, what it did find still makes the answer 1, and the file is named', { skip: NO_STAND_IN }, () => {
   const r = replay('cpp', 'unknown-macro');
-  assert.deepEqual([r.code, r.findings], [2, DEFECTS]);
+  assert.deepEqual([r.code, r.findings], [1, DEFECTS]);
   assert.match(r.item('cppcheck').why, /src\/b\.cpp:1:12: error: There is an unknown macro/);
 });
 

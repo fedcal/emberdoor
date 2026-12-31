@@ -18,11 +18,10 @@ import path from 'node:path';
 import { args, createCheck, csvExport, decimal, projectText, sameName, twoWays } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It multiplies your data by your factors. It does not say that they are the right ones, or that every activity is there.';
 const COLUMNS = ['activity', 'quantity', 'unit', 'period', 'source'];
-
-const isDay = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)) && new Date(Date.parse(v)).toISOString().startsWith(v);
 
 function readFactors(root, file) {
   if (typeof file !== 'string' || !file) return { error: 'there is no factors file: name it with --factors or sustainability.factorsFile. No factor is shipped' };
@@ -62,7 +61,7 @@ async function main([file, ...argv]) {
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
-  if (o.on && !isDay(o.on)) { check.unmeasured('--on is not a date'); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const today = o.on ?? kernel.today(new Date());
   const factors = readFactors(root, o.factors ?? kernel.config(root)?.sustainability?.factorsFile);
   if (factors.error) check.unmeasured(factors.error);

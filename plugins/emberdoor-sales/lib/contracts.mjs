@@ -1,9 +1,8 @@
 // The shape of adr.v1 and change-impact.v1, as far as these checks rely on it. The schemas are the
 // kernel's and a plugin cannot read them when installed alone; a test compares the field lists. The
 // same file in emberdoor-sales and emberdoor-support.
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isText = (v) => typeof v === 'string' && v.trim() !== '';
-const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
+import { isDay, isObject, isText } from './plain-values.mjs';
+
 const isList = (v, min = 0) => Array.isArray(v) && v.length >= min;
 
 export const ADR = {

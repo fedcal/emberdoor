@@ -109,10 +109,10 @@ test('L3: a notice is never written through a link or outside the project', { sk
   assert.equal(fs.readFileSync(path.join(other, 'o.md'), 'utf8'), 'o');
 });
 
-test('one unread file among several gives 2, and the claim found is still printed', () => {
+test('a claim found gives 1 also with one file unread, and it is printed', () => {
   put('claim.md', 'This clause is enforceable');
   const r = run(['check', 'claim.md', 'none.md']);
-  assert.equal(r.code, 2);
+  assert.equal(r.code, 1);
   assert.match(r.text, /claim\.md:1/);
 });
 

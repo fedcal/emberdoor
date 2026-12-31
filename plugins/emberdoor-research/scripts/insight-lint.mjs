@@ -17,12 +17,13 @@ import path from 'node:path';
 import { args, createCheck, projectText } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
+import { isDay, isText } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It does not say that the insight follows from the excerpts, or that these people are like the others.';
 const CODE = /^[A-Za-z]{1,3}-?\d{1,4}$/;
 const TIME = /(?<!\d)(?:\d{1,2}:)?\d{1,2}:\d{2}(?!\d)/;
-const isText = (v) => typeof v === 'string' && v.trim() !== '';
-const isDay = (v) => isText(v) && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
+/** The value a message is about, when there is one. */
+const saying = (v) => (isText(v) ? ` ${v}` : '');
 const flat = (s) => s.normalize('NFC').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\s+/g, ' ').trim();
 
 /** The text where the locator points: the line and those after it, or everything said from that time to the next one. */
@@ -48,10 +49,10 @@ function checkPlan(check, root, study) {
   for (const key of ['question', 'method', 'participantsWhy']) if (!isText(plan[key])) check.find('plan-incomplete', `plan.${key} is empty`);
   if (!(Number.isInteger(plan.participants) && plan.participants > 0)) check.find('plan-incomplete', 'plan.participants is not a number of people');
   if (!isText(plan.consentRecord) || !fs.existsSync(path.resolve(root, plan.consentRecord))) check.find('no-consent-record', 'plan.consentRecord does not point at the record of the consents');
-  if (!isDay(plan.writtenOn)) check.find('plan-incomplete', 'plan.writtenOn is not a date written YYYY-MM-DD');
+  if (!isDay(plan.writtenOn)) check.find('plan-incomplete', `plan.writtenOn${saying(plan.writtenOn)} is not a day of the calendar, written YYYY-MM-DD`);
   for (const s of study.sessions) {
     if (!CODE.test(String(s?.participant))) check.find('names-a-person', `session ${study.sessions.indexOf(s) + 1}: write a code such as P1, never a name`);
-    if (!isDay(s?.on)) check.find('session-without-day', `session ${study.sessions.indexOf(s) + 1} has no day`);
+    if (!isDay(s?.on)) check.find('session-without-day', `session ${study.sessions.indexOf(s) + 1} has no day: "on"${saying(s?.on)} is not a day of the calendar, written YYYY-MM-DD`);
     else if (isDay(plan.writtenOn) && s.on < plan.writtenOn) check.find('plan-after-session', `session ${study.sessions.indexOf(s) + 1} came before the plan`);
   }
 }

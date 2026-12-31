@@ -4,14 +4,13 @@ import path from 'node:path';
 
 import { parseCsv } from './csv.mjs';
 import { startedDirectly } from './entry.mjs';
+import { isDay, isNumber, isObject, isText, today } from './plain-values.mjs';
 import { stateBase } from './state-folders.mjs';
-import { createReport, defect, isDay, parseArgs, print, program, readConfig, today, unmeasured } from './report.mjs';
+import { createReport, defect, parseArgs, print, program, readConfig, unmeasured } from './report.mjs';
 
-export const isText = (v) => typeof v === 'string' && v.trim() !== '';
-export const isNumber = (v) => typeof v === 'number' && Number.isFinite(v);
+export { isDay, isNumber, isObject, isText };
 /** A text that states something: "none" or "TBD" in a basis or a way to delete states that there is none. */
 export const isStated = (v) => isText(v) && !/^\s*(none|no|n\/?a|not available|nessun[oa]?|no path|tbd|to ?do|to be (?:defined|decided|confirmed)|da definire|-|\?)\s*\.?\s*$/i.test(v);
-export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * A check run as a program. `work(c)` gets { args, root, on, config, found, missing, file, json, csv }.
@@ -62,8 +61,6 @@ export function check(moduleUrl, { title, notCovered, values = [], flags = [] },
     return print(report, { title, notCovered, json: args.json });
   });
 }
-
-export { isDay };
 
 /** true, false or 'unknown': one of the `facts` of .emberdoor/compliance/profile.json. */
 export function profileFact(root, fact) {

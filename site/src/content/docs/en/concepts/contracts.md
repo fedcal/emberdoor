@@ -156,7 +156,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/options: needs at least 2 items` | The `options` array | A `minItems` breach — for `adr.v1` this is the two-options rule |
 | `#/evidence/0: missing required property "ref"` | The **first** element of `evidence` | Array indices are zero-based |
 | `#/evidence/2/kind: must be one of ["file","command","url","standard","measurement"]` | The `kind` of the third evidence item | Nested objects nest the pointer |
-| `#/date: is not a valid date` | The `date` field | `format: date` wants `YYYY-MM-DD` |
+| `#/date: is not a valid date: "2027-02-30"` | The `date` field | `format: date` wants `YYYY-MM-DD` and a day of the calendar. `date-time` refuses the same days |
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 

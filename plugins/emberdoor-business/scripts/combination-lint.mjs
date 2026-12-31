@@ -14,6 +14,7 @@ import path from 'node:path';
 import { args, createCheck } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It reads what the register says. It does not look at who really has access.';
 
@@ -25,8 +26,8 @@ async function main(argv) {
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const now = o.on ? new Date(`${o.on}T12:00:00`) : new Date();
-  if (Number.isNaN(now.getTime())) { check.unmeasured('--on is not a date'); return done(); }
   const items = readRegister(kernel, 'combination-items', { root, now });
   check.register('combination-items', items);
   for (const r of items.rows) if (r.group === 'access' && r.losesAccess && r.state === 'to-do' && r.dayOne > kernel.today(now)) check.fact(`WARNING  ${r.id}: access to take away before ${r.dayOne}, and it is still there`);

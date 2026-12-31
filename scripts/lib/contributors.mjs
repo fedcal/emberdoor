@@ -1,16 +1,17 @@
 // Shape of scripts/data/contributors.json, shared by the proposal script and the page generator.
 // Node standard library only.
 
+import { isDay } from '../../plugins/emberdoor-core/lib/plain-values.mjs';
+
 export const KINDS = ['code', 'documentation', 'tests', 'translation', 'design', 'ideas', 'reports', 'review'];
 export const LOGIN = /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})(?:\[bot\])?$/;
 const EMAIL = /[^\s"'<>/@]+@[^\s"'<>/@]+\.[A-Za-z]{2,}/;
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const personErrors = (p) => [
   !LOGIN.test(p?.github ?? '') && 'bad login',
   !/^https:\/\/github\.com\/[^\s()]+$/.test(p?.profile ?? '') && 'profile is not a github.com URL',
   !(Array.isArray(p?.contributions) && p.contributions.length > 0 && p.contributions.every((k) => KINDS.includes(k))) && 'unknown or missing contribution kind',
-  !DAY.test(p?.since ?? '') && 'since is not YYYY-MM-DD',
+  !isDay(p?.since) && `since is not YYYY-MM-DD: ${JSON.stringify(p?.since)}`,
   p?.link !== undefined && !/^https:\/\/[^\s()<>]+$/.test(p.link) && 'link is not an https URL',
   p?.name !== undefined && !(typeof p.name === 'string' && p.name.trim()) && 'name is empty',
 ].filter(Boolean);
@@ -24,7 +25,7 @@ export function validate(data) {
   const logins = [...data.people, ...data.automations].map((p) => String(p?.github).toLowerCase());
   return [
     EMAIL.test(JSON.stringify(data)) && 'it holds an e-mail address',
-    !DAY.test(data.checkedOn ?? '') && 'checkedOn is not YYYY-MM-DD',
+    !isDay(data.checkedOn) && `checkedOn is not YYYY-MM-DD: ${JSON.stringify(data.checkedOn)}`,
     !/^[\w.-]+\/[\w.-]+$/.test(data.repository ?? '') && 'repository is not owner/name',
     !(data.creator?.name && data.creator?.url) && 'creator needs a name and a url',
     !data.people.some((p) => p.github === data.creator?.github) && 'the creator is not among the people',

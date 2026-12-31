@@ -3,16 +3,10 @@
 // The collector returns facts. Every threshold and every excuse is here, so that they are tested on
 // every platform, with or without a browser.
 
-import { flat } from '../../../lib/printable.mjs';
+import { clean, quoted } from '../../../lib/page-text.mjs';
 import { judgeTargets } from './targets.mjs';
 
-/** Text from a page is data. It is cut short, stripped of control and direction characters, and quoted. */
-export function clean(value, max = 60) {
-  const text = flat(value ?? '').replace(/\s+/g, ' ').trim();
-  return text.length > max ? `${text.slice(0, max - 3)}...` : text;
-}
-
-const quoted = (value, max) => JSON.stringify(clean(value, max));
+export { clean };
 
 /** Why a hidden, covered or cut piece of text is not a finding; null when it is one. */
 export function excuseFor(kind, fact) {

@@ -15,9 +15,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { readText, upwards } from '../node-typescript/project.mjs';
+import { lineAt } from '../shared/answer.mjs';
 
 const blank = (text) => text.replace(/<!--[\s\S]*?(?:-->|$)/g, (t) => t.replace(/[^\n]/g, ' '));
-const lineAt = (text, index) => text.slice(0, index).split('\n').length;
 const posix = (dir, file) => path.relative(dir, file).split(path.sep).join('/');
 
 function nearest(from, name) {

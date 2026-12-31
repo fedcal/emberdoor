@@ -3,6 +3,7 @@ import path from 'node:path';
 import { defect, note, review, unmeasured } from './report.mjs';
 import { RULES } from './cli.mjs';
 import { readText, stripComments } from './files.mjs';
+import { isDay } from './plain-values.mjs';
 import { childrenOf, parseXml, walkXml } from './xml.mjs';
 
 const DEBUG_SETS = /^(debug|profile|test.*|androidTest.*)$/i;
@@ -83,7 +84,7 @@ function checkPins(report, file, node, on) {
   if (pins < 2) defect(report, 'K-A7', file, `pin-set has ${pins} pin(s): there is no backup key`);
   const until = node.attrs.expiration;
   if (until === undefined) return;
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(until)) unmeasured(report, 'K-A7', file, `pin-set expiration "${until}" is not a date`);
+  if (!isDay(until)) unmeasured(report, 'K-A7', file, `pin-set expiration "${until}" is not a day of the calendar`);
   else if (until < on) defect(report, 'K-A7', file, `pin-set expired on ${until}: pinning is off`);
   else review(report, 'K-A7', file, `pin-set expires on ${until}: after that day the pins are not enforced`);
 }

@@ -21,6 +21,7 @@ import { args, createCheck } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 import { commandsOf, readPlan } from '../lib/plans.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It compares what was written down: it runs no command, and it does not say that the right things are being built.';
 
@@ -55,8 +56,8 @@ async function main(argv) {
   const root = path.resolve(o.root ?? process.cwd());
   const kernel = await loadKernel();
   if (kernel.error) { unmeasured(kernel.error); return done(); }
+  if (o.on !== undefined && !isDay(o.on)) { unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const now = o.on ? new Date(`${o.on}T12:00:00`) : new Date();
-  if (Number.isNaN(now.getTime())) { unmeasured('--on is not a date'); return done(); }
   const register = readRegister(kernel, 'programme-checks', { root, now });
   const files = new Set([o.plan, ...register.rows.map((r) => r.plan)].filter(Boolean).map((f) => path.posix.normalize(f)));
   if (!files.size) unmeasured('no plan is named, so no milestone was compared with it');

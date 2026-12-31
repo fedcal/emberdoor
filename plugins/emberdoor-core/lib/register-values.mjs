@@ -23,13 +23,13 @@ import vm from 'node:vm';
 
 import { confineTarget } from './check-kinds.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
+import { isDay } from './plain-values.mjs';
 import { clean, cut, printJson } from './printable.mjs';
 import { readBytes, why } from './read-whole.mjs';
 
 export { clean, printJson };
 
 export const DAY_MS = 86_400_000;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const SHOW_MAX = 100;
 const PATTERN_VALUE_MAX = 200;
@@ -58,15 +58,11 @@ export function isFilled(v) {
   return isObject(v) ? Object.keys(v).length > 0 : true;
 }
 
-export function isDate(v) {
-  if (typeof v !== 'string' || !DATE.test(v)) return false;
-  const t = Date.parse(`${v}T00:00:00Z`);
-  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
-}
+export const isDate = isDay;
 
 export function instant(v) {
-  if (isDate(v)) return Date.parse(`${v}T00:00:00Z`);
-  if (typeof v !== 'string' || !TIME.test(v) || !isDate(v.slice(0, 10))) return null;
+  if (isDay(v)) return Date.parse(`${v}T00:00:00Z`);
+  if (typeof v !== 'string' || !TIME.test(v) || !isDay(v.slice(0, 10))) return null;
   const t = Date.parse(v);
   return Number.isNaN(t) ? null : t;
 }

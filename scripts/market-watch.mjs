@@ -25,6 +25,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 import { readPage } from './lib/read-page.mjs';
+import { startedDirectly } from './lib/entry.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TIMEOUT_MS = 30_000;
@@ -140,6 +141,6 @@ async function main(args) {
   return watch({ list, dir: path.join(ROOT, 'docs', 'growth', 'watch'), date: new Date().toISOString().slice(0, 10), source: live, write: !args.length });
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   main(process.argv.slice(2)).then((code) => { process.exitCode = code; }, (err) => { console.error(`could not measure: ${err.message}`); process.exitCode = 2; });
 }

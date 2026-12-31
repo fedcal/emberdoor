@@ -18,6 +18,8 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { problems } from './lib/draft04.mjs';
 import { readPage } from './lib/read-page.mjs';
+import { startedDirectly } from './lib/entry.mjs';
+import { visibleLine } from '../plugins/emberdoor-core/lib/printable.mjs';
 
 export const SCHEMA_URL = 'https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json';
 export const SCHEMA_SHA256 = 'c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e';
@@ -56,15 +58,15 @@ async function main(args) {
   try {
     files = args.map((f) => ({ name: path.basename(f), text: fs.readFileSync(f, 'utf8') }));
   } catch (err) {
-    console.error(`not measured: ${err.message}`);
+    console.error(`not measured: ${visibleLine(err.message)}`);
     return 2;
   }
   const { code, lines } = await checkOutput({ files });
-  for (const l of lines) (code ? console.error : console.log)(l);
-  if (code && process.env.GITHUB_ACTIONS) console.log(`::error title=SARIF schema check::${code === 2 ? lines[0] : 'the output of the scan does not satisfy the SARIF 2.1.0 schema'}`);
+  for (const l of lines) (code ? console.error : console.log)(visibleLine(l));
+  if (code && process.env.GITHUB_ACTIONS) console.log(`::error title=SARIF schema check::${code === 2 ? visibleLine(lines[0]) : 'the output of the scan does not satisfy the SARIF 2.1.0 schema'}`);
   return code;
 }
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   process.exitCode = await main(process.argv.slice(2));
 }

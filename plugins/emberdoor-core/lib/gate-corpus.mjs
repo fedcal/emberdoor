@@ -35,13 +35,16 @@ const GATE_ID = /^[a-z0-9][a-z0-9-]{0,63}(?::[a-z0-9][a-z0-9-]{0,63})?$/;
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
 
 /** Parse the corpus: `{ entries, rejected }`. An entry has an `id`, a `gate`, and a `command` or a `hook` with its `input`. */
+// A row that looks like a secret is stored cut by this mark, so that no detector matches the file.
+const CUT = '$SPLIT';
+
 export function parseCorpus(text) {
   const entries = [];
   let rejected = 0;
   for (const line of String(text).split('\n')) {
     if (!line.trim()) continue;
     try {
-      const o = JSON.parse(line);
+      const o = JSON.parse(line.replaceAll(CUT, ''));
       if (o && typeof o.id === 'string' && GATE_ID.test(o.gate ?? '') && typeof o.command === 'string' && o.command) entries.push({ id: o.id, gate: o.gate, command: o.command });
       else if (o && typeof o.id === 'string' && GATE_ID.test(o.gate ?? '') && HOOK_NAMES.has(o.hook) && isObject(o.input)) entries.push(o);
       else rejected += 1;

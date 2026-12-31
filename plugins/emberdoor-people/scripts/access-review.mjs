@@ -16,6 +16,7 @@ import path from 'node:path';
 import { args, createCheck, csvExport, sameName } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 
 const LIMIT = 'It reads the export you saved, not the system: an account missing from the export is not seen.';
 const PERIODS = {
@@ -23,7 +24,7 @@ const PERIODS = {
   accessReviewDays: 'How many days may pass between two reviews of one system?',
 };
 /** The day of 2026-12-20 or of 2026-12-20T10:15:00Z. 20/12/2026 may be read two ways elsewhere, so it is not guessed. */
-const day = (s) => { const d = /^(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:.*)?$/.exec(s)?.[1]; const t = d ? Date.parse(`${d}T00:00:00Z`) : NaN; return Number.isNaN(t) ? null : t / 86_400_000; };
+const day = (s) => { const d = /^(\d{4}-\d{2}-\d{2})(?:[T ]\d{2}:.*)?$/.exec(s)?.[1]; return isDay(d) ? Date.parse(d) / 86_400_000 : null; };
 
 function reviewSystem(check, review, rows, decisions, { today, inactive }) {
   const at = `${review.system}, `;
@@ -36,7 +37,7 @@ function reviewSystem(check, review, rows, decisions, { today, inactive }) {
     if (!row[review.ownerColumn].trim()) check.find('no-owner', `${at}${account}: no person answers for it`);
     const used = row[review.lastUsedColumn].trim();
     const when = day(used);
-    if (used && when === null) check.unmeasured(`${at}${account}: the last use ${used} is not a date written YYYY-MM-DD`);
+    if (used && when === null) check.unmeasured(`${at}${account}: the last use ${used} is not a day of the calendar, written YYYY-MM-DD`);
     else if (d?.decision === 'keep' && !d.reason && (when === null || today - when > inactive)) check.find('unused-and-kept', `${at}${account}: ${used ? `last used ${used}` : 'never used, or the export does not say'}, and no reason to keep it is written`);
   }
   for (const account of decided.keys()) if (!accounts.has(account)) check.find('not-in-the-export', `${at}${account} has a decision and is not in ${review.export}`);
@@ -52,7 +53,7 @@ async function main(argv) {
   const kernel = await loadKernel();
   if (kernel.error) { check.unmeasured(kernel.error); return done(); }
   const today = day(o.on ?? kernel.today(new Date()));
-  if (today === null) { check.unmeasured('--on is not a date'); return done(); }
+  if (today === null) { check.unmeasured(`--on ${o.on} is not a day of the calendar, written YYYY-MM-DD`); return done(); }
   const chosen = kernel.config(root)?.people ?? {};
   for (const [key, ask] of Object.entries(PERIODS)) if (!(Number.isFinite(chosen[key]) && chosen[key] > 0)) check.unmeasured(`${ask} (set people.${key} in .emberdoor/config.json)`);
 

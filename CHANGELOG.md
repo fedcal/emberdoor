@@ -101,6 +101,15 @@ lockstep: one release number, one tag `vX.Y.Z`.
   JSON of the stack checks, `record-check`, `review-status`, `review-package`, `doc-consistency`, `index-data-room`,
   `jira-read`, the four security checks named above and the design,
   page and reuse checks of `emberdoor-dev`. A test runs the reporting scripts on such a text and lists those it cannot reach.
+- **A day that does not exist, such as 30 February, is refused wherever a date is read** (#431). It was taken for a day
+  of the next month in artifacts checked against a contract (`date` and `date-time`), in the decisions of
+  `emberdoor scan`, in the approvals of connector tools, in the data files and records of the checks and in most
+  `--on`, `--today`, `--since` and `--until` options. The message names the field or the option and the value. **An
+  approval, a suppression or an artifact with such a day stops being valid**: write the day you meant. **One
+  suppression, lowered rule or disabled rule with such a day stops the whole `emberdoor scan` with exit 2**, and the
+  message names the file and the value. This is about days written YYYY-MM-DD: a `date-time` in another form that was
+  accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed. A scan
+  baseline whose `created` is not written YYYY-MM-DD now says that its age is not known.
 
 ## [0.4.0] — 2026-12-31
 

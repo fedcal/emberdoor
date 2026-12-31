@@ -22,6 +22,7 @@
 import fs from 'node:fs';
 import { readPlain } from './safe-write.mjs';
 import { mentionsNameOf, toolAliases } from './names.mjs';
+import { isDay } from './plain-values.mjs';
 
 export const CLASSES = Object.freeze(['local', 'read', 'outward', 'irreversible']);
 export const GATED = Object.freeze(new Set(['outward', 'irreversible']));
@@ -37,7 +38,7 @@ export function validateOutwardTools(t) {
   const problems = [];
   if (!isObj(t)) return ['outward-tools.json must contain a JSON object'];
   if (t.schema !== 'outward-tools.v1') problems.push('"schema" must be "outward-tools.v1"');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(t.checkedOn || '')) problems.push('"checkedOn" must be an ISO date');
+  if (!isDay(t.checkedOn)) problems.push(`"checkedOn" must be an ISO date (got ${JSON.stringify(t.checkedOn)})`);
   if (!GATED.has(t.default)) problems.push('"default" must be "outward" or "irreversible": an unknown connector tool is gated');
   if (!Array.isArray(t.servers)) problems.push('"servers" must be an array');
   for (const [i, s] of (Array.isArray(t.servers) ? t.servers : []).entries()) {
@@ -205,7 +206,7 @@ function toolMatches(pattern, name) {
  *   active        unexpired, preparer and approver both named and different
  *   same-person   preparer and approver are the same person (case-insensitive) or one is missing
  *   expired       `expires` is before today
- *   invalid       no `expires`
+ *   invalid       no `expires`, or one that is not a day of the calendar
  *   none          no entry names this tool
  * When several entries match, an active one wins; otherwise the first problem is reported.
  *
@@ -218,7 +219,7 @@ export function findApproval(doc, name, today) {
   const matching = list.filter((a) => toolMatches(a.tool, name));
   if (!matching.length) return { state: 'none', entry: null };
   const judge = (a) => {
-    if (typeof a.expires !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.expires)) return 'invalid';
+    if (!isDay(a.expires)) return 'invalid';
     if (a.expires < today) return 'expired';
     const p = person(a.preparer);
     const ap = person(a.approver);
