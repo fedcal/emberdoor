@@ -107,7 +107,8 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `php` | `php -l`, and the PHPStan in `vendor/bin` | the Composer autoloader, and the bootstrap files and extensions that the PHPStan configuration names |
 | `ruby` | `ruby`, which compiles each file and runs none; the RuboCop and the Brakeman of the bundle | the Gemfile, and the extensions and files that the RuboCop configuration requires |
 | `django` | `manage.py check`, with the Python of the project | the settings, the apps, the models and the URLs of the project. It serves no request and opens no database by itself |
-| `angular`, `dotnet`, `go`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
+| `go` | `go vet`; the `golangci-lint` on `PATH`, when the project has a configuration for it | nothing of the project, except the C compiler for a package with cgo, with the options in its files, and the plugins that the golangci-lint configuration names |
+| `angular`, `dotnet`, `jvm`, `python`, `react-next` | no tool, only the checks of the pack | none |
 
 Emberdoor passes no option that changes a file, and asks the tools for no download. It cannot promise the same for
 code of the project: a build script or a configuration that is a program can write a file or use the network.
@@ -121,6 +122,7 @@ its place, it does not start it. The answer is UNKNOWN, exit code 2, with the se
 | `flutter` | an `analysis_options.yaml`, or a file it includes, names an analyzer plugin or could |
 | `swift` | a `.swiftlint.yml` takes its `parent_config` or `child_config` from an address, names one that is not there, or sets `write_baseline` or `check_for_updates` |
 | `ruby` | a file `.rubocop` or `RUBOCOP_OPTS` holds an option that could rewrite files or change what is reported; a `.rubocop.yml` inherits from an address or from a file that is not there, or holds ERB; `config/brakeman.yml` sets `output_files`; `.bundle/config` lets Bundler install gems or write `Gemfile.lock` |
+| `go` | `GOFLAGS` holds `-mod=mod`; `.golangci.yml` sets `output.formats`, which can write reports into the project, or leaves out every Go file or every text; the configuration is in TOML or JSON |
 
 The settings in YAML are read when they are plain: one key on each line, with plain values and lists. An anchor, an
 alias, a tag, a map in braces or a variable is not read, and what is not read counts as unknown: exit code 2, before
@@ -277,7 +279,10 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 - Style: no rule comes from Effective Go or from the Go code review comments.
 - Whether `govulncheck.json` belongs to the commit that is checked.
 - Calls made through `reflect`, which govulncheck does not see.
-- `go.work` workspaces: check each module with `--at`.
+- `go.work` workspaces and modules in a folder below: check each module with `--at`.
+- Files for another system, or with a build tag that is not set: `go vet` and golangci-lint leave them out and do not say so.
+- What the golangci-lint configuration leaves out with `exclusions`, and what `//nolint` hides.
+- A golangci-lint configuration in TOML or JSON, in a folder above, or of version 1. `issues.fix` and the settings for new problems only have no effect here: nothing is rewritten, and every problem is reported.
 
 ### .NET and C# (`dotnet`)
 

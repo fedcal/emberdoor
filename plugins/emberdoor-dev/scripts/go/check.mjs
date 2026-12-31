@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * The checks of the go pack. Node standard library only, no network, and no program is started.
+ * The checks of the go pack that read files; tools.mjs has those that start a tool. Node standard library only, no network.
  *
  *   node check.mjs toolchain | vuln      in the directory of the module
  *

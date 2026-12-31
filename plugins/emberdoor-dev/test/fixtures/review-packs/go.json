@@ -1,0 +1,470 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "go",
+      "version": "go version go1.27.5 linux/arm64",
+      "image": "golang@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa"
+    },
+    {
+      "name": "golangci-lint",
+      "version": "golangci-lint has version 2.16.0 built with go1.27.4 from 4142a21e on 2026-12-09T12:11:09Z",
+      "image": "golangci/golangci-lint@sha256:6f57a3cf4ec1cfcfc6d7f17eaf42b139372d760baa4b4ef11323d72d0be28ad5"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        ".golangci.yml": "version: \"2\"\nlinters:\n  default: none\n  enable: [errcheck, staticcheck]\n",
+        "price.go": "package shop\n\nimport \"strings\"\n\n// Known tells whether the name holds a dash.\nfunc Known(name string) bool { return strings.Contains(name, \"-\") }\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 0,
+          "stdout": "{}\n",
+          "stderr": ""
+        },
+        {
+          "tool": "golangci-lint",
+          "args": [
+            "run",
+            "--config",
+            ".golangci.yml",
+            "--fix=false",
+            "--new=false",
+            "--new-from-rev=",
+            "--new-from-merge-base=",
+            "--new-from-patch=",
+            "--path-prefix=",
+            "--max-issues-per-linter",
+            "0",
+            "--max-same-issues",
+            "0",
+            "--issues-exit-code",
+            "1",
+            "--output.json.path",
+            "stdout",
+            "--show-stats=true",
+            "--color",
+            "never",
+            "./..."
+          ],
+          "code": 0,
+          "stdout": "{\"Issues\":[],\"Report\":{\"Linters\":[{\"Name\":\"arangolint\"},{\"Name\":\"asasalint\"},{\"Name\":\"asciicheck\"},{\"Name\":\"bidichk\"},{\"Name\":\"bodyclose\"},{\"Name\":\"canonicalheader\"},{\"Name\":\"clickhouselint\"},{\"Name\":\"containedctx\"},{\"Name\":\"contextcheck\"},{\"Name\":\"copyloopvar\"},{\"Name\":\"cyclop\"},{\"Name\":\"decorder\"},{\"Name\":\"depguard\"},{\"Name\":\"dogsled\"},{\"Name\":\"dupl\"},{\"Name\":\"dupword\"},{\"Name\":\"durationcheck\"},{\"Name\":\"embeddedstructfieldcheck\"},{\"Name\":\"errcheck\",\"Enabled\":true},{\"Name\":\"errchkjson\"},{\"Name\":\"errname\"},{\"Name\":\"errorlint\"},{\"Name\":\"exhaustive\"},{\"Name\":\"exhaustruct\"},{\"Name\":\"exhaustruct_v5\"},{\"Name\":\"exptostd\"},{\"Name\":\"forbidigo\"},{\"Name\":\"forcetypeassert\"},{\"Name\":\"funcorder\"},{\"Name\":\"fatcontext\"},{\"Name\":\"funlen\"},{\"Name\":\"gci\"},{\"Name\":\"ginkgolinter\"},{\"Name\":\"gocheckcompilerdirectives\"},{\"Name\":\"gochecknoglobals\"},{\"Name\":\"gochecknoinits\"},{\"Name\":\"gochecksumtype\"},{\"Name\":\"gocognit\"},{\"Name\":\"goconst\"},{\"Name\":\"gocritic\"},{\"Name\":\"gocyclo\"},{\"Name\":\"godoclint\"},{\"Name\":\"godot\"},{\"Name\":\"godox\"},{\"Name\":\"err113\"},{\"Name\":\"gofmt\"},{\"Name\":\"gofumpt\"},{\"Name\":\"golines\"},{\"Name\":\"goheader\"},{\"Name\":\"goimports\"},{\"Name\":\"mnd\"},{\"Name\":\"modernize\"},{\"Name\":\"gomoddirectives\"},{\"Name\":\"gomodguard\"},{\"Name\":\"gomodguard_v2\"},{\"Name\":\"goprintffuncname\"},{\"Name\":\"gosec\"},{\"Name\":\"gosmopolitan\"},{\"Name\":\"govet\"},{\"Name\":\"grouper\"},{\"Name\":\"iface\"},{\"Name\":\"importas\"},{\"Name\":\"inamedparam\"},{\"Name\":\"ineffassign\"},{\"Name\":\"interfacebloat\"},{\"Name\":\"intrange\"},{\"Name\":\"iotamixing\"},{\"Name\":\"ireturn\"},{\"Name\":\"lll\"},{\"Name\":\"loggercheck\"},{\"Name\":\"maintidx\"},{\"Name\":\"makezero\"},{\"Name\":\"mirror\"},{\"Name\":\"misspell\"},{\"Name\":\"musttag\"},{\"Name\":\"nakedret\"},{\"Name\":\"nestif\"},{\"Name\":\"nilerr\"},{\"Name\":\"nilnesserr\"},{\"Name\":\"nilnil\"},{\"Name\":\"nlreturn\"},{\"Name\":\"noctx\"},{\"Name\":\"noinlineerr\"},{\"Name\":\"nonamedreturns\"},{\"Name\":\"nosprintfhostport\"},{\"Name\":\"paralleltest\"},{\"Name\":\"perfsprint\"},{\"Name\":\"prealloc\"},{\"Name\":\"predeclared\"},{\"Name\":\"promlinter\"},{\"Name\":\"protogetter\"},{\"Name\":\"reassign\"},{\"Name\":\"recvcheck\"},{\"Name\":\"revive\"},{\"Name\":\"rowserrcheck\"},{\"Name\":\"sloglint\"},{\"Name\":\"sqlclosecheck\"},{\"Name\":\"spancheck\"},{\"Name\":\"staticcheck\",\"Enabled\":true},{\"Name\":\"swaggo\"},{\"Name\":\"tagalign\"},{\"Name\":\"tagliatelle\"},{\"Name\":\"testableexamples\"},{\"Name\":\"testifylint\"},{\"Name\":\"testpackage\"},{\"Name\":\"thelper\"},{\"Name\":\"tparallel\"},{\"Name\":\"typecheck\",\"Enabled\":true},{\"Name\":\"unconvert\"},{\"Name\":\"unparam\"},{\"Name\":\"unqueryvet\"},{\"Name\":\"unused\"},{\"Name\":\"usestdlibvars\"},{\"Name\":\"usetesting\"},{\"Name\":\"varnamelen\"},{\"Name\":\"wastedassign\"},{\"Name\":\"whitespace\"},{\"Name\":\"wrapcheck\"},{\"Name\":\"wsl\"},{\"Name\":\"wsl_v5\"},{\"Name\":\"zerologlint\"},{\"Name\":\"nolintlint\"}]}}\n0 issues.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "faulty": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        ".golangci.yml": "version: \"2\"\nlinters:\n  default: none\n  enable: [errcheck, staticcheck]\n",
+        "price.go": "package shop\n\nimport \"strings\"\n\n// Known tells whether the name holds a dash.\nfunc Known(name string) bool { return strings.Contains(name, \"-\") }\n",
+        "store/store.go": "package store\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"sync\"\n)\n\ntype Store struct {\n\tmu sync.Mutex\n}\n\nfunc Show(s Store) { fmt.Printf(\"%d\\n\", \"text\") }\n\nfunc save() error { return nil }\n\nfunc Close(name string) bool {\n\tsave()\n\treturn strings.Index(name, \"a\") != -1\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 0,
+          "stdout": "{}\n{\n\t\"example.test/shop/store\": {\n\t\t\"copylocks\": [\n\t\t\t{\n\t\t\t\t\"posn\": \"{project}/store/store.go:13:13\",\n\t\t\t\t\"end\": \"{project}/store/store.go:13:18\",\n\t\t\t\t\"message\": \"Show passes lock by value: example.test/shop/store.Store contains sync.Mutex\"\n\t\t\t}\n\t\t],\n\t\t\"printf\": [\n\t\t\t{\n\t\t\t\t\"posn\": \"{project}/store/store.go:13:34\",\n\t\t\t\t\"end\": \"{project}/store/store.go:13:36\",\n\t\t\t\t\"message\": \"fmt.Printf format %d has arg \\\"text\\\" of wrong type string\"\n\t\t\t}\n\t\t]\n\t}\n}\n",
+          "stderr": ""
+        },
+        {
+          "tool": "golangci-lint",
+          "args": [
+            "run",
+            "--config",
+            ".golangci.yml",
+            "--fix=false",
+            "--new=false",
+            "--new-from-rev=",
+            "--new-from-merge-base=",
+            "--new-from-patch=",
+            "--path-prefix=",
+            "--max-issues-per-linter",
+            "0",
+            "--max-same-issues",
+            "0",
+            "--issues-exit-code",
+            "1",
+            "--output.json.path",
+            "stdout",
+            "--show-stats=true",
+            "--color",
+            "never",
+            "./..."
+          ],
+          "code": 1,
+          "stdout": "{\"Issues\":[{\"FromLinter\":\"errcheck\",\"Text\":\"Error return value is not checked\",\"Severity\":\"\",\"SourceLines\":[\"\\tsave()\"],\"Pos\":{\"Filename\":\"store/store.go\",\"Offset\":212,\"Line\":18,\"Column\":6},\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"},{\"FromLinter\":\"staticcheck\",\"Text\":\"SA5009: Printf format %d has arg #1 of wrong type string\",\"Severity\":\"\",\"SourceLines\":[\"func Show(s Store) { fmt.Printf(\\\"%d\\\\n\\\", \\\"text\\\") }\"],\"Pos\":{\"Filename\":\"store/store.go\",\"Offset\":123,\"Line\":13,\"Column\":33},\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"},{\"FromLinter\":\"staticcheck\",\"Text\":\"S1003: should use strings.Contains(name, \\\"a\\\") instead\",\"Severity\":\"\",\"SourceLines\":[\"\\treturn strings.Index(name, \\\"a\\\") != -1\"],\"Pos\":{\"Filename\":\"store/store.go\",\"Offset\":223,\"Line\":19,\"Column\":9},\"SuggestedFixes\":[{\"Message\":\"Simplify use of strings.Index\",\"TextEdits\":[{\"Pos\":223,\"End\":253,\"NewText\":\"c3RyaW5ncy5Db250YWlucyhuYW1lLCAiYSIp\"}]}],\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"}],\"Report\":{\"Linters\":[{\"Name\":\"arangolint\"},{\"Name\":\"asasalint\"},{\"Name\":\"asciicheck\"},{\"Name\":\"bidichk\"},{\"Name\":\"bodyclose\"},{\"Name\":\"canonicalheader\"},{\"Name\":\"clickhouselint\"},{\"Name\":\"containedctx\"},{\"Name\":\"contextcheck\"},{\"Name\":\"copyloopvar\"},{\"Name\":\"cyclop\"},{\"Name\":\"decorder\"},{\"Name\":\"depguard\"},{\"Name\":\"dogsled\"},{\"Name\":\"dupl\"},{\"Name\":\"dupword\"},{\"Name\":\"durationcheck\"},{\"Name\":\"embeddedstructfieldcheck\"},{\"Name\":\"errcheck\",\"Enabled\":true},{\"Name\":\"errchkjson\"},{\"Name\":\"errname\"},{\"Name\":\"errorlint\"},{\"Name\":\"exhaustive\"},{\"Name\":\"exhaustruct\"},{\"Name\":\"exhaustruct_v5\"},{\"Name\":\"exptostd\"},{\"Name\":\"forbidigo\"},{\"Name\":\"forcetypeassert\"},{\"Name\":\"funcorder\"},{\"Name\":\"fatcontext\"},{\"Name\":\"funlen\"},{\"Name\":\"gci\"},{\"Name\":\"ginkgolinter\"},{\"Name\":\"gocheckcompilerdirectives\"},{\"Name\":\"gochecknoglobals\"},{\"Name\":\"gochecknoinits\"},{\"Name\":\"gochecksumtype\"},{\"Name\":\"gocognit\"},{\"Name\":\"goconst\"},{\"Name\":\"gocritic\"},{\"Name\":\"gocyclo\"},{\"Name\":\"godoclint\"},{\"Name\":\"godot\"},{\"Name\":\"godox\"},{\"Name\":\"err113\"},{\"Name\":\"gofmt\"},{\"Name\":\"gofumpt\"},{\"Name\":\"golines\"},{\"Name\":\"goheader\"},{\"Name\":\"goimports\"},{\"Name\":\"mnd\"},{\"Name\":\"modernize\"},{\"Name\":\"gomoddirectives\"},{\"Name\":\"gomodguard\"},{\"Name\":\"gomodguard_v2\"},{\"Name\":\"goprintffuncname\"},{\"Name\":\"gosec\"},{\"Name\":\"gosmopolitan\"},{\"Name\":\"govet\"},{\"Name\":\"grouper\"},{\"Name\":\"iface\"},{\"Name\":\"importas\"},{\"Name\":\"inamedparam\"},{\"Name\":\"ineffassign\"},{\"Name\":\"interfacebloat\"},{\"Name\":\"intrange\"},{\"Name\":\"iotamixing\"},{\"Name\":\"ireturn\"},{\"Name\":\"lll\"},{\"Name\":\"loggercheck\"},{\"Name\":\"maintidx\"},{\"Name\":\"makezero\"},{\"Name\":\"mirror\"},{\"Name\":\"misspell\"},{\"Name\":\"musttag\"},{\"Name\":\"nakedret\"},{\"Name\":\"nestif\"},{\"Name\":\"nilerr\"},{\"Name\":\"nilnesserr\"},{\"Name\":\"nilnil\"},{\"Name\":\"nlreturn\"},{\"Name\":\"noctx\"},{\"Name\":\"noinlineerr\"},{\"Name\":\"nonamedreturns\"},{\"Name\":\"nosprintfhostport\"},{\"Name\":\"paralleltest\"},{\"Name\":\"perfsprint\"},{\"Name\":\"prealloc\"},{\"Name\":\"predeclared\"},{\"Name\":\"promlinter\"},{\"Name\":\"protogetter\"},{\"Name\":\"reassign\"},{\"Name\":\"recvcheck\"},{\"Name\":\"revive\"},{\"Name\":\"rowserrcheck\"},{\"Name\":\"sloglint\"},{\"Name\":\"sqlclosecheck\"},{\"Name\":\"spancheck\"},{\"Name\":\"staticcheck\",\"Enabled\":true},{\"Name\":\"swaggo\"},{\"Name\":\"tagalign\"},{\"Name\":\"tagliatelle\"},{\"Name\":\"testableexamples\"},{\"Name\":\"testifylint\"},{\"Name\":\"testpackage\"},{\"Name\":\"thelper\"},{\"Name\":\"tparallel\"},{\"Name\":\"typecheck\",\"Enabled\":true},{\"Name\":\"unconvert\"},{\"Name\":\"unparam\"},{\"Name\":\"unqueryvet\"},{\"Name\":\"unused\"},{\"Name\":\"usestdlibvars\"},{\"Name\":\"usetesting\"},{\"Name\":\"varnamelen\"},{\"Name\":\"wastedassign\"},{\"Name\":\"whitespace\"},{\"Name\":\"wrapcheck\"},{\"Name\":\"wsl\"},{\"Name\":\"wsl_v5\"},{\"Name\":\"zerologlint\"},{\"Name\":\"nolintlint\"}]}}\n3 issues:\n* errcheck: 1\n* staticcheck: 2\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "broken": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        ".golangci.yml": "version: \"2\"\nlinters:\n  default: none\n  enable: [errcheck, staticcheck]\n",
+        "price.go": "package shop\n\nimport \"strings\"\n\n// Known tells whether the name holds a dash.\nfunc Known(name string) bool { return strings.Contains(name, \"-\") }\n",
+        "open/open.go": "package open\n\nfunc Open() int { return \"a\" }\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 1,
+          "stdout": "{}\n",
+          "stderr": "# example.test/shop/open\nvet: open/open.go:3:26: cannot use \"a\" (untyped string constant) as int value in return statement\n"
+        },
+        {
+          "tool": "golangci-lint",
+          "args": [
+            "run",
+            "--config",
+            ".golangci.yml",
+            "--fix=false",
+            "--new=false",
+            "--new-from-rev=",
+            "--new-from-merge-base=",
+            "--new-from-patch=",
+            "--path-prefix=",
+            "--max-issues-per-linter",
+            "0",
+            "--max-same-issues",
+            "0",
+            "--issues-exit-code",
+            "1",
+            "--output.json.path",
+            "stdout",
+            "--show-stats=true",
+            "--color",
+            "never",
+            "./..."
+          ],
+          "code": 1,
+          "stdout": "{\"Issues\":[{\"FromLinter\":\"typecheck\",\"Text\":\": # example.test/shop/open\\nopen/open.go:3:26: cannot use \\\"a\\\" (untyped string constant) as int value in return statement\",\"Severity\":\"\",\"SourceLines\":[\"package open\"],\"Pos\":{\"Filename\":\"open/open.go\",\"Offset\":0,\"Line\":1,\"Column\":0},\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"}],\"Report\":{\"Linters\":[{\"Name\":\"arangolint\"},{\"Name\":\"asasalint\"},{\"Name\":\"asciicheck\"},{\"Name\":\"bidichk\"},{\"Name\":\"bodyclose\"},{\"Name\":\"canonicalheader\"},{\"Name\":\"clickhouselint\"},{\"Name\":\"containedctx\"},{\"Name\":\"contextcheck\"},{\"Name\":\"copyloopvar\"},{\"Name\":\"cyclop\"},{\"Name\":\"decorder\"},{\"Name\":\"depguard\"},{\"Name\":\"dogsled\"},{\"Name\":\"dupl\"},{\"Name\":\"dupword\"},{\"Name\":\"durationcheck\"},{\"Name\":\"embeddedstructfieldcheck\"},{\"Name\":\"errcheck\",\"Enabled\":true},{\"Name\":\"errchkjson\"},{\"Name\":\"errname\"},{\"Name\":\"errorlint\"},{\"Name\":\"exhaustive\"},{\"Name\":\"exhaustruct\"},{\"Name\":\"exhaustruct_v5\"},{\"Name\":\"exptostd\"},{\"Name\":\"forbidigo\"},{\"Name\":\"forcetypeassert\"},{\"Name\":\"funcorder\"},{\"Name\":\"fatcontext\"},{\"Name\":\"funlen\"},{\"Name\":\"gci\"},{\"Name\":\"ginkgolinter\"},{\"Name\":\"gocheckcompilerdirectives\"},{\"Name\":\"gochecknoglobals\"},{\"Name\":\"gochecknoinits\"},{\"Name\":\"gochecksumtype\"},{\"Name\":\"gocognit\"},{\"Name\":\"goconst\"},{\"Name\":\"gocritic\"},{\"Name\":\"gocyclo\"},{\"Name\":\"godoclint\"},{\"Name\":\"godot\"},{\"Name\":\"godox\"},{\"Name\":\"err113\"},{\"Name\":\"gofmt\"},{\"Name\":\"gofumpt\"},{\"Name\":\"golines\"},{\"Name\":\"goheader\"},{\"Name\":\"goimports\"},{\"Name\":\"mnd\"},{\"Name\":\"modernize\"},{\"Name\":\"gomoddirectives\"},{\"Name\":\"gomodguard\"},{\"Name\":\"gomodguard_v2\"},{\"Name\":\"goprintffuncname\"},{\"Name\":\"gosec\"},{\"Name\":\"gosmopolitan\"},{\"Name\":\"govet\"},{\"Name\":\"grouper\"},{\"Name\":\"iface\"},{\"Name\":\"importas\"},{\"Name\":\"inamedparam\"},{\"Name\":\"ineffassign\"},{\"Name\":\"interfacebloat\"},{\"Name\":\"intrange\"},{\"Name\":\"iotamixing\"},{\"Name\":\"ireturn\"},{\"Name\":\"lll\"},{\"Name\":\"loggercheck\"},{\"Name\":\"maintidx\"},{\"Name\":\"makezero\"},{\"Name\":\"mirror\"},{\"Name\":\"misspell\"},{\"Name\":\"musttag\"},{\"Name\":\"nakedret\"},{\"Name\":\"nestif\"},{\"Name\":\"nilerr\"},{\"Name\":\"nilnesserr\"},{\"Name\":\"nilnil\"},{\"Name\":\"nlreturn\"},{\"Name\":\"noctx\"},{\"Name\":\"noinlineerr\"},{\"Name\":\"nonamedreturns\"},{\"Name\":\"nosprintfhostport\"},{\"Name\":\"paralleltest\"},{\"Name\":\"perfsprint\"},{\"Name\":\"prealloc\"},{\"Name\":\"predeclared\"},{\"Name\":\"promlinter\"},{\"Name\":\"protogetter\"},{\"Name\":\"reassign\"},{\"Name\":\"recvcheck\"},{\"Name\":\"revive\"},{\"Name\":\"rowserrcheck\"},{\"Name\":\"sloglint\"},{\"Name\":\"sqlclosecheck\"},{\"Name\":\"spancheck\"},{\"Name\":\"staticcheck\",\"Enabled\":true},{\"Name\":\"swaggo\"},{\"Name\":\"tagalign\"},{\"Name\":\"tagliatelle\"},{\"Name\":\"testableexamples\"},{\"Name\":\"testifylint\"},{\"Name\":\"testpackage\"},{\"Name\":\"thelper\"},{\"Name\":\"tparallel\"},{\"Name\":\"typecheck\",\"Enabled\":true},{\"Name\":\"unconvert\"},{\"Name\":\"unparam\"},{\"Name\":\"unqueryvet\"},{\"Name\":\"unused\"},{\"Name\":\"usestdlibvars\"},{\"Name\":\"usetesting\"},{\"Name\":\"varnamelen\"},{\"Name\":\"wastedassign\"},{\"Name\":\"whitespace\"},{\"Name\":\"wrapcheck\"},{\"Name\":\"wsl\"},{\"Name\":\"wsl_v5\"},{\"Name\":\"zerologlint\"},{\"Name\":\"nolintlint\"}]}}\n1 issues:\n* typecheck: 1\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-file": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        ".golangci.yml": "version: \"2\"\nlinters:\n  default: none\n  enable: [errcheck, staticcheck]\n",
+        "only.go": "//go:build never\n\npackage shop\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "go: warning: \"./...\" matched no packages\nno packages to vet\n"
+        },
+        {
+          "tool": "golangci-lint",
+          "args": [
+            "run",
+            "--config",
+            ".golangci.yml",
+            "--fix=false",
+            "--new=false",
+            "--new-from-rev=",
+            "--new-from-merge-base=",
+            "--new-from-patch=",
+            "--path-prefix=",
+            "--max-issues-per-linter",
+            "0",
+            "--max-same-issues",
+            "0",
+            "--issues-exit-code",
+            "1",
+            "--output.json.path",
+            "stdout",
+            "--show-stats=true",
+            "--color",
+            "never",
+            "./..."
+          ],
+          "code": 5,
+          "stdout": "",
+          "stderr": "level=error msg=\"Running error: context loading failed: no go files to analyze: running `go mod tidy` may solve the problem\"\n"
+        }
+      ],
+      "exit": 2
+    },
+    "missing-module": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        ".golangci.yml": "version: \"2\"\nlinters:\n  default: none\n  enable: [errcheck, staticcheck]\n",
+        "main.go": "package shop\n\nimport _ \"example.test/other\"\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 1,
+          "stdout": "",
+          "stderr": "main.go:3:8: no required module provides package example.test/other; to add it:\n\tgo get example.test/other\n"
+        },
+        {
+          "tool": "golangci-lint",
+          "args": [
+            "run",
+            "--config",
+            ".golangci.yml",
+            "--fix=false",
+            "--new=false",
+            "--new-from-rev=",
+            "--new-from-merge-base=",
+            "--new-from-patch=",
+            "--path-prefix=",
+            "--max-issues-per-linter",
+            "0",
+            "--max-same-issues",
+            "0",
+            "--issues-exit-code",
+            "1",
+            "--output.json.path",
+            "stdout",
+            "--show-stats=true",
+            "--color",
+            "never",
+            "./..."
+          ],
+          "code": 1,
+          "stdout": "{\"Issues\":[{\"FromLinter\":\"typecheck\",\"Text\":\"could not import example.test/other (main.go:3:8: no required module provides package example.test/other; to add it:\\n\\tgo get example.test/other)\",\"Severity\":\"\",\"SourceLines\":[\"import _ \\\"example.test/other\\\"\"],\"Pos\":{\"Filename\":\"main.go\",\"Offset\":0,\"Line\":3,\"Column\":10},\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"}],\"Report\":{\"Linters\":[{\"Name\":\"arangolint\"},{\"Name\":\"asasalint\"},{\"Name\":\"asciicheck\"},{\"Name\":\"bidichk\"},{\"Name\":\"bodyclose\"},{\"Name\":\"canonicalheader\"},{\"Name\":\"clickhouselint\"},{\"Name\":\"containedctx\"},{\"Name\":\"contextcheck\"},{\"Name\":\"copyloopvar\"},{\"Name\":\"cyclop\"},{\"Name\":\"decorder\"},{\"Name\":\"depguard\"},{\"Name\":\"dogsled\"},{\"Name\":\"dupl\"},{\"Name\":\"dupword\"},{\"Name\":\"durationcheck\"},{\"Name\":\"embeddedstructfieldcheck\"},{\"Name\":\"errcheck\",\"Enabled\":true},{\"Name\":\"errchkjson\"},{\"Name\":\"errname\"},{\"Name\":\"errorlint\"},{\"Name\":\"exhaustive\"},{\"Name\":\"exhaustruct\"},{\"Name\":\"exhaustruct_v5\"},{\"Name\":\"exptostd\"},{\"Name\":\"forbidigo\"},{\"Name\":\"forcetypeassert\"},{\"Name\":\"funcorder\"},{\"Name\":\"fatcontext\"},{\"Name\":\"funlen\"},{\"Name\":\"gci\"},{\"Name\":\"ginkgolinter\"},{\"Name\":\"gocheckcompilerdirectives\"},{\"Name\":\"gochecknoglobals\"},{\"Name\":\"gochecknoinits\"},{\"Name\":\"gochecksumtype\"},{\"Name\":\"gocognit\"},{\"Name\":\"goconst\"},{\"Name\":\"gocritic\"},{\"Name\":\"gocyclo\"},{\"Name\":\"godoclint\"},{\"Name\":\"godot\"},{\"Name\":\"godox\"},{\"Name\":\"err113\"},{\"Name\":\"gofmt\"},{\"Name\":\"gofumpt\"},{\"Name\":\"golines\"},{\"Name\":\"goheader\"},{\"Name\":\"goimports\"},{\"Name\":\"mnd\"},{\"Name\":\"modernize\"},{\"Name\":\"gomoddirectives\"},{\"Name\":\"gomodguard\"},{\"Name\":\"gomodguard_v2\"},{\"Name\":\"goprintffuncname\"},{\"Name\":\"gosec\"},{\"Name\":\"gosmopolitan\"},{\"Name\":\"govet\"},{\"Name\":\"grouper\"},{\"Name\":\"iface\"},{\"Name\":\"importas\"},{\"Name\":\"inamedparam\"},{\"Name\":\"ineffassign\"},{\"Name\":\"interfacebloat\"},{\"Name\":\"intrange\"},{\"Name\":\"iotamixing\"},{\"Name\":\"ireturn\"},{\"Name\":\"lll\"},{\"Name\":\"loggercheck\"},{\"Name\":\"maintidx\"},{\"Name\":\"makezero\"},{\"Name\":\"mirror\"},{\"Name\":\"misspell\"},{\"Name\":\"musttag\"},{\"Name\":\"nakedret\"},{\"Name\":\"nestif\"},{\"Name\":\"nilerr\"},{\"Name\":\"nilnesserr\"},{\"Name\":\"nilnil\"},{\"Name\":\"nlreturn\"},{\"Name\":\"noctx\"},{\"Name\":\"noinlineerr\"},{\"Name\":\"nonamedreturns\"},{\"Name\":\"nosprintfhostport\"},{\"Name\":\"paralleltest\"},{\"Name\":\"perfsprint\"},{\"Name\":\"prealloc\"},{\"Name\":\"predeclared\"},{\"Name\":\"promlinter\"},{\"Name\":\"protogetter\"},{\"Name\":\"reassign\"},{\"Name\":\"recvcheck\"},{\"Name\":\"revive\"},{\"Name\":\"rowserrcheck\"},{\"Name\":\"sloglint\"},{\"Name\":\"sqlclosecheck\"},{\"Name\":\"spancheck\"},{\"Name\":\"staticcheck\",\"Enabled\":true},{\"Name\":\"swaggo\"},{\"Name\":\"tagalign\"},{\"Name\":\"tagliatelle\"},{\"Name\":\"testableexamples\"},{\"Name\":\"testifylint\"},{\"Name\":\"testpackage\"},{\"Name\":\"thelper\"},{\"Name\":\"tparallel\"},{\"Name\":\"typecheck\",\"Enabled\":true},{\"Name\":\"unconvert\"},{\"Name\":\"unparam\"},{\"Name\":\"unqueryvet\"},{\"Name\":\"unused\"},{\"Name\":\"usestdlibvars\"},{\"Name\":\"usetesting\"},{\"Name\":\"varnamelen\"},{\"Name\":\"wastedassign\"},{\"Name\":\"whitespace\"},{\"Name\":\"wrapcheck\"},{\"Name\":\"wsl\"},{\"Name\":\"wsl_v5\"},{\"Name\":\"zerologlint\"},{\"Name\":\"nolintlint\"}]}}\n1 issues:\n* typecheck: 1\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "only-new": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        ".golangci.yml": "version: \"2\"\nlinters:\n  default: none\n  enable: [errcheck, staticcheck]\nissues:\n  fix: true\n  new-from-rev: HEAD\n",
+        "store/store.go": "package store\n\nimport (\n\t\"fmt\"\n\t\"strings\"\n\t\"sync\"\n)\n\ntype Store struct {\n\tmu sync.Mutex\n}\n\nfunc Show(s Store) { fmt.Printf(\"%d\\n\", \"text\") }\n\nfunc save() error { return nil }\n\nfunc Close(name string) bool {\n\tsave()\n\treturn strings.Index(name, \"a\") != -1\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 0,
+          "stdout": "{\n\t\"example.test/shop/store\": {\n\t\t\"copylocks\": [\n\t\t\t{\n\t\t\t\t\"posn\": \"{project}/store/store.go:13:13\",\n\t\t\t\t\"end\": \"{project}/store/store.go:13:18\",\n\t\t\t\t\"message\": \"Show passes lock by value: example.test/shop/store.Store contains sync.Mutex\"\n\t\t\t}\n\t\t],\n\t\t\"printf\": [\n\t\t\t{\n\t\t\t\t\"posn\": \"{project}/store/store.go:13:34\",\n\t\t\t\t\"end\": \"{project}/store/store.go:13:36\",\n\t\t\t\t\"message\": \"fmt.Printf format %d has arg \\\"text\\\" of wrong type string\"\n\t\t\t}\n\t\t]\n\t}\n}\n",
+          "stderr": ""
+        },
+        {
+          "tool": "golangci-lint",
+          "args": [
+            "run",
+            "--config",
+            ".golangci.yml",
+            "--fix=false",
+            "--new=false",
+            "--new-from-rev=",
+            "--new-from-merge-base=",
+            "--new-from-patch=",
+            "--path-prefix=",
+            "--max-issues-per-linter",
+            "0",
+            "--max-same-issues",
+            "0",
+            "--issues-exit-code",
+            "1",
+            "--output.json.path",
+            "stdout",
+            "--show-stats=true",
+            "--color",
+            "never",
+            "./..."
+          ],
+          "code": 1,
+          "stdout": "{\"Issues\":[{\"FromLinter\":\"errcheck\",\"Text\":\"Error return value is not checked\",\"Severity\":\"\",\"SourceLines\":[\"\\tsave()\"],\"Pos\":{\"Filename\":\"store/store.go\",\"Offset\":212,\"Line\":18,\"Column\":6},\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"},{\"FromLinter\":\"staticcheck\",\"Text\":\"SA5009: Printf format %d has arg #1 of wrong type string\",\"Severity\":\"\",\"SourceLines\":[\"func Show(s Store) { fmt.Printf(\\\"%d\\\\n\\\", \\\"text\\\") }\"],\"Pos\":{\"Filename\":\"store/store.go\",\"Offset\":123,\"Line\":13,\"Column\":33},\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"},{\"FromLinter\":\"staticcheck\",\"Text\":\"S1003: should use strings.Contains(name, \\\"a\\\") instead\",\"Severity\":\"\",\"SourceLines\":[\"\\treturn strings.Index(name, \\\"a\\\") != -1\"],\"Pos\":{\"Filename\":\"store/store.go\",\"Offset\":223,\"Line\":19,\"Column\":9},\"SuggestedFixes\":[{\"Message\":\"Simplify use of strings.Index\",\"TextEdits\":[{\"Pos\":223,\"End\":253,\"NewText\":\"c3RyaW5ncy5Db250YWlucyhuYW1lLCAiYSIp\"}]}],\"ExpectNoLint\":false,\"ExpectedNoLintLinter\":\"\"}],\"Report\":{\"Linters\":[{\"Name\":\"arangolint\"},{\"Name\":\"asasalint\"},{\"Name\":\"asciicheck\"},{\"Name\":\"bidichk\"},{\"Name\":\"bodyclose\"},{\"Name\":\"canonicalheader\"},{\"Name\":\"clickhouselint\"},{\"Name\":\"containedctx\"},{\"Name\":\"contextcheck\"},{\"Name\":\"copyloopvar\"},{\"Name\":\"cyclop\"},{\"Name\":\"decorder\"},{\"Name\":\"depguard\"},{\"Name\":\"dogsled\"},{\"Name\":\"dupl\"},{\"Name\":\"dupword\"},{\"Name\":\"durationcheck\"},{\"Name\":\"embeddedstructfieldcheck\"},{\"Name\":\"errcheck\",\"Enabled\":true},{\"Name\":\"errchkjson\"},{\"Name\":\"errname\"},{\"Name\":\"errorlint\"},{\"Name\":\"exhaustive\"},{\"Name\":\"exhaustruct\"},{\"Name\":\"exhaustruct_v5\"},{\"Name\":\"exptostd\"},{\"Name\":\"forbidigo\"},{\"Name\":\"forcetypeassert\"},{\"Name\":\"funcorder\"},{\"Name\":\"fatcontext\"},{\"Name\":\"funlen\"},{\"Name\":\"gci\"},{\"Name\":\"ginkgolinter\"},{\"Name\":\"gocheckcompilerdirectives\"},{\"Name\":\"gochecknoglobals\"},{\"Name\":\"gochecknoinits\"},{\"Name\":\"gochecksumtype\"},{\"Name\":\"gocognit\"},{\"Name\":\"goconst\"},{\"Name\":\"gocritic\"},{\"Name\":\"gocyclo\"},{\"Name\":\"godoclint\"},{\"Name\":\"godot\"},{\"Name\":\"godox\"},{\"Name\":\"err113\"},{\"Name\":\"gofmt\"},{\"Name\":\"gofumpt\"},{\"Name\":\"golines\"},{\"Name\":\"goheader\"},{\"Name\":\"goimports\"},{\"Name\":\"mnd\"},{\"Name\":\"modernize\"},{\"Name\":\"gomoddirectives\"},{\"Name\":\"gomodguard\"},{\"Name\":\"gomodguard_v2\"},{\"Name\":\"goprintffuncname\"},{\"Name\":\"gosec\"},{\"Name\":\"gosmopolitan\"},{\"Name\":\"govet\"},{\"Name\":\"grouper\"},{\"Name\":\"iface\"},{\"Name\":\"importas\"},{\"Name\":\"inamedparam\"},{\"Name\":\"ineffassign\"},{\"Name\":\"interfacebloat\"},{\"Name\":\"intrange\"},{\"Name\":\"iotamixing\"},{\"Name\":\"ireturn\"},{\"Name\":\"lll\"},{\"Name\":\"loggercheck\"},{\"Name\":\"maintidx\"},{\"Name\":\"makezero\"},{\"Name\":\"mirror\"},{\"Name\":\"misspell\"},{\"Name\":\"musttag\"},{\"Name\":\"nakedret\"},{\"Name\":\"nestif\"},{\"Name\":\"nilerr\"},{\"Name\":\"nilnesserr\"},{\"Name\":\"nilnil\"},{\"Name\":\"nlreturn\"},{\"Name\":\"noctx\"},{\"Name\":\"noinlineerr\"},{\"Name\":\"nonamedreturns\"},{\"Name\":\"nosprintfhostport\"},{\"Name\":\"paralleltest\"},{\"Name\":\"perfsprint\"},{\"Name\":\"prealloc\"},{\"Name\":\"predeclared\"},{\"Name\":\"promlinter\"},{\"Name\":\"protogetter\"},{\"Name\":\"reassign\"},{\"Name\":\"recvcheck\"},{\"Name\":\"revive\"},{\"Name\":\"rowserrcheck\"},{\"Name\":\"sloglint\"},{\"Name\":\"sqlclosecheck\"},{\"Name\":\"spancheck\"},{\"Name\":\"staticcheck\",\"Enabled\":true},{\"Name\":\"swaggo\"},{\"Name\":\"tagalign\"},{\"Name\":\"tagliatelle\"},{\"Name\":\"testableexamples\"},{\"Name\":\"testifylint\"},{\"Name\":\"testpackage\"},{\"Name\":\"thelper\"},{\"Name\":\"tparallel\"},{\"Name\":\"typecheck\",\"Enabled\":true},{\"Name\":\"unconvert\"},{\"Name\":\"unparam\"},{\"Name\":\"unqueryvet\"},{\"Name\":\"unused\"},{\"Name\":\"usestdlibvars\"},{\"Name\":\"usetesting\"},{\"Name\":\"varnamelen\"},{\"Name\":\"wastedassign\"},{\"Name\":\"whitespace\"},{\"Name\":\"wrapcheck\"},{\"Name\":\"wsl\"},{\"Name\":\"wsl_v5\"},{\"Name\":\"zerologlint\"},{\"Name\":\"nolintlint\"}]}}\n3 issues:\n* errcheck: 1\n* staticcheck: 2\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-config": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        "price.go": "package shop\n\nimport \"strings\"\n\n// Known tells whether the name holds a dash.\nfunc Known(name string) bool { return strings.Contains(name, \"-\") }\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 0,
+          "stdout": "{}\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-linter": {
+      "files": {
+        "go.mod": "module example.test/shop\n\ngo 1.27\n",
+        ".golangci.yml": "version: \"2\"\nlinters:\n  default: none\n",
+        "price.go": "package shop\n\nimport \"strings\"\n\n// Known tells whether the name holds a dash.\nfunc Known(name string) bool { return strings.Contains(name, \"-\") }\n"
+      },
+      "runs": [
+        {
+          "tool": "go",
+          "args": [
+            "env",
+            "GOFLAGS"
+          ],
+          "code": 0,
+          "stdout": "\n",
+          "stderr": ""
+        },
+        {
+          "tool": "go",
+          "args": [
+            "vet",
+            "-json",
+            "./..."
+          ],
+          "code": 0,
+          "stdout": "{}\n",
+          "stderr": ""
+        },
+        {
+          "tool": "golangci-lint",
+          "args": [
+            "run",
+            "--config",
+            ".golangci.yml",
+            "--fix=false",
+            "--new=false",
+            "--new-from-rev=",
+            "--new-from-merge-base=",
+            "--new-from-patch=",
+            "--path-prefix=",
+            "--max-issues-per-linter",
+            "0",
+            "--max-same-issues",
+            "0",
+            "--issues-exit-code",
+            "1",
+            "--output.json.path",
+            "stdout",
+            "--show-stats=true",
+            "--color",
+            "never",
+            "./..."
+          ],
+          "code": 3,
+          "stdout": "",
+          "stderr": "level=error msg=\"Running error: no linters enabled\"\n"
+        }
+      ],
+      "exit": 2
+    }
+  }
+}

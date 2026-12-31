@@ -108,7 +108,8 @@ rust runs code of this project: Cargo compiles and runs the build scripts (build
 | `php` | `php -l`, e il PHPStan in `vendor/bin` | l'autoloader di Composer, e i file di bootstrap e le estensioni che la configurazione di PHPStan nomina |
 | `ruby` | `ruby`, che compila ogni file e non ne esegue nessuno; il RuboCop e il Brakeman del bundle | il Gemfile, e le estensioni e i file che la configurazione di RuboCop richiede |
 | `django` | `manage.py check`, con il Python del progetto | le impostazioni, le app, i modelli e gli URL del progetto. Da solo non risponde a richieste e non apre database |
-| `angular`, `dotnet`, `go`, `jvm`, `python`, `react-next` | nessuno strumento, solo i controlli del pacchetto | nessuno |
+| `go` | `go vet`; il `golangci-lint` nel `PATH`, quando il progetto ha una sua configurazione | niente del progetto, tranne il compilatore C per un pacchetto con cgo, con le opzioni nei suoi file, e i plugin che la configurazione di golangci-lint nomina |
+| `angular`, `dotnet`, `jvm`, `python`, `react-next` | nessuno strumento, solo i controlli del pacchetto | nessuno |
 
 Emberdoor non passa alcuna opzione che modifichi un file, e non chiede agli strumenti di scaricare nulla. Non può
 promettere lo stesso per il codice del progetto: uno script di build, o una configurazione che è un programma, può
@@ -123,6 +124,7 @@ programma al suo posto, non lo avvia. La risposta è UNKNOWN, codice di uscita 2
 | `flutter` | un `analysis_options.yaml`, o un file che include, nomina un plugin dell'analizzatore o potrebbe farlo |
 | `swift` | un `.swiftlint.yml` prende `parent_config` o `child_config` da un indirizzo, ne indica uno che non c'è, o imposta `write_baseline` o `check_for_updates` |
 | `ruby` | un file `.rubocop` o `RUBOCOP_OPTS` contiene un'opzione che potrebbe riscrivere file o cambiare ciò che viene segnalato; un `.rubocop.yml` eredita da un indirizzo o da un file che non c'è, o contiene ERB; `config/brakeman.yml` imposta `output_files`; `.bundle/config` permette a Bundler di installare gem o scrivere `Gemfile.lock` |
+| `go` | `GOFLAGS` contiene `-mod=mod`; `.golangci.yml` imposta `output.formats`, che può scrivere rapporti nel progetto, oppure esclude ogni file Go o ogni testo; la configurazione è in TOML o JSON |
 
 Le impostazioni in YAML vengono lette quando sono semplici: una chiave per riga, con valori ed elenchi semplici.
 Un'ancora, un alias, un tag, una mappa fra parentesi graffe o una variabile non vengono letti, e ciò che non viene letto
@@ -280,7 +282,10 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 - Lo stile: nessuna regola viene da Effective Go o dai commenti di revisione del codice Go.
 - Se `govulncheck.json` appartiene al commit che si controlla.
 - Le chiamate fatte con `reflect`, che govulncheck non vede.
-- I workspace `go.work`: controlla ogni modulo con `--at`.
+- I workspace `go.work` e i moduli in una cartella sottostante: controlla ogni modulo con `--at`.
+- I file per un altro sistema, o con un build tag non impostato: `go vet` e golangci-lint li tralasciano e non lo dicono.
+- Che cosa esclude la configurazione di golangci-lint con `exclusions`, e che cosa nasconde `//nolint`.
+- Una configurazione di golangci-lint in TOML o JSON, in una cartella superiore, o della versione 1. `issues.fix` e le impostazioni per i soli problemi nuovi qui non hanno effetto: niente viene riscritto, e ogni problema viene segnalato.
 
 ### .NET e C# (`dotnet`)
 

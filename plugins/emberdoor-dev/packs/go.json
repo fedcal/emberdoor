@@ -4,20 +4,24 @@
     "id": "go",
     "kind": "stack",
     "name": "Go",
-    "scope": "A Go module: the language version and toolchain its go.mod declares, and the vulnerabilities govulncheck says its code reaches.",
+    "scope": "A Go module: the language version and toolchain its go.mod declares, what go vet and the golangci-lint of the project report, and the vulnerabilities govulncheck says its code reaches.",
     "lastReviewed": null
   },
   "boundary": {
     "never": [
       "says that code is correct or secure: it reports what these checks can see",
       "downloads a tool or a module, or changes a file of the project",
-      "reads silence as no vulnerabilities: without a report that holds data, from a run that exited 0, the answer is could-not-measure"
+      "reads silence as no vulnerabilities: without a report that holds data, from a run that exited 0, the answer is could-not-measure",
+      "calls code clean when go vet looked at no package, or when golangci-lint counted more than could be read"
     ],
     "notCovered": [
       "Style: Effective Go and Go Code Review Comments were not fetched, so no rule comes from them",
       "Whether govulncheck.json belongs to the commit that is checked: the report carries no commit",
       "Calls made through reflect, which govulncheck does not see",
-      "go.work workspaces: run the pack in each module with --at"
+      "go.work workspaces and modules in a folder below: run the pack in each module with --at",
+      "Files for another system or with a build tag that is not set: go vet and golangci-lint leave them out and do not say so",
+      "What the golangci-lint configuration leaves out with exclusions, and what //nolint hides. A pattern that leaves out every Go file, or every text, is refused",
+      "A golangci-lint configuration in TOML or JSON, in a folder above, or of version 1"
     ]
   },
   "stack": {
@@ -26,7 +30,7 @@
         "go"
       ]
     },
-    "runsCode": null,
+    "runsCode": "go vet and golangci-lint read the code and do not run it. For a package with cgo they start the C compiler with the options in its files, and golangci-lint loads the plugins its configuration names.",
     "verify": [
       {
         "kind": "build",
@@ -93,6 +97,54 @@
           "title": "govulncheck documentation",
           "url": "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck",
           "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "vet",
+        "title": "go vet reports a problem",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/go/tools.mjs",
+        "args": [
+          "vet"
+        ],
+        "starts": "go vet -json ./...",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "go.mod"
+          }
+        ],
+        "failureMode": "The code compiles and does something else than it says at this place, such as a lock that is copied and protects nothing, or it does not compile at all.",
+        "remedy": "Correct the line. go vet uses heuristics: when the report is wrong, say why in a comment.",
+        "source": {
+          "title": "go vet, Go command documentation",
+          "url": "https://pkg.go.dev/cmd/vet",
+          "checkedOn": "2026-12-31"
+        }
+      },
+      {
+        "id": "lint",
+        "title": "golangci-lint reports a problem under the project's own rules",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/go/tools.mjs",
+        "args": [
+          "lint"
+        ],
+        "starts": "golangci-lint run --fix=false ./...",
+        "needs": [
+          {
+            "kind": "glob",
+            "target": ".golangci.{yml,yaml,toml,json}"
+          }
+        ],
+        "failureMode": "The code breaks a rule the project has chosen; what goes wrong is what the named linter guards against.",
+        "remedy": "Correct the line. An exception belongs beside it, with the linter it is for and the reason.",
+        "source": {
+          "title": "golangci-lint: command-line interface",
+          "url": "https://golangci-lint.run/docs/configuration/cli/",
+          "checkedOn": "2026-12-31"
         }
       }
     ],
