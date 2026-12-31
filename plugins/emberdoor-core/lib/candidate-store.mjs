@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { paths } from './emberdoor.mjs';
+import { ignoreFolder } from './fact-cache.mjs';
 import { readInside, safeWrite } from './safe-write.mjs';
 
 export const CANDIDATE_ID = /^[a-z0-9][a-z0-9-]{0,95}$/;
@@ -18,11 +19,7 @@ export const OUTCOMES = Object.freeze(['accepted', 'dropped']);
 const folder = (root) => path.join(paths(root).scratch, 'candidates');
 const fileOf = (root, id) => path.join(folder(root), `${id}.json`);
 
-/** A project's own .gitignore may lack the scratch folder: what is private there ignores itself. */
-export function ignoreScratch(root) {
-  const ignore = path.join(paths(root).scratch, '.gitignore');
-  if (!fs.existsSync(ignore)) safeWrite(root, ignore, '*\n');
-}
+export const ignoreScratch = (root) => ignoreFolder(root, paths(root).scratch);
 
 export function readCandidate(root, id) {
   if (!CANDIDATE_ID.test(id ?? '')) return null;

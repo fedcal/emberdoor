@@ -8,6 +8,7 @@
 
 import fs from 'node:fs';
 import { endHook, hookEnded, settleHook, writeAll } from './hook-end.mjs';
+import { readFacts } from './fact-cache.mjs';
 import { LEARNING_DEFAULTS, LEARNING_RULE } from './learning-settings.mjs';
 import { ORCHESTRATION_RULE, orchestrationSettings } from './orchestration/settings.mjs';
 import { validateTokenBudgets } from './token-budgets.mjs';
@@ -631,23 +632,14 @@ export function stringifyFrontmatter(data, body) {
 /* ----------------------------------------------------------------- memory */
 
 export function listFacts(root) {
-  const p = paths(root);
-  if (!fs.existsSync(p.facts)) return [];
-  return fs
-    .readdirSync(p.facts)
-    .filter((f) => f.endsWith('.md'))
-    .map((f) => [f, readInside(root, path.join(p.facts, f))])
-    .filter(([, source]) => source !== null)
-    .map(([f, source]) => {
-      const { data, body } = parseFrontmatter(source);
-      return { file: path.join(p.facts, f), ...data, body: body.trim() };
-    })
-    .filter((f) => f.id);
+  return readFacts(root, paths(root), (source) => {
+    const { data, body } = parseFrontmatter(source);
+    return { ...data, body: body.trim() };
+  }).filter((f) => f.id);
 }
 
-export function activeFacts(root, today = null) {
+export function activeFacts(root, today = null, all = listFacts(root)) {
   const now = today || new Date().toISOString().slice(0, 10);
-  const all = listFacts(root);
   const superseded = new Set(all.map((f) => f.supersedes).filter(Boolean));
   return all.filter((f) => !superseded.has(f.id) && (!f.expires || f.expires >= now));
 }
@@ -657,8 +649,8 @@ export function activeFacts(root, today = null) {
  * server passes the highest fact number found in the other checkouts of the same repository, so
  * a fact written here does not reuse an id another branch already gave away (issue #160).
  */
-export function nextFactId(root, floor = 0) {
-  const ids = listFacts(root)
+export function nextFactId(root, floor = 0, all = listFacts(root)) {
+  const ids = all
     .map((f) => Number(String(f.id).replace('fact-', '')))
     .filter((n) => Number.isFinite(n));
   const next = Math.max(ids.length ? Math.max(...ids) : 0, Number.isFinite(floor) ? floor : 0) + 1;
@@ -748,14 +740,16 @@ export function writeFact(root, fact, today = null, schemaDir = null, { idFloor 
 
 function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
   const created = today || new Date().toISOString().slice(0, 10);
-  const existing = activeFacts(root);
-  const fp = factFingerprint(fact.title, fact.body);
-
-  const identical = existing.find((f) => factFingerprint(f.title, f.body) === fp);
+  const all = listFacts(root); // read once, under the lock
+  const existing = activeFacts(root, null, all);
+  // One hash for each stored fact was most of the time of a write: only those with the same title are compared whole.
+  const title = normalize(fact.title);
+  const titled = existing.filter((f) => normalize(f.title) === title);
+  const identical = titled.find((f) => factFingerprint(f.title, f.body) === factFingerprint(fact.title, fact.body));
   if (identical) return { action: 'unchanged', id: identical.id, file: identical.file };
 
-  const sameTitle = existing.find((f) => normalize(f.title) === normalize(fact.title));
-  const id = sameTitle ? nextFactId(root, idFloor) : fact.id || nextFactId(root, idFloor);
+  const [sameTitle] = titled;
+  const id = sameTitle ? nextFactId(root, idFloor, all) : fact.id || nextFactId(root, idFloor, all);
 
   const data = {
     // A fact must validate against fact.v1 like any other artifact. Omitting these two
@@ -848,15 +842,16 @@ function termWeight(holders, facts, limit) {
  *
  * `strict` is for text nobody asked a question with (every prompt a user types): a term counts only
  * at the start of a word, and `termWeight` makes a term count less when many facts contain it.
+ * `among` are the active facts, for a caller that has them.
  */
-export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false } = {}) {
+export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false, among = null } = {}) {
   const terms = String(query || '')
     .toLowerCase()
     .split(/[^a-z0-9à-ÿ_.-]+/)
     .filter((t) => t.length > 2);
   if (!terms.length) return [];
   const found = strict ? startsAWord : (text, term) => text.includes(term);
-  const facts = activeFacts(root).filter((f) => !type || f.type === type).map((f) => ({
+  const facts = (among ?? activeFacts(root)).filter((f) => !type || f.type === type).map((f) => ({
     fact: f,
     title: String(f.title || '').toLowerCase(),
     tags: (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase(),
