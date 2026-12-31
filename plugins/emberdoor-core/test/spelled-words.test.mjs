@@ -81,7 +81,20 @@ describe('a long command', () => {
     'quotes': "$'a\\x41' \"b\"c ", 'pieces of one word': "'a'\"b\"$'c'", 'default values': '${A#:-b} ', 'default values, one in the other': '${A:-', 'variables': '${A#}"$B"c ', 'open variables': '"${${',
     'outputs in quotes': '"$(a "b")" ', 'outputs never closed': '"$(a "b" ', 'heredocs in outputs': '"$(a <<E\n\'b (\nE\n)" ', 'commands': "'a#';", 'heredocs': "cat <<'E'\n'a' b\nE\n", 'open quotes': "\\' \" ", 'comments': "'a' # '\n", 'messages': "git commit -m $'a\\n#';",
   }).map(([name, unit]) => [name, many(unit, size)]));
-  const cost = (text) => Math.min(...[1, 2, 3].map(() => { const at = process.cpuUsage(); spelledOut(text, { harmless: onlyPrints }); const { user, system } = process.cpuUsage(at); return (user + system) / 1000; }));
+  // The processor time of one reading, the best of three samples. A sample repeats the reading until it
+  // has used 100 ms: Windows counts this time in steps of 15.6 ms, so one short reading can show 0.
+  const sample = (text) => {
+    const at = process.cpuUsage();
+    let readings = 0, used = 0;
+    do {
+      spelledOut(text, { harmless: onlyPrints });
+      readings += 1;
+      const { user, system } = process.cpuUsage(at);
+      used = (user + system) / 1000;
+    } while (used < 100);
+    return used / readings;
+  };
+  const cost = (text) => Math.min(sample(text), sample(text), sample(text));
   const TIMES = 8;
   test(`${TIMES} times as long takes about ${TIMES} times the work`, () => {
     const small = shapes(12_000);
