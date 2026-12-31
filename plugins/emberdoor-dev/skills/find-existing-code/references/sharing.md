@@ -34,7 +34,7 @@ Move one step at a time, and only when the step you are on has failed at somethi
 | Step | Move here when | Versions | Owner | Changelog | Removing something |
 |---|---|---|---|---|---|
 | **Same module** | one place uses it | none | the module's | none | delete it |
-| **Shared folder** | three places in one deployable | none: all callers change together | a named person or team | the commit message | change every caller in the same change |
+| **Shared folder** | a second place in the same deployable | none: all callers change together | a named person or team | the commit message | change every caller in the same change |
 | **Internal package** in the same repository | a second deployable uses it | the repository's own, or one number that moves with each change | named in the package | a line for each change that callers notice | mark it, move the callers, remove it in the same release |
 | **Published package** | a second repository uses it | semantic versions: breaking changes only in a major one | a team with time set aside for it | required, with how to move over | announce, keep both for a stated time, then remove in a major version |
 

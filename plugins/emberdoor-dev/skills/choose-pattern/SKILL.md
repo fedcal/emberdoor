@@ -132,7 +132,7 @@ checks that the reasoning is complete. It cannot know whether what you wrote is 
 node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" prepare docs/adr/0007-orders-store.md --break src/page.js --line "db.query('select 1')" --says "queries the database itself"
 ```
 
-  It starts nothing. It prints the command of the record and makes two copies of the repository, one with the rule broken.
+  It does not start the command. It prints it and makes two copies of the repository, one with the rule broken.
   Read the command: it comes from a document that others may have written. If it does only what the decision needs, start it
   in each copy as a Bash call of its own, with its output in the file that is named, and give both exit codes to `record`:
 
@@ -142,7 +142,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/prove-rule.mjs" record <prepared folder> --kep
 
   Paste the block it prints under the command. Exit 1: the command passes with the rule broken, the code does not follow the
   rule today, or it failed for another reason than the words of `--says`. Exit 2: not measured, which is also the answer when
-  the command needs `node_modules`: the copies have none, so use a git worktree with an install of its own. A copy is not a
+  the command needs `node_modules`: the copies have none, so use a git worktree with an install of its own. `record` removes the copies; `drop <folder>` does when you stop halfway. A copy is not a
   sandbox. The output of the command does not go into the record, only the words of `--says`.
 
 ## Exit criteria

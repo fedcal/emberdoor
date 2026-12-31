@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-25"
 ---
 
-`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, TypeScript, Spring Boot e Python. Contiene 22 agenti e 27 skill. Gli agenti di implementazione coprono Angular, TypeScript senza Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
+`emberdoor-dev` serve a chi prende o rivede decisioni di progetto e poi le implementa: confini dei componenti, contratti API, modifiche di schema, autenticazione, threat model, codice Angular, TypeScript, Spring Boot e Python. Contiene 21 agenti e 27 skill. Gli agenti di implementazione coprono Angular, TypeScript senza Angular, Spring Boot 3, FastAPI e Python in generale, e il lavoro sul database presuppone PostgreSQL. Gli agenti di architettura, sicurezza, identità e API, la palette e gli stili visivi non presuppongono uno stack.
 
 ## Abilitarlo
 
@@ -118,7 +118,7 @@ Ogni regola separa un agente dal vicino più prossimo.
 | `design-api-contract` | `/emberdoor-dev:design-api-contract [http\|async] <service-name> [--from contracts/<file>]` | `/emberdoor-dev:design-api-contract http orders-service --from contracts/orders.yaml` |
 | `design-controls` | `/emberdoor-dev:design-controls [built page, build folder or URL] [--main '<selector>']` | `/emberdoor-dev:design-controls dist/invoice/index.html` |
 | `design-direction` | `/emberdoor-dev:design-direction [what the site is for \| --check direction.md \| --refine page]` | `/emberdoor-dev:design-direction "a site for a bakery that takes orders by phone"` |
-| `design-mobile-first` | `/emberdoor-dev:design-mobile-first [source folder] [--page <url \| built.html>]` | `/emberdoor-dev:design-mobile-first src/ --page dist/index.html` |
+| `design-mobile-first` | `/emberdoor-dev:design-mobile-first [source folder] [--page <url \| built.html>]` | `/emberdoor-dev:design-mobile-first src/app/checkout` |
 | `design-palette` | `/emberdoor-dev:design-palette [colour \| logo.svg \| brief.md \| folder] [--check tokens.css]` | `/emberdoor-dev:design-palette --seed '#0b5fff'` |
 | `design-tokens` | `/emberdoor-dev:design-tokens [--audit \| --establish \| --refactor] [--themes light,dark,hc] [--src src/]` | `/emberdoor-dev:design-tokens --audit --themes light,dark --src src/` |
 | `design-typography` | `/emberdoor-dev:design-typography [--check styles.css] [--manifest type.manifest.json]` | `/emberdoor-dev:design-typography --check src/styles` |

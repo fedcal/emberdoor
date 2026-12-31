@@ -248,17 +248,23 @@ export async function collect(options) {
   const areas = [...(document.body?.querySelectorAll('*') ?? [])].filter((el) => {
     const s = style(el);
     return ['auto', 'scroll'].includes(s.overflowX) && s.visibility === 'visible' && ['none', '', undefined].includes(s.scrollSnapType) && el.scrollWidth > el.clientWidth + 1
-      && el.clientWidth >= width * 0.8 && el.clientHeight >= height() * 0.5 && !chain(el).slice(1).some((n) => n !== document.body && n !== root && ['auto', 'scroll', 'hidden'].includes(style(n).overflowX) && n.clientWidth < width * 0.8);
+      && el.clientWidth >= width * 0.8 && el.clientHeight >= 60 && !chain(el).slice(1).some((n) => n !== document.body && n !== root && ['auto', 'scroll', 'hidden'].includes(style(n).overflowX) && n.clientWidth < width * 0.8);
   });
-  const inner = areas.slice(0, 5).map((area) => {
+  const inner = areas.slice(0, 20).map((area) => {
     const box = area.getBoundingClientRect();
     const edge = box.left + area.clientLeft + area.clientWidth;
     const reach = (el) => Math.max(el.getBoundingClientRect().right, ...linesOf(el).map((r) => r.right)) + area.scrollLeft;
     const held = (el) => { const up = chain(el).slice(1); return up.slice(0, up.indexOf(area)).some((n) => style(n).overflowX !== 'visible'); };
     const over = [...area.querySelectorAll('*')].filter((el) => el.getClientRects().length > 0 && style(el).position !== 'fixed' && reach(el) > edge + 1 && !held(el));
     const set = new Set(over);
-    return { el: nameOf(area), width: area.clientWidth, scrollWidth: area.scrollWidth, allowed: allowedBy(area), wide: over.filter((el) => !chain(el).slice(1).some((n) => set.has(n))).slice(0, 10).map((el) => ({ el: nameOf(el), right: reach(el), allowed: allowedBy(el) })) };
-  });
+    const outer = over.filter((el) => !chain(el).slice(1).some((n) => set.has(n)));
+    // Slides: each part fits by itself and they stand side by side. A low box counts only for the running text in it.
+    const parts = (el) => (el.getBoundingClientRect().width > area.clientWidth + 1 ? [...el.children] : [el]).filter((c) => c.getClientRects().length > 0);
+    const slides = outer.length > 0 && outer.every((el) => { const p = parts(el); return p.length > 0 && p.every((c) => c.getBoundingClientRect().width <= area.clientWidth + 1) && (p[0] === el || (p.length > 1 && Math.abs(p[0].getBoundingClientRect().top - p[1].getBoundingClientRect().top) < 2)); });
+    const prose = over.some((el) => ownText(el).some((t) => t.textContent.trim().length > 80) && !el.closest('table, pre, code, svg') && linesOf(el).some((r) => r.width > width));
+    if (area.clientHeight < height() * 0.5 && !prose) return null;
+    return { slides, el: nameOf(area), width: area.clientWidth, scrollWidth: area.scrollWidth, allowed: allowedBy(area), wide: outer.slice(0, 10).map((el) => ({ el: nameOf(el), right: reach(el), allowed: allowedBy(el) })) };
+  }).filter(Boolean);
 
   const visibleMedia = [...document.querySelectorAll('img, svg, video, canvas, iframe')].filter((el) => {
     const r = el.getBoundingClientRect();

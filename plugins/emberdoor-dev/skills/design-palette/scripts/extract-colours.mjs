@@ -6,10 +6,12 @@
 //
 // Read: CSS, SCSS, Sass, Less, PostCSS; SVG; the styles, attributes and scripts of HTML, Vue, Svelte and Astro files and of
 // server templates (PHP, ERB, Twig, Jinja, Handlebars, Razor and others); JavaScript and TypeScript (a Tailwind theme, a
-// theme object, styles in a template); classes such as `bg-[#ff0000]`; design-token JSON and other JSON with a colour in it; Android colour resources, Apple
-// colour sets, Flutter `Color(0x...)`. Another file with a colour in it is named as NOT READ. Pictures are not opened.
+// theme object, styles in a template); classes such as `bg-[#ff0000]`; design-token JSON and other JSON with a colour in it; Android
+// colour resources, Apple colour sets, Flutter `Color(0x...)`. This list is closed: every other kind of file is named as
+// NOT READ, whether a colour was seen in it or not. Documents, pictures and fonts style nothing and are counted, and so
+// are files with secrets, which are not opened. Leave a folder or a kind out on purpose with --exclude ('*.py').
 //
-// Exit codes: 0 everything that may hold a colour was read; 2 a part was not, or there was no colour at all.
+// Exit codes: 0 every file that may hold a colour was read; 2 a part was not, or there was no colour at all.
 
 import { lstatSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -17,6 +19,7 @@ import process from 'node:process';
 import { isMain, parseCssColor } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
 import { arbitraryClasses } from '../../design-tokens/scripts/tailwind-classes.mjs';
+import { countsOf, kindsLine, seemsToHoldColour, withNoReader } from './file-kinds.mjs';
 import { separation, toHex } from './palette-color.mjs';
 
 const NEAR = 0.02; // Emberdoor's judgement: two colours this close in OKLab were meant to be one
@@ -25,16 +28,8 @@ const SHOWN = 6;
 const STYLE = new Set(['.css', '.scss', '.sass', '.less', '.pcss', '.postcss']);
 /** Pages that a server fills in: read like HTML, with the code between their marks read like a script. */
 export const TEMPLATES = ['.php', '.phtml', '.erb', '.ejs', '.twig', '.jinja', '.jinja2', '.j2', '.njk', '.liquid', '.hbs', '.handlebars', '.mustache', '.cshtml', '.razor', '.jsp', '.ftl', '.tpl', '.heex', '.leex'];
-const MARKUP = new Set(['.html', '.htm', '.vue', '.svelte', '.astro', '.svg', ...TEMPLATES]);
+const MARKUP = new Set(['.html', '.htm', '.xhtml', '.vue', '.svelte', '.astro', '.svg', ...TEMPLATES]);
 const SCRIPTS = new Set(['.js', '.mjs', '.cjs', '.jsx', '.ts', '.mts', '.cts', '.tsx']);
-/** Styling methods that are seen and not read. The pattern says when such a file holds a colour at all. */
-const UNREAD = {
-  '.styl': ['Stylus', /./], '.swift': ['Swift colours', /\b(UI|NS)?Color\s*\(/], '.kt': ['Kotlin colours', /\bColor\s*\(/],
-  '.xaml': ['XAML', /#[0-9a-f]{6,8}\b|Brush/i], '.qml': ['QML', /\bcolor\s*:/], '.storyboard': ['Apple storyboard', /<color\b/], '.xib': ['Apple interface file', /<color\b/],
-};
-/** Other languages: a colour in quotes, or in a style, says that the file holds one. */
-const OTHER = new Set(['.py', '.java', '.go', '.rb', '.cs', '.c', '.cc', '.cpp', '.h', '.hpp', '.m', '.mm', '.rs', '.scala', '.groovy', '.lua', '.r', '.ex', '.exs', '.sql', '.json', '.yaml', '.yml', '.toml', '.xml', '.ini', '.properties', '.pug', '.haml', '.slim', '.mdx']);
-const HOLDS_COLOUR = /["'\s:=]#(?:[0-9a-f]{6}|[0-9a-f]{8})["'\s;,)]|colou?r["']?\s*[:=]\s*["']?#[0-9a-f]{3,8}\b/i;
 export const HEX = /#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})(?![\w-])/gi;
 export const FUNCTION = /\b(?:rgba?|hsla?|oklch|oklab)\((?:[^()]|\((?:[^()])*\))*\)/gi;
 const COMPUTED = /\b(?:color-mix|color|lab|lch|hwb|darken|lighten|saturate|desaturate|fade|mix|tint|shade|scale-color|adjust-color|adjust-hue|color\.(?:adjust|scale|change|mix)|theme)\(/i;
@@ -170,23 +165,23 @@ export function extract(root, { exclude = [] } = {}) {
   const say = (what, where, text) => unread.set(what, [...(unread.get(what) ?? []), text ? `${text} at ${where}` : where]);
   closed.forEach((dir) => say('folder that could not be opened', dir));
   let read = 0;
+  const unopened = {}; const noReader = new Map();
   for (const file of files.sort()) {
-    let reader = readerOf(file);
     const ext = path.extname(file).toLowerCase();
-    const other = UNREAD[ext] ?? (OTHER.has(ext) ? [`colour in a ${ext} file`, HOLDS_COLOUR] : null);
-    if (!reader && !other) continue;
+    const reader = readerOf(file) ?? (ext === '.json' || ext === '.webmanifest' ? fromJson : null);
+    const kind = reader ? {} : withNoReader(file);
     const skip = leftOut(file, { drop });
     if (skip) { left[skip] = (left[skip] ?? 0) + 1; continue; }
+    if (kind.quiet) { unopened[kind.quiet] = (unopened[kind.quiet] ?? 0) + 1; continue; }
     const full = path.join(root, file);
     let text;
     try {
       const stat = lstatSync(full);
       if (!stat.isFile()) continue;
-      if (stat.size > MAX_BYTES) { say('file over 2 MB', file); continue; }
+      if (stat.size > MAX_BYTES) { say(kind.unread ? `${kind.unread}, over 2 MB` : 'file over 2 MB', file); continue; }
       text = readFileSync(full, 'utf8').replace(/\r\n/g, '\n');
     } catch (e) { if (e.code !== 'ENOENT') say('file that could not be opened', file); continue; }
-    if (!reader && ext === '.json') { if (!HOLDS_COLOUR.test(text)) continue; reader = fromJson; }
-    if (!reader) { if (other[1].test(text)) say(other[0], file); continue; }
+    if (!reader) { noReader.set(kind.unread, [...(noReader.get(kind.unread) ?? []), { file, seen: seemsToHoldColour(text) }]); continue; }
     read += 1;
     const at = lineCounter(text);
     const note = {
@@ -211,7 +206,13 @@ export function extract(root, { exclude = [] } = {}) {
   for (const c of classes.filter((x) => !names.has(x.name))) say("colour of Tailwind's own palette, which is not in this folder", `${c.file}:${c.line}`, c.text);
   const list = [...colours.values()].map((c) => ({ hex: c.hex, uses: c.uses.toSorted((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : a.line - b.line)), roles: [...c.roles].sort(), alphas: [...c.alphas].sort() }))
     .toSorted((a, b) => b.uses.length - a.uses.length || (a.hex < b.hex ? -1 : 1));
-  return { read, left, colours: list, groups: group(list), unread: Object.fromEntries(unread) };
+  // Kinds in which a colour was seen come first, each on its line. The others are named together: not seen is no proof.
+  const quietKinds = new Map();
+  for (const [kind, found] of noReader) {
+    const ordered = [...found.filter((f) => f.seen).map((f) => `${f.file} (a colour was seen in it)`), ...found.filter((f) => !f.seen).map((f) => f.file)];
+    if (found.some((f) => f.seen)) unread.set(kind, ordered); else quietKinds.set(kind, ordered);
+  }
+  return { read, left, unopened, colours: list, groups: group(list), unread: Object.fromEntries(unread), noReader: Object.fromEntries(quietKinds) };
 }
 
 /** Colours closer than NEAR, under the most used of them. */
@@ -227,9 +228,11 @@ function group(list) {
 const some = (list, max = SHOWN) => `${list.slice(0, max).join(', ')}${list.length > max ? ` and ${list.length - max} more` : ''}`;
 function print(r) {
   console.log(`Read ${r.read} files that may hold a colour: ${r.colours.length} distinct colours.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
+  if (Object.keys(r.unopened).length) console.log(`Not opened, because such a file styles nothing: ${countsOf(r.unopened)}.`);
   for (const c of r.colours) console.log(`${c.hex}  ${c.uses.length} use(s)  ${c.roles.join(', ') || 'role not clear'}  ${some(c.uses.map((u) => `${u.file}:${u.line}${u.through ? ` (${u.through})` : ''}`))}`);
   for (const g of r.groups) console.log(`SAME INTENT?  ${g.join(', ')}: closer than ${NEAR} in OKLab. Ask which one is meant; do not pick in silence`);
   for (const [what, places] of Object.entries(r.unread)) console.error(`NOT READ  ${what}: ${some(places)}`);
+  if (Object.keys(r.noReader).length) console.error(`NOT READ  no reader for these kinds of file, and no colour was noticed in them, which is no proof: ${kindsLine(Object.entries(r.noReader))}. Leave them out on purpose with --exclude.`);
   if (!r.colours.length) console.error('NOT READ  no colour was found in this folder');
   console.log('A role is read from a name or a property. In code only values in quotes are seen, not a colour that is put together while the program runs. Colours inside pictures are not read, except SVG.');
 }
@@ -243,7 +246,7 @@ function main(argv) {
     const report = extract(root, o);
     print(report);
     if (o.json) writeFileSync(o.json, `${JSON.stringify(report, null, 2)}\n`);
-    return report.colours.length && !Object.keys(report.unread).length ? 0 : 2;
+    return report.colours.length && !Object.keys(report.unread).length && !Object.keys(report.noReader).length ? 0 : 2;
   } catch (e) {
     console.error(`could not measure: ${e.message}`);
     return 2;

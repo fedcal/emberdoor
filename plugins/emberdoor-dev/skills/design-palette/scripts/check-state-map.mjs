@@ -18,6 +18,7 @@ import path from 'node:path';
 import process from 'node:process';
 import { isMain, parseCssColor } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { isTest, leftOut, listFiles, parseOptions, pathMatcher, rootProblem } from '../../find-existing-code/scripts/sources.mjs';
+import { DATA, withNoReader } from './file-kinds.mjs';
 import { blank, FUNCTION, HEX, lineCounter } from './extract-colours.mjs';
 import { toHex } from './palette-color.mjs';
 import { STATE_TOKENS } from './palette-output.mjs';
@@ -58,6 +59,8 @@ export function checkMap(states) {
 }
 
 const word = (state) => state.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/[\s_-]+/g, '[\\s_-]?');
+/** `S.PAID`, `Status.Paid` and `PAID`: a name with a capital before the dot is a list of constants, `styles.paid` is not. */
+const constant = (state) => { const w = word(state); const loud = state.toUpperCase().replace(/[\s-]+/g, '_').replace(/[^\w]/g, ''); return `(?<![\\w$])(?:[A-Z][\\w$]*\\.)+(?:[${state[0].toUpperCase().replace(/[^\w]/g, '_')}]${word(state).slice(1)}|${loud})(?![\\w$(])|(?<![\\w$."'-])${loud}(?![\\w$("'-])`; };
 const inSelector = (state) => new RegExp(`(^|[^a-z0-9])${word(state)}($|[^a-z0-9])`, 'i');
 
 /** Every rule whose selector names a state: its tokens and whether it adds something besides colour. */
@@ -80,7 +83,7 @@ const TOKEN = /var\(\s*(--[\w-]+)|\b(?:text|bg|border|badge|alert|btn|tag|chip|f
 const REACH = { lines: 10, characters: 800 };
 const CONDITION = /(?:v-if|v-else-if|v-show|\*ngIf|\[ngIf\]|\*ngSwitchCase|ngSwitchCase|x-if|x-show)\s*=\s*["'][^"']*$/;
 /** Where the statement, the object or the tag that a state stands in ends: what comes later belongs to another. */
-const keyOf = (text, p) => /^["'`]?\s*:/.test(text.slice(p.to, p.to + 40)) && !/\bcase\s+["'`]?$/.test(text.slice(Math.max(0, p.from - 12), p.from + 1));
+const keyOf = (text, p) => /^\]?\s*:/.test(text.slice(p.to, p.to + 40)) && !/\bcase\s+$/.test(text.slice(Math.max(0, p.from - 12), p.from));
 function endOf(text, p) {
   const isKey = keyOf(text, p);
   const before = text.slice(Math.max(0, p.from - 200), p.from);
@@ -105,7 +108,7 @@ function endOf(text, p) {
 /** A state in quotes or as a key, with the tokens after it on the line, or the one just before when none follows, or those further down in the same statement, object or tag. */
 function fromCode(text, at, states, own) {
   const uses = []; const written = [];
-  const all = states.flatMap((state) => [...text.matchAll(new RegExp(`(["'\`])${word(state)}\\1|(?<![\\w.$-])${word(state)}(?=\\s*:(?!:))`, 'gi'))].map((m) => ({ state, from: m.index, to: m.index + m[0].length }))).sort((a, b) => a.from - b.from);
+  const all = states.flatMap((state) => [...text.matchAll(new RegExp(`(["'\`])${word(state)}\\1|(?<![\\w.$-])${word(state)}(?=\\s*:(?!:))`, 'gi')), ...text.matchAll(new RegExp(constant(state), 'g'))].map((m) => ({ state, from: m.index, to: m.index + m[0].length }))).sort((a, b) => a.from - b.from);
   if (!all.length) return { uses, written };
   const tokens = [...text.matchAll(TOKEN)].map((m) => ({ at: m.index, token: meaningOf(m[1] ?? m[2] ?? m[3], own) })).filter((t) => t.token && !all.some((p) => t.at >= p.from && t.at < p.to));
   const lineOf = (i) => { const from = text.lastIndexOf('\n', i - 1) + 1; const to = text.indexOf('\n', i); return [from, to < 0 ? text.length : to]; };
@@ -146,9 +149,12 @@ export function scan(root, states, { exclude = [] } = {}) {
   unread.push(...closed);
   let read = 0;
   for (const file of files.sort()) {
-    if (!STYLE.test(file) && !CODE.test(file)) continue;
+    const known = STYLE.test(file) || CODE.test(file);
+    const kind = known ? {} : withNoReader(file, DATA);
+    if (kind.quiet) continue;
     const skip = leftOut(file, { drop }) ?? (isTest(file) ? 'test' : null);
     if (skip) { left[skip] = (left[skip] ?? 0) + 1; continue; }
+    if (!known) { unread.push(`${file} (${kind.unread})`); continue; }
     let text;
     try {
       const stat = lstatSync(path.join(root, file));
@@ -214,7 +220,7 @@ function main(argv) {
       const r = scan(path.resolve(o.source), states, o);
       const j = judge(states, r);
       findings.push(...j.findings);
-      doubts = [...j.doubts, ...(r.uses.length ? [] : ['NOT MEASURED  no state of the map was found beside a colour in this folder']), ...(r.unread.length ? [`NOT READ  ${r.unread.join(', ')}`] : [])];
+      doubts = [...j.doubts, ...(r.uses.length ? [] : ['NOT MEASURED  no state of the map was found beside a colour in this folder']), ...(r.unread.length ? [`NOT READ  ${r.unread.slice(0, 8).join(', ')}${r.unread.length > 8 ? ` and ${r.unread.length - 8} more` : ''}. Leave a folder out on purpose with --exclude`] : [])];
       console.log(`Read ${r.read} files, ${r.uses.length} places where a state meets a colour.${Object.keys(r.left).length ? ` Left out: ${Object.entries(r.left).map(([k, n]) => `${n} ${k}`).join(', ')}.` : ''}`);
       console.log('Names are read, the program is not run: a colour chosen in another place than the state is not seen.');
     }

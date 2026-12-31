@@ -98,11 +98,49 @@ describe('the further recipes', () => {
   ]) test(`finding: ${what}`, () => { const r = run('check-layers.mjs', [put('x.css', css), ...flags]); assert.equal(r.code, 1, r.all); assert.match(r.err, why); });
 
   test('twins: a focus ring, a fade of colour and a token set to zero are not findings', () => {
-    const more = '.a:focus-visible{box-shadow:0 0 0 3px #06f}.b{transition:background-color var(--duration-fast) var(--easing-standard)}.c{transition:transform var(--duration-slow) var(--easing-standard)}@media (prefers-reduced-motion: reduce){:root{--duration-slow:0ms}}';
+    const more = ':root{--ring:0 0 0 1px #0003}.d{border:1px solid #111;box-shadow:var(--elevation-raised), var(--ring)}.a:focus-visible{box-shadow:0 0 0 3px #06f}.b{transition:background-color var(--duration-fast) var(--easing-standard)}.c{transition:transform var(--duration-slow) var(--easing-standard)}@media (prefers-reduced-motion: reduce){:root{--duration-slow:0ms}}';
     const r = run('check-layers.mjs', [put('t.css', layered + more)]);
     assert.equal(r.code, 0, r.all);
   });
   test('levels that are not there are not a pass', () => assert.equal(run('check-layers.mjs', [put('e.css', '.a{color:#111}')]).code, 2));
+});
+
+describe('layers and dark first, measured like glass (Q185)', () => {
+  const both = [['layered-elevation', layered, []], ['dark-first', dark, ['--dark-first']]];
+  test('the recipes print the contrast that the check measures, text and edge of a control', () => {
+    for (const [name, css, flags] of both) {
+      const r = run('check-layers.mjs', [put('m.css', css), ...flags]);
+      assert.equal(r.code, 0, r.all);
+      const text = page(`references/recipe-${name}.md`);
+      const ratios = [...r.all.matchAll(/: (\d+\.\d+):1, needs/g)].map((m) => m[1]);
+      assert.ok(ratios.length >= 10 && /needs 3:1 \[WCAG 2\.2 SC 1\.4\.11\]/.test(r.all), r.all);
+      for (const ratio of ratios) assert.ok(text.includes(`${ratio}:1`), `${name} does not print ${ratio}:1`);
+      for (const h of ['## Contrast, measured', '## Limits']) assert.ok(text.includes(h), `${name}: ${h}`);
+    }
+  });
+  for (const [what, add, why] of [
+    ['text of a rule on its own surface', '.card{color:#9a9da3}', /\[default\] \.card: 2\.\d+:1, needs 4\.5:1/],
+    ['text inside a surface, in the dark theme only', '.dialog p{color:#5a5e66}', /\[dark\] \.dialog p: \d\.\d+:1, needs 4\.5:1/],
+    ['a control whose edge is that of a card', 'input{background-color:var(--color-surface-raised);border:1px solid var(--color-border-subtle)}', /\[default\] input: the edge is .*needs 3:1 \[WCAG 2\.2 SC 1\.4\.11\]/],
+    ['a fourth height with a shadow', ':root{--elevation-a:0 0 1px #000;--elevation-b:0 0 1px #000}.a,.b{border:1px solid #000}.a{box-shadow:var(--elevation-a)}.b{box-shadow:var(--elevation-b)}', /4 heights cast a shadow.*Emberdoor's own limit is 3/],
+  ]) test(`finding: ${what}`, () => { const r = run('check-layers.mjs', [put('x.css', layered + add)]); assert.equal(r.code, 1, r.all); assert.match(r.err, why); });
+  test('a button that differs by its fill, and one that is disabled, need no edge', () => {
+    const r = run('check-layers.mjs', [put('b.css', `${layered}.button{background-color:#0b57d0;color:#fff;border:1px solid transparent}input:disabled{border:1px solid var(--color-border-subtle)}`)]);
+    assert.equal(r.code, 1, 'the same blue is too dark for the dark theme');
+    assert.doesNotMatch(r.err, /\[default\] \.button|input/);
+  });
+  test('text with no surface of its own, and a surface that is a picture, are named and not passed', () => {
+    const r = run('check-layers.mjs', [put('u.css', `${layered}.hint{color:#777}.hero{background:linear-gradient(#000,#fff);color:#fff}`)]);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.err, /NOT MEASURED .*\.hint.*no surface/);
+    assert.match(r.err, /NOT MEASURED .*\.hero.*linear-gradient/);
+  });
+  test('a second text token goes on every height', () => {
+    const r = run('check-layers.mjs', [put('t2.css', `${layered}:root{--color-text-muted:#8a8d92}.hint{color:var(--color-text-muted)}`), '--text', '--color-text-default,--color-text-muted']);
+    assert.equal(r.code, 1, r.all);
+    assert.match(r.err, /--color-text-muted on --color-surface-raised/);
+  });
+  test('the other styles say why they are refused, and that these two were asked for', () => assert.match(page('references/refused-styles.md'), /Layered elevation and dark first were named by the maintainer/));
 });
 
 describe('the plain version beside the style asked for', () => {

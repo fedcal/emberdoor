@@ -261,6 +261,27 @@ describe('classes of Tailwind in the adoption measure', () => {
     assert.match(measured({ 'a.php': '<p style="color: #ff0000" class="p-[3px]">x</p>\n' }).all, /colour +0%[\s\S]*spacing +0%/);
     const r = measured({ 'a.css': 'a { color: red }\n', 'b.pug': 'p(style="color: red")\n' });
     assert.equal(r.code, 2, r.all);
-    assert.match(r.all, /NOT READ {2}b\.pug/);
+    assert.match(r.all, /NOT READ {2}Pug: b\.pug/);
+  });
+  test('a style object in a Vue, Angular or Svelte template counts, with its line', () => {
+    for (const [file, text] of [
+      ['A.vue', '<template>\n  <p :style="{ color: \'#f00\', padding: \'13px\' }">x</p>\n</template>\n'],
+      ['a.component.html', '<p\n  [ngStyle]="{ color: \'#f00\', padding: \'13px\' }">x</p>\n'],
+      ['b.component.html', '<p\n  [style.color]="\'#f00\'" [style.padding.px]="13">x</p>\n'],
+      ['A.svelte', '\n<p style:color="#f00" style:padding="13px">x</p>\n'],
+      ['A.astro', '\n<p style={{ color: "#f00", padding: "13px" }}>x</p>\n'],
+    ]) {
+      const r = measured({ [file]: text }, '--list', 'colour');
+      assert.match(r.all, /colour +0% {2}\(0 with a token, 1 written in place\)/, `${file}: ${r.all}`);
+      assert.match(r.all, /spacing +0% {2}\(0 with a token, 1 written in place\)/, file);
+      assert.match(r.all, new RegExp(`${file.replaceAll('.', '\\.')}:2 {2}color`), file);
+    }
+  });
+  test('a language that draws with colours of its own is named, exit 2; data is not', () => {
+    const base = { 'a.css': 'a { color: red }\n', 'a.json': '{}\n', 'a.yaml': 'a: 1\n' };
+    assert.equal(measured(base).code, 0);
+    const r = measured({ ...base, 'A.kt': 'Text(color = Color.Red)\n' });
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.all, /NOT READ {2}Kotlin: A\.kt/);
   });
 });

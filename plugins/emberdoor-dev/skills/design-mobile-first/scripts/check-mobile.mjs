@@ -64,7 +64,7 @@ const isRead = (file, text) => STYLE.has(path.extname(file).toLowerCase()) || MA
 export function checkSource(root, { exclude = [] } = {}) {
   const drop = exclude.map(pathMatcher);
   const { files, closed } = listFiles(root);
-  const r = { findings: [], unsure: [], unread: closed.map((c) => `${c}: could not be opened`), files: 0, fields: 0, topBars: 0, queries: { min: 0, max: 0, both: 0, container: 0 } };
+  const r = { findings: [], unsure: [], unread: closed.map((c) => `${c}: could not be opened`), files: 0, fields: 0, topBars: [], queries: { min: 0, max: 0, both: 0, container: 0 } };
   let cover = false;
   for (const file of files) {
     const ext = path.extname(file).toLowerCase();
@@ -84,7 +84,7 @@ export function checkSource(root, { exclude = [] } = {}) {
   }
   // Without viewport-fit=cover the browser keeps the page clear of a notch by itself, so a bar at the top needs nothing.
   const top = cover ? [] : r.findings.filter((f) => f.side === 'top');
-  return { ...r, findings: r.findings.filter((f) => !top.includes(f)), topBars: top.length };
+  return { ...r, findings: r.findings.filter((f) => !top.includes(f)), topBars: top };
 }
 
 function parseArgs(args) {
@@ -115,7 +115,8 @@ export async function main(args, { log = console.log, error = console.error } = 
     s.unread.forEach((u) => error(`NOT READ  ${u}`));
     const { min, max, both, container } = s.queries;
     log(`source: ${s.files} file(s), ${s.fields} text field(s). Width queries: ${min} from the small side, ${max} from the large side, ${both} between two widths, ${container} on a container.`);
-    if (s.topBars) log(`${s.topBars} bar(s) at the top edge with no safe area: not a finding, because no file here asks for the whole screen with viewport-fit=cover. Look at the page that loads them if it is elsewhere`);
+    if (s.topBars.length) log(`${s.topBars.length} bar(s) at the top edge with no safe area: not a finding, because no file here asks for the whole screen with viewport-fit=cover. Look at the page that loads them if it is elsewhere`);
+    s.topBars.forEach((f) => log(`note  ${f.file}:${f.line}  ${f.text}`));
     if (o['large-first']) log(`This project starts from the large screen: ${o['large-first']}`);
     if (!s.files) error('NOT MEASURED  no stylesheet or template was found');
     let page = 2;

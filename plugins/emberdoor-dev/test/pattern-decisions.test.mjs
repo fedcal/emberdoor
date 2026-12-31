@@ -192,6 +192,16 @@ describe('a choice that is hard to undo is guarded', () => {
     assert.equal(r.code, 2, r.out);
     assert.match(r.out, /not measured/);
   });
+  test('the copies are named, stay until they are used, and drop removes them', () => {
+    const p = prepare(project());
+    assert.match(p.out, /The copies stay in .*emberdoor-rule-.* until record or drop/);
+    const r = run('prove-rule.mjs', ['drop', p.dir]);
+    assert.equal(r.code, 0, r.out);
+    assert.equal(fs.existsSync(p.dir), false);
+    const other = folder({ 'case.json': '{}' });
+    assert.equal(run('prove-rule.mjs', ['drop', other]).code, 2);
+    assert.ok(fs.existsSync(other));
+  });
   test('record takes only a folder that prepare made, and removes that one only', () => {
     const other = folder({ 'case.json': '{}', 'keep.txt': 'x' });
     assert.equal(record(other, { kept: '0', broken: '1' }).code, 2);

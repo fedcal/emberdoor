@@ -42,10 +42,10 @@ function sidewaysFindings(facts) {
   }));
 }
 
-/** The same inside an area that scrolls by itself and fills the window. */
+/** The same inside an area that scrolls by itself: one that fills the window, or a lower one with running text. */
 const innerFindings = (facts) => (facts.inner ?? []).flatMap((area) => {
   const over = `the scrolling area ${clean(area.el, 120)} is ${Math.round(area.scrollWidth)} px wide in a ${facts.viewportWidth} px window`;
-  const excuse = (by) => (by ? `allowed by ${clean(by, 120)}` : null);
+  const excuse = (by) => (by ? `allowed by ${clean(by, 120)}` : area.slides ? 'parts side by side that each fit the window (a carousel)' : null);
   if (!area.wide.length) return [{ kind: 'sideways-scroll', element: clean(area.el, 160), excuse: excuse(area.allowed), detail: `${over}; no single element was found to cause it` }];
   return area.wide.map((w) => ({ kind: 'sideways-scroll', element: clean(w.el, 160), excuse: excuse(w.allowed ?? area.allowed), detail: `${over}; this element reaches ${Math.round(w.right)} px` }));
 });

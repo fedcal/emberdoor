@@ -132,6 +132,14 @@ describe('new code says what it did not reuse', () => {
       assert.equal(check(root, `Found: DatePicker, not used: it has no text field and cannot get one\nNot searched: the inside of the ${ext} files`).code, 0);
     }
   });
+  test('a component exported with no name has the name of its file', () => {
+    const root = repo({ ...start, 'src/DatePicker.jsx': 'export default () => null;\n' });
+    git(root, 'checkout', '-qb', 'work');
+    write(root, { 'src/date-picker-field/index.jsx': 'export default function () { return null; }\n' });
+    const r = check(root, 'Found: nothing');
+    assert.equal(r.code, 1, r.out);
+    assert.match(r.out, /DatePickerField: DatePicker \(src\/DatePicker\.jsx:1\)/);
+  });
   test('a base that does not exist, or a folder with no git, is not a pass', () => {
     assert.equal(run('check-reuse-note.mjs', ['--note', 'note.md', '--base', 'nowhere'], added()).code, 2);
     const root = added(); write(root, { 'note.md': 'x' });
@@ -187,5 +195,68 @@ describe('the index comes from the inventory of the project', () => {
     assert.ok(fs.existsSync(path.join(root, '.emberdoor/inventory/inventory.json')), r.stdout + r.stderr);
     assert.match(ask(root).out, /The list of files is the inventory/);
     assert.equal(ask(root).code, 0);
+  });
+});
+
+describe('what new code repeats is refactored (Q183)', () => {
+  const change = () => {
+    const root = repo({ 'src/labels.js': 'export function prettyDay(value) { return value; }\n' });
+    git(root, 'checkout', '-qb', 'work');
+    write(root, { 'src/page.js': 'export function prettyDayLabel(value) { return value; }\n' });
+    return root;
+  };
+  const check = (root, note) => { const f = path.join(tmp, `note${n += 1}.md`); fs.writeFileSync(f, `Looked for: day\n${note}\n`); return run('check-reuse-note.mjs', ['--note', f, '--base', 'main', '--root', root]); };
+  test('the finding names the place and the three ways to refactor', () => {
+    const r = check(change(), 'Found: nothing');
+    assert.equal(r.code, 1, r.out);
+    for (const re of [/prettyDay \(src\/labels\.js:1\)/, /call prettyDay from src\/page\.js/, /extend it in src\/labels\.js/, /extract the part that is the same/, /in this change/, /follow-up: <where>/]) assert.match(r.out, re);
+    assert.match(r.out, /stops nothing by itself/);
+  });
+  test('a refactor that was carried through is an answer', () => {
+    for (const note of ['Found: src/labels.js:1 prettyDay, refactored: both call formatDay in src/days.js', 'Found: src/labels.js:1 prettyDay, reused: prettyDayLabel only adds the label']) assert.equal(check(change(), note).code, 0, note);
+    assert.equal(check(change(), 'Found: src/labels.js:1 prettyDay, refactored:').code, 1);
+  });
+  test('a refactor that is put off needs its follow-up, with a place', () => {
+    const root = change();
+    for (const why of ['the refactor is out of scope of this task', 'no time in this change, we will do it later', 'to be merged with it in another task']) {
+      const r = check(root, `Found: src/labels.js:1 prettyDay, not used: ${why}`);
+      assert.equal(r.code, 1, why);
+      assert.match(r.out, /puts the refactor off and does not say where it is recorded/);
+      assert.equal(check(root, `Found: src/labels.js:1 prettyDay, not used: ${why}; follow-up: TODO`).code, 1);
+      assert.equal(check(root, `Found: src/labels.js:1 prettyDay, not used: ${why}; follow-up: issue #412`).code, 0);
+    }
+    assert.equal(check(root, 'Found: src/labels.js:1 prettyDay, not used: always Italian, this page follows the reader').code, 0, 'a real difference needs none');
+  });
+  test('the search and the copies end with what to do', () => {
+    const root = repo({ 'src/labels.js': 'export function prettyDay(value) { return value; }\n' });
+    const found = run('find-existing.mjs', ['pretty day', '--root', root]).out;
+    assert.match(found, /Reuse before writing: call it, extend it, or extract the part/);
+    assert.doesNotMatch(run('find-existing.mjs', ['zebra', '--root', root]).out, /Reuse before writing/);
+    const body = 'export function total(rows, rate) {\n  let sum = 0;\n  for (const row of rows) {\n    if (row.kind === "fee") sum += row.price * row.count * (1 + rate);\n    else if (row.kind === "gift") sum -= row.price * 0.5;\n    else sum += row.price * row.count;\n  }\n  const rounded = Math.round(sum * 100) / 100;\n  return rounded < 0 ? 0 : rounded;\n}\n';
+    assert.match(run('find-duplicates.mjs', ['--root', repo({ 'a.js': body, 'b.js': body })]).out, /Refactor the copies that your task touches.*follow-up.*different reasons/);
+  });
+  test('from the second copy on, new or existing, the answer is to share', () => {
+    const c = { name: 'rowsByDay', copies: ['report.py:30', 'export.py:12'], sameReason: true, because: 'both group by day', oneDecision: false };
+    const r = judgeSharing(c);
+    assert.equal(r.answer, 'extract');
+    assert.match(r.reasons.join(' '), /2 places use it/);
+    assert.equal(judgeSharing({ ...c, sameReason: false }).answer, 'leave', 'the one exception');
+  });
+  test('a missing name is asked for, and is no reason to keep the copies', () => {
+    const r = judgeSharing({ name: 'processItemsHelper', copies: ['a.ts:1', 'b.ts:1'], sameReason: true, because: 'both follow the price list' });
+    assert.equal(r.answer, 'ask');
+    assert.match(r.reasons.join(' '), /name in the words of the people who use the product/);
+  });
+  test('the skill and both pages say the same default', () => {
+    const skill = read(path.join(SKILL, 'SKILL.md'));
+    assert.match(skill, /refactor it in the same task/i);
+    assert.match(skill, /from the second copy on/i);
+    assert.match(skill, /change for different reasons are not a duplicate/);
+    const site = path.join(PLUGIN, '..', '..', 'site', 'src', 'content', 'docs');
+    for (const [lang, copy, exception] of [['en', /from the second copy on/i, /change for different reasons are not a duplicate/], ['it', /dalla seconda copia in poi/i, /cambiano per motivi diversi non sono un duplicato/]]) {
+      const text = read(path.join(site, lang, 'how-to', 'look-before-writing.md'));
+      for (const re of [copy, exception, /follow-up: issue #412/]) assert.match(text, re, lang);
+      assert.doesNotMatch(text, /three places|tre punti/, lang);
+    }
   });
 });
