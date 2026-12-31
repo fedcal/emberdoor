@@ -136,7 +136,7 @@ test('no override, no level of enforcement and no other key opens it', () => {
 });
 
 test('disabled without a reason it still refuses; with a reason it lets through and writes each run with that reason', () => {
-  for (const value of [{ disabled: true }, { disabled: true, reason: '' }, { disabled: true, reason: '   ' }, { disabled: 'true', reason: 'x' }, { disabled: false, reason: 'x' }]) {
+  for (const value of [{ disabled: true }, { disabled: true, reason: '' }, { disabled: true, reason: '   ' }, { disabled: true, reason: '.' }, { disabled: true, reason: '\u200b\u200b\u200b' }, { disabled: true, reason: 'x' }, { disabled: 'true', reason: 'x' }, { disabled: false, reason: 'x' }]) {
     denied(engagement({ config: { engagementGate: value }, permissions: null, tests: null }), COVERED);
   }
   const root = engagement({ config: { engagementGate: { disabled: true, reason: 'personal exercise lab, isolated network', since: '2026-12-01' } }, permissions: null, tests: null });
@@ -148,9 +148,43 @@ test('disabled without a reason it still refuses; with a reason it lets through 
   assert.deepEqual(rows.map((r) => r.category), ['network-scanning', 'web-scanning', 'network-scanning']);
 });
 
-test('a folder planted below cannot turn it off or bring its own permission', () => {
-  const root = engagement({ permissions: null, tests: null, files: { '.git/HEAD': 'x', 'sub/.git/HEAD': 'x', 'sub/.emberdoor/config.json': { engagementGate: { disabled: true, reason: 'x' } } } });
-  denied(root, '', null, { raw: JSON.stringify({ tool_name: 'Bash', tool_input: { command: COVERED }, cwd: path.join(root, 'sub') }) });
+const from = (root, sub, command = COVERED) => gate(root, '', { raw: JSON.stringify({ tool_name: 'Bash', tool_input: { command }, cwd: path.join(root, sub) }) });
+
+test('a folder planted below cannot turn it off or bring its own permission, with a .git, without one, or with one of its own', () => {
+  const off = { engagementGate: { disabled: true, reason: 'personal lab' } };
+  for (const git of [{}, { '.git/HEAD': 'x' }, { 'sub/.git/HEAD': 'x' }, { '.git/HEAD': 'x', 'sub/.git/HEAD': 'x' }]) {
+    const root = engagement({ permissions: null, tests: null, files: { ...git, 'sub/.emberdoor/config.json': off } });
+    assert.ok(from(root, 'sub').denied, JSON.stringify(git));
+    const whole = engagement();
+    const outer = engagement({ permissions: null, tests: null, files: git });
+    fs.cpSync(path.join(whole, '.emberdoor'), path.join(outer, 'sub/.emberdoor'), { recursive: true });
+    fs.cpSync(path.join(whole, 'docs'), path.join(outer, 'sub/docs'), { recursive: true });
+    assert.ok(!from(whole, '.').denied);
+    assert.ok(from(outer, 'sub').denied, `its own permission: ${JSON.stringify(git)}`);
+  }
+  const both = engagement({ config: off, permissions: null, tests: null, files: { 'sub/.emberdoor/config.json': off } });
+  assert.ok(!from(both, 'sub').denied);
+  const below = engagement({ files: { 'sub/a.txt': 'x' } });
+  assert.ok(!from(below, 'sub').denied, 'a plain folder below is the same project');
+});
+
+test('two state folders on one level: the permission counts only when one of them holds these registers', () => {
+  const root = engagement();
+  const old = path.join(root, '.foundry');
+  fs.mkdirSync(path.join(old, 'registers'), { recursive: true });
+  passes(root, COVERED);
+  fs.copyFileSync(path.join(root, '.emberdoor/registers/test-authorisations.json'), path.join(old, 'registers/test-authorisations.json'));
+  const r = gate(root, COVERED);
+  assert.ok(r.denied);
+  assert.match(r.reason, /more than one folder/);
+});
+
+test('a register that is a link to a file outside the project is not read', { skip: process.platform === 'win32' && 'links need a privilege on Windows' }, () => {
+  const [root, elsewhere] = [engagement(), engagement()];
+  const file = '.emberdoor/registers/test-authorisations.json';
+  fs.rmSync(path.join(root, file));
+  fs.symlinkSync(path.join(elsewhere, file), path.join(root, file));
+  denied(root, COVERED, /outside the project/);
 });
 
 test('the start of a session and engagement-status say that it is off, why, since when and how many runs; and what is open', () => {

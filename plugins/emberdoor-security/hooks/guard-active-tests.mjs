@@ -31,6 +31,7 @@ import path from 'node:path';
 
 import { findRuns, mayStart } from '../lib/command-runs.mjs';
 import { decideRun } from '../lib/gate-decision.mjs';
+import { governing, outsideLink } from '../lib/governing.mjs';
 import { auditFile, readSwitch } from '../lib/gate-switch.mjs';
 import { GATE_MODULES, loadKernel, readRegister } from '../lib/kernel.mjs';
 import { withoutQuery } from '../lib/program-words.mjs';
@@ -84,16 +85,14 @@ async function main() {
   const kernel = await loadKernel({ modules: GATE_MODULES });
   if (kernel.error) return problem ? 0 : refuse(`it may start an active security test and cannot be read: ${kernel.error}`);
   const cwd = typeof input?.cwd === 'string' && input.cwd ? input.cwd : undefined;
-  const chain = kernel.policyChain(cwd);
+  const { chain, root, folders, problem: twice } = governing(cwd, kernel);
   if (problem) return chain.length ? refuse(`${problem}, and a gate that cannot see what it judges does not let it through`) : 0;
   if (command.length > MAX_COMMAND) return refuse(`it names a program of an active test and is longer than the ${MAX_COMMAND} characters this gate reads`);
   const runs = findRuns(command, { pwsh: input.tool_name === 'PowerShell' }, programs, kernel);
   if (!runs.length) return 0;
 
   const now = new Date();
-  const gate = readSwitch(chain.flatMap((dir) => kernel.stateBases(dir)));
-  // The outermost project keeps the registers: a folder planted below cannot bring its own permission.
-  const root = chain.at(-1);
+  const gate = readSwitch(folders);
   const place = root && { root, base: kernel.stateBase(root) };
   if (gate.disabled) {
     record(kernel, place, input, runs, now, () => ({ engagementGate: 'disabled', reason: gate.reason }));
@@ -101,10 +100,14 @@ async function main() {
   }
   const what = [...new Set(runs.map((r) => `${r.program} (${r.category})`))].join(', ');
   if (!root) return refuse(`${what} needs a written permission, and this folder has no Emberdoor project that could hold one`);
+  // The outermost project keeps the registers: a folder planted below cannot bring its own permission.
+  if (twice) return refuse(`${what} needs a written permission`, [twice]);
+  const linked = ['security-tests', 'test-authorisations'].find((id) => { const { file } = kernel.rowsFile(root, id); return file && outsideLink(file, root); });
+  if (linked) return refuse(`${what} needs a written permission`, [`the register ${linked} is a link to a file outside the project, so nobody who reads the project sees what it says`]);
   const [tests, authorisations] = ['security-tests', 'test-authorisations'].map((id) => readRegister(kernel, id, { root, now }));
   const decided = runs.map((run) => decideRun(run, { tests, authorisations, now, kernel }));
   const reasons = decided.flatMap((d) => d.reasons ?? []);
-  if (reasons.length) return refuse(`${what} is not covered by a written permission`, [...new Set([...(gate.problem ? [gate.problem] : []), ...reasons])]);
+  if (reasons.length) return refuse(`${what} is not covered by a written permission of ${root}`, [...new Set([...(gate.problem ? [gate.problem] : []), ...reasons])]);
   const of = new Map(runs.map((run, i) => [run, decided[i].allowed]));
   record(kernel, place, input, runs, now, (run) => ({ engagementId: of.get(run).authorisation, test: of.get(run).test, authorisedBy: of.get(run).authorisation }));
   return 0;

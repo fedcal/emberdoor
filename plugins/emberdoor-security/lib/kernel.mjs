@@ -37,7 +37,6 @@ export const GATE_MODULES = Object.freeze({
   'shown-command.mjs': ['withoutSecrets', 'shownCommand'],
   'safe-write.mjs': ['safeAppend', 'safeMkdir'],
   'state-folders.mjs': ['stateBases', 'stateBase'],
-  'emberdoor.mjs': ['config', 'policyChain'],
 });
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */

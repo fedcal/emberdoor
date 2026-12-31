@@ -13,7 +13,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const text = (v) => (typeof v === 'string' ? v.trim() : '');
+/** A reason is something a person can read: at least three letters, not a full stop or a character nobody sees. */
+const text = (v) => (typeof v === 'string' && (v.match(/\p{L}/gu) ?? []).length >= 3 ? v.trim() : '');
+const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : 'a day nobody wrote');
 
 export function readSwitch(folders) {
   const said = folders.map((base) => {
@@ -22,9 +24,9 @@ export function readSwitch(folders) {
   if (!said.some((s) => s?.disabled === true)) return { disabled: false, problem: null };
   const missing = said.find((s) => s?.disabled !== true || !text(s.reason));
   if (missing !== undefined || said.some((s) => s === undefined || s === null)) {
-    return { disabled: false, problem: said.some((s) => s?.disabled === true && !text(s.reason)) ? 'engagementGate.disabled has no reason, so the gate stays on' : 'only some of the nested projects turn the gate off, so it stays on' };
+    return { disabled: false, problem: said.some((s) => s?.disabled === true && !text(s.reason)) ? 'engagementGate.disabled has no reason anybody can read, so the gate stays on' : 'only some of the nested projects turn the gate off, so it stays on' };
   }
-  return { disabled: true, reason: text(said[0].reason), since: text(said[0].since) || 'a day nobody wrote', problem: null };
+  return { disabled: true, reason: text(said[0].reason), since: day(said[0].since), problem: null };
 }
 
 export const auditFile = (base) => path.join(base, 'audit', 'actions.jsonl');

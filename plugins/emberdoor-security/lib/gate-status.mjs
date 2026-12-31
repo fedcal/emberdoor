@@ -6,14 +6,15 @@
  * Used at the start of each session and by scripts/engagement-status.mjs. A line of `emberdoor doctor` can print the same.
  */
 import { auditFile, countDisabled, readSwitch } from './gate-switch.mjs';
+import { governing } from './governing.mjs';
 import { readRegister } from './kernel.mjs';
 
 export function gateStatus(cwd, kernel, now = new Date()) {
-  const chain = kernel.policyChain(cwd);
-  const root = chain.at(-1);
+  const { root, folders, problem } = governing(cwd, kernel);
   if (!root) return { lines: [], disabled: false };
-  const gate = readSwitch(chain.flatMap((dir) => kernel.stateBases(dir)));
+  const gate = readSwitch(folders);
   const lines = [];
+  if (problem) lines.push(`engagement gate on, and it refuses every active test: ${problem}`);
   if (gate.problem) lines.push(`engagement gate on: ${gate.problem}`);
   if (gate.disabled) {
     const { runs, unread } = countDisabled(auditFile(kernel.stateBase(root)));
