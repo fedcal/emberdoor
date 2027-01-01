@@ -3,7 +3,7 @@ title: rm-recursive-force
 description: "Blocks rm carrying both a recursive and a force option."
 sidebar:
   order: 3
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Blocks `rm` carrying both a recursive and a force option.

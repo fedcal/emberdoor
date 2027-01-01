@@ -3,7 +3,7 @@ title: git-commit-default-branch
 description: "Asks you before Claude commits on the default branch of the repository, and says how to make a work branch."
 sidebar:
   order: 18
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Asks you before Claude commits on the default branch of the repository, and says how to make a work branch.

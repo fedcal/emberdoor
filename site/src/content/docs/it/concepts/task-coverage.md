@@ -42,7 +42,7 @@ Exit `0` quando ogni catalogo è corretto, `1` quando una voce punta a qualcosa 
 
 <!-- gen:task-coverage:start -->
 
-Output di `node scripts/task-coverage.mjs` (exit 1), generato dai cataloghi in `plugins/*/references/tasks.json`:
+Output di `node scripts/task-coverage.mjs` (exit 0), generato dai cataloghi in `plugins/*/references/tasks.json`:
 
 ```text
 Real-task coverage (ROADMAP §2.2)
@@ -68,12 +68,9 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-ops             no catalogue
   emberdoor-oss             no catalogue
   emberdoor-people          6/6 covered (100%)  R 4/4 · H 2/2
-    ✗ emberdoor-people: task "close-access-of-leavers": its tests mention none of its assets, so nothing shows they exercise them
   emberdoor-platforms       no catalogue
   emberdoor-pmo             no catalogue
   emberdoor-procurement     5/5 covered (100%)  R 2/2 · H 3/3
-    ✗ emberdoor-procurement: task "see-renewals-in-time": its tests mention none of its assets, so nothing shows they exercise them
-    ✗ emberdoor-procurement: task "list-ict-contracts-of-a-financial-entity": its tests mention none of its assets, so nothing shows they exercise them
   emberdoor-quality         no catalogue
   emberdoor-research        no catalogue
   emberdoor-risk            no catalogue
@@ -83,11 +80,8 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-standards       no catalogue
   emberdoor-support         no catalogue
   emberdoor-sustainability  2/2 covered (100%)  R 0/0 · H 2/2
-    ✗ emberdoor-sustainability: task "choose-topics-and-targets": its tests mention none of its assets, so nothing shows they exercise them
   emberdoor-tax             no catalogue
   emberdoor-workflow        no catalogue
-
-A catalogue entry is broken. Fix the pointer; never delete a task to raise the ratio.
 ```
 
 <!-- gen:task-coverage:end -->
