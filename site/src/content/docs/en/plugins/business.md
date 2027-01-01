@@ -418,6 +418,8 @@ Each check exits `0` when it found nothing, `1` when it names something, `2` whe
   asked, figures, objectives, risks, dissent. It names, with the line, a part that is missing, a figure with no source or day, a
   decision with one option and a day that cannot be right. A part with nothing to say holds "None: " and why. The form is ours: no law
   or standard on board reporting was read for it. The pack may be in English or in Italian.
+  It does not open the sources or compare the objectives with your registers. It leaves alone a count below ten, a year, and the words of
+  a dissent; the skill lists the rest.
 
 A decision can also stay closed for a while. Write `lockedUntil: 2027-03-01` in its record, and
 `review-due.mjs --check-locks` exits `1` when another decision replaces it before that day with no `releaseReason:` and no

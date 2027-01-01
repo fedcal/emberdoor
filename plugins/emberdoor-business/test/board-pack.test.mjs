@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fileURLToPath } from 'node:url';
 
+import { MOST, cost, growth } from '../../emberdoor-core/test/growth.mjs';
+import { dayOf, links, placeOf, plain, readHead, readPack, sheetOf, stated, unanswered } from '../lib/board-pack.mjs';
 import { project } from './helpers.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -107,14 +109,14 @@ const files = (text) => ({ 'board/pack.md': text, 'exports/billing.csv': 'a\n1\n
 const run = (text) => project({ files: files(text) }).script('board-pack-lint.mjs', 'board/pack.md');
 const lineOf = (text, part) => text.split(/\r?\n/).findIndex((l) => l.includes(part)) + 1;
 /** The clean pack with one change: exactly one finding, of this rule, at the line that holds `at`. */
-function fault(from, to, rule, at, says = /./) {
+function fault(from, to, rule, at, says = /./, below = 0) {
   const text = CLEAN.replace(from, to);
   assert.notEqual(text, CLEAN, `nothing replaced: ${from}`);
   const r = run(text);
   assert.equal(r.code, 1, JSON.stringify(r));
   assert.deepEqual(r.findings.map((f) => f.rule), [rule], JSON.stringify(r.findings));
   assert.match(r.findings[0].message, says);
-  const where = at === null ? 'board/pack.md ' : `board/pack.md:${lineOf(text, at)} `;
+  const where = at === null ? 'board/pack.md ' : `board/pack.md:${lineOf(text, at) + below} `;
   assert.ok(r.findings[0].message.startsWith(where), `${where}<> ${r.findings[0].message}`);
 }
 
@@ -236,4 +238,126 @@ test('what a person reads: file, line, what to do, and the result last', () => {
   assert.equal(out.status, 1);
   assert.match(out.stdout, /^FOUND {2}entry-lacks: board\/pack\.md:\d+ lacks Reason: write it on its own line under the entry$/m);
   assert.match(out.stdout.trim().split('\n').at(-1), /^result 1: 1 found, 0 not measured\./);
+});
+
+const rules = (text, more = {}) => { const r = project({ files: { ...files(text), ...more } }).script('board-pack-lint.mjs', 'board/pack.md'); return [r.code, r.findings.map((f) => f.rule)]; };
+const change = (from, to) => { const text = CLEAN.replace(from, to); assert.notEqual(text, CLEAN, `nothing replaced: ${from}`); return text; };
+
+test('reading takes time in proportion to the text, whatever it holds', () => {
+  const pack = (line) => `# P\n\n## Figures\n\n- Sales: 12\n  - Source: ${line}\n  - On: 2026-12-31\n`;
+  const all = (text) => { const s = readPack(text); readHead(s); for (const x of s) for (const e of x.entries) for (const p of e.pieces) { links(p.text); dayOf(p.text); plain(p.text); unanswered(p.text); stated(p.text); } };
+  const lines = [['', '](', 'x'], ['', '](<', ''], ['', '](a b', ''], ['[x](', '(', ''], ['', '[a](b', ''], ['', '`', 'x'], ['', '*', 'x'], ['', '<<', ''], ['', '<<a>', ''], ['', '1,1', 'a'], ['', 'mar ', ''], ['a', ' ', 'b'], ['none', '-', '\u2028']];
+  for (const [head, unit, tail] of lines) {
+    const g = growth((t) => all(pack(t)), unit, 60_000, { head, tail });
+    assert.ok(g < MOST, `${JSON.stringify(head + unit)} under a label: ${g.toFixed(0)}`);
+  }
+  for (const [head, unit, tail] of [['a', ' ', 'b'], ['## a', ' ', 'b'], ['## a', '#', 'b'], ['## ', '*', 'x'], ['- a', ' ', 'b'], ['', '```\n', ''], ['', '<!-- ', ''], ['- ', '\u2028', 'x']]) {
+    const g = growth(all, unit, 60_000, { head, tail });
+    assert.ok(g < MOST, `${JSON.stringify(head + unit)}: ${g.toFixed(0)}`);
+  }
+});
+
+test('the four texts that held the lint end at once, and a line or a pack too long is 2', () => {
+  for (const line of [`  - Source: ${']('.repeat(4_500)}`, `  - a${' '.repeat(9_000)}b`, `## a${' '.repeat(9_000)}b`, `  - On: ${'*'.repeat(9_000)}x`]) {
+    const p = project({ files: files(change('  - Source: bank statement of December', line)) });
+    const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts/board-pack-lint.mjs'), 'board/pack.md'], { cwd: p.root, encoding: 'utf8', timeout: 30_000 });
+    assert.equal(r.status, 1, `${line.slice(0, 20)}: ${r.signal ?? r.stdout.slice(0, 300)}`);
+  }
+  const long = run(change('bank statement', 'b'.repeat(10_001)));
+  assert.equal(long.code, 2);
+  assert.match(long.unmeasured[0], /^board\/pack\.md:\d+ has \d+ characters, more than 10000/);
+  assert.equal(run(`${CLEAN}\n${'Some words.\n'.repeat(200_000)}`).code, 2);
+});
+
+test('many figures are looked up without comparing each with all', () => {
+  const many = (n) => `# P\n\n- Meeting: 2027-01-20\n- Last meeting: none\n\n## Figures\n\n${Array.from({ length: n }, (_, i) => `- Sales: ${i * 7 + 3000}`).join('\n')}\n\n## Risks\n\n${Array.from({ length: n }, (_, i) => `We may lose ${i * 7 + 3000}.`).join('\n')}\n`;
+  const work = (n) => { const s = sheetOf(readPack(many(n)).filter((x) => x.part?.sourced).flatMap((x) => x.entries.flatMap((e) => e.pieces)).flatMap((p) => stated(p.text))); return () => { for (let i = 0; i < n; i += 1) assert.ok(s(stated(`lose ${i * 7 + 3000}`)[0])); }; };
+  const [small, large] = [work(500), work(10_000)];
+  assert.ok(cost(large) / cost(small) < MOST);
+});
+
+test('a source outside the project is refused on its text, with the rules of Windows and of the others', () => {
+  const outside = ['/etc/hosts', '../../etc/hosts', '../../../../etc/hosts', '..%2F..%2Fetc/hosts', '%2Fetc%2Fhosts', '\\\\host\\share\\f', '/\\host/share/f', '//host/share/f', '\\etc\\f', 'C:\\f.csv', 'c:/f.csv', 'C:f.csv', '..\\..\\f.csv', 'exports\\..\\..\\..\\f.csv', 'file:///etc/hosts', 'file://host/share/f', '.../f', '.. /.. /f'];
+  for (const target of outside) {
+    for (const link of [`[x](${target})`, `[x](<${target}>)`]) fault('bank statement of December', () => link, 'source-outside', 'Cash in the bank: EUR 180,000', /outside the project/, 1);
+    assert.equal(placeOf(decodeURIComponent(target), 'board'), null, target);
+  }
+});
+
+test('a link on the disk that leads out of the project is refused too', { skip: process.platform === 'win32' }, () => {
+  const p = project({ files: files(change('bank statement of December', '[x](../exports/out.csv)')) });
+  fs.symlinkSync('/etc/hosts', path.join(p.root, 'exports/out.csv'));
+  const r = p.script('board-pack-lint.mjs', 'board/pack.md');
+  assert.deepEqual(r.findings.map((f) => f.rule), ['source-outside']);
+});
+
+test('a good link is found, however it is written', () => {
+  const there = { 'exports/my file.csv': 'a', 'exports/sales(1).csv': 'a', 'board/near.csv': 'a' };
+  for (const link of ['<exports/my file.csv>', 'exports/my file.csv', 'exports/my%20file.csv', 'exports/sales(1).csv', 'exports/sales\\(1\\).csv', '../exports/billing.csv', './near.csv', 'near.csv "the export (new)"', 'exports/billing.csv#total', 'exports\\billing.csv', 'https://example.org/a_(b)?c=1', 'mailto:ada@example.org', '#figures', 'exports']) {
+    assert.deepEqual(rules(change('bank statement of December', () => `[x](${link})`), there), [0, []], link);
+  }
+  for (const link of ['<exports/no file.csv>', 'exports/sales(2).csv', '', 'exports/a%00b.csv']) assert.equal(rules(change('bank statement of December', () => `[x](${link})`), there)[0], 1, link);
+});
+
+test('a label with a word that answers nothing is not answered', () => {
+  for (const said of ['**TBC**', 'TBD.', 'to be decided.', 'To be confirmed with Bo', 'TODO', 'TODO: ask Bo', 'unknown', 'Unknown!', '\u2026', '____', '[name]', '**[name]**', 'n/a', '`tbc`', '?', 'da decidere', '_sconosciuto_', 'non ancora deciso', '[x]()']) {
+    assert.deepEqual(rules(change('- Response: a call every month, and no new discount\n  - Owner: Bo Chen', () => `- Response: a call\n  - **Owner:** ${said}`)), [1, ['entry-lacks']], said);
+  }
+  for (const said of ['Toby Chen', 'Dario Da Re', '[Bo Chen](https://example.org)', 'Unknown Pleasures Ltd', '**Bo Chen**']) assert.deepEqual(rules(change('- Response: a call every month, and no new discount\n  - Owner: Bo Chen', () => `- Response: a call\n  - Owner: ${said}`)), [0, []], said);
+  assert.deepEqual(rules(change('hire; use a contractor; carry on as today', 'hire; TBC')), [1, ['one-option']]);
+  assert.deepEqual(rules(change('The largest customer may leave', 'TBC')), [1, ['entry-says-nothing']]);
+  assert.deepEqual(rules(change('The price went up on 2026-11-01, as decided on 2026-10-21. 412 customers stayed.', '\u2026')), [1, ['entry-says-nothing']]);
+});
+
+test('a figure on a line with no label is read, wherever the line stands', () => {
+  const after = [['  - Proposed by: Ada Rossi', '  - We would lose 35% of sales'], ['hire; use a contractor; carry on as today', '  - We would lose 35% of sales'], ['  - Source: bank statement of December', '  - We lost 35% of sales'],
+    ['  - Source: bank statement of December', '  We lost 35% of sales'], ['  - Owner: Bo Chen', '  - We would lose 35% of sales'], ['  - Owner: Bo Chen', '    We would lose 35% of sales'], ['  - Owner: Bo Chen', '    - 35% of sales'], ['  - Owner: Ada Rossi', '  - and 35% more']];
+  for (const [line, more] of after) assert.deepEqual(rules(change(line, `${line}\n${more}`)), [1, ['figure-without-source']], `${line} / ${more}`);
+  assert.deepEqual(rules(change('Options: hire; use a contractor; carry on as today', 'Options:\n    - hire at EUR 48,000\n    - carry on as today')), [0, []]);
+  assert.deepEqual(rules(change('Paying customers: 412\n', 'Paying customers: 412\n  - up from 380\n')), [0, []]);
+});
+
+test('a figure is read in the title, in a heading, above the title and after "None"', () => {
+  for (const [from, to] of [['# Board pack of Example Ltd', 'Sales grew by 40%.\n\n# Board pack'], ['# Board pack of Example Ltd', '# Board pack: sales up 40%'], ['## Risks', '## Risks: 35% of sales at stake'], ['## Dissent', '## Sales grew by 40%\n\n## Dissent'], ['## Dissent', '## 3.5% growth\n\n## Dissent'], ['- Paying', '### Sales up 40%\n\n- Paying']]) assert.deepEqual(rules(change(from, to)), [1, ['figure-without-source']], to);
+  for (const title of ['Decisions asked', 'Objectives', 'Risks', 'Dissent', 'Since the last meeting']) {
+    const [code, found] = rules(CLEAN.replace(new RegExp(`## ${title}\\n[^#]*`), `## ${title}\n\n- None: sales fell 30%\n\n`));
+    assert.deepEqual([code, found.includes('figure-without-source')], [1, true], title);
+  }
+  for (const title of ['# Board pack no. 12, Q1 2027', '# Board meeting 47 of 20 January 2027', '---\nversion: 12\nlayout: page\n---\n\n# Board pack']) assert.deepEqual(rules(change('# Board pack of Example Ltd', title)), [0, []], title);
+});
+
+test('a month followed by a share or a large number is no day', () => {
+  for (const said of ['In December 35% of customers left.', 'In March 12% left.', 'A dicembre 35% dei clienti se ne va.', 'In March 12 per cent left.', 'In March 12.5% left.', 'In December 12,000 customers left.', 'In December 45 customers left.', 'On 12 March 4500 people came.']) {
+    assert.deepEqual(rules(change('412 customers stayed.', `412 customers stayed. ${said}`)), [1, ['figure-without-source']], said);
+  }
+  assert.deepEqual(rules(change('412 customers stayed.', '412 customers stayed. On March 12, 2027 and 3 April we meet; in December 2026 too.')), [0, []]);
+});
+
+test('a heading in bold is a heading, and a pack with no title has its days', () => {
+  assert.deepEqual(rules(CLEAN.replace(/^## (.*)$/gm, '## **$1**')), [0, []]);
+  assert.deepEqual(rules(CLEAN.replace(/^# .*\n\n/, '')), [0, []]);
+  const under = run(CLEAN.replace(/^## (.*)$/gm, '$1\n-----'));
+  assert.equal(under.code, 2);
+  assert.match(under.unmeasured[0], /"## Figures"/);
+});
+
+test('a comment and a block of code hold no part and no figure, and a row of a table is not under an entry', () => {
+  assert.deepEqual(rules(change('## Dissent', '<!-- sales fell 30%\n\n## Notes -->\n\n```\nlost 77%\n```\n\n## Dissent')), [0, []]);
+  const hidden = run(change(/## Dissent[^]*$/, (t) => `<!--\n${t}-->\n`));
+  assert.deepEqual(hidden.findings.map((f) => f.rule), ['part-missing']);
+  assert.ok(rules(change('EUR 180,000\n', 'EUR 180,000\n  | Lost | 35% |\n'))[1].includes('figure-without-source'));
+  const table = run(change(/- Paying[^#]*/, '| Customers | 412 |\n\n'));
+  assert.ok(table.findings.some((f) => f.rule === 'part-empty' && /table/.test(f.message)));
+});
+
+test('"None" with labels under it is an entry, and a heading for each decision is one too', () => {
+  assert.deepEqual(rules(change('The largest customer may leave', 'None: all is well')), [0, []]);
+  const [code, found] = rules(change(/- The largest customer may leave\n {2}- Response: .*\n/, '- None: all is well\n'));
+  assert.deepEqual([code, found], [1, ['entry-lacks']]);
+  assert.deepEqual(rules(CLEAN.replace('- Hire a second support engineer at EUR 48,000 a year', '### Hire a second support engineer at EUR 48,000 a year\n').replace(/^ {2}- (Options|Why|Expected|Review on: 2027-07|Proposed)/gm, '- $1')), [0, []]);
+});
+
+test('accents written as two characters, and the same day for both meetings', () => {
+  assert.deepEqual(rules(ITALIAN.replace('- Nessuna: non serve decidere nulla', '- Assumere\n  - Opzioni: sì; no\n  - Perché: serve\n  - Risultato atteso: risposte prima\n  - Verifica il: 2027-07-20\n  - Proposta da: Ada').normalize('NFD')), [0, []]);
+  assert.deepEqual(rules(change('Last meeting: 2026-10-21', 'Last meeting: 2027-01-20')), [1, ['day-after-meeting']]);
 });
