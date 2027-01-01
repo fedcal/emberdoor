@@ -80,6 +80,7 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
     const { machine, node, emberdoor } = await look(project, { again: false });
     const refused = whyNot(emberdoor, node);
     // The names are ours and checked: `whyNot` says `elsewhere` only for a plugin of ours.
+    if (refused === 'elsewhere' && emberdoor.former) return { refused: 'elsewhere-former' };
     if (refused === 'elsewhere') return { refused, install: commandOf(installHere(`${emberdoor.plugin}@${emberdoor.marketplace}`)) };
     if (refused) return { refused };
     const result = await start(node.program, [emberdoor.cli, ...args], { cwd, env: { ...machine.env, ...more }, timeoutMs });

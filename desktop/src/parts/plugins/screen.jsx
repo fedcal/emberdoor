@@ -52,7 +52,7 @@ function Commands({ plugin, id }) {
         {turn && line(turn, t(plugin.state === 'on' ? 'plugins.turn.off' : 'plugins.turn.on'))}
         {[PRODUCT.plugin, FORMER.plugin].includes(plugin.name) && <Words>{t('plugins.turn.core')}</Words>}
         {update && line(update, t('plugins.update'))}
-        {plugin.state === 'elsewhere' && <Words quiet>{t('plugins.in-that-folder')}</Words>}
+        {(plugin.state === 'elsewhere' || plugin.foreign) && <Words quiet>{t('plugins.in-that-folder')}</Words>}
         {line(remove, t('plugins.remove'))}
       </Stack>
     </Disclosure>
@@ -132,7 +132,7 @@ function Former({ plugins, current }) {
         <Stack key={`${plugin.name}@${plugin.marketplace}`} space="tight">
           <Words strong>{plugin.name}</Words>
           <Known plugin={plugin} />
-          {plugin.state === 'elsewhere' && <Words quiet>{t('plugins.in-that-folder')}</Words>}
+          {(plugin.state === 'elsewhere' || plugin.foreign) && <Words quiet>{t('plugins.in-that-folder')}</Words>}
           <Command run={commandOf(stepsOf(plugin).remove)}><Run plugin={plugin} step={stepsOf(plugin).remove} id={`plugin-old-remove-${i}`} /></Command>
         </Stack>
       ))}
@@ -141,9 +141,10 @@ function Former({ plugins, current }) {
 }
 
 /** What the last command did, as it said it. */
-function Result({ results }) {
+function Result({ run }) {
   const { t } = useInterface();
-  if (!results) return null;
+  if (!run) return null;
+  const { results, notRun } = run;
   const words = ({ code, reason }) => {
     if (code === 0) return t('plugins.result.ok');
     if (reason === 'timeout') return t('plugins.result.late');
@@ -158,6 +159,7 @@ function Result({ results }) {
           {result.output && <Code>{result.output}</Code>}
         </Stack>
       ))}
+      {notRun.length > 0 && <Stack space="tight"><Words>{t('plugins.result.not-run-rest')}</Words>{notRun.map((command) => <Code key={command} framed>{command}</Code>)}</Stack>}
       <Words>{t('plugins.result.restart')}</Words>
     </Section>
   );
@@ -225,13 +227,14 @@ export default function PluginsScreen() {
   const { t, state } = useInterface();
   const { plugins: found, pluginRun } = state;
   if (!found) return isWorking(state, 'plugins.look') ? <Words quiet>{t('plugins.looking')}</Words> : <LookAgain />;
-  if (found.state !== 'read') return <Unknown found={found} />;
+  // What was run stays in sight also when the list that followed it did not come.
+  if (found.state !== 'read') return <><Result run={pluginRun} /><Unknown found={found} /></>;
   return (
     <>
       {found.unreadable > 0 && <Message tone="warning">{t('plugins.unreadable', { count: found.unreadable })}</Message>}
       <Panels>
         <Panel as="main">
-          <Result results={pluginRun} />
+          <Result run={pluginRun} />
           <OurSection plugins={found.plugins.filter(({ ours }) => ours)} />
           <OtherSection plugins={found.plugins.filter(({ ours }) => !ours)} />
           <Former plugins={found.plugins.filter(({ ours, former }) => ours && former)} current={found.plugins.filter(({ ours, former }) => ours && !former)} />

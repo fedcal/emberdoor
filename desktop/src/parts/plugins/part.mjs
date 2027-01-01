@@ -22,10 +22,10 @@ export default definePart({
   actions: (kit) => ({
     lookForPlugins: () => look(kit, ({ state }) => kit.say(state === 'read' ? 'plugins.looked' : 'plugins.not-looked')),
     /** Asks the computer's side to run one step: it shows the command and asks for a yes before anything. */
-    runPlugin: ({ act, id = null, scope = null }) => kit.act('plugins.run', { project: kit.get().project?.path ?? null, act, id, scope }, ({ ran, results, found }) => {
+    runPlugin: ({ act, id = null, scope = null }) => kit.act('plugins.run', { project: kit.get().project?.path ?? null, act, id, scope }, ({ ran, results, notRun, outcome, found }) => {
       if (!ran) return;
-      kit.change({ plugins: found, pluginRun: results });
-      kit.say(results.every(({ code }) => code === 0) ? 'plugins.ran' : 'plugins.not-ran');
+      kit.change({ plugins: found, pluginRun: { results, notRun } });
+      kit.say({ timeout: 'plugins.still-running', failed: 'plugins.not-ran', cancelled: 'plugins.stopped' }[outcome] ?? 'plugins.ran');
     }, 'plugins.running'),
   }),
 });

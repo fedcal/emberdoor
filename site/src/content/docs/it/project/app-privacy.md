@@ -60,6 +60,9 @@ chiede al plugin installato di controllare il file.
 I controlli eseguono il plugin installato dentro il progetto. Nelle nostre prove con i plugin 0.3.5
 e 0.3.6 non hanno modificato nessun file del progetto.
 
+I comandi che confermi per questo progetto, nella pagina Plugin, li esegue Claude Code, e possono
+fargli modificare le sue impostazioni in quel progetto, nella cartella `.claude`.
+
 ## Programmi del tuo computer
 
 Quando apri una cartella, l'app esegue:

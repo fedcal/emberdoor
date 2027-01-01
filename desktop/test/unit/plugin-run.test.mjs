@@ -8,6 +8,8 @@ import assert from 'node:assert/strict';
 import { createPlugins } from '../../src/computer/plugins.mjs';
 import { whyNot } from '../../src/computer/workbench.mjs';
 import { locateEmberdoor } from '../../src/computer/locate.mjs';
+import { outcomeOf } from '../../src/core/outcome.mjs';
+import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { isOurSource, updateAllSteps } from '../../src/core/plugin-actions.mjs';
 import { readPlugins } from '../../src/core/plugin-list.mjs';
@@ -22,7 +24,7 @@ const FROM_FOLDER = entry(`${FORMER.plugin}@${FORMER.marketplace}`, { scope: 'us
 const OURS = [{ name: PRODUCT.marketplace, source: 'github', repo: new URL(PRODUCT.source).pathname.slice(1) }];
 const said = (stdout, code = 0, reason = null) => ({ stdout, stderr: '', code, reason });
 
-function computer({ list = [entry(CORE), entry(OPS, { version: '0.3.10' })], marketplaces = OURS, yes = true, change = said('{"ok":true}'), folder = HERE } = {}) {
+function computer({ list = [entry(CORE), entry(OPS, { version: '0.3.10' })], marketplaces = OURS, yes = true, change = said('{"ok":true}'), folder = HERE, help = '  --keep-data  Preserve', listing = null } = {}) {
   const started = [];
   const asked = [];
   const machine = {
@@ -31,14 +33,16 @@ function computer({ list = [entry(CORE), entry(OPS, { version: '0.3.10' })], mar
     run: async (file, args, options) => {
       started.push({ file, args, ...options });
       if (args[0] === '--version') return said('2.1.358 (Claude Code)');
-      if (args.join(' ') === 'plugin list --json') return said(JSON.stringify(list));
-      if (args.join(' ') === 'plugin marketplace list --json') return said(JSON.stringify(marketplaces));
+      if (args.includes('--help')) return said(help);
+      // A list or an address can be a function, for what changes while a dialog is open.
+      if (args.join(' ') === 'plugin list --json') return listing ? listing() : said(JSON.stringify(typeof list === 'function' ? list() : list));
+      if (args.join(' ') === 'plugin marketplace list --json') return said(JSON.stringify(typeof marketplaces === 'function' ? marketplaces() : marketplaces));
       return typeof change === 'function' ? change(args) : change;
     },
   };
   const plugins = createPlugins({ describe: async () => machine });
-  const handlers = pluginCommands({ plugins, project: { folder: () => folder, left: () => new AbortController().signal }, askToConfirm: async (dialog) => { asked.push(dialog); return yes; } });
-  const changed = () => started.filter(({ args }) => args[0] === 'plugin' && !args.includes('list'));
+  const handlers = pluginCommands({ plugins, project: { folder: () => folder, left: () => new AbortController().signal }, askToConfirm: async (dialog) => { asked.push(dialog); return typeof yes === 'function' ? yes(asked.length) : yes; } });
+  const changed = () => started.filter(({ args }) => args[0] === 'plugin' && !args.includes('list') && !args.includes('--help'));
   return { asked, changed, run: (request) => handlers['plugins.run']({ project: folder, ...request }) };
 }
 const refused = (promise, code) => assert.rejects(promise, { message: code });
@@ -58,7 +62,7 @@ test('installed only for another folder is not "switched off", and the command i
 
 test('without a yes nothing runs; with one yes exactly the command that was shown runs, and it is never accepted for the person', async () => {
   const no = computer({ yes: false });
-  assert.deepEqual(await no.run({ act: 'update', id: CORE, scope: 'user' }), { ran: false });
+  assert.deepEqual(await no.run({ act: 'update', id: CORE, scope: 'user' }), { ran: false, outcome: 'cancelled' });
   assert.deepEqual([no.asked.length, no.changed().length], [1, 0]);
   const yes = computer();
   const done = await yes.run({ act: 'update', id: CORE, scope: 'user' });
@@ -129,4 +133,87 @@ test('one command at a time, and only for the project that the page shows', asyn
   free();
   await first;
   await refused(run({ project: '/work/another', act: 'update', id: CORE, scope: 'user' }), 'other-project');
+});
+
+// The seven findings of the security review of c7284c284, and the low ones that were repaired.
+
+const MINE = { here: HERE, other: '/work/other' };
+const forOther = (more) => entry(CORE, { scope: 'project', projectPath: MINE.other, ...more });
+
+test('review 1: the installation of another folder is never the one that a command is for', async () => {
+  const both = computer({ list: [forOther(), entry(CORE)] });
+  await refused(both.run({ act: 'remove', id: CORE, scope: 'project' }), 'plugin-step');
+  assert.equal((await both.run({ act: 'remove', id: CORE, scope: 'user' })).ran, true, 'the one for the whole computer is the one of this folder');
+  // Installed only for another folder, and switched on here by the shared settings: on, and still not of this folder.
+  const shared = computer({ list: [forOther({ enabled: true })] });
+  for (const act of ['remove', 'update', 'enable']) await refused(shared.run({ act, id: CORE, scope: 'project' }), 'plugin-step');
+  assert.equal(shared.changed().length, 0);
+});
+
+test('review 2: "update all" asks in groups of at most 18 commands, each listed in full, each with its own yes', async () => {
+  const names = Array.from({ length: 35 }, (_, i) => `${PRODUCT.command}-${String.fromCharCode(97 + (i % 26))}${'x'.repeat(Math.floor(i / 26))}@${PRODUCT.marketplace}`);
+  const all = computer({ list: names.map((id) => entry(id)) });
+  const done = await all.run({ act: 'update-all' });
+  assert.deepEqual(all.asked.map(({ lines }) => lines.length - 1), [18, 18]);
+  assert.deepEqual([all.changed().length, done.results.length, done.notRun], [36, 36, []]);
+  const second = computer({ list: names.map((id) => entry(id)), yes: (n) => n === 1 });
+  const half = await second.run({ act: 'update-all' });
+  assert.deepEqual([second.changed().length, half.results.length, half.notRun.length], [18, 18, 18], 'what was not run is named');
+});
+
+test('review 3 and 5: a time limit, a failure and a "no" are each told apart from done, on the page and in the log', async () => {
+  const of = async (options) => { const data = await computer(options).run({ act: 'update', id: CORE, scope: 'user' }); return [data.outcome ?? null, outcomeOf({ ok: true, data })]; };
+  assert.deepEqual(await of({}), [null, { outcome: 'done', reason: null }]);
+  assert.deepEqual(await of({ yes: false }), ['cancelled', { outcome: 'refused', reason: 'cancelled' }]);
+  assert.deepEqual(await of({ change: said('{}', 1) }), ['failed', { outcome: 'refused', reason: 'failed' }]);
+  assert.deepEqual(await of({ change: said('', null, 'timeout') }), ['timeout', { outcome: 'refused', reason: 'timeout' }]);
+});
+
+test('review 4: after the yes the list and the address are read again, and anything different is refused', async () => {
+  let moved = false;
+  const address = computer({ marketplaces: () => (moved ? [{ name: PRODUCT.marketplace, source: 'github', repo: 'somebody/else' }] : OURS), yes: () => { moved = true; return true; } });
+  await refused(address.run({ act: 'update', id: CORE, scope: 'user' }), 'plugin-source');
+  let gone = false;
+  const list = computer({ list: () => [entry(CORE, { scope: gone ? 'project' : 'user' })], yes: () => { gone = true; return true; } });
+  await refused(list.run({ act: 'update', id: CORE, scope: 'user' }), 'plugin-step');
+  assert.deepEqual([address.changed().length, list.changed().length], [0, 0]);
+});
+
+test('review 7: removing keeps the saved data of the plugin, and where Claude Code cannot keep them the dialog says so', async () => {
+  const keeps = computer();
+  await keeps.run({ act: 'remove', id: CORE, scope: 'user' });
+  assert.deepEqual(keeps.changed()[0].args, ['plugin', 'uninstall', CORE, '--scope', 'user', '--keep-data', '--json']);
+  assert.ok(!keeps.asked[0].lines.some(([key]) => key === 'confirm.plugins.data'));
+  const older = computer({ help: 'Options:\n  -s, --scope <scope>' });
+  await older.run({ act: 'remove', id: CORE, scope: 'user' });
+  assert.deepEqual(older.changed()[0].args, ['plugin', 'uninstall', CORE, '--scope', 'user', '--json']);
+  assert.ok(older.asked[0].lines.some(([key]) => key === 'confirm.plugins.data'));
+});
+
+test('review, low: no reference of our repository, no second entry of a name, and no secret in what is shown', async () => {
+  assert.ok(!isOurSource({ ...OURS[0], ref: 'refs/pull/9/head' }));
+  const twice = computer({ marketplaces: [...OURS, { name: PRODUCT.marketplace, source: 'github', repo: 'somebody/else' }] });
+  await refused(twice.run({ act: 'update', id: CORE, scope: 'user' }), 'plugin-source');
+  const token = `ghp_${'a1B2'.repeat(9)}`;
+  const shown = computer({ change: said(`{"message":"${'x'.repeat(300)} https://maria:secretword@github.com/x ${token}"}`, 1) });
+  const { results: [{ output }] } = await shown.run({ act: 'update', id: CORE, scope: 'user' });
+  assert.ok(output.length > 300, 'the answer is not cut at the length of a name');
+  assert.ok(!output.includes(token) && !output.includes('secretword'), output);
+});
+
+test('review, low: a list of marketplaces that does not come is not "not ours", and the dialog names the project', async () => {
+  const late = computer({ marketplaces: { not: 'a list' } });
+  await refused(late.run({ act: 'update', id: CORE, scope: 'user' }), 'plugin-unchecked');
+  const named = computer({ list: [entry(CORE, { scope: 'project', projectPath: HERE })] });
+  await named.run({ act: 'remove', id: CORE, scope: 'project' });
+  assert.deepEqual(named.asked[0].title, ['confirm.plugins.title.project', { name: 'rooms' }]);
+});
+
+test('review, low: under the old name, installed only elsewhere, no command installs it', async () => {
+  const id = `${FORMER.plugin}@${FORMER.marketplace}`;
+  const files = { isFile: async (f) => ['/a/claude', '/a/node'].includes(f), readJson: async () => null, resolveInside: async (_, f) => f, samePlace: async (a, b) => a === b, isWithin: async () => false };
+  const run = async (file, args) => (args[0] === '--version' ? said(file.endsWith('node') ? 'v24.0.0' : '2.1.358') : said(JSON.stringify([entry(id, { scope: 'project', projectPath: '/work/other', enabled: false })])));
+  const { doctor } = createWorkbench({ env: { PATH: '/a' }, platform: 'linux', home: '/h', files, run });
+  const result = await doctor(HERE);
+  assert.deepEqual([result.reason, result.install], ['elsewhere-former', undefined]);
 });

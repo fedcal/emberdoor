@@ -15,7 +15,7 @@ const RUNNABLE = Object.freeze(['install', 'enable', 'update', 'remove', 'refres
 const SOURCES = [PRODUCT.source, FORMER.source].map((address) => new URL(address).pathname.slice(1).toLowerCase());
 
 export const idOf = ({ name, marketplace }) => `${name}@${marketplace}`;
-export const argsOf = ({ act, id, scope }) => [...VERBS[act], id, ...(scope ? ['--scope', scope] : [])];
+export const argsOf = ({ act, id, scope, keep }) => [...VERBS[act], id, ...(scope ? ['--scope', scope] : []), ...(keep ? ['--keep-data'] : [])];
 export const commandOf = (step) => ['claude', ...argsOf(step)].join(' ');
 /** Installing for this project and for this person only: nothing that the people who share the project would see. */
 export const installHere = (id) => ({ act: 'install', id, scope: 'local', elsewhere: false });
@@ -25,14 +25,14 @@ export const installHere = (id) => ({ act: 'install', id, scope: 'local', elsewh
  * folder: it is only copied, and run there.
  */
 export function stepsOf(plugin) {
-  const { ours, former, state, scope, origin } = plugin;
+  const { ours, former, state, scope, origin, foreign = false } = plugin;
   if (!ours) return {};
   const id = idOf(plugin);
-  const elsewhere = state === 'elsewhere';
+  const elsewhere = state === 'elsewhere' || foreign;
   const step = (act, more) => ({ act, id, scope, elsewhere, ...more });
   const turn = { on: 'disable', off: 'enable' }[state];
   return {
-    ...(elsewhere && !former && { install: installHere(id) }),
+    ...(state === 'elsewhere' && !former && { install: installHere(id) }),
     ...(turn && { turn: step(turn) }),
     ...(!former && origin === 'marketplace' && { update: step('update') }),
     remove: step('remove'),
@@ -53,7 +53,7 @@ const once = (all) => [...new Set(all)];
 const published = (plugins) => plugins.filter(({ ours, origin }) => ours && origin === 'marketplace');
 
 /** Asking each marketplace of ours for what is new: it comes before any update. */
-export const refreshSteps = (plugins) => once(published(plugins).filter(({ state }) => state !== 'elsewhere').map(({ marketplace }) => marketplace))
+export const refreshSteps = (plugins) => once(published(plugins).filter(({ state, foreign }) => state !== 'elsewhere' && !foreign).map(({ marketplace }) => marketplace))
   .map((marketplace) => ({ act: 'refresh', id: marketplace, scope: null, elsewhere: false }));
 
 /** "Update all": the single commands, in this order, and no other. */
@@ -65,6 +65,8 @@ export function updateAllSteps(plugins, inProject) {
 
 /** Whether `claude plugin marketplace list --json` gives this entry an address of ours. */
 export function isOurSource(entry) {
+  // A reference can name what a stranger wrote, such as the one of a pull request in our repository.
+  if (entry?.ref) return false;
   const address = entry?.source === 'github' ? entry.repo : entry?.source === 'git' ? /^(?:https:\/\/github\.com\/|git@github\.com:)(.+?)(?:\.git)?\/?$/i.exec(entry.url ?? '')?.[1] : null;
   return typeof address === 'string' && SOURCES.includes(address.toLowerCase());
 }

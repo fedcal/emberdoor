@@ -59,6 +59,9 @@ Then it asks the installed plugin to check the file.
 The checks run the installed plugin in the project. In our trials with the plugins 0.3.5 and 0.3.6,
 they changed no file in the project.
 
+The commands that you confirm for this project, on the Plugins page, are run by Claude Code, and can
+make it change its settings in that project, in the `.claude` folder.
+
 ## Programs on your computer
 
 When you open a folder, the app runs:

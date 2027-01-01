@@ -106,7 +106,8 @@ function DoctorResult({ doctor, primary }) {
   return (
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
-      {doctor.install && <><Code framed>{doctor.install}</Code><Link id="doctor-plugins-page" onPress={() => session.show('plugins')}>{t('doctor.plugins-page')}</Link></>}
+      {doctor.install && <Code framed>{doctor.install}</Code>}
+      {(doctor.install || doctor.reason === 'elsewhere-former') && <Link id="doctor-plugins-page" onPress={() => session.show('plugins')}>{t('doctor.plugins-page')}</Link>}
       {doctor.setUp && <SetUp kind={doctor.setUp} primary={primary} />}
       {doctor.verdict !== 'not-run' && <Words quiet>{doctor.examined ? t('doctor.examined', { folder: doctor.examined.folder }) : t('doctor.examined.unknown')}</Words>}
       {doctor.at && <Words quiet>{t('doctor.at', { time: when(doctor.at, language, 'hour') })}</Words>}

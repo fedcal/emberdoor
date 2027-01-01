@@ -7,7 +7,7 @@
  */
 import { FORMER, MARKETPLACES, PRODUCT } from './identity.mjs';
 import { commandOf, idOf, refreshSteps, stepsOf } from './plugin-actions.mjs';
-import { chooseInstall, stateOf } from './plugin-state.mjs';
+import { chooseInstall, isElsewhere, stateOf } from './plugin-state.mjs';
 import { compareVersions, isVersion } from './update/version.mjs';
 
 /** What stands in place of a marketplace for a plugin that was not installed from one. */
@@ -81,6 +81,8 @@ function pluginOf(id, installs, isHere, newest) {
     name, marketplace, version, ...family,
     origin: marketplace === null ? NO_MARKETPLACE[place] : isText(chosen.readFromFolder) ? 'folder' : 'marketplace',
     state: stateOf(chosen, isHere),
+    /** The installation is one of another folder, whether it is on here or not: its commands are run there. */
+    ...(isElsewhere(chosen, isHere) && { foreign: true }),
     scope: SCOPES.includes(chosen.scope) ? chosen.scope : null,
     /** On for one project only: whoever is told to leave out what a project brings does not load it. */
     onlyHere: stateOf(chosen, isHere) === 'on' && !installs.some((one) => one.enabled === true && !IN_PROJECT.includes(one.scope)),
@@ -112,7 +114,7 @@ const once = (all) => [...new Set(all)];
 
 /** To look for newer versions of ours and take them, in this order. The earlier name goes away with its marketplace's update. */
 export function updateCommands(plugins) {
-  const here = plugins.filter(({ ours, origin, state }) => ours && origin === 'marketplace' && state !== 'elsewhere');
+  const here = plugins.filter(({ ours, origin, state, foreign }) => ours && origin === 'marketplace' && state !== 'elsewhere' && !foreign);
   return [...refreshSteps(plugins), ...here.map((plugin) => stepsOf(plugin).update).filter(Boolean)].map(commandOf);
 }
 
