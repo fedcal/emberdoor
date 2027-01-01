@@ -3,7 +3,7 @@ title: Changelog
 description: Release history for the Emberdoor marketplace and its plugins, rendered from CHANGELOG.md at build time.
 sidebar:
   order: 3
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -15,7 +15,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
-## [0.4.1] — 2027-01-01
+## [0.4.1] — 2027-01-02
 
 Version 0.4.0 was prepared and not published; what it held is part of this release.
 
@@ -214,6 +214,7 @@ Version 0.4.0 was prepared and not published; what it held is part of this relea
   Thanks to [@Yheo-Nr1](https://github.com/Yheo-Nr1), who proposed a fix for it (#438).
 - A register check no longer answers 'could not measure' for a good value because the machine was busy.
 - `comms-check.mjs` read "December 35%" and "March 12,000" as a day, so it did not compare those figures with the fact sheet. They are now read as figures.
+- The project graph no longer compares a very long Java name with every file of that name once for each of its parts.
 
 ### Security
 

@@ -1,14 +1,14 @@
 {
   "version": "0.4.1",
-  "releaseDate": "2027-01-01",
+  "releaseDate": "2027-01-02",
   "preRelease": true,
   "roadmap": {
-    "ticked": 457,
+    "ticked": 456,
     "total": 1175,
     "revised": "2026-12-31"
   },
   "tests": {
-    "passed": 12395,
+    "passed": 12383,
     "failed": 0,
     "date": "2027-01-01",
     "platform": "macOS",

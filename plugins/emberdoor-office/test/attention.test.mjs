@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { askedNow, attention, budgetNotices, isQuiet, readHours } from '../lib/attention.mjs';
+import { cost } from '../../emberdoor-core/test/growth.mjs';
 import { askedCount, dataFolderOf, noticeSettings } from '../lib/cli.mjs';
 import { notifierOf, tell, watchRecord } from '../lib/notify.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
@@ -158,18 +159,28 @@ test('the quick count for the status line is the count of the whole office, what
   assert.ok(counts.size >= 3, 'the samples are not all alike');
 });
 
-test('a full record is counted in a small part of the time that the whole office takes, also when one session fills it', (t) => {
+test('a full record is counted without reading all its lines, as the whole office does, also when one session fills it', (t) => {
   const FULL = 19_000;
   const calls = (from) => Array.from({ length: FULL }, (_, i) => line(from + i / 10, i % 2 ? 'PostToolUse' : 'PreToolUse', { project: '0123456789abcdef', tool_name: 'Bash', tool_use_id: `toolu_${i >> 1}` }));
   const question = (seconds) => line(seconds, 'PermissionRequest', { tool_name: 'Bash', waiting_for: 'permission' });
   const now = START + 1_905_000;
-  const best = (work, count) => Math.min(...[1, 2, 3].map(() => { const began = performance.now(); assert.equal(work(), count); return performance.now() - began; }));
+  /** How many lines `work` parses. Its time does not repeat: the same count took from 7 to 52 ms on the Linux runners. */
+  const parsed = (work, count) => {
+    const { parse } = JSON;
+    let lines = 0;
+    JSON.parse = (...given) => { lines += 1; return parse(...given); };
+    try { assert.equal(work(), count); } finally { JSON.parse = parse; }
+    return lines;
+  };
   for (const [name, events, count] of [['asked last', [...calls(0), question(1901)], 1], ['asked first, then at work', [question(0), ...calls(1)], 0]]) {
     const data = dataFolder(t);
     fs.writeFileSync(path.join(data, 'events.jsonl'), events.map((e) => `${JSON.stringify(e)}\n`).join(''));
-    const slow = best(() => askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now), count);
-    const quick = best(() => askedCount({ data, now }), count);
-    t.diagnostic(`${process.platform}: ${name}, ${events.length} events: whole office ${slow.toFixed(0)} ms, quick count ${quick.toFixed(0)} ms`);
-    assert.ok(quick < slow / 5, `${name}: ${quick} ms against ${slow} ms`);
+    const whole = () => askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now);
+    assert.equal(parsed(whole, count), events.length, name);
+    const quick = parsed(() => askedCount({ data, now }), count);
+    assert.ok(quick <= 3, `${name}: ${quick} of ${events.length} lines are parsed`);
+    const [all, one] = [cost(whole), cost(() => askedCount({ data, now }))];
+    t.diagnostic(`${name}: a part of ${(one / all).toFixed(3)} of the processor time`);
+    assert.ok(one < all / 4, `${name}: ${one} ms against ${all} ms`);
   }
 });
