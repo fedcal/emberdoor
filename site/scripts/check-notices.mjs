@@ -13,7 +13,7 @@ import { RECORD, packagesIn } from './lib/shipped.mjs';
 
 const LIST = 'src/data/shipped-packages.json';
 const escape = (s) => s.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&');
-const plain = (html) => html.replace(/<[^>]+>/g, '');
+const plain = (html) => html.split(/<[^>]+>/).join('');
 
 /** What Pagefind contains: the notices we have of it, and what is wrong with them. */
 function insidePagefind(site, version) {

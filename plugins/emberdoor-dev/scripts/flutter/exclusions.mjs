@@ -95,7 +95,7 @@ export function globRegExp(glob) {
     else if (c === ',') out += text.lastIndexOf('{', i) > text.lastIndexOf('}', i) ? '|' : ',';
     else if (c === '[') { const end = text.indexOf(']', i + 2); if (end < 0) return null; out += `[${text.slice(i + 1, end).replace(/^!/, '^').replaceAll('\\', '\\\\')}]`; i = end; }
     else if (c === '\\') { i += 1; out += (text[i] ?? '').replace(/[^\w\s]/g, '\\$&'); }
-    else out += c.replace(/[.+^$()|\]]/g, '\\$&');
+    else out += c.replace(/[.+^$()|\]\\]/g, '\\$&');
   }
   try { return new RegExp(`^(?:${out})$`); } catch { return null; }
 }

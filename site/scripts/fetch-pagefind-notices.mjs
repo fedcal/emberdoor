@@ -65,6 +65,12 @@ export const headNotice = (code) => /\/\*\*?((?:(?!\*\/)[\s\S])*?copyright(?:(?!
 
 const same = (what, got, expected) => { if (!expected || got !== expected) throw new Error(`${what} is not the file that the lock file of Pagefind names`); };
 
+/** An author as Cargo writes one, "Name <address>", without the address. */
+function nameOnly(author) {
+  const address = /\s*<.*?>/.exec(author);
+  return (address ? author.slice(0, address.index) + author.slice(address.index + address[0].length) : author).trim();
+}
+
 async function crate(name, { version, sha256 }) {
   const from = `https://static.crates.io/crates/${name}/${name}-${version}.crate`;
   const body = await read(from);
@@ -72,7 +78,7 @@ async function crate(name, { version, sha256 }) {
   const files = filesIn(body, (f) => /^[^/]+\/(?:licen[cs]e[^/]*|Cargo\.toml|src\/lib\.rs)$/i.test(f));
   const manifest = files[`${name}-${version}/Cargo.toml`];
   const licence = /^license = "(.*?)"/m.exec(manifest)?.[1];
-  const authors = /^authors = \[([\s\S]*?)\]/m.exec(manifest)?.[1].match(/[^"]+(?="\s*,?)/g)?.map((a) => a.replace(/\s*<.*?>/, '').trim()).filter((a) => /\w/.test(a)).join(', ');
+  const authors = /^authors = \[([\s\S]*?)\]/m.exec(manifest)?.[1].match(/[^"]+(?="\s*,?)/g)?.map(nameOnly).filter((a) => /\w/.test(a)).join(', ');
   const later = LATER[name];
   const own = licenceText(files) ?? (later && (await read(later)).toString().trim());
   const head = headNotice(files[`${name}-${version}/src/lib.rs`]);

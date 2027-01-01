@@ -137,8 +137,11 @@ async function picture(client, sessionId, size, facts, file) {
   return { file, cut: height > MAX_PICTURE_HEIGHT };
 }
 
+/** A value as JavaScript that gives the same value, with no character that could end a script or a line. */
+const asCode = (value) => (JSON.stringify(value) ?? 'undefined').replace(/[<>/\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
+
 /** What the browser is given: the text of one function, with the only helper it may call beside it. */
-export const sentToPage = (fn, argument) => `(() => { ${nameOf.toString()}\nreturn (${fn.toString()})(${JSON.stringify(argument)}); })()`;
+export const sentToPage = (fn, argument) => `(() => { ${nameOf.toString()}\nreturn (${fn.toString()})(${asCode(argument)}); })()`;
 
 /**
  * Opens the page at one size in a session of its own, waits for quiet, and gives it to `work`. Everything that needs

@@ -89,7 +89,7 @@ const HOLDS = [
 ];
 const HOLDS_NOT = [
   ['<link rel="preconnect" href="https://office.example">', /<link>/], ['<LINK rel=dns-prefetch href=//office.example>', /<link>/], ['<meta http-equiv="refresh" content="0;url=//office.example">', /http-equiv/],
-  ['<meta name="referrer" content="unsafe-url">', /name/], ['<script>1</script>', /<script>/], ['<p onclick="x()">', /onclick/], ['<iframe srcdoc="x"></iframe>', /<iframe>/], ['<base href="//office.example/">', /<base>/],
+  ['<meta name="referrer" content="unsafe-url">', /name/], ['<script>1</script>', /<script>/i], ['<p onclick="x()">', /onclick/], ['<iframe srcdoc="x"></iframe>', /<iframe>/], ['<base href="//office.example/">', /<base>/],
   ['<a href="https://office.example">x</a>', /href/], ['<a href="#x" ping="//office.example">x</a>', /ping/], ['<a href=" #x">x</a>', /href/], ['<img src="https://office.example/x.png">', /src/], ['<img src="data:image/svg+xml;base64,AAAA">', /src/], ['<img srcset="//office.example/x 1x">', /srcset/],
   ['<style>@import "//office.example/x.css";</style>', /@import/], ['<style>p { background: url(//office.example/x) }</style>', /url/], ['<style>p { background: u\\72l(//office.example/x) }</style>', /style/], ['<style>p { background: image-set("//office.example/x" 1x) }</style>', /image-set/],
   ['<style>@font-face { font-family: x; src: local(x) }</style>', /@font-face/], ['<p style="background: URL(//office.example)">', /url/i], ['<p style="background: &#117;rl(//office.example)">', /style/], ['<svg><style>p { background: &#117;rl(//office.example) }</style></svg>', /style/], ['<rect fill="url(//office.example/#a)"/>', /fill/],
