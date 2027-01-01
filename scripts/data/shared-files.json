@@ -28,6 +28,7 @@
     "plugins/emberdoor-security/lib/kernel.mjs": "also looks for the kernel on PATH",
     "plugins/emberdoor-core/lib/inventory/names.mjs": "names that may leave a scanned file",
     "plugins/emberdoor-core/lib/parse/csv.mjs": "the strict CSV parser of the registers",
+    "plugins/emberdoor-core/skills/analyse-task/scripts/check.mjs": "is the analysis of a task whole",
     "plugins/emberdoor-core/lib/scan/contracts.mjs": "review.v1 and check-result.v1 from a scan",
     "plugins/emberdoor-delivery/lib/check.mjs": "the checks of a delivery run",
     "plugins/emberdoor-dev/scripts/angular/check.mjs": "the checks of the angular stack",
