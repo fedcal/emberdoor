@@ -46,8 +46,8 @@ Each figure is read from the repository when this page is made.
 
 | Fact | Value | Date | Source |
 | --- | --- | --- | --- |
-| Latest version of the framework | 0.4.1, before 1.0 | 1 January 2027 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
-| Licence | Apache-2.0 | 1 January 2027 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
+| Latest version of the framework | 0.4.1, before 1.0 | 2 January 2027 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
+| Licence | Apache-2.0 | 2 January 2027 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugins | 35 | 1 January 2027 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Checks on what the agent does | 26 | 1 January 2027 | [list of the checks](/en/reference/gates/) |
 | Automatic tests | 12382 passed, 0 failed, on macOS | 1 January 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
