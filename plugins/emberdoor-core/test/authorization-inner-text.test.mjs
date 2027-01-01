@@ -164,3 +164,23 @@ test('the length of a command is asked first, and the look for names has a budge
   try { assert.deepEqual(wholeNames(`${open}\nn"m"ap a`, programs, { asTyped: true }).names, ['nmap']); } finally { stopBudget(); }
   assert.ok(stepsUsed() < 12_000_000 * 2);
 });
+
+test('a `case` is known behind every word that a command can follow', () => {
+  const CASE = 'case a in a) ls;; esac';
+  for (const text of [`{ ${CASE}; }; ${RUN}`, `! ${CASE}; ${RUN}`, `time ${CASE}; ${RUN}`, `if ${CASE}; then ${RUN}; fi`, `if a; then ls; elif ${CASE}; then ${RUN}; fi`, `while ${CASE}; do ${RUN}; done`, `until ${CASE}; do ${RUN}; done`]) assert.ok(runs(`echo "$(${text})"`).length, text);
+  for (const command of ['echo "$(showcase nmap) a"', "echo \"$(ls; printf 'just in case nmap')\""]) assert.deepEqual(runs(command), [], command);
+});
+
+test('signs that stand apart only in one reading are read by their place', () => {
+  // A line that goes on with no word begun: the sign behind it begins a comment.
+  assert.deepEqual(runs(`ls \\\n# before: ${RUN}; ${RUN}`), []);
+  // A pattern of zsh: the sign in it begins none, and the `)` of a later `case` is not its end.
+  assert.equal(runs(`ls @(#a|b); ${RUN}\ncase a in a) ls;; esac`).length, 1);
+  // Backticks between quotes take the backslash from a quote inside them.
+  for (const text of [`bash -c \\"${RUN}\\"`, `echo \\"a # b\\"; ${RUN}`, `echo \\"it's\\"; ${RUN}`]) assert.deepEqual(runs(`echo "\`${text}\`"`).map((r) => [r.targets, r.problem]), [[['192.0.2.5'], null]], text);
+  assert.deepEqual(runs(`echo "\`echo \\"a; ${RUN}\\"\`"`), []);
+  // Where the text cannot be followed to its end, a wait in any reading of it counts.
+  assert.match(runs(`( # sleep 5; \n${RUN}`)[0].problem, /the command waits/);
+  // A list that is not closed is one word, however often it is read.
+  assert.ok(runs(`{echo,$(ls) a; ${RUN}`).length);
+});

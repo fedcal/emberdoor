@@ -54,3 +54,25 @@ test('ordinary options are read, and the target stays the only one', () => {
 test('nmap scripts outside a short list of harmless ones are refused: they do more than look at the network', () => {
   for (const s of ['brute', 'ssl-cert,exploit', 'http-shellshock', 'vuln', 'all', '"default or intrusive"', '+ssl-cert', 'safe', './mine.nse', 'http-*']) refused(`nmap --script ${s} 192.0.2.5`, /script|shell puts/);
 });
+
+test('the text for a shell is found behind options written in one group', () => {
+  const RUN = 'nmap 192.0.2.5';
+  for (const options of ['-ceuo pipefail', '-ceo pipefail', '-co pipefail', '-cO extglob', '-oc pipefail', '-oec pipefail', '-coo pipefail errexit', '-euo pipefail -c', '-c -o pipefail', '-c -oO pipefail extglob', '-ce', '-login -c', '-noprofile -norc -c', '-posix -o pipefail -c', '-login -euo pipefail -c', String.raw`-n \+n -c`]) {
+    for (const way of [(t) => t, (t) => `sudo ${t}`, (t) => `docker run --rm kali ${t}`, (t) => `ssh lab "${t}"`]) reads(way(`bash ${options} '${RUN}'`), ['192.0.2.5']);
+    assert.deepEqual(runs(`bash ${options} 'ls nmap'`), [], options);
+  }
+  // The word behind the group is its value, and no script: the shell reads its input. Behind a whole word, as `-login`, it is the script.
+  reads(`echo '${RUN}' | bash -oeu pipefail`, ['192.0.2.5']);
+  assert.deepEqual(runs(`echo '${RUN}' | bash -login run.sh`), []);
+  // An option is the value of none.
+  assert.ok(runs(`bash -o -c '${RUN}'`).length);
+  for (const shell of ['zsh -ceuo pipefail', 'zsh -c -oexec', 'ksh -c +onoexec']) reads(`${shell} '${RUN}'`, ['192.0.2.5']);
+  for (const command of ['bash -euo pipefail scripts/nmap-notes.sh', 'bash -oeu pipefail run.sh nmap', 'bash -login run.sh nmap', String.raw`bash -n \-c 'nmap 192.0.2.5'`]) assert.deepEqual(runs(command), [], command);
+});
+
+test('an option that takes no word, or one that holds the text itself, hides no program', () => {
+  for (const command of ['watch -d nmap 192.0.2.5', 'watch -n 5 -d nmap 192.0.2.5', 'watch -d=cumulative nmap 192.0.2.5', "watch -dt 'nmap 192.0.2.5'"]) refused(command, /it starts later or again/);
+  for (const command of ["env -S'nmap 192.0.2.5'", "env -S 'nmap 192.0.2.5'", 'env -vS"nmap 192.0.2.5"', "env '-Snmap 192.0.2.5'", "env -i -S'A=1 nmap 192.0.2.5'", "env -S'nmap' 192.0.2.5", "env --split-string='nmap 192.0.2.5'", "env --split-string 'nmap 192.0.2.5'", "env --split='nmap 192.0.2.5'"]) reads(command, ['192.0.2.5']);
+  // For env and sudo a word with `=` in it is a value, also with a command in it.
+  for (const command of ["env -S'ls nmap'", 'env -u S ls nmap', "env 'A=1; nmap 192.0.2.5'", "sudo 'A=1; nmap 192.0.2.5'"]) assert.deepEqual(runs(command), [], command);
+});
