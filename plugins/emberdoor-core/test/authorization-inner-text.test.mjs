@@ -78,7 +78,7 @@ test('a comment is still one behind such a word, and its end is where the shell 
   const texts = ['echo ${x:-(a)} # NOTE', 'echo "${x:-"}"}" # NOTE', 'echo a\\\\ # NOTE', 'echo `ls #a` # NOTE', '(ls)# NOTE', 'ls; \\\n# NOTE', 'case $x in a)# NOTE\nls;; esac', 'ls `# NOTE` -l'].map((t) => t.replace('NOTE', `it's "${RUN}`));
   for (const text of texts) for (const way of [text, `bash -c ${quoted(text)}`, `ssh lab <<'END'\n${text}\nEND`]) assert.deepEqual(runs(way), [], way);
   // In a default between quotes the shells do not agree on an apostrophe: both readings are asked.
-  for (const text of [`echo "\${x#' #'}" #'\n${RUN}`, `echo "\${x:-'}" # '}"; ${RUN}`]) for (const way of [text, `bash -c ${quoted(text)}`]) assert.ok(runs(way).length, way);
+  for (const text of [`echo "\${x#' #'}" #'\n${RUN}`, `echo "\${x:-'}" # '}"; ${RUN}`, `echo \`echo "\${x:-'}" # '}"; ${RUN}\``]) for (const way of [text, `bash -c ${quoted(text)}`]) assert.ok(runs(way).length, way);
 });
 
 test('a shell with another grammar is read with it, and as the text stands', () => {
@@ -99,7 +99,7 @@ test('an option is the one the shell receives, and a text may begin with a value
 
 test('many heredocs: past a number of them the rest is read as commands', () => {
   const many = 'cat <<E\nE\n'.repeat(7_700);
-  for (const command of [`${many}${RUN}`, `${many}bash <<E\n${RUN}\nE`, `bash <<'END'\n${many}bash <<E\n${RUN}\nE\nEND`]) assert.ok(runs(command).length);
+  for (const command of [`${many}${RUN}`, `${many}bash <<E\n${RUN}\nE`, `bash <<'END'\n${many}bash <<E\n${RUN}\nE\nEND`, `bash <<'END'\n${many}echo a\u00a0#b; ${RUN}\nEND`]) assert.ok(runs(command).length);
 });
 
 test('a program that only renews its own files needs no permission, unless it is given a system', () => {
