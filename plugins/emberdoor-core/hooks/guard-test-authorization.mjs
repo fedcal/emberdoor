@@ -29,6 +29,7 @@
  *  - Not seen: a renamed program, a make target, a script file that the same command does not write, a wrapper that is not in the closed
  *    list of lib/test-authorization/starters.mjs, the arguments a project gives to its own program, a name put together from
  *    pieces, an image or a service under another name, and a general program such as curl or nc.
+ *  - A text for another system (ssh) is read as a POSIX shell reads it, whatever shell answers there.
  *  - The hours are judged when the command is given. A run after `sleep`, `at`, `watch` or a timer is refused; another way to wait
  *    (`read -t`, `wait`, a slow command before it) is not seen. A long run, or one left in the background, can go on after them.
  *  - A program that follows a redirection may ask another system: options that switch it on are refused, a default is not known.

@@ -253,6 +253,8 @@ It is a seatbelt. It does not see:
 - a wrapper that is not in its list, and the words a project hands to its own program, such as `cargo run -- nmap …`;
 - a program started by code in a language it does not read, or through a library of one it does;
 - a program started from inside another one that has a shell of its own, such as `psql` or `less`, or in a new terminal window;
+- a difference between shells: a text for another system, as in `ssh host "…"`, is read as `sh` reads it, also when Windows or `fish`
+  answers there;
 - a general program such as `curl`, and what you type outside Claude Code;
 - the end of a run: the hours are judged when the command is given, and a long run, or one that waits in a way the gate does not know, can go
   on after them;
