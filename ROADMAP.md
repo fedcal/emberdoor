@@ -2171,11 +2171,11 @@ not ready when a release is cut leaves that release; the release does not wait f
 | `0.4.0` or later | mobile checks (M51 to M54), a new plugin | the branch is finished, tested as a whole and reviewed | it goes to the next patch |
 | `0.4.0` or later | the rest of M69 | the five answers of its spike are recorded as facts, observed on the real runtime | M69 stays open; nothing else waits for it |
 | `0.4.0` | issues #297 and #268: whether a failed run, or a run with no test, refuses a completion by default | the precision of that refusal is measured, and then the maintainer decides | the default stays as it is, and the issues go to the next patch |
-| `0.4.1` or later | M95, first part: the write gate on every configuration layer, the hook registry, the failure policy and the idle deadline | the work is joined to a released `0.4.0` and reviewed | it goes to the next patch |
+| `0.4.1` or later | M95, first part: the write gate on every configuration layer, the hook registry, the failure policy and the idle deadline | the work is joined to the content of `0.4.0` and reviewed | it goes to the next patch |
 | after that part | M95, second part: the layers, the locks and `config show --origin` | the first part is released (D34 puts the write gate first) | no layer ships |
 | after M30 | M62 | a pack format in which a control carries `checkedOn` | M62 stays open |
 
-- **What `0.4.0` carries, as cut on 2026-12-31.** The support, sales and marketing checks (M24 to M27, M128 to M130); the tax packs,
+- **What `0.4.0` was to carry, as cut on 2026-12-31.** `0.4.0` was not published; its content is in `0.4.1`. The support, sales and marketing checks (M24 to M27, M128 to M130); the tax packs,
   books checks and cross-border facts (M19 to M23, M122, M123); the spend ceilings, post and video checks and timings (M84, M85,
   M179, M181, M183); the stack packs and `emberdoor-mobile` (M45, M47 to M54); and issue #419. The lines of the table that are not
   in this list leave `0.4.0` for a later patch; the rewrite of every `emberdoor-core` range to `^0.4.0`, in the table
@@ -5774,7 +5774,7 @@ to its section in this file and copies its exit-criteria checkboxes. No due date
 it, and `App preview 1`), made and dated by the coordinator, outside this file and outside the sync. A target date lives there and is reviewed at each release.
 **Revision 2r.** Their titles and contents follow §5.1.1. `Release 0.3.10` was titled "Configuration for teams, site direction and support dates", which M95 would have
 carried; its title becomes `Release 0.3.10 — Corrections to the core and dependency updates`. That of `0.4.0` becomes
-`Release 0.4.0 — Stack packs, standards and version ranges`. A milestone for `0.4.1`, which takes the open issues of M95, is made when `0.4.0` is out.
+`Release 0.4.0 — Stack packs, standards and version ranges`. A milestone for the next patch, which takes the open issues of M95, is made when `0.4.1` is out.
 
 **Revision 2i (D96).** The sync workflow's ceiling is 300 writes per run; it was 60. The script's
 own default stays 25, and a dry run prints its write count before anything is applied. The

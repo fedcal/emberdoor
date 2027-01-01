@@ -93,9 +93,10 @@ describe('market watch', () => {
     assert.equal(await readPage(at('/short'), { maxBytes: 4000 }), '# Città\n');
     await assert.rejects(readPage(at('/announced'), { maxBytes: 4000 }), /over 4000 bytes/);
     await assert.rejects(readPage(at('/endless'), { maxBytes: 4000 }), /over 4000 bytes/);
-    // The other end learns of the cancel when the system tells it, which takes longer on some. Without one it
-    // never closes, and the test ends at its limit.
-    await closed;
+    // The other end learns of the cancel when the system tells it, which takes longer on some. Without one the
+    // reader's own limit of 30 seconds closes the page too, so the wait ends well before that.
+    const inTime = await Promise.race([closed.then(() => true), new Promise((ok) => { setTimeout(ok, 10_000, false).unref(); })]);
+    assert.ok(inTime, 'the reading was cancelled');
     const stopped = sent;
     await new Promise((ok) => { setTimeout(ok, 50); });
     assert.equal(sent, stopped, 'the reading was cancelled');
