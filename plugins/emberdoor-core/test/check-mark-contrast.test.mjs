@@ -106,7 +106,6 @@ test('a background that was not measured is 2, never allowed', () => {
 
 test('the kit of this repository: every flat ink passes, and every picture is measured', () => {
   const r = spawnSync(process.execPath, [SCRIPT], { encoding: 'utf8' });
-  assert.match(r.stdout, /, 0 not measured\.$/m);
-  // The lit side of the ball on the light tile is under 3:1 in the approved drawing (M179, box still open).
-  assert.deepEqual(r.stdout.split('\n').filter((l) => l.startsWith('TOO LOW') && !l.includes('su-chiaro, ball, on its tile')), []);
+  assert.equal(r.status, 0, r.stdout + r.stderr);
+  assert.match(r.stdout, /: 0 under 3:1, 0 not measured\.$/m);
 });
