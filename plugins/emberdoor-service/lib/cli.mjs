@@ -30,6 +30,6 @@ export function rootOf({ root }) {
 }
 
 export const codeOf = ({ findings, unmeasured }) => (unmeasured.length ? 2 : findings.length ? 1 : 0);
-/** One line, with what redraws or hides written out: the rule of every report (AUTHORING.md 1.9). */
+/** One line, with what redraws or hides written out: the rule of every report. */
 export const plain = (v) => visibleLine(v);
 export const findingLine = (f) => `${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`;
