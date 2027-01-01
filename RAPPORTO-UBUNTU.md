@@ -1,7 +1,63 @@
 # Rapporto della prova su Ubuntu
 
-Prova del 1° gennaio 2027, seguendo `PROVA-UBUNTU.md`. **È un rapporto parziale**: l'app è stata costruita e installata
-senza errori, ma nessuno l'ha ancora aperta. I plugin 0.4.1 non si potevano provare, perché non sono ancora pubblicati.
+Prova del 1° gennaio 2027, seguendo `PROVA-UBUNTU.md`. Questo è il file da leggere sul Mac.
+
+**È un rapporto parziale.** L'app si costruisce, si installa e si apre. Restano da fare la configurazione, le
+approvazioni, la leggibilità e la riapertura. I plugin 0.4.1 non si potevano provare: non sono ancora pubblicati.
+
+## Da correggere sul Mac
+
+Nessuna correzione è stata fatta qui. I percorsi dei file sono quelli del ramo `prova/ubuntu`.
+
+### 1. L'app dice di accendere il plugin, ma non c'è modo di farlo
+
+Che cosa ha visto la persona, premendo «Esegui i controlli» in un progetto dove il plugin non è installato:
+
+> I controlli non sono partiti: il plugin Emberdoor è spento per questo progetto. Accendilo in Claude Code, poi cerca di
+> nuovo.
+
+Nella pagina Plugin, però, lo stesso plugin risulta «Solo per un'altra cartella». Parole della persona: «non vedo i toggle
+per accenderlo».
+
+Cause, lette nel codice:
+
+- `whyNot` in `desktop/src/computer/workbench.mjs` risponde `disabled` ogni volta che `enabled` è `false`. Claude Code dà
+  `enabled: false` anche a un plugin installato solo per un'altra cartella: qui non è spento, non è installato;
+- `switchCommands` in `desktop/src/core/plugin-list.mjs` non dà nessun comando per lo stato `elsewhere`, e per quello stato
+  manca anche il comando di aggiornamento. La persona resta senza un passo da fare;
+- l'interruttore manca per scelta: l'app mostra i comandi e non li esegue. Nella pagina, però, non si capisce.
+
+Proposta: distinguere «installato solo per un'altra cartella» da «spento», mostrare in quel caso il comando per installarlo
+in questo progetto, e dire chiaramente che l'app non accende i plugin da sola.
+
+### 2. Non si capisce qual è l'ultima versione
+
+Parole della persona: «Perché ci sono diverse versioni? Devono seguire tutte l'ultima».
+
+- Per i plugin 0.3.7 l'app scrive «Non si sa se esiste una versione più recente», ma la 0.3.10 è pubblica.
+- Per i plugin con il vecchio nome scrive «Esiste una versione più recente: 0.3.5 o successiva». Il numero è fisso:
+  `FIRST_GOOD` in `desktop/src/core/emberdoor-version.mjs`. È la prima versione adatta ai controlli, non l'ultima.
+
+Le versioni diverse vengono da questo computer, non dalla pubblicazione: nel marketplace pubblico i plugin sono tutti alla
+0.3.10. Su questo computer i dodici `emberdoor-*` sono fermi alla 0.3.7 dal 25 dicembre, e l'aggiornamento automatico non
+risulta attivo per quel marketplace. I dodici `foundry-*`, spenti, sono letti da una vecchia cartella locale.
+
+Proposta: dire qual è la versione più recente, oppure mostrare anche qui il comando per cercarla, e valutare come tenere
+allineati tutti i plugin.
+
+### 3. I plugin con il vecchio nome confondono l'elenco
+
+Ci sono 24 schede, metà con il vecchio nome e spente, mescolate alle altre. Era già stato notato il 25 dicembre.
+
+Proposta: raccoglierle in fondo e dire che sono state sostituite, con il comando per toglierle.
+
+### Cose più piccole
+
+- **Guida:** il file della prova sta solo nel ramo `prova/ubuntu`. Con un semplice `git pull` su `main` non si trova.
+- **Guida:** alla fine dell'installazione `apt` scrive una nota con «Permesso negato» che sembra un errore. È innocua: l'utente
+  `_apt` non può leggere in una cartella personale. Si può spiegarlo, o installare da una cartella leggibile da tutti.
+- **Versione:** l'app provata ha lo stesso numero di quella già installata (0.1.0~beta.1), quindi dal numero non si
+  distinguono. Per prudenza è stato aggiunto `--reinstall`; il comando della guida, senza, non è stato provato.
 
 ## Il computer
 
@@ -14,8 +70,8 @@ senza errori, ma nessuno l'ha ancora aperta. I plugin 0.4.1 non si potevano prov
 | Git | 2.53.0 |
 | Claude Code | 2.1.358 |
 
-Non era un computer pulito. C'erano già i dodici plugin di Emberdoor 0.3.7, attivi per un solo progetto, un vecchio
-marketplace `foundry` con i plugin disattivati, e l'app 0.1.0~beta.1. Plugin e marketplace non sono stati toccati.
+Non era un computer pulito: c'erano già i plugin descritti sopra e l'app 0.1.0~beta.1. Plugin e marketplace non sono stati
+toccati.
 
 ## Gli esiti
 
@@ -26,41 +82,30 @@ marketplace `foundry` con i plugin disattivati, e l'app 0.1.0~beta.1. Plugin e m
 | 1. `doctor`, `init`, `doctor` | **non misurato** | Parte saltata, come dice la guida |
 | 1. I tre controlli degli hook | **non misurato** | Parte saltata, come dice la guida |
 | 2. Progetto di prova, `npm test` | **funziona** | Un test, superato |
-| 2. `npm ci` ed Electron | **funziona** | Nessun errore |
 | 2. Costruzione dell'app e del pacchetto | **funziona** | Un `.deb` di circa 98 MB, non firmato |
-| 2. Installazione | **funziona** | Comando scritto dalla persona, con `--reinstall` in più |
-| 2. File installati | **funziona** | Identici a quelli costruiti; `dpkg --verify` non segnala nulla |
-| 2. Permessi di `chrome-sandbox` | **funziona** | `root:root`, `4755` |
-| 2. Voce di menu | **funziona** | `desktop-file-validate` non segnala nulla; che si veda nel menu non è stato controllato |
-| 2. I dieci passi dentro l'app | **non misurato** | L'app non è ancora stata aperta |
-| 2. Isolamento della pagina (`Seccomp`) | **non misurato** | Si legge solo con l'app aperta |
+| 2. Installazione | **funziona** | File identici a quelli costruiti; `chrome-sandbox` è `root:root`, `4755` |
+| 2. L'app si apre dal menu | **funziona** | Avviata da GNOME, nessun errore nel registro della sessione |
+| 2. L'icona è giusta, anche nella barra | **non misurato** | La persona non l'ha ancora detto |
+| 2. Apre il progetto e ne mostra il nome | **non misurato** | Un progetto è aperto; il nome mostrato non è stato riferito |
+| 2. «Esegui i controlli», senza plugin | **funziona in parte** | Lo dice in modo leggibile, ma dà una causa sbagliata (punto 1) |
+| 2. «Esegui i controlli», con il plugin | **non misurato** | Da rifare con la 0.4.1 |
+| 2. Configurazione: anteprima, annulla, conferma | **non misurato** | Da fare |
+| 2. Approvazioni, esempio | **non misurato** | Da fare |
+| 2. Testo grande, finestra stretta, solo tastiera | **non misurato** | Da fare |
+| 2. Tema scuro | **non misurato** | Da fare |
+| 2. Chiude e riapre | **non misurato** | Da fare |
+| 2. Isolamento della pagina | **funziona** | Una pagina, `Seccomp: 2`; nessun `--no-sandbox` |
 
 Impronta SHA-256 del pacchetto provato:
 `064f7271d44a15b3b6abb08948c19d52e518ccd23242e348e0319c37b27d6354`
 
-Alla fine dell'installazione `apt` ha scritto questa nota. Non è un errore e l'installazione è riuscita: l'utente `_apt`
-non può leggere dentro una cartella personale.
+## I risultati del 25 dicembre
 
-```text
-N: Lo scaricamento è eseguito come root, ma non in una sandbox, poiché l'utente "_apt" non ha accesso al file "~/…/desktop/out/emberdoor_0.1.0-beta.1_amd64.deb". - pkgAcquire::Run (13: Permesso negato)
-```
+Una prima prova parziale, su un pacchetto precedente, è nel commit `5cc6c48` del ramo `archive/2027-01-01`, file
+`risultati/ripresa.md`. Il suo problema più grave risulta risolto: la pagina sulla privacy ora risponde, in italiano e in
+inglese. Gli altri punti non sono stati ricontrollati, tranne quelli ripresi qui sopra.
 
-## I punti poco chiari
+## Che cosa resta da fare su Ubuntu
 
-La persona non ha ancora dato giudizi sull'app. Questi punti li ha notati chi ha eseguito i comandi:
-
-- il file della guida sta solo nel ramo `prova/ubuntu`: con un semplice `git pull` su `main` non si trova;
-- la nota di `apt` contiene «Permesso negato» e può sembrare un errore. La guida potrebbe avvisare, oppure far copiare il
-  pacchetto in una cartella leggibile da tutti prima di installarlo.
-
-## I tre problemi più importanti
-
-1. **La 0.4.1 non è pubblicata**, quindi tutta la parte 1 resta da fare.
-2. **L'app non è ancora stata aperta**: non si sa se parte, se si usa bene e se la pagina è isolata.
-3. **La versione provata ha lo stesso numero di quella già installata** (0.1.0~beta.1): dal numero non si distinguono. Qui è
-   stato aggiunto `--reinstall` per prudenza; il comando della guida, senza, non è stato provato in questo caso.
-
-## Che cosa resta da fare
-
-- Aprire l'app dal menu, seguire i dieci passi e controllare `Seccomp` mentre è aperta.
-- Rifare la parte 1 dopo la pubblicazione della 0.4.1.
+- I passi dell'app segnati «non misurato».
+- La parte 1, dopo la pubblicazione della 0.4.1.
