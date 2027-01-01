@@ -45,7 +45,26 @@ risulta attivo per quel marketplace. I dodici `foundry-*`, spenti, sono letti da
 Proposta: dire qual è la versione più recente, oppure mostrare anche qui il comando per cercarla, e valutare come tenere
 allineati tutti i plugin.
 
-### 3. I plugin con il vecchio nome confondono l'elenco
+### 3. Non si trova dove aggiornare, né i plugin né l'app
+
+Parole della persona: «non vedo dove poter aggiornare automaticamente il plugin e tutto».
+
+- **Plugin.** L'app non li aggiorna e non spiega come attivare l'aggiornamento automatico. Ha una sezione «Cercare versioni
+  più recenti di Emberdoor» con i comandi da copiare, ma secondo il codice su questo computer quei comandi non compaiono:
+  `updateCommands` in `desktop/src/core/plugin-list.mjs` scarta i plugin installati solo per un'altra cartella e quelli letti
+  da una cartella locale, cioè tutti quelli presenti. Resta un titolo senza un passo da fare.
+- **Aggiornamento automatico dei plugin.** Esiste in Claude Code, non nell'app. È spiegato solo nella documentazione, in
+  `site/src/content/docs/en/start/updating.md`, sezione «Turn on auto-update».
+- **App.** La sezione «Aggiornamenti» c'è, nella pagina delle informazioni sull'app. In una copia non firmata come questa,
+  secondo il codice, la scelta «Cerca gli aggiornamenti da sola» e il pulsante per cercare sono nascosti, e una frase dice
+  perché. È voluto, ma la persona non ha trovato la sezione.
+
+Proposta: un solo posto che risponda a «è tutto aggiornato?», per l'app e per i plugin, raggiungibile anche dalle
+Impostazioni. Per i plugin: mostrare sempre i comandi adatti al caso e i passi per attivare l'aggiornamento automatico in
+Claude Code. Se l'app debba anche eseguire gli aggiornamenti è una decisione da prendere: oggi, per scelta, non esegue
+comandi sui plugin.
+
+### 4. I plugin con il vecchio nome confondono l'elenco
 
 Ci sono 24 schede, metà con il vecchio nome e spente, mescolate alle altre. Era già stato notato il 25 dicembre.
 
