@@ -3,7 +3,7 @@ title: Changelog
 description: Release history for the Emberdoor marketplace and its plugins, rendered from CHANGELOG.md at build time.
 sidebar:
   order: 3
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -15,7 +15,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
-## [0.4.0] — 2026-12-31
+## [0.4.0] — 2027-01-01
 
 ### Added
 

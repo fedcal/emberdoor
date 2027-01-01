@@ -7,7 +7,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
-## [0.4.0] — 2026-12-31
+## [0.4.0] — 2027-01-01
 
 ### Added
 
