@@ -4,7 +4,7 @@
     "id": "jvm",
     "kind": "stack",
     "name": "Java, Kotlin and the JVM",
-    "scope": "A Maven or Gradle project on the JVM: the Java release it compiles for, pooled virtual threads, the Jakarta namespace, and the support dates of what it declares.",
+    "scope": "A Maven or Gradle project on the JVM: the Java release it compiles for, pooled virtual threads, the Jakarta namespace, a few coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE for the versions the build declares, and the support dates of what it declares.",
     "lastReviewed": null
   },
   "boundary": {
@@ -15,8 +15,9 @@
       "gives a verdict on the licence of a JDK: that question goes to emberdoor-legal"
     ],
     "notCovered": [
-      "Kotlin, Micronaut and Jakarta EE coding conventions: no rule comes from them",
-      "Micronaut support dates: no dated policy page was read",
+      "The other coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE: one to three rules of each are checked",
+      "Micronaut support dates: no dated support policy page of Micronaut was found on 2027-01-01",
+      "A version of Kotlin, Quarkus or Micronaut set by a settings plugin, a convention plugin or the command line",
       "Properties given on the command line, in settings.xml or by a plugin",
       "Whether a Gradle toolchain of one script applies to another",
       "Which JDK distribution is used and under which licence: Oracle JDK updates have licence terms that depend on the version and the date, ask emberdoor-legal"
@@ -134,6 +135,272 @@
           "title": "javax to jakarta namespace, Jakarta EE",
           "url": "https://jakarta.ee/blogs/javax-jakartaee-namespace-ecosystem-progress/",
           "checkedOn": "2026-12-31"
+        }
+      },
+      {
+        "id": "kotlin-until-range",
+        "title": "Kotlin 1.9 or later: a range that ends at \"- 1\"",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/jvm/conventions.mjs",
+        "args": [
+          "kotlin-until-range"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.kt"
+          }
+        ],
+        "failureMode": "The off-by-one is written by hand where the language states it, and a changed bound is easy to get wrong.",
+        "remedy": "Write a..<b.",
+        "source": {
+          "title": "Coding conventions, Loops on ranges (..< stable in 1.9.0), Kotlin",
+          "url": "https://kotlinlang.org/docs/coding-conventions.html",
+          "checkedOn": "2027-01-01"
+        }
+      },
+      {
+        "id": "kotlin-package-name",
+        "title": "A Kotlin package name with an underscore",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/jvm/conventions.mjs",
+        "args": [
+          "kotlin-package-name"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/*.kt"
+          }
+        ],
+        "failureMode": "The name does not follow the convention the rest of the Kotlin ecosystem follows, and renaming a package later changes every import.",
+        "remedy": "Use lowercase names without underscores: join the words or use camel case.",
+        "source": {
+          "title": "Coding conventions, Naming rules, Kotlin",
+          "url": "https://kotlinlang.org/docs/coding-conventions.html",
+          "checkedOn": "2027-01-01"
+        }
+      },
+      {
+        "id": "quarkus-private-observer",
+        "title": "Quarkus: a private observer or producer",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/jvm/conventions.mjs",
+        "args": [
+          "quarkus-private-observer"
+        ],
+        "needs": [
+          {
+            "kind": "regex",
+            "target": "**/pom.xml",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle.kts",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/gradle.properties",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.versions.toml",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          }
+        ],
+        "failureMode": "Quarkus calls it with reflection, and a native executable grows with what has to be registered for it.",
+        "remedy": "Make the method or field package-private.",
+        "source": {
+          "title": "Contexts and Dependency Injection, Native Executables and Private Members, Quarkus 3.40",
+          "url": "https://quarkus.io/version/3.40/guides/cdi-reference",
+          "checkedOn": "2027-01-01"
+        }
+      },
+      {
+        "id": "quarkus-javax",
+        "title": "A javax import where the build declares Quarkus 3 or later",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/jvm/conventions.mjs",
+        "args": [
+          "quarkus-javax"
+        ],
+        "needs": [
+          {
+            "kind": "regex",
+            "target": "**/pom.xml",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle.kts",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/gradle.properties",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.versions.toml",
+            "pattern": "\\bio\\.quarkus\\b|quarkusPlatformVersion"
+          }
+        ],
+        "failureMode": "The class compiles only against an old library left on the path, and Quarkus does not read its annotations.",
+        "remedy": "Change the import to jakarta.* and remove the javax artifact.",
+        "source": {
+          "title": "Migration Guide 3.0, Jakarta EE 10, Quarkus",
+          "url": "https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0",
+          "checkedOn": "2027-01-01"
+        }
+      },
+      {
+        "id": "micronaut-private-injection",
+        "title": "Micronaut 4 or 5: a private injected field",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/jvm/conventions.mjs",
+        "args": [
+          "micronaut-private-injection"
+        ],
+        "needs": [
+          {
+            "kind": "regex",
+            "target": "**/pom.xml",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle.kts",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/gradle.properties",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.versions.toml",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          }
+        ],
+        "failureMode": "The field is set with reflection, which Micronaut otherwise avoids and which a native image has to be told about.",
+        "remedy": "Inject through the constructor, or make the field package-private.",
+        "source": {
+          "title": "Micronaut Core guide, 5.2.x (dependency injection and nullability)",
+          "url": "https://docs.micronaut.io/5.2.x/core/",
+          "checkedOn": "2027-01-01"
+        }
+      },
+      {
+        "id": "micronaut-nullability",
+        "title": "Micronaut 5 or later: its own nullability annotations",
+        "severity": "low",
+        "kind": "script",
+        "target": "scripts/jvm/conventions.mjs",
+        "args": [
+          "micronaut-nullability"
+        ],
+        "needs": [
+          {
+            "kind": "regex",
+            "target": "**/pom.xml",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle.kts",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/gradle.properties",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.versions.toml",
+            "pattern": "\\bio\\.micronaut\\b|micronautVersion|\\bmicronaut\\s*\\{"
+          }
+        ],
+        "failureMode": "Two sets of nullability annotations live side by side, and Kotlin and the IDE read the framework's own APIs in JSpecify.",
+        "remedy": "Import org.jspecify.annotations instead.",
+        "source": {
+          "title": "Micronaut Core guide, 5.2.x (dependency injection and nullability)",
+          "url": "https://docs.micronaut.io/5.2.x/core/",
+          "checkedOn": "2027-01-01"
+        }
+      },
+      {
+        "id": "jakarta-empty-beans",
+        "title": "Jakarta EE 10 or later: an empty beans.xml",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/jvm/conventions.mjs",
+        "args": [
+          "jakarta-empty-beans"
+        ],
+        "needs": [
+          {
+            "kind": "regex",
+            "target": "**/pom.xml",
+            "pattern": "jakarta\\.jakartaee|javaee"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle",
+            "pattern": "jakarta\\.jakartaee|javaee"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.gradle.kts",
+            "pattern": "jakarta\\.jakartaee|javaee"
+          },
+          {
+            "kind": "regex",
+            "target": "**/gradle.properties",
+            "pattern": "jakarta\\.jakartaee|javaee"
+          },
+          {
+            "kind": "regex",
+            "target": "**/*.versions.toml",
+            "pattern": "jakarta\\.jakartaee|javaee"
+          }
+        ],
+        "failureMode": "Classes with no bean-defining annotation are no longer beans, and their injection fails at deployment or an observer stays silent.",
+        "remedy": "Annotate the beans, or write bean-discovery-mode=\"all\" in beans.xml.",
+        "source": {
+          "title": "Jakarta Contexts and Dependency Injection 4.0, bean discovery mode",
+          "url": "https://jakarta.ee/specifications/cdi/4.0/jakarta-cdi-spec-4.0.html",
+          "checkedOn": "2027-01-01"
         }
       }
     ],
