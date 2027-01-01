@@ -3,7 +3,7 @@ title: verify-before-claiming
 description: "Refuses a turn that says one of a few English phrases, such as \"all tests pass\", when no test, build or lint command it knows ended without an error in it."
 sidebar:
   order: 24
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Refuses a turn that says one of a few English phrases, such as "all tests pass", when no test, build or lint command it knows ended without an error in it. What it reads of every other turn goes into a receipt.
