@@ -6,6 +6,12 @@ import { CONTROL, SPACE, TYPE } from './look.mjs';
 import { useInterface } from './platform.mjs';
 import { Icon, Mark, Words } from './text.jsx';
 
+/** The sign of a button that works: in the place of its icon, or before its words. The width stays. */
+function Busy({ inPlace }) {
+  const { colour, moves, styles } = useInterface();
+  return <View aria-hidden style={inPlace ? styles.busyIcon : styles.busy}><ActivityIndicator size={CONTROL.busy} animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>;
+}
+
 const KINDS = { primary: 'text-on-accent', danger: 'text-on-danger', secondary: 'text-default' };
 
 /**
@@ -14,20 +20,20 @@ const KINDS = { primary: 'text-on-accent', danger: 'text-on-danger', secondary: 
  * again says that it is still going on. A button that cannot be used now has its reason in words beside it.
  */
 export function Button({ children, id, onPress, onFocus, onBlur, primary, danger, name, disabled = false, expanded, starts, icon, wide, meaning = {}, foot, edged, unavailable = false }) {
-  const { platform, colour, state, styles, moves } = useInterface();
+  const { platform, colour, state, styles } = useInterface();
   const working = Boolean(starts) && isWorking(state, starts);
   const [over, setOver] = useState(false);
   const kind = danger ? 'danger' : primary ? 'primary' : 'secondary';
   const idle = disabled || working;
   const text = idle ? 'text-muted' : KINDS[kind];
   const look = foot
-    ? [styles.footButton, edged && styles.leave, over && !unavailable && styles.footOver]
-    : ({ pressed }) => [styles.button, wide && styles.wideButton, styles[kind], over && styles[`${kind}Over`], pressed && styles[`${kind}Down`], idle && styles.idle];
+    ? ({ pressed }) => [styles.footButton, edged && styles.leave, over && !unavailable && styles.footOver, pressed && !unavailable && styles.footDown, unavailable && styles.footOff]
+    : ({ pressed }) => [styles.button, icon && styles.withIcon, working && !icon && styles.withBusy, wide && styles.wideButton, styles[kind], over && styles[`${kind}Over`], pressed && styles[`${kind}Down`], idle && styles.idle];
   return (
     <Pressable role="button" id={id} aria-label={name} aria-expanded={expanded} disabled={disabled || undefined} onPress={onPress} onFocus={onFocus} onBlur={onBlur}
       onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} {...platform.semantics(foot ? { unavailable } : { ...meaning, working })} style={look}>
-      {working && <View aria-hidden style={styles.busy}><ActivityIndicator size={CONTROL.busy} animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}
-      {!foot && <Icon path={icon} role={text} />}
+      {working && <Busy inPlace={Boolean(icon)} />}
+      {!foot && !(working && icon) && <Icon path={icon} role={text} size={CONTROL.buttonIcon} />}
       <Text style={[styles.text, foot ? styles.small : styles.label, { color: colour(foot ? (unavailable ? 'text-muted' : 'text-default') : text) }]}>{children}</Text>
     </Pressable>
   );
@@ -42,7 +48,7 @@ export function Link({ children, id, onPress, name, tone, expanded, role = 'link
   const [over, setOver] = useState(false);
   return (
     <Pressable role={role} id={id} aria-label={name} aria-expanded={expanded} onPress={onPress} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)}
-      {...platform.semantics(meaning)} style={[styles.link, over && styles.linkOver]}>
+      {...platform.semantics(meaning)} style={({ pressed }) => [styles.link, over && styles.linkOver, pressed && styles.linkDown]}>
       <Text style={[styles.text, styles.label, styles.underlined, { color: colour(tone ? `text-${tone}` : 'text-link') }]}>{children}</Text>
     </Pressable>
   );

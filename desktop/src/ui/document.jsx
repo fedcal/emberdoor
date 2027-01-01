@@ -52,6 +52,13 @@ const wordsOf = (nodes) => nodes.map(({ text = '', children }) => (children ? wo
 const signOf = ({ raised, lowered }) => (raised ? '^' : lowered ? '_' : '');
 const flagged = ({ strong, emphasis, struck, inserted }, { styles, own }) => [strong && styles.strong, emphasis && own.italic, inserted && styles.underlined, struck && own.struck].filter(Boolean);
 
+/** A place that the text leads to. It answers to the pointer as every other link. */
+function Followed({ children, onPress }) {
+  const { styles } = useInterface();
+  const [over, setOver] = useState(false);
+  return <Pressable role="link" onPress={onPress} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)} style={({ pressed }) => [styles.link, over && styles.linkOver, pressed && styles.linkDown]}>{children}</Pressable>;
+}
+
 /** The address is always there: only when the words are the address itself, they are it. */
 function linkOf(node, key, look) {
   const { styles, own, t, onFollow } = look;
@@ -61,7 +68,7 @@ function linkOf(node, key, look) {
   const beside = words === address && kind !== 'refused' ? null : <Text style={own.address}>{` (${t(`documents.address.${kind}`, { address })})`}</Text>;
   return (
     <Text key={key}>
-      {kind === 'refused' ? <Text>{shown}</Text> : <Pressable role="link" onPress={() => onFollow(node)} style={styles.link}><Text style={[own.link, styles.underlined]}>{shown}</Text></Pressable>}
+      {kind === 'refused' ? <Text>{shown}</Text> : <Followed onPress={() => onFollow(node)}><Text style={[own.link, styles.underlined]}>{shown}</Text></Followed>}
       {beside}
       {differs && <Text style={[own.elsewhere, styles.strong]}>{` ${t('documents.address.differs', { host })}`}</Text>}
     </Text>

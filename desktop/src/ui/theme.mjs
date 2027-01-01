@@ -9,9 +9,9 @@ import { joinOnce } from '../core/part.mjs';
 import { isMoving } from '../core/preferences.mjs';
 import { FIELD, GLASS, LIGHTS, ON_FIELD, PATH, SHEET, SOLID } from './aspect.mjs';
 import { MOST_BARS, standsUpright, widthClassOf } from './layout.mjs';
-import { CONTROL, DENSITY, MENU, TINT } from './look.mjs';
+import { CONTROL, DENSITY, MENU, PRESS, TINT } from './look.mjs';
 import { BRAND, CUES, PALETTE } from './palette.mjs';
-import { controlStyles, differenceStyles, frameStyles, pathStyles, surfaceStyles, textStyles } from './theme-styles.mjs';
+import { controlStyles, differenceStyles, frameStyles, pathStyles, surfaceStyles, textStyles, waitStyles } from './theme-styles.mjs';
 
 export { placeLight } from './aspect.mjs';
 export { CUES, MOST_BARS, standsUpright };
@@ -27,11 +27,11 @@ function make({ theme, solid, density, widthClass }) {
   const roles = { ...PALETTE[theme], ...ON_FIELD[theme] };
   const aspect = aspectOf(theme, solid);
   const dark = theme.includes('dark');
-  const given = { roles, aspect, dark, widthClass, density, tint: TINT[theme], mark: theme.startsWith('hc') ? roles['action-primary'] : BRAND[dark ? 400 : 500] };
-  const styles = StyleSheet.create(joinOnce('style', [textStyles, surfaceStyles, controlStyles, pathStyles, differenceStyles, frameStyles].map((styles) => styles(given))));
+  const given = { roles, aspect, dark, widthClass, density, pressed: PRESS[theme], mark: theme.startsWith('hc') ? roles['action-primary'] : BRAND[dark ? 400 : 500] };
+  const styles = StyleSheet.create(joinOnce('style', [textStyles, surfaceStyles, controlStyles, pathStyles, waitStyles, differenceStyles, frameStyles].map((styles) => styles(given))));
   /** What the adapter of a platform needs for the page around the interface, and for the controls that are its own. */
   const surround = {
-    base: aspect.base, ring: roles['focus-ring'], ringWidth: CONTROL.ring, ringGap: CONTROL.ringGap, tint: TINT[theme], text: roles['text-default'], chosen: roles['surface-selected'], accent: roles['text-link'],
+    base: aspect.base, ring: roles['focus-ring'], ringWidth: CONTROL.ring, ringGap: CONTROL.ringGap, tint: TINT[theme], over: PRESS[theme].plain.over, text: roles['text-default'], chosen: roles['surface-selected'], accent: roles['text-link'],
     menu: roles['surface-overlay'], field: roles['surface-raised'], wrong: roles['border-danger'], edge: roles['border-strong'], option: MENU.option, inset: MENU.inset, gap: MENU.gap, control: DENSITY[density].control,
   };
   const lights = LIGHTS.map((light) => ({ light, kind: light.colour, colour: aspect[light.colour] })).filter(({ colour }) => colour !== 'transparent');

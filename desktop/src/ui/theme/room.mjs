@@ -32,7 +32,7 @@ export const roomStyles = ({ colour }) => ({
   figure: { width: FIGURE, maxWidth: WHOLE },
   plate: { width: WHOLE, alignItems: 'center', gap: SPACE.hair, padding: SPACE.tight, borderWidth: LINE, borderColor: colour('border-strong'), borderRadius: RADIUS.control, backgroundColor: colour('surface-raised') },
   plateCalls: { borderWidth: EDGE, borderColor: colour('action-primary') },
-  plateOver: { borderColor: colour('text-default') },
+  plateOver: { borderColor: colour('text-default'), boxShadow: [{ offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: LINE, color: colour('text-default'), inset: true }] },
   /** An empty chair is no desk that somebody has. */
   void: { borderStyle: 'dashed' },
   state: { flexDirection: ROW, flexWrap: WRAP, alignItems: 'center', justifyContent: 'center', gap: SPACE.hair },
