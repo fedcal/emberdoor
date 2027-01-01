@@ -88,6 +88,19 @@ function Find-Named($Root, [string]$Like, [int]$Seconds) {
   return $null
 }
 
+# The first field of a form whose text is $Now gets $Then.
+function Set-FieldHolding($Root, [string]$Now, [string]$Then) {
+  $edit = New-Object System.Windows.Automation.PropertyCondition($script:Automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)
+  foreach ($one in $Root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $edit)) {
+    $pattern = $null
+    if ($one.TryGetCurrentPattern([System.Windows.Automation.ValuePattern]::Pattern, [ref]$pattern) -and $pattern.Current.Value -ceq $Now) {
+      $pattern.SetValue($Then)
+      return $true
+    }
+  }
+  return $false
+}
+
 function Save-Screen([string]$File) {
   $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $picture = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height

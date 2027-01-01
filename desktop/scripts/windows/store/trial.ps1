@@ -110,8 +110,15 @@ try {
 
   # The app's own process writing into the project, after the person's yes in a dialog of the system.
   function Write-DeliveryFile($Window, $Page) {
+    # A valid file written by hand, the one of the tests: one name is changed in the form.
+    $file = Join-Path $project '.emberdoor\delivery.json'
+    New-Item -ItemType Directory -Force -Path (Split-Path $file) | Out-Null
+    Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'desktop\test\delivery.hand.jsonc') $file
+    $before = Get-Content $file -Raw
     Invoke-Element $Page
     Start-Sleep -Seconds 4
+    $changed = Set-FieldHolding $Window 'payments' 'cards'
+    Start-Sleep -Seconds 2
     $review = Find-Element $Window 'review-form' 20
     if ($review) { Invoke-Element $review; Start-Sleep -Seconds 3 }
     $write = Find-Element $Window 'write-form' 10
@@ -122,9 +129,8 @@ try {
     }
     Get-Texts $Window | Set-Content (Join-Path $Out 'config-texts.txt') -Encoding UTF8
     Save-Screen (Join-Path $Out 'claude-4-config.png')
-    $file = Join-Path $project '.emberdoor\delivery.json'
-    if (Test-Path $file) { Check 'the app wrote the delivery file into the project' $true }
-    else { Note "NOT MEASURED: no delivery file was written (review button: $($null -ne $review), write button: $($null -ne $write)); see config-texts.txt" }
+    if ((Get-Content $file -Raw) -cne $before) { Check 'the app wrote the delivery file into the project' ((Get-Content $file -Raw) -like '*"cards"*') }
+    else { Note "NOT MEASURED: the delivery file did not change (field: $changed, review button: $($null -ne $review), write button: $($null -ne $write)); see config-texts.txt" }
   }
 
   Part 'the app starts and closes' {
