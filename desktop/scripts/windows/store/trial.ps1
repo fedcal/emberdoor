@@ -250,7 +250,8 @@ try {
     Check 'the plugin installed by a program the app started is there outside the package' ($listed -like '*emberdoor-core@emberdoor*')
     Check 'the one removed the same way is gone outside as well' ($listed -notlike '*emberdoor-delivery@emberdoor*')
     Note "    git config --global: $(& git config --global --get store.trial)"
-    Note "    the package installed with npm -g: $(Test-Path (Join-Path $npm 'node_modules\store-trial-npm')) ($npm)"
+    # The app does not pass npm's own settings on, so inside it npm may use another folder than the one of this script.
+    foreach ($prefix in $npm, (Join-Path $env:APPDATA 'npm')) { Note "    the package installed with npm -g, in $($prefix): $(Test-Path (Join-Path $prefix 'node_modules\store-trial-npm'))" }
     $trapped = @(& $inside | Where-Object { $before -notcontains $_ })
     $trapped | Set-Content (Join-Path $Out 'kept-inside-the-package.txt') -Encoding UTF8
     Note "    new files kept inside the package's folder: $($trapped.Count)"

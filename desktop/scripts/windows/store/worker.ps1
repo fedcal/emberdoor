@@ -18,12 +18,14 @@ try {
   Run $claude @('plugin', 'marketplace', 'add', 'https://github.com/fedcal/emberdoor.git')
   Run $claude @('plugin', 'install', 'emberdoor-core@emberdoor', '--scope', 'user', '--json')
   Run $claude @('plugin', 'install', 'emberdoor-delivery@emberdoor', '--scope', 'user', '--json')
-  Run $claude @('plugin', 'disable', 'emberdoor-delivery@emberdoor', '--scope', 'user', '--json')
+  # Claude Code installs this one turned off: on first, then off.
   Run $claude @('plugin', 'enable', 'emberdoor-delivery@emberdoor', '--scope', 'user', '--json')
+  Run $claude @('plugin', 'disable', 'emberdoor-delivery@emberdoor', '--scope', 'user', '--json')
   Run $claude @('plugin', 'marketplace', 'update', 'emberdoor', '--json')
   Run $claude @('plugin', 'update', 'emberdoor-core@emberdoor', '--scope', 'user', '--json')
   Run $claude @('plugin', 'uninstall', 'emberdoor-delivery@emberdoor', '--scope', 'user', '--keep-data', '--json')
   Run 'git.exe' @('config', '--global', 'store.trial', 'yes')
+  Say "npm prefix of a program started by the app: $((& npm.cmd prefix -g) -join '')"
   Run 'npm.cmd' @('install', '-g', '--silent', $work.tarball)
   $seen = @(& npm.cmd ls -g --depth=0 2>&1) -join ' '
   Say "npm ls -g from inside lists it: $($seen -like '*store-trial-npm*')"
