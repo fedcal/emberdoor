@@ -86,9 +86,12 @@ export function mayStart(command, programs) {
   const texts = spellings(command).map(bare);
   return [...programs.keys()].some((name) => texts.some((text) => text.includes(name)));
 }
-/** For a text that is not read further: the listed programs in it as whole words, or `hidden` when its letters are written as codes. */
-export function wholeNames(command, programs) {
-  const [, ...spelled] = spellings(command);
+/**
+ * For a text that is not read further: the listed programs in it as whole words, or `hidden` when its letters are written as
+ * codes. `asTyped`: only the text as it stands, which takes little work at any length.
+ */
+export function wholeNames(command, programs, { asTyped = false } = {}) {
+  const [, ...spelled] = asTyped ? [] : spellings(command);
   // Where the words could not be spelled out, the codes still stand in the text.
   const coded = CODES.test(command) && (!spelled.length || spelled.some((text) => CODES.test(text)));
   return { names: [...new Set([command, ...spelled].flatMap((text) => namedIn(text, programs)).map((p) => p.name))], hidden: coded || ENCODED.test(command) };
@@ -128,9 +131,13 @@ function split(ws) {
   return { given, words: ws.slice(at) };
 }
 
-/** Variables whose value is a folder, a name or a number of the system, when the command gives them no other. */
 /** What reading one word costs, in the steps of the kernel's budget: one step is one character read. */
 const WORK = 20;
+/** A backslash at the end of a line joins it to the next one. `\\` at the end of a line is a backslash, and the line ends. */
+const joinLines = (text) => text.replace(/\\(\r?\n|[^])/g, (pair, next) => (next.endsWith('\n') ? '' : pair));
+/** Shells for which `-n` means: read, and run nothing. */
+const ONLY_READS = /^(?:sh|bash|rbash|zsh|dash|ash|ksh|mksh)$/;
+/** Variables whose value is a folder, a name or a number of the system, when the command gives them no other. */
 const HARMLESS = /\$(?:\{(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)\}|(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)(?!\w)|[?$#!](?!\w))/g;
 
 export function findRuns(command, { pwsh = false } = {}, programs, shell) {
@@ -192,12 +199,20 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   const isOpen = (text) => /[$`]/.test(text.replace(HARMLESS, '')) || text.includes(SUBST);
 
   /** Step 2: a text, still marked, that something runs. */
-  function evaluate(marked, depth, { asPwsh = dialect, input = null } = {}) {
+  function evaluate(marked, depth, { asPwsh = dialect, input = null, comments = true } = {}) {
     const text = resolve(marked);
     if (dialect ? text.includes('$') : isOpen(text)) unread(unmark(text), 'the text that a program is given to run is not written out');
-    // prepare() has joined the lines of the command itself, not those of a text in quotes.
-    read(asPwsh ? unmark(text) : unmark(text).replace(/\\\r?\n/g, ''), depth + 1, { asPwsh, input });
+    const plain = unmark(text);
+    read(asPwsh ? shell.withoutPwshComments(plain).text : comments ? asRead(plain) : joinLines(plain), depth + 1, { asPwsh, input });
   }
+  /**
+   * A text inside the command is made ready as the command itself was: an apostrophe in a comment, or in a heredoc, opens no quote.
+   * Where prepare() loses its way, the comments are still taken out.
+   */
+  const asRead = (text) => {
+    const ready = prepare(text, isListed, texts);
+    return ready.lost ? shell.withoutComments(joinLines(shell.withoutComments(text).text)).text : ready.text;
+  };
   /** What a program is given on its input, when it runs it. */
   function evaluateInput(input, depth) {
     if (input === null) return;
@@ -238,12 +253,17 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     if (depth > MAX_WRAPPED) { unread(ws.map(unmark).join(' '), 'it is wrapped too many times to be read'); return; }
     const { given, words: [first, ...args] } = split(ws);
     for (const g of given) environment(g, depth);
-    if (first === undefined) { if (ws.length && given.length === 0) return; return; }
+    if (first === undefined) return;
     const known = resolve(first);
     if (known !== first) { words([...known.trim().split(/\s+/), ...args], depth, input); return; }
+    // `{sudo,ls}` are two words.
+    const parted = !dialect && /(?<!\$)\{[^{}]*,/.test(first) ? shell.expandBraces(first) : [];
+    if (parted?.length > 1) { words([...parted, ...args], depth, input); return; }
     // zsh reads =nmap as the path of nmap.
     const head = unmark(first).replace(/^=(?=\w)/, '');
     const spec = programOf(head, programs);
+    // What only looks after the program itself. With an input it may have been given systems.
+    if (spec && input === null && args.length === 1 && spec.itself?.includes(unmark(args[0]))) return;
     if (spec) { if (!isOwn(head, spec)) add(spec, args, withoutEnding(head) !== head); return; }
     if (head === '[' || head === '[[') return;
     // PowerShell: `$x = "nmap"` and `$_ -match "nmap"` are values, `$x = nmap 192.0.2.5` is a run.
@@ -252,7 +272,9 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const place = Math.max(first.lastIndexOf('/'), first.lastIndexOf('\\'));
     if (expands(first.slice(place + 1)) && !(dialect && /^\$\{X\}/.test(first))) { unread(ws.map(unmark).join(' '), `${JSON.stringify(head.replaceAll(SUBST, '(...)').slice(0, 60))} stands for a command that is not written out`); return; }
     if (written.has(head.split('/').at(-1))) { unread('', 'it runs a file that this same command writes'); return; }
-    dispatch(plainName(head), args, depth, input);
+    // A backslash parts folders, or it is an escape: `su\do` starts sudo.
+    const names = dialect ? [head] : [head.replaceAll('\\', ''), head];
+    readings([...new Set(names.map(plainName))], (name) => dispatch(name, args, depth, input));
   }
 
   /** `NAME=value` in front of a command, or after export: some variables hold a command. */
@@ -274,7 +296,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     else if (WRAPPERS.has(name) && !(name === 'bun' && plain[0] !== 'x')) wrapped(WRAPPERS.get(name), args, depth, told.length ? null : input);
     else if (name === 'nix-shell') { if (!told.length) evaluateInput(input, depth); }
     else if (DECLARES.has(name)) args.forEach((a) => environment(a, depth));
-    else if (SHELLS.has(name)) shellOf(args, depth, input);
+    else if (SHELLS.has(name)) { if (!ONLY_READS.test(name) || !readsOnly(plain)) shellOf(args, depth, input); }
     else if (name === 'eval' || name === 'iex' || name === 'invoke-expression') { if (args.length) evaluate(args.join(' '), depth); else evaluateInput(input, depth); }
     else if (name === 'ssh' || name === 'autossh') afterHost(args, depth, input);
     else if (name === 'xargs' || name === 'parallel') fromInput(name, args, depth, input);
@@ -287,7 +309,13 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     else if (name === 'source' || name === '.') { if (args.length) scriptOf(args, input, depth); }
     else if (name === 'at' || name === 'batch' || name === 'crontab') { if (!plain.includes('-l')) { late += 1; if (args.some((a) => written.has(unmark(a).split('/').at(-1)))) unread('', 'it runs a file that this same command writes'); else evaluateInput(input, depth); late -= 1; } } else if (name === 'make' && plain.some((a, i) => a === '-' && /^-f$|^--file$/.test(plain[i - 1] ?? ''))) evaluateInput(input, depth);
     else if (name === 'pwsh' || name === 'powershell') powershell(args, depth, input);
-    else if (name === 'cmd') { const c = args.findIndex((a) => /^\/[ck]$/i.test(a)); if (c >= 0) evaluate(args.slice(c + 1).join(' '), depth); else evaluateInput(input, depth); }
+    else if (name === 'cmd') { const c = args.findIndex((a) => /^\/[ck]$/i.test(a)); if (c >= 0) evaluate(args.slice(c + 1).join(' '), depth, { comments: false }); else evaluateInput(input, depth); }
+  }
+  /** `bash -n a.sh`: the options before the first word say so. A shell that talks to a person runs all the same, and `+n` takes it back. */
+  function readsOnly(plain) {
+    const end = plain.findIndex((a) => !a.startsWith('-'));
+    const options = end < 0 ? plain : plain.slice(0, end);
+    return options.some((a) => /^-[a-zA-Z]*n[a-zA-Z]*$/.test(a)) && !options.some((a) => /^-[a-zA-Z]*i/.test(a)) && !plain[end]?.startsWith('+');
   }
 
   /** A file of commands: judged only when this command writes it, or when it is the input under another name. */
@@ -339,7 +367,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
       const inner = ws[0] === '--' ? ws.slice(1) : w.place && ws[1] === '--' ? ws.slice(2) : ws;
       if (w.place && !dashed && inner.length === 1) evaluateInput(input, depth);
       // One word with blanks in it is a text: watch 'nmap …', heroku run "nmap …".
-      if (inner.length === 1 && /\s/.test(inner[0])) evaluate(inner[0], depth, { input });
+      if (inner.length === 1 && /\s/.test(unmark(inner[0]))) evaluate(inner[0], depth, { input });
       else if (!(w.packages && programOf(inner[0] ?? '', programs)?.ordinary)) opened(inner, depth, input, w);
     });
     late -= lateNow ? 1 : 0;
@@ -461,7 +489,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   function pane(args, depth) {
     for (let i = 0; i < args.length; i += 1) {
       if (NOT_COMMANDS.has(args[i])) { i += 1; continue; }
-      if (/\s/.test(args[i]) || isOpen(args[i])) { evaluate(args[i], depth); continue; }
+      if (/\s/.test(unmark(args[i])) || isOpen(args[i])) { evaluate(args[i], depth); continue; }
       const name = plainName(unmark(args[i]));
       if (programOf(args[i], programs) || SHELLS.has(name) || AS_USER.has(name) || WRAPPERS.has(name) || Object.hasOwn(CONTAINERS, name) || LANGUAGES.test(name) || name === 'ssh') { words(args.slice(i), depth + 1); return; }
     }
@@ -504,7 +532,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
 
   read(whole, 0);
   // In a heredoc without quotes the shell runs what stands in `$( … )`, whoever the text is for.
-  for (const doc of texts) if (!doc.quoted) for (const inner of substitutions(doc.body)) read(inner, 1);
+  for (const doc of texts) if (!doc.quoted) for (const inner of substitutions(doc.body)) read(asRead(inner), 1);
   // The permission is judged now. What waits first may start when it is over.
   const waits = /(?:^|[\s;&|('"/])(?:start-|u)?sleep\s+\S/i.test(whole);
   return waits ? runs.map((r) => ({ ...r, problem: r.problem ?? 'the command waits before or between its runs, so nobody knows whether it starts inside the hours of the permission: start it when it is due' })) : runs;
