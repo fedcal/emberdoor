@@ -92,8 +92,8 @@ certificate, key or password.
 - The app's name is in `desktop/src/core/identity.mjs` (and repeated in `desktop/package.json`, held
   together by a test). The id `dev.federicocalo.emberdoor` names the bundle and the data folder and never
   changes after the first release. A new name also means updating the site page and release notes text.
-- The first preview is Linux only. macOS comes later, after the Apple enrolment,
-  and its signing is reviewed before the first signed build.
+- The first preview is for Linux and Windows (the Store), published together (maintainer, 2027-01-01).
+  macOS comes later, after the Apple enrolment, and its signing is reviewed before the first signed build.
 - A dry run (Actions, "Desktop app release", "Run workflow") makes the tag checks on a local tag it never
   pushes, and, once the environment has a reviewer, goes through the draft job up to the point where a
   release would be drafted. It signs only with a throwaway key and publishes nothing.
@@ -172,9 +172,11 @@ certificate, key or password.
    changed, merge. Then `curl -s https://emberdoor.federicocalo.dev/desktop/stable.json | head -5`.
 7. **See it arrive.** On a computer with the previous version: About, "Check now". The new version is
    found, downloaded and, on macOS, installed only after "Restart to update".
-8. **The Store** (when the account exists): download the `store-windows` artefact of the run, add it to a
-   new submission in Partner Center. The Store signs it, reviews it and updates installed copies; the
-   app's own updater is off there.
+8. **The Store.** Do this before step 5, days ahead: the review is Microsoft's. Download the
+   `store-windows` artefact of the run of the tag, add it to a new submission in Partner Center and choose
+   **Don't publish this submission until I select Publish now**. At the moment of step 5, press
+   **Publish now**. The Store signs it, reviews it and updates installed copies; the app's own updater is
+   off there. The `draft` job does not wait for `windows-store`: look at it before approving.
 
 ## Staged release
 
@@ -260,4 +262,5 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - 2026-12-24 - Dry run through the tag checks and the draft job; tag ruleset active; Linux only preview.
 - 2026-12-24 - Added the signing facts, the keyless release and the version of the Store package.
 - 2026-12-25 - Added the two switches and the file with Anthropic's answer. Not tried in a workflow run.
+- 2027-01-01 - Linux and Windows together: step 8 sends to the Store ahead and holds the publication.
 - 2027-01-01 - Step 6 and the definition of done: line 27 of the first notes changes only after the first signed list is served.
