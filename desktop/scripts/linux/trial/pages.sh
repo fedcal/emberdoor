@@ -79,13 +79,27 @@ fi
 shot 10-written
 # Said here too: the run keeps what it saw, and its log is read before anybody opens that.
 written || { echo 'what the app noted:'; tail -c 3000 "$config/log.json"; echo; }
-k 116 468 3; wheel 4 80; press Identifier; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close; k 483 490 2
+k 116 468 3; wheel 4 80; press Identifier; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close
+check '10. closing with a change unsaved shows the question' bash -c 'xdotool search --onlyvisible --name "^Close without saving" > /dev/null 2>&1'
+k 483 490 2
 evidence
 check '10. the file was written in the project' written
+check '10. and it names the repository that was typed' grep -q '"repository": "fedcal/emberdoor"' "$HOME/prova-emberdoor/.emberdoor/delivery.json"
 check '10. closing with a change unsaved asks, and going back keeps it open' running
 k 83 376 4; k 402 378 8; shot 11-github
 k 85 284 3; wheel 5 40; k 445 505 5; shot 12-claude
 k 85 694 3; shot 04-about
+# RELEASE_MARK: this package was marked as a release, for the trial only. It asks the site for the list of versions,
+# which is not published: it has to say so and go on. The words are only said when a server answered that.
+if [ -n "${RELEASE_MARK:-}" ]; then
+  check 'a release copy finds no list of versions, and says so' seen 'no update information'
+  check 'it goes on running' running
+  check 'nothing was downloaded' test -z "$(ls -A "$config/updates" 2>/dev/null)"
+  check 'the app wrote no error about updates' bash -c '! grep -q "^updates:" /tmp/pages.log'
+else
+  check 'an unsigned copy says that it does not update itself' seen 'it does not update itself'
+fi
+shot 04-updates
 k 94 602 3; wheel 4 40; k 638 355 3; shot 05-dark; wmctrl -c ' - Emberdoor'; sleep 3
 # The form still holds the unsaved letter: the question comes again.
 if xdotool search --name 'Close without saving' > /dev/null; then k 794 490 3; fi

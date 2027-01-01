@@ -53,6 +53,8 @@ export function whyNotStarted(error, env) {
 
 /** Stops this one process and, on Windows, what it started: there it is the shell, and the app is under it. */
 export function endApp(child) {
-  if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true });
-  else child.kill('SIGKILL');
+  if (process.platform !== 'win32') { child.kill('SIGKILL'); return; }
+  const tree = spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true, timeout: 30_000 });
+  // One that could not be asked, or that did not answer in time: at least the process that was started ends.
+  if (tree.status !== 0) child.kill('SIGKILL');
 }

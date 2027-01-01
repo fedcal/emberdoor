@@ -199,6 +199,24 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb xauth
           sudo chown root:root node_modules/electron/dist/chrome-sandbox && sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
           UNSEEN_DISPLAY=1 xvfb-run --auto-servernum npm run prove:deb -- "$(ls "$PWD"/out/*-UNSIGNED.deb)"
+      # The package that goes out is marked as a release and looks for newer versions. It is tried too, without any key:
+      # the list is not published, so the app has to say that and go on. This file is never kept nor published.
+      - name: The trial on a package marked as a release, for the trial only
+        if: always()
+        env:
+          DEB_MAINTAINER: Dry run <dry-run@example.com>
+        run: |
+          cd desktop
+          node scripts/release/mark.mjs direct
+          npm run package -- --distribute
+          rm -f out/*.deb
+          node scripts/release/deb.mjs
+          for file in out/*.deb; do mv "$file" "${file%.deb}-UNSIGNED-TRIAL-ONLY.deb"; done
+          cd ..
+          RELEASE_MARK=1 DEB="$(ls "$GITHUB_WORKSPACE"/desktop/out/*-TRIAL-ONLY.deb)" desktop/scripts/linux/trial/run.sh "$RUNNER_TEMP/trial/release" 26.04 amd64
+      - name: Keep no package that is marked as a release
+        if: always()
+        run: find "$RUNNER_TEMP/trial" -name '*TRIAL-ONLY.deb' -delete
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

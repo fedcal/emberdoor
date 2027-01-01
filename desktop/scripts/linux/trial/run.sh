@@ -4,6 +4,7 @@
 #   desktop/scripts/linux/trial/run.sh <folder for what comes out> [26.04|24.04] [arm64|amd64]
 #
 # It works on what is committed. With DEB=<file.deb> nothing is built: that very file is installed and tried.
+# RELEASE_MARK=1: the package is marked as a release, or the DEB given was; the trial then expects it to look for newer versions.
 # Only the output folder is mounted: no login, no home, no Docker socket.
 # The sandbox of the app stays on: seccomp.json is Docker's default profile plus the calls Chromium, and the image loader of GTK (bwrap), need
 # (where it comes from and what was changed: seccomp.NOTICE).
@@ -31,7 +32,7 @@ targets=(clean build)
 for target in "${targets[@]}"; do
   timeout 1500 docker build --quiet --platform "linux/$arch" --target "$target" --build-arg "BASE=$base" --tag "$name:$target" "$here" < /dev/null
 done
-options=(--platform "linux/$arch" --cpus 3 --memory 4g --init --shm-size 1g --security-opt "seccomp=$here/seccomp.json" --security-opt systempaths=unconfined --volume "$out:/out")
+options=(--platform "linux/$arch" --cpus 3 --memory 4g --init --shm-size 1g --security-opt "seccomp=$here/seccomp.json" --security-opt systempaths=unconfined --volume "$out:/out" --env "RELEASE_MARK=${RELEASE_MARK:-}")
 if timeout 60 docker info --format '{{.SecurityOptions}}' < /dev/null | grep -q apparmor; then options+=(--security-opt apparmor=unconfined); fi
 if [ -n "${DEB:-}" ]; then
   cp -- "$DEB" "$out/"
