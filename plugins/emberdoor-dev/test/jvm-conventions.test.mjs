@@ -187,3 +187,43 @@ test('a Gradle version written as a reference is read from gradle.properties', (
   answers('quarkus-javax', generated, 1, /Quarkus 3\.40/);
   answers('quarkus-javax', { 'build.gradle': 'dependencies { implementation "io.quarkus:quarkus-bom:$v" }\n', 'src/A.java': JAVAX }, 2);
 });
+
+test('a Jakarta EE version written through a catalogue or a property is read, and one that is not readable is unknown', () => {
+  const beans = { [BEANS]: '' };
+  const catalogue = (v) => ({ ...beans, 'build.gradle.kts': 'dependencies { compileOnly(libs.ee) }\n', 'gradle/libs.versions.toml': `[versions]\njakarta = "${v}"\n[libraries]\nee = { module = "jakarta.platform:jakarta.jakartaee-api", version.ref = "jakarta" }\n` });
+  answers('jakarta-empty-beans', catalogue('10.0.0'), 1, /Jakarta EE 10/);
+  answers('jakarta-empty-beans', catalogue('9.1.0'), 0);
+  const property = { ...beans, 'gradle.properties': 'jakartaVersion=10.0.0\n', 'build.gradle': 'dependencies { compileOnly "jakarta.platform:jakarta.jakartaee-api:${jakartaVersion}" }\n' };
+  answers('jakarta-empty-beans', property, 1, /Jakarta EE 10/);
+  assert.equal(checked(property)['jakarta-empty-beans'], 'findings');
+  const map = { ...beans, 'build.gradle': "dependencies { compileOnly group: 'jakarta.platform', name: 'jakarta.jakartaee-api', version: '10.0.0' }\n" };
+  answers('jakarta-empty-beans', map, 1);
+  for (const line of ['compileOnly "jakarta.platform:jakarta.jakartaee-api:$v"', "compileOnly 'jakarta.platform:jakarta.jakartaee-api'", 'compileOnly group: "jakarta.platform", name: "jakarta.jakartaee-api", version: v']) {
+    answers('jakarta-empty-beans', { ...beans, 'build.gradle': `dependencies { ${line} }\n` }, 2, /Jakarta EE version/);
+  }
+  answers('jakarta-empty-beans', { ...beans, 'pom.xml': eePom('ten') }, 2);
+  const profile = pom(`<profiles><profile>${deps(dep('jakarta.platform', 'jakarta.jakartaee-api', '10.0.0'))}</profile></profiles>`);
+  answers('jakarta-empty-beans', { ...beans, 'pom.xml': profile }, 2, /profile/);
+  assert.equal(answers('jakarta-empty-beans', { 'pom.xml': eePom('10.0.0'), [BEANS]: '<beans/>' }, 0).heuristic, true);
+});
+
+test('a framework named only in a catalogue or a profile is unknown, not silent', () => {
+  const catalogue = { 'gradle/libs.versions.toml': '[plugins]\nmn = { id = "io.micronaut.application", version = "4.6.1" }\n', 'build.gradle.kts': 'plugins { alias(libs.plugins.mn) }\n', 'src/A.java': NULLABLE };
+  answers('micronaut-nullability', catalogue, 2, /version/);
+  // A library the platform manages has no version in the catalogue: the plugin's version is still read.
+  const managedLib = { 'gradle/libs.versions.toml': '[versions]\nk = "2.4.0"\n[libraries]\nt = { module = "org.jetbrains.kotlin:kotlin-test" }\n[plugins]\nkjvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "k" }\n', 'build.gradle.kts': 'plugins { alias(libs.plugins.kjvm) }\n', 'src/A.kt': LOOP };
+  answers('kotlin-until-range', managedLib, 1);
+  const profile = pom(`<profiles><profile>${props('<quarkus.platform.version>3.40.0</quarkus.platform.version>')}</profile></profiles>`);
+  answers('quarkus-javax', { 'pom.xml': profile, 'src/A.java': JAVAX }, 2, /profile/);
+});
+
+test('Quarkus above 4.0 was not read: the observer rule says so', () => {
+  answers('quarkus-private-observer', { 'pom.xml': quarkusPom('4.1.0'), 'src/A.java': OBSERVER }, 2, /2\.16 to 4\.0/);
+});
+
+test('the support item of a Micronaut project says its date is not judged', () => {
+  const at = project({ 'pom.xml': pom(props('<maven.compiler.release>21</maven.compiler.release>'), parentPom('io.micronaut.platform', 'micronaut-parent', '5.2.11')) });
+  const support = JSON.parse(cli(at, ['stacks', 'check', 'jvm', '--json', '--plugins-dir', PLUGINS], { EMBERDOOR_TODAY: '2027-01-01' }).out).packs[0].items.find((i) => i.id === 'support');
+  assert.match(support.why ?? '', /no dated support policy page of Micronaut was found on 2027-01-01/);
+  assert.notEqual(support.status, 'clean');
+});

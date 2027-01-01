@@ -9,7 +9,7 @@
  */
 
 import { sources } from '../shared/files.mjs';
-import { folderOf, resolve } from './declared.mjs';
+import { bare, folderOf, propertiesOf, referred, resolve } from './declared.mjs';
 import { chainOf, child, readPom, value } from './pom.mjs';
 
 export const FRAMEWORKS = Object.freeze({
@@ -80,8 +80,9 @@ const inProfiles = (pom, f) => (child(pom.project, 'profiles')?.children ?? [])
 function ofPom(pom, all, f) {
   const { chain, unread } = chainOf(pom, all);
   const named = chain.some((p) => parentOf(p, f) || entries(p, f).length || f.properties.some((n) => Object.hasOwn(p.properties, n)));
-  if (!named) return null;
   if (chain.some((p) => inProfiles(p, f))) return { problem: `${pom.rel}: a profile sets the ${f.name} version, and which profile is active is not known` };
+
+  if (!named) return null;
 
   const pinned = chain.flatMap((p) => entries(p, f)).find((e) => f.artifacts.test(e.artifact) && e.version);
   const property = f.properties.map((n) => chain.find((p) => Object.hasOwn(p.properties, n))?.properties[n]).find(Boolean);
@@ -99,24 +100,19 @@ function ofPom(pom, all, f) {
 
 /* ---------------------------------------------------------------- Gradle */
 
-/** Comments blanked; strings are kept, since that is where versions are written. */
-const bare = (text) => text.replace(/\/\*[\s\S]*?\*\/|^\s*(?:\/\/|#)[^\n]*/gm, '');
-
 function catalogueVersions(text, f) {
   const named = new Map([...text.matchAll(/^\s*([\w.-]+)\s*=\s*["']([^"']+)["']/gm)].map((m) => [m[1], m[2]]));
   return text.split('\n').filter((line) => f.catalogue.test(line)).map((line) => {
     const ref = /version\.ref\s*=\s*["']([^"']+)["']/.exec(line)?.[1];
-    return ref ? named.get(ref) : /\bversion\s*=\s*["']([^"']+)["']/.exec(line)?.[1] ?? /["'][\w.-]+:[\w.-]+:([^"']+)["']/.exec(line)?.[1];
-  });
+    if (ref) return named.get(ref) ?? ref;
+    return /\bversion\s*=\s*["']([^"']+)["']/.exec(line)?.[1] ?? /["'][\w.-]+:[\w.-]+:([^"']+)["']/.exec(line)?.[1] ?? null;
+  }).filter((v) => v !== null);
 }
-
-/** `$name` or `${name}` read from the gradle.properties files; any other text is left as it is. */
-const referred = (raw, properties) => properties.get(/^\$\{?(\w+)\}?$/.exec(raw ?? '')?.[1]) ?? raw;
 
 function ofGradle(file, f, properties) {
   const text = bare(file.text);
   const toml = file.rel.endsWith('.toml');
-  if (!(toml ? f.catalogue : f.gradleNamed).test(text)) return [];
+  if (!f.gradleNamed.test(text) && !(toml && f.catalogue.test(text))) return [];
   const dir = toml ? folderOf(file.rel).replace(/(^|\/)gradle\/$/, '$1') : folderOf(file.rel);
   const raw = toml ? catalogueVersions(text, f) : f.gradle.flatMap((p) => [...text.matchAll(p)].map((m) => m[1]));
   if (!raw.length) return [{ dir, named: true }];
@@ -136,8 +132,7 @@ export function declaredVersions(dir, framework) {
   });
   const broken = read.filter((p) => p.problem).map((p) => ({ dir: folderOf(p.rel), problem: p.problem }));
   const gradle = sources(dir, (name) => /\.gradle(\.kts)?$|^gradle\.properties$|\.versions\.toml$/.test(name));
-  const properties = new Map(gradle.files.filter((file) => file.rel.endsWith('gradle.properties'))
-    .flatMap((file) => [...file.text.matchAll(/^\s*([\w.]+)\s*[=:]\s*(\S+)/gm)].map((m) => [m[1], m[2]])));
+  const properties = propertiesOf(gradle.files);
   return [...fromMaven, ...broken, ...gradle.files.flatMap((file) => ofGradle(file, f, properties))];
 }
 

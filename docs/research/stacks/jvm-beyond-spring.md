@@ -26,7 +26,7 @@ virtual thread pages above are what the pack cites.
 
 | Rule of the pack | What the page says | Versions it holds for | Source |
 |---|---|---|---|
-| `kotlin-until-range` | A loop with an exclusive upper bound uses `..<`; the 1.9.0 release notes mark the operator and its standard library API stable | 1.9 or later | <https://kotlinlang.org/docs/coding-conventions.html>, <https://kotlinlang.org/docs/whatsnew19.html> |
+| `kotlin-until-range` | The conventions page: a loop with an exclusive upper bound uses `..<`, no version named. The 1.9.0 release notes: the operator became stable in 1.8.0, its standard library API in 1.9.0 | 1.9 or later | <https://kotlinlang.org/docs/coding-conventions.html>, <https://kotlinlang.org/docs/whatsnew19.html> |
 | `kotlin-package-name` | Package names are lowercase and have no underscores | the page names none | <https://kotlinlang.org/docs/coding-conventions.html> |
 | `quarkus-private-observer` | Users are encouraged not to use private members in beans, which need reflection. Private injected fields are rewritten by default, so the rule leaves them out | the guides of 2.16, 3.2, 3.33, 3.40 and 4.0 say it | <https://quarkus.io/version/3.40/guides/cdi-reference> |
 | `quarkus-javax` | Quarkus 3.0 is based on Jakarta EE 10: `javax.*` packages became `jakarta.*` | 3.0 or later | <https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0> |

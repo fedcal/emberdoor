@@ -331,6 +331,17 @@ describe('what the answer does not cover is said', () => {
     assert.doesNotMatch(what, /scratch|cache/);
     assert.equal(r.code, 0, r.all);
   });
+  test('a Micronaut project is told why its date is not judged, and not that every version is supported', () => {
+    for (const files of [
+      { 'pom.xml': '<project><parent><groupId>io.micronaut.platform</groupId><artifactId>micronaut-parent</artifactId><version>5.2.11</version></parent><properties><java.version>21</java.version></properties></project>' },
+      { ...nvmrc('24'), 'gradle.properties': 'micronautVersion=5.2.11\n' },
+    ]) {
+      const out = text(files);
+      assert.match(out, /NOT JUDGED.*no dated support policy page of Micronaut was found on 2027-01-01/);
+      assert.doesNotMatch(out, /every version this check read/);
+      assert.match(out, /Micronaut was not judged/);
+    }
+  });
   test('a linked directory is named, not followed', { skip: process.platform === 'win32' }, () => {
     const outside = project({ 'pyproject.toml': '[project]\nrequires-python = ">=3.9"\n' });
     const root = project(nvmrc('24'));

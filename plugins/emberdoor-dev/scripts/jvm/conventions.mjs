@@ -57,7 +57,7 @@ function untilRange(dir) {
   const lowered = builds.find((f) => LOWERED.test(f.text));
   return versioned(dir, 'kotlin', KOTLIN_SOURCE, UNTIL,
     (v) => (before(v, 1, 9) ? 'no' : lowered ? `${lowered.rel} sets a language version or an API version, and which one applies to a source is not read` : 'yes'),
-    (_, v) => `a range that ends at "- 1": write ..< for an exclusive upper bound (Kotlin ${v.major}.${v.minor} here, stable from 1.9)`,
+    (_, v) => `a range that ends at "- 1": write ..< for an exclusive upper bound (Kotlin ${v.major}.${v.minor} here, operator and library stable from 1.9)`,
     { required: true });
 }
 
@@ -75,7 +75,7 @@ const OBSERVER = /\bprivate\b(?:(?!\b(?:val|var|class|public|internal|protected)
 const QUARKUS_READ = 'the rule was read for Quarkus 2.16 to 4.0';
 
 const privateObserver = (dir) => versioned(dir, 'quarkus', JVM_SOURCE, OBSERVER,
-  (v) => (before(v, 2, 16) || v.major > 4 ? QUARKUS_READ : 'yes'),
+  (v) => (before(v, 2, 16) || !before(v, 4, 1) ? QUARKUS_READ : 'yes'),
   () => 'a private observer or producer in a bean: Quarkus has to use reflection for it. Make it package-private');
 
 const JAVAX = /^import\s+(?:static\s+)?javax\.(inject|persistence|ws\.rs|validation|enterprise|servlet|jms|websocket)\./gm;
@@ -123,7 +123,7 @@ function emptyBeans(dir) {
     if (said.major < 10) return nothing;
     return found({ file: file.rel, text: `an empty beans.xml under Jakarta EE ${said.major}: since CDI 4.0 it means bean-discovery-mode annotated, so a class with no bean-defining annotation is not a bean` });
   });
-  return merge([unknown(...problems), ...answers]);
+  return merge([unknown(...problems), ...answers, nothingSeen]);
 }
 
 run({

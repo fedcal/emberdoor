@@ -114,10 +114,12 @@ function javaxNamespace(dir) {
     const said = nearest(declared, f.rel);
     // With no Jakarta EE version written above it, the server or a framework decides: not judged.
     if (!said) return nothingSeen;
-    if (said.problem) return unknown(said.problem);
-    if (said.major < 9) return nothing;
     const plain = code(f.text);
-    return found(...[...plain.matchAll(EE_PACKAGES)].map((m) => ({
+    const hits = [...plain.matchAll(EE_PACKAGES)];
+    // A version that cannot be told matters only where there is something to report.
+    if (!hits.length || said.major < 9) return nothing;
+    if (said.problem) return unknown(said.problem);
+    return found(...hits.map((m) => ({
       file: f.rel, line: lineAt(plain, m.index), text: `javax.${m[1]} is imported and its build names Jakarta EE ${said.major}, where the package is jakarta.${m[1]}`,
     })));
   });

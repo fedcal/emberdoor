@@ -156,7 +156,7 @@ progetto che non usa il framework non riceve nessuno dei suoi controlli: risulta
 
 | Rilievo | Vale per | Fonte |
 |---|---|---|
-| `for (i in 0..n - 1)` al posto di `0..<n` | Kotlin 1.9 o successivo | [convenzioni di codice di Kotlin](https://kotlinlang.org/docs/coding-conventions.html) |
+| `for (i in 0..n - 1)` al posto di `0..<n` | Kotlin 1.9 o successivo | [convenzioni di codice di Kotlin](https://kotlinlang.org/docs/coding-conventions.html), [Kotlin 1.9.0](https://kotlinlang.org/docs/whatsnew19.html) |
 | il nome di un package Kotlin con un trattino basso | ogni versione di Kotlin: la pagina non ne indica | [convenzioni di codice di Kotlin](https://kotlinlang.org/docs/coding-conventions.html) |
 | un observer o un producer privato | Quarkus da 2.16 a 4.0 | [riferimento CDI di Quarkus](https://quarkus.io/version/3.40/guides/cdi-reference) |
 | l'import `javax.*` di un package Jakarta | Quarkus 3.0 o successivo | [guida di migrazione a Quarkus 3.0](https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0) |

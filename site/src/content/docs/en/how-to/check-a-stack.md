@@ -153,7 +153,7 @@ use the framework gets none of its checks: they are reported as not applicable.
 
 | Finding | Applies to | Source |
 |---|---|---|
-| `for (i in 0..n - 1)` instead of `0..<n` | Kotlin 1.9 or later | [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html) |
+| `for (i in 0..n - 1)` instead of `0..<n` | Kotlin 1.9 or later | [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html), [Kotlin 1.9.0](https://kotlinlang.org/docs/whatsnew19.html) |
 | a Kotlin package name with an underscore | any Kotlin version: the page names none | [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html) |
 | a private observer or producer | Quarkus 2.16 to 4.0 | [Quarkus CDI reference](https://quarkus.io/version/3.40/guides/cdi-reference) |
 | a `javax.*` import of a Jakarta package | Quarkus 3.0 or later | [Quarkus 3.0 migration guide](https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0) |
