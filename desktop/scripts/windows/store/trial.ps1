@@ -121,7 +121,7 @@ try {
     $write = Find-Element $Window 'write-form' 10
     if ($write -and $write.Current.IsEnabled) {
       Invoke-Element $write
-      $yes = Find-Named $Window 'Create*' 15
+      $yes = Find-DialogButton $Window '^(Write|Create)$' 15
       if ($yes) { Invoke-Element $yes; Start-Sleep -Seconds 8 }
     }
     Get-Texts $Window | Set-Content (Join-Path $Out 'config-texts.txt') -Encoding UTF8

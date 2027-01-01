@@ -77,12 +77,15 @@ function Wait-Text($Root, [string]$Like, [int]$Seconds) {
   return $false
 }
 
-# A button of a dialog of the system, by what it says.
-function Find-Named($Root, [string]$Like, [int]$Seconds) {
+# A button of a box of the system over the window, by what it says: the page has buttons of its own, outside it.
+function Find-DialogButton($Root, [string]$Match, [int]$Seconds) {
+  $window = New-Object System.Windows.Automation.PropertyCondition($script:Automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window)
   $button = New-Object System.Windows.Automation.PropertyCondition($script:Automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
   $until = (Get-Date).AddSeconds($Seconds)
   do {
-    foreach ($one in $Root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $button)) { if ($one.Current.Name -like $Like) { return $one } }
+    foreach ($box in $Root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $window)) {
+      foreach ($one in $box.FindAll([System.Windows.Automation.TreeScope]::Descendants, $button)) { if ($one.Current.Name -match $Match) { return $one } }
+    }
     Start-Sleep -Milliseconds 500
   } while ((Get-Date) -lt $until)
   return $null
