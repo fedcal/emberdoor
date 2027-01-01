@@ -120,7 +120,7 @@ trasparenza, quindi offri anche un'impostazione nel prodotto.
 Il budget di disegno della stessa skill copre anche le animazioni. In `budget.json` puoi limitare le animazioni e le
 transizioni che richiedono layout o ridisegno, quante partono all'apertura della pagina e su quanta parte della
 finestra, quelle senza fine e ciò che si muove ancora quando si chiede di ridurre il movimento. I limiti sono tuoi:
-nessuno ha un valore predefinito. Un canvas, un riquadro di un altro sito e un movimento che uno script continua a produrre nella prima schermata vengono nominati come non letti, e l'esecuzione non passa. Un movimento prodotto da uno script che è lento, che finisce appena la pagina si è aperta, o che parte più tardi o dopo un clic, può sfuggire. Sotto la prima schermata si notano solo animazioni, riquadri, canvas e cambi rapidi dello stile proprio di un
+nessuno ha un valore predefinito. Un canvas, un riquadro di un altro sito e un movimento che uno script continua a produrre nella prima schermata vengono nominati come non letti, e l'esecuzione non passa. Un movimento lento prodotto da uno script, o che finisce appena la pagina si è aperta, o che parte più tardi o dopo un clic, può sfuggire. Sotto la prima schermata si notano solo animazioni, riquadri, canvas e cambi rapidi dello stile proprio di un
 elemento: un'immagine animata, o altro che uno script muove lì, può sfuggire.
 
 ## Limiti
