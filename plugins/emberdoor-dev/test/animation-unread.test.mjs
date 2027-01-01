@@ -36,6 +36,9 @@ describe('what cannot be read, on a rendered page', () => {
     const r = run(html('<style>.b{margin-left:90px}</style><div id="a">moving</div><script>setInterval(() => document.getElementById("a").classList.toggle("b"), 400);</script>'), ROOMY);
     assert.equal(r.code, 2, r.all);
     assert.match(r.err, /NOT READ.*still changes/);
+    // A flash between long rests: pictures taken by the clock alone rarely meet it.
+    const flash = run(html('<style>.b{margin-left:90px}</style><div id="a">moving</div><script>setInterval(() => { a.classList.add("b"); setTimeout(() => a.classList.remove("b"), 150); }, 1100);</script>'), ROOMY);
+    assert.equal(flash.code, 2, flash.all);
   });
   test('a still page with a focused field is not taken to change', { skip }, () => {
     const r = run(html('<input autofocus value="x"><p>still</p>'), ROOMY);

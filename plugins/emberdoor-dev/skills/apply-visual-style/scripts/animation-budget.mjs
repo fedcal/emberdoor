@@ -14,8 +14,11 @@ import { flat } from '../../../lib/printable.mjs';
 export const MOTION_KEYS = ['layoutOrPaint', 'running', 'animatedShare', 'endless', 'notStoppedByReducedMotion'];
 /** Lines of each kind that are printed; the report of --json holds all of them. */
 const PRINTED = 50;
-/** Waits between three pictures of the window, in milliseconds: unlike, so that a steady rhythm is not missed by all. */
-const PICTURES_MS = [300, 250, 900];
+/** Waits between the pictures of the window, in milliseconds: none is a usual period of a timer, nor a part of one. */
+const PICTURES_MS = [113, 173, 293, 367, 531];
+/** Changes of the page that are waited for, each with one more picture, and for how long each is waited for. */
+const CHANGES = 6;
+const CHANGE_MS = 1300;
 /** How long the page is left alone before it is read, so that a script that moves things by timer shows itself. */
 const WATCHED_MS = 1500;
 const DRIVEN = 'data-emberdoor-animated';
@@ -227,15 +230,59 @@ function hideCaret(w) {
   for (let i = 0; i < w.length; i += 1) hideCaret(w[i]);
 }
 
-/** True when three pictures of the window are not the same. The text caret is hidden first: it blinks by itself. */
-async function stillChanges(send) {
+/**
+ * Runs in the page: waits for the next change of an element that is in the window, or that has no box now, in the
+ * document, its open shadow roots and its frames of the same origin, and then for that change to be drawn.
+ */
+function nextChange({ ms }) {
+  return new Promise((done) => {
+    const observers = [];
+    const end = (changed) => { for (const o of observers.splice(0)) o.disconnect(); done({ changed }); };
+    const near = (node) => {
+      const el = node.nodeType === 1 ? node : node.parentElement;
+      if (!el) return true;
+      const r = el.getBoundingClientRect();
+      return !(r.width || r.height) || (r.bottom > 0 && r.right > 0 && r.top < el.ownerDocument.defaultView.innerHeight && r.left < el.ownerDocument.defaultView.innerWidth);
+    };
+    const watch = (root) => {
+      const observer = new MutationObserver((records) => {
+        if (!records.some((r) => near(r.target))) return;
+        for (const o of observers.splice(0)) o.disconnect();
+        requestAnimationFrame(() => requestAnimationFrame(() => done({ changed: true })));
+      });
+      observer.observe(root, { subtree: true, attributes: true, childList: true, characterData: true });
+      observers.push(observer);
+      for (const el of root.querySelectorAll('*')) {
+        if (el.shadowRoot) watch(el.shadowRoot);
+        let inner = null;
+        try { inner = el.contentDocument; } catch { /* another origin */ }
+        if (inner) watch(inner);
+      }
+    };
+    watch(document);
+    setTimeout(() => { if (observers.length) end(false); }, ms);
+  });
+}
+
+/**
+ * True when a picture of the window differs from the first. The clock alone can meet a thing that blinks always in
+ * the same state, so pictures are also taken right after the page changes. A change that shows nothing accuses
+ * nobody: only the pictures decide. The text caret is hidden first: it blinks by itself.
+ */
+async function stillChanges(send, evaluate) {
   await send('Runtime.evaluate', { expression: `(${hideCaret.toString()})(window)` });
-  const pictures = [];
+  const shot = async () => (await send('Page.captureScreenshot', { format: 'png' }, 30_000)).data;
+  const first = await shot();
   for (const ms of PICTURES_MS) {
     await new Promise((r) => { setTimeout(r, ms); });
-    pictures.push((await send('Page.captureScreenshot', { format: 'png' }, 30_000)).data);
+    if (await shot() !== first) return true;
   }
-  return new Set(pictures).size > 1;
+  for (let i = 0; i < CHANGES; i += 1) {
+    const { changed } = await evaluate(nextChange, { ms: CHANGE_MS });
+    if (await shot() !== first) return true;
+    if (!changed) break;
+  }
+  return false;
 }
 
 async function readOnce(client, spec, size, reduced) {
@@ -246,7 +293,7 @@ async function readOnce(client, spec, size, reduced) {
     const scripts = (await send('Runtime.evaluate', { expression: `(${askScripts.toString()})(window)`, returnByValue: true })).result?.value;
     const read = await evaluate(readMotion, { attribute: DRIVEN });
     // Everything that was read has been ended. A window that still changes moves by something that was not.
-    const changes = !reduced && await stillChanges(send);
+    const changes = !reduced && await stillChanges(send, evaluate);
     // A closed shadow root cannot be entered from the page; the protocol says that it is there.
     const { root } = await send('DOM.getDocument', { depth: -1, pierce: true });
     const closed = (node) => (node.shadowRoots ?? []).some((r) => r.shadowRootType === 'closed') || [...(node.children ?? []), ...(node.shadowRoots ?? []), ...(node.contentDocument ? [node.contentDocument] : [])].some(closed);
