@@ -241,6 +241,7 @@ test('every state that a page can be in has its words, in both languages', async
     ...['syntax', 'twice', 'shape', 'schema', 'text', 'size', 'link'].map((code) => ({ 'config.open': closedForm('unreadable', { code, line: 3, field: 'forge' }) })),
     ...[{ comments: 2, strict: false }, { strict: false }, { kept: ['images', 'notes'] }].map((more) => ({ 'config.open': { ...opened, ...more } })),
     ...['passed', 'failed', 'not-measured', 'unreadable'].map((verdict) => ({ 'project.inspect': { claude: found, emberdoor: found, node: found }, 'project.doctor': { verdict, checks: ['ok', 'fail', 'cnm', 'note'].map((status) => ({ status, label: status, detail: '' })), unparsed: [], examined: { folder: '/work/above', here: false } } })),
+    ...[['not-set-up', 'new'], ['failed', 'again']].map(([verdict, setUp]) => ({ 'project.inspect': { claude: found, emberdoor: found, node: found }, 'project.doctor': { verdict, setUp, checks: [], unparsed: [], examined: { folder: '/work/above', here: false } } })),
     { 'project.doctor': { verdict: 'passed', checks: [], unparsed: [], examined: null, at: '2026-12-24T10:00:00.000Z' } },
     ...['disabled', 'state-unknown', 'other-marketplace'].map((reason) => ({ 'project.doctor': { verdict: 'not-run', reason, checks: [], unparsed: [], examined: null } })),
     { 'project.doctor': { verdict: 'not-run', reason: 'too-old', checks: [], unparsed: [] }, 'project.inspect': { claude: { state: 'absent' }, emberdoor: { state: 'unknown' }, node: { state: 'old', version: '18.0.0' } } },

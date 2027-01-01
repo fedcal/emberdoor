@@ -1,6 +1,7 @@
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { loadAxe, runAxe } from './axe.mjs';
@@ -8,6 +9,7 @@ import { goTo, launch, PLANTED } from './launch.mjs';
 import { NO_STAND_IN } from './start.mjs';
 import { SOURCE as CONTRIBUTORS } from '../../scripts/bundle-contributors.mjs';
 import { DELIVERY_FILE } from '../../src/core/delivery-file.mjs';
+import { SET_UP } from '../../src/core/identity.mjs';
 import { commandsOf } from '../../src/core/part.mjs';
 import { INNER_VIEWS, MORE_VIEWS, PARTS, VIEWS as MAIN_VIEWS } from '../../src/parts/index.mjs';
 
@@ -36,10 +38,13 @@ describe('a project, from opening it to a decision', () => {
     await s.page.locator('#doctor-result').waitFor({ timeout: 70_000 });
     const verdict = await s.page.locator('#doctor-result').getAttribute('data-verdict');
     if (NO_STAND_IN) { assert.equal(verdict, 'not-run'); return t.skip(NO_STAND_IN); }
-    assert.ok(['passed', 'failed', 'not-measured'].includes(verdict), verdict);
+    assert.equal(verdict, 'not-set-up', 'this empty project was never set up: that is not a failure');
     assert.ok((await s.page.locator('[data-check]').count()) > 3);
     const said = await s.page.locator('#doctor-result').innerText();
     assert.ok(said.includes(`Folder examined: ${s.project}`) && !said.includes('another folder'), said);
+    assert.ok(said.includes(SET_UP) && !said.includes('emberdoor init'), said);
+    assert.equal(await s.page.locator('#set-up-claude').innerText(), 'Open Claude Code in this folder');
+    assert.deepEqual(await readdir(s.project), [], 'the step is the person’s: the app wrote nothing');
     assert.deepEqual([...new Set(await s.questions())].sort(), ['--version', 'plugin list --json'], 'Claude Code was asked nothing else');
   });
 
@@ -51,7 +56,7 @@ describe('a project, from opening it to a decision', () => {
 
   test('the Connect view shows a state for each platform, and a guide with every part', async () => {
     await s.page.locator('#view-connect').click();
-    assert.equal(await s.page.locator('[data-platform=emberdoor]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'not-connected', 'the doctor failed in this empty project');
+    assert.equal(await s.page.locator('[data-platform=emberdoor]').getAttribute('data-connection'), WINDOWS ? 'unchecked' : 'not-connected', 'this empty project was never set up');
     assert.equal(await s.page.locator('[data-connection=connected]').count(), 0);
     await s.page.locator('#toggle-emberdoor').press('Enter');
     for (const part of ['steps', 'check', 'disconnect']) await s.page.locator(`#guide-emberdoor [data-part=${part}]`).waitFor();

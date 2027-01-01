@@ -43,6 +43,7 @@ export const isConnected = (value) => isResult(value) && value.state === PASSED.
 const AFTER_CHECKS = {
   passed: { state: 'connected', why: 'checks-passed' },
   failed: { state: 'not-connected', why: 'checks-failed' },
+  'not-set-up': { state: 'not-connected', why: 'checks-not-set-up' },
 };
 
 function ofProduct({ project, programs, doctor }) {

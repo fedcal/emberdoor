@@ -1,6 +1,6 @@
 import { doctorSummary } from '../../core/doctor-output.mjs';
 import { isNewEnough } from '../../core/emberdoor-version.mjs';
-import { FORMER, MARKETPLACES } from '../../core/identity.mjs';
+import { FORMER, MARKETPLACES, SET_UP } from '../../core/identity.mjs';
 import { canBeDecided } from '../../core/release.mjs';
 import { heldIn, readingOf } from '../../core/remote-view.mjs';
 import { visible } from '../../core/plain.mjs';
@@ -12,7 +12,7 @@ import { useInterface } from '../../ui/platform.mjs';
 const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
 /** What needs the person first. */
 const FIRST = ['fail', 'cnm', 'note', 'ok'];
-const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-measured': 'unmeasured', unreadable: 'warning', 'not-run': 'neutral' };
+const VERDICT_TONE = { passed: 'success', failed: 'danger', 'not-set-up': 'info', 'not-measured': 'unmeasured', unreadable: 'warning', 'not-run': 'neutral' };
 const CHECK_TONE = { ok: 'success', fail: 'danger', cnm: 'unmeasured', note: 'info' };
 
 /**
@@ -80,7 +80,23 @@ function Programs() {
   );
 }
 
-function DoctorResult({ doctor }) {
+/** Whether there is a button that opens Claude Code in the project. */
+const canOpenClaude = ({ programs }) => programs?.claude.state === 'found';
+
+/** The one thing to do in a project that is not set up. The person does it, in Claude Code: the app only opens it. */
+function SetUp({ kind, primary }) {
+  const { t, session, state } = useInterface();
+  return (
+    <Stack id="set-up">
+      <Words>{t(`doctor.set-up.${kind}`)}</Words>
+      <Code framed>{SET_UP}</Code>
+      {canOpenClaude(state) && <Row><Button id="set-up-claude" primary={primary} starts="project.startClaude" onPress={session.openClaude}>{t('project.claude.start')}</Button></Row>}
+      <Words quiet>{t('doctor.set-up.writes')}</Words>
+    </Stack>
+  );
+}
+
+function DoctorResult({ doctor, primary }) {
   const { t, state: { settings: { language } } } = useInterface();
   const line = ({ status, label, detail }, i) => ({
     key: i, data: { check: status },
@@ -89,6 +105,7 @@ function DoctorResult({ doctor }) {
   return (
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
+      {doctor.setUp && <SetUp kind={doctor.setUp} primary={primary} />}
       {doctor.verdict !== 'not-run' && <Words quiet>{doctor.examined ? t('doctor.examined', { folder: doctor.examined.folder }) : t('doctor.examined.unknown')}</Words>}
       {doctor.at && <Words quiet>{t('doctor.at', { time: when(doctor.at, language, 'hour') })}</Words>}
       {doctor.checks.length > 0 && <><Words quiet>{t('doctor.english')}</Words><List kind="lines" items={doctor.checks.toSorted((a, b) => FIRST.indexOf(a.status) - FIRST.indexOf(b.status)).map(line)} /></>}
@@ -99,12 +116,15 @@ function DoctorResult({ doctor }) {
 
 /** What a person can do in any project, so it comes first. It is the main thing to do until nothing in it fails. */
 function Checks({ primary, lead }) {
-  const { t, session, state: { doctor } } = useInterface();
+  const { t, session, state } = useInterface();
+  const { doctor } = state;
+  // In a project that is not set up, running the same checks again is not the thing to do.
+  const isToSetUp = Boolean(doctor?.setUp) && canOpenClaude(state);
   return (
     <Section id="doctor" lead={lead} title={t('doctor.title')}>
       <Words quiet>{t('doctor.explain')}</Words>
-      <Button id="run-doctor" primary={primary} starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
-      {doctor && <DoctorResult doctor={doctor} />}
+      <Button id="run-doctor" primary={primary && !isToSetUp} starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
+      {doctor && <DoctorResult doctor={doctor} primary={primary && isToSetUp} />}
     </Section>
   );
 }
