@@ -14,6 +14,7 @@ Partner Center and a certificate made for the run:
 - Without Claude Code it says so. With Claude Code 2.1.358 from npm it finds it through `claude.cmd`, finds the plugin
   and node, and **Run the checks** gives a result. `claude-cli://` reaches the program registered for it, with the path whole.
 - About says that the store keeps it up to date.
+- The Configuration page changes one name of a delivery file in the project, after the yes in the system's box.
 - Programs that the app starts have no package identity, but a file they newly create under AppData, or a key under
   HKCU, goes to the package's private copy: nothing outside sees it, and uninstalling removes it. Files under Documents
   are the real ones.
