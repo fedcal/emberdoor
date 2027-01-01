@@ -361,3 +361,21 @@ test('accents written as two characters, and the same day for both meetings', ()
   assert.deepEqual(rules(ITALIAN.replace('- Nessuna: non serve decidere nulla', '- Assumere\n  - Opzioni: sì; no\n  - Perché: serve\n  - Risultato atteso: risposte prima\n  - Verifica il: 2027-07-20\n  - Proposta da: Ada').normalize('NFD')), [0, []]);
   assert.deepEqual(rules(change('Last meeting: 2026-10-21', 'Last meeting: 2027-01-20')), [1, ['day-after-meeting']]);
 });
+
+test('an amount right after a date is named with its currency, and the date is not', () => {
+  const r = run(change('412 customers stayed.', '412 customers stayed. Paid on 12 March 2026 EUR 48,000.'));
+  assert.deepEqual([r.code, r.findings.length], [1, 1], JSON.stringify(r.findings));
+  assert.match(r.findings[0].message, / says EUR 48,000, /);
+  assert.deepEqual(rules(change('412 customers stayed.', '412 customers stayed. Paid on 12 March 2026 EUR 180,000.')), [0, []]);
+});
+
+test('a title may say what is to be decided, and nobody is no owner', () => {
+  for (const title of ['To be decided: the new office', 'Da decidere: nuova sede']) assert.deepEqual(rules(change('Hire a second support engineer at EUR 48,000 a year', title)), [0, []], title);
+  for (const title of ['To be decided', 'Da decidere:', 'TBC: TBC']) assert.deepEqual(rules(change('Hire a second support engineer at EUR 48,000 a year', title)), [1, ['entry-says-nothing']], title);
+  for (const said of ['none', 'Nessuno', '**Nobody**', 'da verificare', 'to be checked']) {
+    assert.deepEqual(rules(change('Owner: Bo Chen', `Owner: ${said}`)), [1, ['entry-lacks']], said);
+    assert.deepEqual(rules(change('Proposed by: Ada Rossi', `Proposed by: ${said}`)), [1, ['entry-lacks']], said);
+  }
+  assert.deepEqual(rules(change('Response: a call every month, and no new discount', 'Response: none')), [0, []], 'to accept a risk is an answer');
+  assert.deepEqual(rules(change('Last meeting: 2026-10-21', 'Last meeting: none')), [0, []]);
+});

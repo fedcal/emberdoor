@@ -12,8 +12,11 @@ const CURRENCY = { '€': 'EUR', '$': 'USD', '£': 'GBP', eur: 'EUR', euro: 'EUR
 const MONEY = Object.keys(CURRENCY).map((c) => (c === '$' ? '\\$' : c)).join('|');
 const TIMES = { k: 1e3, thousand: 1e3, mila: 1e3, m: 1e6, mln: 1e6, million: 1e6, milione: 1e6, milioni: 1e6, bn: 1e9, billion: 1e9, miliardo: 1e9, miliardi: 1e9 };
 
-/** What a number is followed by when it counts something: "March 12%", "March 12,000", "March 12 million". */
-const COUNTS = `(?![.,'\u2019]\\d|\\s?(?:%|(?:percent|per cento?|${Object.keys(TIMES).join('|')}|${MONEY})(?!\\p{L})))`;
+/**
+ * What a number is followed by when it counts something: "March 12%", "March 12,000", "March 12 million". A currency
+ * with a number after it opens the next amount: "12 March 2027 EUR 49".
+ */
+const COUNTS = `(?![.,'\u2019]\\d|\\s?(?:%|(?:percent|per cento?|${Object.keys(TIMES).join('|')}|${MONEY})(?!\\p{L}|\\s?\\d)))`;
 const YEAR = `((?:19|20)\\d{2}|2100)(?!\\d)${COUNTS}`;
 
 const date = (day, mon, year) => ({ kind: 'date', day: day ? Number(day) : null, month: mon, year: year ? Number(year) : null });
