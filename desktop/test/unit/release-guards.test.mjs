@@ -1,7 +1,7 @@
 /** The protections a release and an installed copy rely on: each test fails when its protection goes. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { generateKeyPairSync } from 'node:crypto';
+import { createPublicKey, generateKeyPairSync } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
@@ -80,7 +80,20 @@ test('with fewer than two keys the app asks the network nothing, whoever asks fo
   const { check, asked } = await started(t, { keys: [pinned(), pinned()] });
   await check();
   while (asked() === 0) await new Promise((resolve) => { setTimeout(resolve, 5); });
-  assert.deepEqual(JSON.parse(text('src/data/update.json')).keys, [], 'and this is how the app is delivered');
+});
+
+/** Public halves only, made on 2027-01-01, in this order: of the release workflow, of the person, the spare one. */
+const DELIVERED = Object.freeze([
+  'MCowBQYDK2VwAyEAFMN3LHZPZcF+2/g4ixdHkmAVehEKuvmAdyKn8bqjSng=',
+  'MCowBQYDK2VwAyEAovxlAQtxXmiHeiMCduR159NLATGeYe9fai5tyExEwhE=',
+  'MCowBQYDK2VwAyEACl+xQgjtP6mDCU7kkHZEcauxW9CaOw+oVXl0DJWYquE=',
+]);
+
+test('the app is delivered with these three keys, each a different ed25519 public key', () => {
+  const { keys } = JSON.parse(text('src/data/update.json'));
+  assert.deepEqual(keys, DELIVERED);
+  assert.equal(new Set(keys).size, 3);
+  for (const key of keys) assert.equal(createPublicKey({ key: Buffer.from(key, 'base64'), format: 'der', type: 'spki' }).asymmetricKeyType, 'ed25519');
 });
 
 /** Every list in this folder has the signatures that an installed app asks for, and is one that it can read. */

@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readUpdateConfig } from '../../src/computer/update/assemble.mjs';
 import { APP } from '../../src/core/identity.mjs';
+import { SIGNATURES } from '../../src/core/update/off.mjs';
 import { goTo, launch } from './launch.mjs';
 
 const { hosts, feedBase, keys } = readUpdateConfig(fileURLToPath(new URL('../../src/', import.meta.url)));
@@ -27,12 +28,14 @@ describe('the updater in the app', { skip: process.platform === 'win32' && 'the 
   });
 
   /** Asked of this computer's memory only, never of the network: a name that may be looked up would not be in it, one that may not is refused. */
-  test('no name can be looked up while the app has no key, not even those of the updater', async () => {
+  test('with the keys pinned only the name of the list can be looked up, and no other', async () => {
     const answers = await s.app.evaluate(async ({ session }, names) => Object.fromEntries(await Promise.all(names.map(async (name) => [name, await session.fromPartition('updates').resolveHost(name, { source: 'localOnly' }).then(() => 'known', (error) => error.message)]))), [...hosts, 'example.com', `not.${hosts[0]}`]);
     assert.equal(hosts.length, 1, 'a copy that downloads nothing has the list alone to reach');
-    // When the first key goes in, those of the updater become known: then this test has to say so.
-    assert.deepEqual(keys, []);
-    for (const [name, answer] of Object.entries(answers)) assert.match(answer, /ERR_NAME_NOT_RESOLVED/, name);
+    assert.ok(keys.length >= SIGNATURES, 'with fewer no name would be known, and this test would say nothing');
+    for (const [name, answer] of Object.entries(answers)) {
+      if (hosts.includes(name)) assert.doesNotMatch(answer, /ERR_NAME_NOT_RESOLVED/, name);
+      else assert.match(answer, /ERR_NAME_NOT_RESOLVED/, name);
+    }
   });
 
   test('the window cannot use those names, and the updater nothing else', async () => {

@@ -3,5 +3,9 @@
   "downloadBase": "https://github.com/fedcal/emberdoor/releases/download/",
   "sentTo": ["release-assets.githubusercontent.com"],
   "page": "https://github.com/fedcal/emberdoor/releases?q=desktop-v",
-  "keys": []
+  "keys": [
+    "MCowBQYDK2VwAyEAFMN3LHZPZcF+2/g4ixdHkmAVehEKuvmAdyKn8bqjSng=",
+    "MCowBQYDK2VwAyEAovxlAQtxXmiHeiMCduR159NLATGeYe9fai5tyExEwhE=",
+    "MCowBQYDK2VwAyEACl+xQgjtP6mDCU7kkHZEcauxW9CaOw+oVXl0DJWYquE="
+  ]
 }
