@@ -8,6 +8,7 @@ const strings = {
   en: {
     built: 'Created by ',
     license: 'Apache-2.0 licensed',
+    notices: 'Third-party notices',
     source: 'Source on GitHub',
     security: 'Security',
     look: 'Movement and glass on this site',
@@ -19,6 +20,7 @@ const strings = {
   it: {
     built: 'Creato da ',
     license: 'Licenza Apache-2.0',
+    notices: 'Avvisi di terze parti',
     source: 'Codice su GitHub',
     security: 'Sicurezza',
     look: 'Movimento e vetro in questo sito',
@@ -51,6 +53,10 @@ const version = emberdoorVersion();
     <span aria-hidden="true">·</span>
     {' '}
     <a href="https://github.com/fedcal/emberdoor/blob/main/LICENSE">{strings.license}</a>
+    {' '}
+    <span aria-hidden="true">·</span>
+    {' '}
+    <a href={`/${lang}/project/notices/`}>{strings.notices}</a>
     {' '}
     <span aria-hidden="true">·</span>
     {' '}
