@@ -33,7 +33,13 @@ export const DAY_MS = 86_400_000;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const SHOW_MAX = 100;
 const PATTERN_VALUE_MAX = 200;
-const PATTERN_MS = 250;
+/**
+ * The limit is wall-clock time, so a busy machine that does not run the thread spends it too: 250 ms turned
+ * good values into "could not measure" on Windows. It is there to end a pattern that runs for hours.
+ */
+const PATTERN_MS = 3_000;
+/** For a pattern that has already hit the limit, so that many such values do not each cost as much. */
+const SLOW_PATTERN_MS = 250;
 // A model, or a role with no name behind it, is not a person who can answer for a decision. "Claude
 // Monet" is a person; "Claude 5", "an agent" and "the user" are not.
 const NOT_A_PERSON = new RegExp(`^(${[
@@ -171,13 +177,15 @@ function moment(v, spec, ctx, ok, shape) {
 
 const box = vm.createContext(Object.create(null));
 const scripts = new Map();
+const slow = new Set();
 /** true, false, or null when the pattern took too long: a repeat inside a repeat can run for hours. */
 function fitsPattern(pattern, v) {
   if (!scripts.has(pattern)) scripts.set(pattern, new vm.Script(`new RegExp(${JSON.stringify(`^(?:${pattern})$`)}, 'u').test(v)`));
   box.v = v;
-  try { return scripts.get(pattern).runInContext(box, { timeout: PATTERN_MS }); } catch (e) {
-    if (e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return null;
-    throw e;
+  try { return scripts.get(pattern).runInContext(box, { timeout: slow.has(pattern) ? SLOW_PATTERN_MS : PATTERN_MS }); } catch (e) {
+    if (e.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw e;
+    slow.add(pattern);
+    return null;
   }
 }
 

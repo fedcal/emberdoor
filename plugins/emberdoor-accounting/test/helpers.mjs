@@ -1,4 +1,5 @@
 /** A copy of the invented month in a folder of its own, and the scripts run on it. */
+import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -20,6 +21,9 @@ export const tempDir = () => {
 };
 
 const start = (args) => spawnSync(process.execPath, args, { encoding: 'utf8', timeout: TIMEOUT_MS, maxBuffer: 1e9, input: '' });
+
+/** The exit code of a run, and when it is another one, what the script said. */
+export const exits = (r, code, what = '') => assert.equal(r.exit, code, `${what}\n${r.said ?? `${r.out}${r.err}`}`);
 
 /** Run a few lines of module code in a process of its own, so that a loop without an end is stopped. */
 export const inOwnProcess = (code) => start(['--input-type=module', '-e', code]);
