@@ -3,7 +3,7 @@ title: emberdoor-config-write
 description: "Blocca un comando di shell che scrive i file di Emberdoor: .emberdoor/config.json, overrides.json, approvals.json, decisions.jsonl o la cartella .emberdoor."
 sidebar:
   order: 2
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Blocca un comando di shell che scrive i file di Emberdoor: `.emberdoor/config.json`, `overrides.json`, `approvals.json`, `decisions.jsonl` o la cartella `.emberdoor`.

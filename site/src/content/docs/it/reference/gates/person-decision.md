@@ -3,7 +3,7 @@ title: person-decision
 description: "Chiede conferma prima che un comando di shell esegua emberdoor decide, che registra una tua decisione, e mostra la domanda e la risposta scelta."
 sidebar:
   order: 16
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Chiede conferma prima che un comando di shell esegua `emberdoor decide`, che registra una tua decisione, e mostra la domanda e la risposta scelta.

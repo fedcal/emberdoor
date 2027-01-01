@@ -3,7 +3,7 @@ title: history-rewrite
 description: "Blocca gli strumenti che riscrivono l'intera storia del repository."
 sidebar:
   order: 10
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Blocca gli strumenti che riscrivono l'intera storia del repository.
