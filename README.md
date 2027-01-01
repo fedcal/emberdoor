@@ -130,7 +130,7 @@ ls plugins/emberdoor-core/schemas | wc -l # 28 schemas
 node --test 'plugins/*/test/*.test.mjs' # 12330 tests, 0 failures
 ```
 
-The test count was measured on 2027-01-01 (macOS, Node v26.13.1, 292 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2027-01-01 (macOS, Node v26.13.1, 347 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## What it costs in tokens
 
