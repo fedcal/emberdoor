@@ -3,7 +3,7 @@ title: Changelog
 description: Release history for the Emberdoor marketplace and its plugins, rendered from CHANGELOG.md at build time.
 sidebar:
   order: 3
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -15,7 +15,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
-## [0.4.1] — 2027-01-01
+## [0.4.1] — 2027-01-02
 
 Version 0.4.0 was prepared and not published; what it held is part of this release.
 
@@ -108,6 +108,8 @@ Version 0.4.0 was prepared and not published; what it held is part of this relea
 - **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
   `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
   is no decision to read.
+- `emberdoor-business`: the skill `prepare-board-pack` and its check `board-pack-lint.mjs`. A board pack in six parts, in English or Italian: the check names each missing part, figure with no source or day, decision with one option and impossible day, with file and line. It exits 0 on a clean pack, 1 on a fault and 2 when there is no pack to read (M32).
+- The `jvm` pack checks a few coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE, each for the versions its source was read for; a version that cannot be told is UNKNOWN. Micronaut support dates are still not covered: no dated policy page was found. `eol check` now says why Micronaut's support date is not judged.
 
 ### Changed
 
@@ -209,6 +211,9 @@ Version 0.4.0 was prepared and not published; what it held is part of this relea
   accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed. A scan
   baseline whose `created` is not written YYYY-MM-DD now says that its age is not known.
   Thanks to [@Yheo-Nr1](https://github.com/Yheo-Nr1), who proposed a fix for it (#438).
+- A register check no longer answers 'could not measure' for a good value because the machine was busy.
+- `comms-check.mjs` read "December 35%" and "March 12,000" as a day, so it did not compare those figures with the fact sheet. They are now read as figures.
+- The project graph no longer compares a very long Java name with every file of that name once for each of its parts.
 
 ### Security
 

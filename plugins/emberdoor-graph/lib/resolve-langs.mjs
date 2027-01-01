@@ -65,15 +65,16 @@ export function resolvePython(from, { level, module, names }, files, { folders, 
   return distinct(subs.some((s) => s === null) || !names.length ? [...out, ...(one(steps) ?? lost)] : out);
 }
 
-/** Java files by file name, so that one import is one lookup. */
+/** Java files by file name, so that one import is one lookup, with the length of the longest path of each name. */
 export function javaIndex(files) {
   const byName = new Map();
   const folders = new Set();
   for (const f of files) {
     if (!f.endsWith('.java')) continue;
     const base = path.posix.basename(f);
-    const list = byName.get(base);
-    if (list) list.push(f); else byName.set(base, [f]);
+    const same = byName.get(base) ?? { paths: [], longest: 0 };
+    byName.set(base, { paths: same.paths, longest: Math.max(same.longest, f.length) });
+    same.paths.push(f);
     folders.add(path.posix.dirname(f));
   }
   return { byName, folders: [...folders] };
@@ -99,9 +100,10 @@ export function resolveJava(from, { name, isStatic }, home, index) {
   const whole = parts.join('/');
   for (let n = parts.length, end = whole.length; n >= 2; end -= parts[n - 1].length + 1, n -= 1) {
     const called = index.byName.get(`${parts[n - 1]}.java`);
-    if (!called) continue;
+    // A path does not end with a longer one: else a long name asks every file of that name once for each of its parts.
+    if (!called || called.longest < end + '.java'.length) continue;
     const file = `${whole.slice(0, end)}.java`;
-    const hits = called.filter((f) => endsAt(f, file));
+    const hits = called.paths.filter((f) => endsAt(f, file));
     if (!hits.length) continue;
     if (n < parts.length && !/^\p{Lu}/u.test(parts[n - 1])) return { reason: 'ambiguous' };
     const own = home === null ? null : rootOf(path.posix.dirname(from), home.replaceAll('.', '/'));

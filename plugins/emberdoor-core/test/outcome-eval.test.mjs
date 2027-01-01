@@ -6,6 +6,7 @@ import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFile } from 'node:child_process';
+import { once } from 'node:events';
 import os from 'node:os';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -387,13 +388,19 @@ describe('outcome harness: sessions and arms', () => {
       const script = `const { takeLock } = await import(${JSON.stringify(url)});
         const [file, at] = process.argv.slice(1);
         while (Date.now() < Number(at)) {}
-        if (takeLock(file)) { process.stdout.write('took'); setTimeout(() => {}, 700); }`;
-      for (let round = 0; round < 12; round += 1) {
+        process.stdout.write(takeLock(file) ? 'took' : 'left');
+        process.stdin.resume();`;
+      for (let round = 0; round < 36; round += 1) {
         fs.writeFileSync(o.lockFile, '999999999');
         const at = String(Date.now() + 250);
-        const outs = await Promise.all([0, 1, 2, 3].map(() => new Promise((done, fail) => {
-          execFile(process.execPath, ['--input-type=module', '-e', script, o.lockFile, at], { timeout: 20000 }, (e, stdout) => (e ? fail(e) : done(stdout)));
+        const children = [];
+        const ended = Promise.all([0, 1, 2, 3].map(() => new Promise((done, fail) => {
+          children.push(execFile(process.execPath, ['--input-type=module', '-e', script, o.lockFile, at], { timeout: 20000 }, (e, stdout) => (e ? fail(e) : done(stdout))));
         })));
+        // All live until the last has answered: the lock of a holder that has ended is dead, and a late process may take it.
+        const answered = Promise.all(children.map((child) => once(child.stdout, 'data')));
+        try { await Promise.race([answered, ended]); } finally { for (const child of children) child.stdin.end(); }
+        const outs = await ended;
         assert.equal(outs.filter((x) => x === 'took').length, 1, `round ${round}: ${JSON.stringify(outs)}`);
       }
     });

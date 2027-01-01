@@ -48,3 +48,25 @@ test('a text may say less than the sheet, never more', () => {
   assert.deepEqual(figures('see https://example.org/2027/99 now'), []);
   assert.equal(figures('1.2 million')[0].readings[0], 1_200_000);
 });
+
+test('a month followed by a share, an amount or a number above 31 is no day', () => {
+  const read = (t) => figures(t).map((f) => (f.kind === 'date' ? [f.day, f.month, f.year] : `${f.readings[0]}${f.unit ?? ''}`));
+  assert.deepEqual(read('In December 35% left'), ['35%']);
+  assert.deepEqual(read('A marzo 12 per cento'), ['12%']);
+  assert.deepEqual(read('In March 12,000 left'), ['12000']);
+  assert.deepEqual(read('In March 12 EUR'), ['12EUR']);
+  assert.deepEqual(read('In March 12 million'), ['12000000']);
+  assert.deepEqual(read('In December 45 people'), ['45']);
+  assert.deepEqual(read('In March 4500 people'), ['4500']);
+  assert.deepEqual(read('On 12 March 4500 people'), [[12, 3, null], '4500']);
+  assert.deepEqual(read('March 12, 2027;\n12 marzo 2027;\nMarch 2027;\n1° marzo;\nMarch 1st.'), [[12, 3, 2027], [12, 3, 2027], [null, 3, 2027], [1, 3, null], [1, 3, null]]);
+});
+
+test('a date followed by an amount keeps its year, and the amount its currency', () => {
+  const facts = 'Starts on 12 March 2027\nPrice: EUR 49 a month\n';
+  for (const text of ['From 12 March 2027 €49 a month.', 'Dal 12 marzo 2027 € 49 al mese.', 'From March 2027 EUR 49 a month.', 'From March 12 €49 a month.']) {
+    const r = run(text, { facts });
+    assert.deepEqual([r.code, r.findings], [0, []], text);
+  }
+  assert.deepEqual(said(run('From 12 March 2026 €59 a month.', { facts })).sort(), ['12 March 2026', '€59']);
+});

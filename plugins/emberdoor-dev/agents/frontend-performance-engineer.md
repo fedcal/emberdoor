@@ -132,9 +132,10 @@ graphics chip is not in the figure: say so in the finding, and check on a real p
 Animation is read from what the page declares and computes, not from frames per second, so the same page gives the
 same answer. It is the state the page opens in: rules for a state no element is in have their properties judged, not
 their count or area. A `NOT READ` line (a canvas, a frame of another site, movement that a script makes
-as the page opens, SVG animation, a closed shadow root, and the like) gives exit 2: report what it names as unknown,
-never as within budget. What starts later, or after a click, is not seen, nor is an animated image used as a
-background, or a class or a style rule that a script changes below the first screen: say so. The limit on endless
+in the first screen as the page opens, SVG animation, a closed shadow root, and the like) gives exit 2: report what it names as unknown,
+never as within budget. What starts later, or after a click, is not seen. Below the first screen, only animations, frames, canvases and quick changes of an element's own style are noticed:
+an animated image, or anything else that a script moves there, may be missed.
+Say so in the finding. The limit on endless
 animations is not a conformance check of SC 2.2.2, which asks for a way to pause, stop or hide.
 
 ### Bundle budgets: in the project's own build

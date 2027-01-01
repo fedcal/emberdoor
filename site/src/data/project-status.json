@@ -1,19 +1,19 @@
 {
   "version": "0.4.1",
-  "releaseDate": "2027-01-01",
+  "releaseDate": "2027-01-02",
   "preRelease": true,
   "roadmap": {
-    "ticked": 454,
+    "ticked": 456,
     "total": 1175,
     "revised": "2026-12-31"
   },
   "tests": {
-    "passed": 12325,
+    "passed": 12383,
     "failed": 0,
     "date": "2027-01-01",
     "platform": "macOS",
     "node": "v26.13.1",
-    "seconds": 293
+    "seconds": 347
   },
   "gates": 26,
   "pluginCount": 35,
@@ -52,7 +52,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 7,
-      "skills": 15
+      "skills": 16
     },
     {
       "id": "emberdoor-core",

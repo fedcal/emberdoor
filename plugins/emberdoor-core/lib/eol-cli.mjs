@@ -37,7 +37,7 @@ import { parseArgs } from 'node:util';
 import { DEFAULT_SNAPSHOT, isDay, judge, loadLifecycle, needsMinor } from './eol/lifecycle.mjs';
 import { admits, lowestOf, parsePin } from './eol/ranges.mjs';
 import { clean, findFiles, readText } from './eol/files.mjs';
-import { expectations, mentions, notedFile, readerFor } from './eol/readers.mjs';
+import { MICRONAUT_UNDATED, expectations, mentions, notedFile, readerFor } from './eol/readers.mjs';
 
 const UNKNOWN = 'could-not-measure';
 const FINDING = new Set(['ended', 'below-minimum']);
@@ -131,7 +131,9 @@ function checkProject(root, data, { only, exclude, ...opts }) {
   const silent = (only ?? []).filter((id) => !wanted.some((d) => d.product === id)).map((product) => ({ product, problem: own(data.products, product) ? 'nothing in the project declares it' : 'the table does not know this product' }));
   const results = grouped([...wanted, ...silent].map((d) => ({ file: d.file, ...verdictOf(d, data, opts) })));
   const none = results.length === 0 ? ['there is no file that declares a version it can read'] : [];
-  return { results, notJudged: only ? [] : groupedNotes([...notes, ...linked]), problems: [...problems.map((p) => clean(p, 300)), ...none] };
+  // A question about Java is also asked of a Micronaut project, which must hear what was not judged.
+  const kept = !only ? [...notes, ...linked] : only.includes('java') ? notes.filter((n) => n.note === MICRONAUT_UNDATED) : [];
+  return { results, notJudged: groupedNotes(kept), problems: [...problems.map((p) => clean(p, 300)), ...none] };
 }
 
 function checkQuery(product, text, data, opts) {
@@ -151,10 +153,11 @@ const ORDER = ['ended', 'below-minimum', UNKNOWN, 'ends-soon', 'supported'];
 
 const inFiles = (files) => `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}`;
 
-function lastLine({ results, problems, exitCode, heuristic, soonDays }) {
+function lastLine({ results, notJudged, problems, exitCode, heuristic, soonDays }) {
+  const micronaut = notJudged.some((n) => n.what === MICRONAUT_UNDATED);
   const partial = problems.length || results.some((r) => r.status === UNKNOWN);
   const verdict = {
-    0: heuristic ? 'nothing this check read is out of support, but a value was found by pattern in a script: have a person confirm it' : 'every version this check read is supported',
+    0: `${heuristic ? 'nothing this check read is out of support, but a value was found by pattern in a script: have a person confirm it' : `every version this check ${micronaut ? 'judged' : 'read'} is supported`}${micronaut ? '; Micronaut was not judged' : ''}`,
     1: `at least one version is out of support${partial ? ', and not everything could be measured' : ''}`, 2: 'could not measure everything; see UNKNOWN above',
   }[exitCode];
   const soon = results.filter((r) => r.status === 'ends-soon');

@@ -70,7 +70,8 @@ export function readMotion({ attribute }) {
       if (el.localName === 'iframe' || el.localName === 'frame') {
         let inner = null;
         try { inner = el.contentDocument; } catch { /* another origin */ }
-        if (inner) walk(inner);
+        const src = el.getAttribute('src');
+        if (inner && !(inner.location.href === 'about:blank' && src && src !== 'about:blank')) walk(inner);
         else out.unread.add(`a frame that cannot be entered (another origin, or a sandbox): ${(el.getAttribute('src') || 'no address').slice(0, 80)}`);
       } else if (el.localName === 'object' || el.localName === 'embed') out.unread.add(`what an ${el.localName} element shows`);
       else if (el.localName === 'canvas') out.unread.add(`canvas ${name(el)}: what is drawn on it`);
@@ -216,9 +217,19 @@ function askScripts(top) {
   return ask(top);
 }
 
+/** Runs in the page: a sheet made by script is not stopped by the page's own policy, and the selector outranks its rules. */
+function hideCaret(w) {
+  try {
+    const sheet = new w.CSSStyleSheet();
+    sheet.replaceSync(':is(*, #a#a#a){caret-color:transparent!important;transition:none!important}');
+    w.document.adoptedStyleSheets = [...w.document.adoptedStyleSheets, sheet];
+  } catch { return; }
+  for (let i = 0; i < w.length; i += 1) hideCaret(w[i]);
+}
+
 /** True when three pictures of the window are not the same. The text caret is hidden first: it blinks by itself. */
 async function stillChanges(send) {
-  await send('Runtime.evaluate', { expression: "document.head?.append(Object.assign(document.createElement('style'), { textContent: '*{caret-color:transparent!important}' }))" });
+  await send('Runtime.evaluate', { expression: `(${hideCaret.toString()})(window)` });
   const pictures = [];
   for (const ms of PICTURES_MS) {
     await new Promise((r) => { setTimeout(r, ms); });

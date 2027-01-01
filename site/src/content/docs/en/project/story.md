@@ -54,7 +54,7 @@ Dates are the git tag dates (`git tag --sort=creatordate`). Each row gives the o
 | 2026-12-25 | 0.3.8 | The checks for credentials recognise more written forms and more field names. |
 | 2026-12-31 | 0.3.9 | A preference you repeat can become a rule, off until you turn it on; `memory_write` refuses what seems to hold a secret; new role agents, `typescript-engineer` among them, and two new skills. |
 | 2026-12-31 | 0.3.10 | Claude asks before a commit on the default branch and before the gates are switched off; the check on Emberdoor's own settings is corrected; `doctor` names a plugin that is enabled and not installed. |
-| 2027-01-01 | 0.4.1 | Checks for support, sales and marketing, tax packs and invoice rules, books and grants, stack packs and the mobile plugin; Claude asks in more cases before a plugin is switched off, and text that a check reads cannot forge a line of its report. |
+| 2027-01-02 | 0.4.1 | Checks for support, sales and marketing, tax packs and invoice rules, books and grants, stack packs and the mobile plugin; Claude asks in more cases before a plugin is switched off, and text that a check reads cannot forge a line of its report. |
 
 Per-plugin tags (`foundry-core--v0.2.9` and the twelve like it) were created on 2026-12-07 and again for 0.2.10 on 2026-12-08, so that dependency ranges resolve against them.
 

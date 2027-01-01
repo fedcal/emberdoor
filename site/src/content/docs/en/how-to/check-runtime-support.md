@@ -114,3 +114,5 @@ container images, and directories behind a symbolic link.
   Eclipse Temurin; other vendors differ.
 - An end of free support is reported as an end. If the vendor sells longer support, its date is shown too.
 - TypeScript, Hibernate and Micronaut are not in the table.
+- For Micronaut the answer names the reason: no dated support policy page of Micronaut was found on 2027-01-01. The
+  last line then does not say that every version read is supported.

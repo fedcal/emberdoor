@@ -19,6 +19,7 @@ import path from 'node:path';
 
 import { runCheck } from '../checks.mjs';
 import { eolCommand } from '../eol-cli.mjs';
+import { MICRONAUT_UNDATED } from '../eol/readers.mjs';
 import { clean } from '../eol/files.mjs';
 import { holds, matching, projectFiles } from './evidence.mjs';
 import { runTool } from './tools.mjs';
@@ -80,8 +81,10 @@ function support(pack, { at, today }) {
   const hits = report.results.filter((r) => ['ended', 'below-minimum'].includes(r.status))
     .flatMap((r) => r.files.map((file) => ({ file, text: `${r.name} ${r.judged}: ${r.detail}` })));
   const unknown = [...report.problems, ...report.results.filter((r) => r.status === UNKNOWN).map((r) => `${r.name}: ${r.detail}`)];
-  const why = [...new Set(unknown)].join('; ');
-  const quiet = report.heuristic ? 'review' : 'clean';
+  const micronaut = report.notJudged.map((n) => n.what).filter((what) => what === MICRONAUT_UNDATED);
+  const why = [...new Set([...unknown, ...micronaut])].join('; ');
+  // A version that was not judged is for a person to look at: it changes no exit code.
+  const quiet = report.heuristic || micronaut.length ? 'review' : 'clean';
   return { item: SUPPORT, status: unknown.length ? UNKNOWN : hits.length ? 'findings' : quiet, ...(why ? { why } : {}), hits, command: `eol ${argv.slice(0, 3).join(' ')}` };
 }
 

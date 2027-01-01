@@ -277,8 +277,9 @@ not relitigate it.
   "endpoints are authenticated", nothing deeper.
 - **Kubernetes manifests, CI pipelines, observability backends** → emberdoor-ops.
 - **Kotlin idioms** — the guidance here is Java-first. No agent owns Kotlin null-safety and
-  coroutine patterns yet. The build of a Kotlin, Quarkus or Jakarta EE project is checked by
-  `emberdoor stacks check jvm`, and the JDK licence question goes to `emberdoor-legal`.
+  coroutine patterns yet. The build of a Kotlin, Quarkus, Micronaut or Jakarta EE project is
+  checked by `emberdoor stacks check jvm`, which also checks a few of their coding conventions for
+  the versions the build declares. The JDK licence question goes to `emberdoor-legal`.
 
 ## Exit criteria (all must hold before you report `pass`)
 

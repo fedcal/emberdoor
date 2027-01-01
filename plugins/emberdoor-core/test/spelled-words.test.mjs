@@ -6,6 +6,7 @@ import path from 'node:path';
 
 import { onlyPrints } from '../lib/run-options.mjs';
 import { spelledOut } from '../lib/spelled-words.mjs';
+import { MOST, TIMES, growth } from './growth.mjs';
 import { ROOT, RULES, ask, askInTime, failing } from './shell-gate-fixture.mjs';
 import { many } from './large-command-shapes.mjs';
 
@@ -77,33 +78,19 @@ describe('spelledOut', () => {
 });
 
 describe('a long command', () => {
-  const shapes = (size) => Object.fromEntries(Object.entries({
+  const UNITS = {
     'quotes': "$'a\\x41' \"b\"c ", 'pieces of one word': "'a'\"b\"$'c'", 'default values': '${A#:-b} ', 'default values, one in the other': '${A:-', 'variables': '${A#}"$B"c ', 'open variables': '"${${',
     'outputs in quotes': '"$(a "b")" ', 'outputs never closed': '"$(a "b" ', 'heredocs in outputs': '"$(a <<E\n\'b (\nE\n)" ', 'commands': "'a#';", 'heredocs': "cat <<'E'\n'a' b\nE\n", 'open quotes': "\\' \" ", 'comments': "'a' # '\n", 'messages': "git commit -m $'a\\n#';",
-  }).map(([name, unit]) => [name, many(unit, size)]));
-  // The processor time of one reading, the best of three samples. A sample repeats the reading until it
-  // has used 100 ms: Windows counts this time in steps of 15.6 ms, so one short reading can show 0.
-  const sample = (text) => {
-    const at = process.cpuUsage();
-    let readings = 0, used = 0;
-    do {
-      spelledOut(text, { harmless: onlyPrints });
-      readings += 1;
-      const { user, system } = process.cpuUsage(at);
-      used = (user + system) / 1000;
-    } while (used < 100);
-    return used / readings;
   };
-  const cost = (text) => Math.min(sample(text), sample(text), sample(text));
-  const TIMES = 8;
   test(`${TIMES} times as long takes about ${TIMES} times the work`, () => {
-    const small = shapes(12_000);
-    const wrong = Object.entries(shapes(12_000 * TIMES)).map(([name, text]) => [name, cost(small[name]), cost(text)]).filter(([, a, b]) => b > Math.max(a, 2) * TIMES * 3);
-    assert.deepEqual(wrong, []);
+    for (const [name, unit] of Object.entries(UNITS)) {
+      const grows = growth((text) => spelledOut(text, { harmless: onlyPrints }), unit, 96_000, MOST, (n) => many(unit, n));
+      assert.ok(grows < MOST, `${name}: ${TIMES} times the text takes ${grows.toFixed(1)} times the work`);
+    }
   });
   test('is answered in time, and what stands behind it is read', async () => {
-    for (const [name, text] of Object.entries(shapes(60_000))) {
-      const { said, ok, took } = await askInTime(`${text}\n'git' push --force`, 6000);
+    for (const [name, unit] of Object.entries(UNITS)) {
+      const { said, ok, took } = await askInTime(`${many(unit, 60_000)}\n'git' push --force`, 6000);
       assert.match(said, /git-push-force|config-write|too large to judge/, name);
       assert.ok(ok, `${name}: ${Math.round(took)} ms`);
     }

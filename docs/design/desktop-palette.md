@@ -49,10 +49,10 @@ and a name is not read by its colour.
 
 | Theme | Pairs that pass | Text pairs at 7:1 or more (AAA) | Closest two tones (the limit is 0.080) |
 |---|---|---|---|
-| light | 185 of 185 | 61 of 77 | 0.083 |
+| light | 185 of 185 | 61 of 77 | 0.080 |
 | dark | 185 of 185 | 70 of 77 | 0.084 |
 | hc | 185 of 185 | 74 of 77 | 0.080 |
-| hc-dark | 185 of 185 | 72 of 77 | 0.083 |
+| hc-dark | 185 of 185 | 73 of 77 | 0.081 |
 
 The words of a state reach 7:1 on their own tint and on every surface, in every theme. What stays between
 4.5:1 and 7:1: the sign on some fills, `text-subtle`
