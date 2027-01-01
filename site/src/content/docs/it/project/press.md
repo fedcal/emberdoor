@@ -48,8 +48,8 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 | --- | --- | --- | --- |
 | Ultima versione del framework | 0.4.1, prima della 1.0 | 2 gennaio 2027 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licenza | Apache-2.0 | 2 gennaio 2027 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
-| Plugin | 35 | 31 dicembre 2026 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
-| Controlli su ciò che fa l’agente | 26 | 31 dicembre 2026 | [elenco dei controlli](/it/reference/gates/) |
+| Plugin | 35 | 1 gennaio 2027 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
+| Controlli su ciò che fa l’agente | 26 | 1 gennaio 2027 | [elenco dei controlli](/it/reference/gates/) |
 | Test automatici | 12409 superati, 0 falliti, su macOS | 1 gennaio 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | App desktop | Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
@@ -104,7 +104,7 @@ No. I controlli leggono il testo di un comando e non vedono tutto. Per un isolam
 
 ### Manda dati da qualche parte?
 
-L’app non richiede un account e non invia nulla su di te o sui tuoi progetti. Emberdoor non ha telemetria. Claude Code segue le condizioni del suo fornitore.
+L’app non richiede un account e non invia nulla su di te o sui tuoi progetti. Per cercare una versione nuova, la copia scaricata da GitHub interroga il sito del progetto, che vede il tuo indirizzo internet; puoi spegnerlo. Emberdoor non ha telemetria. Claude Code segue le condizioni del suo fornitore.
 
 ### Funziona con altri agenti?
 

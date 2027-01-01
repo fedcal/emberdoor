@@ -90,6 +90,17 @@ const DELIVERED = Object.freeze([
   'MCowBQYDK2VwAyEACl+xQgjtP6mDCU7kkHZEcauxW9CaOw+oVXl0DJWYquE=',
 ]);
 
+test('with the keys pinned, the privacy page says what is asked, in the words of the app, in both languages', async () => {
+  const { default: words } = await import('../../src/parts/updates/words.mjs');
+  const { hostname } = new URL(JSON.parse(text('src/data/update.json')).feedBase);
+  const plain = (page) => page.replaceAll('`', '').replaceAll('’', "'").replace(/\s+/g, ' ');
+  for (const language of ['en', 'it']) {
+    const page = plain(text(`../site/src/content/docs/${language}/project/app-privacy.md`));
+    assert.ok(page.includes(plain(words[language]['updates.what-is-asked'].replace('{feed}', hostname).replace('{app}', APP.name))), language);
+    assert.doesNotMatch(page, /makes no network request|non fa richieste di rete|holds no key|non contiene la chiave/, language);
+  }
+});
+
 test('the app is delivered with these three keys, each a different ed25519 public key', () => {
   const { keys } = JSON.parse(text('src/data/update.json'));
   assert.deepEqual(keys, DELIVERED);

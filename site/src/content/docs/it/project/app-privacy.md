@@ -1,7 +1,7 @@
 ---
 title: Privacy dell'app Emberdoor
 description: Che cosa l'app desktop Emberdoor conserva sul computer, quali programmi esegue e che cosa arriva in rete.
-last_reviewed: "2026-12-25"
+last_reviewed: "2027-01-01"
 ---
 
 Questa pagina riguarda la prima beta dell'app desktop, `0.1.0-beta.1`, per Linux. Non riguarda
@@ -19,8 +19,9 @@ Via Italia 292, 73010 Soleto (LE), Italia
 L'app non raccoglie e non invia dati d'uso. Non ha statistiche e non invia rapporti sugli arresti.
 Non ti chiede un account, una password o un token.
 
-La finestra dell'app non può collegarsi alla rete, e il codice dell'app in questa versione non fa
-richieste di rete. I programmi che l'app avvia sono un'altra cosa: vedi
+La finestra dell'app non può collegarsi alla rete. Il codice dell'app fa un solo tipo di richiesta:
+cerca una versione nuova, come spiega [Scaricare e versioni nuove](#scaricare-e-versioni-nuove). I
+programmi che l'app avvia sono un'altra cosa: vedi
 [Programmi del tuo computer](#programmi-del-tuo-computer).
 
 ## Che cosa resta sul computer
@@ -31,7 +32,9 @@ L'app salva i suoi dati in una cartella, `~/.config/dev.federicocalo.emberdoor`,
 - le tue impostazioni;
 - dimensione, posizione e zoom della finestra, e se era ingrandita o a schermo intero;
 - le ultime operazioni, al massimo 200: quando, quale operazione e com'è finita;
-- un numero casuale fatto per gli aggiornamenti. Questa versione non lo usa e non lo invia mai;
+- le tue due scelte sugli aggiornamenti, e la data dell'elenco di versioni più recente che ha visto;
+- un nome casuale fatto per gli aggiornamenti. Decide quando questa copia viene avvisata di una
+  versione che va prima ad alcune copie soltanto, e non viene mai inviato;
 - se ne salvi una, la bozza di un progetto: l'idea, i nomi delle persone come li hai scritti e il
   percorso della sua cartella. Per toglierla, svuota i due campi e salva.
 - mentre è aperta, un piccolo file di nome `running`, tolto quando si chiude nel modo consueto. Uno che
@@ -91,8 +94,17 @@ I pulsanti che aprono una pagina la aprono nel tuo browser. Da lì valgono le re
 
 ## Scaricare e versioni nuove
 
-Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser. Questa versione non cerca
-versioni nuove, perché non contiene la chiave per verificarle. Guarda la pagina dei rilasci.
+Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser.
+
+Quando cerca una nuova versione, l'app chiede a `emberdoor.federicocalo.dev` un elenco firmato delle
+versioni, e nient'altro: non scarica alcun aggiornamento. Il sito che risponde vede il tuo indirizzo
+internet, l'ora, che si tratta di Emberdoor e quale file viene chiesto. L'app non invia
+identificativi, dati su di te o sui tuoi progetti, né statistiche.
+
+È attivo quando installi l'app. Una copia scaricata controlla circa mezzo minuto dopo l'apertura, e
+poi ogni quattro ore finché resta aperta. Per fermarlo, apri **Informazioni** e, alla voce **Cerca gli
+aggiornamenti da sola**, scegli **No, solo quando lo chiedo**. Allora chiede solo quando premi
+**Controlla ora**. Una copia che arriva da uno store non chiede nulla: la tiene aggiornata lo store.
 
 ## Segnalare un problema
 
@@ -111,13 +123,17 @@ mesi dopo l'ultimo, tranne quelli su un problema di sicurezza ancora aperto.
 ## Perché i dati vengono usati
 
 I dati che l'app salva sul tuo computer restano lì: Federico Calò non li riceve. Quello che segue
-riguarda i dati che arrivano a Federico Calò, con un'e-mail o con una segnalazione.
+riguarda i dati che arrivano a Federico Calò, con un'e-mail o con una segnalazione, e la richiesta di
+una versione nuova.
 
 - **Messaggi per e-mail.** La base giuridica è il legittimo interesse a rispondere a chi scrive e a
   gestire le segnalazioni di sicurezza, per proteggere chi usa l'app (art. 6, paragrafo 1, lettera f,
   del [GDPR](https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=CELEX:32016R0679)).
 - **Segnalazioni su GitHub.** La base giuridica è il legittimo interesse a correggere i problemi
   dell'app e a tenerne pubblico l'esito (stesso articolo, stessa lettera).
+- **Richiesta di una versione nuova.** La base giuridica è il legittimo interesse ad avvisare chi usa
+  l'app che c'è una versione nuova, con le sue correzioni, comprese quelle di sicurezza (stesso
+  articolo, stessa lettera). Puoi spegnere la richiesta, come detto sopra.
 
 Non hai l'obbligo di scrivere né di segnalare. Senza un tuo indirizzo non si può risponderti per
 e-mail.
@@ -125,7 +141,9 @@ e-mail.
 ## Chi riceve i dati
 
 Per i messaggi, l'azienda che ospita il server. Le segnalazioni su GitHub sono pubbliche: le può
-leggere chiunque, e le ospita GitHub.
+leggere chiunque, e le ospita GitHub. La richiesta di una versione nuova arriva al sito del progetto,
+ospitato su GitHub Pages: GitHub [registra l'indirizzo IP di chi lo visita](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) e lo conserva per
+motivi di sicurezza. Federico Calò non riceve quei registri.
 
 GitHub, GitLab e Anthropic trattano i dati che ricevono secondo le loro informative sulla privacy:
 [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [GitLab](https://about.gitlab.com/privacy/), [Anthropic](https://www.anthropic.com/legal/privacy).
