@@ -4,8 +4,8 @@
  * machine say whether each character is read a fixed number of times: `TIMES` times the text then takes about `TIMES`
  * times the work, and a loop in a loop its square.
  */
-export const TIMES = 8;
-/** Three times what a linear reader takes: room for the collector and a busy machine. A loop in a loop comes to 64. */
+export const TIMES = 20;
+/** Three times what a linear reader takes: room for the collector and a busy machine. A loop in a loop comes to 400. */
 export const MOST = TIMES * 3;
 /** Windows counts processor time in steps of 15.6 ms, so a short piece of work is repeated until it has used this much. */
 const SAMPLE_MS = 60;
