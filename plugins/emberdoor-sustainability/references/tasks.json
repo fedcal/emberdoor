@@ -1,0 +1,51 @@
+{
+  "plugin": "emberdoor-sustainability",
+  "updated": "2026-12-31",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "choose-topics-and-targets",
+      "title": "Say which topics matter and set targets with a baseline",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-035",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "registers/materiality-topics.json"
+        },
+        {
+          "type": "check",
+          "path": "registers/reduction-targets.json"
+        },
+        {
+          "type": "skill",
+          "path": "skills/set-sustainability-targets/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/sustainability.test.mjs"
+      ]
+    },
+    {
+      "id": "compute-an-emissions-inventory",
+      "title": "Compute an emissions inventory from activity data and dated factors",
+      "driver": "H",
+      "source": "docs/research/consulting/strategy-management.md, REQ-CONS-STRAT-036",
+      "covered": true,
+      "assets": [
+        {
+          "type": "check",
+          "path": "scripts/emissions-inventory.mjs"
+        },
+        {
+          "type": "skill",
+          "path": "skills/inventory-emissions/SKILL.md"
+        }
+      ],
+      "tests": [
+        "test/sustainability.test.mjs"
+      ]
+    }
+  ]
+}

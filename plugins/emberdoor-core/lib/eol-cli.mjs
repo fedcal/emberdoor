@@ -19,7 +19,7 @@
  *      the last line. What the check saw and does not judge is listed as NOT JUDGED and changes no code.
  *   1  at least one version is out of support, or below a minimum a store enforces.
  *   2  something could not be measured: no declaration, one that cannot be read or resolved, a version the
- *      table does not cover, a table that is missing, invalid or past its expiry. 2 wins over 1, as in the
+ *      table does not cover, a table that is missing, invalid or past its expiry. 1 wins over 2, as in the
  *      other Emberdoor checks: an incomplete answer is not reported as a complete one. Findings are printed
  *      either way; --only narrows the question.
  *
@@ -37,7 +37,7 @@ import { parseArgs } from 'node:util';
 import { DEFAULT_SNAPSHOT, isDay, judge, loadLifecycle, needsMinor } from './eol/lifecycle.mjs';
 import { admits, lowestOf, parsePin } from './eol/ranges.mjs';
 import { clean, findFiles, readText } from './eol/files.mjs';
-import { expectations, mentions, notedFile, readerFor } from './eol/readers.mjs';
+import { MICRONAUT_UNDATED, expectations, mentions, notedFile, readerFor } from './eol/readers.mjs';
 
 const UNKNOWN = 'could-not-measure';
 const FINDING = new Set(['ended', 'below-minimum']);
@@ -131,7 +131,9 @@ function checkProject(root, data, { only, exclude, ...opts }) {
   const silent = (only ?? []).filter((id) => !wanted.some((d) => d.product === id)).map((product) => ({ product, problem: own(data.products, product) ? 'nothing in the project declares it' : 'the table does not know this product' }));
   const results = grouped([...wanted, ...silent].map((d) => ({ file: d.file, ...verdictOf(d, data, opts) })));
   const none = results.length === 0 ? ['there is no file that declares a version it can read'] : [];
-  return { results, notJudged: only ? [] : groupedNotes([...notes, ...linked]), problems: [...problems.map((p) => clean(p, 300)), ...none] };
+  // A question about Java is also asked of a Micronaut project, which must hear what was not judged.
+  const kept = !only ? [...notes, ...linked] : only.includes('java') ? notes.filter((n) => n.note === MICRONAUT_UNDATED) : [];
+  return { results, notJudged: groupedNotes(kept), problems: [...problems.map((p) => clean(p, 300)), ...none] };
 }
 
 function checkQuery(product, text, data, opts) {
@@ -141,8 +143,8 @@ function checkQuery(product, text, data, opts) {
 }
 
 function exitCodeOf({ results, problems }) {
-  if (problems.length || results.some((r) => r.status === UNKNOWN)) return 2;
-  return results.some((r) => FINDING.has(r.status)) ? 1 : 0;
+  if (results.some((r) => FINDING.has(r.status))) return 1;
+  return problems.length || results.some((r) => r.status === UNKNOWN) ? 2 : 0;
 }
 
 /* --------------------------------------------------------------- output */
@@ -151,10 +153,12 @@ const ORDER = ['ended', 'below-minimum', UNKNOWN, 'ends-soon', 'supported'];
 
 const inFiles = (files) => `${files.slice(0, 5).join(', ')}${files.length > 5 ? ` and ${files.length - 5} more` : ''}`;
 
-function lastLine({ results, exitCode, heuristic, soonDays }) {
+function lastLine({ results, notJudged, problems, exitCode, heuristic, soonDays }) {
+  const micronaut = notJudged.some((n) => n.what === MICRONAUT_UNDATED);
+  const partial = problems.length || results.some((r) => r.status === UNKNOWN);
   const verdict = {
-    0: heuristic ? 'nothing this check read is out of support, but a value was found by pattern in a script: have a person confirm it' : 'every version this check read is supported',
-    1: 'at least one version is out of support', 2: 'could not measure everything; see UNKNOWN above',
+    0: `${heuristic ? 'nothing this check read is out of support, but a value was found by pattern in a script: have a person confirm it' : `every version this check ${micronaut ? 'judged' : 'read'} is supported`}${micronaut ? '; Micronaut was not judged' : ''}`,
+    1: `at least one version is out of support${partial ? ', and not everything could be measured' : ''}`, 2: 'could not measure everything; see UNKNOWN above',
   }[exitCode];
   const soon = results.filter((r) => r.status === 'ends-soon');
   if (!soon.length) return `Result: ${verdict}.`;
@@ -194,7 +198,7 @@ function options(argv) {
     root: { type: 'string' }, snapshot: { type: 'string', default: DEFAULT_SNAPSHOT }, on: { type: 'string' }, soon: { type: 'string' },
     only: { type: 'string' }, exclude: { type: 'string' }, json: { type: 'boolean' },
   } });
-  const today = values.on ?? new Date().toISOString().slice(0, 10);
+  const today = values.on ?? (process.env.EMBERDOOR_TODAY || new Date().toISOString().slice(0, 10));
   if (!isDay(today)) throw new Error('--on must be a day, YYYY-MM-DD');
   if (values.soon !== undefined && !/^\d{1,4}$/.test(values.soon)) throw new Error('--soon must be a whole number of days');
   if (positionals.length !== ARGUMENTS[sub]) throw new Error(USAGE);

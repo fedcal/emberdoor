@@ -31,8 +31,8 @@ import status from '../../../data/project-status.json';
 
 ## What happens when you use it
 
-- The agent tries a force push: the command is denied, and the message names the rule and how to allow it until a date you choose.
-- The agent writes a key or token in a format Emberdoor knows into a file: the write is denied.
+- The agent tries a force push written in a form Emberdoor recognises: the command is denied, and the message names the rule and how to allow it until a date you choose.
+- The agent writes a key or token in a format Emberdoor knows into a file: the write is denied, when the content is visible in the write or the command. Files ending `.example`, `.sample` or `.template` are not checked.
 - The agent says "all tests pass", in English, and no test, build or lint run succeeded in that turn: the answer is refused.
 - One agent hands work to another in the wrong shape: it is not written, and the author gets the error.
 
@@ -45,7 +45,7 @@ a container or a virtual machine. Anyone who needs more than one maintainer behi
 
 **You need:** Claude Code (last checked on 2.1.358) and Node.js 22 or later. The tests run on Linux, macOS and Windows.
 
-**Cost and data:** free, Apache-2.0. You pay your own Claude usage, and enabled plugins add to it. Emberdoor has no telemetry; what it records stays on your computer. It connects only when a person asks: `jira-read.mjs` reads Jira, `emberdoor delivery check --online` reads GitHub, and two checks open or call an address you give them ([limit 10](/en/start/limits/)).
+**Cost and data:** free, Apache-2.0. You pay your own Claude usage, and enabled plugins add to it. Emberdoor has no telemetry; what it records stays on your computer. The plugins connect only when a person asks: `jira-read.mjs` reads Jira, `emberdoor delivery check --online` reads GitHub, and two checks open or call an address you give them ([limit 10](/en/start/limits/)).
 
 ## Install
 
@@ -73,9 +73,14 @@ Emberdoor ships {status.pluginCount} plugins. Each one is a department with its 
 
 ## Rules applied, not suggested
 
-Emberdoor enforces {status.gates} gates. It does not turn the text of your `CLAUDE.md` into rules. A gate reads
-a command or a file as text: it does not see what a child process writes. It is a seatbelt, not a sandbox.
-[Every gate](/en/reference/gates/) and [the limits](/en/start/limits/).
+These gates are on by default and refuse: [verify-before-claiming](/en/reference/gates/verify-before-claiming/),
+the destructive-command rules such as [git-push-force](/en/reference/gates/git-push-force/),
+[secrets](/en/reference/gates/secrets/) and [subagent-firewall](/en/reference/gates/subagent-firewall/).
+They start after `emberdoor init`: before that, in a project, they decide nothing. Others only
+ask, and one is off by default: [every gate](/en/reference/gates/) says which does what. Emberdoor does not turn the
+text of your `CLAUDE.md` into rules. A gate reads a command or a file as text: it does not see what a child process
+writes. It is a seatbelt, not a sandbox: [the limits](/en/start/limits/). How many violations they stop in a real
+session has not been measured yet.
 
 ## Coming from Foundry?
 

@@ -1,5 +1,5 @@
 import { ok, cnm, guard, dict } from './result.mjs';
-import { decodeText, normalizeNewlines } from './text.mjs';
+import { decodeText, lineAt, normalizeNewlines } from './text.mjs';
 
 /**
  * OpenStep-style `project.pbxproj` tokenizer and a tree reader. Not an Xcode
@@ -10,12 +10,6 @@ import { decodeText, normalizeNewlines } from './text.mjs';
 const PUNCT = new Set(['{', '}', '(', ')', '=', ';', ',']);
 const BARE = /[A-Za-z0-9_$/.:*+-]/;
 const MAX_DEPTH = 256;
-
-function lineOf(text, index) {
-  let n = 1;
-  for (let i = 0; i < index; i += 1) if (text[i] === '\n') n += 1;
-  return n;
-}
 
 const SIMPLE_ESCAPES = { n: '\n', t: '\t', r: '\r', '"': '"', '\\': '\\', "'": "'" };
 
@@ -31,7 +25,7 @@ export function tokenizePbxproj(input) {
       if (/\s/.test(c)) { i += 1; continue; }
       if (c === '/' && text[i + 1] === '*') {
         const end = text.indexOf('*/', i + 2);
-        if (end === -1) return cnm('unterminated-comment', 'block comment is never closed', lineOf(text, i));
+        if (end === -1) return cnm('unterminated-comment', 'block comment is never closed', lineAt(text, i));
         i = end + 2;
         continue;
       }
@@ -57,7 +51,7 @@ export function tokenizePbxproj(input) {
             j += 1;
           }
         }
-        if (!closed) return cnm('unterminated-string', 'quoted string is never closed', lineOf(text, i));
+        if (!closed) return cnm('unterminated-string', 'quoted string is never closed', lineAt(text, i));
         tokens.push({ type: 'string', value, quoted: true });
         i = j + 1;
         continue;
@@ -69,7 +63,7 @@ export function tokenizePbxproj(input) {
         i = j;
         continue;
       }
-      return cnm('bad-character', `unexpected character ${JSON.stringify(c)}`, lineOf(text, i));
+      return cnm('bad-character', `unexpected character ${JSON.stringify(c)}`, lineAt(text, i));
     }
     return ok(tokens);
   });

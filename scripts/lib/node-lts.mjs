@@ -12,19 +12,19 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isDay } from '../../plugins/emberdoor-core/lib/plain-values.mjs';
+
 export const DATA_REL = 'scripts/data/node-lts.json';
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES = new Set(['active', 'maintenance']);
 
 const fail = (msg) => { throw new Error(`${DATA_REL}: ${msg}`); };
-const isDate = (v) => typeof v === 'string' && DATE.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 
 /** Parse and validate. A malformed file is an error, never a silent default. */
 export function loadNodeLts(file) {
   let data;
   try { data = JSON.parse(fs.readFileSync(file, 'utf8')); } catch (e) { fail(`cannot be read as JSON (${e.message})`); }
   if (typeof data.source !== 'string' || !data.source) fail('"source" is required');
-  for (const key of ['retrieved', 'expires']) if (!isDate(data[key])) fail(`"${key}" must be a YYYY-MM-DD date`);
+  for (const key of ['retrieved', 'expires']) if (!isDay(data[key])) fail(`"${key}" must be a YYYY-MM-DD date, not ${JSON.stringify(data[key])}`);
   if (!Array.isArray(data.lines) || data.lines.length === 0) fail('"lines" must be a non-empty array');
   const seen = new Set();
   for (const line of data.lines) {
@@ -32,7 +32,7 @@ export function loadNodeLts(file) {
     if (seen.has(line.node)) fail(`line ${line.node} is listed twice`);
     seen.add(line.node);
     if (!STATUSES.has(line.status)) fail(`line ${line.node}: "status" must be one of ${[...STATUSES].join(', ')}`);
-    if (!isDate(line.eol)) fail(`line ${line.node}: "eol" must be a YYYY-MM-DD date`);
+    if (!isDay(line.eol)) fail(`line ${line.node}: "eol" must be a YYYY-MM-DD date, not ${JSON.stringify(line.eol)}`);
   }
   if (!data.releasePolicy?.appliesFrom || !data.releasePolicy?.summary) fail('"releasePolicy" needs "appliesFrom" and "summary"');
   return data;

@@ -12,15 +12,15 @@ step exists. For what a user does with a release, see [Update Emberdoor](/en/sta
 
 ## What "published" means here
 
-`fedcal/emberdoor` is itself the marketplace: `.claude-plugin/marketplace.json` lists 31 plugins
+`fedcal/emberdoor` is itself the marketplace: `.claude-plugin/marketplace.json` lists 35 plugins
 under `plugins/`, all at one version. Users read `marketplace.json` from the default branch, so
 **pushing it to `main` publishes it**; there is no separate upload. Two further things make a
 release usable and checkable, and both are now automated:
 
 - A user's `claude plugin update` installs a new copy only when `version` in `plugin.json` changed,
-  so every release bumps all 31 plugins.
-- A dependency range such as `emberdoor-core ^0.3.0` resolves against git tags named
-  `<plugin-name>--v<version>` on this repository, so every release also carries one for each of the 31 plugins.
+  so every release bumps all 35 plugins.
+- A dependency range such as `emberdoor-core ^0.4.0` resolves against git tags named
+  `<plugin-name>--v<version>` on this repository, so every release also carries one for each of the 35 plugins.
 
 Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 [plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies), retrieved 2026-12-07.
@@ -30,8 +30,8 @@ Sources: [publish](https://code.claude.com/docs/en/plugins/publish) and
 Numbering rolls over after patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` … `0.3.10`, `0.4.0` …, so
 a minor holds at most eleven releases and there is no `0.2.11`. A version number does not mark a
 roadmap phase; phases are named in the roadmap. Because a caret on `0.x` pins the minor, **every
-release that starts a new minor rewrites every `emberdoor-core` range in the same commit** (`^0.3.0`
-now, `^0.4.0` at the next minor), and users update the kernel and the verticals together
+release that starts a new minor rewrites every `emberdoor-core` range in the same commit** (`^0.4.0`
+now, `^0.5.0` at the next minor), and users update the kernel and the verticals together
 (`ADR-0007`, `docs/adr/`). Work out the number from this rule before the bump commit.
 
 ## The flow
@@ -53,13 +53,14 @@ now, `^0.4.0` at the next minor), and users update the kernel and the verticals 
    ```
 
 5. **The `Release` workflow** (`.github/workflows/release.yml`) starts on that tag push and runs four
-   jobs. It can also be started by hand with a version input, to re-run any of it.
+   jobs. It can also be started by hand to re-run any of it, from the tag:
+   `gh workflow run release.yml --ref vX.Y.Z -f version=vX.Y.Z`. A tag older than the list of hook files gets a warning and no list.
 
    | Job | What it does | Fails when |
    |---|---|---|
    | `verify` | Runs `release-tags.mjs --check --tag vX.Y.Z` on the tagged commit. | The tag is lightweight, malformed or off `main`; the manifests, marketplace and changelog disagree; no `Validate` run succeeded on that commit. |
-   | `plugin-tags` | Creates and pushes the `<plugin>--vX.Y.Z` annotated tags, one for each of the 31 plugins, on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
-   | `release` | Creates the GitHub release if it does not exist, with notes cut from `[X.Y.Z]` only. | That section is empty. |
+   | `plugin-tags` | Creates and pushes the `<plugin>--vX.Y.Z` annotated tags, one for each of the 35 plugins, on the same commit (`contents: write`, this job and `release` only). | A tag of that name exists on a different commit. |
+   | `release` | Prepares the notes cut from `[X.Y.Z]`, the attested list of hook files and the hook timings, then publishes the release with them in one last step, or completes one that exists. | That section is empty; the list cannot be attested; no `Validate` run gives the timings. Nothing is published then, and the last step says what to do. |
    | `smoke-install` | In an empty configuration directory: adds `fedcal/emberdoor#vX.Y.Z`, installs `emberdoor-core` and `emberdoor-dev`, and checks that `claude plugin list --json` reports X.Y.Z for both. | An install fails or reports another version. |
 
    Re-running skips tags that already sit on the same commit and leaves an existing release alone.
@@ -76,7 +77,7 @@ node scripts/release-tags.mjs --create --push      # create and push; skips same
 ```
 
 It uses plain `git`, so it needs no `claude` binary. `claude plugin tag --push` from each plugin
-directory creates the same tags; use the script because it does all 31 plugins and refuses to move one.
+directory creates the same tags; use the script because it does all 35 plugins and refuses to move one.
 
 The job table above mirrors the four jobs in `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). The step-by-step procedure is the `publish-release` runbook: read it with the `runbook_get` tool of the `emberdoor` MCP server, name `publish-release`.
 

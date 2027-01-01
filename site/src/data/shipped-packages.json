@@ -1,0 +1,14 @@
+[
+  "@astrojs/starlight",
+  "@expressive-code/core",
+  "@expressive-code/plugin-frames",
+  "@expressive-code/plugin-shiki",
+  "@expressive-code/plugin-text-markers",
+  "@pagefind/default-ui",
+  "astro",
+  "astro-expressive-code",
+  "expressive-code",
+  "pagefind",
+  "rehype-expressive-code",
+  "vite"
+]

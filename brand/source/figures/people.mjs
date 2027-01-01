@@ -1,6 +1,6 @@
 /**
- * The drawn people. How one looks (skin, hair, age, build) is in a list of its own and says nothing of the trade:
- * a trade is told by clothes and tool. No figure is taken from a real person, and none is a photograph.
+ * The drawn people. Skin, hair, age and build are a list of their own and say nothing of the trade, which clothes and
+ * tool tell. No figure is taken from a real person, and none is a photograph.
  */
 export const SKIN = ['#f3cfb0', '#e3ad84', '#c98d60', '#a3683f', '#7a482b', '#583420'];
 export const HAIR = { black: '#231d1c', brown: '#5a3826', red: '#9a4a24', fair: '#c79a55', grey: '#9c9a96', white: '#d9d6cf' };

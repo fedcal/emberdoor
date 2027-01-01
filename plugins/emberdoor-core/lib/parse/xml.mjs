@@ -1,5 +1,5 @@
 import { ok, cnm, guard, dict } from './result.mjs';
-import { decodeText, normalizeNewlines } from './text.mjs';
+import { decodeText, lineAt, normalizeNewlines } from './text.mjs';
 
 /**
  * XML tokenizer and a plist reader built on it. This is NOT a validator: it does
@@ -31,12 +31,6 @@ const NAME = /[^\s/>=<"']+/y;
 
 export const MAX_TOKENS = 4_000_000;
 export const MAX_ATTRIBUTES = 1000;
-
-function lineAt(text, index) {
-  let n = 1;
-  for (let i = 0; i < index; i += 1) if (text[i] === '\n') n += 1;
-  return n;
-}
 
 function skipDoctype(text, start) {
   let depth = 0;

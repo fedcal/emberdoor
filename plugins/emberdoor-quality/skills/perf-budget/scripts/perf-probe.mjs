@@ -18,7 +18,7 @@
  *    "completed":17840,"errors":3,"errorRatio":0.00017,
  *    "p50Ms":21.4,"p95Ms":88.1,"p99Ms":142.7,"maxMs":410.2,"warmupSeconds":10}
  *
- * Exit codes: 0 measured, 1 the generator itself could not keep up (result unusable), 2 usage.
+ * Exit codes: 0 measured, 2 not measured: the generator itself could not keep up (result unusable), or usage.
  *
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -123,7 +123,7 @@ setTimeout(() => {
         `system under test, was the bottleneck — the result is unusable. Lower the rate or run\n` +
         `several probes in parallel.\n`,
       );
-      process.exit(1);
+      process.exit(2);
     }
     process.exit(0);
   }, 5000);

@@ -1,0 +1,110 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "rust",
+    "kind": "stack",
+    "name": "Rust",
+    "scope": "A Cargo package or workspace: what the compiler and Clippy report on every target, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "asks for a download, or gives Cargo an option that changes a file of the project",
+      "starts Cargo when the project puts another program in the place of Clippy or of the compiler, or a setting hides every warning",
+      "turns an item of the reading list into a finding: no tool looked at it"
+    ],
+    "notCovered": [
+      "Code behind a feature that is off by default, or for another target: Clippy sees only what it compiles",
+      "Known vulnerabilities in the crates: the audit command is shown, and it asks a database, so the pack does not run it",
+      "What a build script or a procedural macro does: it is a program, and could change a file or use the network",
+      "A crate below this folder that is not a member of its workspace, such as one for fuzzing: run the pack there with --at",
+      "A single lint that is allowed in the sources, in the lints table of Cargo.toml or in rustflags: Clippy does not report it, and does not say so"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["rust"] },
+    "runsCode": "Cargo compiles and runs the build scripts (build.rs) and the procedural macros of the project and of its crates, with the linker that .cargo/config.toml names, as any cargo build does.",
+    "verify": [
+      { "kind": "typecheck", "command": "cargo check --workspace --all-targets" },
+      { "kind": "lint", "command": "cargo clippy --workspace --all-targets" },
+      { "kind": "test", "command": "cargo test --workspace" },
+      { "kind": "build", "command": "cargo build --workspace --release" },
+      { "kind": "audit", "command": "cargo audit" }
+    ],
+    "lifecycle": [],
+    "checks": [
+      {
+        "id": "settings",
+        "title": "Whether Cargo would run Clippy and the installed compiler, and show their warnings",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/rust/check.mjs",
+        "args": ["settings"],
+        "failureMode": "An alias named clippy, a compiler wrapper or a toolchain by its path is run in place of the real one, and flags such as --cap-lints=allow hide every warning: the silence then says nothing about the code.",
+        "remedy": "Read what the setting names. To have an answer from this pack, take it out of the file and set it on your own machine.",
+        "source": { "title": "The Cargo Book: configuration", "url": "https://doc.rust-lang.org/cargo/reference/config.html", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "tools": [
+      {
+        "id": "clippy",
+        "title": "The Rust compiler or Clippy reports a problem",
+        "from": "path",
+        "name": "cargo",
+        "args": ["clippy", "--workspace", "--locked", "--offline", "--all-targets", "--keep-going", "--message-format", "short", "--color", "never", "--target-dir", "{temp}"],
+        "after": ["settings"],
+        "exit": { "clean": [0], "findings": [101] },
+        "output": {
+          "format": "lines",
+          "stream": "stderr",
+          "pattern": "^(?<file>\\S.*?):(?<line>\\d+):\\d+: (?<severity>error|warning)(?:\\[(?<code>E\\d+)\\])?: (?<message>.+)$",
+          "looked": "^ +(?:Checking|Compiling) \\S+ v\\S+ (?:\\(proc-macro\\) )?\\((?!.*://).*[\\\\/].*\\)$",
+          "stopped": "^error: (?!could not compile |aborting due to )|^warning: user-defined alias `clippy`",
+          "totals": [
+            { "pattern": "^warning: `(?<unit>.+?)` \\(.+?\\) generated (?<count>\\d+) warnings?(?: \\((?<less>\\d+) duplicates?\\))?", "said": "warning" },
+            { "pattern": "^error: could not compile `(?<unit>.+?)` \\(.+?\\) due to (?<count>\\d+) previous errors?", "said": "error" },
+            { "pattern": "^error: could not compile `(?<unit>.+?)` \\(.+?\\) due to .*; (?<count>\\d+) warnings? emitted$", "said": "warning" }
+          ],
+          "severities": [{ "said": "error", "severity": "high" }, { "said": "*", "severity": "medium" }]
+        },
+        "failureMode": "An error means that the crate does not build. A warning names code that does something else than it seems to, such as a result nobody looks at or a comparison that is always true.",
+        "source": { "title": "Clippy documentation: usage", "url": "https://doc.rust-lang.org/clippy/usage.html", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "reading": [
+      {
+        "id": "unsafe-contract",
+        "title": "An unsafe block whose conditions nobody wrote down or checked",
+        "severity": "high",
+        "look": "Every unsafe block, unsafe fn and unsafe impl of Send or Sync: which condition makes it sound, where the code makes sure of it, and whether a safe caller can break it. The compiler checks none of this.",
+        "failureMode": "Safe code calls it with a value the block did not expect, and memory is read or written out of bounds with no error at that place.",
+        "source": { "title": "The Rust standard library: keyword unsafe", "url": "https://doc.rust-lang.org/std/keyword.unsafe.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "guard-across-await",
+        "title": "A lock is held while the task waits",
+        "severity": "high",
+        "look": "In async code, a guard of a Mutex or RwLock that is still alive at an .await. The compiler refuses it only when the task must be Send and the guard is not; some lock crates have guards that are.",
+        "failureMode": "Another task on the same thread asks for the same lock and waits for ever: the service stops answering under load and not in a test.",
+        "source": { "title": "Tokio tutorial: shared state", "url": "https://tokio.rs/tokio/tutorial/shared-state", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "panic-on-input",
+        "title": "Data from outside can end the thread",
+        "severity": "high",
+        "look": "unwrap, expect, an index in brackets, a slice range and integer division on what comes from a request, a file, the environment or the network. In a test, or where the value was checked just before, they are fine.",
+        "failureMode": "One badly formed input panics instead of being refused; the request is lost, and with panic = \"abort\" the whole process ends.",
+        "source": { "title": "The Rust Programming Language: to panic! or not to panic!", "url": "https://doc.rust-lang.org/book/ch09-03-to-panic-or-not-to-panic.html", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "truncating-cast",
+        "title": "A number is cut by as",
+        "severity": "medium",
+        "look": "as from a larger integer to a smaller one on lengths, amounts, identifiers and offsets. try_from says when the value does not fit.",
+        "failureMode": "The value is cut without an error: 1234 as u8 is 210, so a size check passes or an amount is wrong.",
+        "source": { "title": "The Rust Reference: operator expressions, numeric cast", "url": "https://doc.rust-lang.org/reference/expressions/operator-expr.html", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}

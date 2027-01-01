@@ -4,8 +4,12 @@
 set -uo pipefail
 cd "$(dirname "$0")/../../.." || exit 2
 export DEB_MAINTAINER='Dry run <dry-run@example.com>'
-{ npm ci --ignore-scripts --no-audit --no-fund && node node_modules/electron/install.js && npm run package && node scripts/release/deb.mjs; } || exit 2
-for file in out/*.deb; do mv "$file" "${file%.deb}-UNSIGNED.deb"; done
+# RELEASE_MARK: the package is marked as the release workflow marks it, so the app in it looks for newer versions.
+# For a trial only: it is signed with nothing and is never published.
+{ npm ci --ignore-scripts --no-audit --no-fund && node node_modules/electron/install.js \
+  && { [ -z "${RELEASE_MARK:-}" ] || node scripts/release/mark.mjs direct; } \
+  && npm run package && node scripts/release/deb.mjs; } || exit 2
+for file in out/*.deb; do mv "$file" "${file%.deb}-UNSIGNED${RELEASE_MARK:+-TRIAL-ONLY}.deb"; done
 (cd out && sha256sum -- *.deb) | tee /out/SHA256SUMS
 cp out/*.deb /out/
 npm run package -- --distribute > /out/distribute.log 2>&1; echo "package --distribute: exit $?" | tee -a /out/distribute.log

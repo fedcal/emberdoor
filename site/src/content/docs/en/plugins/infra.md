@@ -47,7 +47,7 @@ The check exits 0 when clean, 1 with findings and 2 when it cannot measure: no r
 reason why. A register with no row and a written `emptyBecause` is 0: it records that there is nothing to back up, and
 nothing checks that. A backup nobody tried to restore is never 0.
 
-When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+When a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## See what is missing on a Linux host
 

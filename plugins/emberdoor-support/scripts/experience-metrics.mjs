@@ -11,13 +11,12 @@ import path from 'node:path';
 import { parseCsv } from '../lib/csv.mjs';
 import { KINDS, round } from '../lib/metrics.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
+import { isDay, isObject } from '../lib/plain-values.mjs';
+import { visibleLine, printJson } from '../lib/printable.mjs';
 import { stateBase } from '../lib/state-folders.mjs';
 
 const BOUNDARY = 'Boundary: each figure describes the people who answered in that window. It says nothing about those who did not answer, and no change between two windows is tested here.';
 const COLUMNS = ['date', 'question', 'score'];
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isDay = (s) => typeof s === 'string' && DAY.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 const whole = (v) => Number.isInteger(v) && v > 0;
 
 function readJson(file) {
@@ -51,7 +50,7 @@ export function run(argv) {
   compute(opts, out);
   // A defect makes every figure suspect, so none is shown beside it.
   if (out.findings.length) out.figures = [];
-  out.code = out.unmeasured.length ? 2 : out.findings.length ? 1 : 0; // 2 wins over 1
+  out.code = out.findings.length ? 1 : out.unmeasured.length ? 2 : 0;
   print(out, json);
   return out.code;
 }
@@ -112,10 +111,10 @@ function compute(opts, out) {
 }
 
 function print(out, json) {
-  if (json) { console.log(JSON.stringify(out, null, 2)); return; }
-  for (const f of out.figures) console.log(`${f.question}: ${f.value}${f.unit === '%' ? '%' : f.unit ? ` ${f.unit}` : ''} (${f.definition}), n=${f.n}, ${f.window.from} to ${f.window.to}, response rate ${f.responseRate}% of ${f.asked}`);
-  for (const f of out.findings) console.log(`finding: ${f}`);
-  for (const u of out.unmeasured) console.log(`could not measure: ${u}`);
+  if (json) { console.log(printJson(out)); return; }
+  for (const f of out.figures) console.log(visibleLine(`${f.question}: ${f.value}${f.unit === '%' ? '%' : f.unit ? ` ${f.unit}` : ''} (${f.definition}), n=${f.n}, ${f.window.from} to ${f.window.to}, response rate ${f.responseRate}% of ${f.asked}`));
+  for (const f of out.findings) console.log(`finding: ${visibleLine(f)}`);
+  for (const u of out.unmeasured) console.log(`could not measure: ${visibleLine(u)}`);
   if (out.outside) console.log(`${out.outside} row(s) outside the window were left out`);
   console.log(out.boundary);
 }

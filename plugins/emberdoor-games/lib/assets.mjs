@@ -1,10 +1,9 @@
 // Who made each asset, where it came from and under which licence: from the rights register, else
 // from the REUSE files. A clean answer says it was declared, never that the declaration is true.
+import { isDay } from './plain-values.mjs';
 import { reuseFor } from './reuse.mjs';
 import { identifiers, isExpression } from './spdx.mjs';
 import { defect, note, unmeasured } from './report.mjs';
-
-const isDay = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s)) && new Date(s).toISOString().startsWith(s);
 
 /** The two ends a permission can have, the row's and the licence's. Only a missing or empty one is absent. */
 const endsOf = (row) => [...new Set([row.expires, row.licence?.expires]

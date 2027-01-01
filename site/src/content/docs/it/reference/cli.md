@@ -3,7 +3,7 @@ title: CLI
 description: Ogni sottocomando di emberdoor, con i suoi flag e argomenti reali e la forma esatta di ciò che stampa.
 sidebar:
   order: 1
-last_reviewed: "2026-12-08"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor` è uno script Node.js distribuito in `plugins/emberdoor-core/bin/emberdoor.mjs`. Claude Code aggiunge la directory `bin/` di un plugin al PATH, ma non crea alias e non toglie l'estensione: sul PATH c'è `emberdoor.mjs`, mai `emberdoor`. L'invocazione che funziona sempre è quella esplicita:
@@ -32,7 +32,10 @@ emberdoor — Emberdoor for Claude Code
 
   emberdoor init                  create or repair .emberdoor state in this project
   emberdoor doctor                check state, memory, runbooks, artifacts, hook integrity,
-                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure)
+                                MCP health and coexistence (exit 0 ok, 1 failed, 2 could-not-measure);
+                                --security runs `emberdoor scan`, with the same options and result;
+                                --verify-release compares the hook files with the attested list of
+                                the release (needs gh and the network; exit 0 the same, 1 not, 2 no anchor)
   emberdoor memory index          rebuild the memory index
   emberdoor memory search <q>     search stored facts
   emberdoor memory candidates     list pending correction candidates (not memory)
@@ -49,12 +52,12 @@ emberdoor — Emberdoor for Claude Code
                                 registry and its work class (exit 0 clean, 1 findings, 2 could-not-measure)
                                 [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>]
                                 [--today YYYY-MM-DD] [--json]
-  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor]
+  emberdoor records check         say where the chained records (actions, decisions, approvals, named files) no longer match [seal|anchor|sign]
   emberdoor gates report          count blocked, escalated and overridden gate events per built-in gate id
   emberdoor bench hooks [--n 50] [--out f [--force]]  time every hook, print p50/p95/max (measured and published, no budget)
   emberdoor bench compare <a> <b>   exit 1 when a hook's p95 grew past the threshold (local tool, not a CI gate)
   emberdoor bench noise <runs...>   spread across runs of the same code; rejects a tighter --threshold
-  emberdoor gates corpus          run the benign corpus through guard-bash: false-block rate per gate, with its denominator
+  emberdoor gates corpus          run the benign corpus through the gates: false-block rate per gate, with its denominator
   emberdoor gates report --labels <file> [--labels <file2>]
                                 precision per gate with Wilson intervals from human labels; kappa with two labellers
                                 from the local metrics log: counts and ids only, nothing is transmitted
@@ -67,9 +70,15 @@ emberdoor — Emberdoor for Claude Code
                                 cited diagnosis of one session (review.v1 with --json), local only: no transcript
                                 text unless --excerpts, where some credentials may still print;
                                 --out needs "diagnose": { "export": true } (exit 0 produced, 2 could-not-measure)
+  emberdoor statusline            one line for the statusLine of Claude Code; 'profile --statusline' adds it to a project
+  emberdoor notify                tell me when an agent asked me and went quiet (needs emberdoor-office); --check looks at the notifier
   emberdoor delivery check        what is configured and missing on the way to production, from .emberdoor/delivery.json
                                 (plugin emberdoor-delivery, incubating; exit 0 complete, 1 something to fix, 2 could-not-measure)
                                 [--online] asks your forge with your read-only token [--json]
+  emberdoor delivery read         what your platform shows now, writing nothing; also status, why, verify-ledger, reconcile and help
+  emberdoor graph impact|importers <file>   what a change touches, or what imports a file, with the line behind each
+                                edge (plugin emberdoor-graph, incubating; 'graph help' lists the rest;
+                                exit 0 answered, 1 no match or stale, 2 could-not-measure)
   emberdoor packs [list]          every pack the kernel loader reads from enabled plugins
   emberdoor packs show <ref>      one resolved pack as JSON [--profile <file>] [--control <id>]
   emberdoor packs check <ref>     run its checks[] into check-result.v1 (exit 0 clean, 1 failed,
@@ -96,8 +105,12 @@ emberdoor — Emberdoor for Claude Code
                                 of environment variables; --budget <tokens> makes a reading list of files git
                                 tracks (exit 0 everything was read, 2 something could not be read whole)
   emberdoor inventory status [--all]  is the inventory still true (exit 0 no file git can compare changed, 1 a file
-                                changed, 2 no git, none usable or not complete)
-  emberdoor inventory show [modules|env|reading|files|ignored]   what was found [--json]
+                                changed, 2 no change found, and no git, none usable or not complete)
+  emberdoor inventory show [modules|interfaces|env|reading|files|ignored]   what was found [--json]
+  emberdoor inventory read [status|next|done <path>]   continue a reading pass over the reading list
+  emberdoor inventory history [--json]   what the git history says, with no author, message or diff
+  emberdoor platform status | places      what version each configured platform is at, and where it is stated
+  emberdoor platform delta <id> | check <record> <classes> | statements <file>   the entries of an update, checked
   emberdoor impact check <manifest>   did every file a change-impact.v1 manifest lists change on this branch, or
                                 carry a waiver (exit 0 yes, 1 one did not, 2 could-not-measure)
                                 [--base <branch or commit>] [--on YYYY-MM-DD]
@@ -113,6 +126,7 @@ emberdoor — Emberdoor for Claude Code
   emberdoor validate <id> <file>  validate a JSON artifact against a contract
   emberdoor profile [name]        list or apply a project profile
                                 [--scale solo|sme|enterprise] sets the scale axis (profiles/scales.json)
+                                [--statusline] alone: shows, then adds the Emberdoor status line to this project's settings
   emberdoor uninstall [--apply]   remove the files install.mjs recorded (dry run unless --apply; --apply only once every gate is off)
   emberdoor repair [--apply]      restore deleted recorded files; modified ones are reported as drift
   emberdoor migrate [--apply]     bring deny and ask rules and local install entries written under a former name
@@ -177,7 +191,14 @@ quella potrebbe arrivare con il progetto.
 
 ## `emberdoor doctor`
 
-Nessun argomento. Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
+Senza argomenti esegue i controlli qui sotto. Due opzioni eseguono invece altro:
+
+- `--security` è [`emberdoor scan`](#emberdoor-scan), con le stesse opzioni e gli stessi codici di uscita.
+- `--verify-release [--json]` confronta i file degli hook con l'elenco attestato dal rilascio: uscita 0 tutti
+  come rilasciati, 1 un file è diverso, manca o è stato aggiunto, 2 l'elenco non è stato scaricato, attestato o
+  letto. Richiede `gh` e la rete. Vedi [che cosa la provenienza non dimostra](/it/start/limits/#che-cosa-la-provenienza-non-dimostra).
+
+Legge e riferisce: non crea e non cambia nessun file o cartella del progetto.
 
 Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazioni, livello di enforcement, fatti, budget dell'indice, titoli duplicati, motivazioni, rollback dei runbook, override scaduti, artefatti della blackboard), poi i controlli che guardano fuori da `.emberdoor`: il runtime `node` nel PATH (stampato per primo), integrità degli hook, salute dei server MCP, livelli dei connettori, coesistenza degli hook, file di regole, righe della scala e righe delle classi di modello. Stampa una riga per controllo. Ogni riga ha il prefisso `  ok  `, ` FAIL `, ` CNM  ` (non misurabile) oppure ` note `. Un controllo fallito aggiunge una seconda riga rientrata con il dettaglio. L'insieme esatto e le parole sono nell'esecuzione catturata qui sotto; il numero di righe dipende da quanti server MCP e override di modello l'installazione dichiara.
 
@@ -236,7 +257,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 123 files, 20 entries)
+  ok   hook integrity: match (emberdoor-core: 129 files, 22 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -282,8 +303,9 @@ Uscita 0 significa che non è stato trovato alcuno schema noto e che nulla di in
 letto, non che l'albero sia sicuro; 1 indica un rilievo pari o superiore alla soglia, 2 non misurabile: qualcosa è stato
 saltato o è illeggibile, non c'era nulla da analizzare, oppure il comando non è potuto girare, compreso un
 errore d'uso. I file di decisioni del progetto analizzato valgono solo se indicati con `--config`,
-`--baseline` o `--suppressions`. Lo scanner è una prima parte (M96): non c'è `doctor --security`, la
-convalida del SARIF con lo schema non è provata nei test, non è mai girato su Windows e il criterio sui
+`--baseline` o `--suppressions`. `emberdoor doctor --security` esegue lo stesso scanner con le stesse opzioni.
+Lo scanner è una prima parte (M96): il
+suo SARIF è confrontato con lo schema ufficiale solo in CI, non è mai girato su Windows e il criterio sui
 codici di uscita attende una revisione indipendente. Vedi [Analizza la configurazione del tuo agente](/it/how-to/scan-agent-surface/).
 
 ## `emberdoor inventory`
@@ -294,7 +316,7 @@ ingresso, e i nomi delle variabili d'ambiente. Non calcola hash dei file: conser
 | Comando | Che cosa fa | Uscita |
 |---|---|---|
 | `inventory build [--budget <token>]` | scrive `.emberdoor/inventory/inventory.json`, che git ignora; con un budget crea anche un elenco di lettura | 0 tutto è stato letto, 2 qualcosa non è stato letto per intero o l'inventario non è stato creato |
-| `inventory status [--all]` | indica ogni file modificato, aggiunto o rimosso dopo la creazione; `--all` indica anche ogni file che non ha potuto confrontare | 0 nessun file che git può confrontare è cambiato, 1 superato, 2 git assente, nessuno utilizzabile o non completo |
+| `inventory status [--all]` | indica ogni file modificato, aggiunto o rimosso dopo la creazione; `--all` indica anche ogni file che non ha potuto confrontare | 0 nessun file che git può confrontare è cambiato, 1 superato, anche quando altro non è stato letto, 2 nessuna modifica trovata, e git assente, nessuno utilizzabile o non completo |
 | `inventory show [modules\|env\|reading\|files\|ignored] [--json]` | mostra che cosa è stato trovato | 0 mostrato, 2 nessuno utilizzabile, oppure mostrato e non completo |
 
 Un errore d'uso esce con 2. `build` richiede un progetto in cui è già stato eseguito `emberdoor init`, e non
@@ -477,6 +499,7 @@ gate events: 7
 warned: 1
   read-before-write: 1
 auto-mode classifier denied: 1, approved: 0, timeout: 0
+after a question approved: 1, unknown: 0
 malformed lines: 1
 other: gate events whose id is not a built-in Emberdoor gate id. The id is never printed.
 ```
@@ -492,6 +515,7 @@ interi. L'output è costruito da una lista di ciò che è ammesso; non è il log
 | `total`, `gate events` | somme delle righe |
 | `warned` | gli eventi `gate_warned`: un gate che ha avvisato e ha lasciato passare la chiamata, una riga per id di gate integrato. Non fanno parte di `gate events` |
 | `auto-mode classifier` | gli eventi `gate_decision`, secondo il loro `decision`: `denied`, `approved` o `timeout`. La decisione è di Claude Code, non di un gate |
+| `after a question` | che cosa è seguito alla domanda di un gate. `approved`: la chiamata è stata eseguita. `unknown`: la sessione è finita senza che se ne vedesse l'esecuzione; può essere stata rifiutata, rimasta senza risposta o essere ancora in corso, oppure la sua domanda era troppo indietro nel registro quando è stata eseguita. Claude Code non dice a nessun hook come ha risposto una persona, quindi nessun rifiuto di una persona viene contato. Se l'esecuzione arriva dopo, `approved` prende il posto di `unknown` |
 | `malformed lines` | le righe che non sono un oggetto JSON. Vengono contate e mai stampate |
 
 **Che cosa non stampa mai.** Quei campi (`kind`, `gate`, `decision`) sono gli unici che il comando legge da un evento, quindi
@@ -524,7 +548,8 @@ mai riprodotto.
     "rules": [{ "id": "read-before-write", "warned": 1 }],
     "other": 0
   },
-  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 }
+  "classifierDecisions": { "denied": 1, "approved": 0, "timeout": 0 },
+  "afterQuestion": { "approved": 1, "unknown": 0 }
 }
 ```
 
@@ -617,7 +642,7 @@ plugin abilitato. È così che `compliance-engine` legge i pacchetti.
 | Comando | Che cosa fa |
 |---|---|
 | `emberdoor packs [list] [--json]` | ogni pacchetto caricato (`kind/id`, formato, plugin, numero di controlli, genitore) e ogni problema di caricamento |
-| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | un pacchetto risolto in JSON: dati del genitore uniti, controlli ereditati e delle suddivisioni elencati, ciascuno con `allowedStatuses` e, con un profilo, la sua `applicability`. `in-scope` vuol dire che il profilo corrisponde; quando un obbligo inizia più avanti lo dice `applicability.start`, per esempio `scope only; from 2027-12-02` |
+| `emberdoor packs show <ref> [--profile <file>] [--control <id>]` | un pacchetto risolto in JSON: dati del genitore uniti, controlli ereditati e delle suddivisioni elencati, ciascuno con `allowedStatuses` e, con un profilo, la sua `applicability`. `in-scope` vuol dire che il profilo corrisponde; quando un obbligo inizia più avanti lo dice `applicability.start`, per esempio `scope only; from 2027-12-02`. I fatti possono stare sotto `facts` o all'inizio del file. Quando nessuno è noto, il comando lo dice, aggiunge `profileNote` ed esce con 2 |
 | `emberdoor packs check <ref> [--control <id>]` | esegue i `checks[]` dei controlli con il runner e stampa JSON `check-result.v1` |
 
 `<ref>` è `kind/id`, oppure `id` quando un solo tipo lo usa. `--plugins-dir <dir>` legge un'altra
@@ -628,7 +653,8 @@ un controllo che non ha potuto misurare).
 ## `emberdoor stacks`
 
 Dice quali stack usa un repository ed esegue il pacchetto di uno, con gli strumenti che il progetto ha già. Non
-scarica nulla. [Come controllare un progetto Node.js](/it/how-to/check-a-stack/) spiega le risposte.
+chiede di scaricare nulla, e dice prima di partire quale codice del progetto viene eseguito. [Come controllare un
+progetto](/it/how-to/check-a-stack/) spiega le risposte e che cosa lascia fuori ogni pacchetto.
 
 | Comando | Che cosa fa |
 |---|---|
@@ -703,7 +729,7 @@ Confronta le versioni con la tabella datata del supporto in `data/stack-lifecycl
 
 `check` e `query` accettano `--on <AAAA-MM-GG>` (il giorno per cui giudicare), `--soon <giorni>` e `--snapshot <file>`;
 `check` accetta anche `--only <a,b>` e `--exclude <dir,dir>`. Tutti e tre accettano `--json`. Codici di uscita: `0` supportata,
-`1` una versione è fuori supporto o sotto un minimo di uno store, `2` impossibile misurare. `2` prevale su `1`.
+`1` una versione è fuori supporto o sotto un minimo di uno store, `2` impossibile misurare. `1` prevale su `2`.
 
 ## `emberdoor validate <schema-id> <percorso-json>`
 
@@ -798,6 +824,24 @@ Un'installazione in modalità marketplace non copia file, quindi il suo registro
 
 ---
 
+Un'ultima parte non riguarda il progetto: quando l'ufficio degli agenti ([`emberdoor-office`](/it/plugins/office/)) ha
+lasciato il suo registro nella cartella dati dei plugin di Claude Code, `uninstall` elenca quei file e `--apply` li
+rimuove. Contengono le sessioni di tutti i progetti. Succede anche senza un registro di installazione, e in quel caso il
+codice di uscita resta 2.
+
+## `emberdoor statusline` ed `emberdoor notify`
+
+`statusline` legge la sessione che Claude Code passa a una barra di stato e stampa una riga di 120 caratteri al massimo: il
+livello di applicazione dei gate, quanti agenti ti hanno chiesto qualcosa senza dare altre notizie (con
+`emberdoor-office` abilitato), quanto è pieno il contesto, quanti budget di token sono stati superati e se il dato è
+misurato o stimato, l'ultimo gate che in questa sessione ha fermato o chiesto qualcosa, e le lezioni da guardare. Una
+parte che non ci sta viene tolta per intero. Esce sempre con 0 e scrive nelle metriche del progetto quanto è pieno il
+contesto, quando cambia. `statusline --help` stampa l'impostazione;
+[`emberdoor profile --statusline`](#emberdoor-profile-nome) la aggiunge.
+
+`notify` appartiene a [`emberdoor-office`](/it/plugins/office/) ed esce con 2 quando quel plugin non è abilitato. Gira
+finché non lo fermi. `notify --check` dice quale sistema di notifica c'è: 0 ne ha trovato uno, 1 usa il segnale acustico.
+
 ## `emberdoor migrate`
 
 Porta al nome attuale ciò che un progetto conserva sotto un nome precedente del plugin, o sotto il
@@ -870,6 +914,10 @@ Un nome sconosciuto stampa `No profile "<nome>".` ed esce con `1`. Se `.claude/s
 `.claude/settings.local.json` o `config.json` non è un oggetto JSON, il comando indica il file, non
 scrive nulla ed esce con `1`. Se non può stabilire con quale nome è registrato il marketplace su questo
 computer, non scrive nulla ed esce con `2`.
+
+`--statusline`, da solo, aggiunge la riga di stato di Emberdoor a `.claude/settings.json`: stampa la modifica, poi scrive
+quella chiave e nessun'altra. Se hai già una riga di stato, nelle impostazioni del progetto, del tuo account o della tua
+organizzazione, non scrive nulla, dice dove si trova ed esce con `1`.
 
 `--scale <id>` (oppure `--scale=<id>`) scrive anche `scale` in `.emberdoor/config.json` e abilita i
 plugin che quella scala elenca in `profiles/scales.json` (`sme` ed `enterprise` aggiungono
@@ -1006,12 +1054,12 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
-[exit 1]
+Unknown contract "nope.v9". Available: adr.v1, approval.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, delivery-step.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, handoff.v3, pack.v2, pack.v3, pack.v4, pack.v6, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, task-proofs.v1, task-rules.v1, task-team.v1, tenant.v1, tenant.v2, tracker-item.v1
+[exit 2]
 
 $ emberdoor validate strike.v1
 Usage: emberdoor validate <schema-id> <path-to-json>
-[exit 1]
+[exit 2]
 ```
 <!-- /gen:validate -->
 
@@ -1024,7 +1072,7 @@ Recorded 1 usage event(s) from the otel source. Counts only; no prompt or tool c
 [exit 0]
 
 $ emberdoor usage ingest tmp/metrics.jsonl
-Already ingested (same content): otel source, nothing written.
+Already ingested (no new counts): otel source, nothing written.
 [exit 0]
 
 $ emberdoor usage ingest tmp/session.jsonl
@@ -1056,11 +1104,12 @@ emberdoor — Emberdoor for Claude Code
 
 $ emberdoor usage
 usage: emberdoor usage ingest <otlp-metrics.jsonl | transcript.jsonl> [--wave <name>] [--workflow <name>]
+       emberdoor usage ingest --rebuild <file>...
 [exit 1]
 
 $ emberdoor models
 usage: emberdoor models audit [--agents <dir>]... [--registry <file>] [--classes <file>] [--scales <file>] [--today YYYY-MM-DD] [--json] | --diff <base> [--evals <file>]
-[exit 1]
+[exit 2]
 
 $ emberdoor models audit
 could-not-measure: no agent files found (looked in plugins/*/agents and .claude/agents; pass --agents <dir>)

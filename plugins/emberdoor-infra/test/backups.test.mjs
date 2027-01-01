@@ -61,7 +61,7 @@ test('a backup nobody restored is never 0, whatever else the row says', () => {
   for (const rows of [[never], [row(), { ...never, id: 'second' }]]) {
     assert.equal(run(rows).code, 1);
     assert.ok(rulesOf(run(rows)).includes('never-restored'));
-    assert.equal(run(rows, {}).code, 2);
+    assert.equal(run(rows, {}).code, 1);
   }
 });
 

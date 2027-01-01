@@ -11,6 +11,8 @@ const PLUGINS = path.dirname(PLUGIN);
 const CLI = path.join(PLUGINS, 'emberdoor-core', 'bin', 'emberdoor.mjs');
 const CATALOGUE = path.join(PLUGIN, 'data', 'standards.json');
 const shipped = read(CATALOGUE).rows;
+/** The newest day a row of the shipped list was read. */
+const READ_ON = shipped.map((r) => r.source.checkedOn).sort().at(-1);
 
 function register(rows, on = DAY) {
   const root = folder({ 'rows.json': JSON.stringify({ register: 'standards', rows }) }, { git: false });
@@ -21,7 +23,7 @@ function register(rows, on = DAY) {
 const first = (over) => [{ ...example[0], ...over }, example[1]];
 
 test('the shipped catalogue keeps its rules on the day it was read', () => {
-  const r = register(shipped);
+  const r = register(shipped, READ_ON);
   assert.deepEqual([r.code, r.rules], [0, []]);
 });
 
@@ -79,14 +81,15 @@ test('--all says which file and line cites each entry, the current ones too', ()
   assert.deepEqual(r.cited.map((c) => [c.id, c.file, c.line]), [['example-1-2024', 'a.md', 1], ['example-1-2015', 'docs/b.md', 2]]);
 });
 
-test('what could not be measured is 2, even with a finding', () => {
+test('what could not be measured is 2, and 1 beside a finding', () => {
   const cites = { 'a.md': 'EXAMPLE 1:2015' };
   assert.equal(search(cites, { git: false }).exit, 2, 'not a git project');
   assert.equal(search(cites, { rows: [] }).exit, 2, 'an empty catalogue');
   assert.equal(search(cites, { rows: [example[0], { ...example[1], citedAs: [] }] }).exit, 2, 'no spelling to look for');
   assert.equal(search(cites, { more: ['--quick'] }).exit, 2, 'an unknown argument');
   const late = search(cites, { on: '2027-03-25' });
-  assert.deepEqual([late.exit, late.findings.length], [2, 1], 'a catalogue that is late cannot say 0 or 1');
+  assert.deepEqual([late.exit, late.findings.length], [1, 1], 'a withdrawn edition stays withdrawn in a late catalogue');
+  assert.match(late.unmeasured.join(), /./, 'and the late catalogue is said');
   const root = folder(cites);
   assert.equal(spawnSync(process.execPath, [SEARCH, '--root', root, '--catalogue', path.join(root, 'none.json')]).status, 2, 'no catalogue');
 });
@@ -112,6 +115,6 @@ test('words, a day or another alphabet right beside a spelling do not hide it', 
 });
 
 test('no file of this plugin cites a withdrawn edition, apart from the catalogue itself', () => {
-  const r = spawnSync(process.execPath, [SEARCH, '--root', path.dirname(PLUGINS), '--on', DAY, '--json', path.relative(path.dirname(PLUGINS), PLUGIN)], { encoding: 'utf8' });
+  const r = spawnSync(process.execPath, [SEARCH, '--root', path.dirname(PLUGINS), '--on', READ_ON, '--json', path.relative(path.dirname(PLUGINS), PLUGIN)], { encoding: 'utf8' });
   assert.deepEqual([r.status, json(r).findings], [0, []]);
 });

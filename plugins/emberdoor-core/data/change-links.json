@@ -1,5 +1,5 @@
 {
-  "_comment": "Which departments a change event touches (ROADMAP section 6). act: the department must change its files or carry a waiver, so a change-impact.v1 manifest should list it. signal: it gets a signal.v1 and decides. emberdoor impact check proposes departments from here; a department left out never changes its exit code. plugin: a department directory id, installed or not.",
+  "_comment": "Which departments a change event touches (ROADMAP section 6). act: the department must change its files or carry a waiver, so a change-impact.v1 manifest should list it. signal: it gets a signal.v1 and decides. emberdoor impact check proposes departments from here, and one left out changes its exit code only when the row names it in must, with what it owes. plugin: a department directory id, installed or not.",
   "departments": [
     {"id": "accounting", "column": "Acct", "plugin": "emberdoor-accounting"},
     {"id": "finance", "column": "Fin", "plugin": "emberdoor-economics"},
@@ -15,7 +15,8 @@
     {"id": "strategy", "column": "Strat", "plugin": "emberdoor-business"}
   ],
   "events": [
-    {"id": "pricing-change", "title": "Pricing change", "act": ["accounting", "finance", "sales", "marketing", "support", "legal", "product"], "signal": ["strategy"]},
+    {"id": "pricing-change", "title": "Pricing change", "act": ["accounting", "finance", "sales", "marketing", "support", "legal", "product"], "signal": ["strategy"],
+      "must": {"accounting": "the price list", "sales": "the price book", "marketing": "the pages that show a price", "legal": "the terms", "support": "the macros"}},
     {"id": "new-market", "title": "Enter a new country or market", "act": ["accounting", "marketing", "legal", "product", "strategy"], "signal": ["finance", "sales", "support", "people", "procurement", "security"]},
     {"id": "new-personal-data-field", "title": "New personal-data field", "act": ["marketing", "procurement", "legal", "security", "product"], "signal": ["accounting", "sales", "support", "people", "infrastructure"]},
     {"id": "new-ai-feature", "title": "New AI feature, or AI in screening", "act": ["support", "people", "legal", "security", "product"], "signal": ["accounting", "marketing", "procurement", "strategy"]},

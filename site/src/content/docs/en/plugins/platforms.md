@@ -40,7 +40,7 @@ emberdoor.mjs register check customisations
 
 The checks exit 0 when clean, 1 with findings and 2 when they cannot measure.
 
-When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+When a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## Agents
 

@@ -74,7 +74,7 @@ Un file che git già traccia resta tracciato finché non lo togli dall'indice.
 | `1` | segnalazioni, ciascuna con file, riga del file, numero della voce, campo e motivo | correggi la riga, oppure prendi atto che è vera e agisci |
 | `2` | non misurabile: manca il file, nessuna riga, file illeggibile, un limite che nessuno ha scelto, un altro registro manca o è vuoto senza un motivo, uno schema di ricerca che non trova nulla, uno stesso id descritto da più plugin | fornisci ciò che manca; non è un esito positivo |
 
-`2` prevale su `1` e le segnalazioni vengono stampate comunque. Senza un id, `check` risponde `2` anche per ogni
+`1` prevale su `2`, e ciò che non si è potuto misurare viene stampato comunque. Senza un id, `check` risponde `2` anche per ogni
 file in `.emberdoor/registers` che non può leggere come registro, per esempio `Obligations.json`, una cartella di
 lavoro o una sottocartella, e lo nomina. Una segnalazione è fatta così:
 
@@ -165,7 +165,7 @@ prova o di una fonte si può chiedere solo se è compilata.
 |---|---|---|
 | `need` | `when`, `fields` | una riga interessata lascia vuoto uno dei campi |
 | `forbid` | `when`, `permission` | una riga corrisponde |
-| `due` | `field`, `when`, `permission` | la data è precedente a oggi |
+| `due` | `field`, `when`, `permission`, `within` | la data è prima di oggi. Con `within` (un numero di giorni, un'impostazione o un campo numerico) invece: la data arriva entro quei giorni, oggi compreso |
 | `age` | `field`, `max`, `unit`, `when` | la riga è più vecchia del limite in `days` o `hours` |
 | `compare` | `field`, `is`, `than`, `when` | il confronto non vale; `<`, `<=`, `>` e `>=` vogliono numeri o date da entrambe le parti. Due campi `path` sono uguali quando portano allo stesso file o a file con gli stessi byte |
 | `unique` | `fields`, `when` | due righe hanno gli stessi valori |

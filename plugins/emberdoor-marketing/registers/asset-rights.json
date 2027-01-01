@@ -15,7 +15,7 @@
     "licence": { "type": "source", "about": "Where the permission or the service's terms are written, and the day you read it." },
     "commercialUse": { "type": "choice", "about": "What the licence says about commercial use.", "values": ["allowed", "not-allowed", "not-determined"] },
     "attribution": { "type": "text", "about": "The credit the licence asks for, word for word." },
-    "channels": { "type": "list", "about": "Where it may be used.", "required": true, "min": 1, "of": { "type": "choice", "values": ["site", "social", "print", "video", "app", "game", "document"] } },
+    "channels": { "type": "list", "about": "Where it may be used.", "required": true, "min": 1, "of": { "type": "choice", "values": ["site", "social", "newsletter", "email", "print", "video", "app", "game", "document"] } },
     "expires": { "type": "date", "about": "The last day of the permission. Leave out when it has none." },
     "inUse": { "type": "boolean", "about": "Is it published now?", "required": true }
   },

@@ -1,7 +1,7 @@
 /**
- * Looks after the movements of the figures inside `root`, so that only news starts one. The browser starts an animation
- * again whenever a page is drawn again or a stop is released. Here each one is taken to the moment that belongs to its
- * news: it goes on, or it is over. It also waits while nobody sees it, and the sheet goes from one desk to the other.
+ * Looks after the movements of the figures inside `root`, so that only news starts one. The browser restarts an animation
+ * when a page is drawn again or a stop is released: each is taken here to the moment that belongs to its news. It also
+ * waits while nobody sees it, and carries the sheet from one desk to the other.
  *
  * It writes nothing on the figures. Call `scan` after each drawing, `news` when an event of a worker arrives and nothing
  * is drawn again, and `stop` when the page goes away.

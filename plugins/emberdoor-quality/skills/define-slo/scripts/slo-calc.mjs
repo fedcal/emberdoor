@@ -21,8 +21,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { visibleLine } from '../../../lib/printable.mjs';
+
 function fail(msg) {
-  process.stderr.write(`slo-calc: ${msg}\n`);
+  process.stderr.write(`slo-calc: ${visibleLine(msg)}\n`);
   process.exit(2);
 }
 

@@ -50,7 +50,7 @@ const COMMON = {
 const isSentAt = (v) => v === null || (only(v, ['first', 'last']) && isTime(v.first) && isTime(v.last) && Date.parse(v.first) <= Date.parse(v.last));
 const PLACE = { place: (v, { site }) => projectOf(v, site) !== null };
 const TASK = { id: (v, { site }) => taskKeyOf(v, site) !== null };
-const isFilter = (v) => v === undefined || (only(v, ['open', 'days', 'mine']) && [v.open, v.mine].every((x) => [undefined, true, false].includes(x)) && (v.days === undefined || (Number.isInteger(v.days) && v.days > 0 && v.days <= 3650)));
+const isFilter = (v) => v === undefined || (only(v, ['open', 'days', 'mine']) && [v.open, v.mine].every((x) => [undefined, true, false].includes(x)) && (v.days === undefined || (Number.isInteger(v.days) && v.days > 0 && v.days <= 3650))); // not a business value: a bound on a number of days that goes into a search
 const LIST = { ...PLACE, filter: isFilter, next: (v) => v === undefined || v === null || (isName(v) || (typeof v === 'string' && v.length <= 8192 && v !== '')), pages: (v) => v === undefined || (Number.isInteger(v) && v >= 1 && v <= 10) };
 const WRITING = { change: isChange, accountId: ACCOUNT, writeId: matches(/^[A-Za-z0-9][A-Za-z0-9_-]{15,99}$/), sentAt: isSentAt };
 const NEEDS = { places: {}, abilities: PLACE, types: PLACE, list: LIST, read: TASK, transitions: TASK, write: WRITING, look: WRITING };

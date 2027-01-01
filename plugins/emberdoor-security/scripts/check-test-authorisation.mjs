@@ -9,7 +9,7 @@
  *
  * EXIT CODES: 0 every test asked about is covered · 1 at least one is not, with every reason · 2 could not
  * tell: no permission recorded, no planned test, an unreadable file, or something that can be read in two ways or
- * that only the owner can answer. 2 wins over 1. Only 0 lets anybody prepare a test.
+ * that only the owner can answer. 1 wins over 2. Only 0 lets anybody prepare a test.
  * The day and the hour are those of this computer: there is no option to judge at another time, because that would
  * bring an expired permission back to life.
  *
@@ -20,6 +20,7 @@ import path from 'node:path';
 import { judge, otherRows, UNCLEAR } from '../lib/authorisation.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const USAGE = 'usage: check-test-authorisation.mjs [--root <dir>] [--test <row id>] [--json]';
 const BOUNDARY = 'This compares what was written down. It does not say the signature is genuine, that the signer had the right to sign, or that the test is lawful: a person reads the signed document. It cannot see a test nobody recorded.';
@@ -70,9 +71,6 @@ function judgeOne(test, { tests, authorisations, now, kernel }) {
   return { id: test.id, authorisation: test.authorisation, startsAt: test.startsAt, endsAt: test.endsAt, respect: respectOf(found[0]), ...judge({ test, authorisation: found[0], ...otherRows(found[0], authorisations.rows), now }, kernel) };
 }
 
-/** One line of plain text: a row is data somebody typed, so it cannot add lines or move the cursor. */
-const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ');
-
 function render({ results, unmeasured, notices, code }) {
   const out = results.flatMap((r) => {
     if (r.reasons.length) return [`${r.id ?? '(no id)'}: NOT COVERED`, ...r.reasons.map((x) => `  ${x.rule}: ${x.message}`), ...r.notes.map((n) => `  note: ${n}`)];
@@ -88,12 +86,12 @@ function render({ results, unmeasured, notices, code }) {
   });
   out.push(...unmeasured.map((u) => `could not measure: ${u}`));
   out.push(['Every test asked about is covered by a written permission.', 'NOT COVERED: do not prepare or run it.', 'COULD NOT TELL: this is not a permission. Do not prepare or run anything.'][code]);
-  return [...out, BOUNDARY, ...notices.map((n) => `Notice: ${n}`)].map(plain).join('\n');
+  return [...out, BOUNDARY, ...notices.map((n) => `Notice: ${n}`)].map((l) => visibleLine(l)).join('\n');
 }
 
 export async function run(argv, { now = new Date(), out = console.log, env = process.env } = {}) {
   const args = parse(argv);
-  const stop = (message) => { out(`could not measure: ${message}`); return 2; };
+  const stop = (message) => { out(visibleLine(`could not measure: ${message}`)); return 2; };
   if (args.error) return stop(args.error);
   const kernel = await loadKernel({ env });
   if (kernel.error) return stop(kernel.error);
@@ -104,13 +102,15 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   if (pick.error && !tests.unmeasured.length) unmeasured.push(pick.error);
   const results = (pick.rows ?? []).map((t) => judgeOne(t, { tests, authorisations, now, kernel }));
   const unsure = results.some((r) => r.reasons.some((x) => UNCLEAR.has(x.rule)));
-  const code = unmeasured.length || unsure ? 2 : results.some((r) => r.reasons.length) ? 1 : 0;
+  // A permission is not "missing" when the register that would hold it could not be read.
+  const certain = (x) => !UNCLEAR.has(x.rule) && !(x.rule === 'no-authorisation' && authorisations.unmeasured.length);
+  const code = results.some((r) => r.reasons.some(certain)) ? 1 : unmeasured.length || unsure ? 2 : 0;
   const report = { code, results, unmeasured, notices: authorisations.notices };
-  out(args.json ? JSON.stringify({ ...report, results: results.map((r) => ({ ...r, covered: !r.reasons.length && !unmeasured.length })), boundary: BOUNDARY }, null, 2) : render(report));
+  out(args.json ? printJson({ ...report, results: results.map((r) => ({ ...r, covered: !r.reasons.length && !unmeasured.length })), boundary: BOUNDARY }) : render(report));
   return code;
 }
 
 if (startedDirectly(import.meta.url)) {
   // An error nobody foresaw is not a permission either.
-  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(`could not measure: ${e.message}`); return 2; });
+  process.exitCode = await run(process.argv.slice(2)).catch((e) => { console.log(visibleLine(`could not measure: ${e.message}`)); return 2; });
 }

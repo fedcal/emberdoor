@@ -12,11 +12,12 @@
  *
  * EXIT CODES: 0 memory is saved before anything erases it, or nothing erases it · 1 a step erases memory before a step
  * saves it, or none saves it · 2 could not measure: a file that cannot be read, no step it knows, or one step that says
- * both. 2 wins over 1, and what was found is still printed. Node standard library only; it runs nothing it reads.
+ * both. 1 wins over 2, and what was found is still printed. Node standard library only; it runs nothing it reads.
  */
 import fs from 'node:fs';
 
 import { startedDirectly } from '../lib/entry.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const USAGE = 'usage: check-ir-runbook.mjs <runbook.md> [more files] [--json]';
 const BOUNDARY = 'This reads the order of the words in the steps. It does not know which machine a step is about, whether a step works, or whether anybody follows it: a person reads the runbook and tries it.';
@@ -103,8 +104,6 @@ function read(file) {
   }
 }
 
-const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ');
-
 export function run(argv, out = console.log) {
   const json = argv.includes('--json');
   const files = argv.filter((a) => a !== '--json');
@@ -113,12 +112,12 @@ export function run(argv, out = console.log) {
     const got = read(file);
     return { file, ...(got.error ? { findings: [], unmeasured: [got.error], savedOn: null } : judge(got.text)) };
   });
-  const code = runbooks.some((r) => r.unmeasured.length) ? 2 : runbooks.some((r) => r.findings.length) ? 1 : 0;
-  if (json) { out(JSON.stringify({ code, runbooks, boundary: BOUNDARY }, null, 2)); return code; }
+  const code = runbooks.some((r) => r.findings.length) ? 1 : runbooks.some((r) => r.unmeasured.length) ? 2 : 0;
+  if (json) { out(printJson({ code, runbooks, boundary: BOUNDARY })); return code; }
   for (const r of runbooks) {
-    out(plain(r.file));
-    for (const f of r.findings) out(plain(`  ${f.rule}  line ${f.line}: ${f.message}`));
-    for (const u of r.unmeasured) out(plain(`  could not measure  ${u}`));
+    out(visibleLine(r.file));
+    for (const f of r.findings) out(visibleLine(`  ${f.rule}  line ${f.line}: ${f.message}`));
+    for (const u of r.unmeasured) out(visibleLine(`  could not measure  ${u}`));
     if (!r.findings.length && !r.unmeasured.length) out(`  memory is saved on line ${r.savedOn}, before any step that erases it`);
   }
   out(BOUNDARY);

@@ -22,23 +22,25 @@ The maintainer, 2026-12-17, relayed by the coordinator:
 | Palettes for logos | none: `design-tokens` says it "structures decisions, it does not make them"; the brand kit of M128 is a file that references other files | 001 to 003, 007, 009, 011, 020 to 022, 026 | M145, M146 | built: a palette from the logo colour; planned: logo variants (M146) |
 | Colours for all the alerts, colour coding | contrast of declared pairs only; nothing compares two states with each other | 004 to 006, 010, 023 to 025, 027 | M145, M146 | built: alert colours, their contrast and separation, the cue check; planned: domain states, one meaning per colour (M146) |
 | Glassmorphism and other styles | 0 files, 0 roadmap lines | 030 to 037 | M147 | built: the glass recipe and its check; planned: other styles, cost measured (M147) |
-| Accessible UI and UX | `audit-accessibility`, `accessibility-engineer`, `ux-review`, `ux-architect` | 100 to 127 | M151 | built: 16 of 28 audit rows; planned: the other 12 (M151) |
+| Accessible UI and UX | `audit-accessibility`, `accessibility-engineer`, `ux-review`, `ux-architect` | 100 to 127 | M151 | built: 28 of 28 audit rows; compositor layers are not counted (row 120) |
 | Mobile first | the words, in four assets, with no check | 040 to 047 | M148 | planned (M148) |
 | Reusable code | no asset looks for existing code before writing new code | 050 to 057 | M149 | planned (M149) |
 | Very advanced software patterns | integration patterns in `integration-architect`; both architects exclude design inside one process | 060 to 068 | M150 | planned (M150) |
 
 ## What is an assumption, and whose
 
-None of these was said by the maintainer. Each is a question in `ROADMAP.md` §7.2.
+None of these was said by the maintainer when it was written. Each is a question in `ROADMAP.md` §7.2; two were answered on
+2026-12-31, and the row says how.
 
 | Assumption | Whose | Question |
 |---|---|---|
 | The order: colour, then styles and the existing assets, then mobile, reuse and patterns | planner | Q180 |
 | Two state colours are "separate" at a distance of 0.08 or more. No standard sets a value; the default is Emberdoor's own and a project can change it | planner | Q181 |
 | "Palettes for logos" means colour variants of a logo that exists. Emberdoor does not draw a logo | planner | Q182 |
-| The check before writing new code advises; it does not block | planner | Q183 |
+| Always try to refactor, avoiding duplicated code ("Cercare sempre di fare refactor evitando la duplicazione del codice") | maintainer, 2026-12-31 | Q183, closed |
+| That this holds from the second copy on, new or existing, with one exception (different reasons to change), only for what the task touches, and never blocks unless a project asks for it | the coordinator's reading | Q183 |
 | Skills first, no new role agent until one is shown to be needed, because a name in a stable plugin is frozen (D95) | planner | Q184 |
-| Which styles after glassmorphism have a real use | planner | Q185 |
+| The styles after glassmorphism that have a real use are layered elevation and dark first | maintainer, 2026-12-31 | Q185, closed |
 
 ## Words used here
 
@@ -57,7 +59,7 @@ with findings and parts it could not measure exits 1 and prints both.
 
 ## Counts
 
-86 requirements, 81 of 2026-12-17 and 5 of 2026-12-24. By milestone: M145 11, M146 9, M147 8, M148 9, M149 8, M150 9, M151 28, M172 3, M25 1. By priority: 46 `must`, 37 `should`, 3 `could`. Built on the branch of revision 2n: 34; planned: 52. The counts are written by the script that wrote this file.
+86 requirements, 81 of 2026-12-17 and 5 of 2026-12-24. By milestone: M145 11, M146 9, M147 8, M148 9, M149 8, M150 9, M151 28, M172 3, M25 1. By priority: 46 `must`, 37 `should`, 3 `could`. Built: 47; planned: 39, counted from the state lines on 2027-01-01.
 
 ## Sources
 
@@ -463,7 +465,8 @@ Priority: must · Milestone: M149 · State: planned
 
 As a developer, I want a rule for making shared code.
 
-- **Given** repeated code, **when** the skill decides, **then** it extracts only if the copies change for the same reason, are used in at least three places or are one decision that must not differ, and the name of the shared thing can be said in the words of the domain.
+- **Given** repeated code, **when** the skill decides, **then** it proposes to share them from the second copy on, new or existing, with a name in the words of the domain, unless they change for different reasons (the coordinator's reading of Q183, 2026-12-31; before it the rule asked for three places).
+- **Given** copies that exist already, **when** a task meets them, **then** the refactor covers those that the task touches, and the others are listed as a follow-up and not rewritten unasked.
 
 ### REQ-CRAFT-054 · When not to extract yet
 
@@ -497,7 +500,8 @@ Priority: should · Milestone: M149 · State: planned
 
 As a reviewer, I want the search to be visible.
 
-- **Given** a change that adds a component, a utility or a token, **when** it is handed over, **then** it names the candidates found and why each was not used. Whether this advises or blocks is Q183; it advises until that is answered.
+- **Given** a change that adds a component, a utility or a token, **when** it is handed over, **then** it names the candidates found and why each was not used.
+- **Given** new code that repeats something that exists, **when** it is found, **then** the place to reuse is named and the refactor is proposed concretely (call, extend or extract). It is carried through in the same task when it is within its scope, and recorded as a follow-up otherwise. Two pieces that change for different reasons are no duplicate, and the reason is written down. It does not block, except where a project asks for it (Q183, as the coordinator reads it).
 
 ## M150: choosing a software pattern
 
@@ -653,7 +657,7 @@ Priority: should · Milestone: M151 · State: built
 
 ### REQ-CRAFT-109 · Token adoption is measured for each category
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `design-tokens: SKILL.md`. The skill asks for five adoption rates; its commands give totals that cannot produce them, and read only `.css`, `.scss` and `.html`.
 
@@ -661,7 +665,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-110 · The token skill works in any stack
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `design-tokens: SKILL.md`. It is written for Angular: `src/app` in four exit criteria, one wiring chapter.
 
@@ -701,7 +705,7 @@ Priority: should · Milestone: M151 · State: built
 
 ### REQ-CRAFT-115 · The flow is found in any stack
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `ux-review: SKILL.md step 2`. Every command reads Angular routes, forms and dialogs under `src/app`.
 
@@ -709,7 +713,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-116 · The verdict is checked by a program
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `ux-review: SKILL.md step 7`. The rule is "applied mechanically, no discretion" and the script checks only the length of one field.
 
@@ -733,7 +737,7 @@ Priority: should · Milestone: M151 · State: built
 
 ### REQ-CRAFT-119 · Frontend work in other stacks has an owner
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `angular-engineer, frontend-performance-engineer, accessibility-engineer`. Three of the five frontend assets assume Angular. A React or Vue project gets Angular file names and `ng` commands.
 
@@ -741,11 +745,12 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-120 · Budgets cover what is painted
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `frontend-performance-engineer`. No budget for blur, layers or animation.
 
 - **Check:** a page over the budget is a finding
+- **Proof:** blur, `test/visual-styles.test.mjs`; animation, `test/animation-budget.test.mjs`, `test/animation-unread.test.mjs` and `test/animation-frames.test.mjs`, on five fixture pages and pages written by the tests. Layers are limited as nested blurs and, in `check-layers.mjs`, as heights that cast a shadow; compositor layers are not counted
 
 ### REQ-CRAFT-121 · The clause numbers of EN 301 549 are right
 
@@ -781,7 +786,7 @@ Priority: should · Milestone: M151 · State: built
 
 ### REQ-CRAFT-125 · Design inside one process is not excluded twice
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `solution-architect, integration-architect`. Both say it is not theirs, and name nobody.
 
@@ -789,7 +794,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-126 · Reflow and target size are measured by a tool
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `audit-accessibility, accessibility-engineer`. Both are done by hand with a console snippet; the result is typed in.
 
@@ -797,7 +802,7 @@ Priority: should · Milestone: M151 · State: planned
 
 ### REQ-CRAFT-127 · It looks for an existing component first
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `angular-component`. It creates a component without asking whether one exists.
 
@@ -861,25 +866,25 @@ before the change and passes after it, or, for wording, fails if the old wording
 | 106 | `design-tokens: references/theming.md` | The published one-liner never reports a missing token: the shell removes its inner quotes, so its base list is empty. | a theme lacking one of two tokens: "not overridden: 0", exit 0 | `--complete` on the checker, with exit codes; the one-liner is removed | the fixture names the missing token and exits 1 | M151 | fixed here |
 | 107 | `design-tokens: check-token-contrast.mjs` | `oklch()`, `oklab()` and most named colours end as "unparseable". | fixture with `oklch(0.6 0.1 250)` | Read `oklch()`, `oklab()` and the named colours of CSS Color 4; anything else is "not measured" | fixtures for each form | M151 | fixed here |
 | 108 | `design-tokens: references` | The forced-colours example opts the button out with `forced-color-adjust: none`, and the contrast page cites SC 2.4.11, which is about a focused element being hidden. | CSS Color Adjustment 1 §3.2; WCAG 2.2 SC 2.4.11 and 1.4.11 | Use system colours and leave the adjustment on; cite SC 1.4.11 and 2.4.7 | a test that fails if either sentence returns | M151 | fixed here |
-| 109 | `design-tokens: SKILL.md` | The skill asks for five adoption rates; its commands give totals that cannot produce them, and read only `.css`, `.scss` and `.html`. | exit criterion 2 against Mode 1, read 2026-12-17 | A script that counts tokens and literals for colour, spacing, radius, shadow and motion, in CSS, SCSS, Less, Vue, Svelte, JSX and CSS-in-JS | five rates on a mixed fixture; exit 2 with no readable style | M151 | planned |
-| 110 | `design-tokens: SKILL.md` | It is written for Angular: `src/app` in four exit criteria, one wiring chapter. | search for `src/app` and `Angular` | Paths as a parameter; the Angular chapter stays as one of several | a fixture project without `src/app` completes each command | M151 | planned |
+| 109 | `design-tokens: SKILL.md` | The skill asks for five adoption rates; its commands give totals that cannot produce them, and read only `.css`, `.scss` and `.html`. | exit criterion 2 against Mode 1, read 2026-12-17 | A script that counts tokens and literals for colour, spacing, radius, shadow and motion, in CSS, SCSS, Less, Vue, Svelte, JSX and CSS-in-JS | five rates on a mixed fixture; exit 2 with no readable style | M151 | fixed here |
+| 110 | `design-tokens: SKILL.md` | It is written for Angular: `src/app` in four exit criteria, one wiring chapter. | search for `src/app` and `Angular` | Paths as a parameter; the Angular chapter stays as one of several | a fixture project without `src/app` completes each command | M151 | fixed here |
 | 111 | `design-tokens: SKILL.md` | It refuses to choose colours and names nobody who does. | "that is a design decision" | Point to `design-palette` and read its output | the link exists and the palette manifest passes the checker | M151 | fixed here |
 | 112 | `audit-accessibility: SKILL.md step 3` | It searches `.html` for `(click)` only. On a React, Vue or Svelte project it finds nothing, which reads as clean. With no `src/` it prints an error and continues. | `<div onClick>` in a `.jsx` file: no line, exit 0 | One script for HTML, JSX, TSX, Vue, Svelte and Angular templates, with exit codes | the same defect in six syntaxes is found six times; no readable file exits 2 | M151 | fixed here |
 | 113 | `audit-accessibility: SKILL.md step 7` | Contrast is computed by hand, with a snippet that rounds, and colour-only states are left to the eye. | `references/manual-checks.md` §5 | Use the contrast checker, the palette checker and the glass checker when tokens exist; the snippet no longer rounds | the step names the three commands; the snippet gives 4.499 as a fail | M151 | fixed here |
 | 114 | `ux-review: SKILL.md step 3` | Consistency and system status are judged with no look at what the state colours say. | steps 2 and 3 | Heuristics 1 and 4 run the palette checker when a palette file exists | the step names the command and how a finding maps to severity | M151 | fixed here |
-| 115 | `ux-review: SKILL.md step 2` | Every command reads Angular routes, forms and dialogs under `src/app`. | `SKILL.md` lines 76 to 81, `task-based-protocol.md` lines 82 to 107 | Route and form detection for file-based routers, React, Vue and server templates, through the stack detector of M94 | the step table is filled for one fixture in each of three stacks | M151 | planned |
-| 116 | `ux-review: SKILL.md step 7` | The rule is "applied mechanically, no discretion" and the script checks only the length of one field. | the script in step 7 | Recompute the verdict from the findings and compare | a `pass` with a critical finding exits 1 | M151 | planned |
+| 115 | `ux-review: SKILL.md step 2` | Every command reads Angular routes, forms and dialogs under `src/app`. | `SKILL.md` lines 76 to 81, `task-based-protocol.md` lines 82 to 107 | Route and form detection for file-based routers, React, Vue and server templates, through the stack detector of M94 | the step table is filled for one fixture in each of three stacks | M151 | fixed here |
+| 116 | `ux-review: SKILL.md step 7` | The rule is "applied mechanically, no discretion" and the script checks only the length of one field. | the script in step 7 | Recompute the verdict from the findings and compare | a `pass` with a critical finding exits 1 | M151 | fixed here |
 | 117 | `angular-component: SKILL.md probe E` | The search has an unbalanced parenthesis, so `grep` fails and the count is always 0. A project that uses `input()` then gets decorators. | "parentheses not balanced", 0 for a file that has both | A correct expression, as in `detection-probes.md` | the command of the skill, run on a fixture, prints 1 | M151 | fixed here |
 | 118 | `angular-engineer` | It always runs Karma with `--browsers=ChromeHeadless`. Vitest is now the default runner of new projects, with Karma still supported. | angular.dev/cli/test, the `runner` option (default `vitest`), read 2026-12-17 | Read the runner from the workspace file and use its command | the agent text holds no fixed browser flag outside the Karma case | M151 | fixed here |
-| 119 | `angular-engineer, frontend-performance-engineer, accessibility-engineer` | Three of the five frontend assets assume Angular. A React or Vue project gets Angular file names and `ng` commands. | descriptions and exit criteria | Split what holds for any stack from what is Angular; the stack parts come from the packs of M104 and the stack milestones of Phase 4 | a routing test: a React accessibility request gets no Angular instruction | M151 | planned |
-| 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034 | a page over the budget is a finding | M151 | planned |
+| 119 | `angular-engineer, frontend-performance-engineer, accessibility-engineer` | Three of the five frontend assets assume Angular. A React or Vue project gets Angular file names and `ng` commands. | descriptions and exit criteria | Split what holds for any stack from what is Angular; the stack parts come from the packs of M104 and the stack milestones of Phase 4 | a routing test: a React accessibility request gets no Angular instruction | M151 | fixed here |
+| 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034; compositor layers are not counted | a page over the budget is a finding | M151 | built |
 | 121 | `accessibility-engineer` | It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6. | EN 301 549 V3.2.1, contents and pp. 45 to 51 | Correct the sentence and name the version read | a test that fails if the old sentence returns | M151 | fixed here |
 | 122 | `frontend-performance-engineer` | On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories. | run on an empty directory: exit 0 | Walk the tree; no JavaScript found is exit 2 | the gate, taken from the page and run: 0, 1 and 2 | M151 | fixed here |
 | 123 | `ux-architect` | It declares visual language "out of Emberdoor's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |
 | 124 | `frontend-performance-engineer` | Its sample asserts `uses-responsive-images`, which Lighthouse 13 removed in favour of `image-delivery-insight`. The page itself warns that a wrong id asserts nothing. | "What is new in Lighthouse 13"; the file is gone from the 13.9.0 source, while `server-response-time` is still defined and run, hidden from the report | Assert the current ids, and say which belong to which major version | the sample holds no removed id without its version | M151 | fixed here |
-| 125 | `solution-architect, integration-architect` | Both say it is not theirs, and name nobody. | their "does not cover" lists | Point to the chooser of M150 when it ships; no change of model or effort | a routing test after M150 | M151 | planned |
-| 126 | `audit-accessibility, accessibility-engineer` | Both are done by hand with a console snippet; the result is typed in. | steps 4 and 5 | Use the page check of M148 when a browser exists | the audit record cites the check's output | M151 | planned |
-| 127 | `angular-component` | It creates a component without asking whether one exists. | steps 0 to 2 | Run the search of REQ-CRAFT-050 as the first probe | a fixture with the same component under another name is reported | M151 | planned |
+| 125 | `solution-architect, integration-architect` | Both say it is not theirs, and name nobody. | their "does not cover" lists | Point to the chooser of M150 when it ships; no change of model or effort | a routing test after M150 | M151 | fixed here |
+| 126 | `audit-accessibility, accessibility-engineer` | Both are done by hand with a console snippet; the result is typed in. | steps 4 and 5 | Use the page check of M148 when a browser exists | the audit record cites the check's output | M151 | fixed here |
+| 127 | `angular-component` | It creates a component without asking whether one exists. | steps 0 to 2 | Run the search of REQ-CRAFT-050 as the first probe | a fixture with the same component under another name is reported | M151 | fixed here |
 
 What was read and needed no change: the thresholds and criterion numbers of
 `wcag22-aa-checklist.md`, the nine characteristics in `solution-architect`, and the delivery, retry

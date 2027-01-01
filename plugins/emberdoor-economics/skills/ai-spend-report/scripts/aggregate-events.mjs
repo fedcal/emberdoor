@@ -12,11 +12,13 @@
  *   node aggregate-events.mjs [--root <dir>] [--since YYYY-MM-DD] [--until YYYY-MM-DD]
  *                             [--pricing <path>] [--model <id>] [--format md|json]
  *
- * Exit codes: 0 ok · 2 no metrics file · 3 bad arguments
+ * Exit codes: 0 ok · 2 nothing was measured: no metrics file, or bad arguments
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDay } from '../../../lib/plain-values.mjs';
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
 import { stateBase, stateFiles, stateName } from './lib/state-folders.mjs';
 
 const args = parseArgs(process.argv.slice(2));
@@ -25,18 +27,20 @@ const eventsFile = path.join(stateBase(root), 'metrics', 'events.jsonl');
 
 if (!fs.existsSync(eventsFile)) {
   process.stderr.write(
-    `No metrics file at ${eventsFile}.\n` +
+    `No metrics file at ${visibleLine(eventsFile)}.\n` +
       'Emberdoor core writes it as sessions run. Nothing to report yet — this is not an error in the tooling.\n',
   );
   process.exit(2);
 }
 
+for (const key of ['since', 'until']) {
+  if (args[key] && !isDay(args[key])) {
+    process.stderr.write(`--${key} must be YYYY-MM-DD, a day of the calendar, not ${visibleLine(args[key])}\n`);
+    process.exit(2);
+  }
+}
 const since = args.since ? Date.parse(`${args.since}T00:00:00Z`) : -Infinity;
 const until = args.until ? Date.parse(`${args.until}T23:59:59Z`) : Infinity;
-if (Number.isNaN(since) || Number.isNaN(until)) {
-  process.stderr.write('--since/--until must be YYYY-MM-DD\n');
-  process.exit(3);
-}
 
 /* ------------------------------------------------------------------ parse */
 
@@ -198,7 +202,7 @@ const usageCost = Object.entries(acc.usage).map(([model, t]) => {
   const all = t.input + t.cacheRead + t.cacheCreation;
   return { model, ...t, cacheReadRatio: all ? round(t.cacheRead / all, 3) : null, basis: 'measured', cost, currency: cost === null ? null : pricing.data.currency || null };
 });
-const staleDays = pricing.ok && pricing.data.asOf && !Number.isNaN(Date.parse(pricing.data.asOf))
+const staleDays = pricing.ok && isDay(pricing.data.asOf)
   ? Math.floor((Date.now() - Date.parse(pricing.data.asOf)) / 864e5) : null;
 if (staleDays !== null && staleDays > 90) {
   pricing.warnings.push(`Prices are STALE: asOf ${pricing.data.asOf} is ${staleDays} days old (limit 90). Re-read the provider page before relying on any cost.`);
@@ -234,7 +238,7 @@ const report = {
   ],
 };
 
-process.stdout.write(args.format === 'json' ? JSON.stringify(report, null, 2) + '\n' : renderMarkdown(report));
+process.stdout.write(args.format === 'json' ? printJson(report) + '\n' : renderMarkdown(report));
 process.exit(0);
 
 /* -------------------------------------------------------------- helpers */
@@ -289,6 +293,7 @@ function loadPricing(projectRoot, explicit) {
       const data = JSON.parse(fs.readFileSync(abs, 'utf8'));
       const warnings = [];
       if (!data.asOf) warnings.push(`${abs} has no "asOf" date; staleness cannot be checked.`);
+      else if (!isDay(data.asOf)) warnings.push(`${abs}: "asOf" says ${data.asOf}, which is not a day of the calendar written YYYY-MM-DD; staleness cannot be checked.`);
       if (!data.source) warnings.push(`${abs} has no "source"; the origin of these prices is unverifiable.`);
       return { ok: true, path: abs, data, warnings };
     } catch (err) {
@@ -366,5 +371,5 @@ function renderMarkdown(r) {
     L.push('## Pricing warnings', '', ...r.pricing.warnings.map((w) => `- ${w}`), '');
   }
   L.push('## Limitations of this data', '', ...r.limitations.map((l) => `- ${l}`), '');
-  return L.join('\n');
+  return L.map((l) => visibleLine(l)).join('\n');
 }

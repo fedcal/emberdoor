@@ -38,12 +38,15 @@ test('the dates kept here name their source, and the release asks before it buil
 test('a component taken out of the notices stops the check', { skip: process.platform === 'win32' && 'a link to a folder needs a right there' }, async (t) => {
   const root = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-notices-'));
   t.after(() => rm(root, { recursive: true, force: true }));
-  for (const name of ['package.json', 'package-lock.json', 'THIRD-PARTY-NOTICES.md', 'NOTICE', 'scripts', 'src', 'build']) await cp(path.join(APP, name), path.join(root, name), { recursive: true });
-  await symlink(path.join(APP, 'node_modules'), path.join(root, 'node_modules'));
-  const check = () => spawnSync(process.execPath, ['scripts/licences.mjs', '--check'], { cwd: root, encoding: 'utf8' });
+  // The check reads one file of the repository beside desktop/, so the copy keeps that shape.
+  const app = path.join(root, 'desktop');
+  for (const name of ['package.json', 'package-lock.json', 'THIRD-PARTY-NOTICES.md', 'NOTICE', 'scripts', 'src', 'build']) await cp(path.join(APP, name), path.join(app, name), { recursive: true });
+  await cp(path.join(APP, '..', 'scripts', 'lib', 'notices.mjs'), path.join(root, 'scripts', 'lib', 'notices.mjs'));
+  await symlink(path.join(APP, 'node_modules'), path.join(app, 'node_modules'));
+  const check = () => spawnSync(process.execPath, ['scripts/licences.mjs', '--check'], { cwd: app, encoding: 'utf8' });
   assert.equal(check().status, 0, check().stderr);
-  const notices = await readFile(path.join(root, 'THIRD-PARTY-NOTICES.md'), 'utf8');
-  await writeFile(path.join(root, 'THIRD-PARTY-NOTICES.md'), notices.replace(/^\| react-dom \|.*\n/m, ''));
+  const notices = await readFile(path.join(app, 'THIRD-PARTY-NOTICES.md'), 'utf8');
+  await writeFile(path.join(app, 'THIRD-PARTY-NOTICES.md'), notices.replace(/^\| react-dom \|.*\n/m, ''));
   const { status, stderr } = check();
   assert.deepEqual([status, stderr.includes('THIRD-PARTY-NOTICES.md is out of date')], [1, true]);
 });

@@ -19,9 +19,9 @@ branch predefinito, quindi **spingerlo su `main` lo pubblica**; non esiste un ca
 Due altre cose rendono una release utilizzabile e verificabile, ed entrambe sono ora automatizzate:
 
 - Il `claude plugin update` di un utente installa una nuova copia solo se è cambiata la `version` nel
-  `plugin.json`, quindi ogni release aggiorna tutti i 31 plugin.
-- Un intervallo di dipendenza come `emberdoor-core ^0.3.0` si risolve sui tag git chiamati
-  `<nome-plugin>--v<versione>` in questo repository, quindi ogni release porta anche un tag per ciascuno dei 31 plugin.
+  `plugin.json`, quindi ogni release aggiorna tutti i 35 plugin.
+- Un intervallo di dipendenza come `emberdoor-core ^0.4.0` si risolve sui tag git chiamati
+  `<nome-plugin>--v<versione>` in questo repository, quindi ogni release porta anche un tag per ciascuno dei 35 plugin.
 
 Fonti: [publish](https://code.claude.com/docs/en/plugins/publish) e
 [plugin dependencies](https://code.claude.com/docs/en/plugins/dependencies), consultate il 2026-12-07.
@@ -32,7 +32,7 @@ La numerazione riparte dopo la patch 10: `0.2.9`, `0.2.10`, `0.3.0`, `0.3.1` …
 quindi un minore contiene al massimo undici rilasci e non esiste una `0.2.11`. Un numero di versione
 non indica una fase della roadmap: le fasi hanno un nome nella roadmap. Poiché il caret su `0.x` fissa
 il minore, **ogni release che apre un nuovo minore riscrive nello stesso commit tutti gli
-intervalli `emberdoor-core`** (`^0.3.0` ora, `^0.4.0` al minore successivo), e gli utenti aggiornano
+intervalli `emberdoor-core`** (`^0.4.0` ora, `^0.5.0` al minore successivo), e gli utenti aggiornano
 insieme kernel e verticali (`ADR-0007`, `docs/adr/`). Calcola il numero da questa regola prima del
 commit di aumento.
 
@@ -56,13 +56,14 @@ commit di aumento.
    ```
 
 5. **Il workflow `Release`** (`.github/workflows/release.yml`) parte da quel push del tag ed esegue
-   quattro job. Si può avviare anche a mano, con un input di versione, per rieseguire una parte.
+   quattro job. Si può avviare anche a mano, dal tag, per rieseguire una parte:
+   `gh workflow run release.yml --ref vX.Y.Z -f version=vX.Y.Z`. Un tag precedente all'elenco dei file degli hook riceve un avviso e nessun elenco.
 
    | Job | Che cosa fa | Fallisce quando |
    |---|---|---|
    | `verify` | Esegue `release-tags.mjs --check --tag vX.Y.Z` sul commit del tag. | Il tag è leggero, malformato o fuori da `main`; manifest, marketplace e changelog non concordano; nessuna esecuzione di `Validate` è riuscita su quel commit. |
-   | `plugin-tags` | Crea e spinge i tag annotati `<plugin>--vX.Y.Z`, uno per ciascuno dei 31 plugin, sullo stesso commit (`contents: write`, solo questo job e `release`). | Esiste un tag con quel nome su un commit diverso. |
-   | `release` | Crea la release GitHub se non esiste, con note tagliate dalla sola sezione `[X.Y.Z]`. | Quella sezione è vuota. |
+   | `plugin-tags` | Crea e spinge i tag annotati `<plugin>--vX.Y.Z`, uno per ciascuno dei 35 plugin, sullo stesso commit (`contents: write`, solo questo job e `release`). | Esiste un tag con quel nome su un commit diverso. |
+   | `release` | Prepara le note tagliate da `[X.Y.Z]`, l'elenco attestato dei file degli hook e i tempi degli hook, poi pubblica la release con questi file in un solo passo finale, o completa quella che esiste. | Quella sezione è vuota; l'elenco non può essere attestato; nessuna esecuzione di `Validate` fornisce i tempi. In quel caso non si pubblica nulla e l'ultimo passo dice che cosa fare. |
    | `smoke-install` | In una directory di configurazione vuota: aggiunge `fedcal/emberdoor#vX.Y.Z`, installa `emberdoor-core` e `emberdoor-dev` e verifica che `claude plugin list --json` riporti X.Y.Z per entrambi. | Un'installazione fallisce o riporta un'altra versione. |
 
    Rieseguirlo salta i tag che stanno già sullo stesso commit e lascia stare una release esistente.
@@ -79,7 +80,7 @@ node scripts/release-tags.mjs --create --push      # crea e spinge; salta i tag 
 ```
 
 Usa `git` semplice, quindi non serve il binario `claude`. `claude plugin tag --push` eseguito da ogni
-directory di plugin crea gli stessi tag; usa lo script perché li fa per tutti i 31 plugin e si rifiuta di spostarne uno.
+directory di plugin crea gli stessi tag; usa lo script perché li fa per tutti i 35 plugin e si rifiuta di spostarne uno.
 
 La tabella dei job qui sopra rispecchia i quattro job di `.github/workflows/release.yml` (`verify`, `plugin-tags`, `release`, `smoke-install`). La procedura passo per passo è il runbook `publish-release`: leggilo con il tool `runbook_get` del server MCP `emberdoor`, nome `publish-release`.
 

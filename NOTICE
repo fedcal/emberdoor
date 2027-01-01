@@ -17,3 +17,10 @@ extends.
 Emberdoor's comparison page credits the "superpowers" plugin
 (https://github.com/obra/superpowers, MIT licence) as prior art for several
 engineering disciplines. No code or text from it is included in this repository.
+
+Contains information from ISO Open Data, which is made available under the ODC
+Attribution License (https://opendatacommons.org/licenses/by/1-0/). The file is
+https://isopublicstorageprod.blob.core.windows.net/opendata/_latest/iso_deliverables_metadata/json/iso_deliverables_metadata.jsonl
+The rows taken from it (ISO entries of plugins/emberdoor-standards/data and the
+pages made from them) stay under that licence and are not covered by
+the Apache License 2.0.

@@ -17,6 +17,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import {
   readThemes, resolve, parseCssColor, measureAll, measurePair, describeResult, showRatio, isMain, readLowering, describeLowering, describeLowered,
 } from '../../design-tokens/scripts/check-token-contrast.mjs';
@@ -99,9 +100,13 @@ export function checkPalette(themes, manifest) {
   return { contrast, separation: apart, cues: cues.findings, exempt, unmeasured, lowered, code: findings ? 1 : gaps ? 2 : 0 };
 }
 
+/** The longest line printed: a manifest may name many states. */
+const LINE = 4_000;
+
 const smallest = (rows) => rows.filter((r) => r.distance !== undefined).reduce((m, r) => (!m || r.distance < m.distance ? r : m), null);
 
-export function printReport(report, out = console.log, err = console.error) {
+export function printReport(report, print = console.log, printError = console.error) {
+  const [out, err] = [print, printError].map((to) => (line) => to(visibleLine(line, LINE)));
   for (const r of report.contrast) if (r.status !== 'pass') err(describeResult(r));
   for (const r of report.separation) {
     if (r.status === 'fail') err(`TOO CLOSE  [${r.theme}] ${r.states.join(' and ')}, ${NAMES[r.vision]}: ${r.distance.toFixed(3)} is below ${r.min}`);
@@ -119,7 +124,7 @@ export function printReport(report, out = console.log, err = console.error) {
   const count = (rows, s) => rows.filter((r) => r.status === s).length;
   out(`contrast: ${count(report.contrast, 'pass')} of ${report.contrast.length} pass | separation: ${count(report.separation, 'pass')} of ${report.separation.length} pass | colour alone: ${report.cues.length} findings`);
   out('Cues are declared in the manifest, not seen on the page: look at the page to check that each one is there.');
-  out('The deficiencies are simulated with a model (Machado et al. 2009); its tritan result is an approximation. Distances are between solid fills and do not replace a test with people.');
+  out('The deficiencies are simulated with models (protan and deutan: Machado et al. 2009; tritan: Brettel et al. 1997). Distances are between solid fills and do not replace a test with people.');
 }
 
 function parseArgs(args) {
@@ -147,7 +152,7 @@ function main(argv) {
       ? readThemes(opts.files).themes
       : new Map(Object.entries(manifest.tokens ?? {}).map(([t, v]) => [t, new Map(Object.entries(v))]));
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(visibleLine(`could not measure: ${e.message}`));
     return 2;
   }
   const report = checkPalette(themes, manifest);

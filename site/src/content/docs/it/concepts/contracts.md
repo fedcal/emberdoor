@@ -1,6 +1,6 @@
 ---
 title: Contratti tra agenti
-description: "I trentadue schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
+description: "I trentacinque schemi versionati scambiati tra agenti, come un errore torna a chi lo ha causato, come leggere un JSON pointer, perché le versioni sono fisse."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -38,12 +38,12 @@ Togli `failureScenario` e l'artefatto viene rifiutato. Un finding senza scenario
 lo schema lo rifiuta — senza nessuna persona nel ciclo, perché il rifiuto torna direttamente
 all'agente che lo ha scritto.
 
-Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2` e `pack.v3` descrivono un file di dati
-che un plugin distribuisce, quindi richiedono solo `schema`. Tutti e trentadue impostano
+Ogni schema di artefatto richiede `schema` e `producedBy`; `pack.v2`, `pack.v3`, `pack.v4` e `pack.v6` descrivono un file di dati
+che un plugin distribuisce, quindi richiedono solo `schema`. Tutti e trentacinque impostano
 `additionalProperties: false`. Un campo inatteso è un errore invece di essere ignorato in silenzio,
 quindi un refuso nel nome di una proprietà viene intercettato invece che scartato.
 
-## I trentadue contratti
+## I trentacinque contratti
 
 Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 `<sostantivo>.v<major>.schema.json`.
@@ -64,7 +64,8 @@ Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 | `tracker-item.v1` | Un'unità di lavoro normalizzata da uno specifico issue tracker | `provider`, `sourceId`, `title` (≤200), `type`, `state`, `nativeState` |
 | `check-result.v1` | Un'esecuzione di un controllo deterministico, con il codice di uscita tradotto in `pass`, `review`, `fail` o `could-not-measure` | `checkId`, `plugin`, `kind`, `target`, `status`, `exitCode`, `reason`, `evidence`, `startedAt`, `finishedAt`, `durationMs`, `tool` |
 | `pack.v2` | Un pacchetto di giurisdizione, fiscale o di standard letto dal loader del kernel (un file di dati, non un artefatto del blackboard; niente `producedBy`) | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`, `sources`, `verificationRequired`), `controls` |
-| `pack.v3` | Un pacchetto senza testo di legge, anch'esso un file di dati: un pacchetto di stack, eseguito da [`emberdoor stacks`](/it/how-to/check-a-stack/). Lo schema descrive anche un pacchetto di settore, che questa versione rifiuta perché nulla ancora lo legge | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
+| `pack.v3` | La forma precedente di un pacchetto di stack, anch'essa un file di dati, ancora eseguita da [`emberdoor stacks`](/it/how-to/check-a-stack/). Lo schema descrive anche un pacchetto di settore, che questa versione rifiuta perché nulla ancora lo legge | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary` |
+| `pack.v6` | Sperimentale: può ancora cambiare senza una nuova versione, in ogni rilascio, finché non è congelato. Un pacchetto di stack, anch'esso un file di dati, eseguito da [`emberdoor stacks`](/it/how-to/check-a-stack/). Aggiunge quale codice del progetto viene eseguito, i controlli che uno strumento attende e i totali che uno strumento stampa | `pack` (`id`, `kind`, `name`, `scope`, `lastReviewed`), `boundary`, `stack` |
 | `strike.v1` | La traccia di un passaggio "Scan wide, strike narrow" (pilota opzionale, M13): skip o scan, gli angoli, quello scelto, i controlli di inversione | `mode`, `class`, `why` |
 | `design.v1` | Un record di design scritto prima del codice: intento, opzioni valutate, chi ha deciso, e il comportamento esistente etichettato come osservato | `intent`, `why`, `size`, `goals`, `approaches` |
 | `plan.v2` | Task ordinati con file, interfacce e passi di test; `plan.v1` (ondate e gate) resta valido e immutato | `goal`, `reuseSearch`, `tasks` |
@@ -81,6 +82,8 @@ Vivono in `plugins/emberdoor-core/schemas/` come JSON Schema 2020-12, con nome
 | `task-proofs.v1` | In incubazione. Dove sono le prove di ogni condizione di un'analisi, `docs/tasks/<key>/proofs.json`; non ha un campo per il risultato, perché lo dà solo un controllo eseguito su quel commit | `producedBy`, `task`, `analysis`, `conditions` |
 | `signal.v1` | Una conseguenza per un altro ambito, posta come domanda a chi ne risponde. Al massimo 3 per agente in un'ondata | `id`, `domain`, `suggestedOwner`, `claim` (≤300), `basis`, `evidence`, `asksFor`, `urgency`, `trigger` |
 | `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta, letti da [`emberdoor impact check`](/it/how-to/trace-a-change/) | `id`, `change`, `departments` (**almeno 1**) |
+| `graph.v1` | I file di un progetto e le relazioni tra loro: nomi, mai contenuti. Lo scrive e lo legge `emberdoor-graph` | oltre a `producedBy`: `roots`, `build`, `nodes`, `edges`, `groups` |
+| `pack.v4` | `pack.v2` più ciò che serve a una rilettura: il testo ufficiale contro cui un controllo è stato letto e il giorno (un file di dati, senza `producedBy`) | `pack`, `controls` |
 
 Tre di questi codificano una regola più che una forma. `adr.v1` richiede almeno due opzioni, perché
 un record di decisione con una sola opzione è una giustificazione scritta a posteriori.
@@ -161,11 +164,11 @@ posizione in un array.
 | `#/options: needs at least 2 items` | L'array `options` | Violazione di `minItems` — per `adr.v1` è la regola delle due opzioni |
 | `#/evidence/0: missing required property "ref"` | Il **primo** elemento di `evidence` | Gli indici degli array partono da zero |
 | `#/evidence/2/kind: must be one of ["file","command","url","standard","measurement"]` | Il `kind` della terza evidenza | Gli oggetti annidati annidano il puntatore |
-| `#/date: is not a valid date` | Il campo `date` | `format: date` vuole `YYYY-MM-DD` |
+| `#/date: is not a valid date: "2027-02-30"` | Il campo `date` | `format: date` vuole `YYYY-MM-DD` e un giorno del calendario. `date-time` rifiuta gli stessi giorni |
 | `#/probability: above maximum 1` | Il campo `probability` | Un limite numerico |
 | `#/schema: must equal "finding.v1"` | Il campo `schema` | L'artefatto dichiara un contratto diverso da quello contro cui viene verificato |
 
-Il validatore copre il sottoinsieme di parole chiave usato dai trentadue contratti: `const`, `enum`,
+Il validatore copre il sottoinsieme di parole chiave usato dai trentacinque contratti: `const`, `enum`,
 `type`, `required`, `properties`, `additionalProperties: false`,
 `minLength`/`maxLength`/`pattern`/`format` (`date`, `date-time`, `uri`), `minimum`/`maximum`,
 `minItems`/`maxItems`/`items` e `$ref` risolto per nome di file nella stessa directory di schemi.

@@ -14,6 +14,7 @@
 import fs from 'node:fs';
 import process from 'node:process';
 import { startedDirectly } from '../lib/entry.mjs';
+import { printJson } from '../lib/printable.mjs';
 
 const MAX_PAGES = 500;
 const blocked = (reason) => ({ status: 'blocked', reason: `could not read: ${reason}` });
@@ -105,9 +106,9 @@ async function main(argv) {
   const text = `${JSON.stringify(result)}\n`;
   if (out && result.status !== 'blocked') {
     fs.writeFileSync(out, text);
-    process.stdout.write(`${JSON.stringify({ status: result.status, note: result.note, out })}\n`);
+    process.stdout.write(`${printJson({ status: result.status, note: result.note, out }, 0)}\n`);
   } else {
-    process.stdout.write(text);
+    process.stdout.write(`${printJson(result, 0)}\n`);
   }
   process.exitCode = { ok: 0, partial: 3, blocked: 2 }[result.status];
 }
@@ -116,7 +117,7 @@ if (startedDirectly(import.meta.url)) {
   try {
     await main(process.argv.slice(2));
   } catch (error) {
-    process.stdout.write(`${JSON.stringify(blocked(error.message))}\n`);
+    process.stdout.write(`${printJson(blocked(error.message), 0)}\n`);
     process.exitCode = 2;
   }
 }

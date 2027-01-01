@@ -25,11 +25,10 @@ function turnOf(turn) {
 }
 
 /**
- * What the frame says to style.mjs and motion.mjs. `live`: news less than 60 seconds ago. `fresh`: the pose has just begun.
- * `move`: it sits down or gets up now. `gone`: it has got up. Each is true only when news says so.
- * `since` is the time of that news, the `at` of its event: motion.mjs needs it to tell news from a page drawn again.
- * `fresh` and `move` belong to the news that brought them, so a drawing for later news leaves them out.
- * Who comes to its desk and does not work yet is `resting` with `move` and without `fresh`: a sip is for who has ended.
+ * What the frame says to style.mjs and motion.mjs, true only when news says so. `live`: news under 60 seconds old.
+ * `fresh`: the pose has just begun. `move`: it sits down or gets up now. `gone`: it has got up. `since`: the `at` of that
+ * news, by which motion.mjs tells it from a page drawn again. A drawing for later news leaves out `fresh` and `move`.
+ * Who comes to its desk and does not work yet is `resting` with `move` and no `fresh`: a sip is for who has ended.
  */
 export function marksOf({ state, live = false, fresh = false, move = null, gone = false, since = null }) {
   if (!Object.hasOwn(STATES, state)) throw new Error(`no such state of a figure: ${state}`);

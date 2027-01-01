@@ -1,0 +1,13 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads. The kernel loads this file from enabled plugins and type-checks the keys in `emberdoor doctor` (emberdoor-core/lib/plugin-config.mjs).",
+  "namespace": "procurement",
+  "keys": {
+    "categories": {
+      "type": "array",
+      "readBy": [
+        "scripts/vendor-score.mjs"
+      ],
+      "description": "The categories a vendor may have. When it is set, `vendor-score.mjs` reports a vendor whose category is not in it. Unset: any category is accepted."
+    }
+  }
+}

@@ -84,7 +84,7 @@ async function useEnglish(page) {
 async function holdChecks(installed, { command }) {
   const [program, held] = [programOf(installed, command), path.join(installed, 'bin', 'held')];
   const [first, ...rest] = (await readFile(program, 'utf8')).split('\n');
-  const wait = "{ const { existsSync } = await import('node:fs'); while (existsSync(new URL('held', import.meta.url))) await new Promise((go) => { setTimeout(go, 20); }); }";
+  const wait = "{ const { existsSync } = await import('node:fs'); const end = Date.now() + 120_000; while (existsSync(new URL('held', import.meta.url))) { if (Date.now() > end) throw new Error('held for 120 s: the test did not let the checks go on'); await new Promise((go) => { setTimeout(go, 20); }); } }";
   await writeFile(held, '');
   if (rest[0] !== wait) await writeFile(program, [first, wait, ...rest].join('\n'));
   return () => rm(held, { force: true });

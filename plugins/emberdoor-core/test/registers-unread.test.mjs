@@ -43,12 +43,15 @@ test('H3: a file beside the registers that nobody read is named, and the answer 
   assert.equal(cli(s, 'check').code, 0, 'a readme is not a register');
 });
 
-test('H3: the worst of several results is the answer', () => {
+test('H3: a finding in one of several registers is the answer, also beside an empty one', () => {
   const s = setup(ob, desc('zeta', { a: { type: 'text' } }));
   keep(s, 'obligations', [{ id: 'a', due: '2026-01-01' }]);
   keep(s, 'zeta', [{ id: 'a' }]);
   assert.equal(cli(s, 'check', '--on', ON).code, 1);
   keep(s, 'zeta', []);
+  assert.equal(cli(s, 'check', '--on', ON).code, 1);
+  assert.match(cli(s, 'check', '--on', ON).out, /zeta: 0 rows[^\n]*COULD NOT MEASURE/);
+  keep(s, 'obligations', []);
   assert.equal(cli(s, 'check', '--on', ON).code, 2);
 });
 

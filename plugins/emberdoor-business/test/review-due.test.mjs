@@ -104,13 +104,14 @@ describe('exit codes', () => {
   test('2: --pending-days that is not a number', () => {
     assert.equal(due(project({ [BB]: board('blocked') }), '--pending-days', 'soon').code, 2);
   });
-  test('2 wins over 1', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+  test('1 wins over 2, and the unread file is named', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
     const root = project({ [BB]: board('blocked', { reviewOn: '2026-10-01' }), '.emberdoor/blackboard/w1/other.json': board('blocked') });
     fs.chmodSync(path.join(root, '.emberdoor/blackboard/w1/other.json'), 0o000);
     const r = due(root, '--on', ON);
     fs.chmodSync(path.join(root, '.emberdoor/blackboard/w1/other.json'), 0o600);
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.match(r.out, /OVERDUE \(1\)/);
+    assert.match(r.out, /other\.json[\s\S]*1 unmeasured/);
   });
   test('defaults to today (UTC) when --on is not given: a date far in the past is overdue', () => {
     const root = project({ [BB]: board('blocked', { reviewOn: '2001-01-01' }) });

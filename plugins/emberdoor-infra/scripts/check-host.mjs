@@ -6,7 +6,7 @@
 // The folder is the one collect-host.sh makes. This program opens no connection and runs nothing on
 // any host. Run it in the project: a container port is accepted as public only by a whole, unexpired row
 // of the project's register public-ports. Exit 0 every rule is kept, 1 something is missing, 2 something could not be read (the
-// findings are still printed). 2 wins over 1.
+// findings are still printed). 1 wins over 2.
 import fs from 'node:fs';
 import path from 'node:path';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -14,11 +14,14 @@ import { NotMeasured, SAVED, openExport } from '../lib/export.mjs';
 import { readAdded } from '../lib/firewall.mjs';
 import { judge } from '../lib/host-rules.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
+import { isDay } from '../lib/plain-values.mjs';
 import { exceptionFor, readPublicPorts } from '../lib/public-ports.mjs';
 
 const BOUNDARY = 'Boundary: this describes the saved output at the moment it was collected. It does not say the host is secure, and it reads only the rules listed above.';
 const FIXES = 'skills/audit-linux-host/references/fixes.md';
 const DAY_MS = 86_400_000;
+/** The only rule a person can accept an exception to. */
+const PORTS = 'docker-behind-the-firewall';
 const { rules: RULES } = JSON.parse(fs.readFileSync(new URL('../data/host-rules.json', import.meta.url), 'utf8'));
 function folderFrom(argv) {
   const unknown = argv.find((a) => a.startsWith('-') && a !== '--json');
@@ -32,8 +35,8 @@ function folderFrom(argv) {
 
 function collectedOn(exported, now) {
   const [text = ''] = exported.lines('date.txt') ?? [];
-  const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(text) ? Date.parse(text) : NaN;
-  if (Number.isNaN(at)) throw new NotMeasured('date.txt does not hold the time of the collection');
+  const at = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(text) && isDay(text.slice(0, 10)) ? Date.parse(text) : NaN;
+  if (Number.isNaN(at)) throw new NotMeasured(`date.txt does not hold the time of the collection${text ? `: it says ${text}` : ''}`);
   if (at > now + DAY_MS) throw new NotMeasured(`the export is dated ${text}, in the future: one of the two clocks is wrong`);
   return { on: text, days: Math.max(0, Math.floor((now - at) / DAY_MS)) };
 }
@@ -55,6 +58,7 @@ function hostName(exported) {
 /** The whole answer as data. Never throws for anything the export holds. */
 export async function check(argv, { now = Date.now(), root = process.cwd(), use = () => {} } = {}) {
   const out = { code: 2, host: null, system: null, collected: null, results: [], unmeasured: [], boundary: BOUNDARY };
+  let mayBeAccepted = false;
   const read = (fn, otherwise = null) => {
     try { return fn(); } catch (e) {
       if (!(e instanceof NotMeasured)) throw e;
@@ -71,8 +75,9 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
     out.host = read(() => hostName(exported));
     out.collected = read(() => collectedOn(exported, now));
     out.system = read(() => system(exported));
-    // Exceptions that cannot be read accept nothing: the ports stay findings, and the answer is 2.
-    const recorded = read(() => readPublicPorts({ root, on: engine.today(new Date(now)), engine }), []);
+    // Exceptions that cannot be read accept nothing. The ports are still shown, and alone they are not a sure finding.
+    const recorded = read(() => readPublicPorts({ root, on: engine.today(new Date(now)), engine }));
+    mayBeAccepted = recorded === null || (out.host === null && recorded.length > 0);
     for (const name of SAVED) read(() => exported.lines(name));
     out.unmeasured.push(...exported.strays());
     // While ufw runs no rule needs the waiting rules, so their shape is looked at here.
@@ -80,12 +85,13 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
       const added = exported.lines('ufw-added.txt');
       if (added && !readAdded(added)) throw new NotMeasured('ufw-added.txt does not look like the output of ufw show added');
     });
-    out.results = judge(RULES, exported, parsers, (port) => exceptionFor(recorded, out.host, port));
+    out.results = judge(RULES, exported, parsers, (port) => exceptionFor(recorded ?? [], out.host, port));
   } catch (e) {
     out.unmeasured.push(e instanceof NotMeasured ? e.message : `the check stopped: ${e.message}`);
   }
   const has = (status) => out.results.some((r) => r.status === status);
-  out.code = out.unmeasured.length || has('not-measured') || !out.results.length ? 2 : has('finding') ? 1 : 0;
+  const sure = out.results.some((r) => r.status === 'finding' && !(mayBeAccepted && r.rule === PORTS));
+  out.code = sure ? 1 : out.unmeasured.length || has('finding') || has('not-measured') || !out.results.length ? 2 : 0;
   return out;
 }
 

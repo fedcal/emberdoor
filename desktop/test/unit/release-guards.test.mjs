@@ -22,6 +22,7 @@ import { APP } from '../../src/core/identity.mjs';
 import { commands } from '../../src/parts/updates/computer.mjs';
 import { testHost } from '../host.mjs';
 import { HERE, inKernel } from '../repository.mjs';
+import { until } from '../wait.mjs';
 
 const temporary = async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-guards-'));
@@ -79,7 +80,7 @@ test('with fewer than two keys the app asks the network nothing, whoever asks fo
   }
   const { check, asked } = await started(t, { keys: [pinned(), pinned()] });
   await check();
-  while (asked() === 0) await new Promise((resolve) => { setTimeout(resolve, 5); });
+  await until('the app asks the network', () => asked() > 0);
 });
 
 /** Public halves only, made on 2027-01-01, in this order: of the release workflow, of the person, the spare one. */
@@ -88,6 +89,17 @@ const DELIVERED = Object.freeze([
   'MCowBQYDK2VwAyEAovxlAQtxXmiHeiMCduR159NLATGeYe9fai5tyExEwhE=',
   'MCowBQYDK2VwAyEACl+xQgjtP6mDCU7kkHZEcauxW9CaOw+oVXl0DJWYquE=',
 ]);
+
+test('with the keys pinned, the privacy page says what is asked, in the words of the app, in both languages', async () => {
+  const { default: words } = await import('../../src/parts/updates/words.mjs');
+  const { hostname } = new URL(JSON.parse(text('src/data/update.json')).feedBase);
+  const plain = (page) => page.replaceAll('`', '').replaceAll('’', "'").replace(/\s+/g, ' ');
+  for (const language of ['en', 'it']) {
+    const page = plain(text(`../site/src/content/docs/${language}/project/app-privacy.md`));
+    assert.ok(page.includes(plain(words[language]['updates.what-is-asked'].replace('{feed}', hostname).replace('{app}', APP.name))), language);
+    assert.doesNotMatch(page, /makes no network request|non fa richieste di rete|holds no key|non contiene la chiave/, language);
+  }
+});
 
 test('the app is delivered with these three keys, each a different ed25519 public key', () => {
   const { keys } = JSON.parse(text('src/data/update.json'));

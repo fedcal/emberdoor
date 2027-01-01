@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readPlain } from './safe-write.mjs';
+import { isDay } from './plain-values.mjs';
 import { pluginFolders } from './plugins.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -24,7 +25,6 @@ export const CLASSES_FILE = path.join(DATA_DIR, 'agent-classes.json');
 /** The class that no override may weaken (ROADMAP 4.12 invariant 1). */
 export const ADVERSARIAL_CLASS = 'adversarial-verification';
 
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
 function readJsonFile(file, label) {
   let raw;
@@ -44,8 +44,9 @@ export function loadRegistry(file = REGISTRY_FILE, today = isoToday()) {
   if (!reg || !Array.isArray(reg.models) || typeof reg.aliases !== 'object' || reg.aliases === null) {
     return { error: `model registry ${file} has no "models" array or no "aliases" object` };
   }
-  if (!ISO.test(reg.checkedOn || '') || !ISO.test(reg.expires || '')) {
-    return { error: `model registry ${file} lacks an ISO "checkedOn" or "expires"` };
+  const wrong = ['checkedOn', 'expires'].find((k) => !isDay(reg[k]));
+  if (wrong) {
+    return { error: `model registry ${file} lacks an ISO "checkedOn" or "expires": "${wrong}" is ${JSON.stringify(reg[wrong])}` };
   }
   if (reg.expires < today) {
     return { error: `model registry expired on ${reg.expires} (checked ${reg.checkedOn}); re-read the sources it cites and bump both dates` };

@@ -121,15 +121,17 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 |---|---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s |  | Injects the memory index, the runbook list, the count of pending correction candidates, the active model overrides and the branch, dirty-file count and last commit. Runs the compatibility preflight first: when a protection that is on is not active or not measured on the running Claude Code version, or the version cannot be read, it says so to the user once per session and to Claude on every start; it never blocks. |
 | `UserPromptSubmit` | (every occurrence) | `prompt-context.mjs` | 20 s |  | Retrieves only the facts that match the prompt and flags a runbook whose trigger matches; keyword-based and offline. |
-| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
-| `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
+| `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` | Refuses command patterns it recognises as destroying work or history; on a session's own tool call some are asked about instead, on a skill's injected command it never asks. It reads the command text: a script written in the command itself is read, a script file is not, and a command hidden behind a variable can pass. It is not a sandbox. Every refusal names its rule and the documented way out. |
+| `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Refuses command patterns it recognises as destroying work or history; on a session's own tool call some are asked about instead, on a skill's injected command it never asks. It reads the command text: a script written in the command itself is read, a script file is not, and a command hidden behind a variable can pass. It is not a sandbox. Every refusal names its rule and the documented way out. |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` | Three gates on writes: denies credentials written into tracked files, asks before protected paths, asks on the first write to an existing file this session never read. |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` | Asks before an MCP tool that `data/outward-tools.json` classifies as `outward` or `irreversible`; a tool name the table does not know counts as outward. |
-| `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
-| `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Blocks the commands that destroy work or history; every block names its rule and the documented way out. |
+| `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` | Refuses command patterns it recognises as destroying work or history; on a session's own tool call some are asked about instead, on a skill's injected command it never asks. It reads the command text: a script written in the command itself is read, a script file is not, and a command hidden behind a variable can pass. It is not a sandbox. Every refusal names its rule and the documented way out. |
+| `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` | Refuses command patterns it recognises as destroying work or history; on a session's own tool call some are asked about instead, on a skill's injected command it never asks. It reads the command text: a script written in the command itself is read, a script file is not, and a command hidden behind a variable can pass. It is not a sandbox. Every refusal names its rule and the documented way out. |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s |  | Validates a file written under `.emberdoor/blackboard/` against its contract and reports the errors back to the agent. |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s |  | Records which files this session has read or written, for the read-before-write gate. Never prints and never blocks. |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s |  | With `verify.warnings` or `verify.refuse: "claims"`, tells the parent, once, when a subagent returned without a `verified` receipt, and why; silent as shipped, and never blocks. |
+| `PostToolUse` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | none |  | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
+| `PostToolUseFailure` | `Bash\|Monitor\|PowerShell\|Write\|Edit\|NotebookEdit\|mcp__.*` | `permission-outcome.mjs` | none |  | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
 | `SubagentStart` | (every occurrence) | `lateral-inject.mjs` | 10 s |  | Injects the "Scan wide, strike narrow" card into pilot subagents when `lateral.enabled` is `true`; silent otherwise. |
 | `SubagentStop` | (every occurrence) | `subagent-firewall.mjs` | 15 s |  | Measures a subagent's returned summary and sends the agent back to write an artifact when it is too long. |
 | `SubagentStop` | (every occurrence) | `strike-check.mjs` | 10 s |  | Checks that a pilot agent ends its reply with a `STRIKE:` line; does nothing at `lateralStrike: "off"`. |
@@ -137,17 +139,17 @@ Claude Code reads `agent` together with `context: fork`. Where the Forks column 
 | `Stop` | (every occurrence) | `stop-verify.mjs` | 25 s |  | Refuses a turn that says one of a short list of English phrases, such as "all tests pass", when no check it knows ended without an error in it, as the gate of 0.3.5 did. For every other claim it rebuilds a receipt from the transcript and git: `verified` when a command of the claimed kind passed after the last edit, `partly` or `not-verified` otherwise. The receipt is shown only with `verify.warnings`; `verify.refuse` refuses more. Runs on `Stop` and `SubagentStop`. |
 | `PreCompact` | (every occurrence) | `precompact-persist.mjs` | 20 s |  | Steers the compaction summariser to keep what the session learned; does not block. |
 | `SessionEnd` | (every occurrence) | `session-end.mjs` | 5 s |  | Records one telemetry line locally; no network. |
-| `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | 5 s |  | Records one `model_switch` metric; never blocks and never prints. |
-| `PermissionDenied` | (every occurrence) | `permission-denied.mjs` | 10 s |  | Records that the auto-mode classifier denied a tool call as a `gate_decision` event (category only, never the command). Never prints and never blocks. |
+| `PostModelSwitch` | (every occurrence) | `model-switch.mjs` | 5 s |  | Records one `model_switch` metric and says when the switch gives up a warm prompt cache; never blocks. |
+| `PermissionDenied` | (every occurrence) | `permission-outcome.mjs` | 10 s |  | Records as a `gate_decision` event that the auto-mode classifier denied a tool call, or that a call a gate had asked about ran (names only, never the command). Never prints and never blocks. |
 <!-- gen:hooks:end -->
 
 ## What else it ships
 
 ### Contracts
 
-Thirty-two JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
+Thirty-five JSON Schema 2020-12 files in `plugins/emberdoor-core/schemas/`: `adr.v1`, `check-result.v1`,
 `compliance-check.v1`, `estimate.v1`, `fact.v1`, `finding.v1`, `handoff.v1`, `handoff.v2`, `pack.v2`, `pack.v3`,
-`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `tenant.v2`, `environment.v1`, `signal.v1`, `change-impact.v1`, `delivery-step.v1`, `handoff.v3`, `approval.v1`, `task-rules.v1`, `task-team.v1`, `task-proofs.v1` and `receipt.v1`. The
+`plan.v1`, `requirement.v1`, `review.v1`, `risk.v1`, `strike.v1`, `tracker-item.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`, `receipt.v1`, `graph.v1`, `pack.v4` and `pack.v6`. The
 `context-broker` and `emberdoor-orchestrator` agents return `handoff.v2`; the other core agents
 write `fact.v1` entries or a runbook file. Field lists are in [Contracts](/en/reference/contracts/).
 

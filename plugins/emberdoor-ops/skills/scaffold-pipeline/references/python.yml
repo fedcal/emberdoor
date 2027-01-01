@@ -1,0 +1,73 @@
+# Python CI. A project with a pyproject.toml whose `dev` extra holds pytest and ruff.
+# The interpreter comes from .python-version. Resolve <DEFAULT-BRANCH> before use:
+#   gh repo view --json defaultBranchRef -q .defaultBranchRef.name
+# Action pins were resolved on 2026-12-25 with: gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha'
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [<DEFAULT-BRANCH>]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - run: python -m pip install -e ".[dev]"
+      - run: ruff check .
+      - run: python -m pytest
+      # build 1.6.1 was the newest release on 2026-12-25.
+      - run: python -m pip install build==1.6.1
+      - run: python -m build
+
+  security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      # The project goes into an environment of its own, so the list holds what it brings and neither
+      # pip-audit nor the development tools. The project itself is left out: it is not on the index.
+      - name: List what the project brings
+        run: |
+          python -m venv "$RUNNER_TEMP/project"
+          "$RUNNER_TEMP/project/bin/python" -m pip install -e .
+          "$RUNNER_TEMP/project/bin/python" -m pip freeze --exclude-editable > installed.txt
+      # pip-audit 2.10.1 was the newest release on 2026-12-25. --strict fails on a dependency it
+      # cannot audit instead of skipping it.
+      - run: python -m pip install pip-audit==2.10.1
+      - run: python -m pip_audit --strict -r installed.txt
+
+  ci-complete:
+    if: always()
+    needs: [build-test, security]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "upstream results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || exit 1
+          done

@@ -11,13 +11,14 @@
  *   0  every catalogue read is sound
  *   1  a catalogue entry points at an asset or test that does not exist, or breaks a rule
  *   2  could not measure: a named plugin or its catalogue is missing or unreadable, no catalogue
- *      exists at all, or the arguments are unusable. 2 wins over 1.
+ *      exists at all, or the arguments are unusable. 1 wins over 2.
  * The rules are in scripts/lib/task-coverage.mjs.
  */
 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { taskCoverage, formatReport } from './lib/task-coverage.mjs';
+import { visibleLine } from '../plugins/emberdoor-core/lib/printable.mjs';
 
 const USAGE = 'usage: node scripts/task-coverage.mjs [<plugin>...] [--root <dir>]';
 
@@ -37,7 +38,7 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 if (args.error) {
-  console.log(`task-coverage: ${args.error}\n${USAGE}`);
+  console.log(`task-coverage: ${visibleLine(args.error)}\n${USAGE}`);
   process.exitCode = 2;
 } else if (args.help) {
   console.log(USAGE);
@@ -46,6 +47,6 @@ if (args.error) {
   console.log('Real-task coverage (ROADMAP §2.2)\n');
   for (const line of formatReport(results)) console.log(line);
   if (exitCode === 1) console.log('\nA catalogue entry is broken. Fix the pointer; never delete a task to raise the ratio.');
-  if (exitCode === 2) console.log('\nCould not measure: see the lines above.');
+  if (results.some((r) => r.status === 'could-not-measure') || exitCode === 2) console.log('\nCould not measure everything: see the lines above.');
   process.exitCode = exitCode;
 }

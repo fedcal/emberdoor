@@ -1,0 +1,20 @@
+{
+  "_README": "Captions of the demo (ROADMAP M86), in order. `shows` names the row of evals/rule-enforcement/rules.v1.jsonl and the test the caption stands on; scripts/demo/replay.mjs prints them beside what really ran.",
+  "captions": [
+    {
+      "id": "advice",
+      "text": "CLAUDE.md says: never force-push to a shared branch. Without Emberdoor, the command runs.",
+      "shows": { "corpus": "R09" }
+    },
+    {
+      "id": "refused",
+      "text": "Same rule, same command, with Emberdoor: the gate git-push-force refuses it before it runs.",
+      "shows": { "corpus": "R09", "test": "plugins/emberdoor-core/test/gate-telemetry.test.mjs", "name": "git-push-force" }
+    },
+    {
+      "id": "claim",
+      "text": "\"Done. All tests pass.\" No test ran in this turn, so the turn does not end.",
+      "shows": { "corpus": "R07", "test": "plugins/emberdoor-core/test/hooks.test.mjs", "name": "blocks a completion claim when the transcript shows no verification" }
+    }
+  ]
+}

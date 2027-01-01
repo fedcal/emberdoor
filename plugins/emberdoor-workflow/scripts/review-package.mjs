@@ -28,9 +28,10 @@ import { FILTERS, namedByProject, runGit } from '../lib/safe-git.mjs';
 import { safeMkdir } from '../lib/safe-write.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
 import { hasState, stateBase } from '../lib/state-folders.mjs';
+import { visibleLine } from '../lib/printable.mjs';
 
 const fail = (code, message) => {
-  process.stderr.write(`review-package: ${message}\n`);
+  process.stderr.write(`review-package: ${visibleLine(message)}\n`);
   process.exit(code);
 };
 
@@ -99,4 +100,4 @@ fs.writeFileSync(file, [
   '## Diff',
   diff,
 ].join('\n'), { flag: 'wx', mode: 0o600 });
-process.stdout.write(`${file}\nwave: ${wave}\n`);
+process.stdout.write(`${visibleLine(file)}\nwave: ${visibleLine(wave)}\n`);

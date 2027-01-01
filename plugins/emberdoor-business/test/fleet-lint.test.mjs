@@ -117,11 +117,12 @@ describe('exit codes', () => {
     const r = spawnSync('node', [SCRIPT], { encoding: 'utf8', cwd: dir });
     assert.equal(r.status, 2);
   });
-  test('2 wins over 1: violations are printed but an incomplete run is not reported as a complete failure', () => {
+  test('1 wins over 2: violations are printed, and so is what was not measured', () => {
     const bad = fleet({ 'a-one.md': role('wrong-name') });
     const r = lint(bad.agents, path.join(os.tmpdir(), 'emberdoor-business-no-such-dir-9f3a'));
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.match(r.out, /\[name-frontmatter\]/);
+    assert.match(r.out, /\[could-not-measure\][\s\S]*violations found; something was not measured/);
   });
   test('the default directory is .claude/agents under the cwd', () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-business-default-'));
@@ -298,6 +299,26 @@ describe('check 6: roster drift', () => {
     const roster = path.join(dir, 'ROSTER.md');
     fs.writeFileSync(roster, '# Roster\n\n- `a-one` - first\n- `b-two` - second\n');
     assert.equal(lint(agents, '--roster', roster).code, 0);
+  });
+  test('a role whose file may be in what nobody could read is not measured, and another error still counts', () => {
+    const { agents, dir } = fleet({ 'a-one.md': role('a-one') });
+    const roster = path.join(dir, 'ROSTER.md');
+    fs.writeFileSync(roster, '- `a-one`\n- `b-two`\n');
+    const r = lintJson(agents, path.join(dir, 'gone'), '--roster', roster);
+    assert.equal(r.code, 2, r.out);
+    assert.deepEqual(violationsOf(r.json, 'roster-drift'), []);
+    assert.ok(r.json.unmeasured.some((u) => /"b-two"/.test(u.reason)), r.out);
+    fs.writeFileSync(roster, '- `b-two`\n');
+    assert.equal(lint(agents, path.join(dir, 'gone'), '--roster', roster).code, 1, 'a-one was read, and the roster does not name it');
+  });
+  test('the same with a file that cannot be opened', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+    const { agents, dir } = fleet(two);
+    const roster = path.join(dir, 'ROSTER.md');
+    fs.writeFileSync(roster, '- `a-one`\n- `b-two`\n');
+    fs.chmodSync(path.join(agents, 'b-two.md'), 0o000);
+    const r = lint(agents, '--roster', roster);
+    assert.equal(r.code, 2, r.out);
+    assert.equal(has(r.out, 'roster-drift'), false, r.out);
   });
   test('a role named in the roster but absent on disk', () => {
     const { agents, dir } = fleet(two);

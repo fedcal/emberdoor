@@ -64,9 +64,9 @@ ${BUSY}[data-move=sit] :is(.f-w,.f-head,.f-look){animation-delay:1.700s;animatio
 };
 
 /**
- * The whole sheet. `themes` says how a page shows each theme (light is the one without a mark), and `still` what an
- * ancestor carries when a person has stopped the movements. The computer's own setting for less motion does the same,
- * unless an ancestor carries `moving`: a person turned them on for this page. With no choice and no setting, they move.
+ * The whole sheet. `themes` says how a page shows each theme (light has no mark), and `still` what an ancestor carries
+ * when a person has stopped the movements. The computer's setting for less motion does the same, unless an ancestor
+ * carries `moving`, for a person who turned them on. With no choice and no setting, they move.
  */
 export function figureStyle({ themes = { dark: '[data-look=dark]' }, still = '[data-motion=none]', moving = '[data-motion=on]' } = {}) {
   const themed = Object.entries(themes).map(([theme, mark]) => `:is(${mark} .fg,${mark}.fg){${colours(theme)}}`).join('\n');

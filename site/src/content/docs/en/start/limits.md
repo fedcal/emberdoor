@@ -23,7 +23,7 @@ Twenty-four limits, each with where to check it. They were checked against the c
 7. **No claim about results.** Nobody has measured whether sessions with Emberdoor give better results. The evaluation is designed and has not been run. [The evaluation](https://github.com/fedcal/emberdoor/blob/main/evals/outcome/README.md), [#111](https://github.com/fedcal/emberdoor/issues/111)
 8. **Claude Code only.** Emberdoor is a marketplace of Claude Code plugins; other coding agents are not supported. [The marketplace file](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json), [roadmap, section 9](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md)
 9. **One maintainer**, and no succession plan. [Who reviews changes](https://github.com/fedcal/emberdoor/blob/main/.github/CODEOWNERS), [governance](https://github.com/fedcal/emberdoor/blob/main/GOVERNANCE.md)
-10. **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira scripts (`jira-read.mjs`, and `jira-task.mjs` when the desktop app runs it for a task, which can also write), to the Jira site you name; and the page check, which opens in your browser the address you give it. Claude Code and the commands you run have their own network use. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
+10. **No telemetry, so nobody sees a failure you do not report.** Emberdoor writes its records in your project, under `.emberdoor/metrics/` and `.emberdoor/audit/`, and sends them nowhere. The plugins connect only where you ask them to: the latency probe, to the address you give it; `emberdoor delivery check --online`, to GitHub; the Jira reader (`jira-read.mjs`), to the Jira site you name; and the page check, which opens in your browser the address you give it. The agent office, when you start it, listens on 127.0.0.1 only and opens no connection outward. Claude Code and the commands you run have their own network use. [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs), [That script](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-pmo/scripts/jira-read.mjs)
 11. **Disciplines are not proven by a gate.** Whether a test is good or a review is deep enough is a judgement. Routing a request to a discipline is planned and not built. [Milestone M93 in the roadmap](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md), [#140](https://github.com/fedcal/emberdoor/issues/140)
 12. **Some domains and stacks are not covered.** What was declined is [listed below](#asked-for-and-declined). Most stacks have no pack of their own: [this table](#stacks-with-no-pack) shows which ones do. Emberdoor gives no legal advice, holds no licence to practise and ships no personal-productivity tools. [What was asked for, with its decision](https://github.com/fedcal/emberdoor/blob/main/docs/requirements/parity-register.md), [#151](https://github.com/fedcal/emberdoor/issues/151)
 13. **The security checks are partial.** There is no egress firewall: the network rule matches the text of a command, and in headless mode (`claude -p`) a question cannot be shown, so it becomes a denial. `emberdoor scan` reads configuration and runs no hook and no server. On Windows its rule on file permissions reports that it could not measure. [Test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/scan.test.mjs), [test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/connector-gate.test.mjs), [#144](https://github.com/fedcal/emberdoor/issues/144)
@@ -110,28 +110,28 @@ A stack pack holds the checks for one technology. `emberdoor init` proposes the 
 
 Generated from the `packs/` directories, `data/known-stacks.json` and `data/stacks.json`. "No pack" means that the stack is recognised and named, and that no check of its own runs: agents that know the stack may still exist. "Not recognised" means that `init` does not name it either.
 
-1 of 19 known stacks has a pack. A stack that is not in this table is not recognised at all.
+11 of 19 known stacks have a pack. A stack that is not in this table is not recognised at all.
 
 | Stack | Pack | Plugin | Planned in |
 |---|---|---|---|
 | Node.js and TypeScript | `node-typescript` | `emberdoor-dev` | shipped |
-| .NET and C# | no pack |  | M48 |
+| Java and the JVM | `jvm` | `emberdoor-dev` | shipped |
+| Go | `go` | `emberdoor-dev` | shipped |
+| .NET and C# | `dotnet` | `emberdoor-dev` | shipped |
+| Python | `python` | `emberdoor-dev` | shipped |
+| React and Next.js | `react-next` | `emberdoor-dev` | shipped |
+| Angular | `angular` | `emberdoor-dev` | shipped |
+| Rust | `rust` | `emberdoor-dev` | shipped |
+| Swift and iOS | `swift` | `emberdoor-dev` | shipped |
+| C and C++ | `cpp` | `emberdoor-dev` | shipped |
+| Dart and Flutter | `flutter` | `emberdoor-dev` | shipped |
 | Android | no pack |  | M51 |
-| Angular | no pack |  | not planned |
-| C and C++ | no pack |  | M104 |
-| Dart and Flutter | no pack |  | M53 |
 | Deno | no pack |  | not planned |
 | Django | no pack |  | M104 |
 | Elixir | no pack |  | not planned |
-| Go | no pack |  | M47 |
-| Java and the JVM | no pack |  | M49 |
 | PHP | no pack |  | M104 |
-| Python | no pack |  | M50 |
 | React Native | no pack |  | M53 |
-| React and Next.js | no pack |  | M45 |
 | Ruby and Rails | no pack |  | M104 |
-| Rust | no pack |  | M104 |
-| Swift and iOS | no pack |  | M52 |
 | Vue and Nuxt | no pack |  | M104 |
 
 <!-- gen:stacks:end -->
@@ -158,7 +158,7 @@ In a receipt of `verify-before-claiming` (`hooks/stop-verify.mjs`), `verified` m
 - **A live session on Windows or with PowerShell.** The path rules (drive letters, case, both separators) and the PowerShell write rules are tested with recorded payloads, not in a live session.
 - **The desktop app's pages for tasks and agents on Windows.** They are not part of the preview. On Windows their use of git on the branches of a task is checked by the tests of the answers only, and a run whose program closes its output and stays is not tried.
 
-For the receipt it reads the last 64 KiB of the transcript, and up to 4 MiB where those do not settle it. A claim whose run lies further back is recorded as could-not-measure. A message with one of the listed phrases makes it read the whole transcript. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
+For the receipt it reads the last 64 KiB of the transcript, and up to 4 MiB where those do not settle it. A claim whose run lies further back is recorded as could-not-measure. A message with one of the listed phrases makes it read the last 400 lines of the turn, and never more than 16 MiB: a check further back than that is not credited, and the stop is refused. An unreadable transcript gives no opinion and a `gate_could_not_measure` metric. It refuses a stop once in a turn; with `"claims"` at most twice, then it releases it with a `completed` receipt and a warning. `verify.gate: "phrase"` leaves only the gate of 0.3.5, with no receipt.
 
 ## When a hook cannot run
 
@@ -204,13 +204,16 @@ Each limit below names where the behaviour is documented.
 
 - **A program can start another one in ways the gate does not know.** The rules read the commands inside a command and those in the options that most programs use for it. An option in another form, or a command that a program reads from a file, is not seen.
 - **Pattern matching on raw text.** The Bash rules match patterns on the command string, not a
-  parsed shell. A variable, an alias or other indirection can evade a rule, and prose
+  parsed shell. The rules read the common spellings and not every one the shell
+  allows, and a script written and run by the same call is not judged in full by every rule. A word that only a
+  variable, an alias or a running command supplies can evade a rule, and prose
   that looks like a command can trigger one: `python3 -c "print('chmod 777 x')"` is denied by
   `chmod-777`. A heredoc body that is only written to a file (`cat > notes.md <<'EOF'`) is not
   read as commands, provided every other command of the same call is one that cannot run text or
   a file; a heredoc fed to a shell or any other program, piped onward, or written to a script the
   same call runs, is judged in full. [rm-recursive-force](/en/reference/gates/rm-recursive-force/)
-  states the exact conditions. See [Gates](/en/concepts/gates/).
+  states the exact conditions. A command too large to judge in time, for example one with several hundred
+  heredocs, is refused: split it. See [Gates](/en/concepts/gates/).
 - **The rule on Emberdoor's own settings is a guard, not a wall.** A shell command that names
   `.emberdoor/config.json`, `overrides.json` or `approvals.json` passes only when the gate can prove that it
   just reads them, so it also refuses some harmless commands. It does not see a script that writes them
@@ -245,6 +248,8 @@ Each limit below names where the behaviour is documented.
   neither, opened from a subfolder, a folder beside it is not recognised. Your home folder never counts as
   a project here, even under git, because what is installed there is yours. If your home folder is the
   project itself, Emberdoor can therefore start a `git` or `claude` that is in it.
+- **A very long command is refused unread.** A shell command over 100,000 characters is denied, even when it is
+  harmless. Write it to a script file and run the script: the gate then sees only the command that starts it.
 - **Child processes.** A process that a command starts can write files that no hook sees. `node build.js` is one command to the gate, even if the script calls `fs.rmSync` on a directory tree.
 
 Hooks are a seatbelt, not a sandbox. If you need isolation, run Claude Code in a container or a
@@ -260,14 +265,15 @@ code is harmless: on one reviewer's set of 127 malicious samples, an earlier bui
   from parts or held in a variable, a library no rule names, and a download run by another file escape it.
 - It does not read the code of packaged, remote or installed MCP servers, installed programs a hook
   names, managed settings or other harnesses, and it does not test whether a deny rule is enforced.
-- Steps described in words escape it; the phrase rules are English only. Its rules for persistence,
+- Steps described in words escape it; the phrase rules are English only. An agent sent to
+  an address is found by a command, a tool or an order in English and Italian; a linked address can pass in silence. Its rules for persistence,
   destruction and weakened settings cover a few shapes only.
 - An acceptance is bound to the file or value it names, not to what that file imports.
 - What it cannot read it names, with exit 2; files it identifies and does not judge are counted, and
   give exit 0 when nothing names them and they are data, documents or outside the agent folders.
-- The first slice is not finished (M96): the exit-code box awaits an independent review; SARIF is not
-  validated against a committed schema; the self-scan in CI is non-blocking;
-  there is no `emberdoor doctor --security`. There is no general detection or false-positive rate: one
+- The first slice is not finished (M96): the exit-code box awaits an independent review; the SARIF
+  schema is fetched by CI and is not in the repository; the self-scan in CI is non-blocking.
+  There is no general detection or false-positive rate: one
   reviewer's samples are the only measure, and on those written for the newer rules 16 of 70 were caught.
 
 The full list is on [the scan page](/en/how-to/scan-agent-surface/#what-it-does-not-see).
@@ -289,11 +295,34 @@ does not understand them.
 - Reads of a variable are matched text, so its two mismatch lists are a place to look, not a proof.
 - Public interfaces are not measured, and commands are read from `package.json` only.
 
+## What `emberdoor platform` does not do
+
+It fetches nothing and runs no file of the project: the changelog is a file you save, and an installed
+version is asked only of a short list of programs. It reads versions written as numbers under a
+Markdown heading. `places` looks only at lines that name the platform. A class given to an entry is the judgement of a model or a person; the check confirms
+that each entry has one, is quoted as written and is backed, not that the class is right.
+
+## What the document converter does not do
+
+The `docs-site` skill converts a document to Markdown only when every construct in it is in the
+[published list](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-research/skills/docs-site/references/constructs.md).
+Anything else leaves the whole document as it is. HTML leaves most real pages that way: a `<title>`
+element or an attribute on `<meta>` is enough. The preview masks a value only when a key containing
+`password`, `passwd`, `pwd`, `passphrase`, `secret`, `token` or `api_key` is followed by `:`, `=`,
+`:=`, `==` or `=>`, or when it follows `Bearer`. An unquoted value is masked up to the first space.
+A secret written any other way, in a sentence or a table for example, is printed.
+
 ## What provenance does not show
 
 A signature, an attestation or a chained record can show where a file or a record came from, and that
 it was not changed afterwards. It does **not** show that the published code is correct, safe or does
 what its pages say. That is for the tests, the reviews and your own reading.
+
+`emberdoor doctor --verify-release` compares the hook files on your computer with a list attested by the release
+workflow. It needs `gh`, signed in, and the network. Without them, or for a release made before the list
+existed, it exits 2 and establishes nothing. It covers what the hooks execute, the plugin manifests and
+`.mcp.json`, not the text of agents and skills. The checker lies in the folder it checks: whoever can write
+that folder can change the checker too, so in doubt run it from a fresh copy.
 
 ## What `emberdoor impact check` and signals do not do
 
@@ -303,17 +332,45 @@ what its pages say. That is for the tests, the reviews and your own reading.
 - It finds a file that cites a policy only by the text `policy: <file>@<version>`. A price copied into a page is not found.
 - An agent is asked for signals, and nothing makes it send one. The routing was tested on invented waves, not in a run with a model.
 
+## What the project graph does not see
+
+- The [project graph](/en/plugins/graph/#limits) (`emberdoor-graph`, incubating) reads imports with patterns: an edge can be wrong in both directions, and there is no symbol or call edge.
+- Its list of what a change touches is a place to look, not proof that nothing else breaks. Each of its limits names the test that shows it.
+- `python -m <module>` in a shell script, and an import through a link of another name, are not followed. The
+  graph still exits 0 on them, with a warning and the text search to run.
+- What the graph does to token use has not been measured.
+
 ## What a department never does
 
-Each department page states what it never does. These are the lines of the departments whose role
-agents are all in place.
+Each department page states what it never does. These are the lines of the departments with role agents
+or checks in place, collected so far; a department can still get more role agents.
 
+- **Marketing** (`emberdoor-marketing`). It never publishes, sends or spends, and it never says that a claim, a disclosure or a consent basis is lawful.
+- **Sales** (`emberdoor-sales`). It never sets a price, approves a discount, contacts a customer or sends an answer.
+- **Customer support** (`emberdoor-support`). It never speaks to a customer, promises a refund or gives a loyalty balance a value.
 - **People** (`emberdoor-people`). It never rates, ranks or compares anyone, and it never says who to
   hire, pay, promote, keep or let go.
 - **Assurance** (`emberdoor-assurance`). It never issues an audit opinion, a certificate or a
   conclusion, and it never chooses a sample.
+- **Legal and compliance** (`emberdoor-legal`). It never says that a clause, a contract or a product is
+  valid, lawful or compliant, and it never signs, files or gives notice.
 - **Platforms** (`emberdoor-platforms`). It never states what a vendor's licence, roadmap or support
   terms are without a dated source you can open. It does not sign in to a tenant.
+- **Accounting** (`emberdoor-accounting`). It never issues financial statements, an accountant's report
+  or an invoice, and it never calls the books correct or audited.
+  The maintainer reports that an Italian commercialista read its four tax lists on 31 December 2026.
+  Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case.
+  For the United Kingdom and the United States, note that the reader is qualified in Italy.
+- **Finance and grants** (`emberdoor-economics`). It never says that a company is solvent or insolvent, or which
+  creditor comes first. It never decides on funding and never says that a project is eligible.
+- **Tax** (`emberdoor-tax`). It never says that a tax is due, that a cost can be deducted, how much to pay, or
+  that an authority will accept something. It files nothing.
+- **Strategy and organisation** (`emberdoor-business`). It never chooses for the person who decides, never signs
+  for them, and never gives investment, legal or tax advice. It never transfers a repository, a name or an access.
+- **Procurement** (`emberdoor-procurement`). It never chooses a supplier, orders, pays, signs or writes to one, and
+  it never says that a supplier is safe.
+- **Sustainability** (`emberdoor-sustainability`). It never says that a project, a product or a company is
+  sustainable, carbon neutral or in line with a reporting standard, and it never fills a gap with an estimate.
 
 These lines are instructions given to the agents, not a gate, so a person still checks the output.
 

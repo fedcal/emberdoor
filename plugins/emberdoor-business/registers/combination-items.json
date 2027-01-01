@@ -1,0 +1,315 @@
+{
+  "format": "register.1",
+  "id": "combination-items",
+  "title": "Combination or separation",
+  "purpose": "When two projects become one, or one becomes two, what must be true on day one, and who answers for each thing?",
+  "boundary": "A clean check says no group was forgotten and nobody who leaves keeps access after day one. It does not say that the combination is a good idea, or what it is worth.",
+  "requirements": [
+    "REQ-CONS-STRAT-018",
+    "REQ-CONS-STRAT-039"
+  ],
+  "fields": {
+    "combination": {
+      "type": "text",
+      "about": "What becomes what, the same words on every row.",
+      "required": true
+    },
+    "kind": {
+      "type": "choice",
+      "about": "Which kind.",
+      "required": true,
+      "values": [
+        "merge",
+        "takeover",
+        "absorb-fork",
+        "split"
+      ]
+    },
+    "dayOne": {
+      "type": "date",
+      "about": "The first day of the new arrangement.",
+      "required": true
+    },
+    "group": {
+      "type": "choice",
+      "about": "What it is about.",
+      "required": true,
+      "values": [
+        "names",
+        "access",
+        "licences",
+        "contributors",
+        "releases",
+        "communication",
+        "benefits",
+        "rollback"
+      ]
+    },
+    "item": {
+      "type": "text",
+      "about": "What must be true.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where it stands.",
+      "required": true,
+      "values": [
+        "to-do",
+        "done"
+      ]
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "What shows it. For licences, the result of the audit."
+    },
+    "losesAccess": {
+      "type": "boolean",
+      "about": "For access: does this row take access away from somebody?"
+    }
+  },
+  "rules": [
+    {
+      "id": "no-names",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "names"
+      },
+      "min": 1,
+      "why": "Say which repository, package and domain names stay."
+    },
+    {
+      "id": "no-access",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "access"
+      },
+      "min": 1,
+      "why": "Say who can do what before and after."
+    },
+    {
+      "id": "no-licences",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "licences"
+      },
+      "min": 1,
+      "why": "Say what the licence audit found."
+    },
+    {
+      "id": "no-contributors",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "contributors"
+      },
+      "min": 1,
+      "why": "Say what contributors agreed to."
+    },
+    {
+      "id": "no-releases",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "releases"
+      },
+      "min": 1,
+      "why": "Say the next version of each side."
+    },
+    {
+      "id": "no-communication",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "communication"
+      },
+      "min": 1,
+      "why": "Say what is announced, where and when."
+    },
+    {
+      "id": "no-benefits",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "benefits"
+      },
+      "min": 1,
+      "why": "Say what the combination is for."
+    },
+    {
+      "id": "no-rollback",
+      "kind": "count",
+      "by": [
+        "combination"
+      ],
+      "when": {
+        "group": "rollback"
+      },
+      "min": 1,
+      "why": "Say what can still be undone after day one."
+    },
+    {
+      "id": "licences-unchecked",
+      "kind": "need",
+      "when": {
+        "group": "licences"
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "Point at the result of the licence audit."
+    },
+    {
+      "id": "done-without-evidence",
+      "kind": "need",
+      "when": {
+        "state": "done"
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "Point at what shows it is done."
+    },
+    {
+      "id": "access-not-revoked",
+      "kind": "due",
+      "field": "dayOne",
+      "when": {
+        "group": "access",
+        "losesAccess": true,
+        "state": "to-do"
+      },
+      "why": "Day one has passed, and somebody who leaves still has access."
+    },
+    {
+      "id": "access-not-revoked-today",
+      "kind": "due",
+      "field": "dayOne",
+      "within": 0,
+      "when": {
+        "group": "access",
+        "losesAccess": true,
+        "state": "to-do"
+      },
+      "why": "It is day one, and somebody who leaves still has access."
+    },
+    {
+      "id": "one-day-one",
+      "kind": "agree",
+      "by": [
+        "combination"
+      ],
+      "fields": [
+        "kind",
+        "dayOne"
+      ],
+      "why": "One combination has one kind and one day one."
+    }
+  ],
+  "example": [
+    {
+      "id": "c1",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "names",
+      "item": "Say which repository, package and domain names stay.",
+      "owner": "Ada Example",
+      "state": "to-do"
+    },
+    {
+      "id": "c2",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "access",
+      "item": "Say who can do what before and after.",
+      "owner": "Ada Example",
+      "state": "to-do",
+      "losesAccess": false
+    },
+    {
+      "id": "c3",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "licences",
+      "item": "Say what the licence audit found.",
+      "owner": "Ada Example",
+      "state": "to-do",
+      "evidence": "https://example.org/licence-audit"
+    },
+    {
+      "id": "c4",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "contributors",
+      "item": "Say what contributors agreed to.",
+      "owner": "Ada Example",
+      "state": "to-do"
+    },
+    {
+      "id": "c5",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "releases",
+      "item": "Say the next version of each side.",
+      "owner": "Ada Example",
+      "state": "to-do"
+    },
+    {
+      "id": "c6",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "communication",
+      "item": "Say what is announced, where and when.",
+      "owner": "Ada Example",
+      "state": "to-do"
+    },
+    {
+      "id": "c7",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "benefits",
+      "item": "Say what the combination is for.",
+      "owner": "Ada Example",
+      "state": "to-do"
+    },
+    {
+      "id": "c8",
+      "combination": "tool-b into tool-a",
+      "kind": "merge",
+      "dayOne": "2099-06-30",
+      "group": "rollback",
+      "item": "Say what can still be undone after day one.",
+      "owner": "Ada Example",
+      "state": "to-do"
+    }
+  ]
+}

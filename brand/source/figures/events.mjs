@@ -1,11 +1,9 @@
 /**
- * What a figure may show, and why. A pose is one of STATES. A movement is one of MOVEMENTS and has the name of the news it
- * stands for: an event of the engine, or that a seat was taken or freed (interface 3.2 in
- * docs/requirements/app-tasks-interfaces.md). style.mjs makes every animation from this list, so one without a reason
- * cannot be written.
+ * What a figure may show, and why. A pose is one of STATES. A movement is one of MOVEMENTS and has the name of its news:
+ * an event of the engine, or a seat taken or freed (interface 3.2, docs/requirements/app-tasks-interfaces.md).
+ * style.mjs makes every animation from this list, so one without a reason cannot be written.
  *
- * Decided on 2026-12-25: a worker that delivered stays seated, at rest, until the task ends or a person takes it off
- * the team. So the end of a worker is a pose, and only `seat-freed` makes it get up.
+ * Decided on 2026-12-25: a worker that delivered stays seated until the task ends or a person takes it off the team.
  */
 
 /** The poses, each with the cue that tells it apart with no colour and no movement. */
@@ -48,10 +46,9 @@ const LATE = Object.freeze(['quiet', 'question-closed']);
 const ENDED = Object.freeze({ completed: 'resting', failed: 'stopped', stopped: 'stopped', 'not-known': 'unknown' });
 
 /**
- * The pose that news gives to a worker who had the pose `before`. The end of a worker keeps it on its chair, and keeps
- * the ticked sheet only for who had delivered: without a valid handoff no document is ever shown. Silence, or the end of
- * a question, can be told late, when the sheet is already in the tray: they do not take it away.
- * Which news counts (an earlier run, a second question still open) is for the room to decide.
+ * The pose that news gives to a worker who had the pose `before`. At its end a worker stays on its chair, with the
+ * ticked sheet only if it had delivered: without a valid handoff no document is shown. Silence, or the end of a question,
+ * can be told late, with the sheet already in the tray: they leave it. The room decides which news counts.
  */
 export function poseAfter(news, before) {
   if (news.kind === 'worker-ended') return before === 'delivered' && news.status === 'completed' ? before : ENDED[news.status] ?? 'unknown';

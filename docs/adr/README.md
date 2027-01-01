@@ -21,6 +21,7 @@ supersedes the old one.
 | [0012](0012-rename-the-product-and-read-both-names.md) | Rename the product to Emberdoor and read both names | proposed | 2026-12-24 | — |
 | [0013](0013-merge-to-a-development-branch-then-try.md) | Merge to a development branch, then try, then release; approvals are given in the app | proposed | 2026-12-25 | — (ADR-0009, in part) |
 | [0014](0014-drive-the-installed-claude-code.md) | Drive the person's installed Claude Code, one process for each phase, behind one interface | proposed | 2026-12-25 | — |
+| [0015](0015-keep-one-place-for-procedures.md) | Keep one place for procedures: a runbook is the SOP | proposed | 2026-12-31 | — |
 
 ## Status values
 

@@ -31,8 +31,8 @@ import status from '../../../data/project-status.json';
 
 ## Che cosa succede quando lo usi
 
-- L'agente tenta un force push: il comando è negato e il messaggio dice quale regola è scattata e come consentirlo fino a una data che scegli tu.
-- L'agente scrive in un file una chiave o un token in un formato che Emberdoor riconosce: la scrittura è negata.
+- L'agente tenta un force push scritto in una forma che Emberdoor riconosce: il comando è negato e il messaggio dice quale regola è scattata e come consentirlo fino a una data che scegli tu.
+- L'agente scrive in un file una chiave o un token in un formato che Emberdoor riconosce: la scrittura è negata, quando il contenuto si vede nella scrittura o nel comando. I file che finiscono in `.example`, `.sample` o `.template` non sono controllati.
 - L'agente dice «all tests pass», in inglese, e nel turno nessun test, build o lint è riuscito: la risposta è rifiutata.
 - Un agente passa il lavoro a un altro nel formato sbagliato: non viene scritto e l'autore riceve l'errore.
 
@@ -45,7 +45,7 @@ certificato: usa un container o una macchina virtuale. Chi vuole più di un main
 
 **Ti servono:** Claude Code (ultima verifica sulla 2.1.358) e Node.js 22 o successivo. I test girano su Linux, macOS e Windows.
 
-**Costi e dati:** gratuito, Apache-2.0. Paghi il tuo consumo di Claude, e i plugin abilitati lo aumentano. Emberdoor non ha telemetria; ciò che registra resta sul tuo computer. Si collega solo quando una persona lo chiede: `jira-read.mjs` legge Jira, `emberdoor delivery check --online` legge GitHub, e due controlli aprono o chiamano un indirizzo che dai tu ([limite 10](/it/start/limits/)).
+**Costi e dati:** gratuito, Apache-2.0. Paghi il tuo consumo di Claude, e i plugin abilitati lo aumentano. Emberdoor non ha telemetria; ciò che registra resta sul tuo computer. I plugin si collegano solo quando una persona lo chiede: `jira-read.mjs` legge Jira, `emberdoor delivery check --online` legge GitHub, e due controlli aprono o chiamano un indirizzo che dai tu ([limite 10](/it/start/limits/)).
 
 ## Installa
 
@@ -73,9 +73,14 @@ Emberdoor include {status.pluginCount} plugin. Ognuno è un reparto con i propri
 
 ## Regole applicate, non suggerite
 
-Emberdoor applica {status.gates} gate. Non trasforma il testo del tuo `CLAUDE.md` in regole. Un gate legge un
-comando o un file come testo: non vede ciò che scrive un processo figlio. È una cintura di sicurezza, non una
-sandbox. [Tutti i gate](/it/reference/gates/) e [i limiti](/it/start/limits/).
+Questi gate sono attivi di default e rifiutano: [verify-before-claiming](/it/reference/gates/verify-before-claiming/),
+le regole sui comandi distruttivi come [git-push-force](/it/reference/gates/git-push-force/),
+[secrets](/it/reference/gates/secrets/) e [subagent-firewall](/it/reference/gates/subagent-firewall/).
+Partono dopo `emberdoor init`: prima, in un progetto, non decidono nulla. Altri chiedono
+soltanto conferma, e uno è spento di default: [tutti i gate](/it/reference/gates/) dice che cosa fa ciascuno. Emberdoor
+non trasforma il testo del tuo `CLAUDE.md` in regole. Un gate legge un comando o un file come testo: non vede ciò che
+scrive un processo figlio. È una cintura di sicurezza, non una sandbox: [i limiti](/it/start/limits/). Quante
+violazioni fermino in una sessione vera non è ancora stato misurato.
 
 ## Arrivi da Foundry?
 

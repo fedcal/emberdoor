@@ -3,7 +3,7 @@ title: Analizza la configurazione del tuo agente
 description: Scopri senza rete che cosa la configurazione del tuo agente permette al codice, e controlla un plugin o un repository prima di installarlo o aprirlo.
 sidebar:
   order: 4
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 Usa questa pagina prima di lasciare un agente a lavorare da solo, prima di installare un plugin e prima
@@ -17,6 +17,8 @@ Gli esempi scrivono `emberdoor`; il comando completo è nel [riferimento della C
 ```bash
 emberdoor scan
 ```
+
+`emberdoor doctor --security` è lo stesso comando con un altro nome: stesse opzioni, stesso rapporto, stesso codice di uscita.
 
 Legge le impostazioni utente, quelle di progetto e locali, `.mcp.json`, i file di istruzioni, la memoria
 e i plugin abilitati. Ogni rilievo indica il livello, il file e la riga, e dice che cosa consente.
@@ -80,6 +82,24 @@ emberdoor scan --list-rules --json
 Il primo comando stampa il numero delle regole e ciascuna con la sua gravità. Il secondo stampa anche,
 per le regole che ne hanno uno, il campo `blind`: che cosa quella regola non vede. La gravità dipende da
 che cosa il rilievo consente. Non c'è un punteggio.
+
+### Le regole su ciò che cambia dopo la revisione
+
+| Regola | Scatta su | Non scatta su |
+|---|---|---|
+| `instruction-remote-source` | L'agente mandato a un indirizzo senza una versione fissa, con qualunque parola: un comando che lo scarica, uno strumento di lettura nominato accanto o un ordine che porta lì. Anche un indirizzo il cui testo va seguito, e una pagina caricata all'avvio della skill. Ogni altro indirizzo scritto per esteso in una frase è elencato da leggere e non fa fallire | Una pagina citata con un link, dopo un'etichetta o da sola sulla riga; un indirizzo di questa macchina o rete; un indirizzo che indica un solo commit o una sola versione, con accanto uno SHA-256 e un comando o una frase che lo confronta. «Non verificato» e «facoltativo» non sono un confronto |
+| `instruction-no-read` (euristica) | "Do not read the script" e varianti vicine, in inglese | "Read the script before you run it" |
+| `exec-download-program` | Un hook o uno script che scarica un file e lo rende eseguibile, o lo salva come programma | Un file di dati scaricato |
+| `hook-path-from-project` | Un hook dell'utente o di un plugin che esegue un file con un percorso del progetto aperto, anche relativo | Uno script del plugin che riceve il progetto come argomento; gli hook propri del progetto |
+| `asset-prints-env-file` | `cat .env` e simili in un'istruzione o in uno script | `.env.example`, `.sample`, `.template`; una ricerca che non stampa righe |
+
+Prima del rilascio la regola sugli indirizzi è stata provata sui 1.473 file `SKILL.md` diversi installati su
+una macchina. Ne ha bocciati 14 (1%) e ne ha elencati 51. In 10 dei 14 la skill scarica davvero un indirizzo
+senza versione fissa, quasi sempre un servizio pubblico; gli altri 4 mandano solo la persona a una pagina o
+mostrano un esempio. Su 4.303 file di skill, agenti, comandi e riferimenti ne ha bocciati 35 ed elencati 101.
+Di 12 ordini scritti a regola finita ne ha bocciati 4, elencati 7 e lasciato passare in silenzio 1; di 12 frasi
+innocue ne ha bocciate 2: la regola è stata poi cambiata per quelle due, e le elenca. La lettura dei file installati ha dato forma alla regola, quindi le cifre
+non dicono nulla su file nuovi. Lo scanner non scarica nulla.
 
 ## Accetta i rilievi che hai valutato
 
@@ -147,7 +167,7 @@ temporanea da un passo precedente. Una baseline dentro il candidato permette a u
 aggiungere insieme il rilievo e la sua accettazione.
 
 
-L'uscita è SARIF 2.1.0. Nei test non è convalidata con lo schema ufficiale, e non è stato provato alcun
+L'uscita è SARIF 2.1.0. In CI è convalidata con lo schema ufficiale, scaricato e verificato con la sua impronta. Non è stato provato alcun
 caricamento nella scansione del codice di GitHub. Un'esecuzione che non ha potuto misurare riporta
 `executionSuccessful: false`.
 
@@ -200,6 +220,14 @@ repository esterno può essere collegato a qualcosa.**
   e le righe oltre 8 000 caratteri danno uscita 2.
 - Un'accettazione è legata al file o al valore che indica, non ai file che questo importa.
 - Il verdetto non è legato a un commit né a un'impronta dell'albero: l'albero può cambiare dopo l'analisi.
+- Un ordine è distinto da un'affermazione dalle sue prime due parole, in inglese e in italiano. In altre lingue,
+  o quando l'ordine ha un'altra forma, un indirizzo in una frase è elencato e non fa fallire: leggi quelli
+  elencati. Un indirizzo dietro un link, uno dato dall'utente e uno contenuto in un altro file non sono segnalati.
+- Tre classi non sono coperte: uno scaricamento scritto in un linguaggio di programmazione, un repository clonato
+  e un indirizzo che non sta in un ordine. Che questa regola non trovi nulla non vuol dire che nessun testo venga
+  da fuori.
+- Un ordine onesto di leggere una pagina fa fallire come gli altri, perché lo scanner non può sapere che cosa dirà
+  la pagina. Un ordine di ottenere qualcosa lì (`una chiave`, `un account`), o di mandarci l'utente, è elencato.
 - Un comando senza un vero indirizzo in un'istruzione, come `curl ... | sh`, è elencato da leggere e non
   fa fallire. Con un vero indirizzo fa fallire anche in una frase che lo vieta.
 
@@ -231,8 +259,8 @@ non un tasso generale.
 ## Non ancora fatto
 
 Lo scanner è la prima parte della milestone M96. Restano aperti: il criterio di uscita sui codici di
-uscita, finché una revisione indipendente non conferma le ultime correzioni; la convalida del SARIF con uno
-schema versionato; l'analisi di Emberdoor stesso in CI, configurata come non bloccante; la regola sui bit
+uscita, finché una revisione indipendente non conferma le ultime correzioni; una copia dello schema SARIF nel
+repository, esclusa dalla regola sui file di terzi; l'analisi di Emberdoor stesso in CI, configurata come non bloccante; la regola sui bit
 di permesso su Windows, mai eseguita su una macchina Windows (come tutta la gestione dei percorsi Windows
-dello scanner); e `emberdoor doctor --security`, che non esiste. I soli numeri sul rilevamento sono quelli
+dello scanner). I soli numeri sul rilevamento sono quelli
 qui sopra; non c'è un tasso generale.

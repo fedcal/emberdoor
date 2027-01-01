@@ -66,7 +66,7 @@ It stops after the journal when that does not answer 0, then reports the trial b
 | Result | Meaning | Do |
 |---|---|---|
 | 0 | ready to close | show the result, with the day it used and each difference that was accepted, and ask the person whether to close |
-| 1 | findings, each with its account or entry | look for the missing or double entry with the person; never raise the accepted difference to pass |
+| 1 | findings, each with its account or entry | look for the missing or double entry with the person; never raise the accepted difference to pass. Pass on what could not be measured too |
 | 2 | could not measure | ask the question it prints; the period stays open |
 
 ## 5. Close
@@ -80,6 +80,14 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/seal-journal.mjs" close 2026-01 --by "<the p
 No command opens it again, but nothing prevents an edit of the files: no gate protects `journal-seals.json`. What is found
 later is a correction in the next open period. Tell the person to send the printed seal to the accountant: without a copy
 kept somewhere else, a seal that was taken out is not noticed.
+
+## Three optional checks around the close
+
+- `scripts/close-checklist-check.mjs <period>`: with the register `close-checklist` filled, names an open step before a done one.
+- `scripts/statements-tie-check.mjs <period>`: compares a draft of the statements (`statement-lines`) with the trial balance.
+  The person or the accountant gives the layout. You never write statements of your own.
+- `scripts/policy-pointer-check.mjs`: each accounting choice in `accounting-policies` points to a paragraph read on a day.
+  Never copy the text of a standard.
 
 ## 6. The page for the accountant
 

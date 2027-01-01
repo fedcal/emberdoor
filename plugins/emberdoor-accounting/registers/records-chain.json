@@ -1,0 +1,22 @@
+{
+  "format": "register.1",
+  "id": "records-chain",
+  "title": "From our records to the tax return",
+  "purpose": "Through which programs does a figure travel from the first record to the tax return, and how does it get from one to the next?",
+  "boundary": "This is the chain as somebody described it. A clean check does not say that the description is complete, that a figure is right or that a return may be sent.",
+  "requirements": ["REQ-CONS-FIN-024"],
+  "regulated": ["tax-return-filing"],
+  "fields": {
+    "step": { "type": "choice", "about": "capture: a figure enters the software that keeps the records for the first time. transfer: it goes from there to the next program or sheet. adjustment: a calculation made outside. submission: the return goes to the tax authority.", "required": true, "values": ["capture", "transfer", "adjustment", "submission"] },
+    "from": { "type": "text", "about": "Where the figure is: a paper, a program or a sheet. Use the same name each time.", "required": true },
+    "to": { "type": "text", "about": "Where it goes. For a submission, the name of the authority.", "required": true },
+    "method": { "type": "choice", "about": "How it gets there. typed also when a person only retypes one total. Write other when none fits, and describe it in notes.", "required": true, "values": ["linked-cells", "file-by-email", "file-on-device", "file-import", "automatic-transfer", "api", "typed", "copy-and-paste", "other"] },
+    "carries": { "type": "text", "about": "What travels: sales invoices, the total of the output tax.", "required": true },
+    "saidBy": { "type": "person", "about": "Who told you, or who does this step." }
+  },
+  "rules": [],
+  "example": [
+    { "id": "orders-in", "step": "capture", "from": "Order papers", "to": "Sales ledger", "method": "typed", "carries": "Each sale" },
+    { "id": "ledger-to-sheet", "step": "transfer", "from": "Sales ledger", "to": "Tax sheet", "method": "file-import", "carries": "Sales of the quarter" }
+  ]
+}

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 
 import { everyCommand, onlyPrints, optionCommands } from '../lib/run-options.mjs';
+import { MOST, TIMES, growth } from './growth.mjs';
 import { RULES, ask, askHook, failing } from './shell-gate-fixture.mjs';
 
 const FORMS = ["git grep -O'@' x", "git grep -nO'@' x", "git grep '--open-files-in-pager=@' x", "git grep --open='@' x", "less '+!@' a", "more '+!@' a", "more -p '!@' a", "git log | less '+!@'", "rg --pre '@' x", "rg --pre='@' x",
@@ -53,12 +54,16 @@ test('the text of a message is no command', () => {
 });
 
 test('a long command is read in one pass, or refused', async () => {
-  for (const unit of ["-a='b c' ", '-Oa\\ b ', "+!'", '--x="', '$(', 'xargs ', 'git run ', 'system("a ', '# \'\n', '<<E ', "'", '`', '\\\n']) {
-    const from = process.cpuUsage();
-    try { everyCommand(unit.repeat(Math.floor(100_000 / unit.length))); } catch (err) { assert.match(err.message, /too large to judge/); }
-    assert.ok(process.cpuUsage(from).user < 3e6, unit);
+  for (const unit of ["-a='b c' ", '-Oa\\ b ', "+!'", '--x="', '$(', 'xargs a; ', 'git run a; ', 'system("a ', '# \'\n', '<<E ', "'", '`', '\\\n']) {
+    const grows = growth(everyCommand, unit, 40_000);
+    assert.ok(grows < MOST, `${unit}: ${TIMES} times the text takes ${grows.toFixed(1)} times the work`);
   }
   // Each command starts the next one: too much text to read every one alone, so the gate refuses.
+  // Both lengths are refused, after about ten times the work for the long one: the limit is lower than for a text that is read.
+  for (const unit of ['xargs ', 'git run ']) {
+    const grows = growth((text) => assert.throws(() => everyCommand(text), /too large to judge/), unit, 40_000, 2 * TIMES);
+    assert.ok(grows < 2 * TIMES, `${unit}: ${TIMES} times the text takes ${grows.toFixed(1)} times the work`);
+  }
   assert.throws(() => everyCommand('xargs -x '.repeat(11_000)), /too large to judge/);
   assert.match(await ask('xargs -x '.repeat(11_000)), /guard-bash/);
 });

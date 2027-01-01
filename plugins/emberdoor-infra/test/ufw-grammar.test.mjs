@@ -109,13 +109,13 @@ describe('what the grammar does not cover is not understood', () => {
   const answers = async (change) => {
     const out = await check([host(change)], { now: NOW });
     const of = (rule) => out.results.filter((r) => r.rule === rule).map((r) => r.status);
-    return { code: out.code, lets: of('firewall-lets-ssh-in'), closed: of('firewall-closed-by-default') };
+    return { code: out.code, found: out.results.some((r) => r.status === 'finding'), lets: of('firewall-lets-ssh-in'), closed: of('firewall-closed-by-default') };
   };
 
   test('before the SSH rule it may be the one that decides: not measured', async () => {
     for (const { line, table, door } of unread) {
       const got = await answers(table([line, door]));
-      assert.deepEqual([got.code, got.lets], [2, ['not-measured']], line);
+      assert.deepEqual([got.code, got.lets], [got.found ? 1 : 2, ['not-measured']], line);
     }
   });
 
