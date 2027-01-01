@@ -1,5 +1,5 @@
 {
- "source": "ba5e11c35a3552e1b86db226410c7209260c6a71a21d88d0fa6c714481d88f6a",
+ "source": "6e7a88645806e1fb453c935faf2ca0433cd482dc448360001007075af470c289",
  "files": [
   {
    "path": "app-icons/macos/app.iconset/icon_16x16.png",
@@ -1171,11 +1171,11 @@
    "purpose": "Che cosa non fa ancora",
    "width": 1080,
    "height": 1350,
-   "bytes": 170865,
-   "sha256": "40a94ff77544a6d454bb034b1ca94c3a1a333e5aab9d0478e3d2ef25e1de78d2",
+   "bytes": 175603,
+   "sha256": "1c217f4c1f5ef0c347579acd7717b21fa3a2ec0ef9015e7709844ffdfcbf6c4e",
    "named": false,
    "textContrast": 9.4,
-   "approved": "2026-12-24"
+   "approved": null
   },
   {
    "path": "video/closing.png",
@@ -1751,19 +1751,19 @@
    "path": "press/scheda-stampa.it.html",
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
-   "bytes": 17645,
-   "sha256": "b76ed31f125b2451461b11ae55204dd49de9bd45620a07e723f70d7598716795",
+   "bytes": 18156,
+   "sha256": "8d70f6720c66006f9c128b7236afb3d9543fa6e1a617f85b99aa6db3534beab1",
    "named": true,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 17588,
-   "sha256": "99193bd53338aa7f0cb17b542a3168c6f3209efcd49758d96931965940012f19",
+   "bytes": 18057,
+   "sha256": "ad668d759f33af805ec91ec198460d21a143e04ea0107d77ac842449f851db90",
    "named": true,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "fonts/Sora.ttf",
