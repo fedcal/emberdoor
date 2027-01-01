@@ -116,6 +116,12 @@ conosce, come per i plugin, la barra deve muoversi senza indicare una percentual
 schermo e avere una forma ferma per chi ha ridotto le animazioni. Lo stesso documento chiede che il caricamento disegni la
 forma di ciò che arriva: va deciso come unire le due cose.
 
+### Da chiarire con la persona prima di correggere
+
+- «Bisogna anche togliere o modificare la scritta»: non ha detto quale. L'ha chiesto subito dopo la barra di caricamento, quindi
+  potrebbe essere «Chiedo a Claude Code i suoi plugin…», ma è un'ipotesi.
+- Quali pulsanti aveva in mente per le icone e per il passaggio del mouse (punti 5 e 6).
+
 ### Cose più piccole
 
 - **Guida:** il file della prova sta solo nel ramo `prova/ubuntu`. Con un semplice `git pull` su `main` non si trova.
