@@ -122,7 +122,8 @@ transizioni che richiedono layout o ridisegno, quante partono all'apertura della
 finestra, quelle senza fine e ciò che si muove ancora quando si chiede di ridurre il movimento. I limiti sono tuoi:
 nessuno ha un valore predefinito. Un canvas, un riquadro di un altro sito e un movimento che uno script
 produce all'apertura della pagina vengono nominati come non letti, e l'esecuzione non passa. Ciò che parte più tardi,
-o dopo un clic, non viene visto.
+o dopo un clic, non viene visto. Non viene visto nemmeno un cambio di classe o di regola di stile che uno script fa
+sotto la prima schermata. Lo stesso vale per una GIF animata usata come sfondo in quel punto.
 
 ## Limiti
 

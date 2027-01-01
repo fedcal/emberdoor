@@ -119,7 +119,8 @@ The paint budget of the same skill covers animation too. In `budget.json` you ca
 that need layout or paint, how many run as the page opens and over how much of the window, endless ones, and what
 still moves when reduced motion is asked for. The limits are yours: none is set by default. A canvas, a frame of another site
 and movement that a script makes as the page opens are named as not read, and the run does not pass. What starts later,
-or after a click, is not seen.
+or after a click, is not seen. Nor is a class or a style rule that a script changes below the first screen. The same is
+true of an animated GIF used as a background there.
 
 ## Limits
 
