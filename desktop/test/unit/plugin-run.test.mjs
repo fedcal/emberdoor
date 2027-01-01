@@ -24,7 +24,7 @@ const FROM_FOLDER = entry(`${FORMER.plugin}@${FORMER.marketplace}`, { scope: 'us
 const OURS = [{ name: PRODUCT.marketplace, source: 'github', repo: new URL(PRODUCT.source).pathname.slice(1) }];
 const said = (stdout, code = 0, reason = null) => ({ stdout, stderr: '', code, reason });
 
-function computer({ list = [entry(CORE), entry(OPS, { version: '0.3.10' })], marketplaces = OURS, yes = true, change = said('{"ok":true}'), folder = HERE, help = '  --keep-data  Preserve', listing = null } = {}) {
+function computer({ list = [entry(CORE), entry(OPS, { version: '0.3.10' })], marketplaces = OURS, yes = true, change = said('{"ok":true}'), folder = HERE, help = '  --keep-data  Preserve', listing = null, at = null } = {}) {
   const started = [];
   const asked = [];
   const machine = {
@@ -41,7 +41,7 @@ function computer({ list = [entry(CORE), entry(OPS, { version: '0.3.10' })], mar
     },
   };
   const plugins = createPlugins({ describe: async () => machine });
-  const handlers = pluginCommands({ plugins, project: { folder: () => folder, left: () => new AbortController().signal }, askToConfirm: async (dialog) => { asked.push(dialog); return typeof yes === 'function' ? yes(asked.length) : yes; } });
+  const handlers = pluginCommands({ plugins, project: { folder: at ?? (() => folder), left: () => new AbortController().signal }, askToConfirm: async (dialog) => { asked.push(dialog); return typeof yes === 'function' ? yes(asked.length) : yes; } });
   const changed = () => started.filter(({ args }) => args[0] === 'plugin' && !args.includes('list') && !args.includes('--help'));
   return { asked, changed, run: (request) => handlers['plugins.run']({ project: folder, ...request }) };
 }
@@ -216,4 +216,41 @@ test('review, low: under the old name, installed only elsewhere, no command inst
   const { doctor } = createWorkbench({ env: { PATH: '/a' }, platform: 'linux', home: '/h', files, run });
   const result = await doctor(HERE);
   assert.deepEqual([result.reason, result.install], ['elsewhere-former', undefined]);
+});
+
+const NAMES = Array.from({ length: 19 }, (_, i) => `${PRODUCT.command}-${String.fromCharCode(97 + i)}@${PRODUCT.marketplace}`);
+
+test('review 4: the steps of after the yes are compared with those that were shown', async () => {
+  let more = false;
+  const one = computer({ list: () => (more ? [entry(CORE), entry(OPS)] : [entry(CORE)]), yes: () => { more = true; return true; } });
+  await refused(one.run({ act: 'update-all' }), 'plugin-step');
+  assert.equal(one.changed().length, 0);
+});
+
+test('review 4: another project opened under the dialog refuses everything, and later keeps what already ran', async () => {
+  let open = HERE;
+  const at = () => open;
+  const first = computer({ at, yes: () => { open = '/work/other'; return true; } });
+  await refused(first.run({ act: 'update', id: CORE, scope: 'user' }), 'other-project');
+  assert.equal(first.changed().length, 0);
+  open = HERE;
+  const later = computer({ list: NAMES.map((id) => entry(id)), at, yes: (n) => { if (n === 2) open = '/work/other'; return true; } });
+  const done = await later.run({ act: 'update-all' });
+  assert.deepEqual([done.results.length, done.notRun.length, done.outcome, done.found], [18, 2, 'other-project', undefined]);
+  assert.deepEqual(outcomeOf({ ok: true, data: done }), { outcome: 'refused', reason: 'other-project' });
+});
+
+test('review A: a first group that brings in one more plugin leaves the rest "part done", not failed', async () => {
+  let asks = 0;
+  const grown = computer({ list: () => (asks > 1 ? [...NAMES, CORE] : NAMES).map((id) => entry(id)), yes: () => { asks += 1; return true; } });
+  const done = await grown.run({ act: 'update-all' });
+  assert.deepEqual([done.results.length, done.results.every(({ code }) => code === 0), done.outcome], [18, true, 'part-done']);
+});
+
+test('review 13: the reading before a dialog is limited, and nothing more is started once it is', async () => {
+  let readings = 0;
+  const page = computer({ listing: () => { readings += 1; return said(JSON.stringify([entry(CORE)])); }, yes: false });
+  for (let i = 0; i < 5; i += 1) await page.run({ act: 'update', id: CORE, scope: 'user' });
+  await refused(page.run({ act: 'update', id: CORE, scope: 'user' }), 'too-often');
+  assert.equal(readings, 5);
 });

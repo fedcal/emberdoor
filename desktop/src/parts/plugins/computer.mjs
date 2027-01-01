@@ -57,25 +57,37 @@ async function runAll({ project, plugins, askToConfirm, first }, request, folder
   let outcome = null;
   for (const group of groupsOf(shown.steps)) {
     if (!await askToConfirm(question(folder, group))) { outcome = 'cancelled'; break; }
-    if (project.folder() !== folder) throw new CommandError('other-project');
+    // After a first dialog, what already ran is still told and noted: only a request of which nothing ran is refused as a whole.
+    if (project.folder() !== folder) {
+      if (results.length === 0) throw new CommandError('other-project');
+      outcome = 'other-project';
+      break;
+    }
     const now = await plan(plugins, request, folder, plugins.read);
     const changed = now.refused ?? (JSON.stringify(now.steps) === JSON.stringify(shown.steps) ? null : 'plugin-step');
     if (changed) {
-      // What already ran is still told: only a request of which nothing ran is refused as a whole.
       if (results.length === 0) throw new CommandError(changed);
-      outcome = 'failed';
+      // Such as a first group that brought in one more plugin: nothing failed, and the rest did not run.
+      outcome = 'part-done';
       break;
     }
     for (const step of group) {
-      const result = await plugins.change({ folder, step });
+      let result;
+      try { result = await plugins.change({ folder, step }); } catch (error) {
+        // The example was opened under the dialog.
+        if (!(error instanceof CommandError) || results.length === 0) throw error;
+        outcome = error.message;
+        break;
+      }
       results.push({ command: commandLine(step), ...result });
       if (result.code !== 0) { outcome = result.reason === 'timeout' ? 'timeout' : 'failed'; break; }
     }
     if (outcome) break;
   }
   if (results.length === 0) return { ran: false, outcome };
-  // The list is read again: what a command said is not taken for what is there now.
-  return { ran: true, results, notRun: shown.steps.slice(results.length).map(commandLine), ...(outcome && { outcome }), found: await plugins.read({ folder }) };
+  const told = { ran: true, results, notRun: shown.steps.slice(results.length).map(commandLine), ...(outcome && { outcome }) };
+  // The list is read again: what a command said is not taken for what is there now. Not for a project that was left.
+  return project.folder() === folder ? { ...told, found: await plugins.read({ folder }) } : told;
 }
 
 export function commands({ project, plugins, askToConfirm }) {

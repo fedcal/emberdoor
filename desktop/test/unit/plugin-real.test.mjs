@@ -38,3 +38,8 @@ test('a real update from an older version is the command that the app gives, and
   const { args, code, answer: { updateOutcome, oldVersion, newVersion } } = real.results.updated;
   assert.deepEqual([args.slice(0, 2), args.at(-1), code, updateOutcome, oldVersion, newVersion], [['plugin', 'update'], '--json', 0, 'updated', '0.3.9', '0.3.10']);
 });
+
+test('each sample of a result is the answer of the command that it is named after', () => {
+  const verbs = { update: 'update', enable: 'enable', install: 'install', refresh: 'marketplace update', remove: 'uninstall', updated: 'update' };
+  for (const [name, verb] of Object.entries(verbs)) assert.ok(real.results[name].args.join(' ').startsWith(`plugin ${verb} `), `${name}: ${real.results[name].args.join(' ')}`);
+});

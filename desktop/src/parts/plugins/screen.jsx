@@ -54,7 +54,6 @@ function Commands({ plugin, id }) {
         {turn && line(turn, t(plugin.state === 'on' ? 'plugins.turn.off' : 'plugins.turn.on'))}
         {[PRODUCT.plugin, FORMER.plugin].includes(plugin.name) && <Words>{t('plugins.turn.core')}</Words>}
         {update && line(update, t('plugins.update'))}
-        {(plugin.state === 'elsewhere' || plugin.foreign) && <Words quiet>{t('plugins.in-that-folder')}</Words>}
         {line(remove, t('plugins.remove'))}
       </Stack>
     </Disclosure>
@@ -85,6 +84,7 @@ function Ours({ plugin, index }) {
       {former && <Words quiet>{t('plugins.former')}</Words>}
       {!former && (newer ? <Message tone="info">{t('plugins.newer.known', { version: newer })}</Message> : <Words quiet>{t('plugins.newer.unknown')}</Words>)}
       <InstallHere plugin={plugin} index={index} />
+      {plugin.foreign && <Words quiet>{t('plugins.in-that-folder')}</Words>}
       <Commands plugin={plugin} id={`plugin-commands-${index}`} />
     </Frame>
   );
@@ -134,7 +134,7 @@ function Former({ plugins, current }) {
         <Stack key={`${plugin.name}@${plugin.marketplace}`} space="tight">
           <Words strong>{plugin.name}</Words>
           <Known plugin={plugin} />
-          {(plugin.state === 'elsewhere' || plugin.foreign) && <Words quiet>{t('plugins.in-that-folder')}</Words>}
+          {plugin.foreign && <Words quiet>{t('plugins.in-that-folder')}</Words>}
           <Command run={commandOf(stepsOf(plugin).remove)}><Run plugin={plugin} step={stepsOf(plugin).remove} id={`plugin-old-remove-${i}`} /></Command>
         </Stack>
       ))}

@@ -83,6 +83,12 @@ then has no reader. It holds nothing that the app had open: on Linux a program g
 Asking twice changes nothing. More than five times in a minute is refused, with `error.too-often`. A `claude` inside the open project is not
 started, unless the project is the home folder or above it.
 
+## Known limits of the commands
+
+`claude` is started without `SSH_AUTH_SOCK` and the proxy variables, so an update can fail for a marketplace that was added as
+`git@github.com:`, or behind a proxy. The page says that it failed and gives the command for a terminal. A marketplace of ours that is pinned
+to a tag is refused like one from elsewhere.
+
 ## Never seen for real
 
 On a Mac with Claude Code 2.1.358 the real list was read whole: 37 plugins, from marketplaces, folders and a claude.ai account. Not seen for real:

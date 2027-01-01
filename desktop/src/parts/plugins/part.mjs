@@ -24,8 +24,8 @@ export default definePart({
     /** Asks the computer's side to run one step: it shows the command and asks for a yes before anything. */
     runPlugin: ({ act, id = null, scope = null }) => kit.act('plugins.run', { project: kit.get().project?.path ?? null, act, id, scope }, ({ ran, results, notRun, outcome, found }) => {
       if (!ran) return;
-      kit.change({ plugins: found, pluginRun: { results, notRun } });
-      kit.say({ timeout: 'plugins.still-running', failed: 'plugins.not-ran', cancelled: 'plugins.stopped' }[outcome] ?? 'plugins.ran');
+      kit.change({ ...(found && { plugins: found }), pluginRun: { results, notRun } });
+      kit.say({ timeout: 'plugins.still-running', failed: 'plugins.not-ran', cancelled: 'plugins.stopped', 'part-done': 'plugins.part-done' }[outcome] ?? 'plugins.ran');
     }, 'plugins.running'),
   }),
 });

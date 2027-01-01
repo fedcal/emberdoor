@@ -157,3 +157,38 @@ test('of a plugin that is not ours the page says that a newer version is not kno
   // One for ours, one for each of the others.
   assert.equal([...page.matchAll(/Whether a newer version exists is not known\./g)].length, 3);
 });
+
+/** The page after a command, as the computer's side answered it. */
+async function drawRun(plugins, answer, language = 'en') {
+  const answers = { 'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'plugins.look': plugins, 'plugins.run': answer };
+  const ask = async (command) => ({ ok: true, data: answers[command] });
+  const session = createSession({ ask, parts: PARTS });
+  await session.start();
+  await session.show('plugins');
+  await session.runPlugin({ act: 'update-all' });
+  return { page: wordsOf(await drawing.draw(session, ask)), status: session.getState().status?.key };
+}
+const ran = (more) => ({ ran: true, results: [{ command: 'claude plugin update a --json', code: 0, reason: null, output: '' }], notRun: [], found: read([entry(CORE)]), ...more });
+
+test('the status says how the commands ended, and no end but a good one reads as done', async () => {
+  for (const [outcome, status] of [[undefined, 'plugins.ran'], ['failed', 'plugins.not-ran'], ['timeout', 'plugins.still-running'], ['cancelled', 'plugins.stopped'], ['part-done', 'plugins.part-done']]) {
+    assert.equal((await drawRun(read([entry(CORE)]), ran(outcome && { outcome }))).status, status, String(outcome));
+  }
+});
+
+test('what was run stays above "not known", and the commands that did not run are listed', async () => {
+  const late = await drawRun(read([entry(CORE)]), ran({ outcome: 'timeout', found: unknown('timeout') }));
+  assert.ok(late.page.indexOf('What was run') >= 0 && late.page.indexOf('What was run') < late.page.indexOf('Not known'), late.page);
+  const stopped = await drawRun(read([entry(CORE)]), ran({ outcome: 'failed', notRun: ['claude plugin update never-run --json'] }));
+  assert.match(stopped.page, /These commands did not run:\nclaude plugin update never-run --json/);
+});
+
+test('ours installed only for another folder: no command of this one, and the page says where to run them', async () => {
+  const foreign = read([entry(CORE, { scope: 'project', projectPath: '/elsewhere' })]);
+  const page = wordsOf(await draw(foreign));
+  assert.ok(page.includes('installed for another folder: run the command in that folder'), page);
+  const old = wordsOf(await draw(read([entry(`${FORMER.plugin}@${FORMER.marketplace}`, { scope: 'project', projectPath: '/elsewhere' })])));
+  assert.ok(old.includes('installed for another folder: run the command in that folder'), 'the earlier name too');
+  assert.ok(!page.includes(`plugin marketplace update ${PRODUCT.marketplace}`), 'nothing of it is asked for from here');
+  assert.equal(page.split(`claude plugin update ${CORE} --scope project`).length - 1, 1, 'only among those of another folder: the commands of the card are closed');
+});

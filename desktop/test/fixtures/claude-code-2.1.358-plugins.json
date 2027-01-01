@@ -649,18 +649,17 @@
    "args": [
     "plugin",
     "marketplace",
-    "list",
+    "update",
+    "emberdoor",
     "--json"
    ],
    "code": 0,
-   "answer": [
-    {
-     "name": "emberdoor",
-     "source": "github",
-     "repo": "fedcal/emberdoor",
-     "installLocation": "/tmp/home/.claude/plugins/marketplaces/emberdoor"
-    }
-   ]
+   "answer": {
+    "command": "marketplace-update",
+    "outcome": "ok",
+    "marketplace": "emberdoor",
+    "message": "Refreshing marketplace cache (timeout: 120s)\u2026\nCloning repository (timeout: 120s): https://github.com/fedcal/emberdoor.git\nReplacing the existing marketplace clone\u2026\nClone complete, validating marketplace\u2026\nSuccessfully updated marketplace: emberdoor"
+   }
   },
   "remove": {
    "args": [
