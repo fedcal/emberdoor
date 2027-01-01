@@ -1,6 +1,6 @@
 ---
 title: Contracts between agents
-description: "The twenty-eight versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
+description: "The twenty-nine versioned schemas agents hand each other, how a failure reaches its author, how to read a JSON-pointer error, why versions stay fixed."
 sidebar:
   order: 4
 last_reviewed: "2026-12-24"
@@ -39,11 +39,11 @@ the schema refuses it — with no human in the loop, because the rejection goes 
 agent that wrote it.
 
 Every artifact schema requires `schema` and `producedBy`; `pack.v2`, `pack.v3`, `pack.v4` and `pack.v6` describe a data file a plugin
-ships, so they require `schema` only. Every one of the twenty-eight sets
+ships, so they require `schema` only. Every one of the twenty-nine sets
 `additionalProperties: false`. An unexpected field is an error rather than a silently ignored one,
 so a typo in a property name is caught instead of dropped.
 
-## The twenty-eight contracts
+## The twenty-nine contracts
 
 They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 `<noun>.v<major>.schema.json`.
@@ -161,7 +161,7 @@ segment per level: `/<property>` for an object key, `/<index>` for an array posi
 | `#/probability: above maximum 1` | The `probability` field | A numeric bound |
 | `#/schema: must equal "finding.v1"` | The `schema` field | The artifact declares a different contract from the one it is being checked against |
 
-The validator covers the keyword subset the twenty-eight contracts use: `const`, `enum`, `type`, `required`,
+The validator covers the keyword subset the twenty-nine contracts use: `const`, `enum`, `type`, `required`,
 `properties`, `additionalProperties: false`, `minLength`/`maxLength`/`pattern`/`format`
 (`date`, `date-time`, `uri`), `minimum`/`maximum`, `minItems`/`maxItems`/`items`, and `$ref`
 resolved by filename within the same schema directory.

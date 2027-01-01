@@ -1,6 +1,6 @@
 ---
 title: Contract schemas
-description: The twenty-eight versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
+description: The twenty-nine versioned JSON Schemas agents use to hand work to each other, with required fields and a valid example for each.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -31,7 +31,7 @@ Validate anything at any time:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## The twenty-eight contracts
+## The twenty-nine contracts
 
 | Contract | Purpose | Typical producer |
 |---|---|---|

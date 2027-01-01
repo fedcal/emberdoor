@@ -42,7 +42,7 @@ Exit `0` when every catalogue is sound, `1` when an entry points at something th
 
 <!-- gen:task-coverage:start -->
 
-Output of `node scripts/task-coverage.mjs` (exit 0), generated from the catalogues in `plugins/*/references/tasks.json`:
+Output of `node scripts/task-coverage.mjs` (exit 1), generated from the catalogues in `plugins/*/references/tasks.json`:
 
 ```text
 Real-task coverage (ROADMAP §2.2)
@@ -83,6 +83,8 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-sustainability  2/2 covered (100%)  R 0/0 · H 2/2
   emberdoor-tax             no catalogue
   emberdoor-workflow        no catalogue
+
+A catalogue entry is broken. Fix the pointer; never delete a task to raise the ratio.
 ```
 
 <!-- gen:task-coverage:end -->

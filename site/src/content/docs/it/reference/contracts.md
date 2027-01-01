@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I ventotto schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I ventinove schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -31,7 +31,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I ventotto contratti
+## I ventinove contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|

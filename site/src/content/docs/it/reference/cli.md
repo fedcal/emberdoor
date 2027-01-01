@@ -256,7 +256,56 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 129 files, 22 entries)
+ FAIL  hook integrity: drift — a file the hooks run or read changed since its manifest was written
+         emberdoor-core/hooks/hooks.json: file sha256 differs from hooks/integrity.json
+         emberdoor-core/lib/emberdoor.mjs: file sha256 differs from hooks/integrity.json
+         emberdoor-core/lib/integrity.mjs: file sha256 differs from hooks/integrity.json
+         emberdoor-core/lib/strictest.mjs: file sha256 differs from hooks/integrity.json
+         emberdoor-core/hooks/announce-test-authorization.mjs: not in hooks/integrity.json
+         emberdoor-core/hooks/guard-test-authorization.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/change-gate.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/change-question.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/calendar.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/cidr.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/csv.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/index.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/ini.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/pbxproj.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/properties.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/result.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/sshd.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/text.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/xml.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/parse/yaml.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/read-whole.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/register-description.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/register-rows.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/register-values.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/registers.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/reserved-acts.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/run-lines.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/authorisation.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/authorization-decision.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/command-runs.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/contract.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/gate-status.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/gate-switch.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/governing.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/planned-test.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/program-words.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/programs.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/quoted-signs.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/shell-text.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/starters.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/targets.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/words.mjs: not in hooks/integrity.json
+         emberdoor-core/lib/test-authorization/zones.mjs: not in hooks/integrity.json
+         emberdoor-core/hooks/hooks.json entry PreSkillShellCommand#2.0: not in hooks/integrity.json
+         emberdoor-core/hooks/hooks.json entry PreSkillShellCommand#3.0: not in hooks/integrity.json
+         emberdoor-core/hooks/hooks.json entry PreToolUse#4.0: not in hooks/integrity.json
+         emberdoor-core/hooks/hooks.json entry PreToolUse#5.0: not in hooks/integrity.json
+         emberdoor-core/hooks/hooks.json entry SessionStart#1.0: not in hooks/integrity.json
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -277,8 +326,8 @@ $ emberdoor doctor
   ok   no rule files found (looked in /tmp/emberdoor-docs/home/.claude/rules, /home/me/project/.claude/rules)
   ok   no other installed skill, command or agent has the name of an Emberdoor one (built-in commands are not compared)
 
-All checks passed.
-[exit 0]
+1 check(s) failed.
+[exit 1]
 ```
 <!-- /gen:doctor -->
 
@@ -1053,7 +1102,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, pack.v4, pack.v6, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, pack.v2, pack.v3, pack.v4, pack.v6, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, tenant.v1, test-authorization.v1, tracker-item.v1
 [exit 2]
 
 $ emberdoor validate strike.v1
