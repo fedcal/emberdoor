@@ -37,7 +37,7 @@ jobs:
       # The point is to learn which system breaks, not to stop at the first.
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        os: [macos-latest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -67,6 +67,75 @@ jobs:
         run: node scripts/check-package.mjs
       - name: Use the built app, screen by screen
         run: node scripts/prove.mjs
+
+  # In one job Windows took 45 minutes (run 53193645337): unit tests 12, end-to-end 28, package and its checks 4. So it
+  # is cut into parts that run side by side. test/unit/e2e-parts.test.mjs holds that every end-to-end file is in one.
+  windows:
+    name: Windows, ${{ matrix.part }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [unit, e2e-a, e2e-b, package]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Install the locked dependencies without running their install scripts
+        run: npm ci --ignore-scripts
+      - name: Licences match the recorded list, and nothing ships as a runtime dependency (builds the window to know what is inside)
+        if: matrix.part == 'unit'
+        run: npm run licences
+      - name: No dependency with a known vulnerability of high severity
+        if: matrix.part == 'unit'
+        run: npm run vulnerabilities
+      - name: Unit tests, with a coverage threshold for the core and the services
+        if: matrix.part == 'unit'
+        run: npm run test:coverage
+      - name: Unit tests in each other state of the switches, so that what the preview leaves out is checked too
+        if: matrix.part == 'unit'
+        run: npm run test:switches -- --others
+      - name: Fetch the Electron binary (checked against the checksums in the locked package)
+        if: matrix.part != 'unit'
+        run: node node_modules/electron/install.js
+      - name: End-to-end tests, the part with the window and the name
+        if: matrix.part == 'e2e-a'
+        run: npm run -s data && npm run -s window && node scripts/e2e-part.mjs a
+      - name: End-to-end tests, every other file
+        if: matrix.part == 'e2e-b'
+        run: npm run -s data && npm run -s window && node scripts/e2e-part.mjs b
+      - name: Build the unsigned package and set its fuses
+        if: matrix.part == 'package'
+        run: npm run package
+      - name: Start the packaged app and check its hardening, size and start-up time
+        if: matrix.part == 'package'
+        run: node scripts/check-package.mjs
+      - name: Use the built app, screen by screen
+        if: matrix.part == 'package'
+        run: node scripts/prove.mjs
+
+  # The one result for Windows, under the name that the single job had.
+  windows-result:
+    name: Build and test, unsigned (windows-latest)
+    needs: windows
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part of Windows passed
+        env:
+          RESULT: ${{ needs.windows.result }}
+        run: test "$RESULT" = success
 
   linux:
     # Ubuntu 24.04 restricts unprivileged user namespaces, so Chromium falls back to its setuid helper. The
