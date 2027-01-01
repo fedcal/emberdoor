@@ -11,7 +11,7 @@ import { chooseInstall, isElsewhere, stateOf } from './plugin-state.mjs';
 import { compareVersions, isVersion } from './update/version.mjs';
 
 /** What stands in place of a marketplace for a plugin that was not installed from one. */
-const NO_MARKETPLACE = Object.freeze({ inline: 'session', 'skills-dir': 'skills', synced: 'account' });
+const NO_MARKETPLACE = Object.freeze({ inline: 'session', 'skills-dir': 'skills', synced: 'account', builtin: 'builtin' });
 /** The scopes that a command can name. */
 const SCOPES = ['user', 'project', 'local'];
 const IN_PROJECT = ['project', 'local'];

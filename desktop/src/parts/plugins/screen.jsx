@@ -29,9 +29,11 @@ function LookAgain() {
 /** On or off, the version, and where it comes from: the same for every plugin. */
 function Known({ plugin: { state, version, origin, marketplace, broken, alike } }) {
   const { t } = useInterface();
+  // One that is built into Claude Code has no version of its own: nothing is missing.
+  const plain = origin === 'builtin';
   return (
     <>
-      <Row><Badge tone={TONE[state]}>{t(`plugins.state.${state}`)}</Badge><Words>{version ? t('plugins.version', { version }) : t('plugins.version.unknown')}</Words></Row>
+      <Row><Badge tone={TONE[state]}>{t(`plugins.state.${state}`)}</Badge>{!plain && <Words>{version ? t('plugins.version', { version }) : t('plugins.version.unknown')}</Words>}</Row>
       <Words quiet>{t(`plugins.from.${origin}`, { marketplace })}</Words>
       {alike && <Message tone="warning">{t('plugins.alike')}</Message>}
       {broken && <Message tone="warning">{t('plugins.broken')}</Message>}
@@ -186,7 +188,7 @@ function OurSection({ plugins }) {
 
 function OtherSection({ plugins }) {
   const { t } = useInterface();
-  const line = (plugin, i) => ({ key: i, data: { other: plugin.name, state: plugin.state }, content: <><Words strong>{plugin.name}</Words><Known plugin={plugin} /><Words quiet>{t('plugins.newer.unknown')}</Words></> });
+  const line = (plugin, i) => ({ key: i, data: { other: plugin.name, state: plugin.state }, content: <><Words strong>{plugin.name}</Words><Known plugin={plugin} />{plugin.origin !== 'builtin' && <Words quiet>{t('plugins.newer.unknown')}</Words>}</> });
   return (
     <Section id="plugins-others" title={t('plugins.others', { count: plugins.length })}>
       {plugins.length > 0 ? <List kind="lines" items={plugins.map(line)} /> : <Words>{t('plugins.others.none')}</Words>}

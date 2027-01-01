@@ -74,5 +74,5 @@ test('a plugin of which it is not known is never connected, whatever its checks 
 test('no command to switch is offered when it is not known which way', async () => {
   const [seen] = (await computer([entry(missing)]).plugins.read({ folder: '/project' })).plugins;
   const { turn, remove } = stepsOf(seen);
-  assert.deepEqual([turn, commandOf(remove)], [undefined, `claude plugin uninstall ${PRODUCT.plugin}@${PRODUCT.marketplace} --scope user`]);
+  assert.deepEqual([turn, commandOf(remove)], [undefined, `claude plugin uninstall ${PRODUCT.plugin}@${PRODUCT.marketplace} --scope user --keep-data`]);
 });

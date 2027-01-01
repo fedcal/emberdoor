@@ -124,10 +124,10 @@ test('commands to copy are made for ours alone, and name the place that was foun
     const { turn, remove } = stepsOf(plugins.find(({ name, marketplace }) => `${name}@${marketplace}` === id));
     return remove ? { turn: turn && commandOf(turn), remove: commandOf(remove) } : null;
   };
-  assert.deepEqual(of(core), { turn: `claude plugin disable ${core} --scope user`, remove: `claude plugin uninstall ${core} --scope user` });
-  assert.deepEqual(of(ops), { turn: `claude plugin enable ${ops} --scope project`, remove: `claude plugin uninstall ${ops} --scope project` });
+  assert.deepEqual(of(core), { turn: `claude plugin disable ${core} --scope user`, remove: `claude plugin uninstall ${core} --scope user --keep-data` });
+  assert.deepEqual(of(ops), { turn: `claude plugin enable ${ops} --scope project`, remove: `claude plugin uninstall ${ops} --scope project --keep-data` });
   for (const id of ['a@m', `${PRODUCT.plugin}@somebody-else`]) assert.equal(of(id), null, id);
-  assert.deepEqual(of(mine('dev')), { turn: undefined, remove: `claude plugin uninstall ${mine('dev')} --scope project` }, 'run in the folder it is installed for');
+  assert.deepEqual(of(mine('dev')), { turn: undefined, remove: `claude plugin uninstall ${mine('dev')} --scope project --keep-data` }, 'run in the folder it is installed for');
   assert.deepEqual(updateCommands(read([entry('a@m')]).plugins), []);
   assert.deepEqual(installCommands(), [`claude plugin marketplace add ${PRODUCT.source.replace('https://github.com/', '')}`, `claude plugin install ${core}`]);
 });

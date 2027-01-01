@@ -91,7 +91,7 @@ test('the earlier name is read only as something found, with how to change it', 
     const update = `claude plugin marketplace update ${FORMER.marketplace}`;
     assert.ok(page.includes(update));
     assert.ok(!page.includes(`plugin update ${FORMER.plugin}`), 'it goes away with the update of its marketplace');
-    const remove = `claude plugin uninstall ${FORMER.plugin}@${FORMER.marketplace} --scope user`;
+    const remove = `claude plugin uninstall ${FORMER.plugin}@${FORMER.marketplace} --scope user --keep-data`;
     assert.ok(page.includes(remove), 'and how to take it away is said');
     const rest = [update, remove, FORMER.plugin, `“${FORMER.marketplace}”`, `«${FORMER.marketplace}»`].reduce((text, one) => text.replaceAll(one, ''), page);
     assert.doesNotMatch(rest, new RegExp(FORMER.name, 'i'));

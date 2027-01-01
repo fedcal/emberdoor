@@ -30,8 +30,8 @@ const IN_PROJECT = ['project', 'local'];
 async function plan(plugins, request, folder, reading) {
   const found = await reading({ folder });
   const asked = found.state === 'read' ? stepsFor(request, found) : [];
-  const keep = asked.some(({ act }) => act === 'remove') && await plugins.keepsData({ folder });
-  const steps = asked.map((step) => (keep && step.act === 'remove' ? { ...step, keep } : step));
+  const keeps = asked.some(({ act }) => act === 'remove') && await plugins.keepsData({ folder });
+  const steps = asked.map((step) => (step.act === 'remove' ? { ...step, keep: keeps } : step));
   if (steps.length === 0) return { steps, refused: 'plugin-step' };
   // Taking a plugin away brings no code, whatever its marketplace is now.
   const bringing = steps.filter(({ act }) => act !== 'remove');

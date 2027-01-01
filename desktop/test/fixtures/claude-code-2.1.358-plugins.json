@@ -1,5 +1,5 @@
 {
- "note": "Real outputs of Claude Code 2.1.358 with the public marketplace fedcal/emberdoor (0.3.10), in a throw-away Linux container with an invented home and no credentials, on 2027-01-02.",
+ "note": "Real outputs of Claude Code 2.1.358 with the public marketplace fedcal/emberdoor (0.3.10), in a throw-away Linux container with an invented home and no credentials, on 2027-01-02. \"updated\" comes from a second run: the clone of the marketplace was first set back to the tag v0.3.9.",
  "marketplaces": [
   {
    "name": "emberdoor",
@@ -681,6 +681,28 @@
     "scope": "local",
     "keptData": true,
     "message": "Successfully uninstalled plugin: emberdoor-core (scope: local)"
+   }
+  },
+  "updated": {
+   "args": [
+    "plugin",
+    "update",
+    "emberdoor-core@emberdoor",
+    "--scope",
+    "project",
+    "--json"
+   ],
+   "code": 0,
+   "answer": {
+    "command": "update",
+    "outcome": "ok",
+    "plugin": "emberdoor-core@emberdoor",
+    "pluginId": "emberdoor-core@emberdoor",
+    "scope": "project",
+    "message": "Plugin \"emberdoor-core\" updated from 0.3.9 to 0.3.10 for scope project (/work/one). Restart to apply changes.",
+    "updateOutcome": "updated",
+    "oldVersion": "0.3.9",
+    "newVersion": "0.3.10"
    }
   }
  }

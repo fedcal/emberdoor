@@ -27,3 +27,14 @@ test('the real help offers to keep the data, and a removal with it says that the
   assert.match(real.uninstallHelp ?? '', /--keep-data/);
   assert.equal(real.results.remove.answer.keptData, true);
 });
+
+test('a plugin built into Claude Code is one of the others, with no version and no marketplace to speak of', () => {
+  const { list } = real.lists.oneProjectOn;
+  const builtin = readPlugins(list, () => false).plugins.filter(({ origin }) => origin === 'builtin');
+  assert.ok(builtin.length > 0 && builtin.every(({ ours, version, marketplace }) => !ours && version === null && marketplace === null));
+});
+
+test('a real update from an older version is the command that the app gives, and it ends with the newer one', () => {
+  const { args, code, answer: { updateOutcome, oldVersion, newVersion } } = real.results.updated;
+  assert.deepEqual([args.slice(0, 2), args.at(-1), code, updateOutcome, oldVersion, newVersion], [['plugin', 'update'], '--json', 0, 'updated', '0.3.9', '0.3.10']);
+});

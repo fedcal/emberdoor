@@ -35,7 +35,8 @@ export function stepsOf(plugin) {
     ...(state === 'elsewhere' && !former && { install: installHere(id) }),
     ...(turn && { turn: step(turn) }),
     ...(!former && origin === 'marketplace' && { update: step('update') }),
-    remove: step('remove'),
+    // The data that a plugin saved stay: the same for the button and for what is copied.
+    remove: step('remove', { keep: true }),
   };
 }
 
