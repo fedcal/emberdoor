@@ -7,8 +7,60 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+## [0.4.1] — 2027-01-01
+
+Version 0.4.0 was prepared and not published; what it held is part of this release.
+
 ### Added
 
+- **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
+  account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
+  what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
+- **Sales checks (M24, M129).** `emberdoor-sales` now checks the pipeline, hands a won deal to an invoice intent,
+  backtests the forecast, and checks discounts, proposal amounts, price versions, willingness to pay, questionnaire
+  answers and monetisation options. The forecast needs
+  `sales.forecast.backtestCategory`, and an amount that reads two ways needs `--decimal`.
+- **Marketing checks (M25, M26, M128).** `emberdoor-marketing` now checks campaign links, segments and their consent
+  basis, the calendar with the dated channel limits, asset use, the plan, the brand kit, the content inventory, public
+  replies, listening counts, partners, conversions, the data map, lifecycle messages, contacts, paid search, the
+  campaign report, the tracking plan and the built site.
+- A research note on how the social platforms ask a paid partnership to be disclosed, and a constraint fact on the
+  HubSpot connector (`fact-0240`).
+- **Tax packs and invoice rules (M19 to M22).** `emberdoor-accounting` has `pack.v2` tax packs for the EU, Italy, the
+  United Kingdom and the United States. `check-invoice-rules.mjs` compares planned invoices with Article 226 of the EU
+  VAT Directive, and no rate ships: a row without one is not a pass. The new register `tax-rates` holds the rates you
+  copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
+  `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
+  `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
+  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian commercialista read the four lists on 31 December 2026; corrections made after that reading were not reread.
+  A new page in both languages, "Prepare invoices and tax facts".
+- **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
+  the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement
+  template, and checks the rules of a grant call, timesheets and claimed costs. `emberdoor-accounting` also checks the
+  steps of a close, a draft of the statements against the trial balance, and that accounting choices point to a paragraph.
+- **Cross-border facts (M123).** `emberdoor-tax` adds `crossborder-facts-check.mjs`, which lists the open questions about
+  each other country.
+- **Outcome eval.** `--execute` now needs `--max-usd-per-run` and `--max-usd-total`, every started session counts against
+  the ceiling, and the harness gives its children an allowlisted environment. Every run record carries `armSpecHash` and
+  `harnessHash`.
+- **Posts and videos (M181, M183).** A video that a model made must say so in the first scene and in the description, in
+  an English or Italian wording from a fixed list. A missing AI label is shown with a sentence quoted from the platform's
+  page and the day it was read. LinkedIn picture limits are dated data.
+- CI makes one real `ffmpeg` run and times the hooks that `bench hooks` measures on every leg; the release attaches the
+  timings. Every built site page is checked for the line that says who created the project.
+- **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
+  release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
+  `rollback` field takes a closed list of values. The workflows have not run on GitHub.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python` in
+  `emberdoor-dev`, run by `emberdoor stacks check`, and the agent `react-next-engineer`. Each pack reads files and
+  starts nothing; what cannot be told exits 2. Go reads the `toolchain` line and the report of `govulncheck` with the
+  exit code of its run; Python the build table, the version cap, unpinned requirements, possible unsafe loads and how
+  the package is published; .NET nullable, the NuGet audit settings and the last restore. React and Next.js reads
+  secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is done, image and Server Action settings
+  and a dated list of advisories; a check that reads code by its text is never a pass.
+- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
+  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
+  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
 - **The agent office (M66).** `emberdoor-office` opens as a page on this computer, with gates, tokens, memory, replay and
   what is installed, and `/office-pane` draws the session beside the chat. It only reads, and proves nothing about the
   work. Mockups of a design record are shown side by side. `emberdoor notify` says when an agent asked you and went
@@ -51,7 +103,18 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Changed
 
-- **A finding now gives exit code 1 in every check, also when something else could not be measured.** Until 0.4.0 many
+- The README and the home page say which gates are on by default and refuse, that others only ask, and that how many
+  violations they stop in a real session has not been measured; contract validation is no longer listed as a gate.
+- **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
+  it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
+  not read and that the check is ours. For the exact words, use your own copy.
+- **Security is no longer offered as a reason to choose Emberdoor.** Its shell rules stopped 30 of 50 disguised
+  destructive commands (60%), under the 70% fixed before the run (D169).
+- For contributors: `release-tags --check` fails when a released section of this file differs from the one at its tag,
+  and exits 2 when the tag cannot be read.
+- **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
+- **A finding now gives exit code 1 in every check, also when something else could not be measured.** Before this release many
   checks answered 2 in that case, and some answered 1. Now 1 means "at least one finding", 2 means "nothing was found for
   sure, and something was not measured", and 0 means "everything was measured and nothing was found". What was not measured
   is still printed. A finding that only follows from a file nobody could read, such as a missing signature beside a
@@ -59,11 +122,10 @@ lockstep: one release number, one tag `vX.Y.Z`.
   1 and 2 differently, read this list.** With a finding and something not measured, these go from 2 to 1:
   - the `emberdoor` commands `register check`, `notice check`, `decisions`, `signoff check`, `records check`,
     `records anchor`, `eol check` and `stacks check`;
-  - accounting: `check-close`, `check-invoice-intents`, `check-journal`, `seal-journal`, and the checks new in 0.4.0;
+  - accounting: `check-close`, `check-invoice-intents`, `check-journal`, `seal-journal`;
   - business: `fleet-lint`, `review-due`. Deals: `index-data-room`. Infra: `check-host`. People: `check-names`;
-  - dev: `node-typescript/check.mjs` and the checks of the other stack packs;
-  - economics: `cash-forecast-check`, and the ledger, grant and timesheet checks new in 0.4.0. Tax:
-    `crossborder-facts-check`. Mobile: every check;
+  - dev: `node-typescript/check.mjs`;
+  - economics: `cash-forecast-check`;
   - research: `doc-consistency`, `report-survey`. Sales: `check-price-floor`. Standards:
     `find-old-editions`. Support: `experience-metrics`;
   - security: `check-incident`, `check-ir-runbook`, `check-test-authorisation`, `triage-vulnerabilities`.
@@ -73,6 +135,19 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
+  swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
+- The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
+  check exit 1, not 2, when a fault and something not measured come together.
+- A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
+  own results. This was possible in `check-price-floor.mjs` and `check-catalogue.mjs` (sales), `check-post.mjs`,
+  `check-image-set.mjs`, `check-video.mjs` and `check-subtitles.mjs` (marketing), `experience-metrics.mjs` (support) and
+  `report-survey.mjs` (research). Such characters, and letters that show as an empty space, are now written out, as `\n`,
+  `\u{1b}` or `\u{3164}`. What the checks found and their exit codes were right, so look only at the printed text.
+- `check-subtitles.mjs` and `check-video.mjs` say how many words differ from the approved script, and list them all in
+  several lines when they do not fit in one.
+- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
+  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
 - **`emberdoor notice check` finds more ways to state a tax amount or a deduction** (#442). "You owe 1200 EUR of VAT",
   "Tax due: 1200 EUR" and "You can deduct the car" ended with 0 findings. It now finds these wordings and common variants,
   in English only. It does not see a table cell, other wordings, or whom a quotation belongs to. A document that passed
@@ -126,89 +201,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
   accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed. A scan
   baseline whose `created` is not written YYYY-MM-DD now says that its age is not known.
   Thanks to [@Yheo-Nr1](https://github.com/Yheo-Nr1), who proposed a fix for it (#438).
-
-## [0.4.0] — 2026-12-31
-
-### Added
-
-- **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
-  account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
-  what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
-- **Sales checks (M24, M129).** `emberdoor-sales` now checks the pipeline, hands a won deal to an invoice intent,
-  backtests the forecast, and checks discounts, proposal amounts, price versions, willingness to pay, questionnaire
-  answers and monetisation options. The forecast needs
-  `sales.forecast.backtestCategory`, and an amount that reads two ways needs `--decimal`.
-- **Marketing checks (M25, M26, M128).** `emberdoor-marketing` now checks campaign links, segments and their consent
-  basis, the calendar with the dated channel limits, asset use, the plan, the brand kit, the content inventory, public
-  replies, listening counts, partners, conversions, the data map, lifecycle messages, contacts, paid search, the
-  campaign report, the tracking plan and the built site.
-- A research note on how the social platforms ask a paid partnership to be disclosed, and a constraint fact on the
-  HubSpot connector (`fact-0240`).
-- **Tax packs and invoice rules (M19 to M22).** `emberdoor-accounting` has `pack.v2` tax packs for the EU, Italy, the
-  United Kingdom and the United States. `check-invoice-rules.mjs` compares planned invoices with Article 226 of the EU
-  VAT Directive, and no rate ships: a row without one is not a pass. The new register `tax-rates` holds the rates you
-  copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
-  `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
-  `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
-  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian commercialista read the four lists on 31 December 2026; corrections made after that reading were not reread.
-  A new page in both languages, "Prepare invoices and tax facts".
-- **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
-  the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement
-  template, and checks the rules of a grant call, timesheets and claimed costs. `emberdoor-accounting` also checks the
-  steps of a close, a draft of the statements against the trial balance, and that accounting choices point to a paragraph.
-- **Cross-border facts (M123).** `emberdoor-tax` adds `crossborder-facts-check.mjs`, which lists the open questions about
-  each other country.
-- **Outcome eval.** `--execute` now needs `--max-usd-per-run` and `--max-usd-total`, every started session counts against
-  the ceiling, and the harness gives its children an allowlisted environment. Every run record carries `armSpecHash` and
-  `harnessHash`.
-- **Posts and videos (M181, M183).** A video that a model made must say so in the first scene and in the description, in
-  an English or Italian wording from a fixed list. A missing AI label is shown with a sentence quoted from the platform's
-  page and the day it was read. LinkedIn picture limits are dated data.
-- CI makes one real `ffmpeg` run and times the hooks that `bench hooks` measures on every leg; the release attaches the
-  timings. Every built site page is checked for the line that says who created the project.
-- **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
-  release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
-  `rollback` field takes a closed list of values. The workflows have not run on GitHub.
-- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python` in
-  `emberdoor-dev`, run by `emberdoor stacks check`, and the agent `react-next-engineer`. Each pack reads files and
-  starts nothing; what cannot be told exits 2. Go reads the `toolchain` line and the report of `govulncheck` with the
-  exit code of its run; Python the build table, the version cap, unpinned requirements, possible unsafe loads and how
-  the package is published; .NET nullable, the NuGet audit settings and the last restore. React and Next.js reads
-  secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is done, image and Server Action settings
-  and a dated list of advisories; a check that reads code by its text is never a pass.
-- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
-  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
-  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
-
-### Changed
-
-- The README and the home page say which gates are on by default and refuse, that others only ask, and that how many
-  violations they stop in a real session has not been measured; contract validation is no longer listed as a gate.
-- **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
-  it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
-  control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
-  not read and that the check is ours. For the exact words, use your own copy.
-- **Security is no longer offered as a reason to choose Emberdoor.** Its shell rules stopped 30 of 50 disguised
-  destructive commands (60%), under the 70% fixed before the run (D169).
-- For contributors: `release-tags --check` fails when a released section of this file differs from the one at its tag,
-  and exits 2 when the tag cannot be read.
-- **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
-
-### Fixed
-
-- For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
-  swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
-- The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
-  check exit 1, not 2, when a fault and something not measured come together.
-- A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
-  own results. This was possible in `check-price-floor.mjs` and `check-catalogue.mjs` (sales), `check-post.mjs`,
-  `check-image-set.mjs`, `check-video.mjs` and `check-subtitles.mjs` (marketing), `experience-metrics.mjs` (support) and
-  `report-survey.mjs` (research). Such characters, and letters that show as an empty space, are now written out, as `\n`,
-  `\u{1b}` or `\u{3164}`. What the checks found and their exit codes were right, so look only at the printed text.
-- `check-subtitles.mjs` and `check-video.mjs` say how many words differ from the approved script, and list them all in
-  several lines when they do not fit in one.
-- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
-  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
 
 ### Security
 

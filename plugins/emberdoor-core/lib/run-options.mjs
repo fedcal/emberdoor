@@ -206,6 +206,8 @@ export function optionCommands(command) {
 
 /** Honest calls stay far below: past it the text is made to cost time, and the gate says so by failing. */
 const MOST_TEXT = 40;
+/** What the readers of one text take beside its letters: thousands of short inner texts cost this, and not their length. */
+const TEXT_STEPS = 200;
 
 function withoutOtherPrograms(text) {
   if (!text.includes('<<')) return text;
@@ -228,6 +230,7 @@ export function everyCommand(command, { pwsh = false, quotedOnly = false } = {})
   for (const found of started) all.add(found);
   let budget = MOST_TEXT * command.length + 100_000;
   for (const text of all) {
+    step(TEXT_STEPS);
     budget -= text.length;
     if (budget < 0) refuseTooLarge();
     const read = shell.get(text) ?? text;

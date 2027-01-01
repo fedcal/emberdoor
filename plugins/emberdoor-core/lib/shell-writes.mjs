@@ -67,7 +67,7 @@ import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
 import { secondFolder } from './state-folder-rules.mjs';
-import { filledIn, once, orEmpty, shapesOf, surelyKnown, valuesOf, withValues } from './shell-values.mjs';
+import { filledIn, once, orEmpty, saysNothing, shapesOf, surelyKnown, valuesOf, withValues } from './shell-values.mjs';
 import { heldTarget, withUnknown } from './held-names.mjs';
 import { stateFiles, walkedCommands } from './walked-files.mjs';
 import { canEndAsStateFile, endsAsStateFile, folderView, possibleStateFiles, withOutputs } from './state-names.mjs';
@@ -312,14 +312,37 @@ function readSegment(ws, seg, { meta, bodies, dialect, state }) {
 
 /* ------------------------------------------------------------------ one command */
 
+/** The words of `cmd` in one reading of its quotes, with the heredoc bodies apart. Nobody changes what it returns. */
+function wordsOf(cmd, reading) {
+  const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
+  const { segments, meta } = tokenize(text, reading);
+  return { bodies, segments, meta };
+}
+
+/** What the walk of a text takes beside its letters: the maps of its values. Most inner texts are short, so this is most of their work. */
+const WALK_STEPS = 300;
+/**
+ * Was this text walked in the same circumstances? What it adds is then there already. `folders` and the reading of the
+ * quotes change nothing in a text without a backslash, to which no value and no home folder adds one.
+ */
+function walkedBefore(cmd, cwd, dialect, depth, out, { dqEscapes }, values, given, pwsh) {
+  const nothing = !given.size && saysNothing(values);
+  const plain = nothing && !out.home && dialect === 'bash' && !cmd.includes('\\');
+  const key = JSON.stringify([cmd, cwd, dialect, depth, pwsh, out.home, out.placed, out.unsure.size, ...(nothing ? [] : [out.idOf(values), out.idOf(given)]), ...(plain ? [] : [dqEscapes, out.folders])]);
+  if (out.walks.has(key)) return true;
+  out.walks.add(key);
+  return false;
+}
+
 /**
  * Walk `cmd` and append to `out.groups` one group per pipeline: the file targets of its stages
  * and the inline content they are fed. A redirection with no command (`{ …; } > f`, `( … ) > f`)
  * is fed everything the command has produced so far.
  */
 function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), given = new Map(), pwsh = dialect === 'powershell' && depth === 0) {
-  const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
-  const { segments: typed, meta } = tokenize(text, reading);
+  if (walkedBefore(cmd, cwd, dialect, depth, out, reading, values, given, pwsh)) return;
+  step(WALK_STEPS);
+  const { bodies, segments: typed, meta } = out.wordsOf[reading.dqEscapes ? 'escapes' : 'plain'](cmd);
   const segments = out.home ? typed.map((ws) => ws.map((w) => (/PWD/.test(w) ? w : placedWord(w, out.home, null)))) : typed;
   // Judged twice for its quotes, a text has words in the reading that is not its shell's that nobody typed.
   const exact = pwsh ? !reading.dqEscapes : reading.dqEscapes || quoteReadings(cmd).length === 1;
@@ -380,7 +403,7 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
     }
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else for (const read of new Set([script, ...hiddenCommands(script, dialect === 'powershell')])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined);
+      else for (const read of new Set([script, ...out.hiddenIn[dialect](script)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined);
     }
   });
 }
@@ -604,6 +627,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     found.overflow ||= Boolean(named?.overflow);
     return named?.files ?? [];
   });
+  let ids = 0;
   const found = {
     groups: [], created: [], made: [], notKnown: [], open: [], scripts: [], overflow: false, unplain: false, unsure: new Set(),
     here: !SETS_HERE.test(typed), // `$PWD` is the folder that the command is in
@@ -612,10 +636,15 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
     known: knownFolders([cwd, policy.root, stateRoot, os.tmpdir(), os.homedir()]),
     files: stateFiles([...policy.chain, stateRoot]),
     where: (word, from) => foldersOf(JSON.stringify([word, from])),
+    walks: new Set(),
+    idOf: once(() => ids += 1),
+    // An inner text comes back in each pass below, up to twelve times on Windows, and says the same each time.
+    wordsOf: { plain: once((text) => wordsOf(text, { dqEscapes: false })), escapes: once((text) => wordsOf(text, { dqEscapes: true })) },
+    hiddenIn: { bash: once((text) => hiddenCommands(text, false)), powershell: once((text) => hiddenCommands(text, true)) },
   };
   const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
   const values = valuesOf(whole.segments, whole.meta);
-  for (const text of new Set([...readings, ...readings.flatMap((r) => hiddenCommands(r, pwsh))])) for (const reading of quoteReadings(text)) {
+  for (const text of new Set([...readings, ...readings.flatMap(found.hiddenIn[dialect])])) for (const reading of quoteReadings(text)) {
     const home = NAMES_HOME.test(text) && !SETS_HOME.test(typed) ? homeFolder() : null;
     for (const as of folderReadings(text)) for (const at of home ? [null, home] : [null]) {
       Object.assign(found, { folders: as, home: at, placed: at === home });

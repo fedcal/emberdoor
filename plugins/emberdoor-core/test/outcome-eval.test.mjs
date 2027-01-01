@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 // Built from parts: plugins/ never names the comparison plugin.
 const SP = "super" + "powers";
 
-import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey, runFileText, runCampaign } from '../../../evals/outcome/run.mjs';
+import { loadDataset, suiteHash, selfCheck, gradeRun, runEval, describePlan, analyse, preflight, args, costLine, DATASET, resumeConflicts, writeRunFile, runKey, runFileText, runCampaign, takeLock } from '../../../evals/outcome/run.mjs';
 import {
   ROOT, materialise, readTree, overlayTree, fixtureTree, hiddenTree, solutionTree, gitFacts, parseStreamJson,
   claudeFlags, armSpec, cleanEnv, childEnv, claudeEnv, scratchDir, writeTree, ALLOWED_TOOLS, armSetup, harnessHash, authInFreshConfig,
@@ -395,6 +395,55 @@ describe('outcome harness: sessions and arms', () => {
           execFile(process.execPath, ['--input-type=module', '-e', script, o.lockFile, at], { timeout: 20000 }, (e, stdout) => (e ? fail(e) : done(stdout)));
         })));
         assert.equal(outs.filter((x) => x === 'took').length, 1, `round ${round}: ${JSON.stringify(outs)}`);
+      }
+    });
+
+    // On Windows a file that another process is deleting answers EPERM until the deletion is over.
+    const refusing = async (call, name, times, act, during = () => {}) => {
+      const real = fs[call];
+      let left = times;
+      let refused = 0;
+      fs[call] = (...given) => {
+        if (left === 0 || path.basename(String(given[0])) !== name) return real(...given);
+        left -= 1;
+        refused += 1;
+        during();
+        throw Object.assign(new Error(`EPERM: operation not permitted, open '${given[0]}'`), { code: 'EPERM' });
+      };
+      try { return { got: await act(), refused }; } finally { fs[call] = real; }
+    };
+    const LOCK_CALLS = [['readFileSync', 'lock'], ['writeFileSync', 'lock'], ['writeFileSync', 'lock.takeover']];
+
+    test('a lock file that another process is deleting is asked for again, and a live owner keeps it', async () => {
+      for (const [call, name] of LOCK_CALLS) {
+        const o = setup();
+        fs.writeFileSync(o.lockFile, '999999999');
+        const { got, refused } = await refusing(call, name, 3, () => takeLock(o.lockFile));
+        assert.equal(refused, 3, `${call} ${name}`);
+        assert.equal(typeof got, 'function', `${call} ${name}`);
+        assert.equal(fs.readFileSync(o.lockFile, 'utf8'), String(process.pid));
+        got();
+        assert.deepEqual(fs.readdirSync(path.dirname(o.lockFile)), []);
+
+        // Meanwhile another process has taken the lock over.
+        fs.writeFileSync(o.lockFile, '999999999');
+        fs.writeFileSync(o.out, String(process.ppid));
+        const other = await refusing(call, name, 3, () => takeLock(o.lockFile), () => fs.copyFileSync(o.out, o.lockFile));
+        assert.equal(other.got, null, `${call} ${name}`);
+        assert.equal(fs.readFileSync(o.lockFile, 'utf8'), String(process.ppid));
+      }
+    });
+
+    test('a lock file that stays closed ends in a refusal, and is not taken over', async () => {
+      for (const [call, name] of LOCK_CALLS) {
+        const o = setup();
+        const said = [];
+        fs.writeFileSync(o.lockFile, '999999999');
+        const { got } = await refusing(call, name, Infinity, () => runCampaign({ ...o, log: (line) => said.push(line), runner: async () => assert.fail('started') }));
+        assert.equal(got, 2, `${call} ${name}`);
+        assert.match(said.join('\n'), /^Refusing to start: .*lock.*EPERM/);
+        assert.equal(fs.readFileSync(o.lockFile, 'utf8'), '999999999');
+        assert.deepEqual(fs.readdirSync(path.dirname(o.lockFile)), ['lock']);
       }
     });
 
