@@ -15,6 +15,20 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+### Changed
+
+- **`emberdoor doctor` tells a new project from a broken one.** In a project that was never set up it printed three
+  failures and exited `1`. It now prints one line, `this project is not set up for Emberdoor yet`, as could-not-measure,
+  and exits `2`. **A script that tests for exit `1` to find a project without Emberdoor has to test for `2`**; one that
+  tests for "not `0`" needs no change. A project that was set up and lost its `config.json` still exits `1`.
+
+### Fixed
+
+- `emberdoor doctor` no longer tells people to run `emberdoor init`, a command that does not exist in a terminal. It gives
+  `/emberdoor-core:emberdoor-init` for Claude Code, and the full `node … init` command for a terminal.
+- A missing project folder is no longer reported as `FAIL project state directory exists`, and the passed `node` check
+  no longer ends with how to recover from a failure.
+
 ## [0.4.1] — 2027-01-02
 
 Version 0.4.0 was prepared and not published; what it held is part of this release.

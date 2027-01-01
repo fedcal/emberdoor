@@ -331,7 +331,7 @@ un messaggio per ogni errore. Il valore di prova è quello che il generatore ha 
 <!-- gen:messages -->
 | Situazione | Messaggio esatto |
 |---|---|
-| `.emberdoor/config.json` non esiste | `config.json missing — running on built-in defaults; run `emberdoor init`` |
+| `.emberdoor/config.json` non esiste | `config.json missing — running on built-in defaults` |
 | il file non è JSON valido | `config.json is not valid JSON — every setting in it is being ignored` |
 | il file contiene un valore JSON che non è un oggetto | `config.json must contain a JSON object, not array — every setting in it is being ignored` |
 | una chiave che Emberdoor non legge | `config.json: unknown setting "protectedPath" — Emberdoor reads none of it` |

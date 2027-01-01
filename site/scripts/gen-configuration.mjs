@@ -171,7 +171,7 @@ const L = {
 
 // Strings printed by bin/emberdoor.mjs doctor: verified present in the source so they cannot drift.
 const binSrc = read('bin/emberdoor.mjs');
-const DOCTOR_ABSENT = 'config.json missing — running on built-in defaults; run `emberdoor init`';
+const DOCTOR_ABSENT = 'config.json missing — running on built-in defaults';
 const DOCTOR_TYPE = 'every setting in config.json has the right type';
 for (const s of [DOCTOR_ABSENT, DOCTOR_TYPE]) if (!binSrc.includes(s)) throw new Error(`gen-configuration: doctor string changed: ${s}`);
 

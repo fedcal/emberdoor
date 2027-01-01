@@ -23,9 +23,11 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 | `` the first `node` the hooks would find is inside this project — not started, version unknown `` | The hooks start `node` from PATH, and the first one found belongs to the project you are in. The line names it; Emberdoor did not run it. If it is not yours, delete it. Take the current folder and relative entries out of `PATH`. |
 | `` `node` on PATH could not be started — the gate hooks would block every gated call `` | Every gate hook runs `node` from PATH, and a hook that cannot start is blocked (`onFailure: "block"`), so every gated call is blocked. Fix `PATH`, or run `/plugin` and disable the plugin to recover, then rerun `emberdoor doctor`. |
 | `node runtime ${m[2]} on PATH is older than Node ${NODE_FLOOR}, the tested floor` | Fails only when the `node` on PATH is older than the floor named in the line. Install a newer Node; check with `node --version`. |
-| `project state directory exists` | The project was never initialised. Run `emberdoor init` in the project root. |
+| `this project is not set up for Emberdoor yet` | Not a fault: nobody has set this project up. In Claude Code, opened in the project, type `/emberdoor-core:emberdoor-init`. Without Claude Code, run the `node … init` command that the line prints. The exit code is `2`, not `1`. |
+| `project state directory cannot be used: it is a link to nowhere or not a folder` | Something else has the place of `.emberdoor/`: a link that leads nowhere, or a file. Look at what it is, remove it if it is not needed, then set the project up. |
+| `project state directory exists` | Informational: the folder is there. The line under it is its path. |
 | `config.json is not valid JSON — every setting in it is being ignored` | Fix the JSON syntax in `.emberdoor/config.json`. Until you do, every setting in it is ignored and the built-in defaults apply. |
-| `` config.json missing — running on built-in defaults; run `emberdoor init` `` | No `.emberdoor/config.json`. Run `emberdoor init`, or create the file; the defaults apply meanwhile. |
+| `config.json missing — running on built-in defaults` | The project was set up, and `.emberdoor/config.json` is gone. Restore it from Git, or type `/emberdoor-core:emberdoor-init` in Claude Code: it makes a new one and keeps the rest. The defaults apply meanwhile. |
 | `config.json present and parses as JSON` | Informational: the file exists and is valid JSON. |
 | `every enabled plugin declares its config keys correctly` | A plugin's `data/config-keys.json` was refused; the detail line names the plugin, the file and the reason (not valid JSON, a type outside `boolean`, `string`, `number`, `object`, `array`, a namespace that is a kernel setting, or one another plugin declared first). Fix the file in that plugin, or disable the plugin. See [Configuration](/en/reference/configuration/#plugin-owned-keys). |
 | `every setting in config.json has the right type` | The detail lines under it are the config issue messages listed in the next table. Correct each named key. |
@@ -34,7 +36,6 @@ A `FAIL` line is a failure; `CNM` means could-not-measure; `note` is advice. The
 | `${facts.length} active facts (${all.length - facts.length} expired or superseded)` | Informational: always passes. |
 | `` memory/INDEX.md is missing or does not match the stored facts — run `emberdoor memory index` `` | Informational: `emberdoor doctor` does not write. Run `emberdoor memory index` to rebuild the file. |
 | `index within budget (~${idx.tokens}/${cfg.indexTokenBudget} tokens)` | More facts than `indexTokenBudget` allows. Run `emberdoor memory prune` to list the facts that fell outside the budget, then consolidate or expire them. |
-| `` index not built — run `emberdoor init` first `` | Run `emberdoor init` first. |
 | `no duplicate fact titles` | Two active facts share a title; the detail names them. Retire or rename one. |
 | `every decision and risk records its reasoning` | A `decision` or `risk` fact has no `**Why:**` line (a literal search). Rewrite it through `memory_write` with one. |
 | `${books.length} runbooks, all mutating ones document rollback` | A runbook mentioning deploy, migrate, release, delete or drop has no `## Rollback` heading. Add one. |

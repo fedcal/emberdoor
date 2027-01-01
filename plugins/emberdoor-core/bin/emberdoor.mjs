@@ -232,8 +232,26 @@ function nodeRuntimeCheck() {
   return {
     status: ok ? 'ok' : 'fail',
     label: ok ? `node runtime ${m[2]} on PATH (Node ${NODE_FLOOR} is the tested floor)` : `node runtime ${m[2]} on PATH is older than Node ${NODE_FLOOR}, the tested floor`,
-    detail: `${m[1]} — the gate hooks run this binary; ${recovery}`,
+    detail: `${m[1]} — the gate hooks run this binary${ok ? '' : `; ${recovery}`}`,
   };
+}
+
+/** How a person sets a project up, or repairs it. There is no bare `emberdoor` command: both of these work as printed. */
+function setupStep() {
+  return `type /emberdoor-core:emberdoor-init in Claude Code, opened in this project
+or run in a terminal, from this project: node "${fileURLToPath(import.meta.url)}" init`;
+}
+
+/**
+ * `usable`, `new` or `broken`. New is a project where `init` never ran: no config.json and no memory, whatever
+ * else is in the folder (the desktop app can have written delivery.json there). A link to nowhere or a file in
+ * the place of the folder is broken, never new: `init` would refuse it.
+ */
+function stateDirectory(cfgState) {
+  const there = fs.lstatSync(P.base, { throwIfNoEntry: false });
+  if (!there) return 'new';
+  if (!fs.statSync(P.base, { throwIfNoEntry: false })?.isDirectory()) return 'broken';
+  return cfgState === 'absent' && !there.isSymbolicLink() && !fs.existsSync(P.memory) ? 'new' : 'usable';
 }
 
 async function doctor(args = []) {
@@ -249,15 +267,22 @@ async function doctor(args = []) {
   // The hooks run `node` from PATH, which need not be the binary running this command.
   checks.push(nodeRuntimeCheck());
 
-  add(fs.existsSync(P.base), 'project state directory exists', P.base);
+  const cfgState = configState(ROOT);
+  const directory = stateDirectory(cfgState);
+  // Not set up is not a violation: there is nothing to check yet, so it is could-not-measure (exit 2), said once.
+  // The folder comes first in the detail: the desktop app reads which project was examined from there.
+  if (directory === 'new') {
+    const detail = `${P.base}\nnot a fault: to set it up, ${setupStep()}`;
+    checks.push({ status: 'cnm', label: 'this project is not set up for Emberdoor yet', detail });
+  } else if (directory === 'broken') add(false, 'project state directory cannot be used: it is a link to nowhere or not a folder', P.base);
+  else add(true, 'project state directory exists', P.base);
   // Three states, not two. "absent" used to take the else branch, so doctor printed
   // "ok config.json present" for a file that does not exist — the same class of lie the
   // check was written to stop. Absent means every setting is a default, which is exactly
   // what a user debugging ignored protectedPaths needs to be told.
-  const cfgState = configState(ROOT);
   if (cfgState === 'unreadable') add(false, 'config.json is not valid JSON — every setting in it is being ignored', P.config);
-  else if (cfgState === 'absent') add(false, 'config.json missing — running on built-in defaults; run `emberdoor init`', P.config);
-  else add(true, 'config.json present and parses as JSON');
+  else if (cfgState === 'absent' && directory === 'usable') add(false, 'config.json missing — running on built-in defaults', `${P.config}\nto repair it, ${setupStep()}`);
+  else if (cfgState === 'ok') add(true, 'config.json present and parses as JSON');
 
   // A wrong type is not a parse error: `"protectedPaths": "**/*.lock"` parses, and used to
   // reach the write gate as a string and crash it. Rejected settings are named here rather
@@ -303,7 +328,7 @@ async function doctor(args = []) {
   add(true, `${facts.length} active facts (${all.length - facts.length} expired or superseded)`);
 
   // A diagnostic must not change the state it is diagnosing: the index is computed, never written.
-  if (fs.existsSync(P.base)) {
+  if (directory === 'usable') {
     const idx = buildIndex(ROOT, { write: false });
     if (readRegular(P.index)?.replaceAll('\r\n', '\n') !== idx.content) {
       checks.push({ status: 'note', label: 'memory/INDEX.md is missing or does not match the stored facts — run `emberdoor memory index`', detail: '' });
@@ -319,8 +344,6 @@ async function doctor(args = []) {
       idx.dropped
         ? `${idx.dropped} facts omitted — run \`emberdoor memory prune\` for the list${lostTypes.length ? `\n         no ${lostTypes.join(', ')} fact reaches the index at all` : ''}`
         : '');
-  } else {
-    add(false, 'index not built — run `emberdoor init` first');
   }
 
   const dupes = duplicateTitles(facts);

@@ -220,7 +220,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor
 
 ```text
   ok   node runtime v26.13.1 on PATH (Node 22 is the tested floor)
-         /usr/local/bin/node — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
+         /usr/local/bin/node — the gate hooks run this binary
   ok   project state directory exists
          /home/me/acme-api/.emberdoor
   ok   config.json present and parses as JSON
@@ -264,7 +264,7 @@ active/expired split at a glance.
 | `/plugin install` cannot resolve `emberdoor-core@emberdoor` | The marketplace was never added, or was added when the project was called Foundry and is still called `foundry` | In the second case type `@foundry` ([why](/en/start/upgrade/)); otherwise run `/plugin marketplace add fedcal/emberdoor` |
 | Hooks never fire, `/mcp` does not list `emberdoor` | The session started before the plugin was installed | Restart Claude Code or run `/reload-plugins` |
 | `emberdoor: command not found` | There is no bare `emberdoor` command; Claude Code adds the `bin/` directory, not a shim | Call `node <plugin-root>/bin/emberdoor.mjs`, or alias it |
-| ` FAIL  project state directory exists` | The project was never initialised | Run `emberdoor init` |
+| ` CNM   this project is not set up for Emberdoor yet` | The project was never set up. It is not a fault, and the exit code is `2` | In Claude Code, opened in the project, type `/emberdoor-core:emberdoor-init` |
 | ` FAIL  enforcement level is valid` | `.emberdoor/config.json` holds something other than `gate`, `warn` or `off` | Fix the value. A wrong type or an unknown key does not stop the other settings: each bad key falls back to its default on its own, and `emberdoor doctor` names it under `every setting in config.json has the right type` |
 | ` FAIL  index within budget` | More facts than the index budget allows | Consolidate narrow facts, or expire them; see `emberdoor memory prune`. Raising `indexTokenBudget` taxes every future session |
 | ` FAIL  every decision and risk records its reasoning` | A `decision` or `risk` fact has no `**Why:**` line | Rewrite the fact through `memory_write`; the check is a literal search for `**Why:**` |

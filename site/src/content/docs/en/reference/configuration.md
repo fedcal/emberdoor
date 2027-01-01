@@ -327,7 +327,7 @@ one of these messages per mistake. The probe value is what the generator wrote t
 <!-- gen:messages -->
 | Situation | Exact message |
 |---|---|
-| `.emberdoor/config.json` does not exist | `config.json missing — running on built-in defaults; run `emberdoor init`` |
+| `.emberdoor/config.json` does not exist | `config.json missing — running on built-in defaults` |
 | the file is not valid JSON | `config.json is not valid JSON — every setting in it is being ignored` |
 | the file holds a JSON value that is not an object | `config.json must contain a JSON object, not array — every setting in it is being ignored` |
 | a key Emberdoor does not read | `config.json: unknown setting "protectedPath" — Emberdoor reads none of it` |
