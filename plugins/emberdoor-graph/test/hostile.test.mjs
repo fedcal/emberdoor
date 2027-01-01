@@ -4,9 +4,11 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { cost } from '../../emberdoor-core/test/growth.mjs';
 import { project, graph, stored, write } from './helpers.mjs';
 import { globMatch } from '../lib/glob.mjs';
 import { RUN } from '../lib/extract.mjs';
+import { javaIndex, resolveJava } from '../lib/resolve-langs.mjs';
 import { CouldNotMeasure } from '../lib/scope.mjs';
 
 const posix = { skip: process.platform === 'win32' ? 'needs links and names Windows refuses' : false };
@@ -185,6 +187,17 @@ test('the time limit holds inside one file: small files made to be slow are read
     assert.ok(performance.now() - started < 5000, `${name}: ${Math.round(performance.now() - started)} ms`);
     assert.equal(code, 0, name);
   }
+});
+
+test('a long Java name does not ask every file of one name again for each of its parts', (t) => {
+  const asked = { name: `d${'.d'.repeat(400)}`, isStatic: false };
+  const among = (count) => {
+    const index = javaIndex(Array.from({ length: count }, (_, i) => `x${i}/d.java`));
+    return cost(() => { for (let i = 0; i < 20; i += 1) assert.equal(resolveJava('M.java', asked, null, index).reason, 'not-in-tree'); });
+  };
+  const [few, many] = [among(10), among(1000)];
+  t.diagnostic(`100 times the files: ${(many / few).toFixed(1)} times the work`);
+  assert.ok(many < few * 10, `${many} ms against ${few} ms`);
 });
 
 test('an extractor asks for the time while it reads one file', () => {
