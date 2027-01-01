@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile, readdir } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { appxManifest, layOut, LOGOS, storeVersion } from '../../scripts/release/msix.mjs';
+import { STORE_SIZES } from '../../scripts/icons.mjs';
+import { appxManifest, layOut, LOGOS, onePriFile, sizedLogos, storeVersion } from '../../scripts/release/msix.mjs';
 import { entitlementsFor, readSecrets, SECRETS, signMac } from '../../scripts/release/sign-mac.mjs';
 
 const ENV = Object.fromEntries(SECRETS.map((name) => [name, Buffer.from(`value of ${name}`).toString('base64')]));
@@ -111,4 +112,12 @@ test('the layout needs real logos: without them nothing is written', async (t) =
   await layOut(options);
   assert.match(await readFile(path.join(out, 'AppxManifest.xml'), 'utf8'), /runFullTrust/);
   assert.ok(existsSync(path.join(out, 'Assets', LOGOS[0])) && existsSync(path.join(out, 'Emberdoor.exe')));
+});
+
+test('the package holds the approved logos at every scale and size, and one index for them', async () => {
+  const sized = sizedLogos(await readdir(STORE_SIZES));
+  for (const logo of LOGOS) for (const scale of [100, 200, 400]) assert.ok(sized.includes(logo.replace('.png', `.scale-${scale}.png`)), `${logo} at ${scale}`);
+  assert.ok(sized.includes('Square44x44Logo.targetsize-256_altform-unplated.png'), 'the taskbar icon with no plate behind it');
+  assert.ok(!sized.some((name) => name.startsWith('Wide') || name.startsWith('Square71') || name.startsWith('Square310')), 'the manifest names no such tile');
+  assert.equal(onePriFile('<resources>\n  <packaging>\n    <autoResourcePackage qualifier="Scale"/>\n  </packaging>\n  <index/>\n</resources>'), '<resources>\n  <index/>\n</resources>');
 });

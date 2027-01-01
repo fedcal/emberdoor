@@ -70,7 +70,8 @@ jobs:
     name: Test and build (${{ matrix.os }})
     needs: guard
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 45
+    # Windows took 45 minutes in one job of desktop.yml (run 53193645337): this job does that and rehearses an update.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 90 || 45 }}
     defaults:
       run:
         shell: bash

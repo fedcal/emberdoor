@@ -8,7 +8,8 @@ risk: high
 
 # Release, withdraw and repair Emberdoor, the desktop app
 
-**Never run.** No step below has been executed against GitHub, Apple or Microsoft: it is written from
+**Never run.** No release step below has been executed against GitHub, Apple or Microsoft (the Store package alone
+was tried on 2027-01-01): it is written from
 the workflow files and from the vendors' documentation read on 2026-12-24. Set `lastVerified` only
 after a real release has followed it.
 
@@ -168,6 +169,11 @@ certificate, key or password.
    - EN: "It tells you when a newer version is listed, and downloads nothing: you get it from the releases page."
    - IT: "Ti avvisa quando nell’elenco c’è una versione nuova, e non scarica nulla: la prendi dalla pagina dei rilasci."
 
+   **When the notes also cover Windows** those two are false for the Store copy, which never looks, and
+   `version.mjs` refuses them. The wording by way of installing (awaiting the maintainer's yes):
+   - EN: "The Linux package tells you when a newer version is listed, and downloads nothing: you get it from the releases page. The Microsoft Store updates the Store copy."
+   - IT: "Il pacchetto per Linux ti avvisa quando nell’elenco c’è una versione nuova, e non scarica nulla: la prendi dalla pagina dei rilasci. La copia del Microsoft Store la aggiorna lo Store."
+
    Use `beta.json*` for a beta. Commit both files on a branch, open a pull request, check that only they
    changed, merge. Then `curl -s https://emberdoor.federicocalo.dev/desktop/stable.json | head -5`.
 7. **See it arrive.** On a computer with the previous version: About, "Check now". The new version is
@@ -177,6 +183,20 @@ certificate, key or password.
    **Don't publish this submission until I select Publish now**. At the moment of step 5, press
    **Publish now**. The Store signs it, reviews it and updates installed copies; the app's own updater is
    off there. The `draft` job does not wait for `windows-store`: look at it before approving.
+   Microsoft says certification takes up to three business days (read 2027-01-01,
+   <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-certification-process>):
+   tag at least a week before a date.
+
+## Before Windows is in a release
+
+- The repository variable `MSIX_IDENTITY_NAME` (`FedericoCal.Emberdoor`) is what switches Windows on in
+  `desktop-release.yml`. Set it only before the tag that has to carry Windows: a Windows job that fails
+  stops the whole release, Linux too.
+- The release notes and the privacy page name Windows.
+- Try the package: `git push origin <branch>:refs/heads/trial/store-package` (or "Run workflow" once the
+  file is on `main`) runs `desktop-store-trial.yml`: MSIX with the real identity, installed with a
+  certificate made and removed in the run, used, Windows App Certification Kit, uninstalled. Read
+  `report.txt` in the artifact. The runner is a Windows Server, not Windows 11. Delete the trial branch after.
 
 ## Staged release
 
@@ -263,4 +283,6 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - 2026-12-24 - Added the signing facts, the keyless release and the version of the Store package.
 - 2026-12-25 - Added the two switches and the file with Anthropic's answer. Not tried in a workflow run.
 - 2027-01-01 - Linux and Windows together: step 8 sends to the Store ahead and holds the publication.
+- 2027-01-01 - The Store package trial on GitHub's Windows; step 8 and what has to be true before Windows.
+- 2027-01-02 - Step 6: the sentence by way of installing; the Store trial measures junctions and what programs the app starts leave behind.
 - 2027-01-01 - Step 6 and the definition of done: line 27 of the first notes changes only after the first signed list is served.
