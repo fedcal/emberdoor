@@ -217,6 +217,7 @@ Version 0.4.0 was prepared and not published; what it held is part of this relea
   baseline whose `created` is not written YYYY-MM-DD now says that its age is not known.
   Thanks to [@Yheo-Nr1](https://github.com/Yheo-Nr1), who proposed a fix for it (#438).
 - A register check no longer answers 'could not measure' for a good value because the machine was busy.
+- `comms-check.mjs` read "December 35%" and "March 12,000" as a day, so it did not compare those figures with the fact sheet. They are now read as figures.
 
 ### Security
 
