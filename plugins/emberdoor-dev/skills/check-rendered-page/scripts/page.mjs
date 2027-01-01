@@ -144,7 +144,7 @@ export const sentToPage = (fn, argument) => `(() => { ${nameOf.toString()}\nretu
  * Opens the page at one size in a session of its own, waits for quiet, and gives it to `work`. Everything that needs
  * the page in a browser goes through here: `evaluate(fn, argument)` runs a function in a world the page cannot reach.
  */
-export async function visit(client, spec, size, { loadMs = 30_000, quietMs = 5000, media = [] }, work) {
+export async function visit(client, spec, size, { loadMs = 30_000, quietMs = 5000, media = [], init = null }, work) {
   const { browserContextId } = await client.send('Target.createBrowserContext', { disposeOnDetach: true });
   try {
     await client.send('Browser.setDownloadBehavior', { behavior: 'deny', browserContextId });
@@ -153,6 +153,7 @@ export async function visit(client, spec, size, { loadMs = 30_000, quietMs = 500
     const watched = watch(client, sessionId, { site: spec });
     try {
       await prepare(client, sessionId, spec, size);
+      if (init) await client.send('Page.addScriptToEvaluateOnNewDocument', { source: init }, sessionId);
       if (media.length) await client.send('Emulation.setEmulatedMedia', { features: media }, sessionId);
       const stillOpen = await load(client, sessionId, spec, watched, { loadMs, quietMs });
       const send = (method, params, ms) => client.send(method, params, sessionId, ms);

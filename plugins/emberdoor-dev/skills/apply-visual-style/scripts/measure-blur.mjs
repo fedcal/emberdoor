@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Emberdoor: what a blurred surface costs. Scrolls a page with its blur and without it, on a slowed processor, and
-// gives for both the time between frames and the work of drawing one, the area blurred and how deep the blurs nest.
+// Emberdoor: the paint budget of a page, blur and animation. Scrolls a page with its blur and without it, on a slowed
+// processor, and gives for both the time between frames and the work of drawing one, the area blurred and how deep the blurs nest.
 // Apache-2.0. Node >= 22, standard library only. The browser is one already on the machine, run without a window.
 //
 // Usage:
@@ -11,13 +11,16 @@
 // one 24 nested blurs look free. The work of drawing is read from the browser's own trace. It is processor time spent
 // on giving orders to the graphics chip, not the time of the chip, and the slowed processor does not slow it.
 //
-// budget.json: { "addedP95Ms": 2, "blurredShare": 0.25, "nested": 1 }. A page over it is a finding. There is no
-// default: a limit belongs to the weakest device a product supports, and nobody here knows it.
+// budget.json: { "addedP95Ms": 2, "blurredShare": 0.25, "nested": 1,
+//                "layoutOrPaint": 0, "running": 3, "animatedShare": 0.25, "endless": 0, "notStoppedByReducedMotion": 0 }.
+// A page over it is a finding. There is no default: a limit belongs to the weakest device a product supports, and
+// nobody here knows it. The last five are about animation, read by animation-budget.mjs; what it could not read is
+// named, and is not a pass.
 //
 // Without a browser the surfaces are counted in the stylesheets given with --css, or in a local page, and the
 // cost reads "not measured".
 //
-// Exit codes: 0 measured and within the budget, 1 over the budget, 2 not measured.
+// Exit codes: 0 measured and within the budget, 1 over the budget, 2 not measured or not all read. 1 wins over 2.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -27,6 +30,9 @@ import { findBrowser, launch } from '../../check-rendered-page/scripts/browser.m
 import { target } from '../../check-rendered-page/scripts/check-page.mjs';
 import { visit } from '../../check-rendered-page/scripts/page.mjs';
 import { flat } from '../../../lib/printable.mjs';
+import { MOTION_KEYS, judgeMotion, measureMotion, reportMotion } from './animation-budget.mjs';
+
+const BLUR_KEYS = ['addedP95Ms', 'blurredShare', 'nested'];
 
 const ROUNDS = 3;
 // A machine that reduces transparency, or asks for more contrast, turns the blur off, and then there is nothing to
@@ -103,7 +109,7 @@ export function summary(times) {
 /** Lines that name what is over the budget. */
 export function overBudget({ surfaces, withBlur, without }, budget) {
   const share = surfaces.area / surfaces.window;
-  const added = withBlur.drawing.p95 - without.drawing.p95;
+  const added = withBlur ? withBlur.drawing.p95 - without.drawing.p95 : 0;
   return [
     budget.addedP95Ms !== undefined && added > budget.addedP95Ms && `the blur adds ${added.toFixed(1)} ms of drawing to the 95th percentile frame, the budget is ${budget.addedP95Ms} ms`,
     budget.blurredShare !== undefined && share > budget.blurredShare && `${Math.round(share * 100)}% of the window is blurred, the budget is ${Math.round(budget.blurredShare * 100)}%`,
@@ -130,7 +136,8 @@ function parseArgs(args) {
   const [frames, timeout] = [Number(o.frames), Number(o.timeout)];
   if (!Number.isInteger(frames) || frames < 20 || frames > 1000 || !(timeout > 0 && timeout <= 900)) throw new Error('--frames is 20 to 1000, --timeout is a number of seconds, up to 900');
   const budget = o.budget ? JSON.parse(readFileSync(o.budget, 'utf8')) : null;
-  if (budget && !['addedP95Ms', 'blurredShare', 'nested'].some((k) => typeof budget[k] === 'number')) throw new Error(`${o.budget} sets no limit: addedP95Ms, blurredShare or nested`);
+  const keys = [...BLUR_KEYS, ...MOTION_KEYS];
+  if (budget && !keys.some((k) => typeof budget[k] === 'number')) throw new Error(`${o.budget} sets no limit: ${keys.join(', ')}`);
   return { ...o, width, slow, budget, frames, timeout };
 }
 
@@ -139,6 +146,7 @@ function countOnly(o, why) {
   const rules = texts.flatMap(blurRules);
   console.log(flat(`${rules.length} rule(s) blur what is behind them${rules.length ? `: ${rules.join(', ')}` : ''}`));
   console.error(flat(`NOT MEASURED  the cost of the blur: ${why}`));
+  console.error(flat(`NOT MEASURED  the animation: ${why}`));
   return 2;
 }
 
@@ -149,13 +157,20 @@ async function measurePage(o, found) {
   let timer;
   const stage = { now: 'opening the page' };
   const limit = new Promise((_, reject) => { timer = setTimeout(() => reject(new Error(`the ${o.timeout} s limit was reached while ${stage.now}: the machine is busy, or the browser stopped answering`)), o.timeout * 1000); });
-  const work = measureIn(browser, spec, o, stage);
+  const motionAsked = !o.budget || MOTION_KEYS.some((k) => o.budget[k] !== undefined);
+  const work = measureIn(browser, spec, o, stage).then(async (blur) => {
+    if (!motionAsked) return blur;
+    stage.now = 'reading the animations';
+    return { ...blur, motion: await measureMotion(browser.client, spec, sizeOf(o.width)) };
+  });
   work.catch(() => {}); // after the limit it ends with the browser, and nobody waits for it
   try { return await Promise.race([work, limit]); } finally { clearTimeout(timer); await browser.close(); }
 }
 
+const sizeOf = (width) => ({ width, height: width < 1100 ? 844 : 900, mobile: width < 1100 });
+
 async function measureIn(browser, spec, o, stage) {
-  return visit(browser.client, spec, { width: o.width, height: o.width < 1100 ? 844 : 900, mobile: o.width < 1100 }, { media: SEES_THE_BLUR }, async ({ send, evaluate }) => {
+  return visit(browser.client, spec, sizeOf(o.width), { media: SEES_THE_BLUR }, async ({ send, evaluate }) => {
     stage.now = 'counting the surfaces';
     const surfaces = await evaluate(findBlurs, {});
     if (!surfaces.count || surfaces.scrolls <= 0) return { surfaces };
@@ -174,25 +189,48 @@ async function measureIn(browser, spec, o, stage) {
   });
 }
 
+/** Why the cost of the blur was not measured, or null. */
+function blurNotMeasured({ surfaces, withBlur, without }) {
+  if (!withBlur) return surfaces.count ? 'the page does not scroll, so nothing moves behind the glass' : 'no surface of this page blurs what is behind it';
+  return withBlur.drawing && without.drawing ? null : 'this browser does not say in its trace how long it draws';
+}
+
+function printCost(o, r) {
+  const line = (name, { frame, drawing }) => console.log(flat(`${name}  a frame every ${frame.median.toFixed(1)} ms, 95th percentile ${frame.p95.toFixed(1)} ms, ${Math.round(frame.slow * 100)}% over 33 ms | drawing one: median ${drawing.median.toFixed(2)} ms, 95th percentile ${drawing.p95.toFixed(2)} ms`));
+  line('with blur   ', r.withBlur);
+  line('without blur', r.without);
+  console.log(flat(`${ROUNDS * o.frames} frames each, ${o.width} px wide, the page's processor time slowed ${o.slow} times, on this machine and without a window. A phone has another graphics chip: record there too.`));
+}
+
+/** Prints both halves and gives the exit code: a finding wins over what was not measured. */
+function judge(o, r) {
+  const { surfaces, motion } = r;
+  const { budget } = o;
+  console.log(flat(`${surfaces.count} blurred surface(s), ${surfaces.area} of ${surfaces.window} square pixels of the window (${Math.round((surfaces.area / surfaces.window) * 100)}%, each surface counted), nested ${surfaces.nested} deep`));
+  const why = blurNotMeasured(r);
+  if (!why) printCost(o, r);
+  const unread = motion ? reportMotion(motion, budget) : [];
+  const asksMotion = MOTION_KEYS.some((k) => budget?.[k] !== undefined);
+  // A page with no blur is within any limit of blur. With a budget of blur alone it stays "not measured", as it was.
+  const blurMatters = why && !(asksMotion && !surfaces.count) && (!asksMotion || BLUR_KEYS.some((k) => budget[k] !== undefined));
+  const nothing = !budget && why && !(motion?.running || motion?.notStopped.length);
+  if (blurMatters || nothing) console.error(flat(`NOT MEASURED  ${why}`));
+  const measured = why ? { ...r, withBlur: undefined, without: undefined } : r;
+  const over = budget ? [...overBudget(measured, budget), ...(motion ? judgeMotion(motion, budget) : [])] : [];
+  over.forEach((l) => console.error(flat(`FINDING  over the budget: ${l}`)));
+  if (!budget) console.log('No budget was given, so nothing was judged.');
+  if (o.json) writeFileSync(path.resolve(o.json), `${JSON.stringify({ ...r, slow: o.slow, width: o.width, over }, null, 2)}\n`);
+  if (over.length) return 1;
+  return blurMatters || nothing || (budget && unread.length) ? 2 : 0;
+}
+
 export async function main(args) {
   try {
     const o = parseArgs(args);
     const found = findBrowser({ explicit: o.browser });
     if (found.error) return countOnly(o, found.error);
     const r = await measurePage(o, found);
-    const { surfaces } = r;
-    console.log(flat(`${surfaces.count} blurred surface(s), ${surfaces.area} of ${surfaces.window} square pixels of the window (${Math.round((surfaces.area / surfaces.window) * 100)}%, each surface counted), nested ${surfaces.nested} deep`));
-    if (!r.withBlur) { console.error(flat(`NOT MEASURED  ${surfaces.count ? 'the page does not scroll, so nothing moves behind the glass' : 'no surface of this page blurs what is behind it'}`)); return 2; }
-    if (!r.withBlur.drawing || !r.without.drawing) { console.error('NOT MEASURED  this browser does not say in its trace how long it draws'); return 2; }
-    const line = (name, { frame, drawing }) => console.log(flat(`${name}  a frame every ${frame.median.toFixed(1)} ms, 95th percentile ${frame.p95.toFixed(1)} ms, ${Math.round(frame.slow * 100)}% over 33 ms | drawing one: median ${drawing.median.toFixed(2)} ms, 95th percentile ${drawing.p95.toFixed(2)} ms`));
-    line('with blur   ', r.withBlur);
-    line('without blur', r.without);
-    console.log(flat(`${ROUNDS * o.frames} frames each, ${o.width} px wide, the page's processor time slowed ${o.slow} times, on this machine and without a window. A phone has another graphics chip: record there too.`));
-    const over = o.budget ? overBudget(r, o.budget) : [];
-    over.forEach((l) => console.error(flat(`FINDING  over the budget: ${l}`)));
-    if (!o.budget) console.log('No budget was given, so nothing was judged.');
-    if (o.json) writeFileSync(path.resolve(o.json), `${JSON.stringify({ ...r, slow: o.slow, width: o.width, over }, null, 2)}\n`);
-    return over.length ? 1 : 0;
+    return judge(o, r);
   } catch (e) {
     console.error(flat(`could not measure: ${String(e.message).slice(0, 400)}`));
     return 2;
