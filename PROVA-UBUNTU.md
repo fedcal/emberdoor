@@ -8,10 +8,30 @@ Questo file guida una sessione di Claude Code su Ubuntu. Serve a provare due cos
 Il ramo `prova/ubuntu` serve solo a questo e non entra in `main`. La costruzione e l'installazione dell'app sono già
 state provate in container e su GitHub, non ancora sul computer di una persona.
 
+## Come si comincia
+
+Nel terminale, dentro la copia del repository che hai già:
+
+```bash
+git fetch origin
+git switch prova/ubuntu
+claude
+```
+
+Se `git switch` si lamenta di modifiche non salvate, non buttarle via: apri la prova in una cartella accanto con
+`git worktree add ../emberdoor-prova prova/ubuntu`, entra lì e avvia `claude`.
+
+Poi incolla:
+
+```text
+Leggi per intero PROVA-UBUNTU.md e guidami nella prova, in italiano e con parole semplici. Un passo alla volta, e dimmi l'esito vero anche quando qualcosa non funziona.
+```
+
 ## Regole per chi esegue
 
 - Leggi tutto il file prima di cominciare. Fai un passo alla volta e riporta l'esito vero, anche quando è un errore.
-- Non correggere il codice, non fare commit, non inviare nulla, non aprire segnalazioni: qui si osserva soltanto.
+- Non correggere il codice e non aprire segnalazioni: qui si osserva soltanto. L'unico file che scrivi nel repository è
+  il rapporto, `RAPPORTO-UBUNTU.md`, e lo invii solo dopo il sì della persona.
 - I comandi con `sudo` li scrive la persona nel suo terminale. Tu dille quale comando e perché.
 - Non avviare mai l'app con `--no-sandbox`. Se non parte, l'errore è il risultato della prova.
 - Non eseguire `desktop/scripts/linux/check.sh`: installa e toglie pacchetti, ed è fatto per computer usa e getta.
@@ -74,7 +94,7 @@ Serve prima il progetto `~/prova-emberdoor` della parte 1. Se hai saltato la par
 `git init`, `package.json` e il file di test. Poi costruisci il pacchetto:
 
 ```bash
-cd ~/emberdoor-prova/desktop
+cd "$(git rev-parse --show-toplevel)/desktop"
 npm ci --ignore-scripts --no-audit --no-fund
 node node_modules/electron/install.js
 export DEB_MAINTAINER='Prova locale <prova@example.com>'
@@ -85,7 +105,7 @@ ls -l out/*.deb && sha256sum out/*.deb
 Installazione, scritta dalla persona:
 
 ```bash
-cd ~/emberdoor-prova/desktop && sudo apt-get install ./out/*.deb
+cd "$(git rev-parse --show-toplevel)/desktop" && sudo apt-get install ./out/*.deb
 ```
 
 Poi la persona apre l'app **dal menu delle applicazioni**, non dal terminale, e prova nell'ordine:
@@ -117,11 +137,20 @@ Alla fine, se la persona vuole togliere l'app, scrive lei: `sudo apt-get remove 
 
 ## 3. Il rapporto
 
-Scrivi `~/rapporto-ubuntu.md`, in italiano, con:
+Scrivi `RAPPORTO-UBUNTU.md` nella cartella principale del repository, in italiano, con:
 
 - il computer: sistema, processore, tipo di sessione grafica, versioni di Node e Claude Code;
 - per ogni passo: **funziona**, **non funziona** o **non misurato**, e il messaggio intero quando qualcosa va storto;
 - i punti poco chiari, con le parole della persona;
 - i tre problemi più importanti, in ordine.
 
-Poi mostra il rapporto alla persona. Non inviarlo e non pubblicarlo: lo porta lei.
+Il repository è pubblico: prima di inviare, rileggi il rapporto e togli nomi, indirizzi, chiavi, nome del computer e
+percorsi personali. Mostralo alla persona e chiedi se va bene. Solo dopo il suo sì:
+
+```bash
+git add RAPPORTO-UBUNTU.md
+git commit -m "docs: report of the trial on Ubuntu"
+git push origin HEAD:prova/ubuntu
+```
+
+Se l'invio non riesce, lascia il file dov'è e dillo: la persona può copiarne il testo.
