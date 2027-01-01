@@ -341,10 +341,27 @@ const alive = (pid) => {
 
 const ownerOf = (file) => Number(fs.readFileSync(file, 'utf8'));
 
+/** Windows answers so to any use of a file that another process is deleting, until the last one that has it open closes it. */
+const BUSY = ['EPERM', 'EBUSY'];
+const BUSY_TRIES = 100;
+const BUSY_PAUSE_MS = 20;
+
+/** Asks again while the file is busy, for two seconds at most; then the error is the caller's. */
+function whenFree(ask) {
+  for (let tried = 1; ; tried += 1) {
+    try {
+      return ask();
+    } catch (e) {
+      if (!BUSY.includes(e.code) || tried === BUSY_TRIES) throw e;
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, BUSY_PAUSE_MS);
+    }
+  }
+}
+
 /** Creates the file holding this process id, or says that it is there already. */
 function claim(file) {
   try {
-    fs.writeFileSync(file, String(process.pid), { flag: 'wx' });
+    whenFree(() => fs.writeFileSync(file, String(process.pid), { flag: 'wx' }));
     return true;
   } catch (e) {
     if (e.code === 'EEXIST') return false;
@@ -356,6 +373,7 @@ function claim(file) {
  * One run of the harness at a time. Returns the release, or null while another one is running.
  * A dead lock is removed only by the holder of `<file>.takeover`, which reads it again first:
  * without that, a second process removes the lock the first has just written.
+ * A lock that cannot be read is not dead: it throws. Removing is not asked twice, since by then the file may be another's.
  */
 export function takeLock(file) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -363,7 +381,7 @@ export function takeLock(file) {
   if (claim(file)) return release;
   const dead = () => {
     try {
-      const owner = ownerOf(file);
+      const owner = whenFree(() => ownerOf(file));
       return owner > 0 && !alive(owner);
     } catch (e) {
       if (e.code === 'ENOENT') return false;
@@ -390,7 +408,13 @@ export const LOCK_FILE = path.join(ROOT, 'evals', 'runs', 'outcome.lock');
 export async function runCampaign({ a, header: base, plan, out, runner, lockFile = LOCK_FILE, log = console.log }) {
   const problem = ceilingProblem(a);
   if (problem) { log(problem); return 2; }
-  const release = takeLock(lockFile);
+  let release;
+  try {
+    release = takeLock(lockFile);
+  } catch (e) {
+    log(`Refusing to start: the lock ${lockFile} cannot be read or written (${e.message}).`);
+    return 2;
+  }
   if (!release) { log(`Refusing to start: another run holds ${lockFile}. Remove the file, and its .takeover file if there is one, if no run is going on.`); return 2; }
   try {
     const header = { ...base, ceilings: { perRunUsd: a.maxRunUsd, totalUsd: a.maxTotalUsd } };
