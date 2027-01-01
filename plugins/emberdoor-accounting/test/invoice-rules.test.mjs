@@ -6,7 +6,7 @@ import { test } from 'node:test';
 
 import { kernel } from '../lib/kernel.mjs';
 import { openTaxPack } from '../lib/tax-packs.mjs';
-import { month, PLUGIN, tempDir } from './helpers.mjs';
+import { exits, month, PLUGIN, tempDir } from './helpers.mjs';
 
 const ON = ['--on', '2026-01-20'];
 const check = (m, ...more) => m.run('check-invoice-rules.mjs', ...ON, ...more);
@@ -224,8 +224,8 @@ test('a rate with decimals and a credit note are worked out exactly', () => {
 
 test('a sentence that denies the reverse charge is not the mention', () => {
   assert.deepEqual(check(changed(1, { mentions: [], taxNote: 'No reverse charge applies here' })).rules, ['missing-mention']);
-  assert.equal(check(changed(1, { mentions: [], taxNote: 'Article 196. Reverse charge.' })).exit, 0);
-  for (const taxNote of ['Reverse charge - Art. 196', 'Inversione contabile art. 17 comma 6']) assert.equal(check(changed(1, { mentions: [], taxNote })).exit, 0, taxNote);
+  exits(check(changed(1, { mentions: [], taxNote: 'Article 196. Reverse charge.' })), 0);
+  for (const taxNote of ['Reverse charge - Art. 196', 'Inversione contabile art. 17 comma 6']) exits(check(changed(1, { mentions: [], taxNote })), 0, taxNote);
   const denied = check(changed(1, { mentions: [], taxNote: 'Reverse charge - not applicable' }));
   assert.deepEqual(denied.rules, ['missing-mention']);
   assert.match(denied.report.findings[0].why, /Write it in mentions/);
