@@ -75,7 +75,9 @@ node "${CLAUDE_SKILL_DIR}/scripts/measure-blur.mjs" dist/index.html --css src/st
 The first two are for glass, the third for elevation and, with `--dark-first`, for a dark base; the last measures the
 cost of the blur in a hidden browser. Exit 0 clean, 1 findings, 2 could not measure.
 With `--budget budget.json` the last command also judges animation: `layoutOrPaint`, `running`, `animatedShare`,
-`endless` and `notStoppedByReducedMotion`, each a limit of the project. What it could not read is named and gives 2. Text coloured by a rule inside the surface
+`endless` and `notStoppedByReducedMotion`, each a limit of the project. A canvas, a frame of another
+site and movement that a script makes as the page opens are named as not read and give 2. What starts later, or after a
+click, is not seen. Text coloured by a rule inside the surface
 (`.glass p { color: ... }`) is measured too, and `check-layers.mjs` measures the edge of controls on every height. `--min` can be raised; below 4.5 it needs
 `--lowered-by 'person, YYYY-MM-DD, reason'`, and the run prints that decision. Then open the page with the darkest and with the
 lightest content behind the surface, at 200% zoom, with the effect switched off, and in forced colours.

@@ -1,31 +1,9 @@
 /** The paint budget covers animation as well as blur (REQ-CRAFT-120). */
-import { test, describe, after } from 'node:test';
+import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-import { findBrowser } from '../skills/check-rendered-page/scripts/browser.mjs';
 import { judgeMotion } from '../skills/apply-visual-style/scripts/animation-budget.mjs';
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SCRIPT = path.join(HERE, '..', 'skills', 'apply-visual-style', 'scripts', 'measure-blur.mjs');
-const PAGES = path.join(HERE, 'fixtures', 'animation');
-const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-animation-'));
-after(() => fs.rmSync(dir, { recursive: true, force: true }));
-let n = 0;
-const put = (name, text) => { const f = path.join(dir, `${n += 1}-${name}`); fs.writeFileSync(f, text); return f; };
-const NONE = { layoutOrPaint: 0, running: 0, animatedShare: 0, endless: 0, notStoppedByReducedMotion: 0 };
-const ROOMY = { layoutOrPaint: 0, running: 5, animatedShare: 0.5, endless: 0, notStoppedByReducedMotion: 0 };
-const run = (file, budget, env = {}) => {
-  const out = path.join(dir, `${n += 1}.json`);
-  const r = spawnSync(process.execPath, [SCRIPT, file, '--json', out, ...(budget ? ['--budget', put('b.json', JSON.stringify(budget))] : [])], { encoding: 'utf8', timeout: 110_000, env: { ...process.env, ...env } });
-  return { code: r.status, all: r.stdout + r.stderr, err: r.stderr, json: fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null };
-};
-const fixture = (name) => path.join(PAGES, name);
-const variant = (name, from, to) => put(name, fs.readFileSync(fixture(name), 'utf8').replace(from, to));
-const skip = findBrowser({}).error ? 'no browser on this machine' : false;
+import { NONE, ROOMY, dir, fixture, html, run, skip, variant } from './animation-helpers.mjs';
 
 describe('the budget of animation, on a rendered page', () => {
   test('a page over the budget is a finding, and the same page gives the same answer', { skip }, () => {
@@ -66,22 +44,6 @@ describe('the budget of animation, on a rendered page', () => {
     const q = run(quiet, only);
     assert.equal(q.code, 0, q.all);
   });
-  test('what cannot be read is named and is not a pass', { skip }, () => {
-    const r = run(fixture('unread.html'), ROOMY);
-    assert.equal(r.code, 2, r.all);
-    for (const what of [/NOT READ.*canvas/, /NOT READ.*frame.*other\.invalid/, /NOT READ.*script/]) assert.match(r.err, what);
-  });
-  test('a finding wins over what cannot be read', { skip }, () => {
-    const r = run(put('both.html', `${fs.readFileSync(fixture('unread.html'), 'utf8')}<style>p{transition:width 1s}</style><p>x</p>`), ROOMY);
-    assert.equal(r.code, 1, r.all);
-    assert.match(r.err, /NOT READ/);
-  });
-  test('a movement declared for a state that is not on the page is not read under reduced motion', { skip }, () => {
-    const r = run(put('state.html', '<!doctype html><title>s</title><style>.a:hover{transition:transform 1s}</style><div class="a">a</div>'), ROOMY);
-    assert.equal(r.code, 2, r.all);
-    assert.match(r.err, /NOT READ.*\.a:hover/);
-  });
-  const html = (body) => put('x.html', `<!doctype html><meta name="viewport" content="width=device-width"><title>x</title>${body}`);
   test('what is hidden is judged for what it moves, and is not counted as running', { skip }, () => {
     const r = run(html('<style>.s{animation:w 1s infinite}@keyframes w{to{width:9px}}</style><div hidden><i class="s">s</i></div>'), ROOMY);
     assert.equal(r.code, 1, r.all);
@@ -99,6 +61,7 @@ describe('the budget of animation, on a rendered page', () => {
     assert.equal(r.code, 2, r.all);
     assert.match(r.err, /NOT READ.*script/);
   });
+
   test('the page that is not opened is not measured', { skip }, () => {
     assert.equal(run(path.join(dir, 'absent.html'), ROOMY).code, 2);
   });

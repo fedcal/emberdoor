@@ -137,6 +137,9 @@ function parseArgs(args) {
   if (!Number.isInteger(frames) || frames < 20 || frames > 1000 || !(timeout > 0 && timeout <= 900)) throw new Error('--frames is 20 to 1000, --timeout is a number of seconds, up to 900');
   const budget = o.budget ? JSON.parse(readFileSync(o.budget, 'utf8')) : null;
   const keys = [...BLUR_KEYS, ...MOTION_KEYS];
+  // A misspelt key or a limit written as text would judge nothing, and the run would read as a pass.
+  const wrong = Object.entries(budget ?? {}).filter(([k, v]) => !keys.includes(k) || !(Number.isFinite(v) && v >= 0)).map(([k]) => `"${k}"`);
+  if (wrong.length) throw new Error(`${o.budget}: not a limit: ${wrong.join(', ')}. Each is one of ${keys.join(', ')}, with a number of 0 or more`);
   if (budget && !keys.some((k) => typeof budget[k] === 'number')) throw new Error(`${o.budget} sets no limit: ${keys.join(', ')}`);
   return { ...o, width, slow, budget, frames, timeout };
 }
@@ -221,7 +224,7 @@ function judge(o, r) {
   if (!budget) console.log('No budget was given, so nothing was judged.');
   if (o.json) writeFileSync(path.resolve(o.json), `${JSON.stringify({ ...r, slow: o.slow, width: o.width, over }, null, 2)}\n`);
   if (over.length) return 1;
-  return blurMatters || nothing || (budget && unread.length) ? 2 : 0;
+  return blurMatters || nothing || unread.length ? 2 : 0;
 }
 
 export async function main(args) {

@@ -12,6 +12,10 @@ import { visit } from '../../check-rendered-page/scripts/page.mjs';
 import { flat } from '../../../lib/printable.mjs';
 
 export const MOTION_KEYS = ['layoutOrPaint', 'running', 'animatedShare', 'endless', 'notStoppedByReducedMotion'];
+/** Lines of each kind that are printed; the report of --json holds all of them. */
+const PRINTED = 50;
+/** Waits between three pictures of the window, in milliseconds: unlike, so that a steady rhythm is not missed by all. */
+const PICTURES_MS = [300, 250, 900];
 /** How long the page is left alone before it is read, so that a script that moves things by timer shows itself. */
 const WATCHED_MS = 1500;
 const DRIVEN = 'data-emberdoor-animated';
@@ -43,7 +47,7 @@ function watchScripts(attribute) {
 
 /** Runs in the page, and ends its animations: the area is that of each box at rest, whatever moment it was read at. */
 export function readMotion({ attribute }) {
-  const STILL = /^(color|background(-color)?|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-color|border-color|outline-color|fill|stroke|opacity|box-shadow|boxShadow|backgroundColor|borderColor|outlineColor|visibility|none|text-decoration-color)$/;
+  const STILL = /^(color|background(-color)?|border(-(top|right|bottom|left|block|inline)(-(start|end))?)?-color|border-color|border(-(top|right|bottom|left))?(-(width|style))?|border-image[\w-]*|outline(-(color|style|width|offset))?|(backdrop-)?filter|backdropFilter|outline-color|fill|stroke|opacity|box-shadow|boxShadow|backgroundColor|borderColor|outlineColor|visibility|none|text-decoration-color)$/;
   const COMPOSITED = /^(transform|translate|rotate|scale|opacity)$/;
   const kebab = (p) => p.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
   const costly = (properties) => properties.map(kebab).filter((p) => !COMPOSITED.test(p));
@@ -66,9 +70,10 @@ export function readMotion({ attribute }) {
       if (el.localName === 'iframe' || el.localName === 'frame') {
         let inner = null;
         try { inner = el.contentDocument; } catch { /* another origin */ }
-        if (inner && inner.location.href !== 'about:blank') walk(inner);
-        else if (el.getAttribute('src') && el.getAttribute('src') !== 'about:blank') out.unread.add(`a frame of another origin: ${el.getAttribute('src').slice(0, 80)}`);
-      } else if (el.localName === 'canvas') out.unread.add(`canvas ${name(el)}: what is drawn on it`);
+        if (inner) walk(inner);
+        else out.unread.add(`a frame that cannot be entered (another origin, or a sandbox): ${(el.getAttribute('src') || 'no address').slice(0, 80)}`);
+      } else if (el.localName === 'object' || el.localName === 'embed') out.unread.add(`what an ${el.localName} element shows`);
+      else if (el.localName === 'canvas') out.unread.add(`canvas ${name(el)}: what is drawn on it`);
       else if (['animate', 'animatetransform', 'animatemotion', 'set'].includes(el.localName.toLowerCase()) && el.namespaceURI === 'http://www.w3.org/2000/svg') out.unread.add(`SVG animation <${el.localName}>`);
       else if (el.localName === 'marquee') out.unread.add('a marquee element');
       else if (el.localName === 'video' && el.autoplay) out.unread.add(`a video that plays by itself: ${name(el)}`);
@@ -83,12 +88,20 @@ export function readMotion({ attribute }) {
     return pseudo && s.width.endsWith('px') && s.height.endsWith('px') ? Math.min(w, innerWidth) * Math.min(h, innerHeight) : areaOf(el);
   };
 
+  // `background: #fff` is read as every part of the shorthand, those it does not say with their initial value. A
+  // keyframe that has all of them was written as the shorthand; one part written alone is taken as said.
+  const UNSAID = { 'background-image': 'none', 'background-position-x': '0%', 'background-position-y': '0%', 'background-size': 'auto', 'background-repeat': 'repeat', 'background-attachment': 'scroll', 'background-origin': 'padding-box', 'background-clip': 'border-box' };
+  const said = (style) => {
+    const whole = Object.keys(UNSAID).every((p) => [...style].includes(p));
+    return [...style].filter((p) => !(whole && style.getPropertyValue(p) === UNSAID[p]));
+  };
+
   // Keyframes and rules of the stylesheets.
   const keyframes = new Map();
   const rules = [];
   const readRules = (list_, root) => {
     for (const rule of list_) {
-      if (rule.constructor.name === 'CSSKeyframesRule') keyframes.set(rule.name, [...new Set([...rule.cssRules].flatMap((k) => [...k.style]))].filter((p) => !/^animation-/.test(p)));
+      if (rule.constructor.name === 'CSSKeyframesRule') keyframes.set(rule.name, [...new Set([...rule.cssRules].flatMap((k) => said(k.style)))].filter((p) => !/^animation-/.test(p)));
       else if (rule.constructor.name === 'CSSImportRule') readSheet(rule.styleSheet, root);
       else {
         if (rule.media && !matchMedia(rule.media.mediaText).matches) continue;
@@ -113,7 +126,14 @@ export function readMotion({ attribute }) {
   };
 
   // Every box is measured at rest: one that is turning or growing would give another area at every reading.
-  for (const a of document.getAnimations()) a.cancel();
+  for (const root of roots) {
+    for (const a of root.getAnimations?.() ?? []) {
+      // `element.animate` leaves a note on its element. One with no note was made another way, or the note was removed.
+      const target = a.effect?.target;
+      if (a.constructor.name === 'Animation' && !target?.hasAttribute(attribute)) out.unread.add(`an animation that a script made, on ${target ? name(target) : 'no element'}`);
+      a.cancel();
+    }
+  }
 
   // What is applied to the elements now, with their ::before and ::after.
   for (const el of elements) {
@@ -196,6 +216,17 @@ function askScripts(top) {
   return ask(top);
 }
 
+/** True when three pictures of the window are not the same. The text caret is hidden first: it blinks by itself. */
+async function stillChanges(send) {
+  await send('Runtime.evaluate', { expression: "document.head?.append(Object.assign(document.createElement('style'), { textContent: '*{caret-color:transparent!important}' }))" });
+  const pictures = [];
+  for (const ms of PICTURES_MS) {
+    await new Promise((r) => { setTimeout(r, ms); });
+    pictures.push((await send('Page.captureScreenshot', { format: 'png' }, 30_000)).data);
+  }
+  return new Set(pictures).size > 1;
+}
+
 async function readOnce(client, spec, size, reduced) {
   const media = [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }];
   const init = `(${watchScripts.toString()})(${JSON.stringify(DRIVEN)});`;
@@ -203,6 +234,8 @@ async function readOnce(client, spec, size, reduced) {
     await new Promise((r) => { setTimeout(r, WATCHED_MS); });
     const scripts = (await send('Runtime.evaluate', { expression: `(${askScripts.toString()})(window)`, returnByValue: true })).result?.value;
     const read = await evaluate(readMotion, { attribute: DRIVEN });
+    // Everything that was read has been ended. A window that still changes moves by something that was not.
+    const changes = !reduced && await stillChanges(send);
     // A closed shadow root cannot be entered from the page; the protocol says that it is there.
     const { root } = await send('DOM.getDocument', { depth: -1, pierce: true });
     const closed = (node) => (node.shadowRoots ?? []).some((r) => r.shadowRootType === 'closed') || [...(node.children ?? []), ...(node.shadowRoots ?? []), ...(node.contentDocument ? [node.contentDocument] : [])].some(closed);
@@ -211,6 +244,7 @@ async function readOnce(client, spec, size, reduced) {
       !scripts && 'whether a script moves things: the page replaced what watches it',
       scripts && (scripts.rewritten >= 3 || scripts.frames >= 10) && 'movement that a script makes itself, frame by frame or by timer',
       closed(root) && 'a closed shadow root',
+      changes && 'something on the page still changes after its animations were ended',
     ].filter(Boolean);
     return { ...read, unread };
   });
@@ -245,10 +279,14 @@ export function judgeMotion(motion, budget) {
 /** Prints what was read, and gives the lines of what could not be. */
 export function reportMotion(motion, budget, { log = console.log, error = console.error } = {}) {
   log(flat(`${motion.running} animation(s) declared to run as the page opens, ${motion.endless} endless, over ${Math.round(motion.animatedShare * 100)}% of the window (each counted); ${motion.notStopped.length} movement(s) remain under reduced motion`));
-  for (const line of motion.layoutOrPaint) log(flat(`needs layout or paint  ${line}`, 240));
-  for (const line of motion.notStopped) log(flat(`moves under reduced motion  ${line}`, 240));
+  const capped = (print, prefix, lines) => {
+    for (const line of lines.slice(0, PRINTED)) print(flat(`${prefix}  ${line}`).slice(0, 240));
+    if (lines.length > PRINTED) print(`${prefix}  ${lines.length - PRINTED} more line(s) left out; --json holds them all`);
+  };
+  capped(log, 'needs layout or paint', motion.layoutOrPaint);
+  capped(log, 'moves under reduced motion', motion.notStopped);
   const states = budget?.notStoppedByReducedMotion === undefined ? [] : motion.unreadStates.map((s) => `whether reduced motion stops what ${s} declares: no element is in that state`);
   const unread = [...motion.unread, ...states];
-  for (const line of unread) error(flat(`NOT READ  ${line}`, 240));
+  capped(error, 'NOT READ', unread);
   return unread;
 }
