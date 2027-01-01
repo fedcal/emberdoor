@@ -25,7 +25,7 @@ const inEachWay = (texts) => Object.entries(WAYS).flatMap(([name, way]) => texts
 test('a run is found behind a comment or a heredoc with an apostrophe in it, and its target is read', () => {
   for (const [name, found] of inEachWay([
     `# it's the weekly look\n${RUN}`, `# the "weekly look\n${RUN}`, `ls # isn't this done?\n${RUN}`, `${RUN} # it's ours`, `cat > notes.md <<'NOTE'\nit's the first look\nNOTE\n${RUN}`,
-    `# a path ends with \\\n${RUN}`, `echo a\\\\\n${RUN}`, `ls \\\n# it's here\n${RUN}`, `(cd out && ${RUN})`, `f() { ${RUN}; }; f`,
+    `# a path ends with \\\n${RUN}`, `echo a\\\\\n${RUN}`, `ls \\\n# it's here\n${RUN}`, `# it's the weekly look\n${RUN} <<NOTE`, `(cd out && ${RUN})`, `f() { ${RUN}; }; f`,
   ])) assert.deepEqual(found, [['nmap', ['192.0.2.5'], null]], name);
   assert.equal(runs(`cat <<END\n$(ls # it's here\n${RUN})\nEND`).length, 1);
   assert.equal(runs(`pwsh -c ${quoted(`# it's the weekly look\n${RUN}`)}`).length, 1);
