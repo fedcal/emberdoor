@@ -110,10 +110,7 @@ try {
 
   # The app's own process writing into the project, after the person's yes in a dialog of the system.
   function Write-DeliveryFile($Window, $Page) {
-    # A valid file written by hand, the one of the tests: one name is changed in the form.
     $file = Join-Path $project '.emberdoor\delivery.json'
-    New-Item -ItemType Directory -Force -Path (Split-Path $file) | Out-Null
-    Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'desktop\test\delivery.hand.jsonc') $file
     $before = Get-Content $file -Raw
     Invoke-Element $Page
     Start-Sleep -Seconds 4
@@ -188,6 +185,10 @@ try {
     Note "claude $((& claude --version) -join ' ')"
     & claude plugin marketplace add $env:GITHUB_WORKSPACE | ForEach-Object { Note "  $_" }
     foreach ($plugin in 'emberdoor-core', 'emberdoor-delivery') { & claude plugin install "$plugin@emberdoor" | ForEach-Object { Note "  $_" } }
+    # A valid file written by hand, the one of the tests, there before the project is opened.
+    $state = Join-Path $project '.emberdoor'
+    New-Item -ItemType Directory -Force -Path $state | Out-Null
+    Copy-Item (Join-Path $env:GITHUB_WORKSPACE 'desktop\test\delivery.hand.jsonc') (Join-Path $state 'delivery.json')
     $window = Open-Project 'claude'
     if ($window) {
       Check 'Claude Code is found' ($null -ne (Find-Element $window 'start-claude' 60))
