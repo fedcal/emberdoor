@@ -3,7 +3,7 @@ title: emberdoor-economics
 description: Ingegneria dei costi di progetto, TCO e business case, FinOps cloud, controllo della spesa AI e finanza agevolata.
 sidebar:
   order: 7
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-economics` mette numeri sulle decisioni: quanto costerà il lavoro, quanto costa far girare
@@ -74,6 +74,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `business-plan` | `/emberdoor-economics:business-plan [venture or product name] [--horizon 5] [--rate 0.12]` | `/emberdoor-economics:business-plan "Acme Invoicing" --horizon 5 --rate 0.12` |
 | `cash-forecast` | `/emberdoor-economics:cash-forecast [--weeks N]` | `/emberdoor-economics:cash-forecast --weeks 13` |
 | `estimate-project` | `/emberdoor-economics:estimate-project [scope or path to plan.v1] [--class order-of-magnitude\|budgetary\|definitive]` | `/emberdoor-economics:estimate-project docs/scope.md --class budgetary` |
+| `review-cost-base` | `/emberdoor-economics:review-cost-base [--check]` | `/emberdoor-economics:review-cost-base --check` |
 | `tco-model` | `/emberdoor-economics:tco-model [system or option name] [--horizon 5] [--rate 0.08]` | `/emberdoor-economics:tco-model "self-hosted Postgres" --horizon 5 --rate 0.08` |
 
 | Skill | Quando usarlo | Input → output |
@@ -83,6 +84,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `business-plan` | Use for build-or-not decisions, board and funding papers, new product lines, and any argument that ends in "it will pay for itself". | estimate.v1 -> estimate.v1 + risk.v1 |
 | `cash-forecast` | Use when asked "how long does our money last", "can we pay salaries in March", "what if a client pays less", or before a hire, a purchase or a loan talk. Every sum is made by a tested script, never by the model. | bank export + cash-plan.json -> cash-forecast.json + cash-forecast.md |
 | `estimate-project` | Use when asked how much something will cost or how long it will take, when a plan needs numbers before commitment, or when an existing estimate must be re-baselined. | plan.v1 -> estimate.v1 |
+| `review-cost-base` | Use when costs grew and nobody knows why, before a budget, or when money is short. Totals stay apart by currency. Never cancels or cuts anything. Not for the cloud bill in detail (finops-analyst), for a budget against actuals (budget-tracking), or for the weekly cash position (prepare-cash-forecast). | a spend export -> cost-lines register, checked, with yearly totals by class |
 | `tco-model` | Use for build-vs-buy decisions, vendor comparisons, architecture choices with different run-cost profiles, and any time someone quotes a build cost as if it were the cost. | estimate.v1 -> estimate.v1 |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
@@ -92,10 +94,18 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `business-plan` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-economics:business-case-analyst` | no |
 | `cash-forecast` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `estimate-project` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-economics:cost-engineer` | no |
+| `review-cost-base` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `tco-model` | `opus` | `high` | tu o Claude | tutti gli strumenti | `emberdoor-economics:cost-engineer` | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
+
+## I costi ricorrenti
+
+`review-cost-base` passa in rassegna ciò che si paga ogni mese, trimestre o anno. Ogni riga del registro `cost-lines` dice che cosa si ferma
+se smetti di pagare, e che cosa ha deciso una persona. `node scripts/cost-base-lint.mjs` stampa un totale annuo per ogni classe e valuta, e
+non somma mai due valute. Esce con `1` per una riga che resta e che nessuno sa spiegare, e con `2` quando una riga non ha un importo o una
+valuta leggibili, o un importo che si può leggere in due modi (`12.000`): in quel caso non c'è un totale.
 
 ## Hook
 
@@ -108,6 +118,48 @@ Questo plugin non registra hook.
 `cash-forecast` parte dal saldo della tua banca e dagli incassi e pagamenti che ti aspetti, ciascuno con il
 motivo per cui si muove. Due script fanno i conti e li controllano. Il registro `creditors` tiene a chi devi
 quanto, con il documento. Vedi [Prevedere la cassa](/it/how-to/forecast-your-cash/).
+
+## Contabilità, budget e mesi di competenza
+
+Tre script leggono i registri di un progetto. I primi due hanno bisogno anche del libro giornale e del piano dei conti di
+[`emberdoor-accounting`](/it/plugins/accounting/).
+
+| Script | Domanda | Registro da compilare |
+|---|---|---|
+| `reconcile-ledger-budget.mjs` | il report di budget mostra ciò che c'è in contabilità? | `budget-lines` |
+| `check-cutoff.mjs` | ogni fattura è registrata nei mesi in cui il lavoro è stato svolto, o manca un rateo? | `period-costs` |
+| `late-payment-exposure.mjs` | su quali debiti aperti possono già correre interessi? | `creditors` |
+
+```bash
+node scripts/reconcile-ledger-budget.mjs --root /percorso/del/progetto --period 2026-11
+```
+
+Escono con 0 quando non c'è nulla da correggere, con 1 se ci sono segnalazioni e con 2 se qualcosa non è misurabile. Una riga
+senza totale in contabilità esce con 2: non viene mai considerata zero. Scegli la differenza accettata in
+`finance.tolerances.ledgerBudget`.
+
+Spendere più del previsto viene stampato e non è una segnalazione. Gli interessi non vengono calcolati: lo script rimanda alla
+[direttiva 2011/7/UE](https://publications.europa.eu/resource/celex/32011L0007), e ogni paese pubblica il proprio tasso.
+Un modello di rendiconto finanziario è in `skills/business-plan/references/templates/cash-flow-statement.csv`.
+
+## Un progetto finanziato
+
+Copia le regole del tuo bando nel registro `grant-call-rules`, ciascuna con le sue parole, la sua pagina e il giorno in cui
+rileggerla. Il plugin non contiene nessun programma. Poi tre script confrontano i tuoi dati con quelle regole:
+
+| Script | Che cosa segnala |
+|---|---|
+| `call-rules-check.mjs` | una regola senza fonte, o da rileggere |
+| `timesheet-check.mjs` | più ore di quante ne contiene un giorno, e ore approvate da chi le ha lavorate |
+| `cost-statement-check.mjs` | un costo che il bando non paga, uno che non è in contabilità, uno chiesto due volte, una categoria oltre il suo budget |
+
+Senza le regole tutti e tre escono con 2. I fogli ore contengono nomi di persone: tieni `.emberdoor/registers/grant-timesheets.*`
+fuori da un repository condiviso. Se un costo è accettato lo decide chi finanzia.
+
+## Mai
+
+Non dice mai che un'azienda è solvente o insolvente, né quale creditore viene prima. Non decide mai un finanziamento, non dice mai
+che un progetto è ammissibile e non invia mai nulla a una banca o a chi finanzia.
 
 ## Il ciclo del costo AI
 
@@ -133,3 +185,4 @@ conteggi di token e segna ogni valore monetario come `<<UNPRICED>>` finché non 
   rischi ha l'euro nel nome.
 - Le regole di finanziamento cambiano per programma e per bando. `funding-analyst` produce la
   struttura delle evidenze e la meccanica di budget; non certifica l'ammissibilità.
+- Il controllo interno COSO e la pratica di tesoreria non sono ancora stati studiati: nulla qui li segue.

@@ -54,7 +54,7 @@ export function checkJournal(root, { on, keptSeal } = {}) {
   const report = addTo(withLimit, j);
   const seals = books.rows[SEALS];
   // With something unread the numbers would be too low, and a broken chain has no last seal to send.
-  const counted = codeOf(report) === 2 ? [] : [`${plural(j.entries.size, 'entry', 'entries')} in ${plural(books.rows.journal.length, 'line', 'lines')}, ${j.unsealed.length} not sealed yet, ${plural(j.closed.size, 'period', 'periods')} closed.`];
+  const counted = report.unmeasured.length ? [] : [`${plural(j.entries.size, 'entry', 'entries')} in ${plural(books.rows.journal.length, 'line', 'lines')}, ${j.unsealed.length} not sealed yet, ${plural(j.closed.size, 'period', 'periods')} closed.`];
   const notes = [...counted, ...books.report.notes, ...linkNote(books.rows.journal.map((r) => r.document)), ...(codeOf(report) === 0 && j.entries.size ? sealNotes(seals, keptSeal) : [])];
   return { report: { ...report, notes, says: journalSays(j.entries, seals, j) }, books, journal: j };
 }
@@ -68,7 +68,7 @@ export function checkClose(root, periodId, { on } = {}) {
   if (!period) return { ...first, report: { ...withLimit, unmeasured: [`${kernel.brief(periodId)} is not in the register accounting-periods`] } };
   const more = openBooks(root, { need: CLOSE, on });
   if (!more.whole) return { ...first, report: { ...withLimit, unmeasured: more.report.unmeasured } };
-  const books = { ...first.books, rows: { ...rows, ...more.rows } };
+  const books = { ...first.books, rows: { ...rows, ...more.rows }, unread: more.unread };
   const c = closeFindings(books, period, first.journal, root);
   const accepted = c.tolerance === null ? '' : `${kernel.brief(formatAmount(c.tolerance, money.decimals))} ${money.currency}`;
   const day = `Compared as of ${books.on}, ${on === undefined ? 'today' : 'the day given with --on'}.`;
@@ -85,5 +85,5 @@ export function checkInvoiceIntents(root, { on } = {}) {
   const { report, rows } = openBooks(root, { need: ['invoice-intents'], on, money: false });
   const { findings, added } = invoiceFindings(rows['invoice-intents']);
   const notes = [`${plural(added, 'row', 'rows')} added up.`, ...report.notes, ...linkNote(rows['invoice-intents'].map((r) => r.basis))];
-  return { report: { ...addTo(report, { findings }), says: added ? ['This says that net and tax make each total, and that no two rows have the same issuer, series, number and rate.'] : [], boundaries: [LIMIT.invoices], notes } };
+  return { rows: rows['invoice-intents'], report: { ...addTo(report, { findings }), says: added ? ['This says that net and tax make each total, and that no two rows have the same issuer, series, number and rate.'] : [], boundaries: [LIMIT.invoices], notes } };
 }

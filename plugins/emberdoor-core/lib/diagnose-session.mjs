@@ -333,25 +333,33 @@ function collectGateEvents(root, sessionId) {
   if (!present.length) return { reason: 'no-metrics-log' };
   if (!sessionId) return { reason: 'no-session-id' };
   const events = [];
+  const unanswered = new Map();
+  const replaced = new Set();
   const broken = [];
   for (const name of present) {
     const scan = scanJsonl(path.join(dir, name), (e, line) => {
       if (e.session !== sessionId || !REPORTED_KINDS.includes(e.kind)) return;
-      events.push({
+      const event = {
         file: name, line, kind: e.kind,
         gate: typeof e.gate === 'string' && RULE_ID.test(e.gate) && BUILT_IN_GATES.includes(e.gate) ? e.gate : 'other',
         tool: toolLabel(e.tool),
         ts: isTimestamp(e.ts) ? e.ts : null,
         toolUseId: typeof e.toolUseId === 'string' && SAFE_ID.test(e.toolUseId) ? e.toolUseId : null,
         outcome: OUTCOMES.has(e.outcome) ? e.outcome : null,
-        decision: OUTCOMES.has(e.decision) ? e.decision : null,
-      });
+        decision: OUTCOMES.has(e.decision) || e.decision === 'unknown' ? e.decision : null,
+        basis: e.decidedBy === 'not-recorded' && Object.hasOwn(AFTER, e.basis ?? '') ? e.basis : null,
+      };
+      events.push(event);
+      // An answer that came after the end of the session takes the place of `unknown`, gate by gate.
+      const question = JSON.stringify([e.toolUseId, e.gate]);
+      if (event.basis === 'no-run-seen') unanswered.set(question, event);
+      else if (event.basis && e.corrects === 'unknown') replaced.add(unanswered.get(question));
     });
     if (!scan.ok) return { reason: 'unreadable-log' };
     const bad = scan.malformed.count + scan.oversize.count;
     if (bad) broken.push({ file: name, count: bad, line: Math.min(...scan.malformed.lines, ...scan.oversize.lines) });
   }
-  return events.length ? { events, broken } : { reason: 'no-events-for-session', broken };
+  return events.length ? { events: events.filter((e) => !replaced.has(e)), broken } : { reason: 'no-events-for-session', broken };
 }
 
 /* ------------------------------------------------------------------- report */
@@ -377,9 +385,13 @@ function recoveryAdvice({ rule, useName, line, errorClass: cls }) {
   return `Read the result at line ${line} ${read} and fix the cause it names before running the ${useName} call again, once and alone.`;
 }
 
-/** One gate event as a sentence. `gate_decision` has no gate id: the classifier decided. */
+/** What was seen after a gate's question (lib/gate-decisions.mjs): who answered is not recorded. */
+const AFTER = Object.freeze({ 'the-call-ran': 'ran, so it was approved', 'no-run-seen': 'was not seen to run before the session ended' });
+const followed = (e) => (e.basis ? AFTER[e.basis] : null);
+/** One gate event as a sentence. A `gate_decision` of the classifier has no gate id. */
 function gateStatement(e, use) {
   const where = `${e.ts ? ` at ${e.ts}` : ''}${use ? `; the call is at transcript line ${use.line}` : ''}`;
+  if (e.kind === 'gate_decision' && followed(e)) return `The ${e.tool && e.tool !== 'unknown' ? `${e.tool} ` : ''}call that a gate had asked about ${followed(e)}${where}. ${e.decision === 'unknown' ? 'Whether it was approved is not known.' : 'Who answered is not recorded.'}`;
   if (e.kind === 'gate_decision') return `The auto-mode classifier ${e.decision ?? 'decided on'} ${article(e.tool)} ${e.tool} call${where}.`;
   return `Gate ${e.gate} ${VERB[e.kind]} ${article(e.tool)} ${e.tool} call${e.outcome ? ` (decision: ${e.outcome})` : ''}${where}.`;
 }
@@ -480,7 +492,7 @@ function buildClaims(name, scan, state, gate) {
   if (gate.events) {
     for (const e of gate.events.slice(0, LIST_MAX)) {
       const use = e.toolUseId ? state.byId.get(e.toolUseId) : null;
-      const title = e.kind === 'gate_decision' ? `Auto-mode classifier ${e.decision ?? 'decision'}` : `Gate ${e.gate} ${VERB[e.kind]}`;
+      const title = e.kind === 'gate_decision' && followed(e) ? `Gate question ${e.decision}` : e.kind === 'gate_decision' ? `Auto-mode classifier ${e.decision ?? 'decision'}` : `Gate ${e.gate} ${VERB[e.kind]}`;
       claims.push({
         severity: e.kind === 'gate_blocked' || e.decision === 'denied' ? 'medium' : 'info', category: 'gate-decision', title, confidence: 'high',
         cites: [{ file: e.file, line: e.line }, ...(use ? [T(use.line)] : [])],

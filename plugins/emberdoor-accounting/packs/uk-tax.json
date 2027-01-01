@@ -1,0 +1,306 @@
+{
+  "schema": "pack.v2",
+  "pack": {
+    "id": "uk-tax",
+    "kind": "tax",
+    "name": "United Kingdom: digital VAT records",
+    "scope": "The chain from VAT records to the return under Making Tax Digital for VAT: which transfers are digital links, and the announced requirement to issue VAT invoices as e-invoices. It excludes: the content of a UK VAT invoice (VAT Regulations 1995); which records must be kept digitally (§3.3 of the notice); VAT rates and schemes; exemptions from Making Tax Digital; Making Tax Digital for Income Tax; every other tax.",
+    "lastReviewed": null,
+    "sources": [
+      {
+        "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+        "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "Roadmap for e-invoicing implementation, 28 October 2026",
+        "url": "https://www.gov.uk/government/publications/e-invoicing-implementation-roadmap/roadmap-for-e-invoicing-implementation",
+        "checkedOn": "2026-12-31"
+      },
+      {
+        "instrument": "VAT: electronic invoicing, tax information and impact note, 28 October 2026",
+        "url": "https://www.gov.uk/government/publications/vat-electronic-invoicing/e-invoicing-requirements",
+        "checkedOn": "2026-12-31"
+      }
+    ],
+    "verificationRequired": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case. A software agent compared it with gov.uk on 2026-12-31. The page of VAT Notice 700/22 was last updated on 2022-04-01, so it can lag behind the law. The e-invoicing requirement is policy: the enabling powers are in the Finance Bill 2026-27, and scope, exemptions and technical standards are still to be published. VATA 1994 and the VAT Regulations 1995 were not read.",
+    "watch": {
+      "stage": "E-invoicing announced for 2029-04-01, not law yet",
+      "nextEdition": "Key requirements between October 2027 and April 2028",
+      "checkedOn": "2026-12-31"
+    },
+    "appliesWhen": {
+      "allOf": [
+        "markets.uk"
+      ]
+    }
+  },
+  "controls": [
+    {
+      "controlId": "uk-tax-digital-links",
+      "theme": "records",
+      "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+      "requirement": "Once data is in the software that keeps the electronic account, each further transfer, recapture or change uses a digital link. Copying by hand, and cut and paste or copy and paste, are not digital links (§3.2.1).",
+      "appliesWhen": {
+        "allOf": [
+          "markets.uk"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/records-chain.json",
+        "ask: how does each total reach the next program, and does anybody type or paste it?"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial",
+      "checks": [
+        {
+          "id": "chain",
+          "kind": "script",
+          "target": "scripts/check-records-chain.mjs",
+          "args": [
+            "--jurisdiction",
+            "uk"
+          ]
+        }
+      ]
+    },
+    {
+      "controlId": "uk-tax-return-by-api",
+      "theme": "tax",
+      "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+      "requirement": "Information goes to HMRC through an API, from compatible or bridging software (§3.2.2 and §3.2.3).",
+      "appliesWhen": {
+        "allOf": [
+          "markets.uk"
+        ]
+      },
+      "evidenceHints": [
+        "config: .emberdoor/registers/records-chain.json",
+        "ask: which program sends the return?"
+      ],
+      "severity": "high",
+      "normative": "requirement",
+      "owner": "finance",
+      "repoObservable": "partial"
+    },
+    {
+      "controlId": "uk-tax-e-invoicing-plan",
+      "theme": "tax",
+      "instrument": "Roadmap for e-invoicing implementation, 28 October 2026",
+      "requirement": "The government has announced that VAT invoices are issued as e-invoices from 1 April 2029, with Peppol as the core framework. It is not law yet; the plan names who watches for the requirements.",
+      "appliesWhen": {
+        "allOf": [
+          "markets.uk"
+        ]
+      },
+      "evidenceHints": [
+        "doc: the plan for the invoicing program",
+        "ask: does the supplier of the program say it will support Peppol in the UK?"
+      ],
+      "severity": "low",
+      "normative": "guidance",
+      "owner": "finance",
+      "repoObservable": "none"
+    }
+  ],
+  "subdivisions": [],
+  "data": {
+    "professionalReading": {
+      "uk-tax": "The maintainer reports that an Italian commercialista read this list on 2026-12-31. The reader is qualified in Italy. Corrections made after that reading were not reread. The reading is not a legal or tax opinion and does not cover your own case."
+    },
+    "readAgainBy": {
+      "uk-tax": "2027-04-30"
+    },
+    "recordsChain": {
+      "article": "§3.2.1 to §3.2.3",
+      "rule": "a transfer inside the chain is a digital link, and the return goes to the authority through an API",
+      "authority": "HMRC",
+      "sources": [
+        {
+          "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+          "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+          "checkedOn": "2026-12-31"
+        }
+      ],
+      "digitalMethods": [
+        {
+          "id": "linked-cells",
+          "about": "A formula that takes the value of another cell.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "file-by-email",
+          "about": "A file with the records is mailed and imported.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "file-on-device",
+          "about": "A file with the records is handed over on a device and imported.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "file-import",
+          "about": "XML or CSV export and import, or upload and download of a file.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "automatic-transfer",
+          "about": "An automated transfer of data.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "api",
+          "about": "A transfer through an API.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ],
+      "manualMethods": [
+        {
+          "id": "typed",
+          "about": "A person reads the value and types it.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "copy-and-paste",
+          "about": "A person selects the value and pastes it, by cut or by copy.",
+          "article": "§3.2.1",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ],
+      "stepsThatMayBeManual": [
+        {
+          "id": "capture",
+          "about": "Data enters the software that keeps the electronic account for the first time.",
+          "article": "§3.2.1 and §5",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        },
+        {
+          "id": "adjustment",
+          "about": "A calculation made outside the software, such as a capital goods scheme adjustment.",
+          "article": "§3.2.1.1 and §3.4",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ],
+      "submissionMethods": [
+        {
+          "id": "api",
+          "article": "§3.2.2",
+          "sources": [
+            {
+              "instrument": "VAT Notice 700/22: Making Tax Digital for VAT",
+              "url": "https://www.gov.uk/government/publications/vat-notice-70022-making-tax-digital-for-vat/vat-notice-70022-making-tax-digital-for-vat",
+              "checkedOn": "2026-12-31"
+            }
+          ]
+        }
+      ]
+    },
+    "roadmap": [
+      {
+        "id": "uk-e-invoicing-2029",
+        "date": "2029-04-01",
+        "statement": "VAT invoices are issued as e-invoices, unless an exemption applies. Peppol is the core framework.",
+        "confidence": "medium",
+        "why": "Announced policy, not yet law: the powers wait for the Finance Bill 2026-27, and the technical requirements are still to be published.",
+        "watch": "2027-04-01",
+        "watchFor": "the consultation on standards in spring 2027, then the key requirements between October 2027 and April 2028",
+        "sources": [
+          {
+            "instrument": "Roadmap for e-invoicing implementation, 28 October 2026",
+            "url": "https://www.gov.uk/government/publications/e-invoicing-implementation-roadmap/roadmap-for-e-invoicing-implementation",
+            "checkedOn": "2026-12-31"
+          },
+          {
+            "instrument": "VAT: electronic invoicing, tax information and impact note, 28 October 2026",
+            "url": "https://www.gov.uk/government/publications/vat-electronic-invoicing/e-invoicing-requirements",
+            "checkedOn": "2026-12-31"
+          }
+        ]
+      }
+    ]
+  },
+  "changes": [
+    {
+      "date": "2029-04-01",
+      "description": "Announced, not law yet: VAT invoices are issued as e-invoices, with Peppol as the core framework. See data.roadmap for the confidence and the day to look again.",
+      "source": "https://www.gov.uk/government/publications/e-invoicing-implementation-roadmap/roadmap-for-e-invoicing-implementation",
+      "sourceDate": "2026-12-31"
+    }
+  ],
+  "rateTableSource": {
+    "kind": "authority",
+    "ref": "HM Revenue and Customs on gov.uk. Copy each rate you use into the register tax-rates with the page you read.",
+    "effectiveFrom": "2026-12-31",
+    "effectiveTo": null,
+    "checkedOn": "2026-12-31"
+  }
+}

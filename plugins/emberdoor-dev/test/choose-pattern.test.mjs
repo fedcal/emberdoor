@@ -83,7 +83,7 @@ describe('list and show', () => {
 });
 
 describe('judging a choice', () => {
-  const good = JSON.parse(/```json\n([\s\S]*?)```/.exec(page)[1]);
+  const good = JSON.parse(/```json\n([^`]*"options"[^`]*)```/.exec(page)[1]);
   const judge = (change) => judgeChoice({ ...good, ...change }, data.patterns);
   test('the example of the skill is accepted, by the command as it is printed', () => {
     const r = spawnSync(process.execPath, [SCRIPT, 'judge', file('choice.json', good)], { encoding: 'utf8' });

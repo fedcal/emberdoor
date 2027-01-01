@@ -9,7 +9,7 @@
  * and every account that stays open and has entries is reconciled with a statement of the last day.
  *
  * EXIT CODES: 0 ready · 1 findings · 2 could not measure (no trial balance, no reconciliations, or nobody
- * chose the accepted difference). 2 wins over 1. Writes nothing. Node >= 22, standard library and the kernel.
+ * chose the accepted difference). 1 wins over 2. Writes nothing. Node >= 22, standard library and the kernel.
  */
 import { checkClose } from '../lib/checks.mjs';
 import { run } from '../lib/command.mjs';

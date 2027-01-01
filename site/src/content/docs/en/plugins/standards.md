@@ -58,7 +58,7 @@ is still printed, and the last line counts it: `excused by hand: 1`.
 Whether it has ended is judged on the real day. `--on` only chooses the day the editions are judged on, and when
 that is not today the last line says so.
 
-When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+When a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## The list
 
@@ -79,7 +79,7 @@ search with `--catalogue`.
 
 | What is read | Where |
 |---|---|
-| Editions and status of ISO standards | [ISO Open Data](https://committee.iso.org/open-data.html), deliverables metadata, licence ODC-By 1.0 |
+| Editions and status of ISO standards | ISO Open Data, deliverables metadata, under the [ODC Attribution License](https://opendatacommons.org/licenses/by/1-0/) |
 | Titles and dates of EU acts | the Publications Office of the European Union |
 | Everything else | the publisher's own page, linked in each entry |
 

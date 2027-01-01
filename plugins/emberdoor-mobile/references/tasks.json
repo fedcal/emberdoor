@@ -1,0 +1,69 @@
+{
+  "plugin": "emberdoor-mobile",
+  "updated": "2026-12-25",
+  "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
+  "tasks": [
+    {
+      "id": "check-android-before-upload",
+      "title": "Find the Android settings that would block a Play upload or ship an insecure build",
+      "driver": "H",
+      "source": "ROADMAP.md, M51",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-android.mjs" }],
+      "tests": ["test/android.test.mjs"]
+    },
+    {
+      "id": "check-ios-before-upload",
+      "title": "Find the iOS settings that would block an App Store upload",
+      "driver": "H",
+      "source": "ROADMAP.md, M52",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-ios.mjs" }],
+      "tests": ["test/ios.test.mjs"]
+    },
+    {
+      "id": "check-cross-platform-settings",
+      "title": "Find the React Native and Flutter settings that break or drift a release",
+      "driver": "H",
+      "source": "ROADMAP.md, M53",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-cross-platform.mjs" }],
+      "tests": ["test/cross-platform.test.mjs"]
+    },
+    {
+      "id": "fit-store-listing-limits",
+      "title": "Keep each store listing field within its limit, in the store's unit",
+      "driver": "H",
+      "source": "ROADMAP.md, M54",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-store-listing.mjs" }],
+      "tests": ["test/store.test.mjs"]
+    },
+    {
+      "id": "find-account-deletion",
+      "title": "Flag an app that creates accounts and shows no way to delete them",
+      "driver": "H",
+      "source": "ROADMAP.md, M54",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-account-deletion.mjs" }],
+      "tests": ["test/store.test.mjs"]
+    },
+    {
+      "id": "plan-a-store-release",
+      "title": "Refuse a store release plan that counts on a rollback",
+      "driver": "H",
+      "source": "ROADMAP.md, M54",
+      "covered": true,
+      "assets": [{ "type": "check", "path": "scripts/check-release-plan.mjs" }, { "type": "skill", "path": "skills/check-mobile/SKILL.md" }],
+      "tests": ["test/store.test.mjs"]
+    },
+    {
+      "id": "read-store-consoles",
+      "title": "Compare the repository with what the live store tracks and listings report",
+      "driver": "H",
+      "source": "ROADMAP.md, M51, M52 and M54, the Play Console and App Store Connect connectors",
+      "covered": false,
+      "reason": "Not built. Every check reads repository files only and says so."
+    }
+  ]
+}

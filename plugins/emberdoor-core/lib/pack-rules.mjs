@@ -1,9 +1,9 @@
 /**
- * Per-file pack rules for pack.v1 and pack.v2 (ROADMAP M12, §4.7). Node standard library only.
+ * Per-file pack rules for pack.v1, pack.v2 and pack.v4 (ROADMAP M12, §4.7). Node standard library only.
  * The loader (lib/packs.mjs) and scripts/validate-assets.mjs both call packProblems(), so the
  * two can never disagree about what a valid pack is.
  *
- *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2', 'pack.v3', or null (rejected).
+ *   packFormat(doc)                'pack.v1' (no "schema" key), 'pack.v2', 'pack.v3', 'pack.v4', 'pack.v6', or null (rejected).
  *   packProblems(doc, {file})      [{ level: 'error' | 'unverified' | 'warning', message }]. An error
  *                                  rejects the pack. 'unverified' loads it with the item labelled
  *                                  [UNVERIFIED] (a crosswalk without source and sourceDate);
@@ -45,9 +45,17 @@ export const V1_FACTS = Object.freeze({
   deployment: ['eu', 'us', 'multi-region', 'saas', 'on-prem-customer', 'mobile-app', 'desktop-app', 'embedded-device'],
   sector: ['health', 'finance', 'insurance', 'public', 'education', 'energy', 'transport', 'telecom', 'water', 'digital-infrastructure', 'manufacturing'],
   product: ['web-ui', 'api-only', 'mobile-app', 'desktop-app', 'cli', 'library', 'binary-distributed', 'connected-device', 'ai-system', 'genai-feature', 'ai-decisions-about-people', 'biometric-identification', 'automated-employment-decisions', 'credit-scoring', 'ad-tech', 'payments', 'marketing-email'],
-  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity'],
+  org: ['controller', 'processor', 'sub-processor', 'public-body', 'us-public-company', 'sells-to-us-federal', 'sells-to-eu-public-sector', 'employees-in-eu', 'financial-entity', 'us-hipaa-regulated', 'us-health-records-vendor'],
   supplychain: ['third-party-oss', 'distributes-software', 'saas-only', 'accepts-external-contributions', 'ships-model-weights'],
   transfers: ['outside-eea', 'to-us', 'to-china', 'intra-group'],
+});
+/**
+ * What a yes to one fact means for others, only in a control whose `appliesWhen` names that fact (PACK-FORMAT.md §4).
+ * A no or a missing answer means nothing.
+ */
+export const IMPLIED_FACTS = Object.freeze({
+  'org.us-hipaa-regulated': Object.freeze(['markets.us', 'sector.health']),
+  'org.us-health-records-vendor': Object.freeze(['markets.us', 'data.health']),
 });
 /** pack.v2 adds two open namespaces (PACK-FORMAT.v2.md §4): adoption of a standard, and site facts. */
 export const V2_OPEN_NAMESPACES = Object.freeze(['adopts', 'site']);
@@ -61,15 +69,20 @@ const RETENTION_KEY = /retention/i;
 const YEAR_COUNT = /^\s*\d+(\.\d+)?\s*(y|yr|yrs|year|years|anni|anno|months?|days?)?\s*$/i;
 const CHECK_ID_MAX = 80;
 
-let v2Schema = null;
-const schemaV2 = () => (v2Schema ??= loadSchema('pack.v2', SCHEMA_DIR));
-let v3Schema = null;
-const schemaV3 = () => (v3Schema ??= loadSchema('pack.v3', SCHEMA_DIR));
+/** pack.v4 is pack.v2 plus the day and the text a control was read against: one set of rules serves both. */
+export const LEGAL_FORMATS = Object.freeze(['pack.v2', 'pack.v4']);
+/** pack.v3 and pack.v6 hold a stack; pack.v5 is the industry format of another branch and is not read here. */
+const STACK_FORMATS = Object.freeze(['pack.v3', 'pack.v6']);
+const schemas = new Map();
+const schemaOf = (format) => {
+  if (!schemas.has(format)) schemas.set(format, loadSchema(format, SCHEMA_DIR));
+  return schemas.get(format);
+};
 
 export function packFormat(doc) {
   if (doc === null || typeof doc !== 'object' || Array.isArray(doc)) return null;
   if (!('schema' in doc)) return 'pack.v1';
-  return ['pack.v2', 'pack.v3'].includes(doc.schema) ? doc.schema : null;
+  return [...LEGAL_FORMATS, ...STACK_FORMATS].includes(doc.schema) ? doc.schema : null;
 }
 
 export function predicateFacts(pred) {
@@ -77,11 +90,19 @@ export function predicateFacts(pred) {
   return ['allOf', 'anyOf', 'noneOf'].flatMap((k) => (Array.isArray(pred[k]) ? pred[k] : []));
 }
 
+/** True when the condition cannot hold unless some adopts.* fact is true. Naming one in anyOf beside another fact, or in noneOf, is not enough. */
+function needsAdoption(pred) {
+  if (!pred || typeof pred !== 'object' || pred.always === true) return false;
+  const adopted = (f) => String(f).startsWith('adopts.');
+  const listed = (k) => (Array.isArray(pred[k]) ? pred[k] : []);
+  return listed('allOf').some(adopted) || (listed('anyOf').length > 0 && listed('anyOf').every(adopted));
+}
+
 export function factKnown(fact, format = 'pack.v1') {
   const [ns, name, ...rest] = String(fact).split('.');
   if (rest.length) return false;
   if (V1_FACTS[ns]?.includes(name)) return true;
-  return format === 'pack.v2' && OPEN_FACT.test(fact);
+  return LEGAL_FORMATS.includes(format) && OPEN_FACT.test(fact);
 }
 
 /** The keys that are not allowed, as a message may repeat them. */
@@ -162,6 +183,7 @@ function checkProblems(control, where, out) {
 }
 
 function v2ControlProblems(c, where, kind, out) {
+  if ('checkedOn' in c !== 'source' in c) out.push({ level: 'error', message: `${where}: checkedOn and source go together: a day with no text, or a text with no day, says nothing` });
   if (kind === 'standard' && !String(c.controlId).startsWith('std-')) out.push({ level: 'error', message: `${where}: a standard control id is std-<standard>-<edition>-<clause>-<short>` });
   if (kind === 'standard' && c.appliesWhen?.always === true) out.push({ level: 'error', message: `${where}: a voluntary standard never applies with always: true; key it on an adopts.* fact` });
   predicateProblems(c.appliesWhen, where, 'pack.v2', out);
@@ -172,17 +194,17 @@ function v2ControlProblems(c, where, kind, out) {
 }
 
 function v2Problems(doc, id) {
-  const { schema, dir } = schemaV2();
+  const { schema, dir } = schemaOf(doc.schema);
   const out = validate(schema, doc, { schemaDir: dir }).map((message) => ({ level: 'error', message }));
   if (out.length) return out;
   const header = doc.pack;
   if (id && header.id !== id) out.push({ level: 'error', message: `pack id "${header.id}" does not equal the filename "${id}"` });
   if (header.parent && header.parent === header.id) out.push({ level: 'error', message: 'a pack cannot be its own parent' });
+  for (const s of header.sources) if (s.checkedOn === null && !s.note) out.push({ level: 'error', message: `source ${s.url}: nobody has read it (checkedOn is null), so a note must say why it is listed` });
   predicateProblems(header.appliesWhen, 'pack', 'pack.v2', out);
   if (header.kind === 'standard') {
-    const facts = predicateFacts(header.appliesWhen);
-    if (!header.appliesWhen || header.appliesWhen.always === true || !facts.some((f) => f.startsWith('adopts.'))) {
-      out.push({ level: 'error', message: 'a standard pack applies by adoption: pack.appliesWhen must name an adopts.* fact and never use always' });
+    if (!needsAdoption(header.appliesWhen)) {
+      out.push({ level: 'error', message: 'a standard pack applies by adoption: pack.appliesWhen must need an adopts.* fact, in allOf or as every fact of anyOf, and never use always' });
     }
   }
   const seen = new Set();
@@ -206,12 +228,12 @@ function v2Problems(doc, id) {
 }
 
 /**
- * pack.v3: the schema, then the rules of its kind. A script or a page a stack pack names is looked for in
- * the plugin that holds the file, so it needs `file`. The schema describes the industry kind too, and
+ * pack.v3 and pack.v6: the schema, then the rules of its kind. A script or a page a stack pack names is looked for in
+ * the plugin that holds the file, so it needs `file`. pack.v3 describes the industry kind too, and
  * nothing here reads one yet: such a pack is refused rather than loaded and ignored.
  */
-function v3Problems(doc, id, file) {
-  const { schema, dir } = schemaV3();
+function stackPackProblems(doc, id, file) {
+  const { schema, dir } = schemaOf(doc.schema);
   const shape = validate(schema, doc, { schemaDir: dir });
   if (shape.length) return shape.map((message) => ({ level: 'error', message }));
   const problems = doc.pack.kind === 'stack'
@@ -226,9 +248,9 @@ export function packProblems(doc, { file = null } = {}) {
   const format = packFormat(doc);
   if (format === null) {
     const said = doc && typeof doc === 'object' ? shownJson(doc.schema) : typeof doc;
-    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2 and pack.v3` }];
+    return [{ level: 'error', message: `unknown pack format ${said}: this loader reads pack.v1 (no "schema" key), pack.v2, pack.v3, pack.v4 and pack.v6` }];
   }
-  const problems = format === 'pack.v3' ? v3Problems(doc, id, file) : format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
+  const problems = STACK_FORMATS.includes(format) ? stackPackProblems(doc, id, file) : format === 'pack.v1' ? v1Problems(doc, id) : v2Problems(doc, id);
   // The messages name ids and values of the pack: one that holds what looks like a credential is not repeated.
   return problems.map((p) => ({ ...p, message: shown(p.message) }));
 }

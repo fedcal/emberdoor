@@ -1,0 +1,52 @@
+# iOS CI (Xcode). Set the repository variables IOS_SCHEME and IOS_DESTINATION,
+# for example "platform=iOS Simulator,name=<a simulator of the runner image>".
+# Uploads must be built with the Xcode version App Store Connect asks for: emberdoor-mobile checks it.
+# macOS runner minutes are billed differently from Linux ones: check the price before enabling this.
+# Signing is in ios-release.yml, which runs on a tag only.
+# Resolve <DEFAULT-BRANCH> before use:
+#   gh repo view --json defaultBranchRef -q .defaultBranchRef.name
+# Action pins: resolved with gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha' (setup-java and
+# gradle/actions on 2026-12-31, the others on 2026-12-25).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [<DEFAULT-BRANCH>]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      SCHEME: ${{ vars.IOS_SCHEME }}
+      DESTINATION: ${{ vars.IOS_DESTINATION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The scheme and the destination are set
+        run: |
+          [ -n "$SCHEME" ] && [ -n "$DESTINATION" ] || { echo "set IOS_SCHEME and IOS_DESTINATION"; exit 1; }
+      - run: xcodebuild test -scheme "$SCHEME" -destination "$DESTINATION" CODE_SIGNING_ALLOWED=NO
+
+  ci-complete:
+    if: always()
+    needs: [build-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "upstream results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || exit 1
+          done

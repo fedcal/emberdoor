@@ -714,10 +714,10 @@ describe('emberdoor memory prune', () => {
 
 describe('emberdoor validate argument handling', () => {
   for (const argv of [['validate'], ['validate', 'fact.v1']]) {
-    test(`\`emberdoor ${argv.join(' ')}\` exits 1 showing the argument order it expects`, () => {
+    test(`\`emberdoor ${argv.join(' ')}\` exits 2 showing the argument order it expects`, () => {
       const dir = makeProject();
       const r = runCli(dir, argv);
-      assert.equal(r.status, 1);
+      assert.equal(r.status, 2);
       assert.match(r.stderr, /Usage: emberdoor validate <schema-id> <path-to-json>/);
     });
   }

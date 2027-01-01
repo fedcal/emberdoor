@@ -51,13 +51,13 @@ async function at(moment, code, rules, says = []) {
 test('one invented incident, from the first sign to the last report', async (t) => {
   const step = (name, fn) => t.test(name, fn);
 
-  await step('20 minutes in: only the first sign is written, and the answer is 2 with every deadline', async () => {
+  await step('20 minutes in: only the first sign is written, and every deadline is printed', async () => {
     add('incidents', {
       id: 'inc-7', title: 'A stranger inside the order server', severity: 'sev1', detectedAt: '2026-12-29T09:00:00Z', awareEvidence: CHAT, compromiseSuspected: 'yes',
       lead: 'Ada Example', operations: 'Grace Example', communications: 'Ada Example', scribe: 'Alan Example', state: 'open',
     });
     wrote('t-1', '2026-12-29T09:00:00Z', 'observed', 'The order server sends data to an address nobody knows.');
-    await at('2026-12-29T09:20:00Z', 2, ['missing-field', 'not-judged-by-a-person'], [/the moment somebody knew is missing/, /24 hours from 2026-12-29T09:00:00Z, the first sign, end at the earliest at 2026-12-30T09:00:00Z/]);
+    await at('2026-12-29T09:20:00Z', 1, ['missing-field', 'not-judged-by-a-person'], [/the moment somebody knew is missing/, /24 hours from 2026-12-29T09:00:00Z, the first sign, end at the earliest at 2026-12-30T09:00:00Z/]);
   });
 
   await step('half an hour in: somebody writes who knew when, and nobody has judged the notices yet', async () => {
@@ -102,7 +102,7 @@ test('one invented incident, from the first sign to the last report', async (t) 
     quiet('t-4', '2026-12-30T09:30:00Z', '2027-01-04T09:00:00Z', 'The team watched the new server; nothing moved.');
     sent('nis2-notification', '2026-12-31T16:00:00Z');
     sent('gdpr-authority', '2026-01-01T08:00:00Z');
-    await at('2027-01-04T09:30:00Z', 2, ['deadline-missed'], [/recorded as sent 2026-01-01T08:00:00Z, and it counts from 2026-12-29T09:15:00Z: one of the two dates is wrong/]);
+    await at('2027-01-04T09:30:00Z', 1, ['deadline-missed'], [/recorded as sent 2026-01-01T08:00:00Z, and it counts from 2026-12-29T09:15:00Z: one of the two dates is wrong/]);
     sent('gdpr-authority', '2027-01-01T08:00:00Z');
     await at('2027-01-04T09:30:00Z', 0, [], [/nis2-final-report .*due 2027-01-31T16:00:00Z/]);
   });

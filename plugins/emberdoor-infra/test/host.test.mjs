@@ -29,11 +29,12 @@ async function unmeasured(change, ...expected) {
   return out;
 }
 
-/** Without sshd -T the files still give the finding, and the answer is 2. */
+/** Without sshd -T the files still give the finding, and what is missing is said. */
 async function fromFiles(change) {
   const out = await run(change);
   assert.deepEqual(having(out, 'finding'), ['ssh-password-login'], JSON.stringify(out, null, 1));
-  assert.equal(out.code, 2, JSON.stringify(out, null, 1));
+  assert.ok(having(out, 'not-measured').length || out.unmeasured.length);
+  assert.equal(out.code, 1, JSON.stringify(out, null, 1));
   return out;
 }
 
@@ -115,9 +116,10 @@ describe('SSH', () => {
     assert.match(messages(out, SSH[0]), /was not collected/);
   });
 
-  test('a finding of sshd -T is shown even when the files are missing, and the answer is still 2', async () => {
+  test('a finding of sshd -T is shown even when the files are missing, and so is what is missing', async () => {
     const out = await run({ 'sshd-effective.txt': saved(sshdOutput({ passwordauthentication: 'yes' })), 'etc-ssh.txt': null });
-    assert.equal(out.code, 2);
+    assert.equal(out.code, 1);
+    assert.ok(having(out, 'not-measured').length || out.unmeasured.length);
     assert.deepEqual(having(out, 'finding'), ['ssh-password-login']);
   });
 });
@@ -140,7 +142,7 @@ describe('the firewall', () => {
   test('a rule waiting for one source or interface is shown with its limit, and is not measured', async () => {
     for (const rule of ['ufw allow proto tcp from 203.0.113.7 to any port 22', "ufw allow in on eth0 to any port 22 comment 'my door'", 'ufw allow from 203.0.113.7']) {
       const out = await run(off(rule));
-      assert.equal(out.code, 2, rule);
+      assert.equal(out.code, 1, `${rule}: the firewall is off`);
       assert.deepEqual(having(out, 'not-measured'), ['firewall-lets-ssh-in'], rule);
     }
   });
@@ -231,7 +233,7 @@ describe('what could not be read is never clean', () => {
   test('M40 box 3: each missing export is 2', async () => {
     for (const name of NAMES) assert.equal((await run({ [name]: null })).code, 2, name);
     assert.equal((await run({ 'sshd-effective.txt': null, 'etc-ssh.txt': null })).code, 2);
-    assert.equal((await run({ 'ufw-status.txt': saved('Status: inactive'), 'ufw-added.txt': null })).code, 2);
+    assert.equal((await run({ 'ufw-status.txt': saved('Status: inactive'), 'ufw-added.txt': null })).code, 1, 'it is off: that was measured');
   });
 
   test('an output that failed, or was cut before its last line, is 2', async () => {

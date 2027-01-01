@@ -908,3 +908,85 @@ describe('each detector fires on its own, so the suppression tests above cannot 
     assert.match(reasonOf(runHook(write(root, 'growth/landing.md', '# Launch 2026-08-20\n\nThroughput improved 40%.'), root)), /unsourced-number/);
   });
 });
+
+describe('environmental claims (REQ-CONS-STRAT-037)', () => {
+  const PAGE = 'growth/landing.md';
+  const inventory = (root, patch = {}) => {
+    fs.mkdirSync(path.join(root, 'sustainability'), { recursive: true });
+    fs.writeFileSync(path.join(root, 'sustainability', 'inventory.json'), JSON.stringify({ format: 'emissions-inventory.1', code: 0, partial: false, rows: 3, computed: 3, ...patch }));
+  };
+  const only = (root, text) => findingsOf(reasonOf(runHook(write(root, PAGE, text), root)));
+
+  test('a climate claim with nothing behind it asks, and names the evidence that is missing', () => {
+    const root = initRoot();
+    for (const text of ['Our hosting is carbon neutral.', 'A Carbon-Neutral service.', 'Un servizio a impatto zero.', 'Net zero hosting.', 'CO₂ neutral delivery.']) {
+      const [f, ...rest] = only(root, text);
+      assert.deepEqual([f.rule, rest], ['environmental-claim', []], text);
+      assert.match(f.label, /names no inventory file/);
+      assert.match(f.remedy, /emissions inventory/);
+    }
+  });
+
+  test('an inventory that is not partial binds the claim; a partial one is named with its rows', () => {
+    const root = initRoot();
+    const text = 'Our hosting is carbon neutral. Figures: sustainability/inventory.json';
+    assert.match(only(root, text)[0].label, /names no inventory file/, 'the file does not exist');
+    inventory(root);
+    assert.equal(runHook(write(root, PAGE, text), root).stdout, '');
+    inventory(root, { code: 1, partial: true, computed: 2 });
+    assert.match(only(root, text)[0].label, /is partial: 2 of 3 rows/);
+    fs.writeFileSync(path.join(root, 'sustainability', 'inventory.json'), '{"note":"we are green"}');
+    assert.match(only(root, text)[0].label, /names no inventory file/, 'any JSON file is not an inventory');
+  });
+
+  test('an Edit counts the reference that is already in the file', () => {
+    const root = initRoot();
+    inventory(root);
+    fs.mkdirSync(path.join(root, 'growth'));
+    fs.writeFileSync(path.join(root, PAGE), 'Figures: sustainability/inventory.json\nOld line\n');
+    const edit = { tool_name: 'Edit', tool_input: { file_path: path.join(root, PAGE), old_string: 'Old line', new_string: 'We are climate neutral' } };
+    assert.equal(runHook(edit, root).stdout, '');
+  });
+
+  test('a general claim is bound by the inventory alone: a link beside it settles nothing', () => {
+    const root = initRoot();
+    for (const text of ['An eco-friendly tool.', 'Uno strumento ecologico.', 'An eco-friendly app. Read our blog https://example.org/blog', "Un'app ecologica, leggi il blog https://example.org/blog"]) {
+      const [f] = only(root, text);
+      assert.match(f.label, /names no inventory file/, text);
+      assert.match(f.remedy, /certificate/, text);
+    }
+    inventory(root);
+    assert.equal(runHook(write(root, PAGE, 'An eco-friendly case. Figures: sustainability/inventory.json'), root).stdout, '');
+  });
+
+  test('"not only" and "never so" are claims, not denials, in English and Italian', () => {
+    const root = initRoot();
+    for (const text of ['We are not only carbon neutral, we are fast.', 'Not just eco-friendly.', 'Never been so eco-friendly.', 'Why not go carbon neutral?', "Isn't it eco-friendly?",
+      'Non solo a impatto zero.', 'Non soltanto ecologico.', 'Mai stato così ecologico.', 'Non è solo ecologico, è veloce.', 'Perché non scegliere un servizio ecologico?']) {
+      assert.equal(only(root, text)[0].rule, 'environmental-claim', text);
+    }
+  });
+
+  test('a claim is found with its words joined, spaced, in another form or split by markup', () => {
+    const root = initRoot();
+    for (const text of ['Carbon neutrality since May.', 'A carbon-free service.', 'A sustainable cloud.', 'The green cloud.', 'An ecofriendly app.', 'An eco friendly app.', 'It is carbon  neutral.', 'It is carbon\nneutral.',
+      'It is carbon <b>neutral</b>.', 'It is **carbon** neutral.', 'It is carbon&nbsp;neutral.', '<img alt="carbon neutral">', 'An energy-efficient server.', 'It is carbon–neutral.', 'We offset all our emissions.', 'Compensiamo tutte le nostre emissioni.', 'Zero net emissions.', 'A basso impatto ambientale.', 'Biodegradable box.', 'We are green.',
+      'Un servizio sostenibile.', 'Zero  emissioni.', 'A <em>impatto</em> zero.', 'Un prodotto verde.', 'Biodegradabile.', 'Efficienza energetica garantita.']) {
+      assert.equal(only(root, text)[0].rule, 'environmental-claim', text);
+    }
+  });
+
+  test('silent on a denial of the claim, on other words and outside outbound copy', () => {
+    const root = initRoot();
+    for (const text of ['We are not carbon neutral.', 'We do not claim to be carbon neutral.', "It isn't yet eco-friendly.", 'Non siamo a impatto zero.', 'Non è ancora ecologico.', 'Non dichiariamo di essere a impatto zero.',
+      'The build is green again.', 'A green button.', 'Sustainable growth for your team.', 'A sustainable pace.', 'Una crescita sostenibile.', 'Il pulsante verde.', 'A gynecological study.']) assert.equal(runHook(write(root, PAGE, text), root).stdout, '', text);
+    assert.equal(runHook(write(root, 'docs/notes.md', 'carbon neutral'), root).stdout, '');
+  });
+
+  test('every word of the list is found, and the list names its source and its days', () => {
+    const list = JSON.parse(fs.readFileSync(new URL('../data/environmental-claims.json', import.meta.url), 'utf8'));
+    assert.ok(list.sources.every((x) => x.url.startsWith('https://')) && list.retrieved < list.expires);
+    const root = initRoot();
+    for (const kind of Object.values(list.kinds)) for (const word of [...kind.read, ...kind.added]) assert.ok(only(root, `It is ${word}.`).some((f) => f.rule === 'environmental-claim'), word);
+  });
+});

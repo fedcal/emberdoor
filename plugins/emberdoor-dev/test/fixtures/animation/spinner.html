@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>An endless spinner</title>
+<style>
+.spin { width: 195px; height: 422px; background: #246; animation: spin 1s linear infinite; }
+.spin::after { content: ""; display: block; width: 10px; height: 10px; animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+/* STOP */
+</style>
+<div class="spin"></div><div class="js"></div>
+<script>document.querySelector('.js').animate([{ transform: 'none' }, { transform: 'translateX(9px)' }], { duration: 100 });</script></html>

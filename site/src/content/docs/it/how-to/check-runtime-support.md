@@ -47,7 +47,7 @@ giudicata, ma non risolve il vincolo.
 |---|---|
 | 0 | ogni versione letta dal controllo è supportata; "ends soon" (scade a breve) vale ancora come supportata, e l'ultima riga dice quante sono |
 | 1 | almeno una versione è fuori supporto, o sotto un minimo imposto da uno store |
-| 2 | qualcosa non è misurabile; prevale su 1, e le segnalazioni vengono comunque stampate |
+| 2 | nessuna segnalazione, e qualcosa non è misurabile. Se c'è anche una segnalazione è 1, e ciò che non è stato misurato viene comunque nominato |
 
 "Ends soon" significa entro 180 giorni. Si cambia con `--soon <giorni>`.
 
@@ -117,3 +117,5 @@ Micronaut, altre immagini di container e le cartelle dietro un collegamento simb
 - La fine del supporto gratuito è segnalata come fine. Se il produttore vende un supporto più lungo, viene
   mostrata anche quella data.
 - TypeScript, Hibernate e Micronaut non sono nella tabella.
+- Per Micronaut la risposta ne dice il motivo: il 2027-01-01 non è stata trovata una pagina di Micronaut con una politica
+  di supporto datata. L'ultima riga allora non dice che ogni versione letta è supportata.

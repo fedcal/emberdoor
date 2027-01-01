@@ -10,7 +10,7 @@
  *   checkExample(d)                                   the example rows, with no file system question
  *   checkRegister(id, opts)                           load, read and check one register of a project
  *
- * CODES: 0 the rows keep every rule · 1 findings · 2 could not measure. 2 wins over 1, and the
+ * CODES: 0 the rows keep every rule · 1 findings · 2 could not measure. 1 wins over 2, and the
  * findings are still returned: an incomplete answer is never reported as a complete one.
  */
 
@@ -94,6 +94,25 @@ function groups(rows, by, known) {
   return [...Map.groupBy(rows, (r) => keyOf(r.row, by, known)).values()];
 }
 
+/** The groups a `count` looks at. One whose own key cannot meet `when` (no parent, for "each parent") is not one of them. */
+function countable(rule, c) {
+  const ofKey = Object.fromEntries(Object.entries(rule.when ?? {}).filter(([field]) => rule.by.includes(field)));
+  return groups(c.rows, rule.by, c.known).filter((g) => matches(ofKey, g[0].row, c.on));
+}
+
+/** Dates from today to `within` days ahead, both ends included. A date already past is not here: that is `due` alone. */
+function soon(rule, c) {
+  const perRow = rule.within?.field;
+  return c.hit.flatMap((r) => {
+    const t = instant(r.row[rule.field]);
+    const limit = perRow ? r.row[perRow] : c.val(rule.within);
+    if (t === null || typeof limit !== 'number') return [];
+    const days = Math.floor((t - instant(c.on)) / DAY_MS);
+    if (days < 0 || days > limit) return [];
+    return [{ r, field: rule.field, message: `${r.row[rule.field]}, ${days === 0 ? 'today' : `in ${days} day${days === 1 ? '' : 's'}`}` }];
+  });
+}
+
 /**
  * Each kind returns [{ r?, field?, message }]; a null row is a finding on the register as a whole.
  * An entry { unmeasured } says what could not be compared.
@@ -101,10 +120,10 @@ function groups(rows, by, known) {
 const RULES = {
   need: (rule, c) => c.hit.flatMap((r) => rule.fields.filter((f) => !isFilled(r.row[f])).map((field) => ({ r, field, message: 'is empty' }))),
   forbid: (rule, c) => c.hit.map((r) => ({ r, field: Object.keys(rule.when)[0], message: named(r.row, Object.keys(rule.when)) })),
-  due: (rule, c) => c.hit.filter((r) => isPast(r.row[rule.field], c.on)).map((r) => {
+  due: (rule, c) => (rule.within !== undefined ? soon(rule, c) : c.hit.filter((r) => isPast(r.row[rule.field], c.on)).map((r) => {
     const days = Math.ceil((instant(c.on) - instant(r.row[rule.field])) / DAY_MS);
     return { r, field: rule.field, message: `${r.row[rule.field]}, ${days} day${days === 1 ? '' : 's'} ago` };
-  }),
+  })),
   age: (rule, c) => {
     const [size, end] = rule.unit === 'hours' ? [HOUR_MS, c.now] : [DAY_MS, instant(c.on)];
     return c.hit.flatMap((r) => {
@@ -132,7 +151,7 @@ const RULES = {
   agree: (rule, c) => groups(c.hit, rule.by, c.known).flatMap(([first, ...more]) => more
     .filter((r) => keyOf(r.row, rule.fields, c.known) !== keyOf(first.row, rule.fields, c.known))
     .map((r) => ({ r, field: rule.fields[0], message: `${named(r.row, rule.fields)}, but row ${first.label} says ${named(first.row, rule.fields)}` }))),
-  count: (rule, c, hit = new Set(c.hit)) => (rule.by ? groups(c.rows, rule.by, c.known) : [c.rows]).flatMap((g) => {
+  count: (rule, c, hit = new Set(c.hit)) => (rule.by ? countable(rule, c) : [c.rows]).flatMap((g) => {
     const n = g.filter((r) => hit.has(r)).length;
     const [min, max] = [c.val(rule.min) ?? 0, c.val(rule.max) ?? Infinity];
     if (n >= min && n <= max) return [];
@@ -167,7 +186,7 @@ const RULES = {
 };
 
 /** The names of the settings a rule reads. */
-const settingsOf = (rule) => ['max', 'min', 'than', 'match'].map((k) => rule[k]?.setting).filter(Boolean);
+const settingsOf = (rule) => ['max', 'min', 'than', 'match', 'within'].map((k) => rule[k]?.setting).filter(Boolean);
 const fits = (v, type) => (type === 'list' ? Array.isArray(v) && v.length > 0 && v.every((x) => typeof x === 'string') : typeof v === (type === 'text' ? 'string' : type));
 
 /**
@@ -189,7 +208,9 @@ export function checkRows(d, rows, opts = {}) {
     row: r?.n ?? null, line: r?.line ?? null, id: r ? r.label : null, field: field ?? null, rule, message, ...(why ? { why } : {}),
   });
 
-  if (!rows.length && !opts.emptyBecause) unmeasured.push('the register has no rows, and does not say why (emptyBecause)');
+  // What a rule misses in a register nobody filled in was not measured: it is no finding of its own.
+  const nobodyFilledIt = !rows.length && !opts.emptyBecause;
+  if (nobodyFilledIt) unmeasured.push('the register has no rows, and does not say why (emptyBecause)');
   const own = { ...others, [d.id]: rows };
   const missing = new Set();
   const hasOther = (id) => {
@@ -238,7 +259,7 @@ export function checkRows(d, rows, opts = {}) {
     for (const f of RULES[rule.kind](rule, ctx)) if (f.unmeasured) unmeasured.push(f.unmeasured); else add(f.r, f.field, rule.id, f.message, rule.why);
   }
   findings.sort((a, b) => (a.row ?? Infinity) - (b.row ?? Infinity) || 0);
-  return { code: unmeasured.length ? 2 : findings.length ? 1 : 0, on, rows: rows.length, findings, unmeasured };
+  return { code: findings.length && !nobodyFilledIt ? 1 : unmeasured.length ? 2 : 0, on, rows: rows.length, findings, unmeasured };
 }
 
 /** The example keeps its rules. Files, other registers and unset limits are not asked about. */

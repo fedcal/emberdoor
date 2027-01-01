@@ -156,9 +156,9 @@ describe('made with AI, and the credits page', () => {
   });
 });
 
-test('a defect and something not measured in one run: 2, and the defect is still printed', () => {
+test('a defect and something not measured in one run: 1, and both are printed', () => {
   const r = run(project({ files: { 'sound/step.wav': 'w', 'art/thing.xyz': 'x' } }));
-  is(r, 2, /DEFECT {6}sound\/step\.wav/);
+  is(r, 1, /DEFECT {6}sound\/step\.wav/);
   assert.match(r.out, /UNMEASURED {2}art\/thing\.xyz/);
 });
 

@@ -47,7 +47,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/report-survey.mjs --study <study.json> --chec
 | Exit | Say |
 |---|---|
 | 0 | the figures as printed, with n, base, the excluded synthetic rows and the sampling sentence |
-| 1 | the defect, or each percentage in the report that no computation gives. Correct the text, not the data |
+| 1 | the defect, or each percentage in the report that no computation gives. Correct the text, not the data. Name a withheld table too |
 | 2 | why nothing, or not everything, could be computed: a withheld table is a 2 too. Quote no withheld figure |
 
 A percentage in the text that happens to equal another figure passes the check: read the sentence

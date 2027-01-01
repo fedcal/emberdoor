@@ -10,14 +10,16 @@ import { loadCatalogue, PRESETS } from './catalogue.mjs';
 import { readBounded, decode } from './safe-fs.mjs';
 import { SEVERITIES, LIMITS } from './limits.mjs';
 import { safe } from './safe-text.mjs';
+import { isDay } from '../plain-values.mjs';
 import { STATE_DIRS } from '../names.mjs';
 
 const DAY = 86_400_000;
 export const MAX_DAYS = 180;
 export const CREDENTIAL_MAX_DAYS = 90;
 export const FORMAT = 2;
-const isDate = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v));
 const text = (v) => typeof v === 'string' && v.trim().length > 0;
+/** What to add to a message when `expires` is there and is not a day. */
+const notADay = (v) => (v === undefined || isDay(v) ? '' : `; expires ${safe(JSON.stringify(v), 30)} is not a day of the calendar`);
 const object = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const rank = (s) => SEVERITIES.indexOf(s);
 const after = (today, days) => new Date(Date.parse(today) + days * DAY).toISOString().slice(0, 10);
@@ -57,7 +59,7 @@ export function loadConfig(file, { today, required = false }) {
   for (const d of c.disable ?? []) {
     must(ids.has(d.rule), file, `disable names an unknown rule ${d.rule}`);
     must(d.rule !== 'secret-literal', file, 'secret-literal cannot be disabled; accept one value in a suppression');
-    must(text(d.reason) && isDate(d.expires), file, `disable of ${d.rule} needs a reason and an expires date`);
+    must(text(d.reason) && isDay(d.expires), file, `disable of ${d.rule} needs a reason and an expires date${notADay(d.expires)}`);
     must(d.expires <= limit, file, `disable of ${d.rule} expires more than ${MAX_DAYS} days ahead`);
   }
   must(c.severity === undefined || object(c.severity), file, 'severity is an object of rule ids');
@@ -66,7 +68,7 @@ export function loadConfig(file, { today, required = false }) {
     const level = typeof v === 'string' ? v : v?.level;
     must(ids.has(id) && SEVERITIES.includes(level), file, `severity of ${id} is not valid`);
     if (rank(level) <= rank(ids.get(id).severity)) continue;
-    must(text(v?.reason) && isDate(v?.expires), file, `lowering ${id} needs a reason and an expires date`);
+    must(text(v?.reason) && isDay(v?.expires), file, `lowering ${id} needs a reason and an expires date${notADay(v?.expires)}`);
     must(v.expires <= limit, file, `the lowering of ${id} expires more than ${MAX_DAYS} days ahead`);
   }
   must(c.exampleRoots === undefined || (Array.isArray(c.exampleRoots) && c.exampleRoots.every(text)), file, 'exampleRoots is a list of names');
@@ -94,7 +96,7 @@ export function loadSuppressions(file, { today, maxDays = MAX_DAYS, required = f
   version(s, file);
   const limit = after(today, maxDays);
   for (const e of s.entries) {
-    must(text(e?.ruleId) && text(e.reason) && text(e.owner) && isDate(e.expires), file, 'each entry needs ruleId, reason, owner and expires');
+    must(text(e?.ruleId) && text(e.reason) && text(e.owner) && isDay(e.expires), file, `each entry needs ruleId, reason, owner and expires${notADay(e?.expires)}`);
     if (e.ruleId === 'secret-literal') {
       must(text(e.path) && text(e.detector) && /^[0-9a-f]{64}$/.test(e.digest), file, 'a credential is never accepted by fingerprint: the entry names path, detector and the digest of the value, as the report gives them');
       must(e.expires <= after(today, CREDENTIAL_MAX_DAYS), file, `a credential entry expires at most ${CREDENTIAL_MAX_DAYS} days ahead`);

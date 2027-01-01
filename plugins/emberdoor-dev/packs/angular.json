@@ -1,0 +1,77 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "angular",
+    "kind": "stack",
+    "name": "Angular",
+    "scope": "An Angular project: whether templates are type-checked strictly, and the support dates of the Angular version.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or accessible: it reports what these checks can see",
+      "starts the Angular CLI or a package manager, or changes a file"
+    ],
+    "notCovered": [
+      "Components, routing, forms, change detection: angular-engineer covers them",
+      "Accessibility: accessibility-engineer",
+      "Settings in angular.json",
+      "tsconfig files other than tsconfig.json and tsconfig.app.json"
+    ]
+  },
+  "stack": {
+    "detect": {
+      "stacks": [
+        "node"
+      ],
+      "evidence": [
+        {
+          "kind": "json-path",
+          "target": "package.json",
+          "path": "$.dependencies['@angular/core']"
+        }
+      ]
+    },
+    "runsCode": null,
+    "verify": [
+      {
+        "kind": "build",
+        "command": "ng build"
+      },
+      {
+        "kind": "test",
+        "command": "ng test"
+      }
+    ],
+    "lifecycle": [
+      "angular"
+    ],
+    "checks": [
+      {
+        "id": "strict-templates",
+        "title": "Strict template checking is turned off",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/angular/check.mjs",
+        "args": [
+          "strict-templates"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "**/tsconfig*.json"
+          }
+        ],
+        "failureMode": "A template binds a value of the wrong type or a possibly null one, and it is found by a user and not by the build.",
+        "remedy": "Remove strictTemplates: false, or set it to true, and fix the errors the build reports.",
+        "source": {
+          "title": "Template type checking, Angular",
+          "url": "https://angular.dev/tools/cli/template-typecheck",
+          "checkedOn": "2026-12-31"
+        }
+      }
+    ],
+    "tools": [],
+    "reading": []
+  }
+}

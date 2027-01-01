@@ -16,7 +16,7 @@ import { loadSchema, validate } from '../lib/emberdoor.mjs';
 import { findStacks, knownStacks, proposal } from '../lib/stack-packs/detect.mjs';
 import { locateTool, runTool } from '../lib/stack-packs/tools.mjs';
 import { runPack, verifyCommands } from '../lib/stack-packs/run.mjs';
-import { PLUGINS, TOOL, add, cleanUp, cli, npmTool, pluginsWith, project, snapshot, stackPack, tree } from './stack-pack-helpers.mjs';
+import { PLUGINS, TOOL, add, cleanUp, cli, npmTool, pluginsWith, project, snapshot, stackPack, stackPack6, tree } from './stack-pack-helpers.mjs';
 
 const SCHEMAS = path.join(PLUGINS, 'emberdoor-core', 'schemas');
 const messages = (doc, file = 'example.json') => packProblems(doc, { file }).map((p) => p.message);
@@ -91,8 +91,8 @@ describe('detection', () => {
   });
 
   test('a stack of the marker data that the list does not name is known; a build tool is not', () => {
-    const { found } = findStacks(project({ 'mix.exs': '', Makefile: '', 'CMakeLists.txt': '' }));
-    assert.deepEqual(found.map((f) => [f.id, f.name, f.pack]), [['cpp', 'C and C++', null], ['elixir', 'Elixir', null]]);
+    const { found } = findStacks(project({ 'mix.exs': '', Makefile: '' }));
+    assert.deepEqual(found.map((f) => [f.id, f.name, f.pack]), [['elixir', 'Elixir', null]]);
   });
 
   test('the list repeats no marker file', () => {
@@ -188,7 +188,7 @@ describe('init on three repositories', () => {
       files: { 'package.json': { name: 'a' }, 'tsconfig.json': '{}' },
       says: [/Node\.js and TypeScript: package\.json$/m, /pack node-typescript, in the plugin emberdoor-dev/, /stacks check node-typescript$/m],
     },
-    'a Go project': { files: { 'go.mod': 'module example.test/a\n\ngo 1.26\n' }, says: [/Go: go\.mod/, /no pack yet/] },
+    'an Elixir project': { files: { 'mix.exs': '' }, says: [/Elixir: mix\.exs/, /no pack yet/] },
     'a repository with two projects in it': {
       files: { 'api/Api.csproj': '<Project/>', 'web/package.json': { dependencies: { vue: '3' } } },
       says: [/\.NET and C#: api\/Api\.csproj/, /Vue and Nuxt: web\/package\.json \(it has \$\.dependencies\.vue\)/, /stacks check node-typescript --at web/],
@@ -245,6 +245,48 @@ describe('the project\'s own tools', () => {
     const silent = await run(prints('', 0));
     assert.equal(silent.status, 'could-not-measure');
     assert.match(silent.why, /looked at no file/);
+  });
+
+  test('the proof that a file was looked at may be on the other stream than the findings', async () => {
+    const two = (out, err, code) => `process.stdout.write(${JSON.stringify(out)}); process.stderr.write(${JSON.stringify(err)}); process.exitCode = ${code};`;
+    assert.equal((await run(two('', 'read src/a.x\n', 0))).status, 'clean');
+    const onErrors = { ...TOOL, output: { ...TOOL.output, stream: 'stderr' } };
+    assert.equal((await run(two('read src/a.x\n', '', 0), onErrors)).status, 'clean');
+    // A finding counts only on the stream the pack names; the word that the tool stopped counts on both.
+    assert.deepEqual((await run(two('read src/a.x\n', 'src/a.x:3: error E1 broken\n', 0))).messages, []);
+    assert.match((await run(two('read src/a.x\n', 'fatal: x\n', 0))).why, /it stopped: fatal: x/);
+  });
+
+  test('a program that would download or write a lockfile by itself is told not to', async () => {
+    const names = ['CARGO_NET_OFFLINE', 'RUSTUP_AUTO_INSTALL', 'GOPROXY', 'GOTOOLCHAIN', 'BUNDLE_FROZEN'];
+    const r = await run(`for (const n of ${JSON.stringify(names)}) console.log('src/a.x:1: error E1 ' + n + '=' + process.env[n]); process.exitCode = 1;`);
+    assert.deepEqual(r.messages.map((m) => m.text), ['CARGO_NET_OFFLINE=true', 'RUSTUP_AUTO_INSTALL=0', 'GOPROXY=off', 'GOTOOLCHAIN=local', 'BUNDLE_FROZEN=true']);
+  });
+
+  test('fewer messages than the tool counted is could-not-measure', async () => {
+    const counting = (...totals) => ({ ...TOOL, output: { ...TOOL.output, totals } });
+    const all = counting({ pattern: '^(?<count>\\d+) problems?$' });
+    const one = 'read src/a.x\nsrc/a.x:3: error E1 broken\n';
+    assert.equal((await run(prints(`${one}1 problem\n`, 1), all)).status, 'findings');
+    const lost = await run(prints(`${one}src/a.x:4: error odd-code other\n2 problems\n`, 1), all);
+    assert.deepEqual([lost.status, lost.messages.length], ['could-not-measure', 1]);
+    assert.match(lost.why, /it counted 2 and 1 could be read/);
+    assert.match((await run(prints(`${one}src/a.x:4: warning W2 odd\n1 problem\n`, 1), all)).why, /it counted 1 and 2 could be read/);
+    assert.match((await run(prints('read src/a.x\n1 problem\n', 0), all)).why, /it counted 1 and 0 could be read/);
+    assert.match((await run(`process.stderr.write('3 problems\\n'); ${prints('read src/a.x\n', 0)}`, all)).why, /it counted 3/);
+    // By part: the same message is counted in the library and in its tests, and marked as repeated only at times.
+    const parts = counting({ pattern: '^(?<unit>\\w+) has (?<count>\\d+) warnings?(?: \\((?<less>\\d+) repeated\\))?$', said: 'warning' }, { pattern: '^(?<unit>\\w+) broke with (?<count>\\d+) errors?$', said: 'error' });
+    const warned = 'read src/a.x\nsrc/a.x:4: warning W2 odd\n';
+    assert.equal((await run(prints(`${warned}lib has 1 warning\nlib has 1 warning (1 repeated)\n`, 0), parts)).status, 'findings');
+    assert.match((await run(prints(`${warned}lib has 1 warning\nbin has 1 warning\n`, 0), parts)).why, /it counted 2 and 1 could be read/);
+    assert.equal((await run(prints(`${one}lib broke with 1 error\nlib broke with 1 error\n`, 1), parts)).status, 'findings');
+    assert.match((await run(prints(`${one}lib broke with 1 error\nlib broke with 2 errors\n`, 1), parts)).why, /it counted 2 and 1 could be read/);
+  });
+
+  test('a file named from a folder above is found there', async () => {
+    const top = project({ 'other/a.x': '', 'web/b.x': '', ...npmTool('lint-x', prints('read x\nother/a.x:3: error E1 broken\nb.x:1: error E2 own\nnone.x:1: error E3 gone\n', 1)) });
+    const r = await runTool(TOOL, { at: path.join(top, 'web'), top });
+    assert.deepEqual(r.messages.map((m) => m.file), ['../other/a.x', 'b.x', 'none.x']);
   });
 
   test('every way a tool can fail to answer is could-not-measure', async () => {
@@ -328,10 +370,12 @@ describe('running a pack', () => {
     assert.deepEqual(r.reading.map((x) => x.id), ['r']);
   });
 
-  test('clean is 0; a missing tool is 2 even beside a finding, which is still given', async () => {
+  test('clean is 0; a missing tool is 2, and 1 beside a finding', async () => {
     assert.equal((await runWith({ checks: [CHECK] }, { 'example.lock': '' })).exitCode, 0);
     const r = await runWith({ checks: [CHECK], tools: [TOOL] }, {});
-    assert.equal(r.exitCode, 2);
+    assert.equal(r.exitCode, 1);
+    assert.ok(r.items.some((i) => i.status === 'could-not-measure'));
+    assert.equal((await runWith({ checks: [CHECK], tools: [TOOL] }, { 'example.lock': '' })).exitCode, 2);
     assert.equal(r.findings.length, 1);
   });
 
@@ -345,7 +389,7 @@ describe('running a pack', () => {
 
   test('a script that cannot tell gives its reason; one that crashes is could-not-measure too', async () => {
     const told = await runWith({ checks: [SCRIPT] }, {}, script({ findings: [{ file: 'example.json', text: 'seen' }], unknown: ['no lock'] }, 2));
-    assert.deepEqual([told.items[0].status, told.items[0].why, told.findings.length, told.exitCode], ['could-not-measure', 'no lock', 1, 2]);
+    assert.deepEqual([told.items[0].status, told.items[0].why, told.findings.length, told.exitCode], ['could-not-measure', 'no lock', 1, 1]);
     const crashed = await runWith({ checks: [SCRIPT] }, {}, { 'scripts/c.mjs': 'throw new Error("x");' });
     assert.equal(crashed.exitCode, 2);
     // Ended from outside, a script can leave exit 1 and no signal (Windows): no answer printed, no result.
@@ -437,5 +481,45 @@ describe('the command', () => {
     const r = cli(project(), ['packs', 'check', 'stack/example', '--plugins-dir', plugins()]);
     assert.equal(r.code, 2);
     assert.match(r.err, /stacks check example/);
+  });
+});
+
+describe('before a tool starts (pack.v6)', () => {
+  const SCRIPT = { ...CHECK, id: 'settings', kind: 'script', target: 'scripts/look.mjs' };
+  const ran = "require('node:fs').writeFileSync('RAN', ''); console.log('read src/a.x');";
+  const packs = (answer, over = {}) => pluginsWith([stackPack6({ runsCode: 'The configuration of the linter is a program.', checks: [SCRIPT], tools: [{ ...TOOL, after: ['settings'] }], ...over })],
+    { 'scripts/look.mjs': `const a = ${JSON.stringify(answer)}; console.log(JSON.stringify(a)); process.exitCode = a.unknown.length ? 2 : a.findings.length;` });
+  const start = (plugins, extra = []) => {
+    const root = project({ 'deno.json': {}, 'src/a.x': '', ...npmTool('lint-x', ran) });
+    const r = cli(root, ['stacks', 'check', 'example', '--plugins-dir', plugins, ...extra]);
+    return { ...r, started: fs.existsSync(path.join(root, 'RAN')) };
+  };
+
+  test('it does not start when the check it waits for found something or could not tell', () => {
+    const quiet = start(packs({ findings: [], unknown: [] }));
+    assert.deepEqual([quiet.code, quiet.started], [0, true], quiet.out);
+    const refused = start(packs({ findings: [], unknown: ['a.json names a program'] }));
+    assert.deepEqual([refused.code, refused.started], [2, false]);
+    assert.match(refused.out, /UNKNOWN +lint: .*\n +it was not started: a\.json names a program/);
+    assert.equal(start(packs({ findings: [{ file: 'a.json', text: 'x' }], unknown: [] })).started, false);
+  });
+
+  test('what code of the project runs is printed before it, and shown', () => {
+    const plugins = packs({ findings: [], unknown: [] });
+    for (const extra of [[], ['--json']]) assert.match(start(plugins, extra).err, /example runs code of this project: The configuration of the linter is a program\./);
+    const show = (p) => cli(project({ 'deno.json': {} }), ['stacks', 'show', 'example', '--plugins-dir', p]).out;
+    assert.match(show(plugins), /Code of the project it runs:\n {2}The configuration of the linter is a program\./);
+    assert.match(show(packs({ findings: [], unknown: [] }, { runsCode: null, tools: [] })), /Code of the project it runs:\n {2}none/);
+    assert.equal(start(packs({ findings: [], unknown: [] }, { runsCode: null })).err, '');
+    // A pack.v3 of somebody else is read and run as before, and its tool starts.
+    const older = pluginsWith([stackPack({ tools: [TOOL] })]);
+    assert.deepEqual([start(older).code, start(older).started], [0, true]);
+    assert.match(start(older).err, /does not say what code of this project its tools run/);
+  });
+
+  test('what the schema cannot say: an unknown check to wait for, a total with no count', () => {
+    assert.ok(messages(stackPack6({ tools: [{ ...TOOL, after: ['none'] }] })).some((m) => /waits for "none", which is not a check/.test(m)));
+    assert.ok(messages(stackPack6({ tools: [{ ...TOOL, output: { ...TOOL.output, totals: [{ pattern: 'x' }] } }] })).some((m) => /no group named count/.test(m)));
+    assert.deepEqual(messages(stackPack6({ checks: [CHECK], tools: [{ ...TOOL, after: ['lock'] }] })), []);
   });
 });

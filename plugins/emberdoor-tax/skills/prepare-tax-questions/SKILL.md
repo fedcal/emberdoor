@@ -30,8 +30,12 @@ portal, send a return or make a payment. When the user asks for the answer itsel
 2. Which period.
 3. Who is the adviser, by name. With none, the list is still useful: leave `adviser` out.
 
-**No country's taxes, rates or dates ship with this plugin.** Say it for each country named: "no tax pack for IT", with the
-country's own code. Do not fill the hole with the rules of another country or with what you remember.
+**No country's taxes, rates or dates ship with this plugin.** Say it for each country named: "no taxes or dates for IT here",
+with the country's own code. Do not fill the hole with the rules of another country or with what you remember.
+
+With more than one country, fill the register `cross-border-facts` and run
+`node "${CLAUDE_PLUGIN_ROOT}/scripts/crossborder-facts-check.mjs"`. It exits 0 with the status `review` while a question is open:
+copy each `ask:` line into your answer, and leave the row `answered: false` until somebody knows.
 
 ## 2. The dates
 
@@ -73,7 +77,7 @@ Then `emberdoor.mjs register check tax-positions`.
 | Result | Do |
 |---|---|
 | 0 | say how many positions and questions there are, with the boundary sentence and the notices it prints |
-| 1 | complete the rows with the user; never invent a fact, a text or a name to silence a finding |
+| 1 | complete the rows with the user; never invent a fact, a text or a name to silence a finding. Pass on what could not be measured too |
 | 2 | say what could not be measured and ask |
 
 ## 4. The page for the adviser

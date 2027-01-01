@@ -27,7 +27,7 @@ the whole project, what git ignores is outside the scope, and the last line of t
 | Result | Do this |
 |---|---|
 | 0 | Say which folders were searched, that nothing there cites a withdrawn edition the list holds, what was left out, and every line "excused by hand" with its reason. |
-| 1 | List each file and line with the newer edition, the two groups apart. Then go to step 2. |
+| 1 | List each file and line with the newer edition, the two groups apart. Then go to step 2. Pass on what could not be measured too |
 | 2 | Name every file that was not read and why, next to what was found. If entries are past their day, do step 3 first. A 2 is never a pass. |
 
 Every citation of a withdrawn edition is a finding, whatever stands beside it. The lines "cited together with

@@ -41,7 +41,7 @@ for (const [what, bytes] of Object.entries(PACKED)) {
 
 test('a text in an old 8-bit encoding is searched, and still named', () => {
   const r = search({ 'a.txt': Buffer.from(`\xe8 cos\xec. ${OLD}`, 'latin1') });
-  assert.deepEqual([r.exit, r.findings.length], [2, 1]);
+  assert.deepEqual([r.exit, r.findings.length], [1, 1]);
   says(r, 'a.txt');
 });
 
@@ -117,7 +117,7 @@ test('a link to a file is read inside the project, and refused when it leads out
   assert.deepEqual(searchIn(root).findings.map((f) => f.file), ['in.md', 'real.md']);
   link(t, path.join(outside, 'out.txt'), path.join(root, 'out.md'), 'file');
   const r = searchIn(root);
-  assert.deepEqual([r.exit, r.findings.length], [2, 2]);
+  assert.deepEqual([r.exit, r.findings.length], [1, 2]);
   says(r, 'out.md');
 });
 
@@ -168,7 +168,7 @@ test('a file above the size limit is named, and the next one is still read', () 
   const root = folder({ 'b.md': OLD, 'a.txt': '' });
   fs.truncateSync(path.join(root, 'a.txt'), LIMIT + 1);
   const r = searchIn(root);
-  assert.deepEqual([r.exit, r.findings.map((f) => f.file)], [2, ['b.md']]);
+  assert.deepEqual([r.exit, r.findings.map((f) => f.file)], [1, ['b.md']]);
   assert.match(r.unmeasured.join(), /a\.txt.*16 MB/);
 });
 
@@ -243,7 +243,7 @@ test('no control or direction character reaches the terminal, from any source', 
     spawnSync(process.execPath, [SEARCH, '--root', root, '--catalogue', broken], { encoding: 'utf8' }),
   ];
   outputs.forEach((r, i) => {
-    assert.equal(r.status, 2);
+    assert.equal(r.status, i < 2 ? 1 : 2, `output ${i}`); // the first two find an old edition
     assert.doesNotMatch(r.stdout + r.stderr, unsafe, `output ${i}`);
   });
   const named = JSON.parse(outputs[1].stdout).findings.map((f) => f.file);

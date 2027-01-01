@@ -4,10 +4,11 @@ import path from 'node:path';
 import { describe, test } from 'node:test';
 import { limit, published } from '../lib/channels.mjs';
 import { findClaims } from '../lib/claims.mjs';
+import { saysModelMade } from '../lib/disclosure.mjs';
 import { createReport, exitCode, isDay } from '../lib/report.mjs';
 import { checkRights } from '../lib/rights.mjs';
 import { COUNTERS } from '../lib/text.mjs';
-import { checkPost, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
+import { checkPost, limitRows, mp4, ON, PLUGIN, png, postPackage, put, row, run, tmp } from './helpers.mjs';
 
 const expect = (r, code, ...patterns) => {
   assert.equal(r.code, code, r.out + r.err);
@@ -111,14 +112,14 @@ describe('media', () => {
     webp.write('RIFF', 0, 'latin1');
     webp.write('WEBPVP8X', 8, 'latin1');
     const dir = postPackage({ change: withMedia({ file: 'media/a.webp' }), files: { 'media/a.webp': webp }, rows: [row('r1', 'media/a.webp')] });
-    expect(checkPost(dir), 2, /linkedin does not take webp.*Images API/);
+    expect(checkPost(dir), 1, /linkedin does not take webp.*Images API/);
   });
   test('too many pixels', () => expect(checkPost(postPackage({ files: { 'media/pic.png': png(8000, 8000) } })), 2, /64000000 pixels.*does not say it applies/));
   test('a file over the byte limit of its channel: a defect by hand, not measured from an API page', () => {
     const heavy = (bytes) => ({ 'media/pic.png': Buffer.concat([png(10, 10), Buffer.alloc(bytes)]) });
     const on = (channel) => (p) => withPost({ channel })(p);
     expect(checkPost(postPackage({ files: heavy(16_000_000), change: on('mastodon'), approve: false })), 1, /bytes; limit 16000000 bytes/);
-    expect(checkPost(postPackage({ files: heavy(5_000_000), change: on('x'), approve: false })), 2, /limit 5000000 bytes.*does not say it applies/);
+    expect(checkPost(postPackage({ files: heavy(5_000_000), change: on('x'), approve: false })), 1, /limit 5000000 bytes.*does not say it applies/);
   });
   test('video ratio and duration outside the rows', () => {
     const dir = postPackage({
@@ -138,6 +139,74 @@ describe('media', () => {
   test('an image without alternative text, or with the file name', () => {
     expect(checkPost(postPackage({ change: withMedia({ alt: '' }) })), 1, /without alternative text/);
     expect(checkPost(postPackage({ change: withMedia({ alt: 'pic.png' }) })), 1, /is the file name/);
+  });
+});
+
+describe('a picture against limits that bind a post made by hand', () => {
+  const LIMITS = { 'text.max': 1000, 'image.types': ['png'], 'image.maxBytes': 2000, 'image.maxPixels': 1_000_000, 'image.minRatio': 0.5, 'image.maxRatio': 2 };
+  const judged = (options) => {
+    const dir = postPackage({ approve: false, ...options });
+    const file = put(dir, 'limits.json', limitRows('linkedin', LIMITS));
+    const r = checkPost(dir, ON, ['--channels', file]);
+    assert.doesNotMatch(r.out, /UNMEASURED/);
+    return r;
+  };
+  const picture = (data) => ({ files: { 'media/pic.png': data } });
+  test('missing, of the wrong type, size, shape or weight: exit 1 each', () => {
+    const webp = Buffer.alloc(30);
+    webp.write('RIFF', 0, 'latin1');
+    webp.write('WEBPVP8X', 8, 'latin1');
+    expect(judged({ change: withMedia({ file: 'media/no.png' }) }), 1, /media\/no\.png does not exist/);
+    expect(judged({ change: withMedia({ file: 'media/a.webp' }), files: { 'media/a.webp': webp }, rows: [row('r1', 'media/a.webp')] }), 1, /does not take webp/);
+    expect(judged(picture(png(1200, 900))), 1, /1080000 pixels/);
+    expect(judged(picture(png(900, 300))), 1, /3 width\/height/);
+    expect(judged(picture(Buffer.concat([png(800, 600), Buffer.alloc(2000)]))), 1, /2033 bytes; limit 2000 fixture/);
+  });
+  test('no alternative text, or the file name in its place: exit 1', () => {
+    expect(judged({ ...picture(png(800, 600)), change: withMedia({ alt: ' ' }) }), 1, /without alternative text/);
+    expect(judged({ ...picture(png(800, 600)), change: withMedia({ alt: 'PIC.PNG' }) }), 1, /is the file name/);
+  });
+});
+
+describe('the shape and size of a picture under the shipped limits', () => {
+  const shaped = (w, h, channel = 'linkedin') => checkPost(postPackage({ files: { 'media/pic.png': png(w, h) }, change: withPost({ channel }) }));
+  test('an extreme shape or a tiny picture on LinkedIn is exit 1', () => {
+    expect(shaped(9000, 10), 1, /900 width\/height; limit 3 /);
+    expect(shaped(600, 1200), 1, /0\.5 width\/height; limit 0\.8 /);
+    expect(shaped(500, 400), 1, /500 pixels wide; limit 552 .*read 2026-12-31/);
+    expect(shaped(1200, 627), 0);
+  });
+  test('the figures of a single photo are not applied to a post with several, and that is said', () => {
+    const two = checkPost(postPackage({
+      files: { 'media/pic.png': png(9000, 10), 'media/two.png': png(9000, 10) },
+      change: (p) => ({ ...p, media: [...p.media, { ...p.media[0], id: 'two', file: 'media/two.png' }], posts: [{ ...p.posts[0], channel: 'linkedin', media: ['pic', 'two'] }] }),
+    }));
+    assert.doesNotMatch(two.out, /limit (3|0\.8|552|276|5000000) /);
+    assert.match(two.out, /linkedin: its figures for one photo were not applied to a post with 2/);
+  });
+  test('where a channel has no shape limit, that is said', () => {
+    expect(shaped(9000, 10, 'mastodon'), 0, /mastodon: no dated limit on the shape of a picture, so the shape of media\/pic\.png was not checked/);
+  });
+  test('a fault beside something not measured is exit 1, with both lists', () => {
+    expect(shaped(9000, 9000), 2);
+    expect(checkPost(postPackage({ files: { 'media/pic.png': png(9000, 9000) }, change: withMedia({ alt: '' }) })), 1, /DEFECT .*alternative text/, /UNMEASURED .*81000000 pixels/);
+  });
+});
+
+describe('words that say a model made it', () => {
+  test('the common ways are accepted', () => {
+    for (const text of ['AI generated', 'AI-generated video.', "Creato con l'IA", 'Video generato dall’IA', 'È stato generato con l’intelligenza artificiale', 'No music. Made with AI.', 'Non perderlo: generato con l\'IA', 'Created with AI', 'Video generated by AI', 'Made by AI', 'Contenuto generato con IA', 'Immagine creata con IA', 'Creato con intelligenza artificiale', 'Generato da IA']) assert.ok(saysModelMade(text), text);
+  });
+  test('the common Italian forms, with and without the article, are accepted', () => {
+    for (const text of ['Video realizzato con IA', "Immagini generate con l'IA", "Video creato dall'IA", 'Clip prodotte con l’intelligenza artificiale', 'Fatto con l’IA', 'Voci generate dall’intelligenza artificiale', 'Video realizzati da un’IA']) assert.ok(saysModelMade(text), text);
+    for (const text of ['Video non realizzato con IA', "Nessuna immagine generata con l'IA"]) assert.ok(!saysModelMade(text), text);
+  });
+  test('a denial is not one', () => {
+    for (const text of ['This video was not made with AI', 'Not AI-generated', 'non-AI generated', 'Non è stato generato con l’IA', 'Never generated with AI', 'No AI-generated pictures here', 'This video wasn’t made with AI', "It isn't AI-generated", 'Nothing here is AI-generated', 'None of this is AI generated', '0% AI-generated', 'Zero AI-generated content', 'Neither the voice nor the pictures were AI-generated', 'Niente qui è generato con IA', 'Nulla è stato creato con IA', 'Nessuna immagine generata con IA', 'Né la voce è generata con IA']) assert.ok(!saysModelMade(text), text);
+  });
+  test('a channel with no label rule recorded is named, for realistic content', () => {
+    const change = withMedia({ madeWith: 'ai-generated', realistic: true });
+    expect(checkPost(postPackage({ change })), 0, /no label rule of linkedin is recorded here/);
   });
 });
 
@@ -189,7 +258,21 @@ describe('who pays and how it was made', () => {
   for (const channel of ['youtube', 'tiktok']) {
     test(`realistic AI content with no label planned for ${channel}`, () => {
       const change = (p) => withPost({ channel })(withMedia({ madeWith: 'ai-generated', realistic: true })(p));
-      expect(checkPost(postPackage({ change, approve: false })), 2, new RegExp(`no label planned for ${channel}.*asks creators`));
+      expect(checkPost(postPackage({ change, approve: false })), 1, new RegExp(`no label planned for ${channel}.*page says "`));
+    });
+  }
+  const SENTENCES = {
+    youtube: 'We require creators to disclose AI-generated or altered content that seems realistic.',
+    tiktok: 'we require creators to label AI-generated or significantly edited content that shows realistic-looking scenes or people',
+  };
+  for (const [channel, sentence] of Object.entries(SENTENCES)) {
+    test(`with every limit known, a missing ${channel} label is exit 1 with the channel's own sentence`, () => {
+      const change = (p) => withPost({ channel })(withMedia({ madeWith: 'ai-generated', realistic: true })(p));
+      const dir = postPackage({ change, approve: false });
+      const file = put(dir, 'limits.json', limitRows(channel, { 'text.max': 1000, 'image.types': ['png'] }));
+      const r = checkPost(dir, ON, ['--channels', file]);
+      expect(r, 1, /no label planned/);
+      assert.ok(r.out.includes(`"${sentence}"`), r.out);
     });
   }
 });

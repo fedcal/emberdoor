@@ -7,6 +7,7 @@
  */
 import { BUILT_IN_GATES } from './gates-report.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
+import { isDay } from './plain-values.mjs';
 
 /* -------------------------------------------------------------------- tools */
 
@@ -228,7 +229,7 @@ export function errorClass(text) {
 const DAY_MS = 86_400_000;
 
 /** A timestamp in the one form Claude Code writes that is also a real date. */
-export const isTimestamp = (v) => typeof v === 'string' && PATTERNS.timestamp.test(v) && Number.isFinite(Date.parse(v));
+export const isTimestamp = (v) => typeof v === 'string' && PATTERNS.timestamp.test(v) && isDay(v.slice(0, 10)) && Number.isFinite(Date.parse(v));
 
 /** Milliseconds from `from` to `to`, or null without two real timestamps in order within a week. */
 export function elapsedMs(from, to) {

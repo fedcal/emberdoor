@@ -287,10 +287,13 @@ describe('N3: documentation written after a passing run does not make it stale',
 });
 
 describe('N4: no expression is quadratic on text an agent chooses', () => {
+  // CPU time of this process, not the clock: a machine busy with other work does not count against the expression.
+  // A quadratic one needs billions of steps on 300,000 characters, so it stays far above the limit.
   const timed = (command) => {
-    const started = process.hrtime.bigint();
+    const started = process.cpuUsage();
     commandEvents(command, { data });
-    return Number(process.hrtime.bigint() - started) / 1e6;
+    const used = process.cpuUsage(started);
+    return (used.user + used.system) / 1000;
   };
   for (const [label, text] of [['key', `npm test --${'key'.repeat(100_000)}!`], ['auth', `npm test --${'auth'.repeat(75_000)}`], ['an environment name', `${'PASSWORD_'.repeat(30_000)}=x npm test`], ['an ignore-failure option', `npm test --${'ignore-'.repeat(40_000)}!`], ['an option value', `go test -run ${'('.repeat(300_000)}x`], ['a glued word', `npm test ${'a='.repeat(150_000)}`]]) {
     test(`${label}: 300,000 characters in under 400 ms`, () => {

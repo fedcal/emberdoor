@@ -20,19 +20,19 @@
 
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { isDay } from '../plain-values.mjs';
 
 export const DEFAULT_SNAPSHOT = fileURLToPath(new URL('../../data/stack-lifecycle.json', import.meta.url));
 export const KIND = 'emberdoor.stack-lifecycle';
 export const FORMAT_VERSION = 1;
 
-const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 const LINE = /^(\d{1,4}(\.\d{1,4}){0,2}|[A-Z][a-z]{2,20})$/;
 const URL_OK = /^https:\/\/[^\s"'<>`\\]{4,300}$/;
 const STATES = ['supported', 'ended', 'planned'];
 const DAY_MS = 86_400_000;
 
-export const isDay = (v) => typeof v === 'string' && DAY.test(v) && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v;
+export { isDay };
 const isDate = (v) => isDay(v) || (typeof v === 'string' && MONTH.test(v));
 export const addDays = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 const daysBetween = (from, to) => Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY_MS);

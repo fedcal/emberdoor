@@ -12,6 +12,7 @@
  * tools: { instant, calendar } from the kernel; calendar is null when no holiday file was given.
  */
 
+import { isDay } from './plain-values.mjs';
 import { addMonths, DAY, isZone, localTime, momentOf } from './zones.mjs';
 
 const HOUR = 3_600_000;
@@ -20,7 +21,7 @@ const EVERYWHERE = ['Etc/GMT+12', 'UTC', 'Etc/GMT-14'];
 const UNITS = ['hours', 'months', 'business-days'];
 const iso = (ms) => new Date(ms).toISOString().replace('.000Z', 'Z');
 const countable = (p) => Number.isInteger(p?.amount) && p.amount > 0 && UNITS.includes(p.unit);
-const sourced = (s) => Boolean(s?.title) && /^https?:\/\//.test(s.url ?? '') && /^\d{4}-\d{2}-\d{2}$/.test(s.checkedOn ?? '');
+const sourced = (s) => Boolean(s?.title) && /^https?:\/\//.test(s.url ?? '') && isDay(s.checkedOn);
 
 export function dataProblems(data) {
   const out = [];

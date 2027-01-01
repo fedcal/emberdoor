@@ -3,7 +3,7 @@ title: connector
 description: "Chiede conferma per una chiamata a uno strumento MCP classificato outward o irreversible; con scale: enterprise nega senza un'attestazione a due persone."
 sidebar:
   order: 26
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Chiede conferma per una chiamata a uno strumento MCP classificato outward o irreversible; con `scale: enterprise` nega senza un'attestazione a due persone.

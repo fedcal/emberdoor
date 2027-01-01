@@ -4,7 +4,9 @@
 import { closeSync, lstatSync, openSync, readFileSync, readSync, readdirSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
+import { compareInventory, readInventory } from './inventory.mjs';
 
 const words = (s) => new Set(s.split(' '));
 /** Languages the scripts read. The tests hold one definition of each. */
@@ -35,7 +37,7 @@ const SHOWN = 3;
 
 /** Runs a command and turns an unforeseen error into "could not measure", never into a finding. */
 export function exitWith(main) {
-  try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(`Could not measure: ${e.message}`); process.exitCode = 2; }
+  try { process.exitCode = main(process.argv.slice(2)); } catch (e) { console.error(visibleLine(`Could not measure: ${e.message}`)); process.exitCode = 2; }
 }
 
 /** What is wrong with `--root`, or null. */
@@ -53,7 +55,7 @@ function walk(root, closed, dir = '') {
 }
 
 /** Tracked and new files, as git sees them; a plain walk where there is no git. `closed` are folders nobody could open. */
-function listFiles(root) {
+export function listFiles(root) {
   const closed = [];
   let listed;
   try {
@@ -103,19 +105,45 @@ function linkLeadsOut(root, full) {
 }
 
 /**
+ * What stands under a listed name that is no plain file: another repository, or a link to a place that is not read. Null for a
+ * link to a file or folder of the list, which is read under its own name, and for a link that leads nowhere.
+ */
+export function strangeEntry(root, file, stat, files) {
+  if (stat.isDirectory()) return 'another repository inside this one';
+  if (!stat.isSymbolicLink()) return null;
+  let target;
+  try { target = path.relative(realpathSync(root), realpathSync(path.join(root, file))).split(path.sep).join('/'); } catch { return null; }
+  return files.some((f) => f === target || f.startsWith(`${target}/`)) ? null : 'link to a place that is not read';
+}
+
+/** Why a file is not the project's own work: 'excluded', 'vendored', 'fixture' or 'generated'; null when it is. */
+export function leftOut(file, { drop = [], includeFixtures = false } = {}) {
+  if (drop.some((m) => m(file.replace(/\/$/, '')))) return 'excluded';
+  if (VENDORED.test(`${file.replace(/\/$/, '')}/`)) return 'vendored';
+  if (!includeFixtures && FIXTURE.test(file)) return 'fixture';
+  return GENERATED_NAME.test(file) ? 'generated' : null;
+}
+
+/**
  * { files: [{ file, lang, text }], left: { generated, vendored, fixture, excluded }, unread: { Ruby: ['a.rb'] } }
  */
-export function readSources(root, { exclude = [], includeFixtures = false } = {}) {
+export function readSources(root, { exclude = [], includeFixtures = false, inventory = false } = {}) {
   const drop = exclude.map(pathMatcher);
   const out = { files: [], left: { generated: 0, vendored: 0, fixture: 0, excluded: 0 }, unread: {} };
   const unread = (why, file) => { (out.unread[why] ??= []).push(file); };
-  const { files, closed } = listFiles(root);
+  // The project's own inventory is the list of files when there is one: the tree is not walked a second time.
+  const known = inventory ? readInventory(root) : null;
+  const { files, closed } = known ? { files: known.entries.map((e) => e.path), closed: [] } : listFiles(root);
+  if (known) {
+    out.inventory = { rel: known.rel, complete: known.complete, state: compareInventory(root, known) };
+    for (const f of out.inventory.state?.added ?? []) if (!leftOut(f, { drop, includeFixtures }) && LANGUAGES[path.extname(f).toLowerCase()]) unread('not in the inventory', f);
+  }
   for (const dir of closed) if (!drop.some((m) => m(dir.replace(/\/$/, '')))) unread('could not be opened', dir);
   for (const file of files.sort()) {
     const full = path.join(root, file); const bare = file.replace(/\/$/, '');
     let stat;
     try { stat = lstatSync(full); } catch (e) { if (e.code !== 'ENOENT') unread('could not be opened', file); continue; } // ENOENT: deleted, still in the index
-    const skip = drop.some((m) => m(bare)) ? 'excluded' : VENDORED.test(`${bare}/`) ? 'vendored' : !includeFixtures && FIXTURE.test(file) ? 'fixture' : GENERATED_NAME.test(file) ? 'generated' : null;
+    const skip = leftOut(file, { drop, includeFixtures });
     if (stat.isDirectory()) { if (skip) out.left[skip] += 1; else unread('repository inside this one', bare); continue; }
     if (stat.isSymbolicLink()) { if (!skip && linkLeadsOut(root, full)) unread('link that leads out of the repository', file); continue; }
     if (!stat.isFile()) continue;
@@ -137,12 +165,22 @@ export function readSources(root, { exclude = [], includeFixtures = false } = {}
 /** True when the answer does not cover everything: some code was not read, or there was none. */
 export const isBlind = ({ files, unread }) => !files.length || Object.keys(unread).length > 0;
 
+function describeInventory({ rel, complete, state }) {
+  const lines = [`The list of files is the inventory ${rel}${complete ? '' : ', which is not complete'}.`];
+  if (!state) return [...lines, 'Whether it is out of date is not measured: git could not say.'];
+  const differ = [...state.changed, ...state.added, ...state.removed];
+  if (differ.length) lines.push(`OUT OF DATE: ${differ.length} file(s) differ from it (${differ.slice(0, SHOWN).join(', ')}${differ.length > SHOWN ? ', ...' : ''}). Build it again: emberdoor inventory build.`);
+  if (state.unknown) lines.push(`${state.unknown} file(s) had changes when it was built, so whether they changed again is not measured.`);
+  return lines;
+}
+
 /** What was read, what was left out and what could not be read, as lines of text. */
-export function describeSources({ files, left, unread }) {
+export function describeSources({ files, left, unread, inventory }) {
   const by = {};
   for (const f of files) { const e = path.extname(f.file) || f.lang; by[e] = (by[e] ?? 0) + 1; }
   const list = (o) => Object.entries(o).filter(([, n]) => n).map(([k, n]) => `${n} ${k}`).join(', ');
   const lines = [`Read ${files.length} files${files.length ? ` (${list(by)})` : ''}.`];
+  if (inventory) lines.push(...describeInventory(inventory));
   if (list(left)) lines.push(`Left out: ${list(left)}.`);
   const missed = Object.entries(unread).map(([why, all]) => `${all.length} ${why} (${all.slice(0, SHOWN).join(', ')}${all.length > SHOWN ? ', ...' : ''})`);
   if (missed.length) lines.push(`NOT SEARCHED: ${missed.join('; ')}. Look there by hand, or leave it out with --exclude.`);

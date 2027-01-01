@@ -23,6 +23,7 @@ import { KINDS, LOGIN, validate } from './lib/contributors.mjs';
 import { startedDirectly } from './lib/entry.mjs';
 import { readGitHub } from './lib/contributors-github.mjs';
 import { gh as runGh } from './github-roadmap-sync.mjs';
+import { visibleLine } from '../plugins/emberdoor-core/lib/printable.mjs';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), 'data', 'contributors.json');
 
@@ -113,7 +114,7 @@ export async function run(argv, { gh = runGh, log = console.log, today = () => n
       ? merge(data, await readGitHub({ gh, repository: data.repository, creator: data.creator.github, leftOut }))
       : leaveOut(data, leftOut, args.leaveOut);
     if (change.lines.length === 0) { log('Nothing to change.'); return 0; }
-    change.lines.forEach((l) => log(l));
+    change.lines.forEach((l) => log(visibleLine(l)));
     if (!args.apply) { log('Nothing was written. Add --apply to write it.'); return 1; }
     const next = { ...change.data, checkedOn: today() };
     const errors = validate(next);
@@ -121,10 +122,10 @@ export async function run(argv, { gh = runGh, log = console.log, today = () => n
     // The note first: a removal that is not remembered would be proposed again.
     if (change.leftOut) fs.writeFileSync(local, `${change.leftOut.join('\n')}\n`);
     fs.writeFileSync(args.data, `${JSON.stringify(next, null, 2)}\n`);
-    log(`Written to ${args.data}. Run \`npm run gen\` in site/.`);
+    log(`Written to ${visibleLine(args.data)}. Run \`npm run gen\` in site/.`);
     return 0;
   } catch (e) {
-    log(`contributors: could not measure: ${e.message}`);
+    log(visibleLine(`contributors: could not measure: ${e.message}`));
     return 2;
   }
 }

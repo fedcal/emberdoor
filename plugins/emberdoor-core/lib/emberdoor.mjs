@@ -982,13 +982,25 @@ export function listRunbooks(root) {
  * whole stack — so the cap only bounds the pathological case, where `countEvents()` would
  * otherwise read an ever-growing file into one string on every token report.
  */
-const METRICS_MAX_BYTES = 5 * 1024 * 1024;
+export const METRICS_MAX_BYTES = 5 * 1024 * 1024;
 
 /** The event log and the one rolled generation kept beside it, newest first. */
 export function metricsFiles(root) {
   const p = paths(root);
   return [path.join(p.metrics, 'events.jsonl'), path.join(p.metrics, 'events.1.jsonl')]
     .filter((f) => realInside(root, f)); // names in it can reach a session
+}
+
+/**
+ * The real path of a log from metricsFiles() when it can be read, else null. A log is moved aside when it would
+ * pass METRICS_MAX_BYTES, which is over what readInside() takes, so it has a limit of its own.
+ */
+export function readableLog(root, file) {
+  try {
+    const real = realInside(root, file);
+    const st = real && fs.statSync(real);
+    return st && st.isFile() && st.size <= 2 * METRICS_MAX_BYTES ? real : null;
+  } catch { return null; }
 }
 
 /* ------------------------------------------------------------ M100 event context */
@@ -1124,8 +1136,8 @@ installHookTimer();
 /* ------------------------------------------------------ schema validation */
 
 const FORMATS = {
-  date: (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v)),
-  'date-time': (v) => !Number.isNaN(Date.parse(v)),
+  date: isCalendarDate,
+  'date-time': (v) => !Number.isNaN(Date.parse(v)) && (!/^\d{4}-\d{2}-\d{2}/.test(v) || isCalendarDate(v.slice(0, 10))),
   uri: (v) => /^[a-z][a-z0-9+.-]*:/i.test(v),
 };
 
@@ -1225,7 +1237,7 @@ export function validate(schema, data, { schemaDir = null, pointer = '#', seen =
     if (schema.maxLength !== undefined && data.length > schema.maxLength) fail(`longer than ${schema.maxLength} characters`);
     if (schema.minLength !== undefined && data.length < schema.minLength) fail(`shorter than ${schema.minLength} characters`);
     if (schema.pattern && !safePattern(schema.pattern).test(data)) fail(`does not match ${schema.pattern}`);
-    if (schema.format && FORMATS[schema.format] && !FORMATS[schema.format](data)) fail(`is not a valid ${schema.format}`);
+    if (schema.format && FORMATS[schema.format] && !FORMATS[schema.format](data)) fail(`is not a valid ${schema.format}: ${shownJson(data).slice(0, 80)}`);
   }
 
   if (typeof data === 'number') {

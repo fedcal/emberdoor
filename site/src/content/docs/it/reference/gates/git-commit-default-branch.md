@@ -3,7 +3,7 @@ title: git-commit-default-branch
 description: "Chiede conferma prima che Claude faccia un commit sul ramo predefinito del repository, e dice come creare un ramo di lavoro."
 sidebar:
   order: 18
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Chiede conferma prima che Claude faccia un commit sul ramo predefinito del repository, e dice come creare un ramo di lavoro.

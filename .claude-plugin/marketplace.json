@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "Emberdoor for Claude Code — Claude Code plugins that enforce a fixed set of gates: kernel, development and quality, plus extensions for research, AI, data, ops, PMO, business governance, economics, legal, growth, OSS governance and engineering workflow, and incubating departments (risk, assurance, security, standards, infra, service, platforms, people, accounting, tax, deals, sales, support, marketing, games, office).",
-    "version": "0.3.10"
+    "version": "0.4.1"
   },
   "plugins": [
     {
@@ -175,6 +175,28 @@
       ]
     },
     {
+      "name": "emberdoor-procurement",
+      "source": "./plugins/emberdoor-procurement",
+      "description": "[incubating] Know every supplier: owner, data, contract, renewal and notice. Reports what is late and what a missed service level is worth.",
+      "category": "business",
+      "tags": [
+        "procurement",
+        "vendors",
+        "renewals"
+      ]
+    },
+    {
+      "name": "emberdoor-sustainability",
+      "source": "./plugins/emberdoor-sustainability",
+      "description": "[incubating] Say which environmental topics matter to you, set targets with a baseline, and compute an emissions inventory from your own data and dated factors.",
+      "category": "business",
+      "tags": [
+        "sustainability",
+        "emissions",
+        "targets"
+      ]
+    },
+    {
       "name": "emberdoor-deals",
       "source": "./plugins/emberdoor-deals",
       "description": "[incubating] Prepare a sale, a purchase or a funding round: a data room index with every document answered for.",
@@ -216,7 +238,7 @@
     {
       "name": "emberdoor-people",
       "source": "./plugins/emberdoor-people",
-      "description": "[incubating] Which skills a plan needs, who holds them and what is missing. It never rates a person or advises on hiring.",
+      "description": "[incubating] Skill gaps, learning plans, job ad pay checks and access reviews. It never rates a person or advises on who to hire.",
       "category": "management",
       "tags": [
         "people",
@@ -294,6 +316,19 @@
         "testing",
         "assets",
         "licences"
+      ]
+    },
+    {
+      "name": "emberdoor-mobile",
+      "source": "./plugins/emberdoor-mobile",
+      "description": "[incubating] Checks for Android, iOS, React Native and Flutter projects, store listing limits and store release plans.",
+      "category": "mobile",
+      "tags": [
+        "mobile",
+        "android",
+        "ios",
+        "react-native",
+        "flutter"
       ]
     },
     {
@@ -399,6 +434,18 @@
         "approvals",
         "promotion",
         "audit-trail"
+      ]
+    },
+    {
+      "name": "emberdoor-graph",
+      "source": "./plugins/emberdoor-graph",
+      "description": "[incubating] A graph of the project's files: what depends on a file and what a change touches, with the line behind every edge, and no answer when the graph is stale.",
+      "category": "development",
+      "tags": [
+        "project-graph",
+        "dependencies",
+        "impact",
+        "orientation"
       ]
     }
   ],

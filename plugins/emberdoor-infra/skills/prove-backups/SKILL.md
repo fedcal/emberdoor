@@ -57,7 +57,7 @@ If the command does not know `register`, `emberdoor-core` is too old: say so and
 | Exit | Do this |
 |---|---|
 | 0 | Give each backup, the day of its last restore and how long it took. |
-| 1 | Say `never-restored` and `restore-failed` first: today those are not backups. Propose the smallest restore that proves something. |
+| 1 | Say `never-restored` and `restore-failed` first: today those are not backups. Propose the smallest restore that proves something. Pass on what could not be measured too |
 | 2 | Say what is missing, usually the register or the limit. Never call it clean. |
 
 Close with the boundary sentence.

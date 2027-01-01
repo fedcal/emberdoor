@@ -195,7 +195,9 @@ archaeology exercise:
   are `<<TBC: from the grant agreement>>`.
 - **Deviations must be reported, not hidden.** Amendments exist. An unreported change of scope,
   partner or budget structure is far worse than a requested amendment.
-- Reconcile continuously: the claim must tie to the general ledger, and the ledger to the bank.
+- Reconcile continuously: the claim must tie to the general ledger, and the ledger to the bank. Three scripts of this
+  plugin check it from registers the user fills: `scripts/call-rules-check.mjs`, `scripts/timesheet-check.mjs` and
+  `scripts/cost-statement-check.mjs`. Report their exit codes; 2 is not a pass.
   If the project's costs are not separately identifiable in the accounting system — a dedicated
   cost centre, project code or analytical account — fix that **before** spending starts.
 

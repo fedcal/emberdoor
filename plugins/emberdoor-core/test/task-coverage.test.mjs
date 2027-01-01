@@ -146,9 +146,9 @@ describe('taskCoverage: the exit code', () => {
   test('2 for a named plugin without a catalogue', () => {
     assert.equal(taskCoverage({ root: repo(), plugins: ['emberdoor-other'] }).exitCode, 2);
   });
-  test('2 wins over 1: an incomplete verdict is not reported as a complete one', () => {
+  test('1 wins over 2: a broken entry is a finding, also when another plugin has no catalogue', () => {
     const root = repo({ 'plugins/emberdoor-demo/scripts/lint.mjs': null });
-    assert.equal(taskCoverage({ root, plugins: ['emberdoor-demo', 'emberdoor-other'] }).exitCode, 2);
+    assert.equal(taskCoverage({ root, plugins: ['emberdoor-demo', 'emberdoor-other'] }).exitCode, 1);
   });
   test('with no plugin named, a plugin without a catalogue is listed, not failed', () => {
     const r = taskCoverage({ root: repo() });
@@ -176,7 +176,7 @@ describe('the CLI', () => {
   test('EXIT CRITERION: `node scripts/task-coverage.mjs emberdoor-business` prints covered/total and exits 0', () => {
     const r = cli(null, 'emberdoor-business');
     assert.equal(r.code, 0, r.out + r.err);
-    assert.match(r.out, /emberdoor-business\s+4\/9 covered/);
+    assert.match(r.out, /emberdoor-business\s+15\/20 covered/);
     assert.equal(r.err, '');
   });
 

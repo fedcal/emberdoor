@@ -78,7 +78,7 @@ test('the committed pages match the data, and a hand edit fails the check', () =
   assert.equal(node('site/scripts/gen-surfaces.mjs', '--check').status, 0);
   // The edit is made in a copy of the tree the generator reads, never in the checkout.
   const at = tmp();
-  for (const rel of ['site/scripts/gen-surfaces.mjs', 'site/scripts/lib/gen-util.mjs', 'site/scripts/data/surfaces-text.mjs', 'scripts/lib/surfaces.mjs', 'plugins/emberdoor-core/lib/plugins.mjs', 'plugins/emberdoor-core/lib/names.mjs', DATA_REL]) {
+  for (const rel of ['site/scripts/gen-surfaces.mjs', 'site/scripts/lib/gen-util.mjs', 'site/scripts/data/surfaces-text.mjs', 'scripts/lib/surfaces.mjs', 'plugins/emberdoor-core/lib/plugins.mjs', 'plugins/emberdoor-core/lib/names.mjs', 'plugins/emberdoor-core/lib/plain-values.mjs', DATA_REL]) {
     fs.mkdirSync(path.dirname(path.join(at, rel)), { recursive: true });
     fs.copyFileSync(path.join(ROOT, rel), path.join(at, rel));
   }

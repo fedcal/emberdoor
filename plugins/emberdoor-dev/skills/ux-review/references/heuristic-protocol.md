@@ -40,7 +40,7 @@ so nothing at all appears while the chunk loads.
 **Check**
 
 - Grep the labels; list every noun. Which are internal terms leaking out?
-  `grep -rhoE ">[A-Z][A-Za-z ]{2,30}<" src/app/<flow>/**/*.html | sort -u | head -50`
+  `grep -rhoE ">[A-Z][A-Za-z ]{2,30}<" "$FLOW" | sort -u | head -50`
 - Entity names from the database schema (`Entity`, `Record`, `Item`, `Resource`, `Config`).
 - Status values shown raw (`PENDING_APPROVAL`, `TXN_FAILED_3DS`).
 - Icons whose meaning is not conventional and carry no text label.
@@ -79,7 +79,7 @@ shared state, so Back loses everything.
 
 **Check**
 
-- Synonym hunt across the flow: `grep -rniE "delete|remove|discard|trash|clear" src/app/<flow> --include=*.html`
+- Synonym hunt across the flow: `grep -rniE "delete|remove|discard|trash|clear" "$FLOW"`
   Four words for one action is a finding.
 - Is the primary action always in the same position relative to the secondary one?
 - Are dates, currencies and numbers formatted identically everywhere?

@@ -1,0 +1,138 @@
+{
+  "format": "register.1",
+  "id": "ict-arrangements",
+  "title": "ICT arrangements of a financial entity",
+  "purpose": "For a financial entity: which contracts for ICT services exist, and which support a critical or important function?",
+  "boundary": "This is a working list for the register of information of Regulation (EU) 2022/2554, Art. 28(3). It is not that register: the official templates are in Implementing Regulation (EU) 2024/2956 and ask for more. It does not say the regulation applies to you.",
+  "requirements": [
+    "REQ-K410B-033"
+  ],
+  "regulated": [
+    "legal-advice"
+  ],
+  "fields": {
+    "vendor": {
+      "type": "ref",
+      "about": "The supplier, in the vendors register.",
+      "required": true,
+      "to": "vendors"
+    },
+    "reference": {
+      "type": "text",
+      "about": "The reference number of the contract, the same everywhere you use it.",
+      "required": true
+    },
+    "service": {
+      "type": "text",
+      "about": "The ICT service, in one line.",
+      "required": true
+    },
+    "providerCode": {
+      "type": "text",
+      "about": "The LEI or EUID of the provider. For a natural person, the code your authority accepts."
+    },
+    "supportsCritical": {
+      "type": "boolean",
+      "about": "Does it support a critical or important function? A person decides, and writes why in reason.",
+      "required": true
+    },
+    "reason": {
+      "type": "text",
+      "about": "Why it does or does not.",
+      "required": true
+    },
+    "serviceLocations": {
+      "type": "list",
+      "about": "The countries or regions the service is given from.",
+      "required": true,
+      "of": {
+        "type": "text"
+      }
+    },
+    "dataLocations": {
+      "type": "list",
+      "about": "The countries or regions data is processed and stored in.",
+      "required": true,
+      "of": {
+        "type": "text"
+      }
+    },
+    "subcontracting": {
+      "type": "choice",
+      "about": "Does the contract allow subcontracting of this service?",
+      "required": true,
+      "values": [
+        "not-allowed",
+        "allowed-with-conditions",
+        "allowed"
+      ]
+    },
+    "exitStrategy": {
+      "type": "evidence",
+      "about": "Where the exit strategy is."
+    },
+    "assessedBy": {
+      "type": "person",
+      "about": "Who decided whether the function is critical.",
+      "required": true
+    },
+    "assessedOn": {
+      "type": "date",
+      "about": "The day of that decision.",
+      "required": true,
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "same-reference-twice",
+      "kind": "unique",
+      "fields": [
+        "reference"
+      ],
+      "why": "One reference stands for one contract."
+    },
+    {
+      "id": "vendor-without-arrangement",
+      "kind": "covered",
+      "register": "vendors",
+      "field": "vendor",
+      "when": {
+        "state": "active",
+        "doraScope": true
+      },
+      "why": "A financial entity keeps a register of information on every contract for ICT services: Regulation (EU) 2022/2554, Art. 28(3)."
+    },
+    {
+      "id": "no-exit-strategy",
+      "kind": "need",
+      "when": {
+        "supportsCritical": true
+      },
+      "fields": [
+        "exitStrategy",
+        "providerCode"
+      ],
+      "why": "For a service that supports a critical or important function an exit strategy is asked for: Regulation (EU) 2022/2554, Art. 28(8)."
+    }
+  ],
+  "example": [
+    {
+      "id": "ict-1",
+      "vendor": "example-mail",
+      "reference": "ICT-001",
+      "service": "Outgoing customer email",
+      "supportsCritical": false,
+      "reason": "Customers can still reach us by phone and in the app",
+      "serviceLocations": [
+        "IE"
+      ],
+      "dataLocations": [
+        "IE"
+      ],
+      "subcontracting": "allowed-with-conditions",
+      "assessedBy": "Ada Example",
+      "assessedOn": "2026-12-01"
+    }
+  ]
+}

@@ -8,13 +8,13 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
+import { packageOf } from '../../scripts/lib/notices.mjs';
 import { NAMES } from '../src/core/identity.mjs';
 import { WINDOW_ICON } from './icons.mjs';
 
 const APP = fileURLToPath(new URL('../', import.meta.url));
 export const WINDOW = path.join(APP, 'build', 'window');
 const LIST = path.join(APP, 'build', 'packages.json');
-const PACKAGE = /[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)[\\/]/;
 
 export const packagesInside = () => JSON.parse(readFileSync(LIST, 'utf8'));
 
@@ -34,7 +34,7 @@ export async function buildWindow() {
   const { output } = await bundle.write({ file: path.join(WINDOW, 'app.js'), format: 'esm', minify: true, codeSplitting: false });
   await bundle.close();
   if (output.length !== 1) throw new Error(`expected one file, got ${output.length}`);
-  const names = [...new Set(Object.entries(output[0].modules).filter(([, m]) => m.renderedLength > 0).map(([file]) => PACKAGE.exec(file)?.[1].replaceAll('\\', '/')).filter(Boolean))].sort();
+  const names = [...new Set(Object.entries(output[0].modules).filter(([, m]) => m.renderedLength > 0).map(([file]) => packageOf(file)).filter(Boolean))].sort();
   writeFileSync(LIST, `${JSON.stringify(names)}\n`);
   const page = (file) => path.join(APP, 'src', 'web', file);
   cpSync(page('base.css'), path.join(WINDOW, 'base.css'));

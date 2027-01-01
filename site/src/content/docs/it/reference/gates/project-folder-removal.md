@@ -3,7 +3,7 @@ title: project-folder-removal
 description: "Chiede conferma prima che un comando di shell cancelli o sposti la cartella che contiene il progetto e le sue impostazioni di Emberdoor."
 sidebar:
   order: 19
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Chiede conferma prima che un comando di shell cancelli o sposti la cartella che contiene il progetto e le sue impostazioni di Emberdoor.

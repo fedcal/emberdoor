@@ -6,13 +6,14 @@
  *
  * Prints one JSON object: { findings: [{ file, line?, text }], unknown: [reason], heuristic? }.
  *
- * EXIT CODES  0 nothing found, 1 a finding, 2 something could not be told (2 wins; findings are printed).
+ * EXIT CODES  0 nothing found, 1 a finding, 2 something could not be told and nothing was found (with both, 1, and both are printed).
  * `heuristic: true` marks a 0 that a person should confirm: the files do not say what was asked.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { found, nothing, run, unknown } from '../shared/answer.mjs';
 import { lineOf, readJson, readText, upwards } from './project.mjs';
 import { configsOf, installedTypeScript, optionOf } from './tsconfig.mjs';
 
@@ -21,10 +22,6 @@ const DEPENDENCIES = ['dependencies', 'devDependencies', 'optionalDependencies']
 /** The first TypeScript version whose `strict` is on when tsconfig.json does not say. */
 const STRICT_BY_DEFAULT = 6;
 const NPM = /^https:\/\/registry\.npmjs\.org\/?$/;
-
-const nothing = Object.freeze({ findings: [], unknown: [] });
-const found = (...findings) => ({ findings, unknown: [] });
-const unknown = (reason) => ({ findings: [], unknown: [reason] });
 
 const isFile = (file) => fs.statSync(file, { throwIfNoEntry: false })?.isFile() === true;
 
@@ -136,8 +133,4 @@ function formatIn(dir, config) {
 
 /* ------------------------------------------------------------- command */
 
-const CHECKS = { lockfile, provenance, strict, module: moduleFormat };
-const name = process.argv[2] ?? '';
-const answer = Object.hasOwn(CHECKS, name) ? CHECKS[name](process.cwd()) : unknown(`usage: check.mjs ${Object.keys(CHECKS).join(' | ')}`);
-console.log(JSON.stringify(answer, null, 2));
-process.exitCode = answer.unknown.length ? 2 : answer.findings.length ? 1 : 0;
+run({ lockfile, provenance, strict, module: moduleFormat });

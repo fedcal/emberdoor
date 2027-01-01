@@ -46,6 +46,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isDay } from '../../plugins/emberdoor-core/lib/plain-values.mjs';
+
 export const EXEMPT_MARKER = 'count-exempt';
 const DOCS_REL = path.join('site', 'src', 'content', 'docs');
 const KINDS = ['plugins', 'agents', 'skills', 'hooks', 'workflows', 'schemas', 'outputStyles'];
@@ -248,7 +250,7 @@ function scopeOf(relPath, perPlugin) {
 /* ------------------------------------------------------------ counts gate */
 
 /** `caret`/`tilde`/exact check of `version` against `range`; null when the range is not one of those. */
-function satisfies(version, range) {
+export function satisfies(version, range) {
   const v = /^(\d+)\.(\d+)\.(\d+)$/.exec(version);
   const r = /^([\^~]?)(\d+)\.(\d+)\.(\d+)$/.exec(String(range).trim());
   if (!v || !r) return null;
@@ -382,16 +384,6 @@ export function checkCounts({ root, tally, perPlugin }) {
 
 /* ------------------------------------------------------------ review dates */
 
-const REVIEW_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-function isCalendarDate(value) {
-  const m = REVIEW_DATE.exec(value);
-  if (!m) return false;
-  const [y, mo, d] = m.slice(1).map(Number);
-  const date = new Date(Date.UTC(y, mo - 1, d));
-  return date.getUTCFullYear() === y && date.getUTCMonth() === mo - 1 && date.getUTCDate() === d;
-}
-
 /** Every page under site/src/content/docs (changelog pages included) needs `last_reviewed: YYYY-MM-DD`. */
 export function checkReviewDates({ root }) {
   const errors = [];
@@ -404,7 +396,7 @@ export function checkReviewDates({ root }) {
     const line = fm ? fm[1].split(/\r?\n/).find((l) => /^last_reviewed\s*:/.test(l)) : undefined;
     if (line === undefined) { errors.push(`${rel}:1: missing \`last_reviewed: YYYY-MM-DD\` frontmatter`); continue; }
     const value = line.replace(/^last_reviewed\s*:/, '').trim().replace(/^["']|["']$/g, '');
-    if (!isCalendarDate(value)) errors.push(`${rel}:1: last_reviewed "${value}" is not a real YYYY-MM-DD date`);
+    if (!isDay(value)) errors.push(`${rel}:1: last_reviewed "${value}" is not a real YYYY-MM-DD date`);
   }
   return result(errors, unmeasured, { pagesChecked: pages.length });
 }

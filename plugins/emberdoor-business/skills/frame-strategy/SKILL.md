@@ -82,7 +82,7 @@ emberdoor.mjs register check strategy-scores
 | Result | Do this |
 |---|---|
 | 0 | say how many rows were read and repeat the boundary sentence the command prints |
-| 1 | go through each finding with the person. Never edit a row only to silence a rule |
+| 1 | go through each finding with the person. Never edit a row only to silence a rule. Pass on what could not be measured too |
 | 2 | say what could not be measured and ask for it. It is not a pass, even with no findings |
 
 ## 7. Show the choice, then stop
@@ -110,6 +110,19 @@ it, and put its path in `record`. If the person has not answered, leave the case
 
 On the day of `reviewOn`, measure with `measuredBy`, write `actualOutcome`, and set `state: "reviewed"`.
 A result nobody measured is written as "not measured", never as a success.
+
+## When the question needs more
+
+Use one of these only when the choice needs it. Each is a register with its own check, `emberdoor.mjs register check <id>`.
+
+- `issue-tree`: break a large question into smaller ones. Each end has a hypothesis, what would confirm or refute it, and a
+  state. Settle one only with something to show. The check does not say whether the branches cover the whole question: ask.
+- `scenarios`: what could change around you. At least two, each with the assumptions it changes (`run-premortem` writes those),
+  its effect on every option, and one sign to watch, on a day. The person says how many to compare (`business.scenariosMax`).
+  Give no probability that nobody measured.
+- `market-entries`: a new country or segment. What people there did, not what they said; what they use today; the cost to serve
+  them. Local rules go to `emberdoor-legal` as questions, and the answer comes from a person who may give it. Until then the check
+  refuses `go`. Never write that something is allowed there.
 
 ## What it does not do
 

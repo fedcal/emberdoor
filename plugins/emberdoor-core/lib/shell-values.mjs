@@ -272,6 +272,9 @@ export function withValues(a, b) {
   return values;
 }
 
+/** Has no name a value here, nor one that is open? */
+export const saysNothing = (values) => [values, openOf.get(values), withDefaultsOf.get(values), withCutsOf.get(values)].every((map) => !map?.size);
+
 /** `work`, done once for each value it is given. The key is the value itself: two spellings of a name are two keys. */
 export function once(work) {
   const results = new Map();

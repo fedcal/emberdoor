@@ -1,0 +1,21 @@
+{
+  "format": "register.1",
+  "id": "grant-costs",
+  "title": "Costs we want to claim",
+  "purpose": "Which cost do we claim, in which category of the call, and which journal entry and document show it?",
+  "boundary": "A clean check of this register says each line is complete. Whether it fits the rules and the ledger is the answer of cost-statement-check. Whether a cost is accepted is for the funder.",
+  "requirements": ["REQ-CONS-FIN-041"],
+  "regulated": ["financial-advice"],
+  "fields": {
+    "call": { "type": "text", "about": "The call or grant agreement, named as in grant-call-rules.", "required": true },
+    "category": { "type": "text", "about": "The category, named as in grant-call-rules.", "required": true },
+    "description": { "type": "text", "about": "What was bought or who worked.", "required": true },
+    "amount": { "type": "text", "about": "What you claim, in the currency of the journal, as text: 1234.50.", "required": true, "pattern": "[0-9]+([.][0-9]+)?" },
+    "entry": { "type": "text", "about": "The number of the journal entry that holds the cost.", "required": true },
+    "document": { "type": "evidence", "about": "The invoice, the payslip or the contract.", "required": true }
+  },
+  "rules": [],
+  "example": [
+    { "id": "hosting-01", "call": "EXAMPLE-2026", "category": "services", "description": "Hosting in January", "amount": "120.50", "entry": "2", "document": "documents/hosting.pdf" }
+  ]
+}

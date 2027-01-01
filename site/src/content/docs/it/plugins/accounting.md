@@ -3,15 +3,16 @@ title: emberdoor-accounting
 description: "Controlla la tua contabilità prima che la veda il commercialista: scritture in pareggio, periodi chiusi, conti che tornano. Non presenta nulla. In incubazione."
 sidebar:
   order: 7.1
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-accounting` è **in incubazione** e spento di default. Controlla un libro giornale in partita doppia come
 comincerebbe un commercialista: ogni scrittura è in pareggio, c'è un documento dietro, ed è cambiato qualcosa dopo che
 era definitiva?
 
-È una preparazione, non la contabilità ufficiale. Non conosce le regole di nessun paese, non contiene aliquote, non
-presenta nulla e non dice che una scrittura è giusta. Lo dice il tuo commercialista.
+È una preparazione, non la contabilità ufficiale. I controlli sul libro giornale non conoscono le regole di nessun
+paese; per alcune giurisdizioni c'è un breve elenco di regole su fatture e registri, [descritto più sotto](#fatture-da-emettere).
+Non contiene aliquote, non presenta nulla e non dice che una scrittura è giusta. Lo dice il tuo commercialista.
 
 ## Abilitarlo
 
@@ -101,6 +102,26 @@ Un'aliquota è accettata solo con la tabella ufficiale o la lettera da cui è co
 imponibile e imposta, e trova due righe con lo stesso emittente, serie, numero e aliquota, anche quando la serie o
 l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene emesso nulla.
 
+Per ciò che aggiungono l'UE, l'Italia, il Regno Unito e gli Stati Uniti, vedi [Preparare fatture e dati fiscali](/it/how-to/prepare-invoices-and-tax-facts/).
+
+## Una bozza per il commercialista
+
+Tre controlli facoltativi, ciascuno con il suo registro:
+
+| Script | Registro | Che cosa segnala |
+|---|---|---|
+| `close-checklist-check.mjs <periodo>` | `close-checklist` | un passo ancora aperto prima di uno già fatto |
+| `statements-tie-check.mjs <periodo>` | `statement-lines` | un conto che non è in nessuna riga della bozza, o una riga che non è la somma dei suoi conti |
+| `policy-pointer-check.mjs` | `accounting-policies` | una scelta contabile senza paragrafo o fonte, o più di 25 parole citate da un principio |
+
+Scegli la differenza accettata in `accounting.tolerances.statements`; senza, la bozza non è misurabile. Lo schema lo scegliete tu o
+il tuo commercialista.
+
+## Mai
+
+Non emette mai un bilancio, una relazione professionale o una fattura. Non dice mai che i conti sono corretti o revisionati, e non
+chiude mai un periodo se una persona non lo ha chiesto.
+
 ## I tre risultati
 
 | Codice | Significato |
@@ -109,7 +130,7 @@ l'aliquota non è stata scritta. Un'intenzione non è una fattura: non viene eme
 | `1` | segnalazioni, ciascuna con la sua scrittura o il suo conto |
 | `2` | non misurabile: un registro manca, ha un nome strano o [supera un limite](#limiti), oppure nessuno ha scelto la valuta o la differenza accettata |
 
-Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 2 e le segnalazioni vengono comunque stampate.
+Quando una esecuzione ha sia segnalazioni sia qualcosa che non ha potuto misurare, esce con 1 e dice che cosa non ha misurato.
 
 ## Agenti
 
@@ -155,8 +176,11 @@ Questo plugin non registra hook.
 ## Limiti
 
 - Un controllo pulito dice che le cifre concordano tra loro. Non dice che una scrittura è giusta, completa o permessa.
-- Il plugin non contiene regole di fatturazione, aliquote o scadenze di nessun paese: non esiste ancora un pacchetto
-  fiscale per UE, Italia, Regno Unito o Stati Uniti.
+- Il plugin contiene quattro elenchi fiscali: UE, Italia, Regno Unito e Stati Uniti. Non contiene aliquote, e nessuno stato degli
+  Stati Uniti è coperto.
+- Il maintainer riferisce che un commercialista italiano ha letto i quattro elenchi il 31 dicembre 2026. Le correzioni fatte
+  dopo quella lettura non sono state rilette. La lettura non è un parere legale o fiscale e non riguarda il tuo caso. Per il Regno Unito
+  e gli Stati Uniti, tieni conto che chi li ha letti è abilitato in Italia.
 - Un giornale, una valuta. Gli importi si leggono come `1234.50`; un'esportazione che scrive `1.234,50` va preparata prima.
 - Il saldo di un conto è la somma di tutte le sue righe, quindi il giornale deve partire da una scrittura di apertura.
 - Le righe di un estratto bancario non vengono ancora abbinate alle scritture: le partite aperte le scrivi tu.

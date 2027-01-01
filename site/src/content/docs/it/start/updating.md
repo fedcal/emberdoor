@@ -39,7 +39,7 @@ claude plugin update emberdoor-dev@emberdoor     # un comando per ogni plugin in
 ```
 
 Claude Code installa una nuova copia **solo se è cambiata la `version` nel `plugin.json`** di quel
-plugin. Emberdoor porta tutti i 31 plugin al numero di release a ogni release, quindi ogni
+plugin. Emberdoor porta tutti i 35 plugin al numero di release a ogni release, quindi ogni
 plugin installato ha una versione nuova dopo ciascuna. Se il comando risponde
 `... is already at the latest version`, la versione più recente ce l'hai già.
 
@@ -73,7 +73,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.3.10
+claude plugin marketplace add fedcal/emberdoor#v0.4.1
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -84,14 +84,14 @@ dimostrare che il tag si installa. Per cambiare il riferimento, rimuovi il marke
 ## A che cosa servono i tag per plugin
 
 Ogni plugin tranne il kernel dichiara la dipendenza dal kernel con un intervallo di versione:
-`emberdoor-core` `^0.3.0`. Claude Code risolve un intervallo confrontandolo con i tag git chiamati
+`emberdoor-core` `^0.4.0`. Claude Code risolve un intervallo confrontandolo con i tag git chiamati
 `<nome-plugin>--v<versione>` nel repository che ospita il plugin. I plugin di Emberdoor usano sorgenti
 con percorso relativo, quindi quei tag stanno in `fedcal/emberdoor`, accanto al tag di release `vX.Y.Z`:
 
 | Tag | Significato |
 |---|---|
 | `vX.Y.Z` | La release dell'intero repository. È l'identità di una release; non si sposta mai. |
-| `emberdoor-core--vX.Y.Z` (e uno per ciascuno dei 31 plugin) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
+| `emberdoor-core--vX.Y.Z` (e uno per ciascuno dei 35 plugin) | Lo stesso commit, con un nome che un intervallo di dipendenza può trovare. |
 
 Che cosa dice la documentazione che succede, e perché i tag contano:
 
@@ -183,6 +183,8 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recor
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook
+  edit settings.json: remove PostToolUse hook
+  edit settings.json: remove PostToolUseFailure hook
   edit settings.json: remove SubagentStart hook
   edit settings.json: remove SubagentStop hook
   edit settings.json: remove SubagentStop hook
@@ -218,5 +220,5 @@ Nota: `repair --apply` esce con `1` dopo aver ripristinato il file cancellato, p
 |---|---|---|
 | `already at the latest version` ma il repository ha una release più recente | Il marketplace è fissato a un tag con `#ref` | Aggiungilo di nuovo con il ref più recente, o senza ref per seguire il branch predefinito |
 | La versione non cambia dopo un aggiornamento | Il plugin si carica sul posto da un marketplace con percorso locale; `version` non lo governa | Usa la sorgente git `fedcal/emberdoor` |
-| L'installazione di un verticale fallisce o resta disabilitata con `Requires "emberdoor-core@emberdoor"` | La versione del kernel è fuori dall'intervallo `^0.3.0` | Aggiorna `emberdoor-core` alla stessa release |
+| L'installazione di un verticale fallisce o resta disabilitata con `Requires "emberdoor-core@emberdoor"` | La versione del kernel è fuori dall'intervallo `^0.4.0` | Aggiorna `emberdoor-core` alla stessa release |
 | Il clone fallisce via SSH | Nessuna chiave SSH di GitHub | Imposta `CLAUDE_CODE_PLUGIN_PREFER_HTTPS=1` |

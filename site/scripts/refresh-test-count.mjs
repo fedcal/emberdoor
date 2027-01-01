@@ -48,7 +48,7 @@ function main(argv) {
   }
   const started = Date.now();
   // The glob is passed to node unexpanded; node --test expands it on every platform. TAP reads the same on every Node.
-  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', 'plugins/*/test/*.test.mjs'], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, ['--test', '--test-timeout=600000', '--test-reporter=tap', 'plugins/*/test/*.test.mjs'], { cwd: repoRoot, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 256 * 1024 * 1024 });
   const out = `${r.stdout}\n${r.stderr}`;
   const pass = summary(out, 'pass');
   const fail = summary(out, 'fail');

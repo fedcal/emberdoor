@@ -7,7 +7,8 @@
  *
  * Exit codes. build: 0 everything was read, 2 something was not (named; the rest is written and marked
  * not complete) or nothing could be established. status: 0 no file git can compare changed (the others
- * are named), 1 a file changed (named), 2 no usable inventory, or no git to compare with. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
+ * are named), 1 a file changed (named), also when something else was not read, 2 nothing changed and something was
+ * not read, no usable inventory, or no git to compare with. show: 0, or 2 when the inventory is not complete (it is printed) or not usable. A
  * usage error is 2.
  *
  * No message here quotes a file: an error of this program is a name and a reason it wrote itself.
@@ -18,15 +19,22 @@ import { CouldNotMeasure } from './files.mjs';
 import { buildInventory, isCompared, scanEntries, mark, SKIPPED } from './build.mjs';
 import { NOT_LISTED, ORDER } from './reading-list.mjs';
 import { stackFinder } from './stack-seam.mjs';
-import { initialised, readInventory, relOf, writeInventory } from './store.mjs';
+import { coverage, coverageLines } from './pass.mjs';
+import { DEFAULT_COMMITS, readHistory } from './history.mjs';
+import { readBounded, decode } from '../scan/safe-fs.mjs';
+import fs from 'node:fs';
+import path from 'node:path';
+import { initialised, readInventory, readPass, relOf, writeInventory, writePass } from './store.mjs';
 
 const PROGRAM = 'emberdoor';
 const COMMAND = `${PROGRAM} inventory`;
-const VIEWS = ['modules', 'env', 'reading', 'files', 'ignored'];
-export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json]
+const VIEWS = ['modules', 'interfaces', 'env', 'reading', 'files', 'ignored'];
+export const USAGE = `usage: ${COMMAND} build [--budget <tokens>] | status [--all] | show [${VIEWS.join('|')}] [--json] | read [status | next [--count <n>] | done <path>...] | history [--json]
 build: 0 everything was read, 2 something could not be read whole (named) or nothing could be established
-status: 0 fresh for what git can compare, 1 a file changed, 2 no git, no usable inventory, or one that is not complete
-show: 0 printed, 2 not complete or none usable`;
+status: 0 fresh for what git can compare, 1 a file changed or came or went, also when something else was not read, 2 no change found, and no git, no usable inventory, or one that is not complete
+show: 0 printed, 2 not complete or none usable
+read: 0 the pass is complete, 1 files are still to be read, 2 no usable inventory or no reading list
+history: 0 measured, 2 not measured (no git, a shallow clone, or turned off)`;
 
 const SHOWN = 20;
 const show = (p) => safe(p, 400);
@@ -123,19 +131,36 @@ function build(root, args, { out, errOut }) {
   return 2;
 }
 
-/** `{ changed, added, removed }` between an inventory and the tree as it is now. */
+/**
+ * Whether two different marks of a file show a change of it. One that could not be opened, then or now, shows none.
+ * One over the limit both times shows its size or another id in git; its date alone is no change.
+ */
+function isChange(was, is) {
+  if ([was, is].some((e) => e.reason === 'unreadable' || e.reason === 'unusable-name')) return false;
+  if (was.reason !== 'too-large' || is.reason !== 'too-large') return true;
+  return was.resized !== is.resized || Boolean(was.id && is.id && was.id !== is.id);
+}
+
+/** Tells whether a list of files with these failures may have missed a path: it lies in a folder that was not listed. */
+function missedBy(failures) {
+  const folders = failures.map((f) => (f.path === '.' ? '' : `${f.path.replace(/\/$/, '')}/`));
+  return (rel) => folders.some((dir) => rel.startsWith(dir));
+}
+
+/** `{ changed, added, removed }` between an inventory and the tree as it is now, without what was only not read. */
 function compare(root, inv) {
-  const then = new Map(inv.entries.map((e) => [e.path, mark(e)]));
+  const then = new Map(inv.entries.map((e) => [e.path, e]));
   const changed = [];
   const added = [];
   const now = scanEntries(root, { maxFileBytes: inv.maxFileBytes });
   for (const e of now.entries) {
     if (!then.has(e.path)) added.push(e.path);
-    else if (then.get(e.path) !== mark(e)) changed.push(e.path);
+    else if (mark(then.get(e.path)) !== mark(e) && isChange(then.get(e.path), e)) changed.push(e.path);
     then.delete(e.path);
   }
+  const [missedThen, missedNow] = [missedBy(inv.failures), missedBy(now.failures)];
   return {
-    changed, added, removed: [...then.keys()], failures: now.failures, noGit: now.basis !== 'git',
+    changed, added: added.filter((p) => !missedThen(p)), removed: [...then.keys()].filter((p) => !missedNow(p)), failures: now.failures, noGit: now.basis !== 'git',
     differs: inv.rules !== now.rules.version ? 'it was built with other rules' : inv.basis !== now.basis ? 'git was not there both times' : null,
     uncompared: now.entries.filter((e) => !isCompared(e)).map((e) => e.path),
   };
@@ -158,9 +183,10 @@ function status(root, args, { out, errOut }) {
   if (!inv.complete || d.failures.length || d.differs) {
     const why = d.differs ?? 'something could not be read whole';
     errOut([...failureLines(d.failures.length ? d.failures : inv.failures), `could-not-measure: the inventory cannot be trusted as complete, because ${why}; run ${COMMAND} build`].join('\n'));
-    return 2;
+    // Under other rules, or with git on one side only, a difference is not a change of the file.
+    return rows.length && !d.differs ? 1 : 2;
   }
-  if (d.noGit) { errOut('could-not-measure: freshness is not measured, because there is no git repository to compare with; only paths that came and went are named'); return 2; }
+  if (d.noGit) { errOut('could-not-measure: freshness is not measured, because there is no git repository to compare with; only paths that came and went are named'); return rows.length ? 1 : 2; }
   if (rows.length) { out(`The inventory is out of date: ${plural(rows.length, 'file')} differ. Run ${COMMAND} build.`); return 1; }
   const compared = inv.entries.length - d.uncompared.length;
   out(d.uncompared.length === 0 ? `The inventory is fresh: ${plural(compared, 'file')} unchanged.` : [
@@ -179,10 +205,11 @@ function view(root, args, { out, errOut }) {
   if (!inv) return 2;
   const code = inv.complete ? 0 : 2;
   if (code) errOut('This inventory is not complete: something could not be read whole when it was built.');
-  if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return code; }
+  if (json) { out(JSON.stringify(what === null ? inv : { modules: inv.modules, interfaces: inv.interfaces, env: inv.environment, reading: inv.reading, files: inv.entries, ignored: inv.ignored }[what], null, 2)); return code; }
   const lines = {
     modules: () => moduleLines(inv),
     env: () => envLines(inv.environment),
+    interfaces: () => [...(inv.interfaces ?? []).map((i) => `  ${show(i.name)}  ${show(i.path)}:${i.line}, ${i.basis}`), ...(inv.notMeasured ?? []).filter((n) => n.startsWith('public interfaces')).map((n) => `  not measured: ${show(n)}`)],
     reading: () => readingLines(inv.reading, { all: true }),
     files: () => inv.entries.map((e) => `${e.state.padEnd(8)} ${show(e.class).padEnd(18)} ${show(e.path)}${e.reason ? `  (${SKIPPED[e.reason] ?? show(e.reason)})` : e.leftOut ? `  (not for the reading list: ${NOT_LISTED[e.leftOut]})` : ''}`),
     ignored: () => inv.ignored.map(show),
@@ -191,9 +218,59 @@ function view(root, args, { out, errOut }) {
   return code;
 }
 
+/** The reading pass: where it is, what comes next, and what the reader says it has read. */
+function read(root, [what = 'status', ...args], { out, errOut }) {
+  const counted = what === 'next' && args.length === 2 && args[0] === '--count' && /^[1-9]\d{0,5}$/.test(args[1]);
+  if (!['status', 'next', 'done'].includes(what) || (what === 'done' ? !args.length : args.length && !counted)) { errOut(USAGE); return 2; }
+  const inv = load(root, errOut);
+  if (!inv) return 2;
+  if (!inv.reading.read) { errOut(`could-not-measure: there is no reading list; run ${COMMAND} build --budget <tokens>`); return 2; }
+  const marks = new Map(inv.entries.map((e) => [e.path, mark(e)]));
+  let done = readPass(root);
+  if (what === 'done') {
+    const listed = new Set(inv.reading.read.map((f) => f.path));
+    const unknown = args.filter((p) => !listed.has(p));
+    if (unknown.length) { errOut(`could-not-measure: not on the reading list, so nothing was recorded: ${unknown.map(show).join(', ')}`); return 2; }
+    done = { ...done, ...Object.fromEntries(args.map((p) => [p, marks.get(p)])) };
+    writePass(root, done);
+  }
+  const c = coverage(inv, done, marks);
+  if (what === 'next') out([`Next to read (${c.left.length} left):`, ...c.left.slice(0, counted ? Number(args[1]) : SHOWN).map((p) => `    ${show(p)}`)].join('\n'));
+  else out(coverageLines(c).join('\n'));
+  return { complete: 0, 'not measured': 2 }[c.state] ?? 1;
+}
+
+function historyLines(h) {
+  const list = (rows, line) => (rows.length ? rows.map(line) : ['    none']);
+  return [
+    `History: ${h.commitsRead} commits read (merges left out, at most ${h.limit}). No author, message or diff is kept.`,
+    '  Changed most:', ...list(h.mostChanged, (f) => `    ${show(f.path)}  in ${f.commits} commits`),
+    '  Changed together:', ...list(h.changedTogether, (f) => `    ${f.paths.map(show).join(' + ')}  in ${f.commits} commits`),
+    `  Commit messages: ${h.convention.following} of ${h.convention.of} follow ${h.convention.name}.`,
+    h.releases.medianDaysBetween === null ? `  Release interval: not measured, ${plural(h.releases.tags, 'tag')}.` : `  Release interval: ${h.releases.medianDaysBetween} days, the median between tagged commits (${plural(h.releases.tags, 'tag')}).`,
+    '  Documents older than a file they name:', ...list(h.stale.slice(0, SHOWN), (s) => `    ${show(s.document)} (${s.documentCommit}) names ${show(s.path)}, changed in ${s.pathCommit}`),
+    ...(h.stale.length > SHOWN ? [`    … and ${h.stale.length - SHOWN} more: ${COMMAND} history --json`] : []),
+  ];
+}
+
+/** The git history, read again each time: nothing of it is written. */
+function history(root, args, { out, errOut }) {
+  if (args.some((a) => a !== '--json')) { errOut(USAGE); return 2; }
+  const cfg = config(root).inventory ?? {};
+  if (cfg.history === false) { errOut('could-not-measure: history not measured, inventory.history is false in the project settings'); return 2; }
+  const limit = cfg.historyCommits ?? DEFAULT_COMMITS;
+  if (!Number.isInteger(limit) || limit <= 0) throw new CouldNotMeasure('inventory.historyCommits must be a whole number above 0');
+  const real = fs.realpathSync(root);
+  const inv = readInventory(root) ?? scanEntries(root);
+  const readText = (rel) => { const got = readBounded(path.join(real, rel), real, 4_000_000); return got.status === 'ok' ? decode(got.buffer) : null; };
+  const h = readHistory(root, { entries: inv.entries, limit, readText });
+  out(args.includes('--json') ? JSON.stringify(h, null, 2) : historyLines(h).join('\n'));
+  return 0;
+}
+
 /** Returns the exit code. A failure of this program is "could not measure", with no text of a file. */
 export function inventoryCommand([sub, ...args], { root, out = console.log, errOut = console.error }) {
-  const run = { build, status, show: view }[sub];
+  const run = { build, status, show: view, read, history }[sub];
   if (!run) { (sub === '--help' ? out : errOut)(USAGE); return sub === '--help' ? 0 : 2; }
   try {
     return run(root, args, { out, errOut });

@@ -3,7 +3,7 @@ title: git-discard-work
 description: "Chiede conferma prima di un comando git che può buttare via del lavoro, o toglierlo da una cartella usata da altri."
 sidebar:
   order: 17
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Chiede conferma prima di un comando git che può buttare via del lavoro, o toglierlo da una cartella usata da altri.

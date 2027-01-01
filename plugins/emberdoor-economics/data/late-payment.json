@@ -1,0 +1,15 @@
+{
+  "_comment": "Where the rule about interest on late payment is written. No rate is here: each country sets and publishes its own. Read by scripts/late-payment-exposure.mjs.",
+  "readAgainBy": "2027-12-31",
+  "rule": {
+    "statement": "Between businesses in the EU, a creditor who has done its part is entitled to interest for late payment without the necessity of a reminder.",
+    "article": "Directive 2011/7/EU, Article 3(1)",
+    "startsWhen": "On the day after the date the contract fixes. With no date, 30 calendar days after the debtor receives the invoice; the Article has other cases (Article 3(3)).",
+    "source": { "title": "Directive 2011/7/EU on combating late payment in commercial transactions", "url": "https://publications.europa.eu/resource/celex/32011L0007", "checkedOn": "2026-12-31" }
+  },
+  "nationalRate": {
+    "ask": "Which country's law governs the contract, and which rate does its authority publish for this half-year?",
+    "whereToLook": "The national law that carries out Directive 2011/7/EU, and the page where the ministry or the central bank of that country publishes the rate."
+  },
+  "notYetResearched": ["COSO internal control", "treasury practice", "the national rate of any country", "late payment outside the EU"]
+}

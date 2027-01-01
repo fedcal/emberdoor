@@ -24,7 +24,7 @@ export const WAITS = Object.freeze(['permission', 'input']);
 const NAME = /^[A-Za-z0-9._:/[\]@-]{1,128}$/;
 /** Nor a place on disk: from the root, from the home folder or from a drive. */
 const PLACE = /^(?:[/~]|[A-Za-z]:)/;
-const isName = (value) => typeof value === 'string' && NAME.test(value) && !PLACE.test(value);
+export const isName = (value) => typeof value === 'string' && NAME.test(value) && !PLACE.test(value);
 /** As `toISOString` writes it, the seconds and their fraction optional, with a zone. */
 const TIME = /^\d{4}-\d\d-\d\dT\d\d:\d\d(?::\d\d(?:\.\d+)?)?(?:Z|[+-]\d\d:?\d\d)$/;
 /** A project is a mark that says "the same one", not a path. */

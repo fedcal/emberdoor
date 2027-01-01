@@ -39,8 +39,8 @@ find "$AGENTS" -type f -name '*.md' -exec cat {} + | wc -l
 node "${CLAUDE_PLUGIN_ROOT}/scripts/fleet-lint.mjs" "$AGENTS" --json > /dev/null; echo "exit=$?"
 ```
 
-Read the exit code as the SKILL describes: 0 clean, 1 violations, 2 could not measure. Exit 2 can
-come with findings, which are partial. The `--json` output documents these top-level keys: `dirs`,
+Read the exit code as the SKILL describes: 0 clean, 1 violations, 2 could not measure. With 1,
+`unmeasured` can hold something too: the findings are then partial. The `--json` output documents these top-level keys: `dirs`,
 `agents`, `violations`, `unmeasured`, `counts`, `exit`. If the keys differ, stop and report the
 mismatch.
 

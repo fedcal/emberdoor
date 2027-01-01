@@ -32,9 +32,10 @@
 
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
 
 function bail(msg) {
-  process.stderr.write(`perf-gate: ${msg}\n`);
+  process.stderr.write(`perf-gate: ${visibleLine(msg)}\n`);
   process.exit(2);
 }
 
@@ -113,11 +114,11 @@ for (const b of cfg.budgets) {
 }
 
 if (asJson) {
-  process.stdout.write(JSON.stringify({
+  process.stdout.write(printJson({
     tolerancePct: Number((tol * 100).toFixed(1)), historyRuns: history.length, rows, failures,
-  }, null, 2) + '\n');
+  }) + '\n');
 } else if (failures.length) {
-  process.stderr.write('PERF GATE FAILED\n' + failures.map((f) => `  - ${f}`).join('\n') + '\n');
+  process.stderr.write('PERF GATE FAILED\n' + failures.map((f) => `  - ${visibleLine(f)}`).join('\n') + '\n');
   process.stderr.write(
     '\nDo not raise the budget to make this green. Attribute the regression to a named frame\n' +
     'or query first (performance-engineer), then fix it or record the accepted trade-off with\n' +

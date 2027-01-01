@@ -82,8 +82,8 @@ State these as open, and check the ones that matter for this machine:
 - provenance of third-party hooks (nothing anchors their hashes outside their own directory).
 
 The scanner is a first slice (M96): its exit-code behaviour awaits an independent review, its SARIF is
-not tested against the official schema, it has not run on Windows, its self-scan in CI is non-blocking,
-and `emberdoor.mjs doctor` does not run it.
+not tested against the official schema, it has not run on Windows, and its self-scan in CI is
+non-blocking. `emberdoor.mjs doctor --security` is the same command under another name.
 
 ## Step 4 — Emberdoor's own hooks
 

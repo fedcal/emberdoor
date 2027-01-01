@@ -12,6 +12,9 @@ directory of **every enabled plugin**, so `emberdoor-legal`, `emberdoor-accounti
 `emberdoor-standards` can each ship packs with no cross-plugin dependency. Agents read them with
 `emberdoor packs list|show|check`.
 
+The packs of this plugin use `pack.v4`, which adds the day and the text of a re-read:
+[`PACK-FORMAT.v4.md`](./PACK-FORMAT.v4.md).
+
 ## 1. File shape
 
 ```json

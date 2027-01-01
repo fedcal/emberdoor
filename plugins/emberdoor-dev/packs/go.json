@@ -1,0 +1,102 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "go",
+    "kind": "stack",
+    "name": "Go",
+    "scope": "A Go module: the language version and toolchain its go.mod declares, and the vulnerabilities govulncheck says its code reaches.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "downloads a tool or a module, or changes a file of the project",
+      "reads silence as no vulnerabilities: without a report that holds data, from a run that exited 0, the answer is could-not-measure"
+    ],
+    "notCovered": [
+      "Style: Effective Go and Go Code Review Comments were not fetched, so no rule comes from them",
+      "Whether govulncheck.json belongs to the commit that is checked: the report carries no commit",
+      "Calls made through reflect, which govulncheck does not see",
+      "go.work workspaces: run the pack in each module with --at"
+    ]
+  },
+  "stack": {
+    "detect": {
+      "stacks": [
+        "go"
+      ]
+    },
+    "runsCode": null,
+    "verify": [
+      {
+        "kind": "build",
+        "command": "go build ./..."
+      },
+      {
+        "kind": "test",
+        "command": "go test ./..."
+      },
+      {
+        "kind": "lint",
+        "command": "go vet ./..."
+      },
+      {
+        "kind": "audit",
+        "command": "govulncheck ./..."
+      }
+    ],
+    "lifecycle": [
+      "go"
+    ],
+    "checks": [
+      {
+        "id": "toolchain",
+        "title": "The toolchain line is behind the newest patch of its Go line",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/go/check.mjs",
+        "args": [
+          "toolchain"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "go.mod"
+          }
+        ],
+        "failureMode": "The module asks for a toolchain that lacks the security fixes of later patch releases, and a machine that takes it builds with them missing.",
+        "remedy": "Set the toolchain line to the newest patch of its line, for example with go get toolchain@latest, and commit go.mod.",
+        "source": {
+          "title": "Go Toolchains",
+          "url": "https://go.dev/doc/toolchain",
+          "checkedOn": "2026-12-25"
+        }
+      },
+      {
+        "id": "vuln",
+        "title": "Code reaches a known vulnerable function",
+        "severity": "high",
+        "kind": "script",
+        "target": "scripts/go/check.mjs",
+        "args": [
+          "vuln"
+        ],
+        "needs": [
+          {
+            "kind": "glob",
+            "target": "go.mod"
+          }
+        ],
+        "failureMode": "A function with a published vulnerability is called by the program, so an input that reaches it can exploit it.",
+        "remedy": "Raise the module or the toolchain to the fixed version the report names. The check reads the report of: govulncheck -format json ./... > govulncheck.json; echo $? > govulncheck.exit",
+        "source": {
+          "title": "govulncheck documentation",
+          "url": "https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck",
+          "checkedOn": "2026-12-25"
+        }
+      }
+    ],
+    "tools": [],
+    "reading": []
+  }
+}

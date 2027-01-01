@@ -1,0 +1,26 @@
+{
+  "format": "register.1",
+  "id": "grant-timesheets",
+  "title": "Hours worked on a funded project",
+  "purpose": "Who worked how many hours on what, on which day, and which other person confirmed it?",
+  "boundary": "A clean check says the hours fit in the day and somebody else approved them. It does not say that the work was done. The rows name people: keep the file out of the shared repository.",
+  "requirements": ["REQ-CONS-FIN-041"],
+  "regulated": ["financial-advice"],
+  "fields": {
+    "person": { "type": "person", "about": "Who worked.", "required": true },
+    "day": { "type": "date", "about": "The day.", "required": true, "notFuture": true },
+    "hours": { "type": "text", "about": "The hours, as text with a point: 7.5. Write every project of the day, also those with no funding, in a row of its own.", "required": true, "pattern": "[0-9]{1,2}([.][0-9]{1,2})?" },
+    "project": { "type": "text", "about": "The project or the other work.", "required": true },
+    "activity": { "type": "text", "about": "What was done, with the work package. For a day off: the kind of absence, without the reason.", "required": true },
+    "absent": { "type": "boolean", "about": "True for a day off. No hours of work fit on it." },
+    "approvedBy": { "type": "person", "about": "The other person who confirmed it.", "required": true },
+    "approvedOn": { "type": "date", "about": "The day of the approval.", "required": true, "notFuture": true }
+  },
+  "rules": [
+    { "id": "approved-by-the-same-person", "kind": "compare", "field": "approvedBy", "is": "!=", "than": { "field": "person" }, "why": "Nobody confirms their own hours." },
+    { "id": "approved-before-the-work", "kind": "compare", "field": "approvedOn", "is": ">=", "than": { "field": "day" }, "why": "Hours are confirmed after they are worked." }
+  ],
+  "example": [
+    { "id": "2026-01-12-ada", "person": "Ada Example", "day": "2026-01-12", "hours": "6", "project": "EXAMPLE-2026", "activity": "WP2: first prototype", "approvedBy": "Bruno Example", "approvedOn": "2026-01-31" }
+  ]
+}

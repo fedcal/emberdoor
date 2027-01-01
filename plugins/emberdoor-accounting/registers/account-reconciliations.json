@@ -11,7 +11,7 @@
     "account": { "type": "ref", "about": "The code of the account in the chart of accounts.", "required": true, "to": "chart-of-accounts" },
     "statement": { "type": "evidence", "about": "The bank statement, the supplier's statement, the loan plan, the asset list or the deed that shows the balance.", "required": true },
     "balanceOn": { "type": "date", "about": "The day of the balance on the statement. It must be the last day of the period.", "required": true },
-    "statementBalance": { "type": "text", "about": "The balance on the statement, as text. What you own has no sign; what you owe, and capital, has a minus: -1234.50.", "required": true, "pattern": "-?[0-9]+([.][0-9]+)?" },
+    "statementBalance": { "type": "text", "about": "The balance on the statement, as text, in the journal's currency. It carries no currency of its own: for a statement in another one, ask the person which amount was booked. What you own has no sign; what you owe, and capital, has a minus: -1234.50.", "required": true, "pattern": "-?[0-9]+([.][0-9]+)?" },
     "openItems": { "type": "text", "about": "The part of the difference you can explain, with its sign: what the journal has and the statement does not have yet.", "pattern": "-?[0-9]+([.][0-9]+)?" },
     "openItemsList": { "type": "evidence", "about": "The list that explains it, item by item." },
     "preparedBy": { "type": "person", "about": "The person who compared them.", "required": true },

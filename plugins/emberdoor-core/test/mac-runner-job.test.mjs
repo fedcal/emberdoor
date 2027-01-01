@@ -78,8 +78,8 @@ test('the download checksum is a SHA-256 of the file', () => {
   assert.equal(sha256Of(file), createHash('sha256').update('abc').digest('hex'));
 });
 
-test('validate.yml offers the own machine only to non-fork events, when the variable is set', () => {
-  const yml = fs.readFileSync(path.join(root, '.github', 'workflows', 'validate.yml'), 'utf8');
+for (const workflow of ['validate.yml', 'desktop.yml']) test(`${workflow} offers the own machine only to non-fork events, when the variable is set`, () => {
+  const yml = fs.readFileSync(path.join(root, '.github', 'workflows', workflow), 'utf8');
   const line = yml.split(/\r?\n/).find((l) => l.trim().startsWith('runs-on: ${{'));
   assert.equal(line?.trim(), 'runs-on: ${{ matrix.os == \'macos-latest\' && vars.MAC_RUNNER != \'\' && '
     + '(github.event_name != \'pull_request\' || github.event.pull_request.head.repo.full_name == github.repository) '

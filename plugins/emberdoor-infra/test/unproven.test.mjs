@@ -27,7 +27,7 @@ const compose = (ports) => `services:\n  db:\n    image: postgres\n    ports:\n 
 async function notLetIn(change, status) {
   const out = await run(change);
   assert.deepEqual(statuses(out, LETS_IN), [status], text(out));
-  assert.equal(out.code, status === 'finding' ? 1 : 2, text(out));
+  assert.equal(out.code, out.results.some((r) => r.status === 'finding') ? 1 : 2, text(out));
   return of(out, LETS_IN)[0].message;
 }
 
@@ -102,7 +102,7 @@ describe('H2: a compose folder that was not read whole is not "no Docker"', () =
 
   test('a file that cannot be read does not hide the port of another', async () => {
     const out = await run({ 'compose/a.yml': 'services: [', 'compose/b.yml': compose('5432:5432') });
-    assert.equal(out.code, 2, text(out));
+    assert.equal(out.code, 1, text(out));
     assert.deepEqual(statuses(out, 'docker-behind-the-firewall'), ['finding', 'not-measured'], text(out));
   });
 
@@ -213,7 +213,7 @@ describe('the lower findings', () => {
     const dir = host({ 'reboot.txt': saved('present') });
     fs.chmodSync(path.join(dir, 'ufw-status.txt'), 0);
     const out = await check([dir], { now: NOW });
-    assert.equal(out.code, 2, text(out));
+    assert.equal(out.code, 1, text(out));
     assert.deepEqual(statuses(out, 'reboot-pending'), ['finding'], text(out));
     assert.equal(text(out).includes(dir), false, text(out));
   });

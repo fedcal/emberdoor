@@ -10,6 +10,7 @@
  */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { printJson, visibleLine } from '../plugins/emberdoor-core/lib/printable.mjs';
 import { DATA_REL, readSurfaces, validateSurfaces, checkPlugin } from './lib/surfaces.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,12 +34,12 @@ function main(argv) {
   const rows = checkPlugin(path.resolve(folders[0]), data, target);
   if (!rows.length) throw new Error(`unknown target ${JSON.stringify(target)}; known: ${[...new Set(data.surfaces.map((s) => s.target))].join(', ')}`);
   const refused = rows.filter((r) => r.refused.length);
-  if (asJson) console.log(JSON.stringify({ rows, due }, null, 2));
+  if (asJson) console.log(printJson({ rows, due }));
   else {
     for (const r of rows) {
       const notes = [['refuses the plugin because of', r.refused], ['ignores', r.ignored], ['limits', r.limited], ['says nothing about', r.notDocumented]]
         .filter(([, list]) => list.length).map(([verb, list]) => `${verb} ${list.join(', ')}`);
-      console.log(`${r.refused.length ? 'REFUSED' : 'ok     '} ${r.name}${notes.length ? `: ${notes.join('; ')}` : ''}`);
+      console.log(`${r.refused.length ? 'REFUSED' : 'ok     '} ${visibleLine(`${r.name}${notes.length ? `: ${notes.join('; ')}` : ''}`)}`);
     }
     if (due.length) console.log(`\nDue for a new reading (older than ${data.staleAfterDays} days): ${due.join(', ')}`);
     console.log(`\nAs documented on the dates in ${DATA_REL}, not measured. ${refused.length} of ${rows.length} surfaces refuse this plugin.`);
@@ -49,6 +50,6 @@ function main(argv) {
 try {
   process.exitCode = main(process.argv.slice(2));
 } catch (e) {
-  console.error(`surface-check: could not check: ${e.message}`);
+  console.error(visibleLine(`surface-check: could not check: ${e.message}`));
   process.exitCode = 2;
 }

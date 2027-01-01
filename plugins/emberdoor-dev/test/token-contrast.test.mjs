@@ -46,6 +46,15 @@ describe('token contrast: published reference values', () => {
   });
 });
 
+describe('token contrast: copied alone into a project', () => {
+  test('the one file runs outside the plugin, as references/contrast-validation.md promises', () => {
+    const alone = path.join(dir, 'alone.mjs');
+    fs.copyFileSync(SCRIPT, alone);
+    const r = run(':root{--fg:#000;--bg:#fff}', { script: alone });
+    assert.equal(r.code, 0, r.err);
+  });
+});
+
 describe('token contrast: what used to pass without being measured', () => {
   test('a ratio just under the limit fails; it is not rounded up first (Understanding SC 1.4.3)', () => {
     // #6c7b67 on white is 4.4999996:1.

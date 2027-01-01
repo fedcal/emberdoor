@@ -113,7 +113,7 @@ treating an uncovered year as all business days would be wrong. Dates are handle
 | Module | Exports |
 |---|---|
 | `result.mjs` | `COULD_NOT_MEASURE`, `ok`, `cnm`, `guard`, `dict` |
-| `text.mjs` | `MAX_INPUT_BYTES`, `decodeText`, `normalizeNewlines`, `readLines` |
+| `text.mjs` | `MAX_INPUT_BYTES`, `decodeText`, `normalizeNewlines`, `readLines`, `lineAt` |
 | `csv.mjs` | `parseCsv` |
 | `ini.mjs` | `parseIni` |
 | `properties.mjs` | `parseProperties` |
