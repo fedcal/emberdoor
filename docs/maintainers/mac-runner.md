@@ -43,7 +43,7 @@ It gives the same evidence about your code with no door to the outside.
 | Fork approval for [all external contributors](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository) | a fork's `pull_request` run does not start until approved | stop a run a maintainer approves; cover `pull_request_target`, which always runs (no workflow here uses it) |
 | Check before every start (`scripts/mac-runner-check.mjs`) | refuses on a weaker setting, any unfinished fork run, a head commit not written here, another job asking for the label | see what happens after it answers |
 | Job-started [hook](https://docs.github.com/en/actions/how-tos/manage-runners/self-hosted-runners/run-scripts) on the Mac | kills the runner's worker unless repository, run id, attempt, event and head commit are the checked ones | protect against the code of the expected run itself |
-| The condition in `validate.yml` | keeps fork events on GitHub's machine | **protect anything**: a pull request can edit the file and write any `runs-on` |
+| The condition in `validate.yml` and `desktop.yml` | keeps fork events on GitHub's machine | **protect anything**: a pull request can edit the file and write any `runs-on` |
 | A label of its own | routes our jobs | **protect anything**: it is visible in logs, and a fork can write it. It is not a secret |
 | [`--ephemeral`](https://docs.github.com/en/actions/reference/runners/self-hosted-runners) | GitHub gives the runner one job, then removes it | clean the machine |
 
@@ -88,7 +88,7 @@ configuration and no token variable is passed. **This is not a sandbox.** Code r
 - reach the network, the local network and any server your keys open;
 - install something that stays (a LaunchAgent, a detached process that escapes the time limit);
 - use whatever permissions macOS has granted the terminal that started the runner;
-- read the runner's own credential files and the job's `GITHUB_TOKEN` (read-only in `validate.yml`).
+- read the runner's own credential files and the job's `GITHUB_TOKEN` (read-only in `validate.yml` and `desktop.yml`).
 
 The clean clone runs under your account too: it differs in **whose** code runs, not in what it reaches.
 
@@ -132,7 +132,8 @@ gh run view "$RUN" --repo "$REPO"       # the verdict is GitHub's, not the scrip
 ```
 
 While the variable is set, **every** run of this repository queues its macOS legs for the label, so
-do not leave it there. A job with no runner stays queued for up to 24 hours, then fails.
+do not leave it there. That holds for `validate.yml` and for `desktop.yml`: a desktop run that starts
+meanwhile asks for the label too, and the check of step 3 refuses while it does. A job with no runner stays queued for up to 24 hours, then fails.
 
 Limits: five minutes to be given a job, thirty in all, one start at a time.
 `Ctrl-C`, or from another terminal:
