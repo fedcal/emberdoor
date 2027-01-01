@@ -1,6 +1,7 @@
 """Where a label of the page is, read from the screen: `find.py <label>` prints "x y", its centre, scrolling down
 until it is there. The app takes no option at its start and tells no tool its controls, so the label is read as a
-person reads it. `<label> (required)` counts as the label; a longer sentence that holds the words does not. The
+person reads it. `<label> (required)` counts as the label; a longer sentence that holds the words does not, but with
+`<first words>...` a line that begins with them does: a sentence is cut where the page wraps it. The
 sidebar and the bars are left out. Exit 1: it is not on the page from here down."""
 import subprocess
 import sys
@@ -94,19 +95,19 @@ def pieces(group):
         yield piece
 
 
-def match(group, wanted):
+def match(group, wanted, begins):
     for piece in pieces(group):
         x, y, w, h, text = joined(piece)
-        if plain(text) in wanted or (text[:1] in CIRCLES and plain(text[1:]) in wanted):
+        if plain(text) in wanted or (text[:1] in CIRCLES and plain(text[1:]) in wanted) or (begins and plain(text).startswith(begins)):
             return x, y, w, h
     return None
 
 
-def here(wanted):
+def here(wanted, begins):
     # Each reading misses some of what the others find.
     for found in readings():
         for group in phrases(found):
-            found = match(group, wanted)
+            found = match(group, wanted, begins)
             if found:
                 x, y, w, h = found
                 return LEFT + (x + w // 2) // SCALE, TOP + (y + h // 2) // SCALE
@@ -125,6 +126,7 @@ def scroll(button, times):
 
 def main(label):
     wanted = {plain(label), plain(label + ' (required)')}
+    begins = plain(label) if label.endswith('...') else None
     # From where the page is down to its end, then once from its top.
     for from_top in (False, True):
         if from_top:
@@ -134,7 +136,7 @@ def main(label):
             seen = page()
             if seen == before:
                 break
-            where = here(wanted)
+            where = here(wanted, begins)
             if where:
                 print(*where)
                 return 0
