@@ -7,7 +7,7 @@ import { figures, says } from './figures.mjs';
 
 const label = (name, it, more = {}) => ({ name, said: [name, it].map((s) => s.toLowerCase()), ...more });
 const REVIEW = label('Review on', 'Verifica il', { day: 'after' });
-const OWNER = label('Owner', 'Responsabile');
+const OWNER = label('Owner', 'Responsabile', { person: true });
 const SOURCE = label('Source', 'Fonte');
 const ON = label('On', 'Misurata il', { day: 'before' });
 
@@ -19,7 +19,7 @@ const ON = label('On', 'Misurata il', { day: 'before' });
 export const PARTS = [
   { name: 'Since the last meeting', title: /^since the last meeting|^(what (has )?changed|changes) since|^dall['\u2019]ultima riunione|^(che )?cosa è cambiato/iu, labels: [], free: [] },
   { name: 'Decisions asked', title: /^decisions? (asked|requested|needed)|^decision[ei] (richiest[ae]|da prendere)/iu, free: ['title', 'Options', 'Expected result'],
-    labels: [label('Options', 'Opzioni'), label('Why', 'Perché'), label('Expected result', 'Risultato atteso'), REVIEW, label('Proposed by', 'Proposta da')] },
+    labels: [label('Options', 'Opzioni'), label('Why', 'Perché'), label('Expected result', 'Risultato atteso'), REVIEW, label('Proposed by', 'Proposta da', { person: true })] },
   { name: 'Figures', title: /^(the |key )?figures(?!\p{L})|^(le )?cifre(?!\p{L})/iu, labels: [SOURCE, ON], free: ['title', 'Source'], sourced: true, counts: ['title'], never: true },
   { name: 'Objectives', title: /^(the )?objectives(?!\p{L})|^(gli )?obiettivi(?!\p{L})/iu, free: ['title', 'From', 'Target', 'Now', 'Source'], sourced: true, counts: ['From', 'Target', 'Now'],
     labels: [label('From', 'Da'), label('Target', 'Traguardo'), label('Now', 'Ora'), label('Due', 'Entro il', { day: 'any' }), OWNER, SOURCE, ON] },
@@ -41,12 +41,16 @@ export const plain = (text) => trim(text, EDGE);
 export const dayOf = (text) => trim(text, /[\s*_`.]/);
 
 const WAITS = /^(?:todo|tb[acd]|to be (?:confirmed|decided|defined|determined)|da (?:confermare|decidere|definire|stabilire))(?!\p{L})/iu;
-const UNKNOWN = /^(?:n\/?a|unknown|pending|xxx+|(?:not|non)(?: yet| ancora)? (?:known|decided|defined|not[oa]|decis[oa]|definit[oa])|ignot[oa]|sconosciut[oa])$/iu;
+const UNKNOWN = /^(?:n\/?a|unknown|pending|to (?:be )?check(?:ed)?|da verificare|xxx+|(?:not|non)(?: yet| ancora)? (?:known|decided|defined|not[oa]|decis[oa]|definit[oa])|ignot[oa]|sconosciut[oa])$/iu;
 /** Nothing, a sign that stands for nothing, "TBC", "unknown", or a name still in square brackets. */
 export function unanswered(text) {
   const said = plain(text);
   return !said || WAITS.test(said) || UNKNOWN.test(said) || (said[0] === '[' && said.indexOf(']') === said.length - 1);
 }
+
+/** "To be decided: the new office" is a title. "To be decided" is none. */
+export const untitled = (text) => unanswered(text) && (!text.includes(':') || unanswered(text.slice(text.indexOf(':') + 1)));
+export const nobody = (text) => /^(?:none|nobody|no one|nessun[oa]?)$/iu.test(plain(text));
 
 /** The first `<<place>>` nobody filled in, or null. */
 export function hole(text) {
