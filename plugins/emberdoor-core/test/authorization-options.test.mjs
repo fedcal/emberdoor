@@ -65,7 +65,7 @@ test('the text for a shell is found behind options written in one group', () => 
   reads(`echo '${RUN}' | bash -oeu pipefail`, ['192.0.2.5']);
   assert.deepEqual(runs(`echo '${RUN}' | bash -login run.sh`), []);
   // An option is the value of none.
-  assert.ok(runs(`bash -o -c '${RUN}'`).length);
+  for (const options of ['-o -c', '-oo -c']) assert.ok(runs(`bash ${options} '${RUN}'`).length, options);
   for (const shell of ['zsh -ceuo pipefail', 'zsh -c -oexec', 'ksh -c +onoexec']) reads(`${shell} '${RUN}'`, ['192.0.2.5']);
   for (const command of ['bash -euo pipefail scripts/nmap-notes.sh', 'bash -oeu pipefail run.sh nmap', 'bash -login run.sh nmap', String.raw`bash -n \-c 'nmap 192.0.2.5'`]) assert.deepEqual(runs(command), [], command);
 });
