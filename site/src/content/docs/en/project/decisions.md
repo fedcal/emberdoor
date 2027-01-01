@@ -7,11 +7,11 @@ last_reviewed: "2026-12-31"
 
 <!-- Generated from ROADMAP.md by site/scripts/gen-roadmap.mjs. Do not edit; edit ROADMAP.md. -->
 
-This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 144 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-31. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
+This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md) and from the index of `docs/adr/README.md` on every build. It lists the 145 decisions the roadmap records, numbered from D1. The roadmap was last revised on 2026-12-31. A decision that was replaced stays here, marked, because the roadmap deletes nothing. [Section 7.2](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#72-maintainer-decisions-and-remaining-open-questions) holds the open questions.
 
 ## Maintainer decisions
 
-144 decisions: 128 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
+145 decisions: 129 current, 16 superseded or narrowed. A number missing from the Id column is not in the roadmap's decision table.
 
 | Id | Date | Topic | Decision | Supersession |
 | --- | --- | --- | --- | --- |
@@ -159,6 +159,7 @@ This page is generated from section 7.2 of [`ROADMAP.md`](https://github.com/fed
 | <a id="d168"></a>**D168** | 2026-12-31 | Styles after glassmorphism (maintainer, 2026-12-31, relayed by the coordinator; closes Q185) | **Layered elevation and dark first.** Both are recipes like glassmorphism, with limits and contrast measured. The other candidates stay refused, each with its reason. | **current** <!-- count-exempt --> |
 | <a id="d169"></a>**D169** | 2026-12-31 | The security proof point after V8 (maintainer, 2026-12-31, relayed by the coordinator) | **Follow the rule fixed before the test.** V8 stopped 30 of 50 disguised destructive commands, 60%, under its 70% line, so security is no longer used in any copy as a reason to choose Emberdoor. A sentence that says what one control does and where it stops may stay, and so does `SECURITY.md`. No new claim takes its place unless the repository proves it. A new measure with 50 new commands, never the same ones, comes after `0.4.2`. **Fixed before any of those commands exists:** the same thresholds, 90% and 70%; the 50 commands are written by somebody who has not read the gate's code; the 90% and 70% are measured over all 50 new commands, including the forms that the published limits already name, as in the first V8, so that the two results can be compared; the share of those forms is given beside the result, as information only. | **current** <!-- count-exempt --> |
 | <a id="d170"></a>**D170** | 2026-12-31 | What `1.0.0` waits for (maintainer, 2026-12-31, relayed by the coordinator) | **`1.0.0` stays the whole product, all plugins stable together; only the paid measurement leaves its conditions.** Four boxes of M13 and M14, and the eval result in a fifth, stay open and stop holding the Phase 1 gate, `1.0.0` and the public call for testers. M107's token measurement does not hold that plugin's promotion, and the token claim stays tied to it. What was not measured is stated as not measured. | **current** <!-- count-exempt --> |
+| <a id="d174"></a>**D174** | 2027-01-01 | Linux and Windows together (maintainer, 2027-01-01, relayed by the coordinator) | **Linux and Windows together, Mac later.** | **current** <!-- count-exempt --> |
 
 ## Architecture decision records
 

@@ -3,7 +3,7 @@
 A window on a project that uses the Emberdoor plugins. It shows what is installed, runs `emberdoor doctor`, has a
 form for the project's delivery file, and shows the promotions that wait for a person.
 
-**State: a first preview, for Linux.** Home and Cycle show what the
+**State: a first preview, for Linux and Windows.** Home and Cycle show what the
 project's own delivery file says. When a person presses the button, they also show what GitHub says: the last release, what is on each
 environment and what waits for an approval, read through that person's own `gh`. Nobody has tried that yet with a release that was
 really waiting. Decisions work only in an example with invented data, marked as such. It is tried on macOS arm64 and on Ubuntu 24.04; on Windows nobody has used it yet.

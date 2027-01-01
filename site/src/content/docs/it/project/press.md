@@ -52,7 +52,7 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 | Controlli su ciò che fa l’agente | 26 | 1 gennaio 2027 | [elenco dei controlli](/it/reference/gates/) |
 | Test automatici | 12410 superati, 0 falliti, su macOS | 1 gennaio 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
-| App desktop | Prima versione. Non c’è ancora un pacchetto da scaricare: è previsto prima per Linux, poi per Mac. Finora è stata provata solo su un Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
+| App desktop | Prima versione. Non c’è ancora un pacchetto da scaricare: sono previsti prima Linux e Windows, poi Mac. Finora è stata provata con prove automatiche su Linux, Windows e Mac. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
 
 I test mostrano che i controlli fanno quello per cui sono scritti, non che i progetti vengano meglio.
 

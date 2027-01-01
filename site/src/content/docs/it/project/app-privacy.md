@@ -4,7 +4,7 @@ description: Che cosa l'app desktop Emberdoor conserva sul computer, quali progr
 last_reviewed: "2027-01-01"
 ---
 
-Questa pagina riguarda la prima beta dell'app desktop, `0.1.0-beta.1`, per Linux. Non riguarda
+Questa pagina riguarda la prima beta dell'app desktop, `0.1.0-beta.1`, per Linux e Windows. Non riguarda
 questo sito, né i plugin quando li usi in Claude Code.
 
 ## Chi la pubblica
@@ -27,7 +27,8 @@ programmi che l'app avvia sono un'altra cosa: vedi
 ## Che cosa resta sul computer
 
 L'app salva i suoi dati in una cartella, `~/.config/dev.federicocalo.emberdoor`, o sotto
-`$XDG_CONFIG_HOME` se l'hai impostata. L'app ci salva:
+`$XDG_CONFIG_HOME` se l'hai impostata. Su Windows la cartella dei dati sta sotto AppData, non sotto
+`~/.config`. L'app ci salva:
 
 - le tue impostazioni;
 - dimensione, posizione e zoom della finestra, e se era ingrandita o a schermo intero;
@@ -64,7 +65,7 @@ e 0.3.6 non hanno modificato nessun file del progetto.
 Quando apri una cartella, l'app esegue:
 
 - la tua shell di accesso, con i tuoi file di avvio, per leggere `PATH` e dove Claude Code tiene i
-  suoi file. Dalla shell non prende altro;
+  suoi file. Dalla shell non prende altro. Su Windows l'app non esegue la shell di accesso;
 - `node --version` e `claude --version`, per il numero di versione;
 - `claude plugin list --json`, nella cartella che hai aperto, per l'elenco dei plugin: quali sono
   installati, la versione, se sono accesi e dove si trovano.
@@ -94,17 +95,8 @@ I pulsanti che aprono una pagina la aprono nel tuo browser. Da lì valgono le re
 
 ## Scaricare e versioni nuove
 
-Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser.
-
-Quando cerca una nuova versione, l'app chiede a `emberdoor.federicocalo.dev` un elenco firmato delle
-versioni, e nient'altro: non scarica alcun aggiornamento. Il sito che risponde vede il tuo indirizzo
-internet, l'ora, che si tratta di Emberdoor e quale file viene chiesto. L'app non invia
-identificativi, dati su di te o sui tuoi progetti, né statistiche.
-
-È attivo quando installi l'app. Una copia scaricata controlla circa mezzo minuto dopo l'apertura, e
-poi ogni quattro ore finché resta aperta. Per fermarlo, apri **Informazioni** e, alla voce **Cerca gli
-aggiornamenti da sola**, scegli **No, solo quando lo chiedo**. Allora chiede solo quando premi
-**Controlla ora** in **Informazioni**. Una copia che arriva da uno store non chiede nulla: la tiene aggiornata lo store.
+Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser. Questa versione non cerca
+versioni nuove, perché non contiene la chiave per verificarle. Guarda la pagina dei rilasci.
 
 ## Segnalare un problema
 
@@ -123,17 +115,13 @@ mesi dopo l'ultimo, tranne quelli su un problema di sicurezza ancora aperto.
 ## Perché i dati vengono usati
 
 I dati che l'app salva sul tuo computer restano lì: Federico Calò non li riceve. Quello che segue
-riguarda i dati che arrivano a Federico Calò, con un'e-mail o con una segnalazione, e la richiesta di
-una versione nuova.
+riguarda i dati che arrivano a Federico Calò, con un'e-mail o con una segnalazione.
 
 - **Messaggi per e-mail.** La base giuridica è il legittimo interesse a rispondere a chi scrive e a
   gestire le segnalazioni di sicurezza, per proteggere chi usa l'app (art. 6, paragrafo 1, lettera f,
   del [GDPR](https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=CELEX:32016R0679)).
 - **Segnalazioni su GitHub.** La base giuridica è il legittimo interesse a correggere i problemi
   dell'app e a tenerne pubblico l'esito (stesso articolo, stessa lettera).
-- **Richiesta di una versione nuova.** La base giuridica è il legittimo interesse ad avvisare chi usa
-  l'app che c'è una versione nuova, con le sue correzioni, comprese quelle di sicurezza (stesso
-  articolo, stessa lettera). Puoi spegnere la richiesta, come detto sopra.
 
 Non hai l'obbligo di scrivere né di segnalare. Senza un tuo indirizzo non si può risponderti per
 e-mail.
@@ -141,9 +129,7 @@ e-mail.
 ## Chi riceve i dati
 
 Per i messaggi, l'azienda che ospita il server. Le segnalazioni su GitHub sono pubbliche: le può
-leggere chiunque, e le ospita GitHub. La richiesta di una versione nuova arriva al sito del progetto,
-ospitato su GitHub Pages: GitHub [registra l'indirizzo IP di chi lo visita](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) e lo conserva per
-motivi di sicurezza. Federico Calò non riceve quei registri.
+leggere chiunque, e le ospita GitHub.
 
 GitHub, GitLab e Anthropic trattano i dati che ricevono secondo le loro informative sulla privacy:
 [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [GitLab](https://about.gitlab.com/privacy/), [Anthropic](https://www.anthropic.com/legal/privacy).

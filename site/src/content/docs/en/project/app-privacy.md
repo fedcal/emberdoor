@@ -4,7 +4,7 @@ description: What the Emberdoor desktop app keeps on your computer, which progra
 last_reviewed: "2027-01-01"
 ---
 
-This page is about the first beta of the desktop app, `0.1.0-beta.1`, for Linux. It does not cover
+This page is about the first beta of the desktop app, `0.1.0-beta.1`, for Linux and Windows. It does not cover
 this website, or the plugins when you use them in Claude Code.
 
 ## Who publishes it
@@ -26,7 +26,8 @@ Programs that the app starts are separate: see [Programs on your computer](#prog
 ## What stays on your computer
 
 The app saves its data in one folder, `~/.config/dev.federicocalo.emberdoor`, or under
-`$XDG_CONFIG_HOME` if you set it. The app saves there:
+`$XDG_CONFIG_HOME` if you set it. On Windows the data folder is under AppData, not under `~/.config`.
+The app saves there:
 
 - your settings;
 - the window's size, place and zoom, and whether it was maximised or full screen;
@@ -62,7 +63,7 @@ they changed no file in the project.
 When you open a folder, the app runs:
 
 - your login shell, with your start-up files, to read `PATH` and where Claude Code keeps its files.
-  It takes nothing else from the shell;
+  It takes nothing else from the shell. On Windows the app does not run a login shell;
 - `node --version` and `claude --version`, for the version number;
 - `claude plugin list --json`, in the folder you opened, for the list of plugins: which are
   installed, their version, whether they are on, and where they are.
@@ -92,17 +93,8 @@ The buttons that open a page open it in your browser. From there, that site's ru
 
 ## Downloading and newer versions
 
-If you download the app from GitHub, GitHub receives your browser's request.
-
-When it looks for a new version, this app asks `emberdoor.federicocalo.dev` for a signed list of
-versions, and nothing else: it downloads no update. The site that answers sees your internet address,
-the time, that this is Emberdoor, and which file is asked for. The app sends no identifier, no data
-about you or your projects, and no statistics.
-
-It is on when you install the app. A downloaded copy looks about half a minute after it opens, and
-then every four hours while it is open. To stop this, open **About** and, at **Look for updates by
-itself**, choose **No, only when I ask**. It then asks only when you press **Check now** in **About**. A copy that
-comes from an app store does not ask: the store keeps it up to date.
+If you download the app from GitHub, GitHub receives your browser's request. This version does not
+look for newer versions, because it holds no key to verify them. Look at the releases page.
 
 ## Reporting a problem
 
@@ -121,17 +113,13 @@ the last one, except those about a security problem still open.
 ## Why data is used
 
 The data that the app saves on your computer stays there: Federico Calò does not receive it. What
-follows is about the data that reaches Federico Calò, in an e-mail or in a report, and about the
-request for a newer version.
+follows is about the data that reaches Federico Calò, in an e-mail or in a report.
 
 - **E-mail messages.** The legal basis is the legitimate interest in answering who writes and in
   handling security reports, to protect the people who use the app (Article 6(1)(f) of the
   [GDPR](https://eur-lex.europa.eu/eli/reg/2016/679/oj)).
 - **Reports on GitHub.** The legal basis is the legitimate interest in correcting problems of the app
   and in keeping their outcome public (same article, same point).
-- **The request for a newer version.** The legal basis is the legitimate interest in telling the
-  people who use the app that there is a newer version, with its corrections, security ones included
-  (same article, same point). You can switch the request off, as above.
 
 You are not obliged to write or to report. Without an address of yours, no answer can reach you by
 e-mail.
@@ -139,9 +127,7 @@ e-mail.
 ## Who receives the data
 
 For messages, the company that hosts the server. Reports on GitHub are public: anyone can read them,
-and GitHub hosts them. The request for a newer version goes to the project's site, hosted on GitHub
-Pages: GitHub [logs the visitor's IP address](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) and stores it for security purposes. Federico
-Calò does not receive those logs.
+and GitHub hosts them.
 
 GitHub, GitLab and Anthropic handle the data they receive under their own privacy statements:
 [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [GitLab](https://about.gitlab.com/privacy/), [Anthropic](https://www.anthropic.com/legal/privacy).
