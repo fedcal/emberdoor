@@ -10,9 +10,9 @@ name: Desktop app
 on:
   push:
     branches: [main]
-    paths: ['desktop/**', 'plugins/**', 'scripts/**', 'brand/kit/app-icons/**', 'brand/source/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/**', 'plugins/*/agents/**', 'scripts/**', 'brand/kit/app-icons/**', 'brand/source/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
   pull_request:
-    paths: ['desktop/**', 'plugins/**', 'scripts/**', 'brand/kit/app-icons/**', 'brand/source/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/**', 'plugins/*/agents/**', 'scripts/**', 'brand/kit/app-icons/**', 'brand/source/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:
