@@ -28,8 +28,9 @@
  * as the command it runs for the files of the state folder (lib/walked-files.mjs). A name under the state folder that
  * is known only in part is judged as the always-asked file it can be (lib/state-names.mjs).
  *
- * A command that names the home folder (`~`, `$HOME`, `cd` alone) is judged once as typed and once with that folder
- * filled in, unless it sets HOME itself: the first reading keeps every rule for a folder that is not known.
+ * A command that names the home folder (`~`, `$HOME`, `cd` alone) or `$PWD` is judged once as typed and once with that
+ * folder filled in, unless it sets the name itself. Both readings count, for every rule: a `cd` may fail, not run or be
+ * undone, and a name can be given another value in ways nobody lists, so the filled-in folder is never certain.
  *
  * What cannot be read is not guessed silently. A target that is only a substitution (`> "$OUT"`)
  * names no path: nothing is matched, but inline content written to it is still scanned. A
@@ -76,6 +77,7 @@ import { canEndAsStateFile, endsAsStateFile, folderView, possibleStateFiles, wit
 const STARTS_AT = /^((?:\d*|&)[<>]{1,2}[|!&]?|[\w-]+=)?(~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b|\$PWD\b|\$\{PWD\})(?=[\\/]|$)/;
 const NAMES_HOME = /~|\$\{?HOME\b|USERPROFILE|(?:^|[\s;&|(])cd[ \t]*(?:$|[;&|)\n])/;
 const SETS_HOME = /(?<![\w$])(?:HOME|USERPROFILE)\s*=/;
+const NAMES_HERE = /\$\{?PWD\b/;
 const SETS_HERE = /(?<![\w$])PWD\s*=/;
 function homeFolder() { try { return toPosix(os.homedir()) || null; } catch { return null; } }
 /** The word with the folder it starts at filled in, where that folder is known. */
@@ -328,7 +330,7 @@ const WALK_STEPS = 300;
 function walkedBefore(cmd, cwd, dialect, depth, out, { dqEscapes }, values, given, pwsh) {
   const nothing = !given.size && saysNothing(values);
   const plain = nothing && !out.home && dialect === 'bash' && !cmd.includes('\\');
-  const key = JSON.stringify([cmd, cwd, dialect, depth, pwsh, out.home, out.placed, out.unsure.size, ...(nothing ? [] : [out.idOf(values), out.idOf(given)]), ...(plain ? [] : [dqEscapes, out.folders])]);
+  const key = JSON.stringify([cmd, cwd, dialect, depth, pwsh, out.home, out.here, out.placed, out.unsure.size, ...(nothing ? [] : [out.idOf(values), out.idOf(given)]), ...(plain ? [] : [dqEscapes, out.folders])]);
   if (out.walks.has(key)) return true;
   out.walks.add(key);
   return false;
@@ -359,8 +361,8 @@ function collect(cmd, cwd, dialect, depth, out, reading, values = new Map(), giv
       if (paren === '(') subshells.push(state.cwd);
       else if (subshells.length) state.cwd = subshells.pop();
     }
-    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], placed: out.placed, unplaced: [] }; out.groups.push(group); }
-    const ws = out.here && out.placed ? words.map((w) => placedWord(w, null, state.cwd)) : words;
+    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], unplaced: [] }; out.groups.push(group); }
+    const ws = out.here ? words.map((w) => placedWord(w, null, state.cwd)) : words;
     const seg = parse(ws);
     if (i && meta[i - 1].end !== '&&') state.places = state.waiting;
     if (CD.has(seg.name)) {
@@ -630,8 +632,8 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   let ids = 0;
   const found = {
     groups: [], created: [], made: [], notKnown: [], open: [], scripts: [], overflow: false, unplain: false, unsure: new Set(),
-    here: !SETS_HERE.test(typed), // `$PWD` is the folder that the command is in
-    home: null, placed: true, // this pass has the home folder filled in, and it is the one that says where files are
+    here: false, home: null, // this pass has `$PWD`, or the home folder, filled in
+    placed: true, // it is the last pass of its text: the one that says which folders are not told
     folders: null, // how a backslash is read in the folders of this pass (folderReadings)
     known: knownFolders([cwd, policy.root, stateRoot, os.tmpdir(), os.homedir()]),
     files: stateFiles([...policy.chain, stateRoot]),
@@ -646,8 +648,11 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const values = valuesOf(whole.segments, whole.meta);
   for (const text of new Set([...readings, ...readings.flatMap(found.hiddenIn[dialect])])) for (const reading of quoteReadings(text)) {
     const home = NAMES_HOME.test(text) && !SETS_HOME.test(typed) ? homeFolder() : null;
-    for (const as of folderReadings(text)) for (const at of home ? [null, home] : [null]) {
-      Object.assign(found, { folders: as, home: at, placed: at === home });
+    const here = NAMES_HERE.test(text) && !SETS_HERE.test(typed);
+    const typedOnly = { home: null, here: false };
+    const passes = home || here ? [typedOnly, { home, here }] : [typedOnly];
+    for (const as of folderReadings(text)) for (const pass of passes) {
+      Object.assign(found, { folders: as, ...pass, placed: pass === passes.at(-1) });
       collect(text, cwd ? driveFolder(toPosix(cwd), { pwsh }) : '', dialect, 0, found, reading, values);
     }
   }
@@ -660,7 +665,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const protectedBy = protectedFinder(policy.cfg.protectedPaths);
   const globOf = once(({ names }) => protectedBy(names));
   for (const group of found.groups) {
-    const key = JSON.stringify([group.targets, group.contents, group.placed, group.unplaced]);
+    const key = JSON.stringify([group.targets, group.contents, group.unplaced]);
     if (judged.has(key)) continue;
     judged.add(key);
     for (const tail of group.unplaced) if (watched.unplaced?.(tail)) verdict.watched.push({ target: null, rel: tail, contents: group.contents, what: 'unplaced' });
@@ -679,7 +684,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
       const detector = secretIn(policy.cfg, group.contents.join('\n'));
       if (detector) verdict.secret = { detector, rel: named[0]?.rel ?? null };
     }
-    for (const n of group.placed ? named : []) {
+    for (const n of named) {
       const what = watched(n.target);
       // `cp a.md .claude/`: the file that it writes in there is named beside the folder. Not so when the folder is not
       // there, which `a` then becomes, nor with a program that can copy what is in `a`, nor with `a/*`.

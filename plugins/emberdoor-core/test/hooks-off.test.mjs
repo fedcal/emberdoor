@@ -156,6 +156,14 @@ describe('#269 the shell', () => {
       const fine = ["cd \"$X\" && echo '{}' > a.json", "cd \"$X\" && echo '{}' > .vscode/settings.json", "echo '{}' > \"$X/.vscode/settings.json\"", 'cd "$X" && cat settings.json', "X=/tmp/other; echo '{}' > \"$X/settings.json\"", "cd \"$PWD\" && echo '{}' > .vscode/settings.json", "echo '{}' > \"$PWD/.claude/settings.json\""];
       assert.deepEqual(await all(fine, person, asked), []);
     });
+
+    test('the settings of the project are asked about when the command may still be in its folder', async () => {
+      const list = [`cd reports; cp a.json "$PWD/${FILE}"`, `pushd docs; npm test; popd; cp a.json "$PWD/${FILE}"`, `cd docs | cat; cp a.json \${PWD}/${FILE}`, 'test -d reports && cd reports; rm -r "$PWD/.claude"',
+        `if [ -d reports ]; then cd ~; fi; cp a.json ${FILE}`, `cd ~ & cp a.json ${FILE}`, `read -r HOME < where.txt; cd ~; cp a.json ${FILE}`, `printf -v HOME %s "$(pwd)"; cd; cp a.json ${FILE}`, `. ./env.sh; cd "$HOME"; cp a.json ${FILE}`];
+      assert.deepEqual(await all(list, person, (said) => !asked(said)), []);
+      const fine = ['cd docs; cp a.json "$PWD/b.json"', 'pushd docs; npm test; popd; cp a.json "$PWD/docs/settings.json"', 'cd ~; cp a.json notes/settings.local.json', 'read -r HOME < where.txt; cd ~; cp a.json b.json', `cat "$PWD/${FILE}"`];
+      assert.deepEqual(await all(fine, person, asked), []);
+    });
   });
 
   test('other commands are not', async () => {
