@@ -47,7 +47,7 @@ Electron e Chromium, su cui l'app è costruita, tengono nella stessa cartella an
 
 Per eliminare l'elenco delle operazioni, premi **Elimina questo elenco** nella pagina Informazioni.
 Per cancellare il resto, chiudi l'app ed elimina la cartella. Se rimuovi il pacchetto Linux, la
-cartella resta.
+cartella resta. Su Windows non abbiamo misurato che cosa resta dopo la disinstallazione.
 
 ## Nei tuoi progetti
 
@@ -95,8 +95,18 @@ I pulsanti che aprono una pagina la aprono nel tuo browser. Da lì valgono le re
 
 ## Scaricare e versioni nuove
 
-Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser. Questa versione non cerca
-versioni nuove, perché non contiene la chiave per verificarle. Guarda la pagina dei rilasci.
+Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser. Se scarichi l'app dal
+Microsoft Store, Microsoft riceve la richiesta di scaricamento.
+
+Quando cerca una nuova versione, l'app chiede a `emberdoor.federicocalo.dev` un elenco firmato delle
+versioni, e nient'altro: non scarica alcun aggiornamento. Il sito che risponde vede il tuo indirizzo
+internet, l'ora, che si tratta di Emberdoor e quale file viene chiesto. L'app non invia
+identificativi, dati su di te o sui tuoi progetti, né statistiche.
+
+È attivo quando installi l'app. Una copia scaricata controlla circa mezzo minuto dopo l'apertura, e
+poi ogni quattro ore finché resta aperta. Per fermarlo, apri **Informazioni** e, alla voce **Cerca gli
+aggiornamenti da sola**, scegli **No, solo quando lo chiedo**. Allora chiede solo quando premi
+**Controlla ora** in **Informazioni**. Una copia che arriva da uno store non chiede nulla: la tiene aggiornata lo store.
 
 ## Segnalare un problema
 
@@ -115,13 +125,17 @@ mesi dopo l'ultimo, tranne quelli su un problema di sicurezza ancora aperto.
 ## Perché i dati vengono usati
 
 I dati che l'app salva sul tuo computer restano lì: Federico Calò non li riceve. Quello che segue
-riguarda i dati che arrivano a Federico Calò, con un'e-mail o con una segnalazione.
+riguarda i dati che arrivano a Federico Calò, con un'e-mail o con una segnalazione, e la richiesta di
+una versione nuova.
 
 - **Messaggi per e-mail.** La base giuridica è il legittimo interesse a rispondere a chi scrive e a
   gestire le segnalazioni di sicurezza, per proteggere chi usa l'app (art. 6, paragrafo 1, lettera f,
   del [GDPR](https://eur-lex.europa.eu/legal-content/IT/TXT/HTML/?uri=CELEX:32016R0679)).
 - **Segnalazioni su GitHub.** La base giuridica è il legittimo interesse a correggere i problemi
   dell'app e a tenerne pubblico l'esito (stesso articolo, stessa lettera).
+- **Richiesta di una versione nuova.** La base giuridica è il legittimo interesse ad avvisare chi usa
+  l'app che c'è una versione nuova, con le sue correzioni, comprese quelle di sicurezza (stesso
+  articolo, stessa lettera). Puoi spegnere la richiesta, come detto sopra.
 
 Non hai l'obbligo di scrivere né di segnalare. Senza un tuo indirizzo non si può risponderti per
 e-mail.
@@ -129,7 +143,9 @@ e-mail.
 ## Chi riceve i dati
 
 Per i messaggi, l'azienda che ospita il server. Le segnalazioni su GitHub sono pubbliche: le può
-leggere chiunque, e le ospita GitHub.
+leggere chiunque, e le ospita GitHub. La richiesta di una versione nuova arriva al sito del progetto,
+ospitato su GitHub Pages: GitHub [registra l'indirizzo IP di chi lo visita](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) e lo conserva per
+motivi di sicurezza. Federico Calò non riceve quei registri.
 
 GitHub, GitLab e Anthropic trattano i dati che ricevono secondo le loro informative sulla privacy:
 [GitHub](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement), [GitLab](https://about.gitlab.com/privacy/), [Anthropic](https://www.anthropic.com/legal/privacy).
