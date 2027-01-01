@@ -78,7 +78,7 @@ test('a comment is still one behind such a word, and its end is where the shell 
   const texts = ['echo ${x:-(a)} # NOTE', 'echo "${x:-"}"}" # NOTE', 'echo a\\\\ # NOTE', 'echo `ls #a` # NOTE', '(ls)# NOTE', 'ls; \\\n# NOTE', 'case $x in a)# NOTE\nls;; esac', 'ls `# NOTE` -l'].map((t) => t.replace('NOTE', `it's "${RUN}`));
   for (const text of texts) for (const way of [text, `bash -c ${quoted(text)}`, `ssh lab <<'END'\n${text}\nEND`]) assert.deepEqual(runs(way), [], way);
   // In a default between quotes the shells do not agree on an apostrophe: both readings are asked.
-  assert.ok(runs(`bash -c ${quoted(`echo "\${x#' #'}" #'\n${RUN}`)}`).length);
+  for (const text of [`echo "\${x#' #'}" #'\n${RUN}`, `echo "\${x:-'}" # '}"; ${RUN}`]) for (const way of [text, `bash -c ${quoted(text)}`]) assert.ok(runs(way).length, way);
 });
 
 test('a shell with another grammar is read with it, and as the text stands', () => {
@@ -121,6 +121,11 @@ test('a text that is wrapped too many times to be read is refused for a name in 
   const wrapped = (text) => Array.from({ length: 8 }).reduce((t) => `bash -c ${quoted(t)}`, text);
   assert.match(runs(wrapped(String.raw`$'\x6a\x6f\x68\x6e' hashes.txt`))[0]?.problem ?? '', /wrapped too many times/);
   assert.deepEqual(runs(wrapped(String.raw`$'\x6c\x73' hashes.txt`)), []);
+});
+
+test('an apostrophe in a text with codes ends nothing', () => {
+  for (const text of [`echo $'a\\'b'"$(${RUN})"`, `echo $'a\\'b' "$(ls; ${RUN})"`, `echo $'\\'' \`${RUN}\``, `bash -c $'echo "it\\'s"; ${RUN}'`, `eval $'echo \\'a\\'; ${RUN}'`]) for (const way of [text, `bash -c ${quoted(text)}`]) assert.ok(runs(way).length, way);
+  for (const command of [`echo $'it\\'s "$(${RUN})'`, `echo $'a\\'b' "${RUN}"`]) assert.deepEqual(runs(command), [], command);
 });
 
 test('a number ends at its own brackets', () => {
