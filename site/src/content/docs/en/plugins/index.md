@@ -3,7 +3,7 @@ title: "Plugins"
 description: "Every Emberdoor plugin presented as the department it is, grouped by kind, with its status, default enablement and the agents and skills it ships."
 sidebar:
   order: 0
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Emberdoor ships 35 plugins. Each one is a department: a set of agents and skills for one kind of work. `emberdoor-core` is the kernel the others share. This page is generated from each plugin's `plugin.json` and directory tree.
@@ -50,7 +50,7 @@ Cost, plan and govern the work.
 | [`emberdoor-procurement`](/en/plugins/procurement/) | Suppliers: owner, data, agreement, renewal and notice, and what a missed service level is worth. | incubating | no | 1 | 2 |
 | [`emberdoor-deals`](/en/plugins/deals/) | Prepare a sale, a purchase or a funding round: the data room, with every document answered for. | incubating | no | 1 | 1 |
 | [`emberdoor-pmo`](/en/plugins/pmo/) | Project management: roadmap, backlog, requirements, risk, flow metrics and reporting. | stable | no | 10 | 12 |
-| [`emberdoor-business`](/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 7 | 15 |
+| [`emberdoor-business`](/en/plugins/business/) | Governance of a business run as an agent fleet: role design, action ledger, decision review. | stable | no | 7 | 16 |
 | [`emberdoor-people`](/en/plugins/people/) | Skill gaps, learning plans, job ad pay checks and access reviews. It never rates a person. | incubating | no | 1 | 4 |
 | [`emberdoor-sustainability`](/en/plugins/sustainability/) | Environmental topics, targets from a baseline, and an emissions inventory from your own data. | incubating | no | 1 | 2 |
 

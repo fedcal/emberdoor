@@ -52,7 +52,7 @@
       "status": "stable",
       "defaultEnabled": false,
       "agents": 7,
-      "skills": 15
+      "skills": 16
     },
     {
       "id": "emberdoor-core",
