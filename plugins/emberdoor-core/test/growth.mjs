@@ -25,6 +25,9 @@ function sample(work) {
   return used / times;
 }
 
+/** The smallest of three samples of the processor time of `work`, in ms. */
+export const cost = (work) => Math.min(sample(work), sample(work), sample(work));
+
 /**
  * How many times the work of `size / TIMES` characters `read` needs for `size`. `unit` is repeated to make both texts.
  *
