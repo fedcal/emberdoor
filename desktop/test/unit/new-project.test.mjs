@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { connectionOf } from '../../src/core/connection.mjs';
 import { doctorSummary, parseDoctor } from '../../src/core/doctor-output.mjs';
+import { readDelivery } from '../../src/core/delivery-file.mjs';
 import { PRODUCT, SET_UP } from '../../src/core/identity.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
 import { createSession } from '../../src/core/session.mjs';
@@ -110,11 +111,11 @@ let bundled;
 before(async () => { bundled = await bundleScreens(); });
 after(() => bundled?.remove());
 
-async function home(doctor, { language = 'en', claude = 'found' } = {}) {
+async function home(doctor, { language = 'en', claude = 'found', delivery } = {}) {
   const found = { state: 'found', version: '1.0', enabled: true };
   const answers = {
     'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'display.read': { zoom: 100, zooms: [100], fullScreen: false },
-    'project.choose': { name: 'new', path: '/work/new' }, 'project.inspect': { claude: { ...found, state: claude }, emberdoor: found, node: found }, 'project.doctor': doctor,
+    'project.choose': { name: 'new', path: '/work/new' }, 'project.inspect': { claude: { ...found, state: claude }, emberdoor: found, node: found }, 'project.doctor': doctor, 'delivery.read': delivery,
   };
   const asked = [];
   const ask = async (command) => { asked.push(command); return { ok: true, data: answers[command] }; };
@@ -147,4 +148,20 @@ test('without Claude Code to open there is the command and no button', async () 
 test('a project that is set up sees no step', async () => {
   const { page } = await home(resultOf({ stdout: '  ok   one\n\nAll checks passed.\n', code: 0 }));
   assert.ok(!page.includes(SET_UP));
+});
+
+/** The checks and the delivery file are two things: with every check passed, the line at the bottom must not sound like a doubt about them. */
+test('the line at the bottom names the file that is not there, and keeps the question mark for one that cannot be read', async () => {
+  const passed = resultOf({ stdout: '  ok   one\n\nAll checks passed.\n', code: 0 });
+  const foot = async (state, language) => {
+    const { page } = await home(passed, { language, delivery: { ...readDelivery(null), state, folder: PRODUCT.folder, other: null } });
+    // The name of the project, the sign, and what is said.
+    return [...page.slice(page.indexOf('id="foot"')).matchAll(/>([^<]+)</g)].slice(1, 3).map((m) => m[1].replace(/\d.*$/, ''));
+  };
+  const seen = {};
+  for (const language of ['en', 'it']) for (const state of ['absent', 'unreadable']) seen[`${language} ${state}`] = await foot(state, language);
+  assert.deepEqual(seen, {
+    'en absent': ['i', 'No delivery.json yet, looked at '], 'en unreadable': ['?', 'delivery.json could not be read, looked at '],
+    'it absent': ['i', 'Nessun delivery.json per ora, controllato alle '], 'it unreadable': ['?', 'delivery.json non si è potuto leggere, controllato alle '],
+  });
 });
