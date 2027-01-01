@@ -3,7 +3,7 @@ title: Controllare un progetto con il suo pacchetto di stack
 description: Esegui il pacchetto di stack di un progetto con i suoi strumenti, sappi quale codice esegue, leggi che cosa è stato trovato e cosa non si è potuto misurare.
 sidebar:
   order: 5
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Usa questa pagina per controllare un progetto con il pacchetto della sua tecnologia, e per avere gli errori del suo
@@ -148,6 +148,27 @@ quindi il comando le elenca e non le conta mai come rilievi. Leggile, con il mod
 node <emberdoor-core>/bin/emberdoor.mjs stacks show node-typescript
 ```
 
+## Le convenzioni di codice nei framework JVM
+
+Il pacchetto `jvm` controlla alcune convenzioni di Kotlin, Quarkus, Micronaut e Jakarta EE. Ognuna vale per le versioni
+per cui è stata letta la sua fonte, il 1° gennaio 2027, e la versione è quella che il file di build dichiara. Un
+progetto che non usa il framework non riceve nessuno dei suoi controlli: risultano non applicabili.
+
+| Rilievo | Vale per | Fonte |
+|---|---|---|
+| `for (i in 0..n - 1)` al posto di `0..<n` | Kotlin 1.9 o successivo | [convenzioni di codice di Kotlin](https://kotlinlang.org/docs/coding-conventions.html), [Kotlin 1.9.0](https://kotlinlang.org/docs/whatsnew19.html) |
+| il nome di un package Kotlin con un trattino basso | ogni versione di Kotlin: la pagina non ne indica | [convenzioni di codice di Kotlin](https://kotlinlang.org/docs/coding-conventions.html) |
+| un observer o un producer privato | Quarkus da 2.16 a 4.0 | [riferimento CDI di Quarkus](https://quarkus.io/version/3.40/guides/cdi-reference) |
+| l'import `javax.*` di un package Jakarta | Quarkus 3.0 o successivo | [guida di migrazione a Quarkus 3.0](https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0) |
+| un campo privato iniettato | Micronaut 4 e 5 | [guida di Micronaut](https://docs.micronaut.io/5.2.x/core/) |
+| l'import di `io.micronaut.core.annotation.Nullable` o `NonNull` | Micronaut 5 o successivo | [guida di Micronaut](https://docs.micronaut.io/5.2.x/core/) |
+| un `beans.xml` vuoto | Jakarta EE 10 o successivo | [Jakarta CDI 4.0](https://jakarta.ee/specifications/cdi/4.0/jakarta-cdi-spec-4.0.html) |
+
+Quando un controllo ha qualcosa da segnalare e la versione non si può stabilire, la risposta è UNKNOWN: per esempio
+quando può impostarla un POM padre che non è nel progetto, quando la imposta un profilo, o quando nessun file di build
+la scrive come numero. Il risultato pulito di un controllo che legge il codice sorgente è REVIEW, perché a un pattern
+può sfuggire una forma.
+
 ## Quando la risposta è UNKNOWN
 
 | Motivo stampato | Che cosa fare |
@@ -233,8 +254,9 @@ Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una
 
 ### Java, Kotlin e la JVM (`jvm`)
 
-- Le convenzioni di codice di Kotlin, Micronaut e Jakarta EE.
-- Le date di supporto di Micronaut.
+- La maggior parte delle convenzioni di codice di Kotlin, Quarkus, Micronaut e Jakarta EE: si controllano solo quelle della [tabella sopra](#le-convenzioni-di-codice-nei-framework-jvm).
+- Le date di supporto di Micronaut: il 1° gennaio 2027 non è stata trovata una pagina di Micronaut con una politica di supporto datata.
+- Una versione di Kotlin, Quarkus o Micronaut impostata da un plugin di settings, da un convention plugin o dalla riga di comando.
 - Le proprietà date da riga di comando, in `settings.xml` o da un plugin.
 - Se la toolchain Gradle di uno script vale per un altro.
 - Quale distribuzione del JDK si usa e con quale licenza.

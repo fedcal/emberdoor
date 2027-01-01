@@ -239,11 +239,14 @@ export function notedFile(name, rel) {
   return NOTED.find(([re]) => re.test(name))?.[1] ?? null;
 }
 
+/** Why Micronaut has no entry in the table: said by name, so that no answer reads as if its date had been judged. */
+export const MICRONAUT_UNDATED = 'Micronaut: no dated support policy page of Micronaut was found on 2027-01-01';
+
 /** Frameworks the table does not cover, by a word in a file it reads anyway. */
 const MENTIONS = [
   [/^package\.json$/, /"typescript"\s{0,20}:/, 'TypeScript, which is not in the table'],
   [/^(pom\.xml|build\.gradle(\.kts)?|libs\.versions\.toml)$/, /hibernate-core|org\.hibernate/, 'Hibernate, which is not in the table'],
-  [/^(pom\.xml|build\.gradle(\.kts)?|libs\.versions\.toml)$/, /\bio\.micronaut\b/, 'Micronaut, which is not in the table'],
+  [/^(pom\.xml|build\.gradle(\.kts)?|libs\.versions\.toml|gradle\.properties)$/, /\bio\.micronaut\b|\bmicronautVersion\s{0,20}[=:]/, MICRONAUT_UNDATED],
 ];
 export const mentions = (name, text) => MENTIONS.filter(([file, word]) => file.test(name) && word.test(text)).map(([, , note]) => ({ note }));
 

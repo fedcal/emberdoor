@@ -117,3 +117,5 @@ Micronaut, altre immagini di container e le cartelle dietro un collegamento simb
 - La fine del supporto gratuito è segnalata come fine. Se il produttore vende un supporto più lungo, viene
   mostrata anche quella data.
 - TypeScript, Hibernate e Micronaut non sono nella tabella.
+- Per Micronaut la risposta ne dice il motivo: il 2027-01-01 non è stata trovata una pagina di Micronaut con una politica
+  di supporto datata. L'ultima riga allora non dice che ogni versione letta è supportata.
