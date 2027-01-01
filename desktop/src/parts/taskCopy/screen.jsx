@@ -1,5 +1,5 @@
 import { plain } from '../../core/plain.mjs';
-import { Button, List, Message, Panel, Row, Section, Words } from '../../ui/kit.jsx';
+import { Button, List, Loading, Message, Panel, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 /** All of them, by name: the question can have only the first ones, and says that the others are here. */
@@ -27,7 +27,7 @@ function Copy({ tasks: { rows, broken, whole } }) {
 
 function NotRead({ tasks }) {
   const { t, session } = useInterface();
-  if (tasks?.state !== 'failed') return <Words quiet>{t('taskCopy.reading')}</Words>;
+  if (tasks?.state !== 'failed') return <Loading title={t('taskCopy.reading')} />;
   return <><Message id="copy-not-read" tone="warning">{t('taskCopy.not-read')}</Message><Row><Button id="read-copy" starts="tasks.read" onPress={session.readTasks}>{t('taskCopy.again')}</Button></Row></>;
 }
 

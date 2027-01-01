@@ -4,11 +4,11 @@
  */
 import { useSyncExternalStore } from 'react';
 import { ENTRANCE } from '../ui/aspect.mjs';
-import { MOTION } from '../ui/look.mjs';
+import { MOTION, NO_MOTION, WAIT } from '../ui/look.mjs';
 import { Drawing, useDrawings } from './drawings.jsx';
 import { changeWindow, getWindow, watchWindow } from './window.mjs';
 
-const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, working, unavailable, data }) => ({
+const semantics = ({ level, describedBy, invalid, required, current, controls, language, focusable, working, unavailable, sweeping, data }) => ({
   'aria-level': level,
   'aria-describedby': describedBy,
   'aria-invalid': invalid || undefined,
@@ -19,7 +19,7 @@ const semantics = ({ level, describedBy, invalid, required, current, controls, l
   'aria-disabled': working || unavailable || undefined,
   lang: language,
   tabIndex: focusable ? -1 : undefined,
-  dataSet: data,
+  dataSet: sweeping ? { ...data, sweeping: 'yes' } : data,
 });
 
 /** React Native has no list of choices, so each platform brings its own: here the browser's, with the look of base.css. */
@@ -52,6 +52,13 @@ const placeToType = (element) => (element?.getAttribute('role') === 'radiogroup'
 
 const nameOf = (key) => `--${key.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}`;
 
+/**
+ * A new theme is there at once. The gradual change is for what the pointer does: on a new theme the words would already
+ * have their new colour on a surface that still has the old one.
+ */
+const settle = () => { for (const change of document.getAnimations()) if (change instanceof CSSTransition) change.finish(); };
+let shownLook = null;
+
 function describe({ title, language, theme, moves, surround }) {
   const root = document.documentElement;
   document.title = title;
@@ -60,7 +67,12 @@ function describe({ title, language, theme, moves, surround }) {
   root.setAttribute('data-motion', moves ? 'on' : 'none');
   if (theme === 'system') root.removeAttribute('data-theme');
   else root.setAttribute('data-theme', theme);
-  for (const [key, value] of Object.entries(surround)) root.style.setProperty(nameOf(key), typeof value === 'number' ? `${value}px` : value);
+  const { quick, normal, sweep, curve } = moves ? MOTION : NO_MOTION;
+  const times = { quick: `${quick}ms`, normal: `${normal}ms`, sweep: `${sweep}ms`, curve: `cubic-bezier(${curve.join()})`, sweepEnd: `${(1 / WAIT.part - 1) * 100}%` };
+  for (const [key, value] of Object.entries({ ...surround, ...times })) root.style.setProperty(nameOf(key), typeof value === 'number' ? `${value}px` : value);
+  const now = JSON.stringify(surround);
+  if (shownLook !== null && shownLook !== now) settle();
+  shownLook = now;
 }
 
 const LESS = Object.freeze({ contrast: '(prefers-contrast: more)', transparency: '(prefers-reduced-transparency: reduce)', motion: '(prefers-reduced-motion: reduce)' });

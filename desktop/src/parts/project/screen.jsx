@@ -6,7 +6,7 @@ import { heldIn, readingOf } from '../../core/remote-view.mjs';
 import { visible } from '../../core/plain.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Button, Code, Environments, ExampleNote, ExampleOffer, Frame, Heading, isInTrouble, Link, List, Message, NextStep, NoFacts, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Stack, Tiles, WaitsForYou, Words } from '../../ui/kit.jsx';
+import { Awaited, Badge, Button, Code, Environments, ExampleNote, ExampleOffer, Frame, Heading, isInTrouble, Link, List, Message, NextStep, NoFacts, OpenProject, Panel, Panels, ReleaseWay, Row, Section, Stack, Tiles, WaitsForYou, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const STATE_TONE = { found: 'success', old: 'warning', absent: 'warning', unknown: 'neutral' };
@@ -66,7 +66,7 @@ function Program({ name, found, children }) {
 function Programs() {
   const { t, session, state } = useInterface();
   const { programs } = state;
-  if (!programs) return isWorking(state, 'project.inspect') ? <Words quiet>{t('project.looking')}</Words> : <Button id="look-again" starts="project.inspect" onPress={session.look}>{t('project.look')}</Button>;
+  if (!programs) return isWorking(state, 'project.inspect') ? <Awaited title={t('project.looking')} shape="tiles" /> : <Button id="look-again" starts="project.inspect" onPress={session.look}>{t('project.look')}</Button>;
   return (
     <>
       <Tiles role="list">

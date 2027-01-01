@@ -39,8 +39,8 @@ export function Mark({ tone }) {
   );
 }
 
-/** A small drawing beside a word. It says nothing on its own. */
+/** A small drawing beside a word. It says nothing on its own, and keeps its size when the words take more lines. */
 export function Icon({ path, role = 'text-default', size = CONTROL.icon }) {
-  const { platform, colour } = useInterface();
-  return path ? <platform.Icon path={path} colour={colour(role)} size={size} /> : null;
+  const { platform, colour, styles } = useInterface();
+  return path ? <View aria-hidden style={styles.icon}><platform.Icon path={path} colour={colour(role)} size={size} /></View> : null;
 }

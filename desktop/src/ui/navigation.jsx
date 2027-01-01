@@ -31,7 +31,7 @@ function Page({ part, onOpen }) {
   const count = part.count(state);
   return (
     <Pressable role="button" id={`view-${id}`} onPress={() => onOpen(id)} onHoverIn={() => setOver(true)} onHoverOut={() => setOver(false)}
-      {...platform.semantics({ current })} style={[styles.nav, over && styles.navOver, current && styles.navCurrent]}>
+      {...platform.semantics({ current })} style={({ pressed }) => [styles.nav, over && styles.navOver, pressed && styles.navDown, current && styles.navCurrent, current && over && styles.navCurrentOver]}>
       <Icon path={icon} />
       <Text style={[styles.navWords, current && styles.strong, { color: colour('text-default') }]}>{t(`${id}.view`)}</Text>
       {count > 0 && <View role="img" aria-label={t('app.waiting', { count })} style={styles.count}><Text aria-hidden style={[styles.countWords, { color: colour('text-on-accent') }]}>{count}</Text></View>}

@@ -36,6 +36,17 @@ describe('the plugins of Claude Code', { skip: NO_STAND_IN }, () => {
     assert.deepEqual([...new Set(await s.questions())], ['--version', 'plugin list --json']);
   });
 
+  test('the button of a card names its plugin, and the keyboard reaches it before what opens under it', async () => {
+    await listIs([{ id: CORE, version: '99.0.0', scope: 'user', enabled: false, installPath: '/x' }]);
+    await lookAgain();
+    const turnOn = s.page.getByRole('button', { name: `Turn on: ${PRODUCT.plugin}`, exact: true });
+    await turnOn.waitFor();
+    const commands = s.page.getByRole('button', { name: `Commands and removal: ${PRODUCT.plugin}`, exact: true });
+    await turnOn.focus();
+    await s.page.keyboard.press('Tab');
+    assert.equal(await commands.evaluate((e) => e === document.activeElement), true);
+  });
+
   test('a list that changed is seen when the person looks again, and the button keeps the focus', async () => {
     await listIs([{ id: CORE, version: '99.0.0', scope: 'user', enabled: false, installPath: '/x' }, { id: 'formatter@tools', version: '1.2.3', scope: 'user', enabled: true, installPath: '/x' }]);
     await lookAgain();

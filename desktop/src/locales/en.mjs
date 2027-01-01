@@ -12,6 +12,7 @@ export default {
   'app.version': 'Version {version}',
   'app.waiting': 'Waiting for you: {count}',
   'app.working': 'Working…',
+  'app.reading': 'Reading the files of the project…',
   'path.you': 'You',
   'path.place': 'Place {index} of {count}',
   'path.answer.now': 'Now',

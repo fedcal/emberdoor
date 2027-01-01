@@ -3,7 +3,7 @@ import { elsewhereCommands, installCommands, updateCommands, updatedMarketplaces
 import { canRun, commandOf, refreshSteps, stepsOf, updateAllSteps } from '../../core/plugin-actions.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Button, Code, Disclosure, Frame, Heading, List, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Disclosure, Frame, Heading, List, Loading, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const TONE = { on: 'success', off: 'neutral', elsewhere: 'neutral', unknown: 'unmeasured' };
@@ -15,10 +15,19 @@ function Command({ say, run, children }) {
 }
 
 /** The button of a step that the app can run, or nothing. */
-function Run({ plugin, step, id, primary }) {
+function Run({ plugin, step, id, primary, named }) {
   const { t, session, state } = useInterface();
   if (!canRun(step, plugin, state.plugins.inProject)) return null;
-  return <Row><Button id={id} primary={primary} starts="plugins.run" onPress={() => session.runPlugin(step)}>{t(`plugins.act.${step.act}`)}</Button></Row>;
+  const act = t(`plugins.act.${step.act}`);
+  // On a card the name of the button says its plugin too: several cards have the same word.
+  return <Row><Button id={id} primary={primary} name={named && t('plugins.act.named', { act, name: plugin.name })} starts="plugins.run" onPress={() => session.runPlugin(step)}>{act}</Button></Row>;
+}
+
+/** The one thing worth doing with this plugin, or nothing: switch it on, install it for this project, or take the newer version. */
+function Useful({ plugin, id }) {
+  const { turn, install, update } = stepsOf(plugin);
+  const step = plugin.state === 'off' ? turn : plugin.state === 'elsewhere' ? install : plugin.newer ? update : null;
+  return step ? <Run plugin={plugin} step={step} id={`${id}-${step.act}`} primary named /> : null;
 }
 
 function LookAgain() {
@@ -27,13 +36,16 @@ function LookAgain() {
 }
 
 /** On or off, the version, and where it comes from: the same for every plugin. */
-function Known({ plugin: { state, version, origin, marketplace, broken, alike } }) {
+function Known({ plugin: { state, version, origin, marketplace, broken, alike }, action }) {
   const { t } = useInterface();
   // One that is built into Claude Code has no version of its own: nothing is missing.
   const plain = origin === 'builtin';
   return (
     <>
-      <Row><Badge tone={TONE[state]}>{t(`plugins.state.${state}`)}</Badge>{!plain && <Words>{version ? t('plugins.version', { version }) : t('plugins.version.unknown')}</Words>}</Row>
+      <Row apart>
+        <Row><Badge tone={TONE[state]}>{t(`plugins.state.${state}`)}</Badge>{!plain && <Words>{version ? t('plugins.version', { version }) : t('plugins.version.unknown')}</Words>}</Row>
+        {action}
+      </Row>
       <Words quiet>{t(`plugins.from.${origin}`, { marketplace })}</Words>
       {alike && <Message tone="warning">{t('plugins.alike')}</Message>}
       {broken && <Message tone="warning">{t('plugins.broken')}</Message>}
@@ -41,36 +53,36 @@ function Known({ plugin: { state, version, origin, marketplace, broken, alike } 
   );
 }
 
+/** What is to copy, and removing. The one useful action is on the card, outside. */
 function Commands({ plugin, id }) {
   const { t } = useInterface();
-  const { turn, update, remove } = stepsOf(plugin);
+  const { install, turn, update, remove } = stepsOf(plugin);
   if (!remove) return null;
-  const line = (step, say) => (
-    <Command say={say} run={commandOf(step)}><Run plugin={plugin} step={step} id={`${id}-${step.act}`} /></Command>
-  );
+  const line = (step, say) => <Command say={say} run={commandOf(step)} />;
+  const title = t('plugins.commands');
   return (
-    <Disclosure id={id} title={t('plugins.commands', { name: plugin.name })}>
+    <Disclosure id={id} title={title} name={t('plugins.act.named', { act: title, name: plugin.name })}>
       <Stack>
+        {install && line(install, t('plugins.install.command'))}
         {turn && line(turn, t(plugin.state === 'on' ? 'plugins.turn.off' : 'plugins.turn.on'))}
         {[PRODUCT.plugin, FORMER.plugin].includes(plugin.name) && <Words>{t('plugins.turn.core')}</Words>}
         {update && line(update, t('plugins.update'))}
-        {line(remove, t('plugins.remove'))}
+        <Command say={t('plugins.remove')} run={commandOf(remove)}><Run plugin={plugin} step={remove} id={`${id}-remove`} /></Command>
       </Stack>
     </Disclosure>
   );
 }
 
-/** Installed only for another folder: what installs it for this one, in sight and not behind a title. */
-function InstallHere({ plugin, index }) {
+/** Installed only for another folder: why, and what the button above it needs. */
+function Elsewhere({ plugin }) {
   const { t, state } = useInterface();
   const { install } = stepsOf(plugin);
-  if (!install) return null;
   return (
-    <Stack space="tight">
-      <Words>{t('plugins.install.elsewhere')}</Words>
-      <Command run={commandOf(install)}><Run plugin={plugin} step={install} id={`plugin-install-${index}`} /></Command>
-      {!state.plugins.inProject && <Words quiet>{t('plugins.install.no-project')}</Words>}
-    </Stack>
+    <>
+      {install && <Words>{t('plugins.install.elsewhere')}</Words>}
+      {install && !state.plugins.inProject && <Words quiet>{t('plugins.install.no-project')}</Words>}
+      {plugin.foreign && !install && <Words quiet>{t('plugins.in-that-folder')}</Words>}
+    </>
   );
 }
 
@@ -80,33 +92,43 @@ function Ours({ plugin, index }) {
   return (
     <Frame role="article" labelledBy={`plugin-${index}`} data={{ plugin: name, state, newer: newer ?? 'unknown' }}>
       <Heading level={3} id={`plugin-${index}`}>{name}</Heading>
-      <Known plugin={plugin} />
+      <Known plugin={plugin} action={<Useful plugin={plugin} id={`plugin-${index}`} />} />
       {former && <Words quiet>{t('plugins.former')}</Words>}
-      {!former && (newer ? <Message tone="info">{t('plugins.newer.known', { version: newer })}</Message> : <Words quiet>{t('plugins.newer.unknown')}</Words>)}
-      <InstallHere plugin={plugin} index={index} />
-      {plugin.foreign && <Words quiet>{t('plugins.in-that-folder')}</Words>}
+      {!former && newer && <Message tone="info">{t('plugins.newer.known', { version: newer })}</Message>}
+      <Elsewhere plugin={plugin} />
       <Commands plugin={plugin} id={`plugin-commands-${index}`} />
     </Frame>
   );
 }
 
-/** Never a title without a step under it: what to run here, what in another folder, what for a folder, and the automatic update. */
+/** Above the cards: what is not known, said once, and what looks for newer versions and takes them all. */
 function Newer({ plugins }) {
   const { t, session, state } = useInterface();
-  const commands = updateCommands(plugins);
-  const elsewhere = elsewhereCommands(plugins);
-  const marketplaces = updatedMarketplaces(plugins);
   const refresh = refreshSteps(plugins);
   const all = updateAllSteps(plugins, state.plugins.inProject);
+  const unknown = plugins.some(({ former, newer }) => !former && !newer);
   return (
-    <Section id="plugins-newer" title={t('plugins.newer')}>
-      {commands.length > 0 && <><Words>{t('plugins.newer.explain')}</Words>{commands.map((run) => <Code key={run} framed>{run}</Code>)}</>}
+    <Section id="plugins-newer" focusable title={t('plugins.newer')}>
+      {unknown && <Words>{t('plugins.newer.unknown')}</Words>}
       {(refresh.length > 0 || all.length > 0) && (
         <Row>
           {refresh.map((step) => <Button key={step.id} id={`plugins-refresh-${step.id}`} starts="plugins.run" onPress={() => session.runPlugin(step)}>{t('plugins.act.refresh', { marketplace: step.id })}</Button>)}
           {all.length > 0 && <Button id="plugins-update-all" starts="plugins.run" onPress={() => session.runPlugin({ act: 'update-all' })}>{t('plugins.act.update-all')}</Button>}
         </Row>
       )}
+    </Section>
+  );
+}
+
+/** Never a title without a step under it: what to run here, what in another folder, what for a folder, and the automatic update. */
+function Terminal({ plugins }) {
+  const { t } = useInterface();
+  const commands = updateCommands(plugins);
+  const elsewhere = elsewhereCommands(plugins);
+  const marketplaces = updatedMarketplaces(plugins);
+  return (
+    <Section id="plugins-terminal" title={t('plugins.newer.terminal')}>
+      {commands.length > 0 && <><Words>{t('plugins.newer.explain')}</Words>{commands.map((run) => <Code key={run} framed>{run}</Code>)}</>}
       {elsewhere.length > 0 && <><Words>{t('plugins.newer.elsewhere')}</Words>{elsewhere.map((run) => <Code key={run} framed>{run}</Code>)}</>}
       {plugins.some(({ origin }) => origin === 'folder') && <><Words quiet>{t('plugins.newer.folder')}</Words><Code framed>git pull</Code></>}
       {plugins.every(({ former }) => former) && <Words>{t('plugins.newer.former')}</Words>}
@@ -173,6 +195,7 @@ function OurSection({ plugins }) {
   const card = (plugin, i) => <Ours key={`${plugin.name}@${plugin.marketplace}`} plugin={plugin} index={i} />;
   return (
     <>
+      {plugins.length > 0 && <Newer plugins={plugins} />}
       {current.length > 0 && <Section bare id="plugins-ours" title={PRODUCT.name}>{current.map(card)}</Section>}
       {current.length === 0 && (
         <Section id="plugins-ours" title={PRODUCT.name}>
@@ -181,14 +204,14 @@ function OurSection({ plugins }) {
           {installCommands().map((run) => <Code key={run} framed>{run}</Code>)}
         </Section>
       )}
-      {plugins.length > 0 && <Newer plugins={plugins} />}
+      {plugins.length > 0 && <Terminal plugins={plugins} />}
     </>
   );
 }
 
 function OtherSection({ plugins }) {
   const { t } = useInterface();
-  const line = (plugin, i) => ({ key: i, data: { other: plugin.name, state: plugin.state }, content: <><Words strong>{plugin.name}</Words><Known plugin={plugin} />{plugin.origin !== 'builtin' && <Words quiet>{t('plugins.newer.unknown')}</Words>}</> });
+  const line = (plugin, i) => ({ key: i, data: { other: plugin.name, state: plugin.state }, content: <><Words strong>{plugin.name}</Words><Known plugin={plugin} /></> });
   return (
     <Section id="plugins-others" title={t('plugins.others', { count: plugins.length })}>
       {plugins.length > 0 ? <List kind="lines" items={plugins.map(line)} /> : <Words>{t('plugins.others.none')}</Words>}
@@ -228,7 +251,7 @@ function Unknown({ found: { reason, claude } }) {
 export default function PluginsScreen() {
   const { t, state } = useInterface();
   const { plugins: found, pluginRun } = state;
-  if (!found) return isWorking(state, 'plugins.look') ? <Words quiet>{t('plugins.looking')}</Words> : <LookAgain />;
+  if (!found) return isWorking(state, 'plugins.look') ? <Loading title={t('plugins.looking')} shape="cards" /> : <LookAgain />;
   // What was run stays in sight also when the list that followed it did not come.
   if (found.state !== 'read') return <><Result run={pluginRun} /><Unknown found={found} /></>;
   return (

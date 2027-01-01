@@ -1,6 +1,6 @@
 import { FORM } from '../../core/delivery-fields.mjs';
 import { fieldsInUse, placeOf, standing, titleOf } from '../../core/form-places.mjs';
-import { Button, Choice, Heading, Message, OpenProject, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Button, Choice, Heading, Loading, Message, OpenProject, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { Pieces } from '../../ui/frame.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { Check, Contents, NotChecked, Plans, ReadAgain } from './beside.jsx';
@@ -111,7 +111,7 @@ export default function ConfigScreen() {
   if (example) return <InExample />;
   const gone = delivery?.state === 'gone';
   if (!project) return <OpenProject />;
-  if (!form) return <Words quiet>{t('app.working')}</Words>;
+  if (!form) return <Loading title={t('app.reading')} shape="cards" />;
   if (gone && !form.unsaved) return <FolderGone />;
   if (!form.draft) return <NoForm form={form} />;
   return form.review ? <Review /> : <Form form={form} gone={gone} />;

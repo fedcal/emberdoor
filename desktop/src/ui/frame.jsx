@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { inPlace } from '../core/part.mjs';
 import { Button, FootButton } from './controls.jsx';
+import { Bar, useShown } from './loading.jsx';
 import { Navigation, waitingIn } from './navigation.jsx';
 import { useInterface } from './platform.mjs';
 import { Heading, Words } from './text.jsx';
@@ -57,12 +58,23 @@ function Foot() {
 /**
  * Always there, and empty when there is nothing to say: a reader announces a change, not a new element. It stays until
  * it is closed. A reader says all of it at each change, so what was done is heard again with what ended after it.
+ *
+ * Work that goes on has its bar here, unless the page shows the same work with a bar of its own (loading.jsx): then it
+ * is not drawn a second time, and its sentence stays here for a reader only.
  */
 function Notice() {
   const { t, session, state: { status }, styles } = useInterface();
+  const loading = [...new Set(useShown().map(({ text }) => text))];
+  const said = [status?.beside, status].filter(Boolean).map(({ key, values }) => t(key, values));
+  const going = status?.waiting ? said.at(-1) : null;
+  const drawn = said.filter((text) => text !== going || !loading.includes(text));
+  const unseen = loading.filter((text) => !drawn.includes(text));
   return (
-    <View style={[styles.notice, status && styles.noticeShown]}>
-      <View role="status" id="status" aria-live="polite" style={styles.noticeWords}>{status && [status.beside, status].filter(Boolean).map(({ key, values }) => <Words key={key} free>{t(key, values)}</Words>)}</View>
+    <View style={[styles.notice, drawn.length > 0 && styles.noticeShown]}>
+      <View style={[styles.noticeWords, styles.noticeWork]}>
+        <View role="status" id="status" aria-live="polite">{drawn.map((text) => <Words key={text} free>{text}</Words>)}{unseen.map((text) => <Words key={text} style={styles.unseen}>{text}</Words>)}</View>
+        {drawn.includes(going) && <Bar label={going} />}
+      </View>
       {status && !status.waiting && <Button id="close-notice" onPress={() => session.closeNotice()}>{t('app.close')}</Button>}
     </View>
   );

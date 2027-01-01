@@ -1,7 +1,7 @@
 /** What is known of newer versions, of the app and of the plugins, with where to act on each. */
 import { compareVersions } from '../../core/update/version.mjs';
 import { when } from '../../core/when.mjs';
-import { Button, Heading, Link, Panel, Section, Words } from '../../ui/kit.jsx';
+import { Button, Heading, Link, Panel, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 function App() {
@@ -27,18 +27,22 @@ function said(found) {
   if (mine.length === 0) return ['upToDate.plugins.none'];
   const behind = mine.filter(({ newer }) => newer);
   if (behind.length === 0) return ['upToDate.plugins.unknown'];
-  return ['upToDate.plugins.behind', { count: behind.length, version: behind.map(({ newer }) => newer).toSorted(compareVersions).at(-1) }];
+  return [behind.length === 1 ? 'upToDate.plugins.behind.one' : 'upToDate.plugins.behind', { count: behind.length, version: behind.map(({ newer }) => newer).toSorted(compareVersions).at(-1) }];
 }
 
 function Plugins() {
   const { t, session, state: { plugins: found } } = useInterface();
+  const [key, values] = found ? said(found) : ['upToDate.plugins.unread'];
+  const behind = values !== undefined;
+  const seePlugins = async () => { await session.show('plugins'); session.moveTo('plugins-newer'); };
   return (
     <>
       <Heading level={3}>{t('upToDate.plugins')}</Heading>
-      <Words>{found ? t(...said(found)) : t('upToDate.plugins.unread')}</Words>
+      <Words>{t(key, values)}</Words>
       {!found && <Button id="up-to-date-look" starts="plugins.look" onPress={session.lookForPlugins}>{t('upToDate.plugins.look')}</Button>}
-      <Words quiet>{t('upToDate.plugins.how')}</Words>
-      <Link id="up-to-date-plugins" onPress={() => session.show('plugins')}>{t('upToDate.plugins.open')}</Link>
+      {behind && <Row><Button id="up-to-date-update" primary onPress={seePlugins}>{t('upToDate.plugins.update')}</Button></Row>}
+      {!behind && <Words quiet>{t('upToDate.plugins.how')}</Words>}
+      {!behind && <Link id="up-to-date-plugins" onPress={() => session.show('plugins')}>{t('upToDate.plugins.open')}</Link>}
     </>
   );
 }

@@ -31,7 +31,7 @@ function Department({ row }) {
 
 function Body({ view }) {
   const { t, session } = useInterface();
-  if (!view) return <PageState id="departments-loading" kind="loading" title={t('departments.loading')} />;
+  if (!view) return <PageState id="departments-loading" kind="loading" shape="cards" title={t('departments.loading')} />;
   if (view.state === 'failed') {
     return <PageState id="departments-failed" kind="error" title={t('departments.failed')} actions={<><Button onPress={session.readDepartments}>{t('departments.again')}</Button><Button onPress={() => session.show('engineCheck')}>{t('departments.engine')}</Button></>} />;
   }

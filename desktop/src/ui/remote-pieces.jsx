@@ -30,7 +30,7 @@ export function useRemote() {
   };
 }
 
-/** The button that reads, what it does, and while it reads how long that can take. When an older reading is of another file, why it is gone. */
+/** The button that reads, and what it does. While it reads, the strip above the foot says how long that can take. When an older reading is of another file, why it is gone. */
 export function AskRemote({ primary }) {
   const { session, state } = useInterface();
   const { remote, changed, offered, say } = useRemote();
@@ -39,7 +39,7 @@ export function AskRemote({ primary }) {
     <>
       {changed && <Message id="remote-changed" tone="warning">{say('changed')}</Message>}
       <Button id="ask-remote" primary={primary} starts="remote.ask" onPress={session.askRemote}>{say(remote ? 'ask.again' : 'ask')}</Button>
-      {isWorking(state, 'remote.ask') ? <Words quiet small>{say('asking')}</Words> : !remote && <Words quiet small>{say('explain')}</Words>}
+      {!remote && !isWorking(state, 'remote.ask') && <Words quiet small>{say('explain')}</Words>}
     </>
   );
 }

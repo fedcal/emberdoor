@@ -45,6 +45,4 @@ export const taskStyles = ({ colour }) => ({
   box: { width: BOX, height: BOX, flexShrink: NEVER, alignItems: 'center', justifyContent: 'center', borderWidth: EDGE, borderColor: colour('border-strong'), borderRadius: RADIUS.tag, backgroundColor: colour('surface-raised') },
   boxOn: { borderColor: colour('action-primary'), backgroundColor: colour('action-primary') },
   unticked: { borderStyle: 'dashed' },
-  bar: { flexDirection: ROW, width: WHOLE, height: SPACE.close, borderWidth: LINE, borderColor: colour('border-strong'), borderRadius: RADIUS.round, backgroundColor: colour('surface-sunken'), overflow: 'hidden' },
-  barFill: { backgroundColor: colour('action-primary') },
 });

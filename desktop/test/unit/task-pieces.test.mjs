@@ -24,7 +24,7 @@ export * from ${from('../../src/ui/task-pieces.jsx')};
 export * from ${from('../../src/ui/theme/index.mjs')};
 export const draw = (Piece, props, { width = 1280, language = 'en', dark = false, motion = false, translate } = {}) => {
   const platform = {
-    semantics: ({ describedBy, language, data, level, controls }) => ({ 'aria-describedby': describedBy, 'aria-level': level, 'aria-controls': controls, lang: language, dataSet: data }),
+    semantics: ({ describedBy, language, data, level, controls, sweeping }) => ({ 'aria-describedby': describedBy, 'aria-level': level, 'aria-controls': controls, lang: language, dataSet: sweeping ? { sweeping: 'yes' } : data }),
     Radio: ({ id, checked }) => createElement('input', { type: 'radio', id, checked, readOnly: true }),
     Select: () => null, Icon: () => null, monospace: 'monospace', focus() {},
   };
@@ -75,11 +75,11 @@ test('a mark of an agent, of what is not known and of what is not enforced has a
 test('each state of a page has its own sign, title and words, and a failure is announced at once', () => {
   const drawn = Object.fromEntries(['loading', 'empty', 'error', 'offline', 'unknown'].map((kind) => [kind, draw('PageState', { id: kind, kind, title: `The ${kind}`, kept: 'Nothing changed.', children: 'Why it is so.' })]));
   for (const [kind, page] of Object.entries(drawn)) assert.match(wordsOf(page), new RegExp(`The ${kind}\\nWhy it is so\\.\\nNothing changed\\.`), kind);
-  assert.match(drawn.loading, /role="status"/);
-  assert.match(drawn.loading, /aria-hidden="true"[^>]*><div[^>]*role="progressbar"/, 'the turning sign has no name of its own: the title says what is being waited for');
+  assert.match(drawn.loading, /aria-label="The loading"[^>]*role="progressbar"|role="progressbar"[^>]*aria-label="The loading"/, 'the bar has the name of what is being waited for');
+  assert.doesNotMatch(drawn.loading, /aria-valuenow|%<|role="status"/, 'no amount is given when none is known, and the one live region is that of the frame');
   assert.match(drawn.error, /role="alert"/);
   assert.match(drawn.offline, /role="alert"/);
-  for (const kind of ['empty', 'unknown']) assert.doesNotMatch(drawn[kind], /role="(?:alert|status)"/);
+  for (const kind of ['empty', 'unknown', 'loading']) assert.doesNotMatch(drawn[kind], /role="(?:alert|status)"/);
   const signs = ['empty', 'error', 'offline', 'unknown'].map((kind) => wordsOf(drawn[kind]).split('\n')[0]);
   assert.deepEqual(signs, ['–', '✕', '!', '?'], 'no two states look alike without their colour');
 });
@@ -102,10 +102,11 @@ test('a box inside a page is a named group and no landmark of its own', () => {
   }
 });
 
-test('less motion asked for, nothing turns', () => {
+test('less motion asked for, nothing moves from side to side', () => {
   const still = draw('PageState', { id: 'a', kind: 'loading', title: 'Reading' }, { motion: true });
   const moving = draw('PageState', { id: 'a', kind: 'loading', title: 'Reading' });
-  assert.notEqual(still, moving);
+  assert.match(moving, /data-sweeping/);
+  assert.doesNotMatch(still, /data-sweeping/);
 });
 
 test('a text of a task is shown as plain text only, and a long one is cut where the person is told', () => {

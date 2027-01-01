@@ -2,7 +2,7 @@
  * The whole interface: a frame and one screen at a time. It is given a session (src/core/session.mjs), a
  * platform (platform.mjs), the parts and their screens (src/core/part.mjs), and knows nothing else.
  */
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useLayoutEffect, useSyncExternalStore } from 'react';
 import { useColorScheme, useWindowDimensions } from 'react-native';
 import { translator } from '../locales/index.mjs';
 import { PageFrame } from './frame.jsx';
@@ -20,7 +20,8 @@ export function App({ session, platform, parts, screens, translate = translator 
   const name = t(...title);
   const Screen = screens[state.view];
 
-  useEffect(() => { platform.describe({ title: `${name} - ${t('app.name')}`, language, theme, moves: look.moves, surround: look.surround }); });
+  // Before the page is drawn, so that a new theme is never seen half done.
+  useLayoutEffect(() => { platform.describe({ title: `${name} - ${t('app.name')}`, language, theme, moves: look.moves, surround: look.surround }); });
   useEffect(() => { if (state.focus) platform.focus(state.focus.id); }, [platform, state.focus]);
 
   if (!state.ready) return null;

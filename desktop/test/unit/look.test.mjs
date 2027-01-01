@@ -7,7 +7,7 @@ import { composite, contrastRatio, parseCssColor } from '../../../plugins/emberd
 const THEMES = Object.keys(PALETTE);
 const rgb = (value) => parseCssColor(value).rgb;
 
-test('nothing moves on its own for more than five seconds, and nothing moves when asked', () => {
+test('nothing moves on its own for more than five seconds but the bar of a loading, and nothing moves when asked', () => {
   assert.ok(MOTION.pulse * MOTION.pulses < 5000);
   assert.deepEqual(Object.values(NO_MOTION).filter((v) => typeof v === 'number' && v !== 0), []);
   assert.deepEqual(Object.keys(NO_MOTION), Object.keys(MOTION));
