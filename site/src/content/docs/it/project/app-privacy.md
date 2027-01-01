@@ -80,6 +80,11 @@ Quando premi un pulsante:
   server locale del plugin;
 - **Leggi da GitHub** esegue `gh`, con il tuo accesso;
 - **Verifica ora**, in Collegamenti, esegue `gh auth status` o `glab auth status`;
+- **Installa per questo progetto**, **Accendi**, **Aggiorna**, **Aggiorna tutti**, **Rimuovi** e
+  **Cerca versioni nuove**, nella pagina Plugin, eseguono `claude plugin marketplace list --json`, poi
+  ti mostrano ogni comando e chiedono un sì. Dopo il sì l'app esegue `claude plugin install`, `enable`,
+  `update`, `uninstall` o `marketplace update`, e rilegge l'elenco dei plugin. Per questo Claude Code
+  può scaricare file da dove si trova il marketplace;
 - **Apri Claude Code in questa cartella** chiede al sistema di aprirlo. L'app non gli manda messaggi.
 
 I programmi ricevono un elenco breve di variabili d'ambiente. Chiavi e token presenti nell'ambiente

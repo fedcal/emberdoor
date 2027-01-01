@@ -79,6 +79,11 @@ When you press a button:
   local server;
 - **Read from GitHub** runs `gh`, with your sign-in;
 - **Check now**, in Connections, runs `gh auth status` or `glab auth status`;
+- **Install for this project**, **Turn on**, **Update**, **Update all**, **Remove** and **Look for newer
+  versions**, on the Plugins page, run `claude plugin marketplace list --json`, then show you each
+  command and ask for a yes. After a yes the app runs `claude plugin install`, `enable`, `update`,
+  `uninstall` or `marketplace update`, and reads the list of plugins again. For this Claude Code can
+  download files from where the marketplace is;
 - **Open Claude Code in this folder** asks your system to open it. The app sends it no message.
 
 The programs get a short list of environment variables. Keys and tokens in the app's own environment
