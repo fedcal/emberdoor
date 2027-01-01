@@ -1,5 +1,5 @@
 import { FORMER, PRODUCT } from '../../core/identity.mjs';
-import { elsewhereCommands, installCommands, updateCommands, updatedMarketplaces } from '../../core/plugin-list.mjs';
+import { behindIn, elsewhereCommands, installCommands, updateCommands, updatedMarketplaces } from '../../core/plugin-list.mjs';
 import { canRun, commandOf, refreshSteps, stepsOf, updateAllSteps } from '../../core/plugin-actions.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
@@ -101,19 +101,28 @@ function Ours({ plugin, index }) {
   );
 }
 
-/** Above the cards: what is not known, said once, and what looks for newer versions and takes them all. */
+/** What is known of newer versions, in one sentence that never goes against the cards under it. */
+function newerSaid(behind) {
+  if (!behind) return ['plugins.newer.unknown'];
+  return [behind.count === 1 ? 'plugins.newer.some.one' : 'plugins.newer.some', behind];
+}
+
+/**
+ * Above the cards of the plugins of today: what is known, said once, and what looks for newer versions and takes them all.
+ * One with the old name is replaced, so nothing is looked for because of it: its own section says what to do.
+ */
 function Newer({ plugins }) {
   const { t, session, state } = useInterface();
   const refresh = refreshSteps(plugins);
   const all = updateAllSteps(plugins, state.plugins.inProject);
-  const unknown = plugins.some(({ former, newer }) => !former && !newer);
+  const behind = behindIn(plugins);
   return (
     <Section id="plugins-newer" focusable title={t('plugins.newer')}>
-      {unknown && <Words>{t('plugins.newer.unknown')}</Words>}
+      <Words>{t(...newerSaid(behind))}</Words>
       {(refresh.length > 0 || all.length > 0) && (
         <Row>
           {refresh.map((step) => <Button key={step.id} id={`plugins-refresh-${step.id}`} starts="plugins.run" onPress={() => session.runPlugin(step)}>{t('plugins.act.refresh', { marketplace: step.id })}</Button>)}
-          {all.length > 0 && <Button id="plugins-update-all" starts="plugins.run" onPress={() => session.runPlugin({ act: 'update-all' })}>{t('plugins.act.update-all')}</Button>}
+          {all.length > 0 && <Button id="plugins-update-all" primary={behind !== null} starts="plugins.run" onPress={() => session.runPlugin({ act: 'update-all' })}>{t('plugins.act.update-all')}</Button>}
         </Row>
       )}
     </Section>
@@ -195,7 +204,7 @@ function OurSection({ plugins }) {
   const card = (plugin, i) => <Ours key={`${plugin.name}@${plugin.marketplace}`} plugin={plugin} index={i} />;
   return (
     <>
-      {plugins.length > 0 && <Newer plugins={plugins} />}
+      {current.length > 0 && <Newer plugins={current} />}
       {current.length > 0 && <Section bare id="plugins-ours" title={PRODUCT.name}>{current.map(card)}</Section>}
       {current.length === 0 && (
         <Section id="plugins-ours" title={PRODUCT.name}>

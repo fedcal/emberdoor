@@ -110,6 +110,12 @@ export function readPlugins(list, isHere) {
   return { plugins: plugins.toSorted(inOrder), unreadable: list.length - good.length };
 }
 
+/** How many of ours are seen to have a newer version, and the newest one: `{ count, version }`, or null when none is seen. */
+export function behindIn(plugins) {
+  const newer = plugins.filter((one) => one.ours && !one.former && one.newer).map((one) => one.newer);
+  return newer.length > 0 ? { count: newer.length, version: newer.toSorted(compareVersions).at(-1) } : null;
+}
+
 const once = (all) => [...new Set(all)];
 
 /** To look for newer versions of ours and take them, in this order. The earlier name goes away with its marketplace's update. */

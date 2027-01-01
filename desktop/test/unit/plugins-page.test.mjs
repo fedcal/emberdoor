@@ -219,6 +219,37 @@ test('looking for newer versions stands above the cards, and what is not known i
   assert.equal(wordsOf(markup).split('Whether a newer version exists is not known.').length - 1, 1);
 });
 
+/** What stands above the cards. */
+const aboveCards = (markup) => markup.slice(markup.indexOf('id="plugins-newer"'), markup.indexOf('id="plugins-ours"'));
+
+test('what stands above the cards never contradicts them: how many are behind, and of the others that it is not known', async () => {
+  const newest = entry(CORE, { version: '9.1.0' });
+  for (const [language, list, sentence] of [
+    ['en', [newest, entry(named('aaa'))], '1 plugin has a newer version (9.1.0). For the others it is not known: look for it.'],
+    ['en', [newest, entry(named('aaa')), entry(named('bbb'))], '2 plugins have a newer version (9.1.0). For the others it is not known: look for it.'],
+    ['it', [newest, entry(named('aaa'))], '1 plugin ha una versione più recente (9.1.0). Per gli altri non si sa: cercala.'],
+    ['it', [newest, entry(named('aaa')), entry(named('bbb'))], '2 plugin hanno una versione più recente (9.1.0). Per gli altri non si sa: cercala.'],
+  ]) {
+    const above = wordsOf(aboveCards(await draw(read(list), language)));
+    assert.ok(above.includes(sentence), above);
+    assert.doesNotMatch(above, /Whether a newer version exists|Non si sa se esiste/);
+  }
+  assert.match(wordsOf(aboveCards(await draw(read([entry(CORE)])))), /Whether a newer version exists is not known\./);
+});
+
+test('a marketplace is looked in for the plugins of today, and not for those with the old name alone', async () => {
+  const old = entry(`${FORMER.plugin}@${FORMER.marketplace}`, { version: '0.3.4' });
+  const button = (marketplace) => `id="plugins-refresh-${marketplace}"`;
+  const both = await draw(read([entry(CORE), old]));
+  assert.deepEqual([both.includes(button(PRODUCT.marketplace)), both.includes(button(FORMER.marketplace))], [true, false]);
+  const alone = await draw(read([old]));
+  assert.ok(!alone.includes('id="plugins-newer"') && !alone.includes(button(FORMER.marketplace)), 'no title with nothing under it');
+  assert.ok(alone.includes('id="plugins-old"'), 'what to do is said there');
+  // Claude Code keeps the name a marketplace was added with: this is a plugin of today, and its only way to a newer version.
+  const kept = await draw(read([entry(`${PRODUCT.plugin}@${FORMER.marketplace}`)]));
+  assert.ok(kept.includes(button(FORMER.marketplace)));
+});
+
 test('in the Settings, what is behind is one short sentence and a button to where it is updated', async () => {
   for (const [others, sentence] of [[[named('aaa')], '1 plugin has a newer version (9.1.0).'], [[named('aaa'), named('bbb')], '2 plugins have a newer version (9.1.0).'], [[], null]]) {
     const answers = { 'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences('en'), person: 'maria', version: '0.0.0', project: null }, 'plugins.look': read([entry(CORE, { version: '9.1.0' }), ...others.map((id) => entry(id))]) };

@@ -1,5 +1,5 @@
 /** What is known of newer versions, of the app and of the plugins, with where to act on each. */
-import { compareVersions } from '../../core/update/version.mjs';
+import { behindIn } from '../../core/plugin-list.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, Heading, Link, Panel, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -23,11 +23,10 @@ function App() {
 /** What the list of the plugins proves, in one sentence. "Not known" is never said as "up to date". */
 function said(found) {
   if (found.state !== 'read') return ['upToDate.plugins.failed'];
-  const mine = found.plugins.filter(({ ours, former }) => ours && !former);
-  if (mine.length === 0) return ['upToDate.plugins.none'];
-  const behind = mine.filter(({ newer }) => newer);
-  if (behind.length === 0) return ['upToDate.plugins.unknown'];
-  return [behind.length === 1 ? 'upToDate.plugins.behind.one' : 'upToDate.plugins.behind', { count: behind.length, version: behind.map(({ newer }) => newer).toSorted(compareVersions).at(-1) }];
+  if (!found.plugins.some(({ ours, former }) => ours && !former)) return ['upToDate.plugins.none'];
+  const behind = behindIn(found.plugins);
+  if (!behind) return ['upToDate.plugins.unknown'];
+  return [behind.count === 1 ? 'upToDate.plugins.behind.one' : 'upToDate.plugins.behind', behind];
 }
 
 function Plugins() {

@@ -47,6 +47,24 @@ describe('the plugins of Claude Code', { skip: NO_STAND_IN }, () => {
     assert.equal(await commands.evaluate((e) => e === document.activeElement), true);
   });
 
+  test('"Update all" is the main button when something is behind, and an ordinary one when nothing is seen behind', async () => {
+    const colour = (id) => s.page.locator(`#${id}`).evaluate((e) => getComputedStyle(e).backgroundColor);
+    const both = async (version) => {
+      await listIs([{ id: CORE, version: '99.0.0', scope: 'user', enabled: true, installPath: '/x' }, { id: `${PRODUCT.command}-ops@${PRODUCT.marketplace}`, version, scope: 'user', enabled: true, installPath: '/x' }]);
+      await lookAgain();
+      await s.page.locator(`[data-plugin=${PRODUCT.command}-ops][data-newer="${version === '99.0.0' ? 'unknown' : '99.0.0'}"]`).waitFor();
+      await s.page.mouse.move(0, 0);
+      // A button goes back to its colour little by little when its work ends.
+      await s.page.waitForFunction(() => !document.getAnimations().some((change) => change instanceof CSSTransition));
+      return [await colour('plugins-update-all'), await colour(`plugins-refresh-${PRODUCT.marketplace}`)];
+    };
+    const [all, ordinary] = await both('98.0.0');
+    assert.notEqual(all, ordinary);
+    assert.equal(all, await colour('plugin-1-update'), 'the same as the main button of a card');
+    const [calm, beside] = await both('99.0.0');
+    assert.equal(calm, beside);
+  });
+
   test('a list that changed is seen when the person looks again, and the button keeps the focus', async () => {
     await listIs([{ id: CORE, version: '99.0.0', scope: 'user', enabled: false, installPath: '/x' }, { id: 'formatter@tools', version: '1.2.3', scope: 'user', enabled: true, installPath: '/x' }]);
     await lookAgain();
