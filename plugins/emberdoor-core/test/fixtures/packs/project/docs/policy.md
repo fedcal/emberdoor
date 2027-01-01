@@ -1,2 +1,0 @@
-Fixture policy
-owner: quality

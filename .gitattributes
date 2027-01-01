@@ -1,9 +1,0 @@
-# Every text file is checked out with LF on every platform. Windows runners default to
-# core.autocrlf=true; without this, hashed hook files, the committed integrity manifests, the frozen
-# eval dataset and byte-exact fixtures are CRLF on disk and fail byte/hash comparisons.
-# Later rules override earlier ones, so the CRLF-preserving exceptions below must stay last.
-* text=auto eol=lf
-
-# Parser fixtures that test CRLF handling must keep their CR bytes on every platform.
-plugins/emberdoor-core/test/fixtures/parse/**/crlf.* -text
-plugins/emberdoor-core/test/fixtures/parse/**/crlf/** -text

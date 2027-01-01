@@ -1,9 +1,0 @@
----
-import Default from '@astrojs/starlight/components/LanguageSelect.astro';
-
-// The 404 page is one file served for every missing URL (see content/docs/404.md), so a language
-// switcher there would link to /en/404/ and /it/404/, which do not exist. Render it everywhere else.
-const is404 = Astro.locals.starlightRoute.id === '404';
----
-
-{!is404 && <Default {...Astro.props}><slot /></Default>}

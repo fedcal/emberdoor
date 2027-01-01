@@ -1,8 +1,0 @@
-PasswordAuthentication no
-Match User deploy,ops Address 10.0.0.0/8
-  PasswordAuthentication yes
-  AllowTcpForwarding no
-Match Group *,!wheel
-  X11Forwarding yes
-Match all
-  MaxAuthTries 3

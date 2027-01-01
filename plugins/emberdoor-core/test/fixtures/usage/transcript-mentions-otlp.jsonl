@@ -1,2 +1,0 @@
-{"type":"user","sessionId":"t9","message":{"role":"user","content":[{"type":"tool_result","content":"for (const rm of doc.resourceMetrics ?? []) { /* a transcript that read lib/usage.mjs */ }"}]}}
-{"type":"assistant","sessionId":"t9","uuid":"u1","message":{"id":"m1","model":"claude-sonnet-5-5","content":[{"type":"text","text":"the parser keys on resourceMetrics"}],"usage":{"input_tokens":7,"output_tokens":3,"cache_read_input_tokens":20,"cache_creation_input_tokens":1}}}

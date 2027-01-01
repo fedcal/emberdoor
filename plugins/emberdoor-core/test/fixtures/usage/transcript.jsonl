@@ -1,4 +1,0 @@
-{"type":"user","sessionId":"t1","message":{"role":"user","content":"SECRET PROMPT TEXT do not store"}}
-{"type":"assistant","sessionId":"t1","uuid":"u1","message":{"id":"m1","model":"claude-sonnet-5-5","content":[{"type":"text","text":"SECRET RESPONSE TEXT"}],"usage":{"input_tokens":10,"output_tokens":5,"cache_read_input_tokens":100,"cache_creation_input_tokens":0}}}
-{"type":"assistant","sessionId":"t1","uuid":"u2","message":{"id":"m1","model":"claude-sonnet-5-5","content":[{"type":"tool_use","input":{"command":"SECRET TOOL ARG"}}],"usage":{"input_tokens":10,"output_tokens":5,"cache_read_input_tokens":100,"cache_creation_input_tokens":0}}}
-{"type":"assistant","sessionId":"t1","uuid":"u3","message":{"id":"m2","model":"claude-sonnet-5-5","usage":{"input_tokens":20,"output_tokens":7,"cache_read_input_tokens":200,"cache_creation_input_tokens":30}}}

@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://emberdoor.federicocalo.dev/sitemap-index.xml

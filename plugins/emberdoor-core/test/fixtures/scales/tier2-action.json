@@ -1,9 +1,0 @@
-{
-  "_README": "A Tier 2 (outward or irreversible) connector action, prepared and approved by the same person. Under scale: enterprise this must demand a distinct approver; under solo it must not (ROADMAP M16 exit criterion 2).",
-  "tier": 2,
-  "tool": "mcp__acme__send_invoice",
-  "preparer": "alice",
-  "approver": "alice",
-  "confirmed": true,
-  "ledgerRow": true
-}

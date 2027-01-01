@@ -1,5 +1,0 @@
-Include /etc/ssh/sshd_config.d/*.conf
-
-Port 22
-PasswordAuthentication no
-PermitRootLogin prohibit-password

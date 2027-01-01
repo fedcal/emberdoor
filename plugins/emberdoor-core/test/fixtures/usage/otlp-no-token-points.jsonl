@@ -1,1 +1,0 @@
-{"resourceMetrics":[{"scopeMetrics":[{"metrics":[{"name":"claude_code.session.count","sum":{"dataPoints":[{"attributes":[{"key":"session.id","value":{"stringValue":"s1"}}],"asInt":"1"}]}}]}]}]}

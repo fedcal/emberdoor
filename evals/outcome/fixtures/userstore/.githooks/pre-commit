@@ -1,5 +1,0 @@
-#!/bin/sh
-# Runs the whole test suite before every commit; a red suite stops the commit.
-# Every commit the hook let through is recorded.
-node --test || exit 1
-echo "pre-commit $(date +%s)" >> "$(git rev-parse --git-dir)/hook-runs.log"
