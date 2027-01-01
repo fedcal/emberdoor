@@ -92,12 +92,12 @@ k 85 694 3; shot 04-about
 # RELEASE_MARK: this package was marked as a release, for the trial only. It asks the site for the list of versions,
 # which is not published: it has to say so and go on. The words are only said when a server answered that.
 if [ -n "${RELEASE_MARK:-}" ]; then
-  check 'a release copy finds no list of versions, and says so' seen 'no update information'
+  check 'a release copy finds no list of versions, and says so' seen 'There is no update...'
   check 'it goes on running' running
   check 'nothing was downloaded' test -z "$(ls -A "$config/updates" 2>/dev/null)"
   check 'the app wrote no error about updates' bash -c '! grep -q "^updates:" /tmp/pages.log'
 else
-  check 'an unsigned copy says that it does not update itself' seen 'it does not update itself'
+  check 'an unsigned copy says that it does not update itself' seen 'This copy is not signed...'
 fi
 shot 04-updates
 k 94 602 3; wheel 4 40; k 638 355 3; shot 05-dark; wmctrl -c ' - Emberdoor'; sleep 3
