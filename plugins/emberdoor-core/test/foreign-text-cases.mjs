@@ -102,6 +102,7 @@ export const ARGUMENT_ONLY = [
   'plugins/emberdoor-dev/scripts/dotnet/check.mjs',
   'plugins/emberdoor-dev/scripts/go/check.mjs',
   'plugins/emberdoor-dev/scripts/jvm/check.mjs',
+  'plugins/emberdoor-dev/scripts/jvm/conventions.mjs',
   'plugins/emberdoor-dev/scripts/python/check.mjs',
   'plugins/emberdoor-dev/scripts/react-next/check.mjs',
   'plugins/emberdoor-dev/scripts/rust/check.mjs',
