@@ -1,6 +1,6 @@
 # Emberdoor roadmap
 
-Emberdoor is at **`0.4.1`**, released on 2027-01-01. This document says what has to be
+Emberdoor is at **`0.4.1`**, released on 2027-01-02. This document says what has to be
 **true** before each version number moves, and in what order the work is done. It does not say
 when. Every criterion below is measured or observed, and none of them is scheduled.
 
