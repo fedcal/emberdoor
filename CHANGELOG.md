@@ -73,6 +73,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
+- **The cash forecast looks for the currency of a bank export** (#440). It took a balance in another currency for one of the
+  plan. A mark of another currency in the export now gives exit 2 and names the setting that settles it
+  (`bank.currencyColumn`, `bank.ignoreColumns` or `bank.ignoreOutsideTable`), and with no mark every run says which
+  currency it assumed until `bank.currency` is written. It does not see every case: a dollar account that shows only
+  `Valuta originale: EUR` still gets no note.
 - **`emberdoor inventory status` ends with 1 when it found a change, also when something else could not be read** (#439).
   It ended with 2, as if nothing were known. Exit 2 now means that no change was found and something was not read. A script
   that reads the code may need a change.
