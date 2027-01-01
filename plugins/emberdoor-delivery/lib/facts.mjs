@@ -52,12 +52,13 @@
  */
 import { ITEM_STATES } from './tenant.mjs';
 import { isItemKey, isReleaseId } from './ids.mjs';
+import { isDay } from './plain-values.mjs';
 
 const re = (r) => (v) => typeof v === 'string' && r.test(v);
 const oneOf = (...list) => (v) => list.includes(v);
 const maybe = (check) => (v, at) => (v === null || v === undefined ? null : run(check, v, at));
 const COMMIT = re(/^[a-f0-9]{40,64}$/);
-const TIME = (v) => re(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)(v) && !Number.isNaN(Date.parse(v));
+const TIME = (v) => re(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/)(v) && isDay(v.slice(0, 10)) && Number.isFinite(Date.parse(v));
 const REF = re(/^[a-z][a-z-]{1,30}\/[A-Za-z0-9][A-Za-z0-9._/-]{0,199}$/);
 const NAME = re(/^[a-z0-9][a-z0-9-]{0,62}$/);
 const COUNT = (v) => Number.isSafeInteger(v) && v >= 0;

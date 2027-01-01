@@ -4,9 +4,10 @@
  * count; it is never completed by a guess.
  */
 import { isItemKey, isReleaseId } from '../ids.mjs';
+import { isDay } from '../plain-values.mjs';
 
 export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-export const isTime = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(v) && !Number.isNaN(Date.parse(v));
+export const isTime = (v) => typeof v === 'string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(v) && isDay(v.slice(0, 10)) && Number.isFinite(Date.parse(v));
 export const isCommit = (v) => typeof v === 'string' && /^[a-f0-9]{40,64}$/.test(v);
 export const isId = (v) => Number.isSafeInteger(v) && v > 0;
 const optional = (check, v) => v === null || v === undefined || check(v);
