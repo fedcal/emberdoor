@@ -58,7 +58,7 @@ const SETS = /(?:^|\s)(?:[A-Za-z_]\w*=|(?:use|use-context|select|set|switch|chec
 const BELOW = String.raw`<<-?[ \t]*(['"]?)(\w+)(?!\w)\1([^\n]*)\n((?:[^\n]*\n){0,400}?)[ \t]*\2(?![^\n)])`;
 const QUOTED = String.raw`"(?:[^"\\]|\\[^])*"|'[^']*'`;
 /** `git -C app -c user.name=a commit`: options of git itself, and the value of those two. */
-const OF_GIT = String.raw`(?:[ \t]+(?:-[Cc][ \t]+[^\s;&|"'<#]+|--?[\w-]+(?:=[^\s;&|"'<#]+)?))*`;
+const OF_GIT = String.raw`(?:[ \t]+(?:-[Cc][ \t]+[^\s;&|"'<#]+|(?!-[Cc][ \t])-[\w-]+(?:=[^\s;&|"'<#]+)?))*`;
 const WALK = new RegExp(String.raw`\b(?:git${OF_GIT}[ \t]+(?:commit|tag|notes)|gh[ \t]+(?:pr|issue|release)|glab[ \t]+(?:mr|issue|release))\b(?:"\$\(cat[ \t]*${BELOW}\s*\)"|${BELOW.replaceAll('\\1', '\\5').replaceAll('\\2', '\\6')}|${QUOTED}|\\[^]|[^\n;&|"'\\#])*|${BELOW.replaceAll('\\1', '\\9').replaceAll('\\2', '\\10')}|${QUOTED}|\\[^]|(?<!\S)#[^\n]*`, 'g');
 const MESSAGE = /((?:^|[ \t])(?:-[a-zA-Z]*[mbtn]|--(?:message|body|title|notes))(?:[ \t]+|=))(?:"(?:[^"\\$`]|\\[^]|\$(?!\())*"|'[^']*')/g;
 /** The body of a heredoc for another program is walked by itself: a quote left open in it ends there. */

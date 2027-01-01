@@ -24,7 +24,7 @@
     "hooks/track-read.mjs": "547e3195924ed0c74e047fa0cbc07b1ffa0d364eb86a4ea4d7d95e500ab006de",
     "hooks/validate-contract.mjs": "9d6f8bb1c8bf506cc449d435fee438b9f3ff93c484b4ad2b9a1598261279885d",
     "lib/agent-reports.mjs": "a91280d801dd3a91ccf77917981de9cbb36c1d3b921dfe66a79857199b55b6be",
-    "lib/change-gate.mjs": "853442f3e9d97c1e90b9663de5809a82e5abe7833fcef6f824bde6a263823deb",
+    "lib/change-gate.mjs": "b694ec15f39f878137b3fa86e17335c240837594fd7c7107ae20bf1bb8bf445a",
     "lib/change-question.mjs": "bef47c11abbf3ac96c177306148e43ad4f167bd6a5d3d13a234bce1878266911",
     "lib/check-kinds.mjs": "f8760e44d35f6849538e615db4c7c198b7927570a90677eafff31cef793ead2d",
     "lib/checks.mjs": "e9744f64db62f59db5edfd042c59e15e0bff97bd2e83a9fcb30dbeda75639a92",

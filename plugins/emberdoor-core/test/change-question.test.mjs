@@ -220,9 +220,10 @@ test('a branch that is made, and the text of a message, say nothing about where 
   ]) assert.equal(ask(root, command).said, 'ask', command);
 });
 
-test('a long word behind a heredoc sign costs little time', () => {
+test('a long command costs little time, whatever it repeats', () => {
   const { commands } = readSetting({ enabled: true, commands: [{ command: 'git push', target: 'site', when: ['main'] }] });
-  for (const command of [`git commit <<${'a'.repeat(60_000)}\nb\ngit push`, `${'git checkout main '.repeat(3_500)}\ngit push`, `${"git commit -m 'a' <<E\n".repeat(2_800)}git push`, `git commit -m "${'$ '.repeat(30_000)}\ngit push`]) {
+  for (const command of [`git commit <<${'a'.repeat(60_000)}\nb\ngit push`, `${'git checkout main '.repeat(3_500)}\ngit push`, `${"git commit -m 'a' <<E\n".repeat(2_800)}git push`, `git commit -m "${'$ '.repeat(30_000)}\ngit push`,
+    ...['-C a ', '-c a=b ', '-C -c ', '--no-pager ', '-p '].flatMap((option) => [30, 10_000].map((n) => `git ${option.repeat(n)}x; git push`))]) {
     const before = process.cpuUsage();
     startBudget(() => { throw new Error('past'); }, { maxMs: Infinity });
     try { changesIn(command, commands, {}, gateTools); } catch (e) { assert.equal(e.message, 'past'); } finally { stopBudget(); }
