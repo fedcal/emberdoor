@@ -173,3 +173,23 @@ test('every icon and every paper that a package takes is there', () => {
   assert.equal(isShipped('/src/core/next-step.mjs'), false, 'the window has it in its own file already');
   assert.deepEqual(strays(['/src/core', '/src/core/a.mjs', '/src/core/secrets.json', '/src/core/id_rsa', '/src/data/guides.json', '/build/icon.png'], ['/src/core/a.mjs']), ['/src/core/secrets.json', '/src/core/id_rsa']);
 });
+
+test('notes that cover the Store do not say of every copy that it tells about newer versions', async () => {
+  const app = await folderWith();
+  await mkdir(path.join(app, 'release-notes'));
+  const put = async (en, it) => { for (const [language, text] of [['en', en], ['it', it]]) await writeFile(path.join(app, 'release-notes', `1.0.0.${language}.md`), text); };
+  const store = { en: 'For Windows, from the Microsoft Store.', it: 'Per Windows, dal Microsoft Store.' };
+  const looks = { en: 'It tells you when a newer version is listed.', it: 'Ti avvisa quando nell’elenco c’è una versione nuova.' };
+  const byInstall = { en: 'The Linux package tells you when a newer version is listed. The Microsoft Store updates the Store copy.', it: 'Il pacchetto per Linux ti avvisa quando nell’elenco c’è una versione nuova. La copia del Microsoft Store la aggiorna lo Store.' };
+  for (const language of ['en', 'it']) {
+    await put(`${store.en}\n${looks.en}`, `${store.it}\n${looks.it}`);
+    assert.throws(() => readNotes('1.0.0', app), /name the Linux package/);
+    await put(`${store.en}\n${language === 'en' ? looks.en : byInstall.en}`, `${store.it}\n${language === 'it' ? looks.it : byInstall.it}`);
+    assert.throws(() => readNotes('1.0.0', app), new RegExp(`1\\.0\\.0\\.${language}\\.md`));
+  }
+  await put(`${store.en}\n${byInstall.en}`, `${store.it}\n${byInstall.it}`);
+  assert.equal(Object.keys(readNotes('1.0.0', app)).length, 2);
+  await put(looks.en, looks.it);
+  assert.equal(readNotes('1.0.0', app).en, looks.en, 'notes for Linux alone keep the sentence as it is');
+  await rm(app, { recursive: true, force: true });
+});

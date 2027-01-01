@@ -169,6 +169,11 @@ certificate, key or password.
    - EN: "It tells you when a newer version is listed, and downloads nothing: you get it from the releases page."
    - IT: "Ti avvisa quando nell’elenco c’è una versione nuova, e non scarica nulla: la prendi dalla pagina dei rilasci."
 
+   **When the notes also cover Windows** those two are false for the Store copy, which never looks, and
+   `version.mjs` refuses them. The wording by way of installing (awaiting the maintainer's yes):
+   - EN: "The Linux package tells you when a newer version is listed, and downloads nothing: you get it from the releases page. The Microsoft Store updates the Store copy."
+   - IT: "Il pacchetto per Linux ti avvisa quando nell’elenco c’è una versione nuova, e non scarica nulla: la prendi dalla pagina dei rilasci. La copia del Microsoft Store la aggiorna lo Store."
+
    Use `beta.json*` for a beta. Commit both files on a branch, open a pull request, check that only they
    changed, merge. Then `curl -s https://emberdoor.federicocalo.dev/desktop/stable.json | head -5`.
 7. **See it arrive.** On a computer with the previous version: About, "Check now". The new version is

@@ -43,9 +43,12 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: desktop/package-lock.json
-      - name: Build the app as a release for a store builds it
+      - name: A junction does not take the app out of the project
         run: |
           npm ci --ignore-scripts
+          node --test test/unit/junctions.test.mjs
+      - name: Build the app as a release for a store builds it
+        run: |
           node node_modules/electron/install.js
           node scripts/release/mark.mjs store
           npm run package -- --distribute

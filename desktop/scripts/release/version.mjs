@@ -19,12 +19,17 @@ export class Broken extends Error {}
 
 export const notesFile = (version, language, app = APP) => path.join(app, 'release-notes', `${version}.${language}.md`);
 
+/** The sentence of the notes that is true only of a copy that looks in the list: the Store's copy never looks. */
+const LOOKS = /when a newer version is listed|quando nell[’']elenco c[’']è una versione nuova/i;
+const saysItForAll = (text) => text.includes('Microsoft Store') && text.split(/\r?\n/).some((line) => LOOKS.test(line) && !(line.includes('Linux') && line.includes('Microsoft Store')));
+
 export function readNotes(version, app = APP) {
   return Object.fromEntries(['en', 'it'].map((language) => {
     let text = '';
     try { text = readFileSync(notesFile(version, language, app), 'utf8').trim().replaceAll('{name}', IDENTITY.name).replaceAll('{id}', IDENTITY.id).replaceAll('{command}', PRODUCT.command).replaceAll('{documentation}', PRODUCT.documentation); } catch { /* reported below */ }
     if (!text) throw new Broken(`release-notes/${version}.${language}.md is missing or empty`);
     if (text.split(/\r?\n/).some(hidesSomething)) throw new Broken(`release-notes/${version}.${language}.md holds characters that are not seen`);
+    if (saysItForAll(text)) throw new Broken(`release-notes/${version}.${language}.md says of every copy that it tells about newer versions: name the Linux package, and say that the Microsoft Store updates its own`);
     return [language, text];
   }));
 }

@@ -217,6 +217,47 @@ try {
     Note "data of the app in the package's own folder: $(Test-Path $data); in the usual roaming folder: $(Test-Path (Join-Path $env:APPDATA 'dev.federicocalo.emberdoor'))"
   }
 
+  Part 'what the programs that the app starts leave behind: Claude Code, its plugins, npm, git' {
+    # Start from no plugin at all, so that everything found afterwards was written by what the app started.
+    foreach ($plugin in 'emberdoor-delivery', 'emberdoor-core') { & claude plugin uninstall "$plugin@emberdoor" | Out-Null }
+    & claude plugin marketplace remove emberdoor | Out-Null
+    $pack = Join-Path $Trial 'store-trial-npm'
+    New-Item -ItemType Directory -Force -Path $pack | Out-Null
+    Set-Content (Join-Path $pack 'package.json') '{ "name": "store-trial-npm", "version": "1.0.0" }' -Encoding ASCII
+    Push-Location $Trial
+    try { & npm pack --silent $pack | Out-Null } finally { Pop-Location }
+    Copy-Item (Join-Path $PSScriptRoot 'worker.ps1') "$Trial\worker.ps1"
+    @{ project = $project; tarball = "$Trial\store-trial-npm-1.0.0.tgz"; claude = (Join-Path $npm 'node_modules\@anthropic-ai\claude-code\bin\claude.exe') } |
+      ConvertTo-Json | Set-Content "$Trial\work.json" -Encoding ASCII
+    $inside = { @(Get-ChildItem (Join-Path $private 'LocalCache') -Recurse -File -Force -ErrorAction SilentlyContinue | Where-Object { $_.FullName -notlike '*\dev.federicocalo.emberdoor\*' } | ForEach-Object { $_.FullName.Substring($private.Length + 1) }) }
+    $before = & $inside
+    Copy-Item "$Trial\probe.exe" (Join-Path $npm 'claude.exe')
+    try {
+      Set-Content "$Trial\work.todo" 'x'
+      $window = Open-Project 'worker'
+      $waited = 0
+      while (-not (Test-Path "$Trial\work.done") -and $waited -lt 360) { Start-Sleep -Seconds 5; $waited += 5 }
+      Check 'the commands started from the app finished' (Test-Path "$Trial\work.done") "after $waited s"
+      Stop-App
+    } finally { Remove-Item (Join-Path $npm 'claude.exe') -Force -ErrorAction SilentlyContinue }
+    $said = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'store-trial-worker.txt'
+    Get-Content $said -ErrorAction SilentlyContinue | ForEach-Object { Note "  inside: $_" }
+
+    Note '  seen from outside the package:'
+    Note "    the control file in AppData: $(Test-Path (Join-Path $env:APPDATA 'store-trial-worker-control.txt'))"
+    Note "    the marketplace under .claude: $(Test-Path (Join-Path $env:USERPROFILE '.claude\plugins\marketplaces\emberdoor'))"
+    $listed = (& claude plugin list --json) -join ''
+    Check 'the plugin installed by a program the app started is there outside the package' ($listed -like '*emberdoor-core@emberdoor*')
+    Check 'the one removed the same way is gone outside as well' ($listed -notlike '*emberdoor-delivery@emberdoor*')
+    Note "    git config --global: $(& git config --global --get store.trial)"
+    Note "    the package installed with npm -g: $(Test-Path (Join-Path $npm 'node_modules\store-trial-npm')) ($npm)"
+    $trapped = @(& $inside | Where-Object { $before -notcontains $_ })
+    $trapped | Set-Content (Join-Path $Out 'kept-inside-the-package.txt') -Encoding UTF8
+    Note "    new files kept inside the package's folder: $($trapped.Count)"
+    # The first three levels say whose they are; the whole list is in kept-inside-the-package.txt.
+    $trapped | ForEach-Object { (($_ -split '\\') | Select-Object -First 4) -join '\' } | Group-Object | Sort-Object Name | ForEach-Object { Note "      $($_.Name): $($_.Count)" }
+  }
+
   Part 'uninstall' {
     Get-AppxPackage -Name $IdentityName | Remove-AppxPackage
     Start-Sleep -Seconds 5
@@ -225,6 +266,7 @@ try {
     Check 'the folder of the package, with its data, is gone' (-not (Test-Path $private))
     Check 'nothing of the app is left in the roaming folder' (-not (Test-Path (Join-Path $env:APPDATA 'dev.federicocalo.emberdoor')))
     Check 'the project of the person is still there' (Test-Path (Join-Path $project '.git'))
+    Check 'the plugin installed from the app stays after the app is uninstalled' (((& claude plugin list --json) -join '') -like '*emberdoor-core@emberdoor*')
   }
 
   Part 'Windows App Certification Kit' {
