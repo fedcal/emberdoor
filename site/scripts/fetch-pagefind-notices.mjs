@@ -7,8 +7,9 @@
 import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 import { gunzipSync } from 'node:zlib';
+import { startedDirectly } from '../../scripts/lib/entry.mjs';
 import { COPIED, CRATES, FILES, RUST, SCRIPTS } from './lib/pagefind-parts.mjs';
 
 const SITE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -103,6 +104,8 @@ async function copied(source, version) {
 }
 
 async function main() {
+  // It takes no argument: one nobody knows must not start a download that rewrites the data.
+  if (process.argv.length > 2) throw new Error('it takes no argument: run it as node site/scripts/fetch-pagefind-notices.mjs');
   const { version } = JSON.parse(readFileSync(path.join(SITE, 'package-lock.json'), 'utf8')).packages['node_modules/pagefind'];
   const source = filesIn(await read(`https://github.com/Pagefind/pagefind/archive/refs/tags/v${version}.tar.gz`), (f) => SHIPPED.test(f.replace(/^[^/]+\//, '')) || /\/(?:package-lock\.json|Cargo\.lock)$/.test(f));
   const at = (file) => source[`pagefind-${version}/${file}`];
@@ -122,6 +125,6 @@ async function main() {
   console.log(`fetch-pagefind-notices: ${parts.length} notices written, for Pagefind ${version}. Read them before you commit them.`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (startedDirectly(import.meta.url)) {
   main().catch((e) => { console.error(`fetch-pagefind-notices: ${e.message}`); process.exitCode = 2; });
 }

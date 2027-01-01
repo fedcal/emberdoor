@@ -6,7 +6,7 @@ import { namedIn } from '../scripts/dpa-check.mjs';
 import { description, project } from './helpers.mjs';
 
 const ON = '2026-12-31';
-const MAIL = description('vendors').example[0];
+const MAIL = description('vendors.json').example[0];
 const HOST = { ...MAIL, id: 'example-host', name: 'Example Hosting SA', alsoKnownAs: [], category: 'hosting' };
 const TERM = description('service-terms').example[0];
 const without = (row, ...fields) => Object.fromEntries(Object.entries(row).filter(([k]) => !fields.includes(k)));
@@ -40,7 +40,7 @@ test('vendors kept as a spreadsheet are the same register, and no vendors.csv ex
 });
 
 test('a financial entity: a supplier in scope needs its arrangement, a critical one its exit strategy', () => {
-  const row = description('ict-arrangements').example[0];
+  const row = description('ict-arrangements.json').example[0];
   const run = (arrangement) => project({ rows: { vendors: [{ ...MAIL, doraScope: true }, { ...HOST }], 'ict-arrangements': [arrangement] } }).check('ict-arrangements', ON);
   assert.equal(run(row).code, 0);
   assert.deepEqual(rules(run({ ...row, vendor: 'example-host' })), ['vendor-without-arrangement']);

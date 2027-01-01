@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 
 import { description, project } from './helpers.mjs';
 
-const [TOPIC] = description('materiality-topics').example;
-const [TARGET] = description('reduction-targets').example;
+const [TOPIC] = description('materiality-topics.json').example;
+const [TARGET] = description('reduction-targets.json').example;
 const rules = (r) => r.findings.map((f) => f.rule);
 const target = (patch) => project({ rows: { 'materiality-topics': [TOPIC], 'reduction-targets': [{ ...TARGET, ...patch }] } }).check('reduction-targets', '2027-01-10');
 

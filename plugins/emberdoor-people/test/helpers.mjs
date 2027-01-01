@@ -14,7 +14,7 @@ const made = [];
 after(() => made.forEach((d) => fs.rmSync(d, { recursive: true, force: true })));
 
 export const sha256 = (text) => crypto.createHash('sha256').update(text).digest('hex');
-export const description = (id, plugin = path.basename(PLUGIN)) => JSON.parse(fs.readFileSync(path.join(PLUGINS, plugin, 'registers', `${id}.json`), 'utf8'));
+export const description = (id, plugin = path.basename(PLUGIN)) => JSON.parse(fs.readFileSync(path.join(PLUGINS, plugin, 'registers', id.endsWith('.json') ? id : `${id}.json`), 'utf8'));
 
 /** rows { registerId: rows[] }, files { path: text, or null to leave it out }, config: .emberdoor/config.json */
 export function project({ rows = {}, files = {}, config = {} }) {

@@ -14,7 +14,7 @@ const ON = '2026-12-31';
 const PROFILE = '.emberdoor/compliance/profile.json';
 const EU = { [PROFILE]: '{"schema": "emberdoor-legal.profile", "confirmedBy": "Ada", "facts": {"markets.eu": true}}' };
 const BAND = description('pay-bands').example[0];
-const LEAVER = description('joiners-leavers').example[0];
+const LEAVER = description('joiners-leavers.json').example[0];
 const without = (row, ...fields) => Object.fromEntries(Object.entries(row).filter(([k]) => !fields.includes(k)));
 const rules = (r) => r.findings.map((f) => f.rule).sort();
 
