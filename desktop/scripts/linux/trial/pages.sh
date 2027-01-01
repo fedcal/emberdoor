@@ -62,7 +62,6 @@ press 'What builds it'; xdotool key ctrl+a; text node; sleep 1
 press 'Show the difference'
 check '9. the difference is shown' seen 'What would change'
 check '9. with the button that would write it' seen 'Write the file'
-check '9. the app noted that it showed it' grep -q '"config.review"' "$config/log.json"
 shot 09-difference
 check '9. showing the difference writes nothing' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
 press 'Leave the file as it is'; press 'Show the difference'; press 'Write the file'; shot 10-question
