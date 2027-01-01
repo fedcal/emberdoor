@@ -15,6 +15,7 @@
 import { createHash } from 'node:crypto';
 import { parseArgs } from 'node:util';
 
+import { printJson } from '../../../lib/printable.mjs';
 import { readAnalysis } from '../../../lib/task-analysis.mjs';
 import { placeOf } from './approved.mjs';
 import { analysisIn, branchOf, bytesOf, commitOf, filesAt, isPlain, jsonOf, textOf, versionsOf } from './stored.mjs';
@@ -166,4 +167,4 @@ function answerFor(args) {
 
 const answer = answerFor(process.argv.slice(2));
 process.exitCode = { complete: 0, lacking: 1 }[answer.state] ?? 2;
-process.stdout.write(`${JSON.stringify({ format: 1, ...answer }, null, 2)}\n`);
+process.stdout.write(`${printJson({ format: 1, ...answer })}\n`);

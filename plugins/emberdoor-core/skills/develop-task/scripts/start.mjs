@@ -15,6 +15,7 @@ import { spawnSync } from 'node:child_process';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 
+import { printJson } from '../../../lib/printable.mjs';
 import { contractProblems } from '../../../lib/contract-rules.mjs';
 import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
 import { runGit } from '../../../lib/safe-git.mjs';
@@ -120,4 +121,4 @@ function answerFor(args) {
 
 const answer = answerFor(process.argv.slice(2));
 process.exitCode = { ready: 0, stopped: 1 }[answer.state] ?? 2;
-process.stdout.write(`${JSON.stringify({ format: 1, handoff: handoffKind(), ...answer }, null, 2)}\n`);
+process.stdout.write(`${printJson({ format: 1, handoff: handoffKind(), ...answer })}\n`);

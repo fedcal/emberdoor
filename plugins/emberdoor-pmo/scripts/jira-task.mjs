@@ -73,6 +73,7 @@
  */
 import process from 'node:process';
 import { startedDirectly } from '../lib/entry.mjs';
+import { printJson } from '../lib/printable.mjs';
 import { isId, isKeyOf, isName, isObject, projectOf, taskKeyOf, wrongField } from './lib/jira-input.mjs';
 import { readKey as readKeyByName, withoutKey } from './lib/jira-key.mjs';
 import {
@@ -393,6 +394,6 @@ const sinceStart = () => Math.max(Date.now() - performance.timeOrigin, performan
 
 if (startedDirectly(import.meta.url)) {
   const result = process.argv.length > 2 ? { ...notRead(refuse('not-allowed', 'bad-input')), field: 'an argument' } : await runTask(await inputFrom(process.stdin), { age: sinceStart });
-  process.stdout.write(`${JSON.stringify(result)}\n`);
+  process.stdout.write(`${printJson(result, 0)}\n`);
   process.exitCode = CODES[result.call?.outcome ?? result.state] ?? 2;
 }

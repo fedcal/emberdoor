@@ -18,6 +18,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { runGit } from '../../../lib/safe-git.mjs';
+import { printJson } from '../../../lib/printable.mjs';
 import { FILES, MOST_QUESTIONS, SECTIONS, analysisTeam, analysisWork, formOf } from '../../../lib/task-analysis.mjs';
 import { pluginsHere } from '../../../lib/task-team.mjs';
 import { conventionsAt, handoffKind, isOnMain, placeOf, rulesOnMain, waveOf } from '../../develop-task/scripts/approved.mjs';
@@ -68,4 +69,4 @@ function answerFor(args) {
 
 const answer = answerFor(process.argv.slice(2));
 process.exitCode = { ready: 0, stopped: 1 }[answer.state] ?? 2;
-process.stdout.write(`${JSON.stringify({ format: 1, handoff: handoffKind(), ...answer }, null, 2)}\n`);
+process.stdout.write(`${printJson({ format: 1, handoff: handoffKind(), ...answer })}\n`);

@@ -230,6 +230,14 @@ export const ARGUMENT_ONLY = [
   'scripts/stuck-commands.mjs',
   'scripts/surface-check.mjs',
   'scripts/task-coverage.mjs',
+  'plugins/emberdoor-core/scripts/task-team.mjs',
+  'plugins/emberdoor-core/scripts/task-trace.mjs',
+  'plugins/emberdoor-core/skills/analyse-task/scripts/begin.mjs',
+  'plugins/emberdoor-core/skills/analyse-task/scripts/check.mjs',
+  'plugins/emberdoor-core/skills/analyse-task/scripts/measure.mjs',
+  'plugins/emberdoor-core/skills/develop-task/scripts/proofs.mjs',
+  'plugins/emberdoor-core/skills/develop-task/scripts/start.mjs',
+  'plugins/emberdoor-pmo/scripts/jira-task.mjs',
 ];
 
 /** Not started: they write into the repository, use the network or start other programs. Read them by eye. */

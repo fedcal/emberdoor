@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { printJson } from '../lib/printable.mjs';
 import { readTrace } from '../lib/task-trace.mjs';
 
 const MAX_BYTES = 64 * 1024;
@@ -51,4 +52,4 @@ async function main() {
 
 const answer = await main();
 process.exitCode = answer.trace?.state === 'read' ? 0 : 2;
-process.stdout.write(`${JSON.stringify(answer)}\n`);
+process.stdout.write(`${printJson(answer, 0)}\n`);

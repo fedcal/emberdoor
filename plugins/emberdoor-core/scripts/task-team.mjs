@@ -15,6 +15,7 @@
  * Not read: settings managed by an organisation, and those given to one session with --settings.
  */
 import { analysisTeam } from '../lib/task-analysis.mjs';
+import { printJson } from '../lib/printable.mjs';
 import { changeTeam, checkTeam, loadTeamRules, pluginsHere, proposeTeam, refusedChoice } from '../lib/task-team.mjs';
 
 const MAX_BYTES = 1024 * 1024;
@@ -84,4 +85,4 @@ function exitCodeOf(answer) {
 
 const answer = await main();
 process.exitCode = exitCodeOf(answer);
-process.stdout.write(`${JSON.stringify(answer)}\n`);
+process.stdout.write(`${printJson(answer, 0)}\n`);
