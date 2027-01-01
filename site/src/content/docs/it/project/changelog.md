@@ -113,6 +113,7 @@ Version 0.4.0 was prepared and not published; what it held is part of this relea
   `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
   is no decision to read.
 - `emberdoor-business`: the skill `prepare-board-pack` and its check `board-pack-lint.mjs`. A board pack in six parts, in English or Italian: the check names each missing part, figure with no source or day, decision with one option and impossible day, with file and line. It exits 0 on a clean pack, 1 on a fault and 2 when there is no pack to read (M32).
+- The `jvm` pack checks a few coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE, each for the versions its source was read for; a version that cannot be told is UNKNOWN. Micronaut support dates are still not covered: no dated policy page was found. `eol check` now says why Micronaut's support date is not judged.
 - The paint budget of `emberdoor-dev` covers animation as well as blur: `measure-blur.mjs` judges a project's limits on animations that need layout or paint, how many run and over how much of the window, endless ones and movement left under reduced motion, and names what it could not read.
 
 ### Changed
