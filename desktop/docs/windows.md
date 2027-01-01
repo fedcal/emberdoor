@@ -3,7 +3,7 @@
 The Windows app is not published. Before the first Windows version, each line below needs an answer written here, from a
 real computer unless it says otherwise.
 
-## Measured in the Store package (2027-01-01)
+## Measured in the Store package (2027-01-01 and 02)
 
 `scripts/windows/store/trial.ps1`, on GitHub's Windows Server 2025 (build 26100, not Windows 11), with the identity of
 Partner Center and a certificate made for the run:
@@ -18,6 +18,15 @@ Partner Center and a certificate made for the run:
 - Programs that the app starts have no package identity, but a file they newly create under AppData, or a key under
   HKCU, goes to the package's private copy: nothing outside sees it, and uninstalling removes it. Files under Documents
   are the real ones.
+- Claude Code 2.1.358 started by the app (the commands of the Plugins page: add and update a marketplace, install,
+  enable, disable, update and uninstall a plugin, without a login) writes under `.claude` in the person's folder: the real
+  one. The plugins are there outside the package and stay after the app is uninstalled. `git config --global` is real too.
+- **The limit:** npm started from inside the app installs global packages in the private copy of `%APPDATA%\npm` and keeps
+  its cache in the private copy of `%LOCALAPPDATA%\npm-cache`: a terminal does not see them, and uninstalling removes
+  them. The app starts no npm; a program that it starts could. Not measured: a logged-in Claude Code, its own update,
+  hooks, MCP servers that npx fetches.
+- Junctions: the app does not read or write through one that leaves the project (`test/unit/junctions.test.mjs`, also run
+  on that Windows). File by file it refuses a link as on the other systems.
 - Windows App Certification Kit: overall PASS; the optional test "Blocked executables" fails on Electron's own files
   (it concerns Windows in S mode).
 

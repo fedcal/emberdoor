@@ -284,4 +284,5 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - 2026-12-25 - Added the two switches and the file with Anthropic's answer. Not tried in a workflow run.
 - 2027-01-01 - Linux and Windows together: step 8 sends to the Store ahead and holds the publication.
 - 2027-01-01 - The Store package trial on GitHub's Windows; step 8 and what has to be true before Windows.
+- 2027-01-02 - Step 6: the sentence by way of installing; the Store trial measures junctions and what programs the app starts leave behind.
 - 2027-01-01 - Step 6 and the definition of done: line 27 of the first notes changes only after the first signed list is served.
