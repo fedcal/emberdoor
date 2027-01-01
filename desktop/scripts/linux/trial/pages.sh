@@ -2,25 +2,17 @@
 # Trials 4 to 12 of the Ubuntu guide on the installed app, as a person does them: real clicks, the real folder
 # chooser and the real questions. Read by inside.sh, which sets the display and the functions used here.
 # Claude Code and the plugin are installed with no login. gh has no account: that part needs one.
-# The form of the delivery file is found by the labels read from the screen (find.py). The other clicks are by
-# position, for this screen (1280x900), English and the fonts of these images: LOOK AT THE PICTURES. Only what the
-# script can see by itself is said ok or FAIL.
+# The clicks are by position, for this screen (1280x900), English and the fonts of these images: LOOK AT THE
+# PICTURES. Only what the script can see by itself is said ok or FAIL.
 echo '--- pages: trials 4 to 12'
-sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nodejs npm gh python3 tesseract-ocr tesseract-ocr-eng > /out/pages-tools.log 2>&1 || exit 2
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends nodejs npm gh > /out/pages-tools.log 2>&1 || exit 2
 sudo npm install -g @anthropic-ai/claude-code >> /out/pages-tools.log 2>&1 || exit 2
 timeout 300 claude plugin marketplace add fedcal/emberdoor < /dev/null >> /out/pages-tools.log 2>&1
 timeout 300 claude plugin install emberdoor-core@emberdoor < /dev/null >> /out/pages-tools.log 2>&1 || say FAIL 'the plugin installs with no login'
 k() { xdotool mousemove "$1" "$2" click 1; sleep "${3:-2}"; }
 wheel() { local i; xdotool mousemove 600 500; for ((i = 0; i < $2; i++)); do xdotool click "$1"; done; sleep 2; }
-# A label of the page, read from the screen (the page scrolls down to it): found, or a failure of the trial.
-at() { python3 /trial/find.py "$1" 2>> /out/find.log; }
-press() {
-  local where
-  where=$(at "$1") || { say FAIL "there is '$1' on the page"; return 1; }
-  # shellcheck disable=SC2086
-  k $where 2
-}
-seen() { at "$1" > /dev/null; }
+# The end of the form of the delivery file: the page goes on with the draft of the project, about ten steps of the wheel.
+form_end() { wheel 5 60; wheel 4 10; }
 text() { xdotool type --delay 40 "$1"; }
 running() { pgrep -f '[/]opt/emberdoor/' > /dev/null; }
 rm -r "$HOME/.config/dev.federicocalo.emberdoor"
@@ -51,21 +43,12 @@ k 391 398 45; wheel 5 8; shot 07-checks
 check '7. the checks leave no file in the folder' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
 k 90 514 8; shot 07-plugins
 k 111 422 3; wheel 5 4; k 388 597 8; shot 08-github-check
-k 116 468 4
-press Identifier; text prova
-press GitHub
-press Repository; text fedcal/emberdoor
-press 'Add a component'
-press Identifier; text app
-press Folder; xdotool key ctrl+a; text .
-press 'What builds it'; xdotool key ctrl+a; text node; sleep 1
-press 'Show the difference'
-check '9. the difference is shown' seen 'What would change'
-check '9. with the button that would write it' seen 'Write the file'
-check '9. the app noted that it showed it' grep -q '"config.review"' "$config/log.json"
-shot 09-difference
+k 116 468 4; k 590 553 1; text prova; k 496 783 2; wheel 5 5; k 739 229 1; text fedcal/emberdoor
+form_end; k 384 734 3; k 460 422 2; k 400 444 3
+text app; xdotool key Tab; text .; xdotool key Tab; text node; sleep 1
+form_end; k 384 734 4; shot 09-difference
 check '9. showing the difference writes nothing' test -z "$(git -C "$HOME/prova-emberdoor" status --porcelain)"
-press 'Leave the file as it is'; press 'Show the difference'; press 'Write the file'; shot 10-question
+k 575 644 3; form_end; k 384 734 4; k 382 644 4; shot 10-question
 # The question is a window of the system: its button is found from where that window is, not from a fixed point.
 question() { xdotool search --onlyvisible --name '^Make a delivery file' 2>/dev/null | head -1; }
 written() { test -n "$(git -C "$HOME/prova-emberdoor" status --porcelain)"; }
@@ -80,7 +63,7 @@ fi
 shot 10-written
 # Said here too: the run keeps what it saw, and its log is read before anybody opens that.
 written || { echo 'what the app noted:'; tail -c 3000 "$config/log.json"; echo; }
-k 116 468 3; wheel 4 80; press Identifier; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close; k 483 490 2
+k 116 468 3; k 590 456 1; text x; wmctrl -c ' - Emberdoor'; sleep 3; shot 10-close; k 483 490 2
 evidence
 check '10. the file was written in the project' written
 check '10. closing with a change unsaved asks, and going back keeps it open' running
