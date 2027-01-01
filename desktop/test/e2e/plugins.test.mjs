@@ -30,9 +30,9 @@ describe('the plugins of Claude Code', { skip: NO_STAND_IN }, () => {
   test('the commands are there to copy, and none of them is run', async () => {
     await s.page.locator('#plugin-commands-0').press('Enter');
     const text = await main();
-    for (const command of [`claude plugin marketplace update ${PRODUCT.marketplace}`, `claude plugin update ${CORE} --scope user`, `claude plugin disable ${CORE}`, `claude plugin uninstall ${CORE} --scope user`]) assert.ok(text.includes(command), command);
-    const chosen = await s.page.getByText(`claude plugin disable ${CORE}`).evaluate((e) => { getSelection().selectAllChildren(e); return String(getSelection()); });
-    assert.equal(chosen, `claude plugin disable ${CORE}`, 'it can be selected whole');
+    for (const command of [`claude plugin marketplace update ${PRODUCT.marketplace}`, `claude plugin update ${CORE} --scope user`, `claude plugin disable ${CORE} --scope user`, `claude plugin uninstall ${CORE} --scope user --keep-data`]) assert.ok(text.includes(command), command);
+    const chosen = await s.page.getByText(`claude plugin disable ${CORE} --scope user`).evaluate((e) => { getSelection().selectAllChildren(e); return String(getSelection()); });
+    assert.equal(chosen, `claude plugin disable ${CORE} --scope user`, 'it can be selected whole');
     assert.deepEqual([...new Set(await s.questions())], ['--version', 'plugin list --json']);
   });
 
