@@ -1,4 +1,4 @@
-/** The bar of a loading in the real app: one for each work, read with its sentence, and still when nothing may move. */
+/** What moves in the real app: the bar of a loading, one for each work and read with its sentence, and the change under the pointer. */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -28,6 +28,24 @@ test('the page that waits has the one bar, its sentence is heard, and it goes aw
     await s.page.locator('[data-plugin]').first().waitFor({ timeout: 30_000 });
     assert.deepEqual(await bars(), []);
   } finally { await writeFile(program, usual); }
+});
+
+test('the change is gradual under the pointer, and a new theme is there at once, never half done', { skip: NO_STAND_IN }, async () => {
+  await goTo(s.page, 'settings');
+  const seen = await s.page.evaluate(async () => {
+    const frame = () => new Promise(requestAnimationFrame);
+    const wait = (ms) => new Promise((go) => { setTimeout(go, ms); });
+    const button = document.querySelector('#theme-dark').closest('main').querySelector('[role=button]') ?? document.querySelector('nav [role=button], nav [role=link]');
+    const look = () => { const { backgroundColor, borderTopColor, boxShadow, transitionDuration } = getComputedStyle(button); return { now: [backgroundColor, borderTopColor, boxShadow].join(' '), transitionDuration }; };
+    const before = getComputedStyle(document.documentElement).getPropertyValue('--text');
+    document.querySelector('#theme-dark').click();
+    while (getComputedStyle(document.documentElement).getPropertyValue('--text') === before) await frame();
+    const first = look();
+    await wait(400);
+    return { first: first.now, last: look().now, lasts: first.transitionDuration };
+  });
+  assert.equal(seen.first, seen.last);
+  assert.match(seen.lasts, /^0\.2s/);
 });
 
 test('work started from a button has its bar in the strip that is always in sight, and stands still when asked', { skip: NO_STAND_IN }, async () => {

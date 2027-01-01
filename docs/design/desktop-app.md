@@ -256,7 +256,7 @@ The rules for lists, buttons, labels, errors and feedback are those of Emberdoor
 - **The pointer and the keyboard** look different. Under the pointer a control changes its fill and thickens its edge
   inwards, little by little (`MOTION.normal`), and more while it is held down: nothing beside it moves. The keyboard
   focus is a ring outside the control, with a space between. Each step is at least 1.15:1 from the one before, and
-  words keep 4.5:1. With less motion the change is at once. What cannot be used does not change, and has no hand.
+  words keep 4.5:1. With less motion, and when the theme changes, the change is at once. What cannot be used does not change, and has no hand.
 - **An icon in a button** is 18 beside letters of 15, 8 from the words, and keeps its size when they take more lines.
 - **Going back says what comes back**: "Put the draft back", not "Undo".
 - **The foot.** On the left what was read and when, and "Example data" when it is so. In the middle one running
