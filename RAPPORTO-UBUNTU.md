@@ -82,6 +82,25 @@ Da controllare: distanza tra icona e testo, spazio interno ai lati e sopra e sot
 dell'icona rispetto al testo. Va guardato in tutti i tipi di pulsante, anche mentre lavora o è disattivato, con il testo
 ingrandito, nella finestra stretta e nel tema scuro.
 
+### 6. I caricamenti devono avere una barra ben visibile
+
+Richiesta della persona: migliorare il caricamento dei plugin e, in generale, dare a **tutti** i caricamenti una barra
+grafica ben visibile.
+
+Com'è oggi, letto nel codice:
+
+- nella pagina Plugin c'è solo una riga di testo in tono attenuato, «Chiedo a Claude Code i suoi plugin…»
+  (`desktop/src/parts/plugins/screen.jsx`). La pagina del progetto fa lo stesso (`desktop/src/parts/project/screen.jsx`);
+- nei pulsanti c'è una rotellina da 12 (`Button` in `desktop/src/ui/controls.jsx`, valore `busy` in `desktop/src/ui/look.mjs`);
+- altre pagine usano già `PageState` con `kind="loading"`: i caricamenti non sono tutti uguali.
+
+Proposta: un solo componente con la barra, usato in tutta l'app, con una frase che dice che cosa sta succedendo.
+
+Da rispettare: `docs/design/desktop-app.md` ammette una percentuale solo quando i due numeri sono veri. Quando la durata non si
+conosce, come per i plugin, la barra deve muoversi senza indicare una percentuale. Deve anche essere annunciata dal lettore di
+schermo e avere una forma ferma per chi ha ridotto le animazioni. Lo stesso documento chiede che il caricamento disegni la
+forma di ciò che arriva: va deciso come unire le due cose.
+
 ### Cose più piccole
 
 - **Guida:** il file della prova sta solo nel ramo `prova/ubuntu`. Con un semplice `git pull` su `main` non si trova.
