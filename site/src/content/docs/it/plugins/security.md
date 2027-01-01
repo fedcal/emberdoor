@@ -236,7 +236,7 @@ Giudica ciò che un comando esegue, non ciò che nomina:
 
 Per un programma di test, ciò che il gate non riesce a leggere è rifiutato: un'opzione che non conosce, una variabile, bersagli presi da un file,
 uno script di `nmap` fuori dal suo breve elenco, e un'esecuzione dopo `sleep`, `at` o `watch`. Ogni
-esecuzione di `nuclei` chiede un permesso per `exploitation`, qualunque cosa selezioni: la sua documentazione, letta il 31 dicembre 2026
+esecuzione di `nuclei` chiede un permesso per `exploitation`, qualunque cosa selezioni, a meno che non aggiorni solo se stesso (`nuclei -update-templates`): la sua documentazione, letta il 31 dicembre 2026
 ([esecuzione](https://docs.projectdiscovery.io/opensource/nuclei/running), [FAQ](https://docs.projectdiscovery.io/opensource/nuclei/faq)), non definisce innocuo
 nessun tag, livello di gravità o cartella di modelli. Quindi un cliente che permette solo di guardare non può essere servito con `nuclei`: il
 documento firmato deve permettere `exploitation`, oppure guarda un altro programma.

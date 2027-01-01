@@ -79,9 +79,17 @@ function readInput(raw) {
 const record = ({ tools, auditFile }, { root, base }, input, runs, now, extra) => writeRuns({ tools, root, file: auditFile(base), source: 'test-authorization-gate' }, input,
   runs.map((run) => ({ shown: run.shown, target: run.targets.map(withoutQuery).join(' ') || null, run })), now, ({ run }) => ({ program: run.program, category: run.category, ...extra(run) }));
 
+/** The names in a command that is not read, with the budget of all other work. Where that runs out, those in the text as it stands. */
+function namesOf(command, programs) {
+  const stopped = {};
+  startBudget((past) => { stopped.past = past; });
+  try { return wholeNames(command, programs); } catch (e) { if (!stopped.past) throw e; } finally { stopBudget(); }
+  return wholeNames(command, programs, { asTyped: true });
+}
+
 /** What was not read whole: nothing when no listed program is in it as a word of its own, so that "hydrate" is no program. */
 function notRead(command, programs, why, short) {
-  const { names, hidden } = wholeNames(command, programs);
+  const { names, hidden } = namesOf(command, programs);
   if (!names.length && !hidden) return { runs: [] };
   const holds = names.length ? `it names ${names.slice(0, 5).join(', ')}, of the programs of an active test,` : 'it holds letters written as codes, which can spell a program of an active test,';
   return { tooLarge: `${holds} and ${why}`, unread: `not read: ${short}, ${command.length} characters; ${holds.replace(/,$/, '')}` };
@@ -89,7 +97,6 @@ function notRead(command, programs, why, short) {
 
 /** What the command starts, or `{ tooLarge, unread }`: the work is counted, so the answer does not depend on how fast the machine is. */
 function runsOf(command, input, programs, tools) {
-  if (command.length > MAX_COMMAND) return notRead(command, programs, `is longer than the ${MAX_COMMAND} characters this gate reads`, 'too long');
   const stopped = {};
   startBudget((past) => { stopped.past = past; });
   try {
@@ -106,7 +113,9 @@ async function main({ input, command, problem }) {
     process.stderr.write(`Emberdoor gate \`guard-test-authorization\` refuses every shell command: its list of programs, data/active-test-programs.json in the plugin emberdoor-core, ${e?.code === 'ENOENT' ? 'is missing' : 'cannot be used'}. This is a damaged installation, not a missing permission.\nWhat to do: update or reinstall the plugin emberdoor-core with /plugin, then start a new session.\n`);
     return 2;
   }
-  if (!problem && !mayStart(command, programs)) return 0;
+  // The length comes first: also the cheap look reads every character several times.
+  const long = !problem && command.length > MAX_COMMAND ? notRead(command, programs, `is longer than the ${MAX_COMMAND} characters this gate reads`, 'too long') : null;
+  if (!problem && (long ? long.runs : !mayStart(command, programs))) return 0;
   // Most commands end above: the readers of the kernel are loaded only for the others.
   const [{ gateTools: tools, readGateRegister }, { decideRun }, { auditFile, readSwitch }, { governing, outsideLink }] = await Promise.all([
     import('../lib/test-authorization.mjs'), import('../lib/test-authorization/authorization-decision.mjs'), import('../lib/test-authorization/gate-switch.mjs'), import('../lib/test-authorization/governing.mjs'),
@@ -116,7 +125,7 @@ async function main({ input, command, problem }) {
   const { chain, root, folders, problem: twice } = governing(cwd, tools);
   const gate = readSwitch(folders);
   if (problem && !gate.disabled) return chain.length ? refuse(`${problem}, and a gate that cannot see what it judges does not let it through`) : 0;
-  const { runs, tooLarge, unread } = problem ? { unread: `not read: ${problem}` } : runsOf(command, input, programs, tools);
+  const { runs, tooLarge, unread } = problem ? { unread: `not read: ${problem}` } : long ?? runsOf(command, input, programs, tools);
   if (runs?.length === 0) return 0;
 
   const now = new Date();

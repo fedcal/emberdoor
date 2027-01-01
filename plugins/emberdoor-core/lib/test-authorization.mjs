@@ -26,7 +26,7 @@ import { withoutComments, withoutPwshComments } from './shell-comments.mjs';
 import { normalisePwsh } from './shell-pwsh.mjs';
 import { shownCommand, withoutSecrets } from './shown-command.mjs';
 import { stateBase, stateBases } from './state-folders.mjs';
-import { quoteReadings, tokenize } from './switchboard-write.mjs';
+import { expandBraces, quoteReadings, tokenize } from './switchboard-write.mjs';
 import { UNCLEAR } from './test-authorization/authorisation.mjs';
 import { findRuns } from './test-authorization/command-runs.mjs';
 import { judgePlanned } from './test-authorization/planned-test.mjs';
@@ -62,7 +62,7 @@ function contractErrors(id, data) {
 export const gateTools = Object.freeze({
   contractErrors,
   cidrContains, cidrOverlaps, parseCidr, instant, normal, show, rowsFile, safeAppend, safeMkdir, stateBase, stateBases, shownCommand, withoutSecrets,
-  tokenize, quoteReadings, nestedCommands, commandRulesText, withoutComments, withoutPwshComments, normalisePwsh, readRegister: readGateRegister,
+  tokenize, quoteReadings, expandBraces, nestedCommands, commandRulesText, withoutComments, withoutPwshComments, normalisePwsh, readRegister: readGateRegister,
 });
 
 export const gateStatus = (cwd, now) => statusWith(cwd, gateTools, now);

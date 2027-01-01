@@ -1106,6 +1106,14 @@
             "checkedOn": "2026-12-31"
           },
           "reads": "option",
+          "itself": [
+            "-update-templates",
+            "--update-templates",
+            "-ut",
+            "-update",
+            "--update",
+            "-up"
+          ],
           "dashes": "either",
           "to": [
             "-u",

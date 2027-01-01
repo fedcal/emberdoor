@@ -1,7 +1,8 @@
 /**
  * The programs of data/active-test-programs.json, and what makes that file unusable.
  *
- *   loadPrograms(doc)       Map: a name in small letters -> { name, category, reads, dashes, scripts, takes, alone, glued, secret, to, from, skip, ordinary }
+ *   loadPrograms(doc)       Map: a name in small letters -> { name, category, reads, dashes, scripts, takes, alone, glued, secret, to, from, skip, itself, ordinary };
+ *                           `itself`: options that, given alone, only look after the program, as an update of its own files
  *   programProblems(doc)    every reason the file cannot be used, as sentences; empty when there is none
  *   plainName(word)         the name a shell would look for: no folder, no .exe, .cmd, .bat or .ps1, small letters
  *
@@ -44,7 +45,7 @@ export function programProblems(doc) {
       if (p.reads === 'option' && !p.to?.length) out.push(`${p.names[0]}: "option" needs the options of "to"`);
       if (p.another && !(p.another.first?.length && p.another.unless?.length)) out.push(`${p.names[0]}: "another" needs its first words and the options that rule it out`);
       const options = LISTS.flatMap((k) => p[k] ?? []);
-      for (const o of [...options, ...(p.glued ?? []), ...(p.secret ?? []), ...(p.scripts ? [p.scripts.option] : [])]) if (!/^-{1,2}[A-Za-z0-9][\w-]*$/.test(o)) out.push(`${p.names[0]}: ${JSON.stringify(o)} is not an option`);
+      for (const o of [...options, ...(p.itself ?? []), ...(p.glued ?? []), ...(p.secret ?? []), ...(p.scripts ? [p.scripts.option] : [])]) if (!/^-{1,2}[A-Za-z0-9][\w-]*$/.test(o)) out.push(`${p.names[0]}: ${JSON.stringify(o)} is not an option`);
       if (new Set(options).size !== options.length) out.push(`${p.names[0]}: one option stands in two lists`);
     }
   }
@@ -55,6 +56,6 @@ export function programProblems(doc) {
 export function loadPrograms(doc = readFile()) {
   const problems = programProblems(doc);
   if (problems.length) throw new Error(`the list of programs cannot be used: ${problems[0]}`);
-  const none = { dashes: 'exact', scripts: null, another: null, takes: [], alone: [], glued: [], secret: [], to: [], from: [], skip: [] };
+  const none = { dashes: 'exact', scripts: null, another: null, takes: [], alone: [], glued: [], secret: [], to: [], from: [], skip: [], itself: [] };
   return new Map(Object.entries(doc.categories).flatMap(([category, { programs }]) => programs.flatMap(({ names, ...spec }) => names.map((name) => [name, { ...none, ...spec, name, category, ordinary: (doc.ordinary ?? []).includes(name) }]))));
 }

@@ -230,7 +230,7 @@ It judges what a command runs, not what it mentions:
 
 For a testing program, what the gate cannot read is refused: an option it does not know, a variable, targets from a file, an `nmap` script that
 is not on its short list, and a run after `sleep`, `at` or `watch`. Every run of
-`nuclei` needs a permission for `exploitation`, whatever it selects: its documentation, read on 31 December 2026
+`nuclei` needs a permission for `exploitation`, whatever it selects, unless it only updates itself (`nuclei -update-templates`): its documentation, read on 31 December 2026
 ([running](https://docs.projectdiscovery.io/opensource/nuclei/running), [FAQ](https://docs.projectdiscovery.io/opensource/nuclei/faq)), calls no tag, severity
 or folder of templates harmless. So a client who allows only a look cannot be served with `nuclei`: the signed document has to allow
 `exploitation`, or another program does the look.

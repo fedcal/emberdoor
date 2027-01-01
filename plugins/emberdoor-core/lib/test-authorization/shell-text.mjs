@@ -2,7 +2,7 @@
  * A command of a POSIX shell made ready for command-runs.mjs: what is a text for a program is set apart from what is a command.
  *
  *   prepare(command, isListed)     { text, texts }: comments are gone; a heredoc is a here-string `<<< \ue200N` whose text is texts[N] =
- *                                { body, quoted }; `( … )` is `{ …; }`; the values of an array, and arithmetic, are left out
+ *                                { body, quoted }, added to the `texts` it is given; `( … )` is `{ …; }`; the values of an array, and arithmetic, are left out
  *   literals(command)              Map: each variable that the command gives a value once, in full, and changes nowhere else
  *   writtenFiles(command)          the names of the files the command writes with a redirection or with tee
  *   substitutions(body)            the commands in `$( … )` and backticks of a heredoc the shell expands
@@ -89,9 +89,9 @@ function openCases(frame, out) {
   return frame.cases > 0;
 }
 
-export function prepare(command, isListed) {
+export function prepare(command, isListed, texts = []) {
   step(command.length);
-  const texts = [];
+  const lost = { text: command, texts: [], lost: true };
   const out = [];
   const push = (s) => { out.push(s); };
   const cases = /\bcase\b/.test(command);
@@ -135,7 +135,7 @@ export function prepare(command, isListed) {
       for (const doc of waiting) {
         const lines = [];
         for (;;) {
-          if (from >= command.length) return { text: command, texts: [] };
+          if (from >= command.length) return lost;
           const end = command.indexOf('\n', from);
           const line = command.slice(from, end < 0 ? command.length : end);
           from = end < 0 ? command.length : end + 1;
@@ -171,7 +171,7 @@ export function prepare(command, isListed) {
     }
     push(ch);
   }
-  if (waiting.length || stack.length > 1 || stack[0].quote) return { text: command, texts: [] };
+  if (waiting.length || stack.length > 1 || stack[0].quote) return lost;
   return { text: out.join(''), texts };
 }
 
