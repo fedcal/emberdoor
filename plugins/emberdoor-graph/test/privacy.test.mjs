@@ -27,7 +27,7 @@ const flag = ['--permission', '--experimental-permission'].find((f) => process.a
 
 test('every command runs where Node refuses a write outside the project', { skip: flag ? false : 'this Node has no permission model' }, () => {
   const root = project({ 'a.mjs': '', 'b.mjs': "import './a.mjs';\n" });
-  const run = (...args) => spawnSync(process.execPath, [flag, '--allow-fs-read=*', `--allow-fs-write=${root}${path.sep}*`, '--allow-child-process', ...args], { encoding: 'utf8', cwd: root });
+  const run = (...args) => spawnSync(process.execPath, [flag, '--allow-fs-read=*', `--allow-fs-write=${root}${path.sep}*`, `--allow-fs-write=${fs.realpathSync.native(root)}${path.sep}*`, '--allow-child-process', ...args], { encoding: 'utf8', cwd: root });
   const outside = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'outside-')), 'x');
   assert.notEqual(run('-e', `require('fs').writeFileSync(${JSON.stringify(outside)}, 'x')`).status, 0, 'the refusal works');
   for (const args of [['build'], ['build', '--full'], ['build', '--check'], ['status'], ['importers', 'a.mjs'], ['impact', 'a.mjs'], ['stats', '--live']]) {

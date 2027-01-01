@@ -78,9 +78,12 @@ describe('market watch', () => {
 
   test('a page is read up to a limit: a longer one, or one that never ends, is not retrieved', async (t) => {
     let sent = 0;
+    let cancelled;
+    const closed = new Promise((ok) => { cancelled = ok; });
     const server = http.createServer((req, res) => {
       if (req.url === '/short') return res.end('# Città\n');
       if (req.url === '/announced') { res.setHeader('content-length', 5000); return res.end('x'.repeat(5000)); }
+      res.on('close', cancelled);
       const more = () => { while (!res.destroyed) { sent += 1000; if (!res.write('x'.repeat(1000))) { res.once('drain', more); return; } } };
       return more();
     });
@@ -90,6 +93,9 @@ describe('market watch', () => {
     assert.equal(await readPage(at('/short'), { maxBytes: 4000 }), '# Città\n');
     await assert.rejects(readPage(at('/announced'), { maxBytes: 4000 }), /over 4000 bytes/);
     await assert.rejects(readPage(at('/endless'), { maxBytes: 4000 }), /over 4000 bytes/);
+    // The other end learns of the cancel when the system tells it, which takes longer on some. Without one it
+    // never closes, and the test ends at its limit.
+    await closed;
     const stopped = sent;
     await new Promise((ok) => { setTimeout(ok, 50); });
     assert.equal(sent, stopped, 'the reading was cancelled');

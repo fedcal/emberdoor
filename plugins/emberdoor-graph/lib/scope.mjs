@@ -139,12 +139,14 @@ function ignoredByGit(root, seconds) {
   let out;
   let top;
   try {
-    top = fs.realpathSync(git(['rev-parse', '--show-toplevel']).replace(/\r?\n$/, ''));
+    // native: on Windows it writes out a short name such as RUNNER~1, which git may give in the long form.
+    top = fs.realpathSync.native(git(['rev-parse', '--show-toplevel']).replace(/\r?\n$/, ''));
     out = others('--ignored', '--directory');
   } catch {
     throw new CouldNotMeasure('this is a git repository and git could not list the ignored files, so the scope is unknown');
   }
-  if (root !== top && !root.startsWith(top.endsWith(path.sep) ? top : top + path.sep)) {
+  const here = fs.realpathSync.native(root);
+  if (here !== top && !here.startsWith(top.endsWith(path.sep) ? top : top + path.sep)) {
     throw new CouldNotMeasure('the git settings of this checkout point at another work tree, so its ignore rules cannot be asked');
   }
   return { rules: 'git', ignored: new Set(out.map((p) => nameKey(p.replace(/\/$/, '')))) };

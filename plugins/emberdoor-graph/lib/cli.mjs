@@ -98,9 +98,13 @@ function names(root, args) {
   return list.map((l) => asPath(root, l));
 }
 
-/** An agent may paste this line into a shell, and a folder can be called `$(…)`. */
+/**
+ * An agent may paste this line into a shell, and a folder can be called `$(…)`. On Windows a path is written with
+ * "/", which every shell and program there takes: its backslashes would put it in single quotes, which cmd reads
+ * as part of the name.
+ */
 // eslint-disable-next-line no-control-regex
-const quoted = (s) => (/^[^"$`\\!\u0000-\u001f]*$/.test(s) ? `"${s}"` : `'${clean(s).replace(/'/g, "'\\''")}'`);
+const quoted = (s, t = path.sep === '\\' ? s.replaceAll('\\', '/') : s) => (/^[^"$`\\!\u0000-\u001f]*$/.test(t) ? `"${t}"` : `'${clean(t).replace(/'/g, "'\\''")}'`);
 const buildHint = (root, full = false) => `build it with: node ${quoted(SCRIPT)} build${full ? ' --full' : ''} --root ${quoted(root)}`;
 
 const skippedLine = (skipped, ignored) => `left out: ${[{ reason: 'ignored by git', count: ignored }, ...skipped].filter((s) => s.count > 0).map((s) => `${s.reason} ${s.count}`).join(', ') || 'nothing'}`;

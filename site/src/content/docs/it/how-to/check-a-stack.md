@@ -1,6 +1,6 @@
 ---
 title: Controllare un progetto con il suo pacchetto di stack
-description: Esegui il pacchetto di stack di un progetto con gli strumenti che ha già, sappi quale codice esegue, e leggi che cosa è stato trovato e che cosa non si è potuto misurare.
+description: Esegui il pacchetto di stack di un progetto con i suoi strumenti, sappi quale codice esegue, leggi che cosa è stato trovato e cosa non si è potuto misurare.
 sidebar:
   order: 5
 last_reviewed: "2026-12-31"

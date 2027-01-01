@@ -147,8 +147,9 @@ describe('a choice that is hard to undo is guarded', () => {
     assert.match(run('prove-rule.mjs', ['check', 'adr.md'], root).out, /another command/);
   });
   test('what the command printed never reaches the proof', () => {
-    const root = project("node check.mjs || (echo TOKEN=canary-value-123456; exit 1)");
-    const r = prove(root, 'node check.mjs || (echo TOKEN=canary-value-123456; exit 1)');
+    // Written so that cmd and sh read it alike.
+    const command = `node check.mjs || node -e "console.log('TOKEN=canary-value-123456'); process.exit(1)"`;
+    const r = prove(project(command), command);
     assert.equal(r.code, 0, r.out);
     assert.doesNotMatch(r.out, /canary|TOKEN/);
   });

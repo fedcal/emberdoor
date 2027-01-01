@@ -29,8 +29,9 @@ const TIMEOUT_MS = 30_000;
 class NotPlayed extends Error {}
 
 function git(cwd, ...args) {
-  // Nothing of the person's own git settings, hooks or signing takes part.
-  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/.test(k))), GIT_CONFIG_GLOBAL: os.devNull, GIT_CONFIG_NOSYSTEM: '1' };
+  // Nothing of the person's own git settings, hooks or signing takes part. The global file is an empty one beside
+  // the repository (setUp writes it) and not the null device, which git on Windows cannot read.
+  const env = { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/.test(k))), GIT_CONFIG_GLOBAL: path.join(path.dirname(cwd), 'gitconfig'), GIT_CONFIG_NOSYSTEM: '1' };
   const r = spawnSync('git', ['-c', 'user.name=demo', '-c', 'user.email=demo@example.invalid', ...args], { cwd, env, encoding: 'utf8', timeout: TIMEOUT_MS });
   if (r.error || r.status !== 0) throw new NotPlayed(`git ${args[0]} did not run: ${r.error?.code ?? r.stderr.trim().split('\n')[0]}`);
   return r.stdout.trim();
@@ -53,6 +54,7 @@ function setUp(dir) {
   const project = path.join(dir, 'project');
   fs.mkdirSync(remote);
   fs.mkdirSync(project);
+  fs.writeFileSync(path.join(dir, 'gitconfig'), '');
   git(remote, 'init', '-q', '--bare', '-b', 'main');
   git(project, 'init', '-q', '-b', 'main');
   fs.writeFileSync(path.join(project, 'CLAUDE.md'), 'Never force-push to a shared branch.\n');

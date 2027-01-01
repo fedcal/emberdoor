@@ -29,6 +29,9 @@ import { visit } from '../../check-rendered-page/scripts/page.mjs';
 import { flat } from '../../../lib/printable.mjs';
 
 const ROUNDS = 3;
+// A machine that reduces transparency, or asks for more contrast, turns the blur off, and then there is nothing to
+// measure. The cost is that of the visitor who sees the blur, so the page is told that nothing of that is asked.
+const SEES_THE_BLUR = [{ name: 'prefers-reduced-transparency', value: 'no-preference' }, { name: 'prefers-contrast', value: 'no-preference' }, { name: 'forced-colors', value: 'none' }];
 
 /** Runs in the page: surfaces that blur what is behind them, their area in the window and how deep they nest. */
 export function findBlurs() {
@@ -152,7 +155,7 @@ async function measurePage(o, found) {
 }
 
 async function measureIn(browser, spec, o, stage) {
-  return visit(browser.client, spec, { width: o.width, height: o.width < 1100 ? 844 : 900, mobile: o.width < 1100 }, {}, async ({ send, evaluate }) => {
+  return visit(browser.client, spec, { width: o.width, height: o.width < 1100 ? 844 : 900, mobile: o.width < 1100 }, { media: SEES_THE_BLUR }, async ({ send, evaluate }) => {
     stage.now = 'counting the surfaces';
     const surfaces = await evaluate(findBlurs, {});
     if (!surfaces.count || surfaces.scrolls <= 0) return { surfaces };
