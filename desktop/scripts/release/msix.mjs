@@ -66,7 +66,7 @@ export function appxManifest({ version, env }) {
   </Resources>
   <Applications>
     <Application Id="App" Executable="${IDENTITY_OF_APP.name}.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="${IDENTITY_OF_APP.name}" Description="Open a project, run its checks and fill in its delivery file"
+      <uap:VisualElements DisplayName="${IDENTITY_OF_APP.name}" Description="Desktop app to open a project, run its checks and fill in its delivery file."
         BackgroundColor="transparent" Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png" />
     </Application>
   </Applications>
