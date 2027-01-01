@@ -82,7 +82,22 @@ Da controllare: distanza tra icona e testo, spazio interno ai lati e sopra e sot
 dell'icona rispetto al testo. Va guardato in tutti i tipi di pulsante, anche mentre lavora o è disattivato, con il testo
 ingrandito, nella finestra stretta e nel tema scuro.
 
-### 6. I caricamenti devono avere una barra ben visibile
+### 6. I pulsanti devono reagire meglio al passaggio del mouse
+
+Richiesta della persona: «migliorare l'hover del mouse sui vari pulsanti». Non ha indicato un pulsante preciso.
+
+Com'è oggi, letto nel codice: al passaggio del mouse cambiano solo il colore di fondo e, nei pulsanti principali e secondari,
+quello del bordo (stili `...Over` in `desktop/src/ui/theme-styles.mjs`, usati da `Button` e `Link` in
+`desktop/src/ui/controls.jsx`). Negli stili dei pulsanti non c'è un passaggio graduale né un cursore dichiarato.
+
+**I pulsanti di pericolo non reagiscono affatto:** `Button` cerca gli stili `dangerOver` e `dangerDown`, che non esistono. Né il
+passaggio del mouse né la pressione cambiano il loro aspetto.
+
+Da controllare: che il cambiamento si veda bene in ogni tipo di pulsante, nei collegamenti, nel menu e in fondo alla finestra,
+con il tema chiaro e scuro; che sia graduale, ma fermo per chi ha ridotto le animazioni; che un pulsante disattivato non
+sembri premibile; che il segno della tastiera resti distinto da quello del mouse.
+
+### 7. I caricamenti devono avere una barra ben visibile
 
 Richiesta della persona: migliorare il caricamento dei plugin e, in generale, dare a **tutti** i caricamenti una barra
 grafica ben visibile.
