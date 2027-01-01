@@ -123,6 +123,28 @@ describe('M82 parity: a shell write is judged as a Write to the same path', () =
     assert.equal((await shell(dir, "echo 'on: push' > ci.yml")).decision, 'none');
   });
 
+  test('a protected path under $PWD is asked about when the command may still be in the project folder', async () => {
+    const dir = root();
+    fs.mkdirSync(path.join(dir, 'docs'), { recursive: true });
+    const file = '"$PWD/.github/workflows/ci.yml"';
+    const asks = [`cp ci.yml ${file}`, `cd reports; cp ci.yml ${file}`, `cd reports || echo 'on: push' > ${file}`, `pushd docs; npm test; popd; cp ci.yml ${file}`, `cd docs | cat; cp ci.yml ${file}`,
+      `if [ -d reports ]; then cd reports; fi; cp ci.yml ${file}`, `cd docs; bash -c 'cd ..; cp ci.yml ${file}'`, `cd docs & cp ci.yml ${file}`];
+    for (const command of asks) {
+      const said = await shell(dir, command);
+      assert.deepEqual([said.decision, said.rule], ['ask', 'protected-path'], command);
+    }
+    const inPowerShell = await shell(dir, `cd reports; Set-Content ${file} 'on: push'`, { shell: 'powershell' });
+    assert.deepEqual([inPowerShell.decision, inPowerShell.rule], ['ask', 'protected-path']);
+    for (const command of ['cd docs; cp a.md "$PWD/b.md"', 'pushd docs; npm test; popd; cp a.md "$PWD/b.md"', `cat ${file}`]) assert.equal((await shell(dir, command)).decision, 'none', command);
+  });
+
+  test('the folder that $PWD was filled in with counts too, for a session that starts below the project', async () => {
+    const dir = root();
+    const cwd = path.join(dir, '.github');
+    const said = await shell(dir, "echo 'on: push' > \"$PWD/workflows/ci.yml\"", { cwd });
+    assert.deepEqual([said.decision, said.rule], ['ask', 'protected-path']);
+  });
+
   test('a planted nested .emberdoor/ does not move the protected paths of the outer project', async () => {
     const dir = root();
     fs.mkdirSync(path.join(dir, 'sub', '.emberdoor'), { recursive: true });
