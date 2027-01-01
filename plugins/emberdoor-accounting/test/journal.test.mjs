@@ -107,7 +107,7 @@ test('exit 1: a day in no period, and periods that share a day', () => {
   assert.deepEqual(check(two).rules, ['periods-overlap']);
 });
 
-test('exit 2: no journal, no currency, no decimals, an unknown option; 2 wins over 1', () => {
+test('exit 2: no journal, no currency, no decimals, an unknown option; 1 wins over 2', () => {
   const none = month();
   none.remove('journal.csv');
   assert.equal(check(none).exit, 2);
@@ -115,7 +115,7 @@ test('exit 2: no journal, no currency, no decimals, an unknown option; 2 wins ov
   money.edit('journal.csv', '5000,120.5,,', '5999,120.5,,');
   money.config({});
   const r = check(money);
-  assert.equal(r.exit, 2);
+  assert.equal(r.exit, 1);
   assert.match(r.report.unmeasured.join(), /Which currency.*How many decimals/);
   assert.ok(r.rules.length, 'the findings are still printed');
   assert.equal(check(month(), '--no-such-option').exit, 2);

@@ -2,7 +2,41 @@
   "_comment": "The .emberdoor/config.json keys this plugin reads. No value has a default: without it the check answers 2.",
   "namespace": "sales",
   "keys": {
-    "promotions": { "type": "object", "readBy": ["scripts/check-price-floor.mjs"], "description": "{ \"priceFloor\": { \"percentOfPrice\": 70 } }: the lowest share of the list price a customer may reach. A floor written on a price-book row wins over it. When two percentages stack, \"percentCombination\" says what the shop does: \"added\" or \"one-after-another\"." },
-    "catalogue": { "type": "object", "readBy": ["scripts/check-catalogue.mjs"], "description": "{ \"requiredAttributes\": [...], \"availability\": [...] }: the columns every product needs and the availability values you allow." }
+    "promotions": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-price-floor.mjs"
+      ],
+      "description": "{ \"priceFloor\": { \"percentOfPrice\": 70 } }: the lowest share of the list price a customer may reach. A floor written on a price-book row wins over it. When two percentages stack, \"percentCombination\" says what the shop does: \"added\" or \"one-after-another\"."
+    },
+    "catalogue": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-catalogue.mjs"
+      ],
+      "description": "{ \"requiredAttributes\": [...], \"availability\": [...] }: the columns every product needs and the availability values you allow."
+    },
+    "pipeline": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-pipeline.mjs",
+        "scripts/won-to-intent.mjs"
+      ],
+      "description": "{ \"stages\": [...], \"open\": [...], \"won\": \"won\", \"maxDaysInStage\": { \"<stage>\": 30 } }."
+    },
+    "forecast": {
+      "type": "object",
+      "readBy": [
+        "scripts/forecast.mjs"
+      ],
+      "description": "{ \"categories\", \"stageToCategory\", \"wonCategory\", \"minClosedPeriods\", \"window\", \"metrics\" }: the ids of the metric registry for mrr, new, expansion, contraction and churned."
+    },
+    "answers": {
+      "type": "object",
+      "readBy": [
+        "scripts/answers-lint.mjs"
+      ],
+      "description": "{ \"maxEvidenceAgeDays\": 180 }: how old the evidence behind a questionnaire answer may be."
+    }
   }
 }

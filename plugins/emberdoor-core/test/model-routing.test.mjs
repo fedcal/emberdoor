@@ -220,7 +220,7 @@ describe('session-start override line', () => {
 describe('agent-classes.json independentClass', () => {
   const names = Object.keys(classesFile.agents);
   test('every agent carries an independentClass that is a defined class', () => {
-    assert.equal(names.length, 105);
+    assert.equal(names.length, 121);
     for (const n of names) {
       const e = classesFile.agents[n];
       assert.ok(classesFile.classes[e.independentClass], `${n}: independentClass ${e.independentClass}`);
@@ -239,6 +239,6 @@ describe('agent-classes.json independentClass', () => {
   test('the audit does not change its verdict because of it', () => {
     const r = spawnSync(process.execPath, [CLI, 'models', 'audit'], { encoding: 'utf8', env: { ...process.env, EMBERDOOR_PROJECT_DIR: path.join(HERE, '..', '..', '..') }, stdio: ['ignore', 'pipe', 'pipe'] });
     assert.equal(r.status, 0, r.stdout);
-    assert.match(r.stdout, /independentClass \(blind second opinion, not a gate\): 18 of 105/);
+    assert.match(r.stdout, /independentClass \(blind second opinion, not a gate\): 18 of 121/);
   });
 });

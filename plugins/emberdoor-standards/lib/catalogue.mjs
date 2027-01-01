@@ -1,16 +1,8 @@
 /** Reads a standards list and says what is wrong with it. A person may keep and edit an own copy. */
 import { textOf } from './files.mjs';
+import { isDay, isObject, isText } from './plain-values.mjs';
 
 const STATUS = ['current', 'newer-exists', 'withdrawn'];
-const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
-const isText = (v) => typeof v === 'string' && v.trim() !== '';
-
-/** A day the calendar has, as YYYY-MM-DD. Days in this form can be compared as text. */
-export function isDay(v) {
-  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v)) return false;
-  const time = Date.parse(`${v}T00:00:00Z`);
-  return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === v;
-}
 
 function wrongIn(row, ids) {
   if (!isObject(row)) return ['is not an object'];

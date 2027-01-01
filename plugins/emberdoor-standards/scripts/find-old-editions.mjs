@@ -11,24 +11,24 @@
 // Whatever stands beside it, a withdrawn edition that is cited is a finding. Only a person excuses one, in the
 // project's .emberdoor/overrides.json (lib/exceptions.mjs); the last line counts what was excused.
 // Exit 0 every file asked for was read, or is an image that was allowed, and no withdrawn edition is cited, or
-// each one is excused; 1 at least one is not; 2 something could not be measured. 2 wins over 1, and an error
+// each one is excused; 1 at least one is not; 2 something could not be measured. 1 wins over 2, and an error
 // nobody expected is 2.
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { isDay, readCatalogue } from '../lib/catalogue.mjs';
+import { readCatalogue } from '../lib/catalogue.mjs';
 import { citationsIn, searchable } from '../lib/citations.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { readExceptions } from '../lib/exceptions.mjs';
 import { listFiles, realPathOf, textOf } from '../lib/files.mjs';
 import { namedAsImage } from '../lib/images.mjs';
+import { isDay, today } from '../lib/plain-values.mjs';
 import { clean } from '../lib/printable.mjs';
 
 const SHIPPED = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'standards.json');
 const BOUNDARY = 'Boundary: this finds the spellings the catalogue lists, on one line or across a line break. It does not see an edition cited without its year, a standard the catalogue does not hold, text packed inside another format, or whether a text agrees with what it cites.';
 const SHOWN = 40;
 const CAN_ALLOW = ['images'];
-const today = () => new Date().toISOString().slice(0, 10);
 const real = (p) => { try { return fs.realpathSync.native(p); } catch { return path.resolve(p); } };
 
 export function parseArgs(argv) {
@@ -79,7 +79,8 @@ function measure(args) {
   const old = cited.filter((c) => c.status === 'withdrawn');
   const findings = old.filter((c) => !exceptions.byId.has(c.id));
   return {
-    code: unmeasured.length ? 2 : findings.length ? 1 : 0,
+    // A wrong call answers nothing, and an exception nobody could read may excuse what was found.
+    code: findings.length && !args.problems.length && !exceptions.problems.length ? 1 : unmeasured.length ? 2 : 0,
     on: args.on,
     aboutToday: args.on === now,
     read: seen.read,

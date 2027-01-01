@@ -40,6 +40,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { MERGE_PROGRAMS, namedByProject, runGit } from '../lib/safe-git.mjs';
+import { visibleLine } from '../lib/printable.mjs';
 
 const NEEDS = { fixed: ['testName'], held: ['evidence'], rejected: ['evidence'], parked: ['ruling', 'decidedBy'], deferred: ['reason'] };
 const SEVERITIES = ['critical', 'high', 'medium', 'low', 'info'];
@@ -51,7 +52,7 @@ const isSha = (v) => typeof v === 'string' && SHA.test(v);
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
 
 const unknown = (message) => {
-  process.stderr.write(`review-status: could not tell: ${message}\n`);
+  process.stderr.write(`review-status: could not tell: ${visibleLine(message)}\n`);
   process.exit(2);
 };
 
@@ -305,5 +306,5 @@ const lines = [
   ...[...closed].filter(([, d]) => d.status !== 'fixed').map(([id, d]) => `${d.status} ${id}: ${d.ruling ?? d.evidence ?? d.reason ?? ''}`),
   `${findings.size} finding(s), ${problems.length ? `NOT CLOSED (${problems.length})` : 'closed'}`,
 ];
-process.stdout.write(`${lines.join('\n')}\n`);
+process.stdout.write(`${lines.map((l) => visibleLine(l)).join('\n')}\n`);
 process.exit(problems.length ? 1 : 0);

@@ -1,0 +1,69 @@
+{
+  "format": "register.1",
+  "id": "materiality-topics",
+  "title": "Environmental and social topics",
+  "purpose": "Which topics matter for this project, to whom, and what shows it?",
+  "boundary": "A clean check says each topic has a reason, somebody affected and something to show. It does not say that a topic is missing, and it does not say that you follow a framework.",
+  "requirements": [
+    "REQ-CONS-STRAT-035"
+  ],
+  "fields": {
+    "topic": {
+      "type": "text",
+      "about": "The topic.",
+      "required": true
+    },
+    "why": {
+      "type": "text",
+      "about": "Why it applies to this project.",
+      "required": true
+    },
+    "affected": {
+      "type": "text",
+      "about": "Who is affected, and how.",
+      "required": true
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "What shows it.",
+      "required": true
+    },
+    "rank": {
+      "type": "number",
+      "about": "Your order, 1 first. A person decides it.",
+      "required": true,
+      "min": 1,
+      "whole": true
+    },
+    "rankedBy": {
+      "type": "person",
+      "about": "Who decided the order.",
+      "required": true
+    },
+    "framework": {
+      "type": "text",
+      "about": "The framework you work from, with its edition, when there is one. Only a pointer: no text of it is here."
+    }
+  },
+  "rules": [
+    {
+      "id": "same-rank",
+      "kind": "unique",
+      "fields": [
+        "rank"
+      ],
+      "why": "Two topics cannot both be first."
+    }
+  ],
+  "example": [
+    {
+      "id": "energy",
+      "topic": "Electricity for hosting",
+      "why": "The service runs all day",
+      "affected": "Everybody, through emissions",
+      "evidence": "https://example.org/bills",
+      "rank": 1,
+      "rankedBy": "Ada Example"
+    }
+  ]
+}

@@ -90,7 +90,7 @@ them can deny a call or ask before it runs:
 The other twelve scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,
 `validate-contract.mjs` (reports contract errors back to the agent), `track-read.mjs`,
 `lateral-inject.mjs`, `precompact-persist.mjs`, `session-end.mjs`, `model-switch.mjs`,
-`permission-denied.mjs` and `receipt-relay.mjs` in emberdoor-core, `action-ledger.mjs` in
+`permission-outcome.mjs` and `receipt-relay.mjs` in emberdoor-core, `action-ledger.mjs` in
 emberdoor-business and `record.mjs` in emberdoor-office. Per-gate behaviour is on the site under
 [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/).
 

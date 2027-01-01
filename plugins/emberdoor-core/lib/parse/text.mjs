@@ -71,3 +71,10 @@ export function readLines(input, options) {
   const text = normalizeNewlines(decoded.value);
   return ok(text === '' ? [] : text.replace(/\n$/, '').split('\n'), { encoding: decoded.encoding });
 }
+
+/** The line of an offset, counted from 1. */
+export function lineAt(text, index) {
+  let n = 1;
+  for (let i = 0; i < index; i += 1) if (text[i] === '\n') n += 1;
+  return n;
+}

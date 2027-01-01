@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-office",
   "displayName": "Emberdoor Office",
-  "version": "0.3.10",
+  "version": "0.4.1",
   "description": "Shows which agents are working, on what tool and who waits. It only looks: it records names and times, never text.",
   "author": { "name": "Federico Calò", "url": "https://federicocalo.dev" },
   "homepage": "https://emberdoor.federicocalo.dev",
@@ -10,6 +10,6 @@
   "license": "Apache-2.0",
   "keywords": ["claude-code", "emberdoor", "agents", "monitor", "subagents", "hooks", "local"],
   "metadata": { "emberdoor.vertical": "office", "emberdoor.contracts": "v1", "emberdoor": { "status": "incubating" } },
-  "dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }],
+  "dependencies": [{ "name": "emberdoor-core", "version": "^0.4.0" }],
   "defaultEnabled": false
 }

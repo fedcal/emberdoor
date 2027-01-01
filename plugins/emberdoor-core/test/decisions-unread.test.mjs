@@ -22,8 +22,10 @@ test('H2: a list saved by blackboard_write is read one artifact at a time, and e
   assert.equal(queue(root, ON).waiting.length, 2);
 });
 
+/** The only case with a hand-over that was read and waits for an answer. */
+const WAITS = 'a list with something that is no artifact';
 const cases = {
-  'a list with something that is no artifact': (r) => put(r, '.emberdoor/blackboard/w1/a.json', [HANDOFF, 'x']),
+  [WAITS]: (r) => put(r, '.emberdoor/blackboard/w1/a.json', [HANDOFF, 'x']),
   'a file that holds no artifact': (r) => put(r, '.emberdoor/blackboard/w1/a.json', '"text"'),
   'a broken file': (r) => put(r, '.emberdoor/blackboard/w1/a.json', '{'),
   'a file that is not UTF-8': (r) => put(r, '.emberdoor/blackboard/w1/a.json', Buffer.from('{"a":"\xe0"}', 'latin1')),
@@ -49,26 +51,26 @@ const cases = {
   } : {}),
 };
 for (const [name, make] of Object.entries(cases)) {
-  test(`H2: ${name} gives 2, and is named`, () => {
+  test(`H2: ${name} is never clean, and is named`, () => {
     const root = project();
     make(root);
     const r = run(root, 'decisions');
     for (const d of ['.emberdoor/registers', '.emberdoor/blackboard/w1', '.claude/agents']) { try { fs.chmodSync(path.join(root, d), 0o755); } catch { /* not there */ } }
-    assert.equal(r.code, 2, r.all);
+    assert.equal(r.code, name === WAITS ? 1 : 2, r.all);
     assert.match(r.err, /could not measure: /);
     assert.doesNotMatch(r.all, /nothing waits/);
   });
 }
 
 for (const name of ['sign_offs.json', 'signoffs.json', 'sign-off.csv', 'old-sign-offs.json', 'sign-offs.jsonl', 'sign-offs.json.bak', 'old/sign-offs.json', 'sign-offs/rows.json', '.sign-offs.json']) {
-  test(`R1: signatures kept as ${name} are named and give 2, also beside a good register`, () => {
+  test(`R1: signatures kept as ${name} are named, and give 2, or 1 when a good register has something waiting`, () => {
     const root = project();
     put(root, 'docs/terms.md', 'v1');
     put(root, `.emberdoor/registers/${name}`, { register: 'sign-offs', rows: [ROW] });
     for (const good of [false, true]) {
       if (good) signOffs(root, ROW);
       const r = run(root, 'decisions');
-      assert.equal(r.code, 2, r.all);
+      assert.equal(r.code, good ? 1 : 2, r.all);
       assert.ok(r.err.includes(name.split('/')[0]), r.err);
       assert.doesNotMatch(r.all, /nothing waits/);
     }
@@ -85,7 +87,7 @@ test('R2: a file a question names that cannot be read is said, and an answer say
   const root = project();
   put(root, '.emberdoor/blackboard/w1/a.json', { ...HANDOFF, artifacts: [{ path: 'docs/plan.md' }, { path: '../outside.md' }] });
   const r = run(root, 'decisions');
-  assert.equal(r.code, 2);
+  assert.equal(r.code, 1);
   assert.match(r.err, /docs\/plan\.md[^\n]*ENOENT[\s\S]*\.\.\/outside\.md[^\n]*not a path inside the project/);
   const [item] = queue(root, ON).waiting;
   let shown = '';

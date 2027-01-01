@@ -16,6 +16,7 @@ import process from 'node:process';
 import { parse, placeOf, markdownToMarkup, readableText } from './read-page.mjs';
 import { claimsOf, slotsOf, LANGUAGES } from './claims.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
+import { flat } from '../../../lib/printable.mjs';
 
 const EXTENSIONS = new Set(['.html', '.htm', '.md', '.mdx', '.markdown', '.astro', '.vue', '.svelte', '.jsx', '.tsx', '.njk', '.liquid', '.hbs', '.php', '.erb']);
 const MARKDOWN = new Set(['.md', '.mdx', '.markdown']);
@@ -25,8 +26,8 @@ const PLACEHOLDER = /^(?:todo|tbd|fixme|xxx+|n\/?a|none|source|fonte|sample|exam
 
 /** Text from a page is data: one short line with no control or direction characters. */
 const clean = (value, max = 90) => {
-  const flat = String(value).replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]+/g, ' ').replace(/\s+/g, ' ').trim();
-  return flat.length > max ? `${flat.slice(0, max - 3)}...` : flat;
+  const text = flat(value).replace(/\s+/g, ' ').trim();
+  return text.length > max ? `${text.slice(0, max - 3)}...` : text;
 };
 
 function filesIn(target) {

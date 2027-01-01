@@ -1,0 +1,103 @@
+{
+  "schema": "pack.v6",
+  "pack": {
+    "id": "swift",
+    "kind": "stack",
+    "name": "Swift",
+    "scope": "A Swift package or app: what SwiftLint reports under the project's own configuration, or its default rules when there is none, and what only a reader can judge.",
+    "lastReviewed": null
+  },
+  "boundary": {
+    "never": [
+      "says that code is correct or secure: it reports what these checks can see",
+      "builds the project, resolves a package, downloads a tool, or changes a file of the project",
+      "starts SwiftLint when its configuration would fetch another one, ask for a newer version or write a baseline",
+      "turns an item of the reading list into a finding: no tool looked at it"
+    ],
+    "notCovered": [
+      "Whether the code compiles: SwiftLint is made for code that does, so build first",
+      "Packages fetched into .build, Pods or Carthage: SwiftLint reads them too unless .swiftlint.yml excludes them, and a finding there is not about this project",
+      "Xcode project settings, signing, deployment targets and the rules of the App Store",
+      "Folders that .swiftlint.yml excludes: SwiftLint names the files it read, and does not say what it left out"
+    ]
+  },
+  "stack": {
+    "detect": { "stacks": ["swift"] },
+    "runsCode": null,
+    "verify": [
+      { "kind": "build", "command": "swift build", "needs": [{ "kind": "glob", "target": "Package.swift" }] },
+      { "kind": "test", "command": "swift test", "needs": [{ "kind": "glob", "target": "Package.swift" }] },
+      { "kind": "lint", "command": "swiftlint lint" }
+    ],
+    "lifecycle": [],
+    "checks": [
+      {
+        "id": "settings",
+        "title": "Whether SwiftLint would stay offline and write nothing",
+        "severity": "medium",
+        "kind": "script",
+        "target": "scripts/swift/check.mjs",
+        "args": ["settings"],
+        "failureMode": "A parent_config or child_config that is an address is fetched, check_for_updates asks for the latest version, and write_baseline writes a file into the project. A configuration written with anchors, tags, aliases, braces or variables is not read, and could ask for the same.",
+        "remedy": "Keep the shared configuration in the repository, and give the other settings on the command line when you want them.",
+        "source": { "title": "SwiftLint README", "url": "https://github.com/realm/SwiftLint/blob/main/README.md", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "tools": [
+      {
+        "id": "swiftlint",
+        "title": "SwiftLint reports a violation",
+        "from": "path",
+        "name": "swiftlint",
+        "args": ["lint", "--no-cache", "--reporter", "xcode"],
+        "after": ["settings"],
+        "exit": { "clean": [0], "findings": [2] },
+        "output": {
+          "format": "lines",
+          "pattern": "^(?<file>.+?):(?<line>\\d+):(?:\\d+:)? (?<severity>error|warning): (?<message>.+) \\((?<code>[\\w-]+)\\)$",
+          "looked": "^Linting '.+' \\(\\d+/\\d+\\)$",
+          "totals": [
+            { "pattern": "^Done linting! Found (?<count>\\d+) violations?, " }
+          ],
+          "severities": [{ "said": "error", "severity": "medium" }, { "said": "warning", "severity": "low" }]
+        },
+        "failureMode": "The code breaks a rule of the project or a default rule of SwiftLint; what goes wrong is what the named rule guards against, such as a crash for force_try and force_cast.",
+        "source": { "title": "SwiftLint README", "url": "https://github.com/realm/SwiftLint/blob/main/README.md", "checkedOn": "2026-12-31" }
+      }
+    ],
+    "reading": [
+      {
+        "id": "force-unwrap",
+        "title": "A value from outside is unwrapped by force",
+        "severity": "high",
+        "look": "An exclamation mark after a value that comes from the network, a file, a URL or user input, and properties declared with one. The rule force_unwrapping of SwiftLint finds them, and it must be switched on.",
+        "failureMode": "The value is missing once and the app crashes at that line for that user.",
+        "source": { "title": "The Swift Programming Language: the basics, optionals", "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/thebasics/", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "secret-in-defaults",
+        "title": "Personal or secret data is kept in UserDefaults",
+        "severity": "high",
+        "look": "Tokens, passwords, health or contact data written with UserDefaults or @AppStorage, or to a plain file. They belong in the Keychain.",
+        "failureMode": "The data lies on the disk without encryption, and whoever gets a copy of the disk or of a backup reads it.",
+        "source": { "title": "Apple: UserDefaults", "url": "https://developer.apple.com/documentation/foundation/userdefaults", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "race-switched-off",
+        "title": "The check for data races is switched off by hand",
+        "severity": "high",
+        "look": "@unchecked Sendable, nonisolated(unsafe), @preconcurrency and a class shared between tasks or queues with no actor and no lock: what protects the state, and whether every access goes through it.",
+        "failureMode": "Two tasks change the same state at once; the result is wrong now and then, or the app crashes, and no test repeats it.",
+        "source": { "title": "The Swift Programming Language: concurrency", "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/concurrency/", "checkedOn": "2026-12-31" }
+      },
+      {
+        "id": "reference-cycle",
+        "title": "A closure or a delegate keeps its owner alive",
+        "severity": "medium",
+        "look": "Closures stored in a property that use self with no [weak self], delegates that are not weak, timers and observers that are never removed.",
+        "failureMode": "The two objects keep each other alive: memory grows each time the screen opens, and old screens go on answering events.",
+        "source": { "title": "The Swift Programming Language: automatic reference counting", "url": "https://docs.swift.org/swift-book/documentation/the-swift-programming-language/automaticreferencecounting/", "checkedOn": "2026-12-31" }
+      }
+    ]
+  }
+}

@@ -1,32 +1,35 @@
 ---
 title: emberdoor-office
-description: "Which agents are working in your Claude Code sessions, on which tool, for how long, and which one waits for you, from a local record that holds no text."
+description: "Which agents are working in your Claude Code sessions, on which tool, for how long, and which one asked you something, from a local record that holds no text."
 sidebar:
   order: 17
-last_reviewed: "2026-12-25"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-office` is **incubating** and off by default. When several agents work at once, it says who is
-working, on which tool, for how long, and who waits for a permission.
+working, on which tool, for how long, and who asked you for a permission.
 
 **It only looks.** Nothing here starts, stops, allows or refuses anything, and switching it off changes
 nothing about what Emberdoor enforces. It shows what was reported and proves nothing about the work.
 
 :::note
-This version shows the office **as text**. A drawn page and a pane beside the chat are planned and do not
-exist yet. The recorder was tested with inputs written from the hooks reference, on macOS, and has not yet
-been watched in a live session.
+Tested on macOS only. The recorder ran in three real sessions of Claude Code 2.1.358 whose model replies were scripted, and
+the office was compared with the transcripts of those sessions. None of the three holds a permission question, so
+"asked you at" has never been seen with real events. The page was tested in a hidden browser, the pane in Claude
+Code's own test kit. Nobody has yet used it in daily work, nor on Windows or Linux.
+
+No real notification has ever been shown in our tests, on any system: there, the program that shows it is replaced.
 :::
 
 ## See who is working
 
 Enable the plugin, restart Claude Code, work, then ask *"Who is working?"* or run
-`/emberdoor-office:office show`. The answer looks like this:
+`/emberdoor-office:office show`. This is the office as text; the page and the pane below draw the same state:
 
 ```text
 Session s-1, project 00aa11bb22cc33dd, last news 2 s ago
   session        main conversation  idle                              5 s
-  emberdoor-dev  spring-engineer    waiting for a permission  (Bash)  4 s
+  emberdoor-dev  spring-engineer    asked you at 18:40  (Bash)  4 s
 ```
 
 The first column is the room: the plugin an agent comes from, or `lobby` for the agents of Claude Code.
@@ -34,11 +37,83 @@ The first column is the room: the plugin an agent comes from, or `lobby` for the
 | It says | It means |
 |---|---|
 | using a tool (`Bash`) | the call began and its result has not been reported |
-| waiting for a permission | the session asked you. Answer there; if you already said yes, the call is running, and this stays until it returns |
-| unknown, was using a tool | no news for a minute. The agent may be inside a long command. It is never shown as busy on silence |
+| asked you at 18:40 | the session asked you for a permission at that time, and the agent has reported nothing since. It may wait, or may already be at work on your yes: no event says that you answered. Its next event ends the question |
+| unknown, was using a tool; unknown, asked you at 18:40 | no news for a minute. The agent may be inside a long command. Silence is never shown as work, nor as waiting |
+| at least 5 s | how long the agent was heard, when there is no news of it now |
+| ended | the agent reported its end. A gate can refuse an end: the agent then goes on, and is shown at work again from its next call |
 | start not seen | the recorder was off when the agent began |
 
+On the page, the tool of an agent has the time of its call beside it:
+
+| It says | It means |
+|---|---|
+| `Read, for 29 s, and 1 more call` | the agent is in two calls. The tool and the time are those of the oldest |
+| `Bash, stopped` | a gate stopped that call, so no time is counted for it |
+| `Bash`, with no time | the agent, or a gate, asked a person. Whether the call goes on is not known |
+
 `export <session>` prints one session as JSON for a bug report. Read it before you send it.
+
+## The page and the pane
+
+Both draw the same state, from the same record and with the same code. Each agent sits at a desk in the room of its
+plugin; a figure is made from the agent's name, and a sign and a word say how it is. Beside the drawing the same things
+are written as a list, so nothing is said by the drawing alone.
+
+| | The page | The pane |
+|---|---|---|
+| Open it | `/emberdoor-office:office open` prints an address for your browser | type `/office-pane` |
+| Shows | all recent sessions, or one | the session it is in |
+| Also | replay of a past session, what is installed and whether its hooks are intact | |
+| Needs | a small server on this computer, only while you look | nothing: no port, no process |
+| Limits | closes after ten minutes with nobody looking, after an hour with nothing recorded even if a tab is open, and when the plugin is switched off | needs a Claude Code with panes (tested with 2.1.358); not in Desktop sessions over WSL or SSH; its code runs inside Claude Code, without a sandbox |
+
+The page listens on `127.0.0.1` only. Its address holds a key made for that run: do not share it. A request with
+another `Host`, `Origin` or key is refused, and the page can ask nothing of any other place.
+
+For one session, both also show what Emberdoor wrote in the project:
+
+- **Gates**: which one stopped or asked, whom, and the page that explains it. Never the command, the path or the reason.
+- **Tokens and context**: *measured* or *estimated*; the cost only with your own price list, otherwise `UNPRICED`.
+  How full the context is, is known only while `emberdoor statusline` is in use. A token budget that was found passed
+  at the end of the session is said too.
+- **Memory and handoffs**: how many lessons and signals wait, and each handoff with its state.
+
+What nobody measured is shown as *not measured*, never as 0.
+
+## Being told, and the status line
+
+`emberdoor notify` runs in a terminal and tells you:
+
+- when an agent asked you more than a minute ago and nothing was heard of it since;
+- when a long turn ends, or one ends badly;
+- when a session ends with one of the project's token budgets passed.
+
+If you said yes to a long command you are told all the same, because nobody reports your yes. If the agent did something
+else after asking you are not told, even if its question is still open.
+
+It uses the notifications of the system, or the bell of the terminal where there are none, and says names, identifiers
+and numbers only. The open page does the same if the project asks for it in `.emberdoor/config.json`:
+
+```json
+{ "office": { "notify": true, "notifyAfterSeconds": 60, "quietHours": "22:00-07:00" } }
+```
+
+`emberdoor statusline` prints one line for the status line of Claude Code: whether the gates are on, how many
+agents asked you, how full the context is, which token budgets were passed, the last gate that spoke.
+`emberdoor profile --statusline` shows the change to the project's settings and then makes it. The line works without this
+plugin too, and then leaves out who asked.
+
+## Choose between mockups
+
+`/emberdoor-office:office mockups` shows the approaches of a design record (`design.v1`) side by side, each with its
+drawing, and marks the one you choose in that record. It does not write who chose: the page cannot know who pressed the
+button, so tell Claude in the chat too. If the record was changed while the page was open, nothing is chosen and you see
+it as it is now. Choosing approves nothing, and a design already approved is not changed.
+
+A drawing is made of plain elements and inline styles, with its pictures written inside it. There is a closed list of what
+it may hold (`lib/drawing.mjs`). A drawing with anything else in it, such as a link to another place, is not shown, and
+the page says why. Two approaches need names that differ in their letters or digits, because the file of each drawing is
+named after them.
 
 ## What is recorded
 
@@ -63,16 +138,17 @@ line holds only what is in the list, **1** some line does not, with its number a
 nothing to read or it could not be read. `check` finds a field or a sentence out of place. It cannot
 know that a name is private.
 
-**To delete it.** Disabling the plugin stops the recording and leaves the files. Claude Code deletes the folder when you
+**To delete it.** There is one record for all your projects. Switching the plugin off inside a running session deletes
+the whole of it, where Claude Code runs the pane's module; switched off in any other way, the recording stops and the files stay. Claude Code deletes the folder when you
 [uninstall the plugin](https://code.claude.com/docs/en/plugins/cli-reference#plugin-uninstall) from its last
 place without `--keep-data`. To delete the record alone, delete `events.jsonl` and `events.1.jsonl` in that folder.
-`emberdoor uninstall` works on one project and does not touch it.
+`emberdoor uninstall` lists both files, and `emberdoor uninstall --apply` removes them, for every project.
 
 ## What it cannot say
 
 - That Claude Code died: a program that dies reports nothing, so its agents become *unknown*.
-- How an agent ended, who called it, and which gate refused a call. No hook gives these.
-- Which call a permission is for, when an agent calls the same tool several times at once. If another of those calls returns first, the agent is shown at work although it still waits.
+- How an agent ended, and who called it. No hook gives these. The refusals of Emberdoor's own gates come from the project's metrics, and only on the page and in the pane.
+- Which call a permission is for, when an agent calls the same tool several times at once. If another of those calls returns first, the agent is shown at work although its question may still be open.
 - The last moments of `claude -p`, where Claude Code stops the hooks that run in the background.
 - That you said yes to a permission. No hook reports it.
 - When Claude Code's own `web-fetch` agent starts and ends: for these two events it does not run the hooks of plugins.
@@ -106,15 +182,15 @@ This plugin has no agents.
 <!-- gen:skills:start -->
 | Skill | Invocation | Example |
 |---|---|---|
-| `office` | `/emberdoor-office:office [show \| check \| export <session>]` | `/emberdoor-office:office show` |
+| `office` | `/emberdoor-office:office [show \| open \| mockups \| check \| export <session>]` | `/emberdoor-office:office show` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
-| `office` | Use when someone asks who is working, whether an agent is stuck or waiting, or what a past session did. Not for judging the work of an agent, and not for commanding one. | local event record -> who is working, as text (0/1/2) |
+| `office` | Use when someone asks who is working, whether an agent is stuck or asked something, what a past session did, or to see mockups side by side. Not for judging the work of an agent, and not for commanding one. | local event record -> who is working, as text (0/1/2) |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
-| `office` | `haiku` | `low` | you or Claude | Allowed tools: `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *)`; Disallowed tools: `mcp__*`, `Write`, `Edit`, `NotebookEdit` |  | no |
+| `office` | `haiku` | `low` | you or Claude | Allowed tools: `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office-record.mjs *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/office.mjs *)`, `Bash(node ${CLAUDE_PLUGIN_ROOT}/scripts/companion.mjs *)`; Disallowed tools: `mcp__*`, `Write`, `Edit`, `NotebookEdit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
 <!-- gen:skills:end -->

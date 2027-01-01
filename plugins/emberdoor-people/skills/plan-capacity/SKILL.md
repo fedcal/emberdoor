@@ -72,7 +72,7 @@ emberdoor.mjs register check skills-held
 | Result | Do this |
 |---|---|
 | 0 | say how many rows were read and repeat the boundary sentence the command prints |
-| 1 | go through each finding with the person. Never edit a row only to silence a rule |
+| 1 | go through each finding with the person. Never edit a row only to silence a rule. Pass on what could not be measured too |
 | 2 | say what could not be measured and ask for it. It is not a pass, even with no findings |
 
 On `ask-for-a-review`, stop. Add nobody else, and tell the user that a person who knows privacy and
@@ -98,7 +98,7 @@ For each gap give the options and let the person choose: somebody learns it, som
   with the advice of somebody who knows employment law, and offer nothing further.
 - It does not compare the level a need asks for with the evidence. Whether the work shown is enough is
   for the user and the holder to say.
-- It does not yet write a learning plan.
+- It writes no learning plan. For one gap that somebody chose to close, `/emberdoor-people:plan-learning <id>` does.
 
 ## Exit criteria
 

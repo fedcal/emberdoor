@@ -156,11 +156,12 @@ describe('declarations that cannot be judged exit 2', () => {
     assert.equal(check(nvmrc('lts/krypton')).code, 0);
     assert.equal(check(nvmrc('lts/iron')).code, 1);
   });
-  test('2 wins over 1, and the finding is still printed', () => {
+  test('1 wins over 2, and what was not measured is still there', () => {
     const files = { ...nvmrc('20'), 'pyproject.toml': '[project]\ndynamic = ["requires-python"]\n' };
     const r = check(files);
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.equal(r.of('node')[0].status, 'ended');
+    assert.equal(r.of('python')[0].status, 'could-not-measure');
     assert.equal(check(files, '--only', 'node').code, 1);
   });
   test('--only a product nothing declares, or one the table does not know', () => {
@@ -234,7 +235,7 @@ describe('a project is hostile input', () => {
   test('markup nested without end costs its own file only', () => {
     const n = 50_000;
     const r = check({ ...nvmrc('20'), 'pom.xml': `<project>${'<a>'.repeat(n)}${'</a>'.repeat(n)}</project>` });
-    assert.equal(r.code, 2);
+    assert.equal(r.code, 1);
     assert.equal(r.of('node')[0].status, 'ended');
     assert.match(r.of('java')[0].detail, /not markup it can read/);
   });
@@ -329,6 +330,17 @@ describe('what the answer does not cover is said', () => {
     for (const w of ['TypeScript', 'Hibernate', 'Micronaut', 'redis:5']) assert.match(what, new RegExp(w));
     assert.doesNotMatch(what, /scratch|cache/);
     assert.equal(r.code, 0, r.all);
+  });
+  test('a Micronaut project is told why its date is not judged, and not that every version is supported', () => {
+    for (const files of [
+      { 'pom.xml': '<project><parent><groupId>io.micronaut.platform</groupId><artifactId>micronaut-parent</artifactId><version>5.2.11</version></parent><properties><java.version>21</java.version></properties></project>' },
+      { ...nvmrc('24'), 'gradle.properties': 'micronautVersion=5.2.11\n' },
+    ]) {
+      const out = text(files);
+      assert.match(out, /NOT JUDGED.*no dated support policy page of Micronaut was found on 2027-01-01/);
+      assert.doesNotMatch(out, /every version this check read/);
+      assert.match(out, /Micronaut was not judged/);
+    }
   });
   test('a linked directory is named, not followed', { skip: process.platform === 'win32' }, () => {
     const outside = project({ 'pyproject.toml': '[project]\nrequires-python = ">=3.9"\n' });

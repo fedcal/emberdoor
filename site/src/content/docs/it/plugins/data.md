@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-08"
 ---
 
-`emberdoor-data` serve a data scientist e ML engineer che devono dire se un dataset può rispondere a una domanda prima di addestrare un modello, e che cosa deve esistere prima che un notebook diventi un servizio. Rileva lo stack (pandas, codice Java di data mining con Weka o Smile, R, SQL o dbt) prima di scegliere strumenti o vocabolario. Contiene 4 agenti e 4 skill.
+`emberdoor-data` serve a data scientist e ML engineer che devono dire se un dataset può rispondere a una domanda prima di addestrare un modello, e che cosa deve esistere prima che un notebook diventi un servizio. Rileva lo stack (pandas, codice Java di data mining con Weka o Smile, R, SQL o dbt) prima di scegliere strumenti o vocabolario. Contiene 4 agenti e 5 skill.
 
 ## Abilitarlo
 
@@ -62,6 +62,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `evaluate-model` | `/emberdoor-data:evaluate-model [model-card] [--subgroup column]` | `/emberdoor-data:evaluate-model models/churn-v3.md --subgroup region` |
 | `explore-dataset` | `/emberdoor-data:explore-dataset [dataset-path] [--question "..."]` | `/emberdoor-data:explore-dataset data/orders.csv --question "does the refund rate differ by channel?"` |
 | `productionise-notebook` | `/emberdoor-data:productionise-notebook [notebook-or-script-path] [--target batch\|service\|scheduled\|jar]` | `/emberdoor-data:productionise-notebook notebooks/churn.ipynb --target batch` |
+| `run-experiment` | `/emberdoor-data:run-experiment <registration.json> [--size \| --export <file.csv>]` | `/emberdoor-data:run-experiment experiments/signup.json --export exports/signup.csv` |
 | `train-model` | `/emberdoor-data:train-model [dataset-profile] [--task classification\|regression\|forecasting\|ranking]` | `/emberdoor-data:train-model data/orders.profile.md --task classification` |
 
 | Skill | Quando usarlo | Input → output |
@@ -69,6 +70,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `evaluate-model` | Use before a model is approved for production, before a stakeholder repeats an accuracy or R² number in a meeting, when a metric was picked before the problem was understood, or when subgroup or fairness performance has never been checked. Produces docs/models/<model>.evaluation.md. | plan.v1 (from train-model) -> review.v1 + docs/models/<model>.evaluation.md |
 | `explore-dataset` | Use when starting a new analysis or ML project, when someone hands over a dataset with no documentation, before any modelling pipeline is built on top of it, or when a model's suspiciously high accuracy needs an explanation. Produces docs/data/<dataset>.profile.md and a leakage checklist. | requirement.v1 -> plan.v1 + docs/data/<dataset>.profile.md |
 | `productionise-notebook` | Use when a notebook produces a result someone wants to rely on repeatedly, before a model or analysis moves from "someone's laptop" to a shared or scheduled environment, when a notebook cannot be re-run top-to-bottom and reproduce its own output, or when there is no plan for noticing when a shipped model goes stale. Produces src/<module>/, tests, a pinned environment manifest, and a monitoring checklist. | docs/models/<model>.card.md -> src/<module>/ + .emberdoor/runbooks/<model>-monitoring.md |
+| `run-experiment` | Use when someone plans an A/B test, asks how many users it needs, wants to stop one early, or shares a winning variant. Never gives a verdict before the registered size, and never a bare p-value. Not for exploring past data (explore-dataset), for training or judging a model (evaluate-model), or for more than two variants. | a hypothesis -> a committed registration, then an effect with its interval |
 | `train-model` | Use when a dataset has already been explored and judged sufficient, before writing "the model achieves X%" anywhere, when someone proposes adding model complexity without a baseline comparison, or when a Java data-mining pipeline (regression trees, pattern mining) needs the same rigour as a Python one. Produces docs/models/<model>.card.md and a versioned training run. | plan.v1 (from explore-dataset) -> plan.v1 + docs/models/<model>.card.md |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
@@ -76,6 +78,7 @@ Installalo e abilitalo con le tre righe qui sotto. Il plugin ha `defaultEnabled:
 | `evaluate-model` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit`, `mcp:blackboard_read` | `emberdoor-data:model-evaluator` | sì |
 | `explore-dataset` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:data-analyst` | sì |
 | `productionise-notebook` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:mlops-engineer` | no |
+| `run-experiment` | `sonnet` | `medium` | tu o Claude | tutti gli strumenti |  | no |
 | `train-model` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` | `emberdoor-data:ml-engineer` | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
@@ -117,6 +120,24 @@ Output: `docs/data/orders.profile.md` (ecosistema, provenienza, tabella per colo
 7. Scrivere il runbook e il documento di produzione.
 
 Output: `.emberdoor/runbooks/churn-monitoring.md` (che cosa si monitora, soglie e metodo, chi viene avvisato, quale riaddestramento o rollback innesca ogni allarme), `docs/models/churn.production.md` (destinazione, packaging, posizione del lockfile, test di riproducibilità, link al runbook) e un `plan.v1` in `.emberdoor/blackboard/<wave>/productionise-notebook.json`. La model card in ingresso è `docs/models/<model>.card.md`.
+
+## Esperimenti
+
+`run-experiment` scrive un test A/B prima che cominci, e lo legge solo quando è finito.
+
+```bash
+node scripts/readout.mjs experiments/signup.json --size
+node scripts/readout.mjs experiments/signup.json --export exports/signup.csv
+```
+
+| Uscita | Significato |
+|---|---|
+| 0 | L'effetto e il suo intervallo |
+| 1 | La registrazione è stata salvata in git il primo giorno o dopo, è cambiata dopo, o prevede troppe poche unità per il suo effetto |
+| 2 | Nessun verdetto: meno unità di quelle registrate, test ancora in corso, o un file che non ha una riga per ogni unità |
+
+Significatività e potenza le scegli tu: nessuna delle due ha un valore predefinito. Lo script confronta due varianti, su una quota o su una
+media. Non stampa mai un effetto prima della dimensione registrata, e non sa se le unità sono state assegnate a caso.
 
 ## Hook
 

@@ -1,20 +1,22 @@
 ---
-title: Controllare un progetto Node.js e TypeScript
-description: Esegui il pacchetto Node.js e TypeScript con gli strumenti che il progetto ha già, e leggi che cosa è stato trovato e che cosa non si è potuto misurare.
+title: Controllare un progetto con il suo pacchetto di stack
+description: Esegui il pacchetto di stack di un progetto con i suoi strumenti, sappi quale codice esegue, leggi che cosa è stato trovato e cosa non si è potuto misurare.
 sidebar:
   order: 5
-last_reviewed: "2026-12-24"
+last_reviewed: "2027-01-01"
 ---
 
-Usa questa pagina per controllare come un progetto Node.js o TypeScript si installa, si compila e si pubblica, e
-per avere gli errori del suo compilatore e del suo linter come rilievi con file e riga.
+Usa questa pagina per controllare un progetto con il pacchetto della sua tecnologia, e per avere gli errori del suo
+compilatore e del suo linter come rilievi con file e riga. Gli esempi usano un progetto Node.js e TypeScript; ogni
+pacchetto funziona allo stesso modo.
 
-Prerequisiti: i plugin `emberdoor-core` e `emberdoor-dev`, Node.js 22 o successivo, e i pacchetti del progetto
-installati. Non si scarica nulla. Negli esempi `<emberdoor-core>` è la cartella del plugin installato.
+Prerequisiti: i plugin `emberdoor-core` e `emberdoor-dev`, Node.js 22 o successivo, lo strumento che il pacchetto avvia
+e le dipendenze del progetto già scaricate. Uno strumento che manca non viene installato: la risposta è UNKNOWN. Negli esempi `<emberdoor-core>` è la cartella del plugin installato.
 
 :::caution
-Il controllo esegue il compilatore TypeScript ed ESLint trovati in `node_modules` del progetto. ESLint carica la
-configurazione del progetto, che è codice. Usalo su un progetto di cui eseguiresti il codice tu stesso.
+Il controllo avvia strumenti sul tuo progetto, e alcuni ne eseguono il codice: uno script di build, una macro, una
+configurazione che è un programma. È sicuro quanto eseguire quegli strumenti da te, non di più. Usalo su un progetto di
+cui eseguiresti il codice tu stesso. L'elenco è in [Che cosa esegue e che cosa rifiuta](#che-cosa-esegue-e-che-cosa-rifiuta).
 :::
 
 ## Vedere che cosa è stato riconosciuto
@@ -77,7 +79,7 @@ Result: at least one finding.
 |---|---|
 | 0 | tutto ciò che si applica è stato guardato e non è stato trovato nulla |
 | 1 | almeno un rilievo |
-| 2 | qualcosa non si è potuto misurare; prevale su 1, e i rilievi sono stampati lo stesso |
+| 2 | nessun rilievo, e qualcosa non si è potuto misurare. Se c'è anche un rilievo è 1, e ciò che non è stato misurato viene comunque nominato |
 
 - `--at web` controlla un progetto in una sottocartella. I nomi dei file nei rilievi partono comunque dalla cima
   del repository.
@@ -87,7 +89,46 @@ Result: at least one finding.
 
 Per eseguirlo senza nominare il pacchetto, aggiungi a `.emberdoor/config.json` la riga stampata da `emberdoor stacks`.
 
-## Che cosa controlla
+## Che cosa esegue e che cosa rifiuta
+
+Il pacchetto avvia uno strumento del tuo progetto, e alcuni strumenti eseguono codice del progetto mentre lavorano. Il
+comando lo dice sul flusso degli errori prima di avviare qualsiasi cosa, e `stacks show` stampa la stessa riga:
+
+```text
+rust runs code of this project: Cargo compiles and runs the build scripts (build.rs) and the procedural macros of the project and of its crates, with the linker that .cargo/config.toml names, as any cargo build does.
+```
+
+| Pacchetto | Che cosa avvia | Codice del progetto che viene eseguito |
+|---|---|---|
+| `node-typescript` | `tsc`, ESLint | la configurazione di ESLint e i suoi plugin |
+| `rust` | `cargo clippy` | gli script di build e le macro procedurali, anche quelli dei crate che usa |
+| `cpp` | `cppcheck` | nessuno |
+| `flutter` | `dart analyze` | nessuno: con un plugin dell'analizzatore non parte |
+| `swift` | `swiftlint lint` | nessuno |
+| `angular`, `dotnet`, `go`, `jvm`, `python`, `react-next` | nessuno strumento, solo i controlli del pacchetto | nessuno |
+
+Emberdoor non passa alcuna opzione che modifichi un file, e non chiede agli strumenti di scaricare nulla. Non può
+promettere lo stesso per il codice del progetto: uno script di build, o una configurazione che è un programma, può
+scrivere un file o usare la rete.
+
+Quando il pacchetto può vedere prima che uno strumento userebbe la rete, scriverebbe nel progetto o eseguirebbe un altro
+programma al suo posto, non lo avvia. La risposta è UNKNOWN, codice di uscita 2, con l'impostazione che ne è il motivo:
+
+| Pacchetto | Non avvia lo strumento quando |
+|---|---|
+| `rust` | `.cargo/config.toml` ha un alias di nome `clippy`, un `rustc`, `rustc-wrapper` o `rustc-workspace-wrapper`, o un `include`; oppure `rust-toolchain.toml` indica una toolchain con `path`; oppure i flag di Rust, `build.warnings` o un alias nasconderebbero ogni avviso, anche nell'ambiente, in una cartella superiore o in quella di Cargo |
+| `flutter` | un `analysis_options.yaml`, o un file che include, nomina un plugin dell'analizzatore o potrebbe farlo |
+| `swift` | un `.swiftlint.yml` prende `parent_config` o `child_config` da un indirizzo, ne indica uno che non c'è, o imposta `write_baseline` o `check_for_updates` |
+
+Le impostazioni in YAML vengono lette quando sono semplici: una chiave per riga, con valori ed elenchi semplici.
+Un'ancora, un alias, un tag, una mappa fra parentesi graffe o una variabile non vengono letti, e ciò che non viene letto
+conta come sconosciuto: codice di uscita 2, prima che lo strumento parta. Lo stesso vale per una stringa su più righe
+nelle impostazioni di Cargo.
+
+Se uno strumento dice quanti problemi ha trovato, il numero viene confrontato con quelli letti dal pacchetto. Quando sono
+diversi la risposta è UNKNOWN, non un elenco più corto.
+
+## Che cosa controlla il pacchetto Node.js e TypeScript
 
 | Controllo | Come viene misurato |
 |---|---|
@@ -107,6 +148,27 @@ quindi il comando le elenca e non le conta mai come rilievi. Leggile, con il mod
 node <emberdoor-core>/bin/emberdoor.mjs stacks show node-typescript
 ```
 
+## Le convenzioni di codice nei framework JVM
+
+Il pacchetto `jvm` controlla alcune convenzioni di Kotlin, Quarkus, Micronaut e Jakarta EE. Ognuna vale per le versioni
+per cui è stata letta la sua fonte, il 1° gennaio 2027, e la versione è quella che il file di build dichiara. Un
+progetto che non usa il framework non riceve nessuno dei suoi controlli: risultano non applicabili.
+
+| Rilievo | Vale per | Fonte |
+|---|---|---|
+| `for (i in 0..n - 1)` al posto di `0..<n` | Kotlin 1.9 o successivo | [convenzioni di codice di Kotlin](https://kotlinlang.org/docs/coding-conventions.html), [Kotlin 1.9.0](https://kotlinlang.org/docs/whatsnew19.html) |
+| il nome di un package Kotlin con un trattino basso | ogni versione di Kotlin: la pagina non ne indica | [convenzioni di codice di Kotlin](https://kotlinlang.org/docs/coding-conventions.html) |
+| un observer o un producer privato | Quarkus da 2.16 a 4.0 | [riferimento CDI di Quarkus](https://quarkus.io/version/3.40/guides/cdi-reference) |
+| l'import `javax.*` di un package Jakarta | Quarkus 3.0 o successivo | [guida di migrazione a Quarkus 3.0](https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0) |
+| un campo privato iniettato | Micronaut 4 e 5 | [guida di Micronaut](https://docs.micronaut.io/5.2.x/core/) |
+| l'import di `io.micronaut.core.annotation.Nullable` o `NonNull` | Micronaut 5 o successivo | [guida di Micronaut](https://docs.micronaut.io/5.2.x/core/) |
+| un `beans.xml` vuoto | Jakarta EE 10 o successivo | [Jakarta CDI 4.0](https://jakarta.ee/specifications/cdi/4.0/jakarta-cdi-spec-4.0.html) |
+
+Quando un controllo ha qualcosa da segnalare e la versione non si può stabilire, la risposta è UNKNOWN: per esempio
+quando può impostarla un POM padre che non è nel progetto, quando la imposta un profilo, o quando nessun file di build
+la scrive come numero. Il risultato pulito di un controllo che legge il codice sorgente è REVIEW, perché a un pattern
+può sfuggire una forma.
+
 ## Quando la risposta è UNKNOWN
 
 | Motivo stampato | Che cosa fare |
@@ -121,4 +183,96 @@ node <emberdoor-core>/bin/emberdoor.mjs stacks show node-typescript
 
 - Non dice che il codice è corretto o sicuro.
 - Non cerca vulnerabilità note. `stacks show` stampa il comando di audit, che interroga un registro.
-- Non sa nulla di framework come React, Angular o NestJS.
+- Non trova ciò che nessuno strumento segnala: è l'elenco di lettura del pacchetto.
+
+## Che cosa lascia fuori ogni pacchetto
+
+Lo stesso elenco, con le parole del pacchetto, è stampato da `stacks show`. Una risposta pulita non dice nulla su queste voci.
+
+### Node.js e TypeScript (`node-typescript`)
+
+- Che cosa fanno la configurazione di ESLint e i suoi plugin quando vengono caricati: sono programmi.
+- Le vulnerabilità note nei pacchetti installati. `stacks show` stampa il comando di audit, che interroga un registro.
+- I framework sopra Node.js, come React, Vue, Angular o NestJS.
+- Deno e Bun come ambienti di esecuzione.
+- Il modello del workflow di CI e l'esame di un'immagine di container.
+
+### Rust (`rust`)
+
+- Il codice dietro una feature spenta per default, o per un altro target: Clippy vede solo ciò che compila.
+- Le vulnerabilità note nei crate. `stacks show` stampa il comando di audit, che interroga un database.
+- Che cosa fa uno script di build o una macro procedurale.
+- Un crate sotto la cartella che non è membro del suo workspace, per esempio uno per il fuzzing: controllalo con `--at`.
+- Una singola regola permessa nei sorgenti, nella tabella `lints` di `Cargo.toml` o in `rustflags`: Clippy non la segnala, e non lo dice.
+
+### C e C++ (`cpp`)
+
+- Le cartelle `build`, `third_party`, `vendor`, `external`, `node_modules` e `subprojects`: di solito contengono codice generato o di altri.
+- clang-tidy e gli avvisi del compilatore: servono entrambi una build configurata.
+- I difetti che si vedono solo mentre il programma gira: usa i sanitizer per la memoria e per il comportamento indefinito.
+- Le regole MISRA e CERT.
+- Se ogni rilievo è stato letto: Cppcheck non stampa un totale con cui confrontarsi.
+- Più di 12 combinazioni di `#if` in un file: Cppcheck si ferma a 12 se non riceve `--force`.
+
+### Dart e Flutter (`flutter`)
+
+- I file che `analysis_options.yaml` esclude. Quando le esclusioni non lasciano alcun file, o non si possono leggere, la risposta è UNKNOWN.
+- `flutter analyze` e l'SDK di Flutter: il pacchetto è stato provato solo con l'SDK di Dart.
+- Le date di supporto di Flutter, che la maggior parte dei progetti non dichiara.
+- Il codice nativo in `android` e `ios`, e le regole degli store.
+
+### Swift (`swift`)
+
+- Se il codice compila: prima esegui la build.
+- I pacchetti scaricati in `.build`, `Pods` o `Carthage`: SwiftLint legge anche quelli, se `.swiftlint.yml` non li esclude.
+- Le impostazioni del progetto Xcode, la firma, le versioni di sistema richieste e le regole dell'App Store.
+- Quali cartelle `.swiftlint.yml` lascia fuori: SwiftLint nomina solo i file che ha letto.
+
+### Angular (`angular`)
+
+- Componenti, routing, form e change detection.
+- L'accessibilità.
+- Le impostazioni in `angular.json`.
+- I file `tsconfig` diversi da `tsconfig.json` e `tsconfig.app.json`.
+
+### React e Next.js (`react-next`)
+
+- Gli avvisi di sicurezza medi e bassi, quelli pubblicati dopo la data della tabella del pacchetto e quelli di altri pacchetti.
+- La copia di React Server Components dentro Next.js: i suoi avvisi sono abbinati alla versione di `next`.
+- Cache e idratazione.
+- Le Server Function dichiarate dentro un'altra funzione, e quelle costruite da funzioni che le avvolgono.
+- La configurazione costruita dal codice, o importata in `next.config`.
+
+### Python (`python`)
+
+- Le vulnerabilità note nei pacchetti installati: pip-audit interroga un servizio, quindi il pacchetto non lo esegue.
+- Lo stile: nessuna regola viene dalla PEP 8.
+- Le tabelle di dipendenze e i lockfile propri di Poetry.
+- `pip-audit .` legge solo un elenco statico `project.dependencies`; senza, il comando di audit fallisce.
+- Se ciò a cui punta l'indirizzo di un archivio può cambiare.
+- I caricamenti raggiunti con un altro nome, come `from yaml import load`.
+
+### Java, Kotlin e la JVM (`jvm`)
+
+- La maggior parte delle convenzioni di codice di Kotlin, Quarkus, Micronaut e Jakarta EE: si controllano solo quelle della [tabella sopra](#le-convenzioni-di-codice-nei-framework-jvm).
+- Le date di supporto di Micronaut: il 1° gennaio 2027 non è stata trovata una pagina di Micronaut con una politica di supporto datata.
+- Una versione di Kotlin, Quarkus o Micronaut impostata da un plugin di settings, da un convention plugin o dalla riga di comando.
+- Le proprietà date da riga di comando, in `settings.xml` o da un plugin.
+- Se la toolchain Gradle di uno script vale per un altro.
+- Quale distribuzione del JDK si usa e con quale licenza.
+
+### Go (`go`)
+
+- Lo stile: nessuna regola viene da Effective Go o dai commenti di revisione del codice Go.
+- Se `govulncheck.json` appartiene al commit che si controlla.
+- Le chiamate fatte con `reflect`, che govulncheck non vede.
+- I workspace `go.work`: controlla ogni modulo con `--at`.
+
+### .NET e C# (`dotnet`)
+
+- Le convenzioni di codice di C#.
+- Che cosa seleziona `rollForward` in `global.json`: la versione che nomina è giudicata solo con le date di supporto.
+- I progetti con `packages.config`.
+- Una fonte di audit non definita: un ripristino silenzioso può non aver avuto dati.
+- Se `obj/project.assets.json` viene dal commit che si controlla.
+- Le proprietà che solo MSBuild può calcolare.

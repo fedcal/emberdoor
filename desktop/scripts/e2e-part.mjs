@@ -23,7 +23,7 @@ function main(part) {
   const parts = partsOf(readdirSync(path.join(APP, 'test', 'e2e')));
   if (!Object.hasOwn(parts, part ?? '')) { console.error(`usage: e2e-part.mjs ${Object.keys(parts).join('|')}`); process.exitCode = 2; return; }
   const files = parts[part].map((name) => `test/e2e/${name}`);
-  spawn(process.execPath, ['--test', '--test-concurrency=1', ...files], { cwd: APP, stdio: 'inherit' })
+  spawn(process.execPath, ['--test', '--test-timeout=600000', '--test-concurrency=1', ...files], { cwd: APP, stdio: 'inherit' })
     .once('error', (error) => { console.error(error.message); process.exitCode = 1; })
     .once('exit', (code) => { process.exitCode = code === 0 ? 0 : 1; });
 }

@@ -37,12 +37,13 @@ const TYPE_KEYS = {
 };
 /**
  * For each rule kind: the keys it needs, then the keys it may have. `permission: true` says that the date
- * ends something a person allowed: once it has passed today, no --on brings it back.
+ * ends something a person allowed: once it has passed today, no --on brings it back. `within` turns `due`
+ * from "the date has passed" into "the date comes in the next N days": a number, a setting or a field.
  */
 export const RULE_KEYS = Object.freeze({
   need: [['when', 'fields'], []],
   forbid: [['when'], ['permission']],
-  due: [['field'], ['when', 'permission']],
+  due: [['field'], ['when', 'permission', 'within']],
   age: [['field', 'max', 'unit'], ['when']],
   compare: [['field', 'is', 'than'], ['when']],
   unique: [['fields'], ['when']],
@@ -181,6 +182,12 @@ function ruleProblems(at, r, d, known) {
   if (r.permission !== undefined && r.permission !== true) out.push(`${at}.permission must be true, or left out`);
   if (r.permission && r.kind === 'forbid' && !(isObject(r.when) && Object.values(r.when).some((w) => isObject(w) && w.past === true))) {
     out.push(`${at}.permission needs a date that can be past in "when"`);
+  }
+  if (r.within !== undefined) {
+    if (r.permission) out.push(`${at} cannot take both permission and within`);
+    if (isObject(r.within) && Object.keys(r.within).join() === 'field') {
+      if (own(known, r.within.field)?.type !== 'number') out.push(`${at}.within must name a number field`);
+    } else out.push(...operandProblems(`${at}.within`, r.within, d, { type: 'number' }));
   }
   if (r.kind === 'age') {
     if (!['days', 'hours'].includes(r.unit)) out.push(`${at}.unit must be days or hours`);

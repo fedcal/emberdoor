@@ -47,7 +47,7 @@ does not settle the constraint.
 |---|---|
 | 0 | every version the check read is supported; "ends soon" still counts as supported, and the last line says how many |
 | 1 | at least one version is out of support, or below a minimum that a store enforces |
-| 2 | something could not be measured; it wins over 1, and the findings are still printed |
+| 2 | nothing was found, and something could not be measured. With a finding too it is 1, and what was not measured is still named |
 
 "Ends soon" means within 180 days. Change it with `--soon <days>`.
 
@@ -114,3 +114,5 @@ container images, and directories behind a symbolic link.
   Eclipse Temurin; other vendors differ.
 - An end of free support is reported as an end. If the vendor sells longer support, its date is shown too.
 - TypeScript, Hibernate and Micronaut are not in the table.
+- For Micronaut the answer names the reason: no dated support policy page of Micronaut was found on 2027-01-01. The
+  last line then does not say that every version read is supported.

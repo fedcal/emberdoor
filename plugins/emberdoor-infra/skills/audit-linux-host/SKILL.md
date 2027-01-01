@@ -44,7 +44,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/check-host.mjs host-export
 | Exit | Say |
 |---|---|
 | 0 | every rule is kept on the day of the export. Give that day, then the boundary sentence |
-| 1 | each `MISSING` line, with its reason, source and date |
+| 1 | each `MISSING` line, with its reason, source and date. Pass on what could not be measured too |
 | 2 | what was not measured and which command to run again. Give the findings too. Never call it clean |
 
 Give the age of the export. If the host changed since, ask for a new one.

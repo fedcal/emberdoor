@@ -15,10 +15,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
+import { isDay } from './plain-values.mjs';
+
 const MAX_BYTES = 128 * 1024 * 1024;
 const DAY = 86_400_000;
 const CVE = /^CVE-\d{4}-\d{4,19}$/;
-const dayOf = (text) => /^\d{4}-\d{2}-\d{2}/.exec(text ?? '')?.[0] ?? null;
+const dayOf = (text) => [String(text ?? '').slice(0, 10)].find(isDay) ?? null;
 const packed = (bytes) => bytes[0] === 0x1f && bytes[1] === 0x8b;
 const textOf = (bytes) => new TextDecoder('utf-8', { fatal: true }).decode(packed(bytes) ? gunzipSync(bytes, { maxOutputLength: MAX_BYTES }) : bytes);
 
@@ -28,7 +30,8 @@ export function readKev(bytes) {
   const list = doc?.vulnerabilities;
   if (!Array.isArray(list) || !list.length) return { error: 'it holds no list of vulnerabilities' };
   if (doc.count !== list.length) return { error: `it announces ${doc.count} entries and holds ${list.length}: the copy is not whole` };
-  if (list.some((v) => !CVE.test(v?.cveID) || !dayOf(v.dateAdded))) return { error: 'an entry has no CVE number or no date' };
+  const wrong = list.find((v) => !CVE.test(v?.cveID) || !dayOf(v.dateAdded));
+  if (wrong) return { error: CVE.test(wrong.cveID) && wrong.dateAdded ? `dateAdded of ${wrong.cveID} says ${JSON.stringify(wrong.dateAdded).slice(0, 40)}, which is not a day of the calendar` : 'an entry has no CVE number or no date' };
   return { ok: true, date: dayOf(doc.dateReleased), byCve: new Map(list.map((v) => [v.cveID, v])) };
 }
 

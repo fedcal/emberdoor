@@ -3,7 +3,7 @@ title: Changelog
 description: Storico dei rilasci del marketplace Emberdoor e dei suoi plugin, generato da CHANGELOG.md a ogni build.
 sidebar:
   order: 3
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-02"
 ---
 
 <!-- Generated from CHANGELOG.md by site/scripts/gen-changelog.mjs. Do not edit; edit CHANGELOG.md. -->
@@ -18,6 +18,263 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 <div lang="en">
 
 ## [Unreleased]
+
+### Added
+
+- Three contracts for the tasks of the desktop app, incubating: `approval.v1`, a person's answer about one exact version of an analysis or
+  a trial; `task-rules.v1`, the rules of a group in `.emberdoor/tasks.json`, where an empty or missing list of approvers means nobody and
+  production cannot be made automatic; `handoff.v3`, which is `handoff.v2` with an optional `task`, `run` and `round`. The delivery engine
+  and the skill `develop-task` read the first two; nothing released writes them yet. `handoff.v1` and `handoff.v2` are unchanged.
+- In a run that the desktop app starts for a task, `blackboard_write` keeps each `handoff.v3` with its task, and the handoffs that are
+  refused are on record there. The order comes in one variable, `EMBERDOOR_TASK_ORDER`, which only the
+  app sets; without it nothing changes. `scripts/task-trace.mjs` of `emberdoor-core` reads what is kept of a task. Not tried yet: that Claude Code hands the
+  variable on to the server of a plugin.
+- The delivery engine knows the order with an analysis and a development branch (ADR-0013, proposed). In a project that has `.emberdoor/tasks.json` a task goes
+  through `in_analysis` and `analysis_ready`, and starts only from an analysis that somebody on the list approved. `tenant.v2` can name the development branch and
+  the branches a person may merge into, or say that there is one environment only. The answer of a trial given in the app is read from the record: it is always
+  `stated` and never opens production. `.emberdoor/tracker.json` counts for the states of the tracker, and a different one in the delivery file is an error. A project
+  with none of these keeps its order. No version reads these facts from a real platform yet.
+- `emberdoor delivery reconcile`, `status`, `why` and `verify-ledger`: one record of tasks and releases on the branch
+  `emberdoor/delivery` of the user's repository, computed from facts and never merged or forced. Every recorded step is
+  compared with the facts again, with the delivery file it was written with, and one that differs stops the run. A
+  rejection always counts, and `status` says whether a platform enforced a yes. Every test result is recorded once,
+  whatever it says. A release does not become `live`, and a task not `mergeable`, while a recorded result is red (exit 1),
+  proves nothing, or is no longer on the platform (exit 2), unless a later complete run made up for the first two. Exit 1
+  then says that a test is red, not that the command failed. A task is not `delivered` while such a result stands against
+  its release, unless a newer release is live with nothing against it and git proves that it holds every merged change.
+  Where another task wrote on the same lines, `reconcile` names the file, the lines and the later commits, and an approver
+  of production can say in the delivery file that the behaviour is still there or that the task was replaced; that
+  answers for one release and is always shown with the account. It counts only while the platform is seen to ask such a person for a yes to every
+  change of that file; otherwise the answer is "not measured", exit 2. The check on a commit is `success` only when
+  that commit was tested, and `neutral`, never `success`, for a replaced task. For a fact that arrived late, a named person can ask to compute the state again; the old steps stay. No
+  platform can be read into it yet, so `reconcile` answers unsupported, exit 2, on a real project.
+- **Who may approve is read for each environment, and nobody means nobody.** When `approvers` of an environment is missing,
+  empty or cannot be read, no approval counts there and nobody may confirm for production: `reconcile` exits 2 and says
+  why, also for the task of a release that was deployed anyway. `emberdoor delivery check` says it too, as a note that changes no exit code.
+- **The record is read only from the repository that the delivery file names,** over https or ssh, whatever `--remote` says.
+  The address has to be a plain one: an encoded character in the user or the password, or an accent in the name, is refused.
+  Git settings in the repository's own files pass only when they are in a short closed list; any other one is exit 2 with its
+  name. A plain clone and `actions/checkout` with its default token work. A checkout with an SSH key, a partial clone, a
+  sparse one and one made with `--recurse-submodules`, `--reference` or `--shared` end with exit 2.
+- `emberdoor delivery read`: what GitHub shows now of items, changes, checks, releases and environments, through the user's
+  own `gh` or token. It only reads. What GitHub does not show is "not known", never done.
+- Two incubating contracts: `delivery-step.v1`, and `tenant.v2`, which is `tenant.v1` with the lists `reconciliations` and
+  `confirmations` and with the order of the project, `branches` and `oneEnvironment`. A `tenant.v1` file stays valid.
+- Two skills of `emberdoor-core` for one task, which only a person or the desktop app starts. `analyse-task` writes one document with twelve
+  parts and at most five questions, and `develop-task` does one phase of the work from it. Its first step stops without a person's approval
+  of these very bytes, and when code has no writer. A person can choose one, who is on record as not the specialist in `task-team.v1`, a new
+  contract, incubating. No model has been measured on them; the check that will do it ships with `analyse-task`.
+- `develop-task` leaves `docs/tasks/<key>/proofs.json` with the work: for each condition of the analysis its tests, what a person tries by hand,
+  or why there is no proof. The contract is `task-proofs.v1`, incubating, and has no field for a result. `scripts/proofs.mjs` of the skill
+  compares the file with the analysis and the files of a commit; it finds the name of a test and never runs it.
+## [0.4.1] — 2027-01-02
+
+Version 0.4.0 was prepared and not published; what it held is part of this release.
+
+### Added
+
+- **Support checks (M27, M130).** `emberdoor-support` now checks policy references, SLA breaches in business hours,
+  account health, queue staffing, journeys, service blueprints, interface states, the knowledge base, loyalty terms and
+  what a customer-facing assistant declares. Nothing runs an assistant, so its handover to a person is only declared.
+- **Sales checks (M24, M129).** `emberdoor-sales` now checks the pipeline, hands a won deal to an invoice intent,
+  backtests the forecast, and checks discounts, proposal amounts, price versions, willingness to pay, questionnaire
+  answers and monetisation options. The forecast needs
+  `sales.forecast.backtestCategory`, and an amount that reads two ways needs `--decimal`.
+- **Marketing checks (M25, M26, M128).** `emberdoor-marketing` now checks campaign links, segments and their consent
+  basis, the calendar with the dated channel limits, asset use, the plan, the brand kit, the content inventory, public
+  replies, listening counts, partners, conversions, the data map, lifecycle messages, contacts, paid search, the
+  campaign report, the tracking plan and the built site.
+- A research note on how the social platforms ask a paid partnership to be disclosed, and a constraint fact on the
+  HubSpot connector (`fact-0240`).
+- **Tax packs and invoice rules (M19 to M22).** `emberdoor-accounting` has `pack.v2` tax packs for the EU, Italy, the
+  United Kingdom and the United States. `check-invoice-rules.mjs` compares planned invoices with Article 226 of the EU
+  VAT Directive, and no rate ships: a row without one is not a pass. The new register `tax-rates` holds the rates you
+  copied from the authority. The Italian pack names the FatturaPA version valid on each day, and
+  `check-invoice-statuses.mjs` finds a program that counts an invoice as issued before the SdI receipt.
+  `check-records-chain.mjs` finds typed or pasted steps before a UK VAT return. `check-nexus-facts.mjs` collects the
+  facts about US sales tax by state; no state is covered. The maintainer reports that an Italian commercialista read the four lists on 31 December 2026; corrections made after that reading were not reread.
+  A new page in both languages, "Prepare invoices and tax facts".
+- **Books and grants (M23, M122).** `emberdoor-economics` compares a budget report with the ledger, finds invoices in
+  the wrong month and missing accruals, lists late debts with the EU rule and no rate, has a cash-flow statement
+  template, and checks the rules of a grant call, timesheets and claimed costs. `emberdoor-accounting` also checks the
+  steps of a close, a draft of the statements against the trial balance, and that accounting choices point to a paragraph.
+- **Cross-border facts (M123).** `emberdoor-tax` adds `crossborder-facts-check.mjs`, which lists the open questions about
+  each other country.
+- **Outcome eval.** `--execute` now needs `--max-usd-per-run` and `--max-usd-total`, every started session counts against
+  the ceiling, and the harness gives its children an allowlisted environment. Every run record carries `armSpecHash` and
+  `harnessHash`.
+- **Posts and videos (M181, M183).** A video that a model made must say so in the first scene and in the description, in
+  an English or Italian wording from a fixed list. A missing AI label is shown with a sentence quoted from the platform's
+  page and the day it was read. LinkedIn picture limits are dated data.
+- CI makes one real `ffmpeg` run and times the hooks that `bench hooks` measures on every leg; the release attaches the
+  timings. Every built site page is checked for the line that says who created the project.
+- **`emberdoor-mobile`, a new incubating plugin (M51 to M54).** Android, iOS, React Native, Flutter, store listing and
+  release plan checks, with the agent `mobile-engineer` and pipeline templates for each. A store release plan's
+  `rollback` field takes a closed list of values. The workflows have not run on GitHub.
+- **Stack packs (M45, M47 to M50).** New packs `react-next`, `jvm`, `angular`, `go`, `dotnet` and `python` in
+  `emberdoor-dev`, run by `emberdoor stacks check`, and the agent `react-next-engineer`. Each pack reads files and
+  starts nothing; what cannot be told exits 2. Go reads the `toolchain` line and the report of `govulncheck` with the
+  exit code of its run; Python the build table, the version cap, unpinned requirements, possible unsafe loads and how
+  the package is published; .NET nullable, the NuGet audit settings and the last restore. React and Next.js reads
+  secrets under `NEXT_PUBLIC_`, tracked `.env` files, where authorization is done, image and Server Action settings
+  and a dated list of advisories; a check that reads code by its text is never a pass.
+- **CI templates for Go, Python, .NET and React** in the `scaffold-pipeline` skill, with a PyPI Trusted Publishing
+  workflow and Dockerfiles for Go and ASP.NET. They have not been run on GitHub, and no image was built from the
+  Dockerfiles. They have no secret scan, no SBOM and no coverage threshold.
+- **The agent office (M66).** `emberdoor-office` opens as a page on this computer, with gates, tokens, memory, replay and
+  what is installed, and `/office-pane` draws the session beside the chat. It only reads, and proves nothing about the
+  work. Mockups of a design record are shown side by side. `emberdoor notify` says when an agent asked you and went
+  quiet, or a session ends over a token budget; `emberdoor statusline` prints one line for Claude Code, added by
+  `emberdoor profile --statusline`. No real desktop notification was seen.
+- **`emberdoor-procurement`, a new incubating plugin (M29, M121).** It keeps one list of suppliers with owner, data,
+  agreement, renewal and notice, and compares offers by criteria and weights fixed before anybody reads them. It never
+  chooses a supplier, orders, pays, signs or writes to one.
+- **`emberdoor-sustainability`, a new incubating plugin (M121).** It computes an emissions inventory from your own
+  activity data with factors you chose, names every row it could not compute, and keeps targets that start from a
+  measured baseline. It never says that anything is sustainable or carbon neutral.
+- **Strategy and organisation (M32, M33, M119).** `emberdoor-business` checks objectives, decision rights, assumptions,
+  benefits, processes, the portfolio and a combination of two projects, and prepares a hard decision with separate views.
+  It never chooses for the person who decides. `emberdoor-economics` reviews recurring costs.
+- **People, contracts and research (M28, M30, M31, M120, M127).** Job ad pay checks, applicant ranking found and asked
+  about, access reviews and learning plans in `emberdoor-people`; a contract register and a review against your own
+  playbook in `emberdoor-legal`; experiment readouts, located insights, a policy brief check and an impact gate in
+  `emberdoor-data`, `emberdoor-research` and `emberdoor-pmo`.
+- **Role agents of the company departments (M119, M121):** `programme-assurer`, `integration-planner`,
+  `sourcing-analyst` and `sustainability-analyst`.
+- **A control for the FTC Health Breach Notification Rule (16 CFR Part 318)**, for personal health records outside HIPAA,
+  wellness and fitness apps included, with its own fact `org.us-health-records-vendor`. The packs now have 157 controls.
+- **`emberdoor-graph`, a new incubating plugin (M107).** It answers what depends on a file and what a change
+  touches, with the line behind every edge, and gives no answer when the graph is stale. A link that is not certain
+  is printed as possible. `python -m` in a shell script and an import through a link of another name are not
+  followed. What the graph does to token use has not been measured.
+- **Adopting a repository (M137 to M139).** `emberdoor inventory` reads documents, stack and history, a preview and
+  an apply step convert documents without losing words or links, and `emberdoor platform` records what a new
+  version of a platform changes for the project.
+- **Design and craft checks (M146 to M151)** in `emberdoor-dev`: colours and logo variants, visual style recipes,
+  small screens and targets, reuse of what exists, pattern choice and usability review. Listing the colours of a
+  project exits 2 whenever a file that can draw was not read whole, so expect 2 on an application. Translation files
+  whose values are colour words ("red", "orange", "gold") end with 2 as well: leave their folder out by naming it in
+  `architecture.foldersWithoutInterface` (for example `locales`), or with `--exclude`; it is listed as left out.
+- **Role agents of the customer departments (M128 to M130):** nine new agents in marketing, sales, support and
+  growth.
+- **`review-due.mjs --check-locks`** (`emberdoor-business`) reads `docs/adr` and lists a decision replaced before its
+  `lockedUntil:` day with no `releaseReason:` and no `triggerFired:`. It exits 0 with none, 1 with one, and 2 when there
+  is no decision to read.
+- `emberdoor-business`: the skill `prepare-board-pack` and its check `board-pack-lint.mjs`. A board pack in six parts, in English or Italian: the check names each missing part, figure with no source or day, decision with one option and impossible day, with file and line. It exits 0 on a clean pack, 1 on a fault and 2 when there is no pack to read (M32).
+- The `jvm` pack checks a few coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE, each for the versions its source was read for; a version that cannot be told is UNKNOWN. Micronaut support dates are still not covered: no dated policy page was found. `eol check` now says why Micronaut's support date is not judged.
+- The paint budget of `emberdoor-dev` covers animation as well as blur: `measure-blur.mjs` judges a project's limits on animations that need layout or paint, how many run and over how much of the window, endless ones and movement left under reduced motion, and names what it could not read.
+
+### Changed
+
+- The README and the home page say which gates are on by default and refuse, that others only ask, and that how many
+  violations they stop in a real session has not been measured; contract validation is no longer listed as a gate.
+- **The `global-baseline` pack describes the controls of ISO/IEC 27001, ISO/IEC 27701 and SOC 2 in our own words.** Until now
+  it repeated the titles of some Annex A controls, and its sentences were close to standards that are sold. The numbers and the
+  control ids are the same, so the records you already have still match. Each of these 20 controls now says that the text was
+  not read and that the check is ours. For the exact words, use your own copy.
+- **Security is no longer offered as a reason to choose Emberdoor.** Its shell rules stopped 30 of 50 disguised
+  destructive commands (60%), under the 70% fixed before the run (D169).
+- For contributors: `release-tags --check` fails when a released section of this file differs from the one at its tag,
+  and exits 2 when the tag cannot be read.
+- **No file of Emberdoor links to the ISO site any more.** Editions and dates of ISO standards come from ISO Open Data.
+- **A finding now gives exit code 1 in every check, also when something else could not be measured.** Before this release many
+  checks answered 2 in that case, and some answered 1. Now 1 means "at least one finding", 2 means "nothing was found for
+  sure, and something was not measured", and 0 means "everything was measured and nothing was found". What was not measured
+  is still printed. A finding that only follows from a file nobody could read, such as a missing signature beside a
+  damaged list of decisions, or an agent of a roster whose file could not be opened, still gives 2. **If your CI treats
+  1 and 2 differently, read this list.** With a finding and something not measured, these go from 2 to 1:
+  - the `emberdoor` commands `register check`, `notice check`, `decisions`, `signoff check`, `records check`,
+    `records anchor`, `eol check` and `stacks check`;
+  - accounting: `check-close`, `check-invoice-intents`, `check-journal`, `seal-journal`;
+  - business: `fleet-lint`, `review-due`. Deals: `index-data-room`. Infra: `check-host`. People: `check-names`;
+  - dev: `node-typescript/check.mjs`;
+  - economics: `cash-forecast-check`;
+  - research: `doc-consistency`, `report-survey`. Sales: `check-price-floor`. Standards:
+    `find-old-editions`. Support: `experience-metrics`;
+  - security: `check-incident`, `check-ir-runbook`, `check-test-authorisation`, `triage-vulnerabilities`.
+- **A command called in the wrong way answers 2 in every check.** `emberdoor validate` without its arguments or with an
+  unknown contract, `emberdoor models audit` with a wrong argument, `find-existing` with a request it cannot use and
+  `perf-probe` with a result it cannot use answered 1. `aggregate-events` with wrong arguments answered 3.
+
+### Fixed
+
+- For contributors (#419): every test run of this repository has a time limit, the queue for heavy commands never
+  swallows an input and says what a stop left running, and `scripts/stuck-commands.mjs` reports a command that only repeats.
+- The checks of posts, images and videos in `emberdoor-marketing`, the checks of `emberdoor-games` and the document
+  check exit 1, not 2, when a fault and something not measured come together.
+- A line break or an escape code in the text a check reads can no longer make it print a line that looks like one of its
+  own results. This was possible in `check-price-floor.mjs` and `check-catalogue.mjs` (sales), `check-post.mjs`,
+  `check-image-set.mjs`, `check-video.mjs` and `check-subtitles.mjs` (marketing), `experience-metrics.mjs` (support) and
+  `report-survey.mjs` (research). Such characters, and letters that show as an empty space, are now written out, as `\n`,
+  `\u{1b}` or `\u{3164}`. What the checks found and their exit codes were right, so look only at the printed text.
+- `check-subtitles.mjs` and `check-video.mjs` say how many words differ from the approved script, and list them all in
+  several lines when they do not fit in one.
+- For contributors: `scripts/sync-shared.mjs --check` finds every file that several plugins carry as a copy and names the
+  one that differs. `AUTHORING.md` 1.9 says how a check prints text that is not its own, and when it exits 1 or 2.
+- **`emberdoor notice check` finds more ways to state a tax amount or a deduction** (#442). "You owe 1200 EUR of VAT",
+  "Tax due: 1200 EUR" and "You can deduct the car" ended with 0 findings. It now finds these wordings and common variants,
+  in English only. It does not see a table cell, other wordings, or whom a quotation belongs to. A document that passed
+  may now end with 1.
+- **The website carries the licence notices of the code it sends to the browser** (#441), on a page linked at the foot
+  of each page. Every build checks that each package it knows of has its notice. The list of what is inside the search
+  was made by hand and may miss something.
+- **The cash forecast looks for the currency of a bank export** (#440). It took a balance in another currency for one of the
+  plan. A mark of another currency outside the descriptions now gives exit 2, and the message says what to do: a setting
+  that settles it (`bank.currencyColumn`, `bank.ignoreColumns` or `bank.ignoreOutsideTable`) or the export of an account
+  in the currency of the plan. With no mark every run says which currency it assumed until `bank.currency` is written. It does not see every case: a dollar account that shows only
+  `Valuta originale: EUR` still gets no note.
+- **`emberdoor inventory status` ends with 1 when it found a change, also when something else could not be read** (#439).
+  It ended with 2, as if nothing were known. Exit 2 now means that no change was found and something was not read. A script
+  that reads the code may need a change.
+- **`emberdoor usage ingest` counts each reply of a transcript once** (#423). A file ingested again after it grew, or
+  was rewritten or compacted, added its earlier replies a second time. **Token totals recorded before this release may
+  be too high.** To count again from the start, run `emberdoor usage ingest --rebuild <file>...` with every
+  transcript or export of the sessions recorded. It moves the earlier records into a dated folder, deletes nothing,
+  and refuses when a recorded session or subagent file is not among them; `--accept-loss` goes on past a reading
+  that no file holds. A refusal exits 2 and touches nothing. After a run that was cut short, the next one must still
+  account for everything that run had moved, and the totals stay marked incomplete until it does.
+  Wave and workflow names are not carried over: they stay in that folder.
+- **The three HIPAA controls of the `north-america` pack no longer apply to every project with health data (#421).** HIPAA
+  binds covered entities and their business associates, so the profile has a new fact, `org.us-hipaa-regulated`. A profile
+  that has health data or the health sector, and not this fact, gets `undetermined` and the question to ask: answer it once
+  and the controls apply again, or do not. A supplier that only stores the data counts too. In the
+  controls that name the fact, and only there, a yes wins over other facts that say the opposite, and
+  `applicability.implied` shows it.
+- **The HIPAA control on breaches names the 60 calendar days a business associate has to tell the covered entity,** and the
+  delay that a law enforcement official may ask for.
+- **The time to answer a request for access under HIPAA has both periods:** 30 days until 18 July 2027, 15 calendar days from
+  19 July 2027.
+- **`emberdoor packs show --profile` reads the documented profile file (#422).** It ignored the facts written under `facts`, so
+  every control came back `undetermined` with no reason. Both shapes work now. A profile in which no fact is known is
+  reported, in the output too (`profileNote`), and the command exits 2 instead of 0.
+- **Text from a file can no longer print a line that looks like the answer of a check.** A name, a title or a message
+  with a line break, a terminal code or an invisible letter is now printed on one line, with the character written out or
+  replaced by a space, and in `--json` as an escape. This concerns the `emberdoor` commands and `flake-report`, `perf-gate`,
+  `slo-calc`, `aggregate-events`, `cash-forecast`, `cash-forecast-check`, `review-due`, `fleet-lint`, `metric-compute`, the
+  JSON of the stack checks, `record-check`, `review-status`, `review-package`, `doc-consistency`, `index-data-room`,
+  `jira-read`, the four security checks named above and the design,
+  page and reuse checks of `emberdoor-dev`. A test runs the reporting scripts on such a text and lists those it cannot reach.
+- **A day that does not exist, such as 30 February, is refused wherever a date is read** (#431). It was taken for a day
+  of the next month in artifacts checked against a contract (`date` and `date-time`), in the decisions of
+  `emberdoor scan`, in the approvals of connector tools, in the data files and records of the checks and in most
+  `--on`, `--today`, `--since` and `--until` options. The message names the field or the option and the value. **An
+  approval, a suppression or an artifact with such a day stops being valid**: write the day you meant. **One
+  suppression, lowered rule or disabled rule with such a day stops the whole `emberdoor scan` with exit 2**, and the
+  message names the file and the value. This is about days written YYYY-MM-DD: a `date-time` in another form that was
+  accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed. A scan
+  baseline whose `created` is not written YYYY-MM-DD now says that its age is not known.
+  Thanks to [@Yheo-Nr1](https://github.com/Yheo-Nr1), who proposed a fix for it (#438).
+- A register check no longer answers 'could not measure' for a good value because the machine was busy.
+- `comms-check.mjs` read "December 35%" and "March 12,000" as a day, so it did not compare those figures with the fact sheet. They are now read as figures.
+- The project graph no longer compares a very long Java name with every file of that name once for each of its parts.
+
+### Security
+
+- The rules on shell commands read each word as the program receives it, also inside another command and after a long
+  message: writing a word in another way did not change the answer in the forms we tested. Ordinary commands keep theirs.
+- Claude now asks in more cases before a plugin of Emberdoor is switched off or removed, in the settings of Claude Code or
+  with `claude plugin`. We recommend that you update. If you want it off, answer yes: the question has no override.
+  Under `claude -p` there is nobody to answer, so the question is a refusal.
 
 ## [0.3.10] — 2026-12-31
 

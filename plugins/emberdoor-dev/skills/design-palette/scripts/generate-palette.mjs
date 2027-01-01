@@ -15,6 +15,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { parseCssColor, isMain, showRatio } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { toHex, toOklch } from './palette-color.mjs';
 import { buildPalette, STRATEGIES, THEMES } from './palette-build.mjs';
@@ -87,7 +88,7 @@ function printAdaptations(p) {
 
 function main(argv) {
   let opts;
-  try { opts = parseArgs(argv.slice(2)); } catch (e) { console.error(`cannot start: ${e.message}`); return 2; }
+  try { opts = parseArgs(argv.slice(2)); } catch (e) { console.error(visibleLine(`cannot start: ${e.message}`)); return 2; }
   const options = opts.strategies.map((strategy) => buildPalette({ seed: opts.seed, strategy, given: opts.given, themes: opts.themes }));
 
   console.log(`seed ${opts.seed}, themes ${opts.themes.join(', ')}`);
@@ -96,15 +97,15 @@ function main(argv) {
   const given = [...new Map(options.flatMap((p) => p.adaptations).map((a) => [`${a.theme} ${a.role} ${a.used}`, a])).values()];
   printAdaptations({ adaptations: given });
 
-  if (opts.preview) { writeFileSync(opts.preview, toPreview(options, describe)); console.log(`\npreview written to ${opts.preview}`); }
+  if (opts.preview) { writeFileSync(opts.preview, toPreview(options, describe)); console.log(`\npreview written to ${visibleLine(opts.preview)}`); }
   const failing = options.some((p) => p.summary.code !== 0);
-  if (opts.out && failing) console.error(`\nNothing was written to ${opts.out}: the palette does not pass its own check, so it would look like a finished one.`);
+  if (opts.out && failing) console.error(`\nNothing was written to ${visibleLine(opts.out)}: the palette does not pass its own check, so it would look like a finished one.`);
   else if (opts.out) {
     const [p] = options;
     mkdirSync(opts.out, { recursive: true });
     const files = { 'palette.css': toCss(p), 'palette.tokens.json': `${JSON.stringify(toDesignTokens(p), null, 2)}\n`, 'tokens.manifest.json': `${JSON.stringify(toManifest(p), null, 2)}\n` };
     for (const [name, text] of Object.entries(files)) writeFileSync(join(opts.out, name), text);
-    console.log(`\nwritten to ${opts.out}: ${Object.keys(files).join(', ')}`);
+    console.log(`\nwritten to ${visibleLine(opts.out)}: ${Object.keys(files).join(', ')}`);
   } else console.log('\nNothing was written. Choose with --strategy <name> --out <folder>.');
   if (failing) { console.error('FINDING  at least one option does not pass check-palette.mjs: the colours given leave no room for it'); return 1; }
   return opts.strict && given.length ? 1 : 0;

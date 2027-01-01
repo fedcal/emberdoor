@@ -29,7 +29,7 @@ nothing waits, 1 means something does. 2 means something could not be read, and 
 link, a folder without permission or nested too deep, a file a question names, signatures kept under another
 file name than `sign-offs`. It is never reported as "nothing waits".
 
-For `decisions` and `notice`: when there is both something waiting and something that could not be read, the exit code is 2.
+For `decisions` and `notice`: when there is both something waiting and something that could not be read, the exit code is 1, and what could not be read is named.
 
 ## Answer
 
@@ -97,7 +97,9 @@ docs/terms.md:12  legal-advice  "this clause is enforceable": only a lawyer admi
 
 ## Limits
 
-- The check looks for listed phrases, which are in English. Finding none does not make a text safe to rely on, and the notice
+- The check looks for listed phrases, which are in English. For a tax it also finds the usual ways to give an amount or a deduction
+  ("You owe 1200 EUR of VAT", "Tax due: 1200 EUR", "You can deduct the car"), and leaves alone a day, a question and a sentence
+  after "whether" or "if". It does not see a table cell, other wordings, or whom a quotation belongs to. Finding none does not make a text safe to rely on, and the notice
   does not replace the person who must read it.
 - A signature says that a named person answered. Emberdoor does not verify who typed the name, and the record
   cannot show afterwards whether a person or a program wrote the line.

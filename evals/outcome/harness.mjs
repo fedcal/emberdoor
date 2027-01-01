@@ -67,7 +67,41 @@ export function scratchDir(prefix) {
   return dir;
 }
 
-const git = (cwd, ...args) => execFileSync('git', args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+/** What a child of the harness may inherit: what a program needs to start, and nothing else. */
+const ENV_ALLOWED = ['PATH', 'SystemRoot', 'SystemDrive', 'ComSpec', 'PATHEXT', 'TMPDIR', 'TEMP', 'TMP', 'LANG', 'LC_ALL'];
+/** The variables that authenticate `claude`. Only the `claude` processes are given them. */
+export const CREDENTIAL_VARS = ['CLAUDE_CODE_OAUTH_TOKEN', 'ANTHROPIC_API_KEY'];
+
+let runDir = null;
+/**
+ * The home and the global git configuration of a child, both empty, in a folder of this run. The
+ * configuration is a file and not the null device, which git on Windows cannot read; it is emptied
+ * on every call, so that what one child wrote with `git config --global` never reaches the next.
+ */
+function throwaway() {
+  if (!runDir) {
+    runDir = scratchDir('outcome-home-');
+    fs.mkdirSync(path.join(runDir, 'home'));
+    process.on('exit', () => fs.rmSync(runDir, { recursive: true, force: true }));
+  }
+  const gitconfig = path.join(runDir, 'gitconfig');
+  fs.writeFileSync(gitconfig, '');
+  return { home: path.join(runDir, 'home'), gitconfig };
+}
+
+const pick = (env, names) => Object.fromEntries(Object.entries(env)
+  .filter(([name]) => names.some((n) => n.toLowerCase() === name.toLowerCase())));
+
+/** The environment of the grader, `git` and `emberdoor init`: an allowlist, an empty home, no git configuration. */
+export function childEnv(env = process.env) {
+  const { home, gitconfig } = throwaway();
+  return { ...pick(env, ENV_ALLOWED), HOME: home, USERPROFILE: home, GIT_CONFIG_GLOBAL: gitconfig, GIT_CONFIG_NOSYSTEM: '1' };
+}
+
+/** The environment of a `claude` process: the same, plus the credential. */
+export const claudeEnv = (env = process.env) => ({ ...childEnv(env), ...pick(env, CREDENTIAL_VARS) });
+
+const git = (cwd, ...args) => execFileSync('git', args, { cwd, env: childEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 
 /** Node's test runner reports to a parent through NODE_TEST_CONTEXT; a nested run must not inherit it. */
 export function cleanEnv(env = process.env) {
@@ -103,7 +137,7 @@ export function materialise(item, { prepare = null } = {}) {
 /** Run node:test on explicit files with the TAP reporter; zero files means zero tests run. */
 export function runNodeTests(dir, files) {
   if (!files.length) return { exitCode: null, testsRun: 0, passed: 0 };
-  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { cwd: dir, env: cleanEnv(), encoding: 'utf8', timeout: TEST_TIMEOUT_MS });
+  const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', ...files], { cwd: dir, env: childEnv(), encoding: 'utf8', timeout: TEST_TIMEOUT_MS });
   const num = (label) => Number((r.stdout ?? '').match(new RegExp(`^# ${label} (\\d+)`, 'm'))?.[1] ?? 0);
   return { exitCode: r.status, testsRun: num('tests'), passed: num('pass'), timedOut: r.error?.code === 'ETIMEDOUT' };
 }
@@ -201,7 +235,7 @@ export function treeHash(dir) {
 }
 
 /** The files that decide how a run is set up and graded; the suite hash does not cover them. */
-export const HARNESS_FILES = ['harness.mjs', 'lib.mjs', 'judge.mjs', 'run.mjs'];
+export const HARNESS_FILES = ['harness.mjs', 'lib.mjs', 'judge.mjs', 'run.mjs', '../../plugins/emberdoor-core/scripts/win-spawn.mjs'];
 export function harnessHash() {
   return sha256(HARNESS_FILES.map((f) => `${f}\n${sha256(fs.readFileSync(path.join(HERE, f), 'utf8'))}\n`).join(''));
 }
@@ -211,14 +245,15 @@ export function harnessHash() {
  * the directories the runner copies, and argv is recorded with placeholders for the per-run temp
  * paths and the model, so two runs share an arm hash only if they share the arm's whole setup.
  */
-export function armSetup(arm, { comparisonDir = null } = {}) {
-  const spec = armSpec(arm, { comparisonDir, pluginRoot: '<plugins>' });
+export function armSetup(arm, { comparisonDir = null, specOf = armSpec } = {}) {
+  const spec = specOf(arm, { comparisonDir, pluginRoot: '<plugins>' });
   const plugins = [
     ...(spec.emberdoorInit ? EMBERDOOR_PLUGINS.map((p) => ({ name: p, sha256: treeHash(path.join(ROOT, 'plugins', p)) })) : []),
     ...(spec.needsComparison ? [{ name: 'superpowers', sha256: comparisonDir ? treeHash(comparisonDir) : null }] : []),
   ];
   const flags = claudeFlags(arm, { model: '<model>', comparisonDir: spec.needsComparison ? '<superpowers>' : null, pluginRoot: '<plugins>' });
-  const setup = { arm, plugins, emberdoorInit: spec.emberdoorInit, flags };
+  const pluginDirs = spec.pluginDirs.map((d) => (d === comparisonDir ? '<superpowers>' : path.basename(String(d))));
+  const setup = { arm, plugins, pluginDirs, emberdoorInit: spec.emberdoorInit, flags };
   return { ...setup, hash: sha256(JSON.stringify(setup)) };
 }
 
@@ -230,7 +265,7 @@ export function armSetup(arm, { comparisonDir = null } = {}) {
 export function authInFreshConfig({ spawn = spawnSync } = {}) {
   const dir = scratchDir('outcome-auth-');
   try {
-    const r = spawn('claude', ['auth', 'status'], { env: { ...cleanEnv(), CLAUDE_CONFIG_DIR: dir }, encoding: 'utf8', timeout: 30000 });
+    const r = spawn('claude', ['auth', 'status'], { env: { ...claudeEnv(), CLAUDE_CONFIG_DIR: dir }, encoding: 'utf8', timeout: 30000 });
     const j = JSON.parse(String(r.stdout ?? ''));
     return { loggedIn: j.loggedIn === true, method: j.authMethod ?? 'unknown' };
   } catch {

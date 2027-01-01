@@ -1,0 +1,166 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "dart",
+      "version": "Dart SDK version: 3.14.5 (stable) (Tue Dec 22 00:00:35 2026 -0800) on \"linux_arm64\"",
+      "image": "dart@sha256:c2fab5fa611722bc911f4efb2f9d10d2460cd9ce78c47d3a84039833ddd258ef"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "pubspec.yaml": "name: tidy\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "lib/a.dart": "int larger(int a, int b) => a > b ? a : b;\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "--suppress-analytics",
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "Analyzing clean...\nNo issues found!\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "pubspec.yaml": "name: faulty\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "lib/a.dart": "import 'dart:async';\n\nint count() {\n  int unused = 1;\n  return 'three';\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "--suppress-analytics",
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 3,
+          "stdout": "Analyzing faulty...\n\n  error - lib/a.dart:5:10 - A value of type 'String' can't be returned from the function 'count' because it has a return type of 'int'. - return_of_invalid_type\nwarning - lib/a.dart:1:8 - Unused import: 'dart:async'. Try removing the import directive. - unused_import\nwarning - lib/a.dart:4:7 - The value of the local variable 'unused' isn't used. Try removing the variable or using it. - unused_local_variable\n\n3 issues found.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    },
+    "warning": {
+      "files": {
+        "pubspec.yaml": "name: warned\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "lib/a.dart": "import 'dart:async';\n\nint one() => 1;\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "--suppress-analytics",
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 2,
+          "stdout": "Analyzing warning...\n\nwarning - lib/a.dart:1:8 - Unused import: 'dart:async'. Try removing the import directive. - unused_import\n\n1 issue found.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    },
+    "missing-package": {
+      "files": {
+        "pubspec.yaml": "name: needs\nenvironment:\n  sdk: ^3.14.0\ndependencies:\n  http: ^1.0.0\n",
+        ".gitignore": ".dart_tool\n",
+        "lib/a.dart": "import 'package:http/http.dart';\n\nint one() => 1;\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "--suppress-analytics",
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 3,
+          "stdout": "Analyzing missing-package...\n\n  error - lib/a.dart:1:8 - Target of URI doesn't exist: 'package:http/http.dart'. Try creating the file referenced by the URI, or try using a URI for a file that does exist. - uri_does_not_exist\n\n1 issue found.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "all-excluded": {
+      "files": {
+        "pubspec.yaml": "name: hidden\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "analysis_options.yaml": "include: conf/base.yaml\n",
+        "conf/base.yaml": "analyzer:\n  exclude:\n    - lib/** # for now\n",
+        "lib/a.dart": "int count() => 'three';\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "--suppress-analytics",
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "Analyzing all-excluded...\nNo issues found!\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    },
+    "no-source": {
+      "files": {
+        "pubspec.yaml": "name: bare\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n"
+      },
+      "runs": [],
+      "exit": 0
+    },
+    "infos": {
+      "files": {
+        "pubspec.yaml": "name: informed\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "analysis_options.yaml": "linter:\n  rules:\n    - avoid_print\n    - non_constant_identifier_names\n",
+        "lib/a.dart": "void say() {\n  var Loud = 1;\n  print(Loud);\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "dart",
+          "args": [
+            "--suppress-analytics",
+            "analyze",
+            "--cache",
+            "{temp}"
+          ],
+          "code": 0,
+          "stdout": "Analyzing infos...\n\n   info - lib/a.dart:2:7 - The variable name 'Loud' isn't a lowerCamelCase identifier. Try changing the name to follow the lowerCamelCase style. - non_constant_identifier_names\n   info - lib/a.dart:3:3 - Don't invoke 'print' in production code. Try using a logging framework. - avoid_print\n\n2 issues found.\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 1
+    },
+    "plugin": {
+      "files": {
+        "pubspec.yaml": "name: plugged\nenvironment:\n  sdk: ^3.14.0\n",
+        ".gitignore": ".dart_tool\n",
+        "analysis_options.yaml": "plugins:\n  odd_lints: ^1.0.0\n",
+        "lib/a.dart": "int count() => 'three';\n"
+      },
+      "runs": [],
+      "exit": 2
+    }
+  }
+}

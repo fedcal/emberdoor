@@ -26,6 +26,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { printJson, visibleLine } from '../../../lib/printable.mjs';
 
 /* ------------------------------------------------------------------ args */
 
@@ -47,7 +48,7 @@ function parseArgs(argv) {
 }
 
 function fail(msg) {
-  process.stderr.write(`flake-report: ${msg}\n`);
+  process.stderr.write(`flake-report: ${visibleLine(msg)}\n`);
   process.exit(2);
 }
 
@@ -220,9 +221,9 @@ const { rows, haveCommits } = analyse(runs);
 const selected = opts.test ? rows.filter((r) => r.id.includes(opts.test)) : rows;
 
 if (opts.json) {
-  process.stdout.write(JSON.stringify({
+  process.stdout.write(printJson({
     root: opts.root, runsAnalysed: runs.length, commitMetadata: haveCommits, tests: selected,
-  }, null, 2) + '\n');
+  }) + '\n');
 } else {
   const flaky = selected.filter((r) => r.flakeRatePct > 5);
   process.stdout.write(`runs analysed: ${runs.length}\n`);
@@ -231,16 +232,16 @@ if (opts.json) {
   for (const r of selected.slice(0, opts.test ? selected.length : 25)) {
     if (r.fail === 0 && !opts.test) continue;
     process.stdout.write(
-      `${r.flakeRatePct.toFixed(2).padStart(6)}%  ${String(r.fail).padStart(3)}F/${String(r.runs).padStart(3)}R  ${r.id}\n`,
+      `${r.flakeRatePct.toFixed(2).padStart(6)}%  ${String(r.fail).padStart(3)}F/${String(r.runs).padStart(3)}R  ${visibleLine(r.id)}\n`,
     );
-    for (const m of r.topMessages) process.stdout.write(`          x${m.count} ${m.message}\n`);
+    for (const m of r.topMessages) process.stdout.write(`          x${m.count} ${visibleLine(m.message)}\n`);
   }
 }
 
 if (opts.requireClean) {
   if (!opts.test) fail('--require-clean requires --test <id>');
   if (selected.length === 0) {
-    process.stderr.write(`flake-report: no test matched "${opts.test}"\n`);
+    process.stderr.write(`flake-report: no test matched "${visibleLine(opts.test)}"\n`);
     process.exit(1);
   }
   const dirty = selected.filter((r) => r.fail > 0);

@@ -11,7 +11,7 @@
  *
  * STATUS of an item: clean, findings, review (nothing found by a check that cannot prove absence),
  * not-applicable (its "needs" do not hold), could-not-measure.
- * EXIT CODE: 2 when an item could not be measured, else 1 when there is a finding, else 0. 2 wins, as in
+ * EXIT CODE: 1 when there is a finding, else 2 when an item could not be measured, else 0. 1 wins, as in
  * the other checks: an incomplete answer is not reported as a complete one. Findings are returned either way.
  */
 
@@ -19,6 +19,7 @@ import path from 'node:path';
 
 import { runCheck } from '../checks.mjs';
 import { eolCommand } from '../eol-cli.mjs';
+import { MICRONAUT_UNDATED } from '../eol/readers.mjs';
 import { clean } from '../eol/files.mjs';
 import { holds, matching, projectFiles } from './evidence.mjs';
 import { runTool } from './tools.mjs';
@@ -46,7 +47,7 @@ export function verifyCommands(stack, root, files = projectFiles(root).files) {
 
 /** One finding.v1 record. `n` keeps the ids of one item apart. */
 function finding(pack, item, hit, n, { command, base, confidence }) {
-  const file = hit.file ? clean(base ? `${base}/${hit.file}` : hit.file, 300) : null;
+  const file = hit.file ? clean(path.isAbsolute(hit.file) ? hit.file : path.posix.normalize(base ? `${base}/${hit.file}` : hit.file), 300) : null;
   const text = hit.text ? `${hit.code ? `${hit.code}: ` : ''}${hit.text}` : item.title;
   return {
     schema: 'finding.v1', producedBy: PRODUCED_BY, id: `${pack.id}-${item.id}-${n + 1}`, severity: hit.severity ?? item.severity,
@@ -80,8 +81,10 @@ function support(pack, { at, today }) {
   const hits = report.results.filter((r) => ['ended', 'below-minimum'].includes(r.status))
     .flatMap((r) => r.files.map((file) => ({ file, text: `${r.name} ${r.judged}: ${r.detail}` })));
   const unknown = [...report.problems, ...report.results.filter((r) => r.status === UNKNOWN).map((r) => `${r.name}: ${r.detail}`)];
-  const why = [...new Set(unknown)].join('; ');
-  const quiet = report.heuristic ? 'review' : 'clean';
+  const micronaut = report.notJudged.map((n) => n.what).filter((what) => what === MICRONAUT_UNDATED);
+  const why = [...new Set([...unknown, ...micronaut])].join('; ');
+  // A version that was not judged is for a person to look at: it changes no exit code.
+  const quiet = report.heuristic || micronaut.length ? 'review' : 'clean';
   return { item: SUPPORT, status: unknown.length ? UNKNOWN : hits.length ? 'findings' : quiet, ...(why ? { why } : {}), hits, command: `eol ${argv.slice(0, 3).join(' ')}` };
 }
 
@@ -139,6 +142,13 @@ async function tool(pack, item, { at, top, timeoutMs, files }) {
 
 const wanted = (n) => ({ glob: n.target, regex: `${n.target} with the text it looks for`, 'json-path': `${n.path} in ${n.target}` }[n.kind]);
 
+/** Why a tool is not started: a check it waits for found something or could not tell. Null when it may start. */
+function heldBack(item, results) {
+  const before = (item.after ?? []).map((id) => results.find((r) => r.item.id === id)).find((r) => !['clean', 'not-applicable'].includes(r?.status));
+  if (!before) return null;
+  return { item, status: UNKNOWN, why: `it was not started: ${before.why ?? before.item.title}`, hits: [] };
+}
+
 function skipped(item, answer) {
   return answer === 'no'
     ? { item, status: 'not-applicable', why: `it needs ${item.needs.map(wanted).join(', or ')}`, hits: [] }
@@ -146,8 +156,8 @@ function skipped(item, answer) {
 }
 
 function exitCodeOf(items) {
-  if (items.some((i) => i.status === UNKNOWN)) return 2;
-  return items.some((i) => i.findings) ? 1 : 0;
+  if (items.some((i) => i.findings)) return 1;
+  return items.some((i) => i.status === UNKNOWN) ? 2 : 0;
 }
 
 export async function runPack(pack, { at, top = at, timeoutMs, today } = {}) {
@@ -158,7 +168,7 @@ export async function runPack(pack, { at, top = at, timeoutMs, today } = {}) {
   for (const [list, run] of [[stack.checks, check], [stack.tools, tool]]) {
     for (const item of list) {
       const answer = holds(item.needs, at, files);
-      results.push(answer === 'yes' ? await run(pack, item, { at, top, timeoutMs, files }) : skipped(item, answer));
+      results.push(answer === 'yes' ? heldBack(item, results) ?? await run(pack, item, { at, top, timeoutMs, files }) : skipped(item, answer));
     }
   }
   const findings = results.flatMap(({ item, hits, command, heuristic }) => hits

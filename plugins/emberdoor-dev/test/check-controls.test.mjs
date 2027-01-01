@@ -318,6 +318,20 @@ describe('a hidden part that a display rule shows', () => {
   });
 });
 
+describe('the same mistakes on a page built with each framework', () => {
+  // Real builds, except the plain one: the versions, the sources and the commands are in frameworks/BUILT.md.
+  for (const framework of ['plain', 'react', 'vue', 'svelte', 'angular']) test(framework, () => {
+    const r = run(path.join(FIXTURES, 'frameworks', `${framework}.html`));
+    assert.equal(r.code, 1, r.out);
+    assert.deepEqual(r.kinds, ['focus-removed', 'placeholder-as-label', 'vague-text'], r.out);
+    assert.equal(r.out.match(/^FINDING/gm).length, 3, 'the field with a label is not one');
+  });
+  test('each page carries the marks of its framework, so none was put back by hand', () => {
+    const marks = { react: [/City <!-- -->\(optional\)/, /id="_R_\w+_"/, /class="join_primary"/], vue: [/data-v-[0-9a-f]{8}/, /for="v-0"/], svelte: [/<!--\[-->/, /class="primary svelte-\w+"/], angular: [/ng-version="22\.3\.4"/, /_ngcontent-ng-c\d+/, /formcontrolname="email"/, /<!--container-->/] };
+    for (const [name, list] of Object.entries(marks)) for (const mark of list) assert.match(fs.readFileSync(path.join(FIXTURES, 'frameworks', `${name}.html`), 'utf8'), mark, name);
+  });
+});
+
 test('one defect on many pages is one line, even when the pages have more or fewer of it', () => {
   const dir = fs.mkdtempSync(path.join(tmp, 'many-'));
   const button = '<button type="button">Print the page</button>';

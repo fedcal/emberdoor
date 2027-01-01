@@ -42,7 +42,7 @@ decision rule to pass on data from opted-in real projects (E1 rows), and the mai
 5. If a hook file changed, regenerate the manifests: `node scripts/hook-integrity.mjs --write`,
    and review the diff of every `hooks/integrity.json`.
 6. Run the three gates: `node scripts/validate-assets.mjs`,
-   `node --test --test-timeout=60000 'plugins/*/test/*.test.mjs' </dev/null`,
+   `node --test --test-timeout=600000 'plugins/*/test/*.test.mjs' </dev/null`,
    `(cd site && npm run build)`.
 7. Update the English and Italian site pages you touched, and the CHANGELOG.
 

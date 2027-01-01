@@ -113,7 +113,25 @@ describe('what may become a rule: a closed, harmless shape', () => {
   });
 });
 
+/**
+ * Everything kept under the state folder, without the values of the session marks: 64 random hexadecimal digits each,
+ * which hold a short number by chance (#424). Only that field goes; the rest is read as it is.
+ */
+const saved = () => fs.readdirSync(paths(root).base, { recursive: true, withFileTypes: true }).filter((e) => e.isFile())
+  .map((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8')).join('\n')
+  .replace(/("mark":\s*")[0-9a-f]{64}(")/g, '$1$2').toLowerCase();
+
 describe('a password reaches neither the memory nor the candidates', () => {
+  test('digits inside a session mark are not the PIN, the same digits in any other place are (#424)', () => {
+    const file = path.join(paths(root).base, 'planted.json');
+    fs.writeFileSync(file, JSON.stringify({ sessions: [{ id: 'a', mark: `${'0'.repeat(30)}4821${'f'.repeat(30)}` }] }, null, 2));
+    assert.ok(!saved().includes('4821'), 'a mark');
+    for (const leak of [{ sentence: 'the PIN 4821' }, { mark: 'the PIN 4821' }, { mark: '4821' }, { note: `${'0'.repeat(30)}4821${'f'.repeat(30)}` }]) {
+      fs.writeFileSync(file, JSON.stringify(leak));
+      assert.ok(saved().includes('4821'), JSON.stringify(leak));
+    }
+  });
+
   const HELD = [
     ['Always use the password hunter2 for staging.', 'hunter2', 'password'], ['Always use hunter2 as the password for staging.', 'hunter2', 'password'], ['Always use the PIN 4821 for the test card.', '4821', 'PIN'],
     ['Never use swordfish as the password.', 'swordfish', 'password'], ['Always set the password to swordfish.', 'swordfish', 'password'], ['Always use the token abcdefgh for staging.', 'abcdefgh', 'token'], ['Never forget that the password for staging is swordfish.', 'swordfish', 'password'],
@@ -128,8 +146,7 @@ describe('a password reaches neither the memory nor the candidates', () => {
     const [c, ...more] = listCandidates(root);
     assert.equal(more.length, 0);
     assert.match(c.sentence, /words not kept/); assert.match(c.sentence, new RegExp(kind));
-    const everything = fs.readdirSync(paths(root).base, { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => fs.readFileSync(path.join(e.parentPath, e.name), 'utf8')).join('\n');
-    assert.ok(!everything.toLowerCase().includes(secret), 'nowhere under the state folder');
+    assert.ok(!saved().includes(secret), 'nowhere under the state folder');
   });
   test('the store keeps only the kind too, when its caller did not look', () => {
     say('Always use the password hunter2 for staging.', 'a');

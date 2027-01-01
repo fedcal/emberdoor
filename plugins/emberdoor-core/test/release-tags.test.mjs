@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { parseArgs, findViolations, tagNames, MeasureError } from '../../../scripts/release-tags.mjs';
 
@@ -134,6 +134,138 @@ describe('--check', () => {
     write(root, 'plugins/alpha/.claude-plugin/plugin.json', plugin('alpha', '9.9.9'));
     assert.equal(run(root, '--check').code, 1);
     assert.equal(run(root, '--check', '--commit', sha).code, 0);
+  });
+});
+
+describe('--check, what the lowest allowed core can read', () => {
+  const RULES = 'plugins/emberdoor-core/lib/register-description.mjs';
+  /** Core 1.2.3 is published without pack.v4 and `within`; the tree then gets both, and beta may use one of them. */
+  function release({ version = '1.2.3', range = '^1.2.3', pack = 'pack.v4', within = false, tag = true } = {}) {
+    const root = makeRepo();
+    const entries = [{ name: 'alpha', source: './plugins/alpha' }, { name: 'beta', source: './plugins/beta' }, { name: 'emberdoor-core', source: './plugins/emberdoor-core' }];
+    const market = (v) => write(root, '.claude-plugin/marketplace.json', JSON.stringify({ name: 'm', metadata: { version: v }, plugins: entries }));
+    market('1.2.3');
+    write(root, 'plugins/emberdoor-core/.claude-plugin/plugin.json', plugin('emberdoor-core', '1.2.3'));
+    write(root, 'plugins/emberdoor-core/schemas/pack.v3.schema.json', '{}');
+    write(root, RULES, '/** A day within reach. */\n  due: [when],\n');
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'core 1.2.3');
+    if (tag) git(root, 'tag', '-a', 'emberdoor-core--v1.2.3', '-m', 'x');
+    write(root, 'plugins/emberdoor-core/schemas/pack.v4.schema.json', '{}');
+    write(root, RULES, '/** A day within reach. */\n  due: [when, within],\n');
+    if (pack) write(root, 'plugins/beta/packs/deep/eu.json', JSON.stringify({ schema: pack }));
+    write(root, 'plugins/beta/registers/r.json', JSON.stringify({ rules: [{ kind: 'due', field: 'x', ...(within && { within: { field: 'n' } }) }] }));
+    for (const name of ['alpha', 'emberdoor-core']) write(root, `plugins/${name}/.claude-plugin/plugin.json`, plugin(name, version));
+    write(root, 'plugins/beta/.claude-plugin/plugin.json', JSON.stringify({ name: 'beta', version, dependencies: [{ name: 'emberdoor-core', version: range }] }));
+    market(version);
+    write(root, 'CHANGELOG.md', `## [${version}] - 2026-01-02\n`);
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'work');
+    return root;
+  }
+
+  test('a work branch, whose version is not raised yet, is green', () => {
+    const r = run(release(), '--check');
+    assert.equal(r.code, 0, r.err);
+  });
+
+  test('the version is raised and the range is not: 1, naming the plugin, the pack format and the core', () => {
+    const root = release({ version: '1.2.4' });
+    for (const argv of [['--check'], ['--check', '--commit', 'HEAD'], ['--create', '--dry-run']]) {
+      const r = run(root, ...argv);
+      assert.equal(r.code, 1, argv.join(' '));
+      assert.match(r.err, /plugins\/beta\/\.claude-plugin\/plugin\.json.*\^1\.2\.3.*core 1\.2\.3.*pack\.v4/);
+    }
+    assert.equal(run(release({ version: '1.2.4', range: '^1.2.4' }), '--check').code, 0);
+    assert.equal(run(release({ version: '1.2.4', pack: 'pack.v3' }), '--check').code, 0, 'the old core has that schema');
+    assert.equal(run(release({ version: '1.2.4', pack: null }), '--check').code, 0);
+  });
+
+  test('a register rule that the lowest core cannot read is named too', () => {
+    const r = run(release({ version: '1.2.4', pack: null, within: true }), '--check');
+    assert.equal(r.code, 1);
+    assert.match(r.err, /core 1\.2\.3.*within/);
+  });
+
+  test('with no published core at hand it says so, and a release does not pass on it', () => {
+    const root = release({ version: '1.2.4', tag: false });
+    const open = run(root, '--check');
+    assert.equal(open.code, 0);
+    assert.match(open.err, /not measured/);
+    assert.equal(run(root, '--check', '--tag', 'v1.2.4').code, 2);
+  });
+});
+
+
+describe('--check, released sections', () => {
+  const log = (top) => `# Changelog\n\n## [Unreleased]\n\n${top}`;
+  const OLD = '## [1.2.2] — 2025-12-01\n\n- a\n- b\n';
+  const NOW = '## [1.2.3] — 2026-01-01\n\n- x\n\n';
+
+  /** The fixture plus an older section that its tag released. */
+  const released = () => {
+    const root = makeRepo();
+    write(root, 'CHANGELOG.md', log(NOW + OLD));
+    git(root, 'add', '-A');
+    git(root, 'commit', '-q', '-m', 'older section');
+    git(root, 'tag', 'v1.2.2');
+    return root;
+  };
+  const check = (root, changelog) => {
+    write(root, 'CHANGELOG.md', changelog);
+    return run(root, '--check');
+  };
+
+  test('equal to its tag exits 0, and new entries under [Unreleased] do not count', () => {
+    const r = check(released(), log(`- new\n\n${NOW}${OLD}`));
+    assert.equal(r.code, 0, r.err);
+  });
+
+  test('a bullet added to a released section exits 1 and names the section', () => {
+    const r = check(released(), log(`${NOW}${OLD}- late\n`));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /section \[1\.2\.2\] differs/);
+  });
+
+  test('a released section that was removed exits 1', () => {
+    const r = check(released(), log(NOW));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /no section \[1\.2\.2\]/);
+  });
+
+  test('a section whose tag cannot be read exits 2, never 0', () => {
+    const r = check(makeRepo(), log(NOW + OLD));
+    assert.equal(r.code, 2, r.err);
+    assert.match(r.err, /\[1\.2\.2\].*v1\.2\.2 cannot be read/);
+  });
+
+  test('the version of the manifests without a tag is named and does not count', () => {
+    const r = check(released(), log(NOW + OLD));
+    assert.equal(r.code, 0, r.err);
+    assert.match(r.out, /\[1\.2\.3\] not tagged yet/);
+  });
+
+  test('a shallow clone has no tags and exits 2; a clone with the whole history exits 0', () => {
+    const origin = released();
+    write(origin, 'extra.txt', 'x');
+    git(origin, 'add', '-A');
+    git(origin, 'commit', '-q', '-m', 'after the tag');
+    const clone = (...args) => {
+      const to = tmp('release-tags-clone-');
+      git(origin, 'clone', '-q', ...args, pathToFileURL(origin).href, to);
+      return run(to, '--check');
+    };
+    assert.equal(clone('--depth', '1').code, 2);
+    const full = clone();
+    assert.equal(full.code, 0, full.err);
+  });
+
+  test('once its tag exists, the version itself is compared too', () => {
+    const root = released();
+    git(root, 'tag', 'v1.2.3');
+    const r = check(root, log(`## [1.2.3] — 2026-01-01\n\n- y\n\n${OLD}`));
+    assert.equal(r.code, 1);
+    assert.match(r.err, /\[1\.2\.3\] differs/);
   });
 });
 

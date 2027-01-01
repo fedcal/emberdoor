@@ -1,0 +1,122 @@
+{
+  "note": "Recorded by running the pack on these files with the real tool, in a container with no network. {project} stands for the folder of the project, {temp} for the temporary folder of the run.",
+  "recordedOn": "2026-12-31",
+  "tools": [
+    {
+      "name": "cppcheck",
+      "version": "Cppcheck 2.22.0",
+      "image": "alpine:3 with the package cppcheck"
+    }
+  ],
+  "cases": {
+    "clean": {
+      "files": {
+        "CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\nproject(sample C CXX)\nadd_library(sample src/a.c)\n",
+        "src/a.c": "int larger(int a, int b) {\n    return a > b ? a : b;\n}\n",
+        "third_party/dep.c": "#include <stdlib.h>\n\nint last(void) {\n    int values[2] = {1, 2};\n    int *copy = malloc(sizeof values);\n    if (copy == NULL) return 0;\n    copy[0] = values[2];\n    return copy[0];\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cppcheck",
+          "args": [
+            "--enable=warning,performance,portability",
+            "--inline-suppr",
+            "--error-exitcode=1",
+            "-ibuild",
+            "-ithird_party",
+            "-ivendor",
+            "-iexternal",
+            "-inode_modules",
+            "-isubprojects",
+            "."
+          ],
+          "code": 0,
+          "stdout": "Checking src/a.c ...\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 0
+    },
+    "faulty": {
+      "files": {
+        "CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\nproject(sample C CXX)\nadd_library(sample src/a.c)\n",
+        "src/a.c": "#include <stdlib.h>\n\nint last(void) {\n    int values[2] = {1, 2};\n    int *copy = malloc(sizeof values);\n    if (copy == NULL) return 0;\n    copy[0] = values[2];\n    return copy[0];\n}\n"
+      },
+      "runs": [
+        {
+          "tool": "cppcheck",
+          "args": [
+            "--enable=warning,performance,portability",
+            "--inline-suppr",
+            "--error-exitcode=1",
+            "-ibuild",
+            "-ithird_party",
+            "-ivendor",
+            "-iexternal",
+            "-inode_modules",
+            "-isubprojects",
+            "."
+          ],
+          "code": 1,
+          "stdout": "Checking src/a.c ...\n",
+          "stderr": "src/a.c:7:21: error: Array 'values[2]' accessed at index 2, which is out of bounds. [arrayIndexOutOfBounds]\n    copy[0] = values[2];\n                    ^\nsrc/a.c:8:5: error: Memory leak: copy [memleak]\n    return copy[0];\n    ^\n"
+        }
+      ],
+      "exit": 1
+    },
+    "unknown-macro": {
+      "files": {
+        "CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\nproject(sample C CXX)\nadd_library(sample src/a.c)\n",
+        "src/a.c": "#include <stdlib.h>\n\nint last(void) {\n    int values[2] = {1, 2};\n    int *copy = malloc(sizeof values);\n    if (copy == NULL) return 0;\n    copy[0] = values[2];\n    return copy[0];\n}\n",
+        "src/b.cpp": "struct A { MY_PROPERTY(x) int a; };\n"
+      },
+      "runs": [
+        {
+          "tool": "cppcheck",
+          "args": [
+            "--enable=warning,performance,portability",
+            "--inline-suppr",
+            "--error-exitcode=1",
+            "-ibuild",
+            "-ithird_party",
+            "-ivendor",
+            "-iexternal",
+            "-inode_modules",
+            "-isubprojects",
+            "."
+          ],
+          "code": 1,
+          "stdout": "Checking src/a.c ...\n1/2 files checked 83% done\nChecking src/b.cpp ...\n2/2 files checked 100% done\n",
+          "stderr": "src/a.c:7:21: error: Array 'values[2]' accessed at index 2, which is out of bounds. [arrayIndexOutOfBounds]\n    copy[0] = values[2];\n                    ^\nsrc/a.c:8:5: error: Memory leak: copy [memleak]\n    return copy[0];\n    ^\nsrc/b.cpp:1:12: error: There is an unknown macro here somewhere. Configuration is required. If MY_PROPERTY is a macro then please configure it. [unknownMacro]\nstruct A { MY_PROPERTY(x) int a; };\n           ^\n"
+        }
+      ],
+      "exit": 2
+    },
+    "no-source": {
+      "files": {
+        "CMakeLists.txt": "cmake_minimum_required(VERSION 3.20)\nproject(sample C CXX)\nadd_library(sample src/a.c)\n"
+      },
+      "runs": [
+        {
+          "tool": "cppcheck",
+          "args": [
+            "--enable=warning,performance,portability",
+            "--inline-suppr",
+            "--error-exitcode=1",
+            "-ibuild",
+            "-ithird_party",
+            "-ivendor",
+            "-iexternal",
+            "-inode_modules",
+            "-isubprojects",
+            "."
+          ],
+          "code": 1,
+          "stdout": "cppcheck: error: could not find or open any of the paths given.\ncppcheck: Maybe all paths were ignored?\n",
+          "stderr": ""
+        }
+      ],
+      "exit": 2
+    }
+  }
+}

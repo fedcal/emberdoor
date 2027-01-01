@@ -215,8 +215,8 @@ at most eleven releases. A version number does not mark a roadmap phase; phases 
 roadmap. Read a plugin's own
 `.claude-plugin/plugin.json` when in doubt.
 
-Every vertical declares `"dependencies": [{ "name": "emberdoor-core", "version": "^0.3.0" }]`. The
-caret on a `0.x` version pins the **minor**, so `^0.3.0` means `>=0.3.0 <0.4.0`: a vertical pinned
+Every vertical declares `"dependencies": [{ "name": "emberdoor-core", "version": "^0.4.0" }]`. The
+caret on a `0.x` version pins the **minor**, so `^0.4.0` means `>=0.4.0 <0.5.0`: a vertical pinned
 to `^0.2.0` is **not** satisfied by a `0.3.0` kernel. Every range is rewritten at each minor, in the
 same commit as the version bump, so **update the kernel and the verticals together** across a minor.
 All twelve verticals once declared `^0.1.0` after the kernel moved to `0.2.0`, which is why the

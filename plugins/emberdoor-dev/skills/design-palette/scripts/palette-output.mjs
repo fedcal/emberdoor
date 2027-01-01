@@ -121,7 +121,7 @@ export function toPreview(options, describe) {
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Palette options for ${options[0].seed}</title><style>${PREVIEW_STYLE}</style></head>
 <body><h1>Palette options for ${options[0].seed}</h1>
-<p class="n">protan, deutan and tritan show the same colours as a model simulates them for people with those deficiencies. The tritan result is an approximation. A model does not replace a test with people.</p>
+<p class="n">protan, deutan and tritan show the same colours as a model simulates them for people with those deficiencies. A model does not replace a test with people.</p>
 ${parts.join('\n')}
 </body></html>
 `;

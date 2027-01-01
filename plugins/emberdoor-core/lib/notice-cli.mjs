@@ -79,7 +79,7 @@ export function noticeCommand(args, { root, out = console.log, errOut = console.
     const missing = missingNotices(text, acts, ext);
     if (missing.length) findings.push({ file: f, line: 1, act: acts.join(','), phrase: null, excerpt: `the notice is missing: ${missing.join(' ')}` });
   }
-  const code = unmeasured.length ? 2 : findings.length ? 1 : 0;
+  const code = findings.length ? 1 : unmeasured.length ? 2 : 0;
   if (json) { out(printJson({ code, heuristic: true, findings, unmeasured, limit: LIMIT })); return code; }
   for (const c of findings) out(`${c.file}:${c.line}  ${c.act}  ${c.phrase ? `"${c.phrase}": only ${doc.acts.find((a) => a.id === c.act).profession} can say this` : c.excerpt}`);
   for (const u of unmeasured) errOut(`could not measure: ${u}`);

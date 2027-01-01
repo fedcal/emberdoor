@@ -3,7 +3,7 @@ title: emberdoor-sales
 description: "Checks a price list, its promotions and a shop's product export against the floor you set. Incubating."
 sidebar:
   order: 7.7
-last_reviewed: "2026-12-24"
+last_reviewed: "2026-12-31"
 ---
 
 `emberdoor-sales` is **incubating** and off by default. Its first slice does one job: before a
@@ -53,18 +53,20 @@ Allowed availability values are `sales.catalogue.availability`.
 
 No setting has a default. Exit 0 is no finding, 1 a finding, 2 could not measure.
 
-When a run has both findings and something it could not measure, it exits 2 and the findings are still printed.
+When a run has both findings and something it could not measure, it exits 1 and says what it did not measure.
 
 ## Agents
 
 <!-- gen:agents:start -->
 | Agent | Model | Effort | Max turns | Tools | Notes |
 |---|---|---|---|---|---|
+| `pricing-analyst` | `opus` | `high` | 40 | all tools except `NotebookEdit` |  |
 | `revenue-analyst` | `sonnet` | `medium` | 40 | all tools |  |
 
 | Agent | Use it when | Writes |
 |---|---|---|
-| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price (business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
+| `pricing-analyst` | Use when a project is about to charge for the first time or to change how it charges, to compare charging models on the same assumptions and record the choice. Do not use to model a price already chosen (business-case-analyst), to check a price list or discount (revenue-analyst) or to position the product (positioning-strategist). | `adr.v1` → `.emberdoor/blackboard/<wave>/pricing-analyst.json` |
+| `revenue-analyst` | Use when a price list, promotion or product export must be read before a discount or price change, saying which findings matter and what else the change touches. Do not use to choose a price or a way of charging (pricing-analyst, business-case-analyst) or write the announcement. | `handoff.v2` → `.emberdoor/blackboard/<wave>/revenue-analyst.json` |
 <!-- gen:agents:end -->
 
 ## Skills
@@ -99,3 +101,24 @@ This plugin registers no hooks.
 - The price book holds today's price. Price-book versions and the change-impact record of a changed
   promotion are not built.
 - Not built: the pricing strategy record, the monetisation options record and the pricing analyst.
+
+## More checks
+
+Each script is in the plugin’s `scripts/` folder, runs with `node`, writes no file and answers 0, 1 or 2. Its header says which files and columns it reads.
+
+| Script | What it checks |
+|---|---|
+| `check-pipeline.mjs --export <csv>` | stage, owner and close date, amount and currency, contract, stage ageing |
+| `won-to-intent.mjs --export <csv> --quote <json>` | a won deal as a row of `invoice-intents` |
+| `forecast.mjs --deals <csv> --history <csv> --subscriptions <csv>` | recurring revenue, forecast by category and its past error |
+| `deal-check.mjs --deals <csv> --policy <json>` | discounts inside the authority of who gave them |
+| `proposal-trace.mjs --proposal <file>` | every amount comes from an estimate or a price book version |
+| `check-price-versions.mjs` | a price change is recorded with its change-impact manifest |
+| `wtp.mjs --responses <csv> --plan <json>` | willingness to pay, from raw answers only |
+| `monetisation-lint.mjs <folder>` | options on shared assumptions, no price on opinion |
+| `answers-lint.mjs --answers <csv>` | questionnaire answers rest on recent evidence |
+
+## What the department never does
+
+It never sets a price, approves a discount, contacts a customer or sends an answer.
+These lines are instructions and the limits of the scripts, not a gate, so a person still checks the output.

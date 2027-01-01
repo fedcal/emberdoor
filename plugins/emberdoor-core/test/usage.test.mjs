@@ -13,6 +13,7 @@ import {
   parseOtlpMetrics, parseTranscript, toUsageEvent, toModelSwitchEvent, summarizeUsage, ingestUsageFile,
   readEvents, USAGE_KEYS, MODEL_SWITCH_KEYS, budgetWarnings, validateTokenBudgets,
 } from '../lib/usage.mjs';
+import { modelSwitchNotice } from '../lib/model-switch-notice.mjs';
 import { readConfig } from '../lib/emberdoor.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -153,20 +154,27 @@ describe('emberdoor tokens labels', () => {
 });
 
 describe('PostModelSwitch', () => {
-  test('one payload writes exactly one model_switch event and prints nothing', () => {
+  test('one payload writes exactly one model_switch event, and nothing of the payload is printed', () => {
     const d = project();
     const r = hook('model-switch.mjs', d, { session_id: 's9', from_model: 'claude-opus-5-5', to_model: 'claude-sonnet-5-5', source: 'picker', prompt: 'SECRET' });
     assert.equal(r.status, 0);
-    assert.equal(r.stdout, '');
+    assert.doesNotMatch(r.stdout, /SECRET|claude-/);
     const sw = events(d).filter((e) => e.kind === 'model_switch');
     assert.equal(sw.length, 1);
     assert.deepEqual(Object.keys(sw[0]).sort(), ['from', 'kind', 'session', 'to', 'ts', 'via']);
     for (const k of Object.keys(sw[0])) assert.ok(['ts', 'kind', ...MODEL_SWITCH_KEYS].includes(k));
   });
-  test('no cache-invalidation notice: the spike has not answered question 8', () => {
+  test('the cache notice is shown when the recorded fact says so, and only then', () => {
     const d = project();
-    const r = hook('model-switch.mjs', d, { from_model: 'a', to_model: 'b' });
-    assert.doesNotMatch(r.stdout + r.stderr, /cache/i);
+    const payload = { session_id: 's', from_model: 'a', to_model: 'b', source: 'command', prompt_cache_warm: true };
+    const r = hook('model-switch.mjs', d, payload);
+    assert.equal(r.status, 0);
+    const { claudeCode } = JSON.parse(fs.readFileSync(new URL('../data/models.json', import.meta.url), 'utf8'));
+    // test/model-facts.test.mjs holds the registry to the recorded fact.
+    if (claudeCode.modelSwitchStartsFreshCache.value) assert.deepEqual(JSON.parse(r.stdout), { systemMessage: modelSwitchNotice(payload) });
+    else assert.equal(r.stdout, '');
+    assert.equal(hook('model-switch.mjs', d, { ...payload, prompt_cache_warm: false }).stdout, '', 'a cold cache: nothing is given up');
+    assert.equal(events(d).filter((e) => e.kind === 'model_switch').length, 2, 'one event for each payload');
     assert.equal(toModelSwitchEvent({ from_model: 'a', to_model: 'b', source: 'bogus' }).via, undefined);
   });
 });
@@ -272,5 +280,71 @@ describe('emberdoor usage ingest: unreadable, mis-detected and empty sources', (
     assert.match(r.stdout, /no usage records/i);
     assert.match(r.stdout, /nothing was measured/);
     assert.doesNotMatch(r.stdout, /Recorded 0/);
+  });
+});
+
+describe('a source that has grown since it was ingested', () => {
+  const reply = (id, input, output) => JSON.stringify({ type: 'assistant', sessionId: 's-grow',
+    message: { id, model: 'm', usage: { input_tokens: input, output_tokens: output } } });
+  const total = (d) => { const t = summarizeUsage(readEvents(d)).total; return [t.input, t.output]; };
+
+  test('records only what was added, with or without the last newline', () => {
+    for (const end of ['\n', '']) {
+      const d = project();
+      const file = path.join(d, 't.jsonl');
+      const lines = [reply('a', 10, 100)];
+      const ingest = () => { fs.writeFileSync(file, lines.join('\n') + end); return ingestUsageFile(d, file); };
+      ingest();
+      lines.push(reply('b', 5, 50));
+      ingest();
+      assert.deepEqual(total(d), [15, 150]);
+      lines.push(reply('b', 5, 80), reply('c', 1, 10));
+      ingest();
+      assert.deepEqual(total(d), [16, 190]);
+      lines.push('{"type":"user"}');
+      assert.deepEqual(ingest(), { format: 'transcript', written: 0, duplicate: true });
+      assert.deepEqual(total(d), [16, 190]);
+    }
+  });
+});
+
+describe('a transcript that changed other than by growing', () => {
+  const reply = (id, input, output) => JSON.stringify({ type: 'assistant', sessionId: 's-edit',
+    message: { id, model: 'm', usage: { input_tokens: input, output_tokens: output } } });
+  const [a, b, c] = [reply('a', 10, 100), reply('b', 5, 50), reply('c', 1, 10)];
+  const total = (d) => { const t = summarizeUsage(readEvents(d)).total; return [t.input, t.output]; };
+  const ingest = (d, text) => { const f = path.join(d, 't.jsonl'); fs.writeFileSync(f, text); return ingestUsageFile(d, f); };
+  // An earlier version kept no ledger of replies.
+  const asEarlierVersion = (d) => fs.rmSync(path.join(d, '.emberdoor', 'metrics', 'replies.jsonl'));
+
+  test('never counts a reply twice', () => {
+    for (const [name, first, second, want] of [
+      ['a line put before', `${a}\n${b}\n`, `{"type":"user"}\n${a}\n${b}\n${c}\n`, [16, 160]],
+      ['the first reply dropped', `${a}\n${b}\n`, `${b}\n${c}\n`, [16, 160]],
+      ['an old line edited', `${a}\n${b}\n`, `${a.replace('"m"', '"m" ')}\n${b}\n`, [15, 150]],
+      ['cut to a length never read', `${a}\n${b}\n${c}\n`, `${a}\n${b}\n`, [16, 160]],
+      ['last line half written', `${a}\n${b.slice(0, 20)}`, `${a}\n${b}\n`, [15, 150]],
+      ['last newline removed', `${a}\n`, a, [10, 100]],
+      ['CRLF', `${a}\r\n${b}`, `${a}\r\n${b}\r\n${c}\r\n`, [16, 160]],
+    ]) {
+      const d = project();
+      ingest(d, first);
+      ingest(d, second);
+      assert.deepEqual(total(d), want, name);
+    }
+  });
+
+  test('a session an earlier version recorded: an addition is counted, a rewrite is refused with the reason', () => {
+    const d = project();
+    ingest(d, `${a}\n`);
+    asEarlierVersion(d);
+    const r = ingest(d, `${b}\n`);
+    assert.equal(r.written, 0);
+    assert.match(r.notCounted, /no reply ids were kept/);
+    const said = cli(d, ['usage', 'ingest', 't.jsonl']);
+    assert.equal(said.status, 2);
+    assert.match(said.stderr, /--rebuild/);
+    ingest(d, `${a}\n${b}\n`);
+    assert.deepEqual(total(d), [15, 150]);
   });
 });

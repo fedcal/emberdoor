@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import path from 'node:path';
 import { describe, test } from 'node:test';
-import { parseEbur128 } from '../lib/loudness.mjs';
+import { measureLoudness, parseEbur128 } from '../lib/loudness.mjs';
 import { parseSubtitles } from '../lib/subtitles.mjs';
-import { mp4, ON, put, row, run, tmp } from './helpers.mjs';
+import { limitRows, mp4, ON, put, row, run, tmp } from './helpers.mjs';
 
 const srt = (...cues) => cues.map(([a, b, text], i) => `${i + 1}\n00:00:${a} --> 00:00:${b}\n${text}\n`).join('\n');
 const GOOD = srt(['00,000', '04,000', 'We wrote a check.'], ['05,000', '09,000', 'It refused the push.']);
@@ -32,6 +34,12 @@ describe('delivery', () => {
   test('a ready video is exit 0', () => expect(check(folder()), 0, /10\.0 s, 1080x1350, with sound/, /Not covered:/));
   test('no video.json is exit 2', () => expect(check(tmp()), 2));
   test('duration and ratio outside the channel', () => expect(check(folder({ video: mp4({ seconds: 2, width: 300, height: 1350 }), subtitles: srt(['00,000', '01,000', 'Hi']) })), 1, /2 seconds/, /0\.222 width\/height/));
+  test('a size in bytes outside the channel, over and under', () => {
+    expect(check(folder({ video: mp4({ audio: true, pad: 100 }) })), 1, /bytes; limit 75000 bytes/);
+    const dir = folder();
+    const file = put(dir, 'limits.json', limitRows('linkedin', { 'video.types': ['mp4'], 'video.maxBytes': 50_000 }));
+    expect(run('check-video.mjs', [dir, '--root', dir, '--on', ON, '--channels', file]), 1, /bytes; limit 50000 fixture/);
+  });
   test('another container, or an index that cannot be read, is exit 2', () => {
     expect(check(folder({ video: 'webm' })), 2, /not a PNG, JPEG, GIF, WebP, MP4 or MOV/);
     expect(check(folder({ video: mp4().subarray(0, 60) })), 2, /cut short/);
@@ -59,12 +67,12 @@ describe('subtitles', () => {
     assert.equal(parseSubtitles('WEBVTT\n\n00:01.000 --> 00:02.500 align:start\n<v A>Hi</v>\n').cues[0].lines[0], 'Hi');
     expect(run('check-subtitles.mjs', [put(tmp(), 'b.srt', 'hello')]), 2, /without a time line/);
   });
-  test('the English figures are not applied to another language: exit 2, overlaps still printed', () => {
+  test('the English figures are not applied to another language: not measured; an overlap is a defect all the same', () => {
     const long = srt(['00,000', '04,000', 'a'.repeat(60)]);
     const italian = (v) => ({ ...v, subtitles: [{ file: 'v.srt', language: 'it' }], script: undefined });
     expect(check(folder({ subtitles: long, change: italian })), 2, /no limit for "it"/);
     const bad = srt(['00,000', '05,000', 'uno'], ['04,000', '06,000', 'due']);
-    expect(check(folder({ subtitles: bad, change: italian })), 2, /overlaps cue 2/);
+    expect(check(folder({ subtitles: bad, change: italian })), 1, /overlaps cue 2/);
     const dir = folder({ subtitles: long, change: italian });
     put(dir, '.emberdoor/config.json', { marketing: { maxLineChars: 80, maxLines: 2, maxCps: 20 } });
     expect(check(dir), 0);
@@ -93,11 +101,46 @@ describe('what travels with it', () => {
   });
   test('realistic AI on YouTube without a label', () => {
     const change = (v) => ({ ...v, channel: 'youtube', madeWith: 'ai-generated', realistic: true });
-    expect(check(folder({ change })), 2, /no label planned for youtube/);
+    expect(check(folder({ change })), 1, /no label planned for youtube/);
+    const dir = folder({ change });
+    const file = put(dir, 'limits.json', limitRows('youtube', { 'video.types': ['mp4'], 'video.maxBytes': 1_000_000 }));
+    expect(run('check-video.mjs', [dir, '--root', dir, '--on', ON, '--channels', file]), 1, /no label planned for youtube.*"We require creators/);
+  });
+  const MODEL = [{ madeWith: 'ai-generated', realistic: false }, { madeWith: 'ai-assisted', realistic: true }];
+  test('content a model made says so in the first scene and in the description', () => {
+    for (const made of MODEL) {
+      expect(check(folder({ change: (v) => ({ ...v, ...made }) })), 1, /description: made by a model/, /storyboard\[0\]: made by a model/);
+      const half = folder({ change: (v) => ({ ...v, ...made }), files: { 'description.txt': 'A short demo. AI-generated.' } });
+      expect(check(half), 1, /storyboard\[0\]: made by a model/);
+      assert.doesNotMatch(check(half).out, /description: made by a model/);
+      const both = folder({
+        change: (v) => ({ ...v, ...made, storyboard: [{ words: 'Made with AI. We wrote a check.', assets: ['r1'] }] }),
+        files: { 'description.txt': 'A short demo, generato con l’IA.' },
+      });
+      expect(check(both), 0);
+    }
+  });
+  test('a person’s work, or help that does not look real, asks for no wording', () => {
+    expect(check(folder({ change: (v) => ({ ...v, madeWith: 'ai-assisted', realistic: false }) })), 0);
   });
 });
 
+const has = spawnSync('ffmpeg', ['-version']).status === 0;
+/** CI sets this where it has installed ffmpeg, so that a run without it fails there instead of being skipped. */
+const required = process.env.EMBERDOOR_FFMPEG_REQUIRED === '1';
+
 describe('loudness', () => {
+  test('one real run of ffmpeg reads the loudness of a sound it made', {
+    skip: !has && !required && 'ffmpeg is not installed here: the real run was NOT made',
+  }, () => {
+    const wav = path.join(tmp(), 'tone.wav');
+    const made = spawnSync('ffmpeg', ['-hide_banner', '-loglevel', 'error', '-f', 'lavfi', '-i', 'sine=frequency=1000:duration=3', wav], { encoding: 'utf8' });
+    assert.equal(made.status, 0, made.stderr ?? 'ffmpeg is required here and did not start');
+    const measured = measureLoudness(wav);
+    assert.equal(measured.error, undefined);
+    assert.ok(measured.integrated < -5 && measured.integrated > -40, String(measured.integrated));
+    assert.ok(measured.truePeak <= 0, String(measured.truePeak));
+  });
   test('a target and no ffmpeg is exit 2', () => {
     const dir = folder();
     put(dir, '.emberdoor/config.json', { marketing: { loudnessTarget: -23 } });

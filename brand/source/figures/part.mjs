@@ -1,7 +1,4 @@
-/**
- * A named piece of a figure. It carries no `style`: the policy of the app refuses one written on an element,
- * so a movement is a class (style.mjs has the list) and a pivot is an attribute.
- */
+/** A named piece of a figure. It has no `style`, which the app's policy refuses: a movement is a class, a pivot an attribute. */
 const pivot = (at) => (at ? ` transform-origin="${at.replaceAll('px', '')}"` : '');
 
 export const part = (name, classes, inner, at = '') => `<g class="${classes}" data-part="${name}"${pivot(at)}>${inner}</g>`;

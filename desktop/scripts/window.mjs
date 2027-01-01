@@ -8,6 +8,7 @@ import { cpSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } 
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { rolldown } from 'rolldown';
+import { packageOf } from '../../scripts/lib/notices.mjs';
 import { NAMES } from '../src/core/identity.mjs';
 import { EMPTY_LIST, idsOf, isLeftOut, LIST_FILES, SWITCHES } from '../src/core/switches.mjs';
 import { ON, SWITCHED } from '../src/parts/index.mjs';
@@ -16,7 +17,6 @@ import { WINDOW_ICON } from './icons.mjs';
 const APP = fileURLToPath(new URL('../', import.meta.url));
 export const WINDOW = path.join(APP, 'build', 'window');
 const LIST = path.join(APP, 'build', 'packages.json');
-const PACKAGE = /[\\/]node_modules[\\/]((?:@[^\\/]+[\\/])?[^\\/]+)[\\/]/;
 
 export const packagesInside = () => JSON.parse(readFileSync(LIST, 'utf8'));
 
@@ -71,7 +71,7 @@ export async function buildWindow(on = ON) {
   if (output.length !== 1) throw new Error(`expected one file, got ${output.length}`);
   const unwanted = leftInside(src, output[0].modules, on, idsOf(SWITCHED));
   if (unwanted.length > 0) throw new Error(`a switch that is off holds what got into the window: ${unwanted.join(', ')}`);
-  const names = [...new Set(Object.entries(output[0].modules).filter(([, m]) => m.renderedLength > 0).map(([file]) => PACKAGE.exec(file)?.[1].replaceAll('\\', '/')).filter(Boolean))].sort();
+  const names = [...new Set(Object.entries(output[0].modules).filter(([, m]) => m.renderedLength > 0).map(([file]) => packageOf(file)).filter(Boolean))].sort();
   writeFileSync(LIST, `${JSON.stringify(names)}\n`);
   // For packaging, which takes a window built with the committed switches only.
   writeFileSync(path.join(APP, 'build', 'switches.json'), `${JSON.stringify({ format: 1, ...on })}\n`);

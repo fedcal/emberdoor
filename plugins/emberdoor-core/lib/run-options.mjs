@@ -9,14 +9,16 @@
  *    program (`--to-command='…'`, `-c alias.x='!…'`, `ProxyCommand=…`, `awk 'system("…")'`), so that every
  *    rule reads it alone. Calls in the code of `python3 -c` and its like: lib/program-calls.mjs. Not seen: text that a program takes from a file.
  *
- * everyCommand() joins the three readers of the shell rules: the texts of lib/shell-comments.mjs, the commands
- * inside a command of lib/nested-commands.mjs and the ones in options, each inside the other.
+ * everyCommand() joins the readers of the shell rules: the texts of lib/shell-comments.mjs, the commands inside a
+ * command of lib/nested-commands.mjs, the ones in options, and each with its words spelled out
+ * (lib/spelled-words.mjs), each inside the other.
  * Linear in the command's length. Node standard library only.
  */
 import { refuseTooLarge, step } from './judge-budget.mjs';
 import { scan } from './heredoc-data.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings } from './shell-comments.mjs';
+import { spelledOut } from './spelled-words.mjs';
 import { codeIn, heredocCode, shellTextIn, startedBy } from './program-calls.mjs';
 import { notShell } from './switchboard-carry.mjs';
 
@@ -204,6 +206,8 @@ export function optionCommands(command) {
 
 /** Honest calls stay far below: past it the text is made to cost time, and the gate says so by failing. */
 const MOST_TEXT = 40;
+/** What the readers of one text take beside its letters: thousands of short inner texts cost this, and not their length. */
+const TEXT_STEPS = 200;
 
 function withoutOtherPrograms(text) {
   if (!text.includes('<<')) return text;
@@ -226,11 +230,14 @@ export function everyCommand(command, { pwsh = false, quotedOnly = false } = {})
   for (const found of started) all.add(found);
   let budget = MOST_TEXT * command.length + 100_000;
   for (const text of all) {
+    step(TEXT_STEPS);
     budget -= text.length;
     if (budget < 0) refuseTooLarge();
     const read = shell.get(text) ?? text;
     const inner = pwsh ? [] : nestedCommands(read).filter((n) => !quotedOnly || n.quoted || n.around).map((n) => n.text);
-    for (const found of [...inner, ...optionCommands(read)]) all.add(found);
+    // With `quotedOnly` the caller takes quotes off by itself, and needs no more than the default values.
+    const spelled = pwsh ? [] : [{ text: read }, ...nestedCommands(read)].flatMap((n) => spelledOut(n.text, { defaults: quotedOnly, harmless: onlyPrints }));
+    for (const found of [...inner, ...optionCommands(read), ...spelled]) all.add(found);
   }
   return [...all];
 }

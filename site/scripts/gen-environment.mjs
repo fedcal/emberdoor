@@ -86,6 +86,16 @@ const VARS = [
     it: 'Impostazione di Claude Code che sposta la sua cartella dei plugin, `~/.claude/plugins` se non è impostata. `emberdoor profile` e `scripts/install.mjs` vi leggono, senza mai scriverci, il nome con cui è registrato il marketplace.',
   },
   {
+    name: 'CARGO_HOME', audience: 'user',
+    en: 'The folder of Cargo. The Rust pack of `emberdoor stacks check` reads `config.toml` there, to see whether a setting hides the warnings of Clippy. Without it: `.cargo` in your home folder.',
+    it: 'La cartella di Cargo. Il pacchetto Rust di `emberdoor stacks check` legge lì `config.toml`, per vedere se un\'impostazione nasconde gli avvisi di Clippy. Se manca: `.cargo` nella tua cartella personale.',
+  },
+  {
+    name: 'XDG_CONFIG_HOME', audience: 'runtime',
+    en: 'The base folder of personal settings on Linux and other systems. The code graph reads `git/ignore` under it, or under `~/.config` when unset, to leave out of the graph the files your own Git ignores.',
+    it: 'La cartella base delle impostazioni personali su Linux e altri sistemi. Il grafo del codice vi legge `git/ignore`, o sotto `~/.config` se non è impostata, per lasciare fuori dal grafo i file che il tuo Git ignora.',
+  },
+  {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',
     en: 'Macro `${CLAUDE_SKILL_DIR}` in skill prose. `scripts/validate-assets.mjs` checks that the file it points at exists. No Emberdoor code reads it as a variable.',
     it: 'Macro `${CLAUDE_SKILL_DIR}` nella prosa delle skill. `scripts/validate-assets.mjs` verifica che il file indicato esista. Nessun codice Emberdoor la legge come variabile.',
@@ -114,6 +124,11 @@ const VARS = [
     name: 'EMBERDOOR_TASK_ORDER', audience: 'app',
     en: 'The task, the run and the folder of a run that the desktop app started: one JSON object on one line. With it, `blackboard_write` keeps each `handoff.v3` with its task, and what the gates deny is on record there. Absent, empty, or left as `.mcp.json` writes it, there is no order and nothing is different. Do not set it yourself. A hook inherits the environment of Claude Code. The plugin\'s `.mcp.json` names the variable for the server, in a form that the documentation of Claude Code describes; that the value arrives there has not been tried yet.',
     it: 'L\'attività, l\'esecuzione e la cartella di un\'esecuzione avviata dall\'app desktop: un oggetto JSON su una riga. Con questa variabile `blackboard_write` conserva ogni `handoff.v3` con la sua attività, e ciò che i gate negano vi resta registrato. Se manca, è vuota o è rimasta come la scrive `.mcp.json`, non c\'è un ordine e nulla cambia. Non impostarla da te. Un hook eredita l\'ambiente di Claude Code. Il file `.mcp.json` del plugin nomina la variabile per il server, in una forma descritta dalla documentazione di Claude Code; che il valore vi arrivi non è ancora stato provato.',
+  },
+  {
+    name: 'EMBERDOOR_TODAY', audience: 'internal',
+    en: 'The date the `go` and `react-next` pack checks compare with the expiry of their dated tables; unset, it is today. The tests set it. A date in the past makes an expired table look current.',
+    it: 'La data che i controlli dei pack `go` e `react-next` confrontano con la scadenza delle loro tabelle datate; se non impostata, è oggi. La impostano le prove. Una data nel passato fa sembrare attuale una tabella scaduta.',
   },
   {
     name: 'EMBERDOOR_LIB_URL', audience: 'internal',

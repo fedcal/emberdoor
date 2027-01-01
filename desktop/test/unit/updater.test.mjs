@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { nameFor } from '../../src/core/update/packages.mjs';
 import { UpdateProblem } from '../../src/core/update/problem.mjs';
 import { createUpdater } from '../../src/core/update/updater.mjs';
+import { until } from '../wait.mjs';
 
 const manifest = (over = {}) => ({
   schema: 1, channel: 'stable', version: '1.2.0', released: '2027-01-02T00:00:00Z', expires: '2027-03-03T00:00:00Z', rollout: 100, withdrawn: [],
@@ -218,7 +219,7 @@ test('a channel chosen while a version is on its way counts: what was found on t
   let arrive;
   const { updater, calls } = setup({ feeds, prefs: { enabled: true, channel: 'beta', seen: {} }, slow: () => (arrive ? null : new Promise((resolve) => { arrive = resolve; })) });
   const checking = updater.check();
-  while (!arrive) await new Promise(setImmediate);
+  await until('the download of the version found has started', () => arrive);
   assert.equal(updater.state().version, '2.0.0-beta.1');
   await updater.change({ channel: 'stable' });
   arrive();

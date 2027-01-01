@@ -5,9 +5,10 @@
  * ships. `--check` fails when either file is out of date, a licence is not on the accepted list, a package comes from somewhere else than the npm
  * registry, or a runtime dependency appears.
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { noticeBlock, noticeOf } from '../../scripts/lib/notices.mjs';
 import { APP, AUTHOR, COPYRIGHT, PRODUCT } from '../src/core/identity.mjs';
 import { packagesInside } from './window.mjs';
 
@@ -25,15 +26,8 @@ const installed = Object.entries(packages).filter(([where]) => where !== '').map
 const rows = [...new Set(installed.map((p) => `| ${p.name} | ${p.version} | ${p.license ?? 'NOT STATED'} | ${p.direct ? 'chosen' : 'needed by another'} |`))].sort();
 
 const versionOf = (name) => installed.find((p) => p.name === name);
-/** A package without a licence file states its licence in package.json; then that statement is reproduced. */
-function licenceOf(name) {
-  const file = readdirSync(at(`node_modules/${name}`)).find((f) => /^licen[cs]e(\.\w+)?$/i.test(f));
-  if (file) return readFileSync(at(`node_modules/${name}/${file}`), 'utf8').replaceAll('\r\n', '\n').trim();
-  const { author, license, repository } = JSON.parse(readFileSync(at(`node_modules/${name}/package.json`), 'utf8'));
-  return `The package has no licence file. It states: licence ${license}${author ? `, author ${author.name ?? author}` : ''}${repository ? `, source ${repository.url ?? repository}` : ''}.`;
-}
 const inside = packagesInside();
-const insideText = inside.map((name) => `### ${name} ${versionOf(name)?.version} (${versionOf(name)?.license})\n\n\`\`\`text\n${licenceOf(name)}\n\`\`\`\n`).join('\n');
+const insideText = inside.map((name) => noticeBlock(noticeOf(at(`node_modules/${name}`)))).join('\n');
 
 const text = `# Third-party notices
 

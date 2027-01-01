@@ -16,7 +16,8 @@ The messages it recognises were read in the source of Godot 4.8, GUT 9.7.1 and g
 :::
 
 Each check ends the same way: **0** what was checked is clean, **1** there are defects, **2**
-something could not be measured. The skill is `emberdoor-games:verify-game`.
+something could not be measured. With defects and something not measured it is **1**, and both
+lists are printed. The skill is `emberdoor-games:verify-game`.
 
 ## A game run that can be believed
 
@@ -28,8 +29,8 @@ It asks the engine for its version, imports the project, runs it without a windo
 frames you chose, then runs the tests with GUT or gdUnit4 if the addon is in the project. A script
 error gives 1 even when the engine ends with exit code 0. These give 2 and never 0: no engine,
 another major version, a time limit reached, a runner that found no test or printed no summary, and
-a run whose end marker is missing. When a run has both a defect and something not measured, the result is 2
-and the defect is still printed.
+a run whose end marker is missing. When a run has both a defect and something not measured, the result is 1
+and both lists are printed.
 
 You choose, in `.emberdoor/config.json`:
 

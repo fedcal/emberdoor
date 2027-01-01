@@ -1,16 +1,23 @@
 #!/usr/bin/env node
 // Release consistency gate and per-plugin tags.
 //
-// Why this exists: a plugin dependency range such as `emberdoor-core ^0.3.0` resolves against git tags
+// Why this exists: a plugin dependency range such as `emberdoor-core ^0.4.0` resolves against git tags
 // named `<plugin-name>--v<version>` on the repository that hosts the plugin (Claude Code docs,
 // https://code.claude.com/docs/en/plugins/dependencies, retrieved 2026-12-07). This marketplace
 // uses relative-path sources, so those tags live in this repository, next to the `vX.Y.Z` tag.
 // `vX.Y.Z` itself is not this script's job; the `<plugin>--vX.Y.Z` tags, one per plugin, are.
 //
+// A plugin may also ship a file that an old core cannot read: a pack in a newer format, a register rule. Its range must
+// then leave that core out. --check compares the files with the lowest published core the range allows. It fails once the
+// version is raised, and only warns on a work branch, where the version is one already published.
+//
 // Usage:
 //   node scripts/release-tags.mjs --check [--tag vX.Y.Z] [--commit <sha>]
 //   node scripts/release-tags.mjs [--list] [--commit <sha>]
 //   node scripts/release-tags.mjs --create [--push] [--dry-run] [--commit <sha>] [--root <dir>]
+//
+// --check also compares every released CHANGELOG section with the one at its own tag `vX.Y.Z`, so it
+// needs the tags (in CI, `fetch-depth: 0`).
 //
 // Exit codes follow the repository convention: 0 clean, 1 violations, 2 could not measure.
 // Node standard library only. Tags are never moved, re-pointed or deleted, and nothing is forced.
@@ -19,11 +26,13 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { onlyStubs, pluginFolders } from '../plugins/emberdoor-core/lib/plugins.mjs';
+import { satisfies } from './lib/counts-gate.mjs';
 import { startedDirectly } from './lib/entry.mjs';
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 const MARKETPLACE = '.claude-plugin/marketplace.json';
 const REMOTE = 'origin';
+const CORE = 'emberdoor-core';
 
 /** An input could not be read or understood: the check cannot be measured (exit 2). */
 export class MeasureError extends Error {}
@@ -77,6 +86,12 @@ function git(root, args) {
 export function fsSource(root) {
   return {
     label: 'working tree',
+    list: (dir) => {
+      const walk = (rel) => fs.readdirSync(path.join(root, ...rel.split('/')), { withFileTypes: true })
+        .flatMap((e) => (e.isDirectory() ? walk(`${rel}/${e.name}`) : [`${rel}/${e.name}`]));
+      try { return walk(dir); }
+      catch (e) { if (e.code === 'ENOENT') return []; throw new MeasureError(`${dir}: cannot list (${e.code ?? e.message})`); }
+    },
     read: (rel) => {
       try { return fs.readFileSync(path.join(root, ...rel.split('/')), 'utf8'); }
       catch (e) { throw new MeasureError(`${rel}: cannot read (${e.code ?? e.message})`); }
@@ -100,6 +115,7 @@ function stubsInCommit(root, sha, dir) {
 export function gitSource(root, sha) {
   return {
     label: `commit ${sha.slice(0, 12)}`,
+    list: (dir) => git(root, ['ls-tree', '-r', '-z', '--name-only', sha, `${dir}/`]).split('\0').filter(Boolean),
     read: (rel) => {
       try { return git(root, ['show', `${sha}:${rel}`]); }
       catch (e) { throw new MeasureError(`${rel}: not present at ${sha.slice(0, 12)}`); }
@@ -129,7 +145,8 @@ export function readRelease(source) {
   const plugins = source.listPluginDirs().map((dir) => {
     const file = `${dir}/.claude-plugin/plugin.json`;
     const json = parseJson(source, file);
-    return { dir, file, name: json.name, version: json.version };
+    const core = (json.dependencies ?? []).find((d) => d?.name === CORE);
+    return { dir, file, name: json.name, version: json.version, core: core?.version };
   });
   if (plugins.length === 0) throw new MeasureError('plugins/: no plugin directories found');
   return { marketplace, plugins, changelog: source.read('CHANGELOG.md') };
@@ -174,7 +191,100 @@ export function findViolations(release, { tag } = {}) {
   return out;
 }
 
+/* ---------------------------------------------------- what the core must read */
+
+/** What one file asks of the core: { what, file, holds(text) }, where `file` belongs to the core. pack.v1 is as old as the core. */
+function asks(rel, text) {
+  let doc;
+  try { doc = JSON.parse(text); } catch { return []; } // the asset validator names a file that is not JSON
+  if (rel.includes('/packs/')) {
+    const format = /^pack\.v(\d+)$/.exec(doc?.schema ?? '');
+    return format && Number(format[1]) > 1 ? [{ what: format[0], file: `plugins/${CORE}/schemas/${format[0]}.schema.json`, holds: () => true }] : [];
+  }
+  const within = Array.isArray(doc?.rules) && doc.rules.some((r) => r?.within !== undefined);
+  return within ? [{ what: 'the register rule "within"', file: `plugins/${CORE}/lib/register-description.mjs`, holds: (code) => /^\s*due:.*\bwithin\b/m.test(code) }] : [];
+}
+
+const byVersion = (a, b) => a.split('.').map(Number).reduce((d, n, i) => d || n - Number(b.split('.')[i]), 0);
+
+/** { problems, unmeasured, raised }. `raised` is true when the version of the tree is not published yet. */
+export function coreRanges(root, source, { plugins, marketplace }) {
+  const version = marketplace.metadata?.version;
+  const needs = plugins.filter((p) => p.name !== CORE && p.core).map((p) => {
+    const files = ['packs', 'registers'].flatMap((d) => source.list(`${p.dir}/${d}`)).filter((f) => f.endsWith('.json'));
+    return { ...p, asks: files.flatMap((f) => asks(f, source.read(f))) };
+  }).filter((p) => p.asks.length > 0);
+  if (needs.length === 0) return { problems: [], unmeasured: [], raised: false };
+  let published;
+  try { published = git(root, ['tag', '--list', `${CORE}--v*`]).split('\n').map((t) => t.slice(CORE.length + 3)).filter((v) => /^\d+\.\d+\.\d+$/.test(v)).sort(byVersion); } catch { published = []; }
+  if (published.length === 0) return { problems: [], unmeasured: [`no ${CORE}--v* tag is here (fetch the tags), so the lowest core of ${needs.length} range(s) was not read`], raised: true };
+  const problems = needs.flatMap((p) => {
+    const lowest = published.find((v) => v !== version && satisfies(v, p.core));
+    if (!lowest) return []; // only the core of this tree is allowed
+    const old = gitSource(root, `${CORE}--v${lowest}`);
+    const absent = p.asks.filter((a) => { try { return !a.holds(old.read(a.file)); } catch { return true; } });
+    return absent.length ? [`${p.file}: the range "${p.core}" allows ${CORE} ${lowest}, which cannot read ${[...new Set(absent.map((a) => a.what))].join(' and ')}: raise the range`] : [];
+  });
+  return { problems, unmeasured: [], raised: !published.includes(version) };
+}
+
 export const tagNames = (plugins, version) => plugins.map((p) => `${p.name}--v${version}`);
+
+/* ------------------------------------------------------- released sections */
+
+/** Past releases whose section was put in another order later, each with its reason. Their lines still count. */
+export const REORDERED = {
+  '0.3.5': 'the Changed block moved to the top before 0.3.6 was tagged, and two entries swapped',
+};
+
+const unordered = (text) => text.split('\n').filter(Boolean).sort().join('\n');
+
+/** `version -> text` of each released section, line ends and closing blank lines aside. */
+export function releasedSections(changelog) {
+  const sections = new Map();
+  let lines = null;
+  for (const line of changelog.split(/\r?\n/)) {
+    if (/^## |^\[[^\]]+\]:\s/.test(line)) {
+      const found = /^## \[(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\]/.exec(line);
+      lines = found ? [] : null;
+      if (found) sections.set(found[1], lines);
+    }
+    lines?.push(line);
+  }
+  return new Map([...sections].map(([v, l]) => [v, l.join('\n').trimEnd()]));
+}
+
+const newer = (a, b) => a.localeCompare(b, 'en', { numeric: true }) > 0;
+
+function taggedChangelog(root, version) {
+  try { return git(root, ['show', `refs/tags/v${version}:CHANGELOG.md`]); }
+  catch (e) { return null; }
+}
+
+/** Each released section must equal the one at its own tag. The version of the manifests may have no
+ *  tag: it is in preparation, or merged and not tagged. It is named and does not count. */
+export function findRewritten(root, changelog, current) {
+  let tags;
+  try { tags = git(root, ['tag', '--list', 'v*']).split('\n').map((t) => t.slice(1)).filter((v) => SEMVER.test(v)); }
+  catch (e) { throw new MeasureError(`cannot list the tags of ${root}`); }
+  const here = releasedSections(changelog);
+  const violations = tags
+    .filter((v) => !here.has(v) && !newer(v, current))
+    .map((v) => `CHANGELOG.md: no section [${v}], which tag v${v} released`);
+  const unread = [];
+  const notes = [];
+  for (const [v, text] of here) {
+    const shape = Object.hasOwn(REORDERED, v) ? unordered : (s) => s;
+    const tagged = taggedChangelog(root, v);
+    if (tagged === null) {
+      if (v === current) notes.push(`CHANGELOG.md: section [${v}] not tagged yet, not compared`);
+      else unread.push(`CHANGELOG.md: section [${v}] not compared, tag v${v} cannot be read (fetch the tags)`);
+    } else if (shape(releasedSections(tagged).get(v) ?? '') !== shape(text)) {
+      violations.push(`CHANGELOG.md: section [${v}] differs from the one at tag v${v}; new entries go under [Unreleased]`);
+    }
+  }
+  return { violations, unread, notes };
+}
 
 /* --------------------------------------------------------------------- tags */
 
@@ -232,12 +342,23 @@ export function run(argv) {
   const commit = needsGit ? resolveCommit(root, args.commit ?? 'HEAD') : null;
   const source = commit === null ? fsSource(root) : gitSource(root, commit);
   const release = readRelease(source);
-  const violations = findViolations(release, { tag: args.tag });
+  const ranges = args.mode === 'list' ? { problems: [], unmeasured: [] } : coreRanges(root, source, release);
+  const strict = ranges.raised || args.tag !== undefined || args.mode === 'create';
+  const violations = [...findViolations(release, { tag: args.tag }), ...(strict ? ranges.problems : [])];
+  const warnings = [...(strict ? [] : ranges.problems.map((p) => `warning, to settle before the next version: ${p}`)), ...ranges.unmeasured.map((u) => `not measured: ${u}`)].map((w) => `release-tags: ${w}`);
   const version = release.marketplace.metadata?.version;
 
   if (args.mode === 'check') {
-    if (violations.length > 0) return { code: 1, out: [], err: violations.map((v) => `release-tags: ${v}`) };
-    return { code: 0, out: [`release-tags: ${release.plugins.length} plugins, marketplace and CHANGELOG agree on ${version} (${source.label})`], err: [] };
+    const history = violations.length > 0 && typeof version !== 'string'
+      ? { violations: [], unread: [], notes: [] }
+      : findRewritten(root, release.changelog, version);
+    const faults = [...violations, ...history.violations];
+    const notes = history.notes.map((v) => `release-tags: ${v}`);
+    const unread = history.unread.map((v) => `release-tags: ${v}`);
+    if (faults.length > 0) return { code: 1, out: notes, err: [...faults.map((v) => `release-tags: ${v}`), ...unread] };
+    if (args.tag !== undefined && ranges.unmeasured.length > 0) throw new MeasureError(ranges.unmeasured[0]);
+    if (unread.length > 0) return { code: 2, out: notes, err: [...unread, ...warnings] };
+    return { code: 0, out: [`release-tags: ${release.plugins.length} plugins, marketplace and CHANGELOG agree on ${version} (${source.label})`, ...notes], err: warnings };
   }
   const tags = tagNames(release.plugins, version);
   if (args.mode === 'list') return { code: 0, out: tags, err: violations.map((v) => `release-tags: warning: ${v}`) };

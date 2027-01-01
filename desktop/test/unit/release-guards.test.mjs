@@ -22,6 +22,7 @@ import { APP } from '../../src/core/identity.mjs';
 import { commands } from '../../src/parts/updates/computer.mjs';
 import { testHost } from '../host.mjs';
 import { HERE, inKernel } from '../repository.mjs';
+import { until } from '../wait.mjs';
 
 const temporary = async (t) => {
   const directory = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-guards-'));
@@ -79,7 +80,7 @@ test('with fewer than two keys the app asks the network nothing, whoever asks fo
   }
   const { check, asked } = await started(t, { keys: [pinned(), pinned()] });
   await check();
-  while (asked() === 0) await new Promise((resolve) => { setTimeout(resolve, 5); });
+  await until('the app asks the network', () => asked() > 0);
 });
 
 /** Public halves only, made on 2027-01-01, in this order: of the release workflow, of the person, the spare one. */

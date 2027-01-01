@@ -1,0 +1,72 @@
+{
+  "format": "register.1",
+  "id": "benefits",
+  "title": "Benefits of initiatives",
+  "purpose": "Which benefit was each initiative paid for, which number shows it, and was it measured after delivery?",
+  "boundary": "The numbers live in key-results, once. The state of a benefit is computed by benefits-lint.mjs, never typed. A met benefit does not prove that the initiative caused it.",
+  "requirements": [
+    "REQ-CONS-STRAT-011",
+    "REQ-CONS-STRAT-027"
+  ],
+  "fields": {
+    "initiative": {
+      "type": "text",
+      "about": "The id of the wave or task in the plan.",
+      "required": true
+    },
+    "plan": {
+      "type": "path",
+      "about": "The plan.v1 file that holds it.",
+      "required": true
+    },
+    "decision": {
+      "type": "text",
+      "about": "The decision that funded it, for example ADR-0042.",
+      "required": true
+    },
+    "benefit": {
+      "type": "text",
+      "about": "What gets better, and for whom.",
+      "required": true
+    },
+    "keyResult": {
+      "type": "ref",
+      "about": "The key result that measures it: from, to, by when, measured where.",
+      "required": true,
+      "to": "key-results"
+    },
+    "measureOn": {
+      "type": "date",
+      "about": "The day you measure, after delivery.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for the benefit after delivery.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "one-row-per-benefit",
+      "kind": "unique",
+      "fields": [
+        "initiative",
+        "keyResult"
+      ],
+      "why": "One initiative and one key result make one benefit."
+    }
+  ],
+  "example": [
+    {
+      "id": "b1",
+      "initiative": "wave-1",
+      "plan": "plans/support.json",
+      "decision": "ADR-0042",
+      "benefit": "Customers wait less for an answer",
+      "keyResult": "kr1",
+      "measureOn": "2099-06-30",
+      "owner": "Ada Example"
+    }
+  ]
+}

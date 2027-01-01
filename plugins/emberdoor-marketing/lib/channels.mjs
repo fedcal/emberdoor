@@ -1,11 +1,12 @@
 // The dated limits of data/channels.json. No limit is written anywhere else.
 import { fileURLToPath } from 'node:url';
-import { defect, isDay, readJson, unmeasured } from './report.mjs';
+import { defect, isDay, note, readJson, unmeasured } from './report.mjs';
 import { extensionFits, isVideo } from './media.mjs';
+import { startingValue } from './starting-values.mjs';
 
 export const CHANNELS_FILE = fileURLToPath(new URL('../data/channels.json', import.meta.url));
 /** A proposed starting value, not a platform's rule. `marketing.limitMaxAgeDays` changes it. */
-export const DEFAULT_MAX_AGE_DAYS = 90;
+export const DEFAULT_MAX_AGE_DAYS = startingValue('limitMaxAgeDays');
 
 export function loadChannels(report, file = CHANNELS_FILE) {
   const r = readJson(file);
@@ -62,7 +63,7 @@ export function exceeds(ctx, row, where, message) {
 const stated = (row) => `limit ${row.value} ${row.unit}, read ${row.readOn}, ${row.url}`;
 
 /** Type, weight, size, ratio and duration of one file against the rows of one channel. */
-export function checkMedia(ctx, channel, media, name, where) {
+export function checkMedia(ctx, channel, media, name, where, { photos = 1 } = {}) {
   const { report } = ctx;
   if (media.type && !extensionFits(media.type, name)) defect(report, where, `${name} is a ${media.type} file under another extension`);
   if (media.error) return unmeasured(report, where, `${name}: ${media.error}`);
@@ -75,10 +76,19 @@ export function checkMedia(ctx, channel, media, name, where) {
       ['video.minBytes', media.bytes, 'min', 'bytes', false], ['video.maxBytes', media.bytes, 'max', 'bytes', true],
       ['video.minRatio', ratio, 'min', 'width/height', false], ['video.maxRatio', ratio, 'max', 'width/height', false]]
     : [['image.maxBytes', media.bytes, 'max', 'bytes', false], ['image.maxPixels', media.width * media.height, 'max', 'pixels', false],
-      ['image.minRatio', ratio, 'min', 'width/height', false], ['image.maxRatio', ratio, 'max', 'width/height', false]];
+      ['image.minRatio', ratio, 'min', 'width/height', false], ['image.maxRatio', ratio, 'max', 'width/height', false],
+      ['image.minWidth', media.width, 'min', 'pixels wide', false], ['image.minHeight', media.height, 'min', 'pixels high', false]];
+  if (kind === 'image' && !ctx.rows.some((r) => r.channel === channel && (r.limit === 'image.minRatio' || r.limit === 'image.maxRatio'))) {
+    note(report, `${channel}: no dated limit on the shape of a picture, so the shape of ${name} was not checked`);
+  }
   for (const [key, actual, side, unit, required] of tests) {
     const row = limit(ctx, channel, key, { required });
     if (!row) continue;
+    if (row.singlePhoto && photos > 1) {
+      const said = `${channel}: its figures for one photo were not applied to a post with ${photos} (${row.url})`;
+      if (!report.notes.includes(said)) note(report, said);
+      continue;
+    }
     const bad = side === 'max' ? actual > row.value : actual < row.value;
     if (bad) exceeds(ctx, row, where, `${name} (${media.width}x${media.height}) is ${Number(actual.toFixed(3))} ${unit}; ${stated(row)}`);
   }

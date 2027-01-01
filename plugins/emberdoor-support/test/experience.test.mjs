@@ -70,11 +70,11 @@ test('no minimum, no answers file, or nobody counted as asked: 2', () => {
   assert.equal(run({ s: { ...study, asked: {} } }).status, 2);
 });
 
-test('a defect and something not measured in one run: 2, and the defect is still printed', () => {
+test('a defect and something not measured in one run: 1, and what was not measured is still printed', () => {
   const effort = { figure: 'mean', scale: [1, 7] };
   const two = { ...study, asked: { satisfaction: 3, effort: 4 }, questions: { ...study.questions, effort } };
   const r = run({ s: two, csv: `${answers([5, 4, 4, 2])}2027-01-10,effort,2\n` });
-  assert.equal(r.status, 2, JSON.stringify(r));
+  assert.equal(r.status, 1, JSON.stringify(r));
   assert.match(r.findings[0], /4 answers from 3 people asked/);
   assert.match(r.unmeasured[0], /effort: withheld/);
 });

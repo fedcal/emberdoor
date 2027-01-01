@@ -120,7 +120,7 @@ horizontal scrolling to read a line of text? Are all controls still reachable?
 Legitimate exceptions (must be claimed explicitly): data tables, maps, diagrams, video,
 interactive canvases, and toolbars where the 2D layout is essential to meaning.
 
-Angular-specific offenders: fixed-width `mat-dialog` panel classes, `min-width` on table
+Usual offenders: dialogs with a fixed width, `min-width` on table
 cells, horizontally laid-out toolbars without wrapping, and side navigation that does not
 collapse.
 

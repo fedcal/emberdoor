@@ -4,6 +4,8 @@
  * profile matches, so a control with a later start gets a note. What starts on which day, and for whom, is
  * still for the reader of `requirement`: this never changes the applicability.
  */
+import { isDay } from './plain-values.mjs';
+
 const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
 const START = new RegExp(`\\b(?:from|starts?\\s+on)\\s+(\\d{1,2})\\s+(${MONTHS.join('|')})\\s+(\\d{4})\\b`, 'gi');
 
@@ -12,8 +14,7 @@ const WHOLE = new RegExp(`(?:^|[.;]\\s+)Applies\\s+from\\s+(\\d{1,2})\\s+(${MONT
 
 function isoDay([, day, month, year]) {
   const iso = `${year}-${String(MONTHS.indexOf(month.toLowerCase()) + 1).padStart(2, '0')}-${day.padStart(2, '0')}`;
-  const time = Date.parse(`${iso}T00:00:00Z`);
-  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(iso) ? iso : null;
+  return isDay(iso) ? iso : null;
 }
 
 /** "scope only; from 2027-12-02", or null when nothing in the text starts after `today` (YYYY-MM-DD). */

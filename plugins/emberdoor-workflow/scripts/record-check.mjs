@@ -24,8 +24,10 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 
+import { visibleLine } from '../lib/printable.mjs';
+
 const unknown = (message) => {
-  process.stderr.write(`record-check: could not tell: ${message}\n`);
+  process.stderr.write(`record-check: could not tell: ${visibleLine(message)}\n`);
   process.exit(2);
 };
 const filled = (v) => typeof v === 'string' && v.trim() !== '';
@@ -101,6 +103,6 @@ if (mode === '--hash') {
   process.stdout.write(`${hashOf(doc)}\n`);
 } else {
   const problems = [...CHECKS[doc.schema](doc), ...(mode === '--approved' ? approvalProblems(doc, branch) : [])];
-  process.stdout.write(`${[...problems, problems.length ? 'DOES NOT HOLD' : 'holds'].join('\n')}\n`);
+  process.stdout.write(`${[...problems, problems.length ? 'DOES NOT HOLD' : 'holds'].map((l) => visibleLine(l)).join('\n')}\n`);
   process.exit(problems.length ? 1 : 0);
 }

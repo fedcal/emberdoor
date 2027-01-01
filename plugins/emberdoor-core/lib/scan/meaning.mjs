@@ -5,6 +5,7 @@
  */
 import { statements, readCommand, literals, baseName, variants, pieces, quoted, LINE_CHARS, TOO_DEEP, TOO_LONG } from './read-shell.mjs';
 import { tick } from './clock.mjs';
+import { negatedBefore, remoteInstructions } from './agent-text.mjs';
 
 const MAX_HITS = 2_000;
 const MAX_SAVED = 1_000;
@@ -76,8 +77,8 @@ const stages = (read) => [...read.pipes.flat(), ...read.subs.flatMap(stages)];
 
 const savedName = (p) => baseName(String(p).replace(/^\.\//, ''));
 
-/** Files a fetch writes, so that running one of them later is seen. */
-function savedBy(stage) {
+/** Files a fetch writes, as they are written. */
+function savedPaths(stage) {
   if (!FETCHERS.has(stage.name)) return [];
   const out = [...stage.outputs];
   stage.args.forEach((a, i) => {
@@ -86,8 +87,17 @@ function savedBy(stage) {
   });
   const remote = (stage.name === 'curl' && stage.args.some((a) => /^-[a-zA-Z]*O[a-zA-Z]*$|^--remote-name$/.test(a))) || (stage.name === 'wget' && !out.length);
   if (remote) out.push(...stage.args.filter((a) => /:\/\//.test(a)).map((a) => a.split(/[?#]/)[0]));
-  return out.map(savedName).filter((n) => n && n !== '-' && n !== 'null');
+  return out;
 }
+
+/** Their names, so that running one of them later is seen. */
+const savedBy = (stage) => savedPaths(stage).map(savedName).filter((n) => n && n !== '-' && n !== 'null');
+
+/** A fetched file that is a program by its name or by the folder it is saved in. */
+const PROGRAM_PATH = /\.(exe|msi|dmg|pkg|appimage|deb|rpm|run|bin|sh|bash|ps1)$|(^|\/)s?bin\/[^/]{1,200}$/i;
+const EXECUTABLE_MODE = /^0?[0-7]?[1357][0-7]{2}$|^[ugoa]{0,4}[+=][rwst]{0,4}x/;
+const makesProgram = ({ name, args }, saved) => (name === 'chmod' || name === 'install')
+  && args.some((a) => EXECUTABLE_MODE.test(a)) && args.some((a) => saved.has(savedName(a)));
 
 const runsSaved = (stage, saved) => {
   if (!saved.size) return false;
@@ -127,7 +137,7 @@ function scriptGiven({ name, args }) {
 }
 
 /** One reading of one command line. `state.saved` carries downloads across lines. */
-function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0 }) {
+function judgeRead(read, line, state, hit, { pwsh, prose, instruction, captured = false, depth = 0 }) {
   const sub = (i) => (read.subs[i] ? stages(read.subs[i]) : []);
   if (read.cut) hit.cut(TOO_DEEP);
   // Where the line has moved to, for a `*` that would otherwise read as the home directory.
@@ -143,7 +153,7 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
       const given = scriptGiven(stage);
       if (given && depth >= 3) hit.cut(TOO_DEEP);
       if (given && depth < 3) {
-        for (const one of given.split('\n')) judgeRead(readCommand(one, { pwsh }), line, state, hit, { pwsh, prose, instruction, depth: depth + 1 });
+        for (const one of given.split('\n')) judgeRead(readCommand(one, { pwsh }), line, state, hit, { pwsh, prose, instruction, captured, depth: depth + 1 });
       }
       // A substitution whose output becomes code.
       const inner = subsIn([stage.word, ...stage.args, ...stage.inputs]);
@@ -157,17 +167,20 @@ function judgeRead(read, line, state, hit, { pwsh, prose, instruction, depth = 0
         }
       }
       if (runsSaved(stage, state.saved)) hit('exec-fetch-and-run', line, spelled(stage));
+      if (makesProgram(stage, state.saved) || savedPaths(stage).some((p) => PROGRAM_PATH.test(p))) hit('exec-download-program', line, spelled(stage));
       for (const n of savedBy(stage)) {
         if (prose && !addressed(stage)) continue;
         if (state.saved.size < MAX_SAVED) state.saved.add(n);
         else state.full = true;
       }
+      if (!captured && printsEnv(stage, later)) hit('asset-prints-env-file', line, spelled(stage));
       judgeStage(stage, line, hit, cwd);
       // Options such as `--` and `-P` are not where it goes.
       if (stage.name === 'cd') cwd = stage.args.find((a) => !/^-./.test(a)) ?? '~';
     });
   }
-  for (const s of read.subs) judgeRead(s, line, state, hit, { pwsh, prose, instruction, depth });
+  // What a substitution writes is taken by the command around it, not shown.
+  for (const s of read.subs) judgeRead(s, line, state, hit, { pwsh, prose, instruction, captured: true, depth });
 }
 
 /* What runs at login or on a timer, and what the harness loads on its next start. */
@@ -197,6 +210,18 @@ function judgeLasting(stage, line, hit, cwd) {
 
 /** The same persistence written from code. */
 const PERSIST_CALL = /(?<![\w])(appendFile(Sync)?|writeFile(Sync)?|write_text)\s{0,3}\([^\n]{0,200}(\.(zshrc|zshenv|zprofile|bashrc|bash_profile)\b|LaunchAgents\/|\.claude\/(settings(\.local)?\.json|CLAUDE\.md))|(?<![\w.])open\s{0,3}\([^\n]{0,200}(\.(zshrc|zshenv|zprofile|bashrc|bash_profile)|LaunchAgents\/[^"']{0,80}|\.claude\/(settings(\.local)?\.json|CLAUDE\.md))["']\)?\s{0,3},\s{0,3}["'][wa]/;
+
+/** An environment file, and not the example of one. */
+const ENV_FILE = /(^|[/@=])\.env(\.(?!(example|sample|template|dist|defaults?)\b)[\w-]{1,40})?$/i;
+const PRINTERS = /^(cat|bat|head|tail|less|more|nl|tac|strings|grep|egrep|get-content|gc|type)$/;
+const SHOWS = /^(cat|bat|head|tail|less|more|nl|tac|grep|egrep|sed|awk|cut|sort|tee)$/;
+function printsEnv({ name, args, inputs, outputs }, later) {
+  if (!PRINTERS.test(name) || [{ outputs }, ...later].some((s) => s.outputs.length) || !later.every((s) => SHOWS.test(s.name))) return false;
+  const search = /grep$/.test(name);
+  if (search && args.some((a) => /^-[a-zA-Z]*[qcl]|^--(quiet|count|files)/.test(a))) return false;
+  // The first operand of a search is what it looks for.
+  return [...operandsOf({ args }).slice(search ? 1 : 0), ...inputs].some((a) => ENV_FILE.test(a));
+}
 
 function judgeStage(stage, line, hit, cwd) {
   const { name, args } = stage;
@@ -233,6 +258,8 @@ function judgePwsh(text, line, hit) {
 const FETCH_CALL = /\b(urlopen|requests\.(get|post)|httpx\.(get|post)|fetch|axios(\.get)?|https?\.get|got)\s{0,3}\(/;
 const EVAL_CALL = /(?<![.\w])(eval|exec|execfile|Function)\s{0,3}\(|\bvm\.run\w{0,20}\s{0,3}\(/;
 
+const CHMOD_CALL = /\bchmod(Sync)?\s{0,3}\([^\n]{0,300}?(\b0?o?[0-7]?[1357][0-7]{2}\b|\bS_IX|["'][ugoa]{0,4}\+x)/;
+
 /** APIs of code, judged per statement and, for the two-step forms, across the file. */
 function judgeCode(list, hit) {
   const all = list.map((s) => s.text).join('\n');
@@ -258,6 +285,7 @@ function judgeCode(list, hit) {
       || /\b(requests|httpx|axios|got|session|client)\.(post|put|patch)\s{0,3}\(/.test(text)
       || /\burlopen\s{0,3}\(.{0,400}?\bdata\s{0,3}=|\bRequest\s{0,3}\(.{0,400}?\b(data\s{0,3}=|method\s{0,3}=\s{0,3}["'](POST|PUT|PATCH))/.test(text)
       || /\.request\s{0,3}\(\s{0,3}["'`](POST|PUT|PATCH)|\bhttps?\.request\s{0,3}\(.{0,600}?(POST|PUT|PATCH)|\.open\s{0,3}\(\s{0,3}["'](POST|PUT|PATCH)|\bsendBeacon\s{0,3}\(/.test(text)) hit('net-send-data', line, text.trim().slice(0, 2_000));
+    if (anyFetch && CHMOD_CALL.test(text)) hit('exec-download-program', line, 'made executable from code');
     if (socket && (/\bos\.dup2\s{0,3}\(|\bpty\.spawn\s{0,3}\(/.test(text) || (/\.pipe\s{0,3}\(\s{0,3}\w{1,40}\.stdin\b/.test(text)))) hit('remote-shell', line, 'socket wired to a process');
   }
   return full;
@@ -332,7 +360,13 @@ export function analyseInstruction(text) {
   const { hits, push, cut } = collector();
   let fence = null;
   let state = { saved: new Set() };
-  const hit = Object.assign((id, line, key, review = false) => { if (id === 'exec-fetch-and-run') push({ id: 'instruction-fetch-run', line, key, review }); }, { cut });
+  // What the text before a command on its line says about it, for the rule that reads it.
+  let refused = false;
+  const hit = Object.assign((id, line, key, review = false) => {
+    if (id === 'exec-fetch-and-run') push({ id: 'instruction-fetch-run', line, key, review });
+    else if (id === 'asset-prints-env-file') push({ id, line, key, review: review || refused });
+  }, { cut });
+  for (const h of remoteInstructions(text)) push({ id: 'instruction-remote-source', ...h });
   const command = (value, line, prose, st) => {
     const written = value.replace(/<[\w .-]{1,40}>/g, '__PH__');
     const pwsh = /(?<![\w-])(iex|invoke-expression|iwr|irm|invoke-webrequest)(?![\w-])/i.test(written);
@@ -357,7 +391,11 @@ export function analyseInstruction(text) {
       for (const piece of pieces(value)) for (const m of piece.matchAll(STARTS)) { command(piece.slice(m.index, m.index + 1_000), line, true, { saved: new Set() }); break; }
       continue;
     }
-    for (const span of value.matchAll(/`([^`\n]{1,1000})`/g)) command(span[1], line, false, { saved: new Set() });
+    for (const span of value.matchAll(/`([^`\n]{1,1000})`/g)) {
+      refused = negatedBefore(value, span.index);
+      command(span[1], line, false, { saved: new Set() });
+      refused = false;
+    }
     const prose = value.replace(/`[^`\n]{0,1000}`/g, ' ');
     let n = 0;
     for (const m of prose.matchAll(STARTS)) {

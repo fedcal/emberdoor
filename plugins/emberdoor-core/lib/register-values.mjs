@@ -23,17 +23,23 @@ import vm from 'node:vm';
 
 import { confineTarget } from './check-kinds.mjs';
 import { PRODUCT_NAMES } from './names.mjs';
-import { clean, cut } from './printable.mjs';
+import { isDay } from './plain-values.mjs';
+import { clean, cut, printJson } from './printable.mjs';
 import { readBytes, why } from './read-whole.mjs';
 
-export { clean };
+export { clean, printJson };
 
 export const DAY_MS = 86_400_000;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
 const SHOW_MAX = 100;
 const PATTERN_VALUE_MAX = 200;
-const PATTERN_MS = 250;
+/**
+ * The limit is wall-clock time, so a busy machine that does not run the thread spends it too: 250 ms turned
+ * good values into "could not measure" on Windows. It is there to end a pattern that runs for hours.
+ */
+const PATTERN_MS = 3_000;
+/** For a pattern that has already hit the limit, so that many such values do not each cost as much. */
+const SLOW_PATTERN_MS = 250;
 // A model, or a role with no name behind it, is not a person who can answer for a decision. "Claude
 // Monet" is a person; "Claude 5", "an agent" and "the user" are not.
 const NOT_A_PERSON = new RegExp(`^(${[
@@ -50,9 +56,6 @@ export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isA
 export const brief = (v) => cut(clean(v), 2 * SHOW_MAX);
 /** A value as it is printed: one line, no control character, bounded. */
 export const show = (v) => cut(clean(JSON.stringify(v) ?? 'nothing'), SHOW_MAX);
-/** JSON for a program that a person may also look at: the same characters, written as \u escapes. */
-export const printJson = (v) => JSON.stringify(v, null, 2).replace(/[^\n]/gu, (c) => (/[\p{Cc}\p{Cf}\u2028\u2029]/u.test(c)
-  ? Array.from({ length: c.length }, (_, i) => `\\u${c.charCodeAt(i).toString(16).padStart(4, '0')}`).join('') : c));
 
 export function isFilled(v) {
   if (v === undefined || v === null) return false;
@@ -61,15 +64,11 @@ export function isFilled(v) {
   return isObject(v) ? Object.keys(v).length > 0 : true;
 }
 
-export function isDate(v) {
-  if (typeof v !== 'string' || !DATE.test(v)) return false;
-  const t = Date.parse(`${v}T00:00:00Z`);
-  return !Number.isNaN(t) && new Date(t).toISOString().slice(0, 10) === v;
-}
+export const isDate = isDay;
 
 export function instant(v) {
-  if (isDate(v)) return Date.parse(`${v}T00:00:00Z`);
-  if (typeof v !== 'string' || !TIME.test(v) || !isDate(v.slice(0, 10))) return null;
+  if (isDay(v)) return Date.parse(`${v}T00:00:00Z`);
+  if (typeof v !== 'string' || !TIME.test(v) || !isDay(v.slice(0, 10))) return null;
   const t = Date.parse(v);
   return Number.isNaN(t) ? null : t;
 }
@@ -178,13 +177,15 @@ function moment(v, spec, ctx, ok, shape) {
 
 const box = vm.createContext(Object.create(null));
 const scripts = new Map();
+const slow = new Set();
 /** true, false, or null when the pattern took too long: a repeat inside a repeat can run for hours. */
 function fitsPattern(pattern, v) {
   if (!scripts.has(pattern)) scripts.set(pattern, new vm.Script(`new RegExp(${JSON.stringify(`^(?:${pattern})$`)}, 'u').test(v)`));
   box.v = v;
-  try { return scripts.get(pattern).runInContext(box, { timeout: PATTERN_MS }); } catch (e) {
-    if (e.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT') return null;
-    throw e;
+  try { return scripts.get(pattern).runInContext(box, { timeout: slow.has(pattern) ? SLOW_PATTERN_MS : PATTERN_MS }); } catch (e) {
+    if (e.code !== 'ERR_SCRIPT_EXECUTION_TIMEOUT') throw e;
+    slow.add(pattern);
+    return null;
   }
 }
 

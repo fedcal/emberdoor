@@ -2,9 +2,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { isObject } from './plain-values.mjs';
 import { stateBase } from './state-folders.mjs';
 
-export const isObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+export { isObject };
 
 /** { games } or { error }. No file is an empty block: each check says which setting it needs. */
 export function readGames(root) {

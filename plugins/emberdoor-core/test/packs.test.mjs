@@ -13,7 +13,7 @@ import {
   loadPacks, loadEnabledPacks, findPack, resolvePack, controlsOf, evaluatePredicate, applicability,
   allowedStatuses, boundStatus, checkSpecs, runControlChecks, mergeData, COMPLIANCE_STATUSES, UNVERIFIED,
 } from '../lib/packs.mjs';
-import { packProblems, packFormat, V1_FACTS } from '../lib/pack-rules.mjs';
+import { packProblems, packFormat, V1_FACTS, V1_THEMES } from '../lib/pack-rules.mjs';
 import { packSources, pluginRoots, enabledPluginNames, defaultPluginsDir } from '../lib/plugins.mjs';
 import { checkResultProblems } from '../lib/checks.mjs';
 import { validate, loadSchema } from '../lib/emberdoor.mjs';
@@ -46,8 +46,16 @@ function pluginsDir(files) {
 }
 const errorsOf = (doc, file) => packProblems(doc, { file }).filter((p) => p.level === 'error').map((p) => p.message);
 
-describe('pack.v1: the five shipped packs load unchanged through the kernel loader', () => {
-  const COUNTS = { 'global-baseline': 40, eu: 39, it: 16, 'north-america': 26, 'uk-apac-latam': 26 };
+/** A shipped pack as pack.v1 would hold it: the format is frozen, and other people still have such files. */
+const V1_CONTROL = ['controlId', 'theme', 'instrument', 'requirement', 'appliesWhen', 'evidenceHints', 'severity', 'unverifiedCitation'];
+const pick = (o, keys) => Object.fromEntries(Object.entries(o).filter(([k]) => keys.includes(k)));
+const asV1 = (doc) => ({
+  pack: pick(doc.pack, ['id', 'name', 'scope', 'lastReviewed', 'sources', 'verificationRequired']),
+  controls: doc.controls.filter((c) => V1_THEMES.includes(c.theme)).map((c) => pick(c, V1_CONTROL)),
+});
+
+describe('the five shipped legal packs load through the kernel loader', () => {
+  const COUNTS = { 'global-baseline': 40, eu: 47, it: 16, 'north-america': 28, 'uk-apac-latam': 26 };
   const loaded = loadPacks({ sources: packSources({ pluginsDir: REPO_PLUGINS }) });
 
   test('identical control counts and control ids, read from disk', () => {
@@ -56,7 +64,7 @@ describe('pack.v1: the five shipped packs load unchanged through the kernel load
     for (const p of legal) {
       const disk = readJson(path.join(LEGAL_PACKS, `${p.id}.json`));
       assert.deepEqual(p.controls.map((c) => c.controlId), disk.controls.map((c) => c.controlId));
-      assert.equal(p.format, 'pack.v1');
+      assert.equal(p.format, 'pack.v4');
       assert.equal(p.kind, 'jurisdiction');
     }
   });
@@ -74,7 +82,7 @@ describe('pack.v1: the five shipped packs load unchanged through the kernel load
 
   test('a fact outside the §4 vocabulary is a warning in pack.v1 and evaluates as unknown, never false', () => {
     // On a fixture, not on a shipped pack: a shipped pack with such a fact is a defect (#162).
-    const disk = readJson(path.join(LEGAL_PACKS, 'eu.json'));
+    const disk = asV1(readJson(path.join(LEGAL_PACKS, 'eu.json')));
     const ctl0 = { ...disk.controls[0], controlId: 'fx-outside-vocabulary', appliesWhen: { anyOf: ['product.hovercraft'] } };
     const fx = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'fx-v1/eu.json': { ...disk, controls: [ctl0] } }) }) });
     const warned = fx.problems.filter((p) => p.level === 'warning');
@@ -218,17 +226,20 @@ describe('formats: pack.v1 stays frozen, an unknown format is refused', () => {
     assert.equal(packFormat({ pack: {}, controls: [] }), 'pack.v1');
     assert.equal(packFormat({ schema: 'pack.v2' }), 'pack.v2');
     assert.equal(packFormat({ schema: 'pack.v3' }), 'pack.v3');
-    assert.equal(packFormat({ schema: 'pack.v4' }), null);
+    assert.equal(packFormat({ schema: 'pack.v4' }), 'pack.v4');
+    assert.equal(packFormat({ schema: 'pack.v6' }), 'pack.v6');
+    assert.equal(packFormat({ schema: 'pack.v9' }), null);
   });
 
   test('a file of a format this loader does not know is rejected, never read as another one', () => {
-    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v4', pack: {}, controls: [] } }) }) });
+    const r = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'p/x.json': { schema: 'pack.v9', pack: {}, controls: [] } }) }) });
     assert.equal(r.packs.length, 0);
     assert.match(r.problems[0].message, /unknown pack format/);
   });
 
   test('a pack.v1 file that gains a pack.v2 key, an unknown theme or an unknown header key is refused', () => {
-    const eu = readJson(path.join(LEGAL_PACKS, 'eu.json'));
+    const eu = asV1(readJson(path.join(LEGAL_PACKS, 'eu.json')));
+    assert.deepEqual(errorsOf(eu, 'eu.json'), []);
     const c0 = eu.controls[0];
     const cases = [
       [{ ...eu, controls: [{ ...c0, normative: 'guidance' }] }, /unknown key "normative"/],
@@ -237,6 +248,21 @@ describe('formats: pack.v1 stays frozen, an unknown format is refused', () => {
       [{ ...eu, data: {} }, /unknown top-level key "data"/],
     ];
     for (const [doc, re] of cases) assert.ok(errorsOf(doc, 'eu.json').some((m) => re.test(m)), String(re));
+  });
+
+  test('pack.v4: a control says what it was read against and when, both or neither, and an unread source says why', () => {
+    const it = readJson(path.join(LEGAL_PACKS, 'it.json'));
+    const change = (patch) => errorsOf({ ...it, controls: [{ ...pick(it.controls[0], [...V1_CONTROL, 'normative', 'repoObservable']), ...patch }] }, 'it.json');
+    const source = 'https://publications.europa.eu/resource/celex/32022L2555';
+    assert.deepEqual(change({}), []);
+    assert.deepEqual(change({ checkedOn: '2026-12-31', source }), []);
+    for (const half of [{ checkedOn: '2026-12-31' }, { source }]) assert.match(change(half).join(), /checkedOn and source go together/);
+    assert.match(change({ checkedOn: 'today', source }).join(), /checkedOn/);
+    const unread = (s) => errorsOf({ ...it, pack: { ...it.pack, sources: [{ instrument: 'X', url: 'https://example.test/x', checkedOn: null, ...s }] } }, 'it.json');
+    assert.deepEqual(unread({ note: 'The host refused the request.' }), []);
+    assert.match(unread({}).join(), /a note must say why/);
+    // The same document under the older name is refused: v2 is published, and has no such field.
+    assert.match(errorsOf({ ...it, schema: 'pack.v2' }, 'it.json').join(), /unexpected property "checkedOn"/);
   });
 
   test('unparseable JSON is reported, not thrown', () => {
@@ -323,6 +349,16 @@ describe('rates, retention and adoption', () => {
     for (const doc of cases) assert.ok(errorsOf(doc, 'fx-std.json').length > 0);
   });
 
+  test('a standard whose condition could hold without its adopts.* fact is refused, not only one that never names it', () => {
+    const withWhen = (appliesWhen) => errorsOf({ ...std, pack: { ...std.pack, appliesWhen } }, 'fx-std.json').some((m) => /applies by adoption/.test(m));
+    for (const w of [{ anyOf: ['adopts.fx-std', 'markets.eu'] }, { noneOf: ['adopts.fx-std'] }, { allOf: ['markets.eu'], noneOf: ['adopts.fx-std'] }, { allOf: ['markets.eu'], anyOf: ['adopts.fx-std', 'data.health'] }]) {
+      assert.ok(withWhen(w), JSON.stringify(w));
+    }
+    for (const w of [{ allOf: ['adopts.fx-std'] }, { anyOf: ['adopts.fx-std', 'adopts.fx-two'] }, { allOf: ['adopts.fx-std'], anyOf: ['markets.eu', 'markets.uk'] }, { allOf: ['adopts.fx-std'], noneOf: ['data.health'] }]) {
+      assert.ok(!withWhen(w), JSON.stringify(w));
+    }
+  });
+
   test('pack.v2 rejects a fact outside the vocabulary, but accepts adopts.* and site.*', () => {
     const bad = { ...std, controls: [{ ...std.controls[0], appliesWhen: { allOf: ['markets.atlantis'] } }, std.controls[1]] };
     assert.ok(errorsOf(bad, 'fx-std.json').some((m) => /not in the fact vocabulary/.test(m)));
@@ -347,6 +383,26 @@ describe('rates, retention and adoption', () => {
   test('the pack id must equal the filename', () => {
     assert.ok(errorsOf(std, 'other.json').some((m) => /does not equal the filename/.test(m)));
   });
+});
+
+// Phase 5 gate, FM-8. The packs of this repository, and one that tries to load beside another fact.
+test('no voluntary-standard pack loads for a project that has not said it adopts the standard', () => {
+  const std = fixture('fx-standards/packs/fx-std.json');
+  const sly = loadPacks({ sources: packSources({ pluginsDir: pluginsDir({ 'sly/fx-std.json': { ...std, pack: { ...std.pack, appliesWhen: { anyOf: ['adopts.fx-std', 'markets.eu'] } } } }) }) });
+  assert.equal(sly.packs.length, 0);
+
+  const everything = Object.fromEntries(Object.entries(V1_FACTS).flatMap(([ns, names]) => names.map((n) => [`${ns}.${n}`, true])));
+  for (const pluginsRoot of [FX_PLUGINS, REPO_PLUGINS]) {
+    const loaded = loadPacks({ sources: packSources({ pluginsDir: pluginsRoot }) });
+    for (const pack of loaded.packs.filter((p) => p.kind === 'standard')) {
+      const resolved = resolvePack(loaded, pack.key);
+      for (const adopted of [undefined, false]) {
+        const facts = controlsOf(resolved, { inherited: false }).flatMap((c) => [resolved.appliesWhen, c.appliesWhen]).filter(Boolean).flatMap((p) => ['allOf', 'anyOf', 'noneOf'].flatMap((k) => p[k] ?? []));
+        const profile = { ...everything, ...Object.fromEntries(facts.map((x) => [x, x.startsWith('adopts.') ? adopted : true])) };
+        for (const c of controlsOf(resolved, { inherited: false })) assert.notEqual(applicability(resolved, c, profile).status, 'in-scope', `${pack.key} ${c.controlId}, adopts ${adopted}`);
+      }
+    }
+  }
 });
 
 describe('applicability is three-valued', () => {
@@ -467,6 +523,8 @@ describe('emberdoor packs: the CLI agents read packs through', () => {
     assert.equal(later.start, 'scope only; from 2099-01-01, and part of it from 2099-03-02');
     assert.equal(now.start, undefined);
     assert.equal(show({ 'markets.us': false })[0].start, undefined, 'out of scope whatever the day');
+    const documented = { schema: 'emberdoor-legal.profile', confirmedBy: 'Ada', facts: { 'markets.us': true, 'data.employee': true, 'site.fixture-office': true } };
+    assert.equal(show(documented)[0].start, later.start, 'the documented file keeps its facts under "facts"');
 
     const { startNote } = await import('../lib/pack-days.mjs');
     const note = (text, today = '2027-01-01') => startNote(text, today);
@@ -477,6 +535,33 @@ describe('emberdoor packs: the CLI agents read packs through', () => {
     assert.equal(note('For some entities the reports start on 2 January 2027.'), 'scope only; part of it from 2027-01-02');
     assert.equal(note('Read on 24 December 2027. Placed on the market before 11 December 2027.'), null, 'a day that starts nothing');
     assert.equal(note('Applies from 31 February 2028.'), null, 'no such day');
+  });
+
+  test('show --profile reads the documented file and a flat one alike, and says when no fact in it is known (#422)', () => {
+    const file = path.join(tmp(), 'profile.json');
+    const show = (content) => {
+      fs.writeFileSync(file, typeof content === 'string' ? content : JSON.stringify(content));
+      return cli(['show', 'fx-na', '--profile', file]);
+    };
+    const facts = { 'markets.us': true, 'data.employee': 'unknown' };
+    const [flat, documented] = [show(facts), show({ schema: 'emberdoor-legal.profile', confirmedBy: 'Ada', facts })];
+    assert.deepEqual([flat.status, documented.status], [0, 0], flat.stderr + documented.stderr);
+    assert.equal(documented.stdout, flat.stdout);
+    assert.equal(JSON.parse(flat.stdout).profileNote, undefined);
+
+    const blind = [{}, { facts: {} }, { schema: 'emberdoor-legal.profile', facts: { 'markets.us': 'unknown' } }, { profile: facts }, { facts: { markets: { us: true } } }, { 'made.up': true }, { 'markets.us': 'yes' }];
+    for (const content of blind) {
+      const r = show(content);
+      assert.equal(r.status, 2, JSON.stringify(content));
+      assert.match(r.stderr, /no known fact.*every control that depends on one is undetermined/, JSON.stringify(content));
+      assert.match(JSON.parse(r.stdout).profileNote, /no known fact/, 'a reader of the output alone sees it too');
+    }
+    for (const content of ['null', '[]', '"markets.us"', { facts: [] }, { facts: 'markets.us' }, { facts: null }]) {
+      const r = show(content);
+      assert.deepEqual([r.status, r.stdout], [2, ''], JSON.stringify(content));
+      assert.match(r.stderr, /cannot read profile: .*object/, JSON.stringify(content));
+    }
+    assert.equal(cli(['show', 'fx-na']).status, 0, 'no profile asked for: nothing to say');
   });
 
   test('the later duties of the shipped packs get the note, and no control that starts at once does', async () => {

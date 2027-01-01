@@ -14,6 +14,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { relative } from 'node:path';
 import process from 'node:process';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { isMain } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { attribute, filesOf, isMarkup, leftOut, partsOf } from './read-sources.mjs';
 
@@ -57,18 +58,18 @@ function main(argv) {
       const lines = [...missingFrom(was, is).map((t) => `GONE  ${t}`), ...missingFrom(is, was).map((t) => `NEW  ${t}`)];
       pieces += was.length + is.length;
       changed += lines.length;
-      if (page && lines.length) console.log(`${page}${a.has(page) ? b.has(page) ? '' : ' is gone' : ' is new'}`);
-      lines.forEach((l) => console.log(l));
-      if (!lines.length && was.join('\n') !== is.join('\n')) console.log(`note: ${page || 'the page'} has the same words in another order`);
+      if (page && lines.length) console.log(visibleLine(`${page}${a.has(page) ? b.has(page) ? '' : ' is gone' : ' is new'}`));
+      lines.forEach((l) => console.log(visibleLine(l)));
+      if (!lines.length && was.join('\n') !== is.join('\n')) console.log(visibleLine(`note: ${page || 'the page'} has the same words in another order`));
     }
     if (pieces === 0) throw new Error('no text was found on either side');
     console.log(changed ? `${changed} pieces of text are gone or new` : 'the words are the same');
     const { notes, unmeasured } = leftOut([before, after], isMarkup, 'pages');
-    notes.forEach((n) => console.log(`note: ${n}`));
-    unmeasured.forEach((u) => console.error(`NOT MEASURED  ${u}`));
+    notes.forEach((n) => console.log(visibleLine(`note: ${n}`)));
+    unmeasured.forEach((u) => console.error(visibleLine(`NOT MEASURED  ${u}`)));
     return changed ? 1 : unmeasured.length ? 2 : 0;
   } catch (e) {
-    console.error(`could not measure: ${e.message}`);
+    console.error(visibleLine(`could not measure: ${e.message}`));
     return 2;
   }
 }

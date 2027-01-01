@@ -4,9 +4,9 @@
  * budget, so this does the minimum and never touches the network.
  */
 import fs from 'node:fs';
-import path from 'node:path';
-import { readHookInput, projectRoot, paths, recordMetric, config, estimateTokens, noOpinion } from '../lib/emberdoor.mjs';
-import { readEvents, summarizeUsage, budgetWarnings } from '../lib/usage.mjs';
+import { readHookInput, projectRoot, paths, recordMetric, config, noOpinion } from '../lib/emberdoor.mjs';
+import { readEvents, summarizeUsage, budgetWarnings, waveEstimate } from '../lib/usage.mjs';
+import { recordNoRunSeen } from '../lib/gate-decisions.mjs';
 
 const input = await readHookInput();
 const root = projectRoot(input.cwd);
@@ -18,8 +18,7 @@ let warnings = [];
 try {
   const budgets = config(root).tokenBudgets;
   if (Object.keys(budgets).length) {
-    const estimate = (name) => dirTokens(path.join(paths(root).blackboard, name));
-    warnings = budgetWarnings(budgets, summarizeUsage(readEvents(root)), estimate);
+    warnings = budgetWarnings(budgets, summarizeUsage(readEvents(root)), waveEstimate(root));
   }
 } catch { /* a budget check must never break session end */ }
 for (const w of warnings) {
@@ -38,13 +37,6 @@ recordMetric(root, {
   ...(warnings.length ? { budgetWarnings: warnings } : {}),
 });
 
-function dirTokens(dir) {
-  let total = 0;
-  if (!fs.existsSync(dir)) return 0;
-  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
-    const f = path.join(dir, e.name);
-    total += e.isDirectory() ? dirTokens(f) : estimateTokens(fs.readFileSync(f, 'utf8'));
-  }
-  return total;
-}
+// The questions of this session with no run of their call seen (M100).
+try { if (typeof input.session_id === 'string' && input.session_id) recordNoRunSeen(root, input.session_id); } catch { /* a record must never break session end */ }
 noOpinion();

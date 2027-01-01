@@ -21,7 +21,7 @@ export const SKIPPED = new Set([
 ]);
 export const isSkipped = (name) => SKIPPED.has(name) || (name.startsWith('.') && !['.mvn', '.github'].includes(name));
 
-const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff\ufff9-\uffff]/g;
+const UNSAFE = /[\u0000-\u001f\u007f-\u009f\u00ad\u061c\u115f\u1160\u200b-\u200f\u2028-\u202e\u2060-\u206f\u2800\u3164\ufeff\uffa0\ufff9-\uffff]/g;
 
 export function clean(text, max = 120) {
   const s = String(text).slice(0, max + 1).replace(UNSAFE, '?');

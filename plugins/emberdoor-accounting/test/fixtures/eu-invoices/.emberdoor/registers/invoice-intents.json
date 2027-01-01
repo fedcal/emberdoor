@@ -1,0 +1,64 @@
+{
+  "register": "invoice-intents",
+  "rows": [
+    {
+      "id": "training",
+      "issuer": "Example Training",
+      "issuerAddress": "1 Example Street, Exampletown",
+      "issuerTaxId": "XX000000001",
+      "customer": "Example Buyer",
+      "customerAddress": "2 Example Street, Exampletown",
+      "plannedOn": "2026-01-15",
+      "suppliedOn": "2026-01-14",
+      "quantity": "2 days",
+      "basis": "documents/order-1.txt",
+      "currency": "EUR",
+      "decimals": 2,
+      "number": "2026-1",
+      "description": "Two days of training",
+      "unitPrice": "50.00",
+      "net": "100.00",
+      "taxRate": "200",
+      "taxRateSource": {
+        "title": "Invented table",
+        "url": "https://example.org/rates",
+        "checkedOn": "2026-01-02"
+      },
+      "circumstances": [
+        "none"
+      ],
+      "tax": "200.00",
+      "total": "300.00",
+      "state": "draft"
+    },
+    {
+      "id": "training-abroad",
+      "issuer": "Example Training",
+      "issuerAddress": "1 Example Street, Exampletown",
+      "issuerTaxId": "XX000000001",
+      "customer": "Example Buyer Abroad",
+      "customerAddress": "3 Example Street, Otherland",
+      "plannedOn": "2026-01-15",
+      "suppliedOn": "2026-01-14",
+      "quantity": "2 days",
+      "basis": "documents/order-1.txt",
+      "currency": "EUR",
+      "decimals": 2,
+      "customerTaxId": "YY000000002",
+      "number": "2026-2",
+      "description": "Two days of training",
+      "unitPrice": "50.00",
+      "net": "100.00",
+      "circumstances": [
+        "customer-owes-tax"
+      ],
+      "mentions": [
+        "Reverse charge"
+      ],
+      "taxNote": "Reverse charge: the customer owes the tax",
+      "tax": "0.00",
+      "total": "100.00",
+      "state": "draft"
+    }
+  ]
+}

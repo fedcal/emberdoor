@@ -3,6 +3,7 @@
  * data/inventory-rules.json. Text is matched, not parsed, so a read inside a comment or a string is
  * listed too. A default written beside the read is not looked at. Pure; no I/O.
  */
+import { lineCounter } from '../line-counter.mjs';
 import { variableName } from './names.mjs';
 
 const MAX_READS = 5000;
@@ -17,18 +18,6 @@ function readerOf(rules, language) {
     compiled.set(language, spec ? { dot: all(spec.dot), open: all(spec.open), bare: all(spec.bare), destructured: spec.destructured === true } : null);
   }
   return compiled.get(language);
-}
-
-/** Line numbers for offsets that only grow within one pattern; each call costs a binary search. */
-function lineCounter(text) {
-  const starts = [0];
-  for (let i = text.indexOf('\n'); i !== -1; i = text.indexOf('\n', i + 1)) starts.push(i + 1);
-  return (offset) => {
-    let lo = 0;
-    let hi = starts.length - 1;
-    while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (starts[mid] <= offset) lo = mid; else hi = mid - 1; }
-    return lo + 1;
-  };
 }
 
 const at = (re, text, index) => { re.lastIndex = index; return re.exec(text); };

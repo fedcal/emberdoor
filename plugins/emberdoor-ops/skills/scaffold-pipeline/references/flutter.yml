@@ -1,0 +1,59 @@
+# Flutter CI. Set the repository variable FLUTTER_VERSION to a release tag of flutter/flutter,
+# for example the version of .fvmrc. The SDK is cloned at that tag: no third-party action is used.
+# pubspec.lock is committed, and a resolution that differs from it fails.
+# Resolve <DEFAULT-BRANCH> before use:
+#   gh repo view --json defaultBranchRef -q .defaultBranchRef.name
+# Action pins: resolved with gh api repos/<OWNER>/<REPO>/commits/<TAG> --jq '.sha' (setup-java and
+# gradle/actions on 2026-12-31, the others on 2026-12-25).
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [<DEFAULT-BRANCH>]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      FLUTTER_VERSION: ${{ vars.FLUTTER_VERSION }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          java-version-file: .java-version
+          distribution: temurin
+      - name: Flutter at the declared version
+        run: |
+          [ -n "$FLUTTER_VERSION" ] || { echo "set the repository variable FLUTTER_VERSION"; exit 1; }
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build appbundle
+
+  ci-complete:
+    if: always()
+    needs: [build-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "upstream results: $RESULTS"
+          for r in $RESULTS; do
+            [ "$r" = success ] || exit 1
+          done

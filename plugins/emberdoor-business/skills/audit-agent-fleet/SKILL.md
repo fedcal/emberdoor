@@ -79,9 +79,8 @@ Add `--roster <file>` when the project keeps a roster. Then read the exit code:
 | 1 | at least one violation | list each violation with its file and line |
 | 2 | could not measure | report the reason from stderr, mark every lint-derived figure `UNKNOWN`, infer nothing |
 
-Exit 2 can come with findings. When a run cannot measure everything, the script still prints what it
-did measure, and it exits 2 rather than 1, so an incomplete verdict is never read as complete. Report
-those findings as partial, and label the verdict incomplete.
+Exit 1 can come with `could-not-measure` lines, and a last line that ends in "something was not
+measured". Then report the findings as partial, and label the verdict incomplete.
 
 Traps:
 

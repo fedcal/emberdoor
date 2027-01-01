@@ -1,0 +1,155 @@
+{
+  "format": "register.1",
+  "id": "issue-tree",
+  "title": "Issue tree",
+  "purpose": "Into which smaller questions does the choice break, what do we think the answer to each is, and what showed it?",
+  "boundary": "A clean check says every open end has a hypothesis, a way to test it and a state, and that a confirmed one has evidence. It does not say that the branches cover the whole question.",
+  "requirements": [
+    "REQ-CONS-STRAT-022"
+  ],
+  "fields": {
+    "case": {
+      "type": "ref",
+      "about": "The id of the case.",
+      "required": true,
+      "to": "strategy-cases"
+    },
+    "parent": {
+      "type": "ref",
+      "about": "The id of the question this one is part of. Leave out for the question of the case.",
+      "to": "issue-tree"
+    },
+    "question": {
+      "type": "text",
+      "about": "One question.",
+      "required": true
+    },
+    "kind": {
+      "type": "choice",
+      "about": "A split breaks into smaller questions; an end does not.",
+      "required": true,
+      "values": [
+        "split",
+        "end"
+      ]
+    },
+    "hypothesis": {
+      "type": "text",
+      "about": "What you think the answer is."
+    },
+    "analysis": {
+      "type": "text",
+      "about": "What would confirm or refute it."
+    },
+    "state": {
+      "type": "choice",
+      "about": "Where the hypothesis stands.",
+      "values": [
+        "open",
+        "confirmed",
+        "refuted",
+        "dropped"
+      ]
+    },
+    "evidence": {
+      "type": "evidence",
+      "about": "What showed it."
+    }
+  },
+  "rules": [
+    {
+      "id": "end-not-testable",
+      "kind": "need",
+      "when": {
+        "kind": "end"
+      },
+      "fields": [
+        "hypothesis",
+        "analysis",
+        "state"
+      ],
+      "why": "An end with no hypothesis, no test and no state is a topic, not a question."
+    },
+    {
+      "id": "settled-without-evidence",
+      "kind": "need",
+      "when": {
+        "state": [
+          "confirmed",
+          "refuted"
+        ]
+      },
+      "fields": [
+        "evidence"
+      ],
+      "why": "Say what confirmed or refuted it."
+    },
+    {
+      "id": "single-child",
+      "kind": "count",
+      "by": [
+        "parent"
+      ],
+      "when": {
+        "parent": {
+          "filled": true
+        }
+      },
+      "min": 2,
+      "why": "A split into one part is not a split."
+    },
+    {
+      "id": "split-without-parts",
+      "kind": "covered",
+      "register": "issue-tree",
+      "when": {
+        "kind": "split"
+      },
+      "field": "parent",
+      "why": "This question is marked as a split, and nothing is under it."
+    },
+    {
+      "id": "two-roots",
+      "kind": "count",
+      "by": [
+        "case"
+      ],
+      "when": {
+        "parent": {
+          "filled": false
+        }
+      },
+      "min": 1,
+      "max": 1,
+      "why": "One case has one question at the top."
+    }
+  ],
+  "example": [
+    {
+      "id": "q0",
+      "case": "first-market",
+      "question": "Which customers first?",
+      "kind": "split"
+    },
+    {
+      "id": "q1",
+      "case": "first-market",
+      "parent": "q0",
+      "question": "Do studios pay for this today?",
+      "kind": "end",
+      "hypothesis": "Yes, for another tool",
+      "analysis": "Ask ten studios what they paid last month",
+      "state": "open"
+    },
+    {
+      "id": "q2",
+      "case": "first-market",
+      "parent": "q0",
+      "question": "Can we reach them?",
+      "kind": "end",
+      "hypothesis": "Through two associations",
+      "analysis": "Count the answers to one message",
+      "state": "open"
+    }
+  ]
+}

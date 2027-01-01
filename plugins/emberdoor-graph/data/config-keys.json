@@ -1,0 +1,15 @@
+{
+  "_comment": "The .emberdoor/config.json keys this plugin reads, under the top-level key \"graph\".",
+  "namespace": "graph",
+  "keys": {
+    "include": { "type": "array", "readBy": ["lib/scope.mjs"], "description": "Globs; when present, only files matching one of them enter the graph." },
+    "exclude": { "type": "array", "readBy": ["lib/scope.mjs"], "description": "Globs of files and folders that never enter the graph." },
+    "aliases": { "type": "object", "readBy": ["lib/scope.mjs"], "description": "Import prefix to folder of the project, for example { \"@/\": \"src/\" }. JavaScript and TypeScript only." },
+    "artifact": { "type": "string", "readBy": ["lib/store.mjs"], "description": "\"tracked\" (default): the graph can be committed and build --check finds one that is out of date. \"ignored\": git leaves the graph folder out." },
+    "maxFileBytes": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A larger file is left out and counted. 1000000, which the project cannot raise." },
+    "maxFiles": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A tree with more files is not measured (exit 2). 20000, which the project cannot raise." },
+    "deadlineSeconds": { "type": "number", "readBy": ["lib/scope.mjs"], "description": "A build or freshness check that takes longer is not measured (exit 2). 60, which the project cannot raise." },
+    "queryBudget": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "Estimated tokens an answer may take; --budget wins. Default: no limit." },
+    "queryDepth": { "type": "number", "readBy": ["lib/cli.mjs"], "description": "How many steps impact and neighbours go; --depth wins. Default: impact without a limit, neighbours one step." }
+  }
+}

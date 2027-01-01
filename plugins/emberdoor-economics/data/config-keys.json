@@ -7,10 +7,15 @@
       "readBy": ["scripts/cash-forecast.mjs"],
       "description": "horizonWeeks: how many weeks ahead the cash forecast looks. No default: without it, or --weeks, the forecast is not made."
     },
+    "grants": {
+      "type": "object",
+      "readBy": ["scripts/timesheet-check.mjs"],
+      "description": "dailyCapacityHours: the most hours of work one day holds, as the call or the contract says. No default: without it no timesheet is checked."
+    },
     "tolerances": {
       "type": "object",
-      "readBy": ["scripts/cash-forecast-check.mjs"],
-      "description": "bankBalance: the largest difference you accept between the forecast's opening balance and the bank export, in the currency of the forecast. No default: a difference with no limit chosen is reported as not measured."
+      "readBy": ["scripts/cash-forecast-check.mjs", "scripts/reconcile-ledger-budget.mjs"],
+      "description": "bankBalance: the largest difference you accept between the forecast's opening balance and the bank export, in the currency of the forecast. No default: a difference with no limit chosen is reported as not measured. ledgerBudget: the largest difference you accept between the budget report and the ledger, in the currency of the journal, on the same terms."
     }
   }
 }

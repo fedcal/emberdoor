@@ -10,6 +10,7 @@ import { toText } from './format.mjs';
 import { toReview, toCheckResult } from './contracts.mjs';
 import { SEVERITIES } from './limits.mjs';
 import { safe } from './safe-text.mjs';
+import { isDay } from '../plain-values.mjs';
 import { stateFiles } from '../state-folders.mjs';
 
 export const USAGE = `usage: emberdoor scan [--path <dir>] [--scope user|project|all] [--format text|json|sarif] [--json]
@@ -37,7 +38,7 @@ function parse(args) {
   for (const [key, allowed] of Object.entries(ALLOWED)) {
     if (o[key] !== undefined && !allowed.includes(o[key])) return { error: `${key} is one of ${allowed.join(', ')}` };
   }
-  if (o.today !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(o.today)) return { error: '--today takes YYYY-MM-DD' };
+  if (o.today !== undefined && !isDay(o.today)) return { error: `--today takes a day of the calendar, YYYY-MM-DD, not ${safe(o.today, 60)}` };
   if (o.target !== undefined && o.scope !== undefined) return { error: '--path reads one directory; it takes no --scope' };
   if (o.target !== undefined && !(fs.existsSync(o.target) && fs.statSync(o.target).isDirectory())) return { error: '--path takes an existing directory' };
   if (o.write && o.target !== undefined && o.baselineFile === undefined) return { error: '--write-baseline with --path needs --baseline <file>' };

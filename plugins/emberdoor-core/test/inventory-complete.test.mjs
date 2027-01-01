@@ -227,9 +227,62 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
     fs.rmSync(path.join(root, 'b.js'));
     fs.writeFileSync(path.join(root, 'c.js'), '1;\n');
     const s = run(root, 'status');
-    assert.equal(s.code, 2);
+    assert.equal(s.code, 1, 'what came and went is a finding, also with no git');
+    assert.match(s.err, /could-not-measure: freshness is not measured/);
     assert.match(s.out, /added +c\.js/);
     assert.match(s.out, /removed +b\.js/);
+  });
+
+  test('a file that changed is a finding also when another could not be read: exit 1, and both are said', () => {
+    const root = project({ '.emberdoor/config.json': { inventory: { maxFileBytes: 40 } }, 'a.js': '1;\n', 'big.txt': 'x'.repeat(400) });
+    assert.equal(run(root, 'build').code, 2);
+    assert.equal(run(root, 'status').code, 2, 'nothing changed, and one file was not read');
+    fs.writeFileSync(path.join(root, 'a.js'), '2;\n');
+    const s = run(root, 'status');
+    assert.equal(s.code, 1, s.all);
+    assert.match(s.out, /changed +a\.js/);
+    assert.match(s.err, /could-not-measure: big\.txt/);
+  });
+
+  for (const [where, options] of [['with git', {}], ['with git, nothing tracked', { add: false }], ['with no git', { repository: false }]]) {
+    for (const [what, closed] of [['file', 'a.js'], ['folder', 'd'], ['project folder', '.']]) {
+      test(`a ${what} that cannot be read is not a change, then or now, ${where}`, CLOSED, () => {
+        const root = project({ 'a.js': '1;\n', 'd/b.js': '1;\n', 'd/e/f.js': '1;\n', 'dx.js': '1;\n' }, options);
+        const unread = (...args) => {
+          fs.chmodSync(path.join(root, closed), closed === '.' ? 0o300 : 0o000);
+          try { return run(root, ...args); } finally { fs.chmodSync(path.join(root, closed), 0o755); }
+        };
+        run(root, 'build');
+        const now = unread('status');
+        assert.deepEqual([now.code, now.out], [2, ''], now.all);
+        assert.match(now.err, /could-not-measure/);
+        fs.writeFileSync(path.join(root, 'new.js'), '1;\n');
+        fs.rmSync(path.join(root, 'dx.js'));
+        const both = run(root, 'status');
+        assert.equal(both.code, 1, both.all);
+        if (closed !== '.') {
+          const found = unread('status');
+          assert.equal(found.code, 1, found.all);
+          assert.deepEqual(found.out.trim().split('\n').map((l) => l.split(/ +/)[1]).sort(), ['dx.js', 'new.js']);
+        }
+        assert.equal(unread('build').code, 2);
+        const then = run(root, 'status');
+        assert.deepEqual([then.code, then.out], [2, ''], then.all);
+      });
+    }
+  }
+
+  test('a file over the limit is a change when its size changed, not when it was only touched', () => {
+    const root = project({ '.emberdoor/config.json': { inventory: { maxFileBytes: 40 } }, 'big.txt': 'x'.repeat(400), 'small.txt': 'x\n' });
+    run(root, 'build');
+    fs.utimesSync(path.join(root, 'big.txt'), 1, 1);
+    const touched = run(root, 'status');
+    assert.deepEqual([touched.code, touched.out], [2, ''], touched.all);
+    fs.writeFileSync(path.join(root, 'small.txt'), 'x'.repeat(400));
+    fs.appendFileSync(path.join(root, 'big.txt'), 'y');
+    const grown = run(root, 'status');
+    assert.equal(grown.code, 1);
+    assert.match(grown.out, /changed +big\.txt[^]*changed +small\.txt/);
   });
 
   test('a project that became a repository since is not called fresh', () => {

@@ -276,11 +276,11 @@ Retrieval date for every row: 2026-12-08. "HTTP" is the status of the last attem
 | S-sk-about | Simon-Kucher | https://www.simon-kucher.com/en/about-us | curl | 200 | retrieved | https://www.simon-kucher.com/en/who-we-are/about-us |
 | S-adl-about | Arthur D. Little | https://www.adlittle.com/en/about | curl | 200 | retrieved |  |
 | S-ow-about | Oliver Wyman | https://www.oliverwyman.com/en/about-us/ | curl | 200 | retrieved |  |
-| S-iso-20700 | ISO | https://www.iso.org/standard/63501.html | curl | 200 | retrieved |  |
-| S-iso-21502 | ISO | https://www.iso.org/standard/74947.html | curl | 200 | retrieved |  |
-| S-iso-30414 | ISO | https://www.iso.org/standard/69338.html | curl | 200 | retrieved |  |
-| S-iso-56002 | ISO | https://www.iso.org/standard/68221.html | curl | 200 | retrieved |  |
-| S-iso-20400 | ISO | https://www.iso.org/standard/63026.html | curl | 403 | not retrieved |  |
+| S-iso-20700 | ISO | ISO catalogue, page 63501 | curl | 200 | retrieved |  |
+| S-iso-21502 | ISO | ISO catalogue, page 74947 | curl | 200 | retrieved |  |
+| S-iso-30414 | ISO | ISO catalogue, page 69338 | curl | 200 | retrieved |  |
+| S-iso-56002 | ISO | ISO catalogue, page 68221 | curl | 200 | retrieved |  |
+| S-iso-20400 | ISO | ISO catalogue, page 63026 | curl | 403 | not retrieved |  |
 | S-cmc | ICMCI | https://www.cmc-global.org/content/about-cmc-global | curl | 404 | not retrieved |  |
 | S-pmi-std | PMI | https://www.pmi.org/standards | curl | 200 | retrieved |  |
 | S-apqc | APQC | https://www.apqc.org/process-frameworks | curl | 200 | retrieved |  |
@@ -597,11 +597,10 @@ functions to agent classes instead of copying titles.
 | BCG (people) | "Anticipate" → "Attract" → "Develop" → "Engage" | S-bcg-ps |
 | BCG (integration) | "a three-phase approach built upon 12 imperatives"; the phases are not named on the page | S-bcg-ma |
 
-Neutral structure: ISO 20700:2017 "provides guidelines for the effective delivery of management
-consultancy services" [S-iso-20700]. Only the abstract was read; the standard's text is paid and
-was not opened, so its clause structure is not stated here. For projects, ISO 21502 "gives
-guidelines for project management" for any delivery approach and "does not provide guidance on the
-management of programmes or portfolios" [S-iso-21502]; PMI lists separate standards for programme
+Neutral structure: ISO 20700:2017 is a voluntary guide to how a consulting job is run for a client
+[S-iso-20700]. Only the abstract was read; the standard's text is paid and was not opened, so its
+clause structure is not stated here. For projects, ISO 21502:2020 is a guide to running a single
+project, whatever the way of working; programmes and portfolios are outside it [S-iso-21502]; PMI lists separate standards for programme
 management, portfolio management and earned value management [S-pmi-std].
 
 **Inputs.** Stated on pages: a client's cost data treated "as a portfolio of investments"

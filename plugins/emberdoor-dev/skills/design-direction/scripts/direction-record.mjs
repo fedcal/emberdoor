@@ -2,6 +2,7 @@
 // Apache-2.0. Node >= 22, standard library only. Used by check-direction.mjs and check-look.mjs.
 
 import { readFileSync, statSync } from 'node:fs';
+import { isDay } from '../../../lib/plain-values.mjs';
 import { readLowering } from '../../design-tokens/scripts/check-token-contrast.mjs';
 import { without } from './read-sources.mjs';
 
@@ -108,7 +109,6 @@ export const normalised = (text) => (text.match(/[\p{L}\p{M}\p{N}]{1,200}/gu) ??
 /** The day the check runs, or the one given for a test. */
 export function readDay(value) {
   if (value === undefined) return new Date();
-  const day = /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T00:00:00Z`) : null;
-  if (!day || Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== value) throw new Error(`"${value}" is not a date written YYYY-MM-DD`);
-  return day;
+  if (!isDay(value)) throw new Error(`--today "${value}" is not a day of the calendar, written YYYY-MM-DD`);
+  return new Date(value);
 }

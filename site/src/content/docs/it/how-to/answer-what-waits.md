@@ -29,7 +29,7 @@ uscita 0 significa che non ti aspetta nulla, 1 che qualcosa ti aspetta. 2 signif
 potuto leggere, e lo nomina: un file rovinato, un collegamento, una cartella senza permessi o troppo annidata,
 un file nominato da una domanda, firme tenute in un file che non si chiama `sign-offs`. Non viene mai presentato come "non ti aspetta nulla".
 
-Per `decisions` e `notice`: quando c'è sia qualcosa in attesa sia qualcosa che non si è potuto leggere, il codice di uscita è 2.
+Per `decisions` e `notice`: quando c'è sia qualcosa in attesa sia qualcosa che non si è potuto leggere, il codice di uscita è 1, e ciò che non si è potuto leggere viene nominato.
 
 ## Rispondere
 
@@ -99,7 +99,9 @@ docs/terms.md:12  legal-advice  "this clause is enforceable": only a lawyer admi
 
 ## Limiti
 
-- Il controllo cerca le frasi elencate, che sono in inglese. Non trovarne nessuna non rende un testo
+- Il controllo cerca le frasi elencate, che sono in inglese. Per le tasse trova anche i modi più comuni di dare un importo o una
+  deduzione ("You owe 1200 EUR of VAT", "Tax due: 1200 EUR", "You can deduct the car"), e non segnala un giorno, una domanda o una
+  frase dopo "whether" o "if". Non vede la cella di una tabella, altre formulazioni, né di chi è una citazione. Non trovarne nessuna non rende un testo
   affidabile, e l'avviso non sostituisce la persona che lo deve leggere.
 - Una firma dice che una persona con quel nome ha risposto. Emberdoor non verifica chi ha scritto il nome, e a
   posteriori quel file non può mostrare se la riga l'ha scritta una persona o un programma.

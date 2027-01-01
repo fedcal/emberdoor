@@ -6,7 +6,7 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 6 agents and 7 skills. Four of the six agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
+`emberdoor-research` is for tech leads, architects and documentation owners who need an answer they can defend before design starts: who the users are and what the domain calls things, which technology to choose, whether one load-bearing claim is true, and whether a documentation site has owners and gates. It ships 6 agents and 9 skills. Four of the six agents (`docs-architect`, `domain-researcher`, `evidence-verifier`, `tech-scout`) have no `Write` or `Edit` tool and hand results over through the blackboard.
 
 ## Enable it
 
@@ -69,7 +69,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evaluate-technology` | `/emberdoor-research:evaluate-technology <decision to make> [--candidates a,b,c] [--budget-searches N]` | `/emberdoor-research:evaluate-technology "message queue for order events" --candidates kafka,rabbitmq,sqs` |
 | `report-survey` | `/emberdoor-research:report-survey [study file]` | `/emberdoor-research:report-survey study.json` |
 | `research-domain` | `/emberdoor-research:research-domain <domain or research question> [--jurisdiction XX] [--budget-searches N]` | `/emberdoor-research:research-domain "freight invoicing" --jurisdiction IT` |
+| `synthesise-interviews` | `/emberdoor-research:synthesise-interviews <study.json> [--check]` | `/emberdoor-research:synthesise-interviews study/checkout.json --check` |
 | `technology-roadmap` | `/emberdoor-research:technology-roadmap` (no arguments) | `/emberdoor-research:technology-roadmap` |
+| `write-policy-brief` | `/emberdoor-research:write-policy-brief <consultation document or question> [--check <brief.md>]` | `/emberdoor-research:write-policy-brief consultations/data-access.md` |
 | `write-readme` | `/emberdoor-research:write-readme [path/to/README.md] [--audit]` | `/emberdoor-research:write-readme README.md --audit` |
 
 | Skill | Use it when | Input → output |
@@ -79,7 +81,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evaluate-technology` | Use when choosing a framework, database, queue, auth provider, observability vendor or any dependency that will be expensive to remove. Fixes weights before scoring, measures maintenance signals instead of citing popularity, resolves licence compatibility from the repository LICENSE, prices operational burden and exit cost in days, then attacks its own result. Not for reversible choices like a formatter or a one-file utility. | requirement.v1 -> adr.v1 + fact.v1[constraint] |
 | `report-survey` | Use when reporting a user survey, a questionnaire or a poll, or before quoting "x% of users" anywhere. It sends no survey and contacts nobody. Not for satisfaction scores tracked over time (emberdoor-support report-experience). | raw responses and study -> figures with n and base |
 | `research-domain` | Use when the team cannot name the users, the workflow being replaced, or the domain vocabulary. Fixes the questions first, searches several distinct angles, records every claim with a source tier and two dates, resolves contradictions by rule, and synthesises a domain brief plus fact.v1 entries of type domain and glossary. Not for competitor analysis, pricing, or usability research on an existing product. | research question -> domain brief + fact.v1[] |
+| `synthesise-interviews` | Use before interviews or usability sessions, when notes must become findings, or when an insight has no quote behind it. Personal data stays in the project, and participants are codes. Never invents a quote or a participant. Not for survey percentages (report-survey), for grading a business claim (emberdoor-business grade-evidence), or for learning a business domain (research-domain). | a question + transcripts -> plan and located insights, checked |
 | `technology-roadmap` | Use when a project has accepted decisions and no single plan of them, or a dependency is reaching end of life. Not for comparing candidates (use evaluate-technology) or for a delivery plan. | accepted ADRs -> technology-roadmap register |
+| `write-policy-brief` | Use when a public body asks for comments, when a team must take a public position, or when a decision maker needs two pages. The position is the user's. Never says what a law requires except as a quotation. Not for learning a domain (research-domain), for a tender answer (emberdoor-sales), or for legal advice (emberdoor-legal). | a consultation document + sources -> a brief in four parts, checked |
 | `write-readme` | Use when a project has no README, a README that is a wall of badges and marketing, or one where a newcomer cannot get a working result. Includes an anti-pattern list and a measurable first-success gate. Not for full documentation sites and not for API reference. | repository -> README.md + review.v1 |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
@@ -89,7 +93,9 @@ Install and enable it with the three lines below. The plugin ships `defaultEnabl
 | `evaluate-technology` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` |  | no |
 | `report-survey` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 | `research-domain` | `opus` | `high` | you or Claude | Disallowed tools: `Write`, `Edit`, `NotebookEdit` | `emberdoor-research:domain-researcher` | yes |
+| `synthesise-interviews` | `opus` | `high` | you or Claude | all tools |  | no |
 | `technology-roadmap` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `write-policy-brief` | `opus` | `high` | you or Claude | all tools |  | no |
 | `write-readme` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash`, `Write`, `Edit` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -135,12 +141,31 @@ The study names a CSV of responses with an `origin` column (`human` or `syntheti
 questions. Each percentage is printed with its n and base; synthetic rows never enter a figure; a
 base under `research.survey.minBase` (no default) is suppressed and the run answers 2; a sample that is not a probability
 sample is described as the people who answered, not the population. With `--check`, a percentage in
-your text that no computation gives exits 1.
+your text that no computation gives exits 1, also when a table was withheld.
 
 Limits: no weighting, no margin of error, no multiple-choice questions. A suppressed group can
 sometimes be worked out from the total and the other groups. A typed percentage that happens to
 equal another figure passes. The research brief, the questionnaire check and the study data sheet
 are not built.
+
+## Interviews
+
+`synthesise-interviews` plans a small study and writes insights that quote what people said. `insight-lint.mjs` opens each transcript and
+looks for the words at the line or time given.
+
+```bash
+node scripts/insight-lint.mjs study/checkout.json
+```
+
+It exits `1` when an excerpt is not there, when too few people stand behind an insight, when the plan came after a session, or when a
+participant is written as a name. It exits `2` when it cannot read a transcript, or while `research.insights` is not set, for example
+`{ "minExcerpts": 3, "minParticipants": 2 }`. It never prints an excerpt.
+
+## Policy briefs
+
+`write-policy-brief` writes an answer to a public consultation in four parts: the question asked, the evidence, the position, what is not
+known. `node scripts/brief-lint.mjs brief.md` exits `1` when a part is missing, when the position states a figure that the evidence does not hold, when a piece of evidence has no source tier, link or dates,
+or when a sentence says what a law requires outside a quotation. It does not open the sources.
 
 ## Hooks
 

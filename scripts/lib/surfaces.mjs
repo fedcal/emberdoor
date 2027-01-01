@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { pluginFolders } from '../../plugins/emberdoor-core/lib/plugins.mjs';
+import { isDay } from '../../plugins/emberdoor-core/lib/plain-values.mjs';
 
 export const DATA_REL = 'scripts/data/surfaces.json';
 export const STATES = Object.freeze(['loads', 'ignored', 'refused', 'limited', 'not-documented']);
@@ -16,9 +17,7 @@ export const COMPONENTS = Object.freeze(['skills', 'agents', 'hooks', 'mcp', 'bi
 /** The targets the repository declares for itself: the only ones the pre-commit checks ask about. */
 export const DECLARED_TARGETS = Object.freeze(['claude-code']);
 
-const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const DAY_MS = 86_400_000;
-const isDay = (v) => typeof v === 'string' && DAY.test(v) && !Number.isNaN(Date.parse(`${v}T00:00:00Z`));
 const isPage = (v) => typeof v === 'string' && /^https:\/\/[^\s/]+\/\S*$/.test(v);
 
 /** Every problem of the data, each naming its entry. `due` lists cells older than staleAfterDays. */
@@ -26,7 +25,7 @@ export function validateSurfaces(data, { today = new Date().toISOString().slice(
   const errors = [];
   const due = [];
   if (!Array.isArray(data?.surfaces) || !data.surfaces.length) return { errors: ['surfaces: must be a non-empty list'], due };
-  if (!isDay(data.reviewed)) errors.push('reviewed: must be a date YYYY-MM-DD');
+  if (!isDay(data.reviewed)) errors.push(`reviewed: must be a date YYYY-MM-DD, not ${JSON.stringify(data.reviewed)}`);
   if (!Number.isInteger(data.staleAfterDays) || data.staleAfterDays < 1) errors.push('staleAfterDays: must be a positive integer');
   const seen = new Set();
   for (const s of data.surfaces) {
@@ -42,7 +41,7 @@ export function validateSurfaces(data, { today = new Date().toISOString().slice(
       if (!cell) { errors.push(`${at}: no entry`); continue; }
       if (!STATES.includes(cell.state)) errors.push(`${at}: state ${JSON.stringify(cell.state)} is not one of ${STATES.join(', ')}`);
       if (!Array.isArray(cell.sources) || !cell.sources.length || !cell.sources.every(isPage)) errors.push(`${at}: no source address`);
-      if (!isDay(cell.checkedOn)) errors.push(`${at}: no checkedOn date`);
+      if (!isDay(cell.checkedOn)) errors.push(`${at}: no checkedOn date${cell.checkedOn === undefined ? '' : `: it says ${JSON.stringify(cell.checkedOn)}`}`);
       else if ((Date.parse(today) - Date.parse(cell.checkedOn)) / DAY_MS > data.staleAfterDays) due.push(`${at} (read ${cell.checkedOn})`);
     }
     const m = s?.measured;

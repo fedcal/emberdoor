@@ -82,7 +82,7 @@ closed. None has a default. Do not edit Emberdoor's configuration for them.
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | nothing to look at in what was recorded | say how long is left for each notification |
-| 1 | findings: a gap, evidence with no fingerprint, broken hands, something erased before it was saved, a deadline missed or not judged | bring them to the person who leads, deadlines first |
+| 1 | findings: a gap, evidence with no fingerprint, broken hands, something erased before it was saved, a deadline missed or not judged | bring them to the person who leads, deadlines first. Pass on what could not be measured too |
 | 2 | could not measure everything | say what is missing, and still show the deadlines it printed |
 
 Run it after each change and before each handover of the shift. Never change an hour, a fingerprint or a judgement to

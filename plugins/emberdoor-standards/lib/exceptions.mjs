@@ -9,7 +9,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { isDay } from './catalogue.mjs';
+import { isDay } from './plain-values.mjs';
 import { realPathOf, textOf } from './files.mjs';
 
 const PLACE = '.emberdoor/overrides.json';

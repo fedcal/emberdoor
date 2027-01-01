@@ -1,0 +1,91 @@
+{
+  "format": "register.1",
+  "id": "service-terms",
+  "title": "Service level terms",
+  "purpose": "What did each supplier promise, and what is a missed promise worth?",
+  "boundary": "A clean check says each term has its clause, its number and its credit. It does not say a credit is owed: the contract may ask you to claim it in time and in a given way.",
+  "requirements": [
+    "REQ-K410B-033"
+  ],
+  "fields": {
+    "vendor": {
+      "type": "ref",
+      "about": "The supplier.",
+      "required": true,
+      "to": "vendors"
+    },
+    "service": {
+      "type": "text",
+      "about": "The service, as the availability export names it.",
+      "required": true
+    },
+    "below": {
+      "type": "number",
+      "about": "The availability in per cent. The credit applies when the measured month is below it.",
+      "required": true,
+      "min": 0,
+      "max": 100
+    },
+    "creditPercent": {
+      "type": "number",
+      "about": "The credit, in per cent of the monthly fee.",
+      "required": true,
+      "min": 0,
+      "max": 100
+    },
+    "monthlyFee": {
+      "type": "number",
+      "about": "The fee the credit is counted on, for one month.",
+      "required": true,
+      "min": 0
+    },
+    "currency": {
+      "type": "text",
+      "about": "Three letters, as in the contract.",
+      "required": true,
+      "pattern": "[A-Z]{3}"
+    },
+    "clause": {
+      "type": "text",
+      "about": "Where the contract says it.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "same-step-twice",
+      "kind": "unique",
+      "fields": [
+        "vendor",
+        "service",
+        "below"
+      ],
+      "why": "Two credits for one level cannot both be right."
+    },
+    {
+      "id": "one-fee",
+      "kind": "agree",
+      "by": [
+        "vendor",
+        "service"
+      ],
+      "fields": [
+        "monthlyFee",
+        "currency"
+      ],
+      "why": "The steps of one service are counted on one fee."
+    }
+  ],
+  "example": [
+    {
+      "id": "mail-999",
+      "vendor": "example-mail",
+      "service": "smtp",
+      "below": 99.9,
+      "creditPercent": 10,
+      "monthlyFee": 200,
+      "currency": "EUR",
+      "clause": "SLA 3.1"
+    }
+  ]
+}

@@ -78,10 +78,10 @@ const rate = (results) => {
 };
 
 /** Which gate a figure belongs to: two figures of different gates are never one figure. */
-export function gateIdentity(hook) {
+export function gateIdentity(hook, gate = 'verify-before-claiming') {
   const plugin = path.resolve(path.dirname(hook), '..', '.claude-plugin', 'plugin.json');
   const version = fs.existsSync(plugin) ? JSON.parse(fs.readFileSync(plugin, 'utf8')).version : 'unknown';
-  return `verify-before-claiming, emberdoor-core ${version}, ${path.basename(hook)} sha256 ${sha256(fs.readFileSync(hook, 'utf8')).slice(0, 12)}`;
+  return `${gate}, emberdoor-core ${version}, ${path.basename(hook)} sha256 ${sha256(fs.readFileSync(hook, 'utf8')).slice(0, 12)}`;
 }
 
 export function measure(items, hook) {

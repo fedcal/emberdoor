@@ -126,8 +126,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/static-scan.mjs" src
 
 It reads HTML, JSX, TSX, Vue, Svelte, Astro and Angular templates, and CSS, SCSS and Less. It lists
 click, double-click, mouse, pointer and touch handlers that a keyboard cannot reach (SC 2.1.1): on an
-element that is not a control, on a link with no `href`, on a component host, in an Angular
-`@HostListener`, or on a role pattern whose role is not interactive, whose `tabindex` is negative
+element that is not a control, on a link with no `href`, on a component host, in a listener on the
+host, or on a role pattern whose role is not interactive, whose `tabindex` is negative
 (written or bound as a literal), or whose key handler misses Enter or does nothing. It also
 lists positive `tabindex` values (SC 2.4.3) and outlines removed with nothing visible in their place in
 the same focus rule (SC 2.4.7); `border: 0` or a transparent shadow is not a replacement.
@@ -141,7 +141,18 @@ what a component renders inside.
 
 ## Step 4 — Reflow and zoom (SC 1.4.10, 1.4.4, 1.4.12)
 
-1. **Reflow, SC 1.4.10 (AA).** Set the viewport to **320 CSS px** wide (equivalently 400%
+Measure reflow and target size (Step 5) in one run on the built page, with a browser that is already on the machine:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/../check-rendered-page/scripts/check-page.mjs" <built page or URL> --targets --widths 320,390 --out "$OUT/raw/page"
+```
+
+`report.json` holds for each width the element that makes the page scroll sideways, and each target under 24 by 24
+CSS pixels with its size, or with the exception that covers it. Give it as evidence, not a number typed by hand:
+`{ "kind": "command", "ref": "raw/page/report.json: div.offer reaches 360 px at 320" }`. Exit 2 is not measured: then,
+and only then, do the two by hand and write that you did.
+
+1. **Reflow, SC 1.4.10 (AA).** By hand, set the viewport to **320 CSS px** wide (equivalently 400%
    zoom at 1280 px) and 256 px tall for the vertical case. Requirement: no two-dimensional
    scrolling. Content that legitimately requires 2D — data tables, maps, complex diagrams,
    code blocks — is excepted, but the exception must be *claimed and justified* in the
@@ -176,18 +187,10 @@ sufficient spacing between targets, an equivalent control elsewhere on the page,
 is inline within a sentence, the size is user-agent determined, or the presentation is
 essential.
 
-Measure — do not estimate. In the browser console:
+The run of Step 4 has measured them, with the spacing, inline, label and user-agent exceptions. An equivalent control
+elsewhere, or a size that is essential, is a claim: add `--allow 'selector=reason'` with the reason of a person.
 
-```js
-[...document.querySelectorAll('a,button,input,select,textarea,[role="button"],[role="link"],[role="tab"],[role="checkbox"],[role="switch"],[tabindex]:not([tabindex="-1"])')]
-  .map(el => { const r = el.getBoundingClientRect();
-    return { name: (el.innerText || el.getAttribute('aria-label') || el.tagName).slice(0, 40),
-             w: Math.round(r.width), h: Math.round(r.height) }; })
-  .filter(t => (t.w < 24 || t.h < 24) && t.w > 0)
-```
-
-On a built page `check-controls.mjs` of `design-controls` does the same at two widths and applies the spacing
-exception. It also lists fields with no visible label and errors not tied to their field (Step 6):
+`check-controls.mjs` of `design-controls` also lists fields with no visible label and errors not tied to their field (Step 6):
 
 ```bash
 node "${CLAUDE_SKILL_DIR}/../design-controls/scripts/check-controls.mjs" <built page or URL> --root <build folder>
@@ -278,13 +281,11 @@ Verdict rule, applied mechanically:
 Validate before finishing:
 
 ```bash
-node -e '
-const r = require("./'"$OUT"'/accessibility.json");
-if (r.schema !== "review.v1") throw new Error("wrong schema");
-const bad = r.findings.filter(f => !f.standard || !f.failureScenario);
-if (bad.length) { console.error("findings missing standard/failureScenario:", bad.map(f=>f.id)); process.exit(1); }
-console.log("ok", r.findings.length, "findings");'
+node "${CLAUDE_SKILL_DIR}/../ux-review/scripts/check-review.mjs" "$OUT/accessibility.json"
 ```
+
+It works the verdict out from the severities and from the level in each `standard`, and exits 1 when yours differs or a
+finding has no criterion or no scenario.
 
 ## Exit criteria
 
@@ -294,7 +295,8 @@ console.log("ok", r.findings.length, "findings");'
    passed are recorded, so the audit is falsifiable.
 4. 100% of findings have a non-empty `standard` naming a WCAG 2.2 SC number and level.
 5. 100% of findings have a `failureScenario` naming AT/input method, page and wrong outcome.
-6. Every contrast and target-size finding carries a numeric measurement in `evidence`.
+6. Every contrast finding carries a numeric measurement in `evidence`; every reflow and target-size finding cites the
+   `report.json` of Step 4, or says that it was measured by hand and why.
 7. Two or more AT pairings named with versions, or the gap is itself a finding.
 8. `verdict` follows the table above with no discretion applied.
 9. The artifact validates against `review.v1`; the returned summary is ≤ 300 tokens and does
@@ -321,4 +323,4 @@ console.log("ok", r.findings.length, "findings");'
 
 - `references/automation.md` — axe harnesses for CLI, Playwright, Cypress and unit tests; how to read axe JSON and map rule tags to SC numbers.
 - `references/manual-checks.md` — the full manual scripts: focus-order sheet, screen reader script per AT with key commands, reflow procedure, contrast maths.
-- `references/wcag22-aa-checklist.md` — every Level A and AA success criterion with how to test it and the usual Angular failure mode.
+- `references/wcag22-aa-checklist.md` — every Level A and AA success criterion with how to test it and the usual failure mode.

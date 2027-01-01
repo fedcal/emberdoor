@@ -58,8 +58,8 @@
  *   2  could not measure: a directory is missing or unreadable, a file cannot be read, a
  *      directory holds zero agents, the roster cannot be read, or the arguments are unusable
  *   A check must never go green because its input moved. A typo in a path, a renamed folder or
- *   an empty glob produces 2, never 0. When both happen in one run, 2 wins: an incomplete
- *   verdict is not reported as a complete one. Findings are still printed.
+ *   an empty glob produces 2, never 0. When both happen in one run it is 1, and the
+ *   lines "could-not-measure" say what the run did not see.
  *
  * --json prints one object: { dirs, agents[], violations[], unmeasured[], dormancy, counts, exit }.
  * Each violation has a `severity` of "error" or "warning". `dormancy` is
@@ -73,6 +73,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { stateFiles } from '../hooks/state-folders.mjs';
+import { printJson, visibleLine } from '../lib/printable.mjs';
 
 const MIN_DESCRIPTION = 40;
 const FORBIDDEN_KEYS = ['permissionMode', 'mcpServers', 'hooks'];
@@ -296,21 +297,26 @@ export function lintFleet(dirs, rosterFile, rules = buildRules({}, process.cwd()
     violations.push({ file, line, check, severity, message });
   };
   let rosterSuspect = false;
+  let unreadPlaces = 0; // where an agent of the roster may be, and nobody could look
 
   for (const dir of dirs) {
     let st;
     try { st = fs.statSync(dir); } catch (err) {
       unmeasured.push({ path: dir, reason: err.code === 'ENOENT' ? 'directory does not exist' : `cannot stat (${err.code || 'error'})` });
+      unreadPlaces += 1;
       continue;
     }
-    if (!st.isDirectory()) { unmeasured.push({ path: dir, reason: 'not a directory' }); continue; }
+    if (!st.isDirectory()) { unreadPlaces += 1; unmeasured.push({ path: dir, reason: 'not a directory' }); continue; }
     const files = [];
+    const before = unmeasured.length;
     listMarkdown(dir, 0, files, unmeasured);
+    unreadPlaces += unmeasured.length - before;
     let read = 0;
     for (const file of files) {
       let text;
       try { text = fs.readFileSync(file, 'utf8'); } catch (err) {
         unmeasured.push({ path: file, reason: `cannot read file (${err.code || 'error'})` });
+        unreadPlaces += 1;
         continue;
       }
       read += 1;
@@ -342,7 +348,11 @@ export function lintFleet(dirs, rosterFile, rules = buildRules({}, process.cwd()
       const named = new Set(rosterNames(text));
       if (named.size === 0) unmeasured.push({ path: rosterFile, reason: 'roster names no role (empty or unrecognised format)' });
       const onDisk = new Set(agents.map((a) => a.name || path.basename(a.file, '.md')));
-      for (const n of [...named].sort()) if (!onDisk.has(n)) add(rosterFile, rosterLine(text, n), 'roster-drift', `roster names "${n}" but no such agent exists on disk`);
+      for (const n of [...named].sort()) {
+        if (onDisk.has(n)) continue;
+        if (unreadPlaces) unmeasured.push({ path: rosterFile, reason: `roster names "${n}", which may be in a file or a directory that could not be read` });
+        else add(rosterFile, rosterLine(text, n), 'roster-drift', `roster names "${n}" but no such agent exists on disk`);
+      }
       if (named.size > 0) for (const a of agents) {
         const n = a.name || path.basename(a.file, '.md');
         if (!named.has(n)) add(a.file, 1, 'roster-drift', `agent "${n}" exists on disk but is not named in ${rosterFile}`);
@@ -446,28 +456,28 @@ function dormancyNote(d) {
 function main() {
   const opts = parseArgs(process.argv.slice(2));
   if (opts.help) { process.stdout.write(USAGE); return 0; }
-  if (opts.errors.length) { process.stderr.write(`fleet-lint: ${opts.errors.join('; ')}\n${USAGE}`); return 2; }
+  if (opts.errors.length) { process.stderr.write(`fleet-lint: ${visibleLine(opts.errors.join('; '))}\n${USAGE}`); return 2; }
   const dirs = opts.dirs.length ? opts.dirs : [path.join(process.cwd(), '.claude', 'agents')];
   let rules;
   try { rules = buildRules(opts.cli, process.cwd()); } catch (err) {
-    process.stderr.write(`fleet-lint: ${err.message}\n`);
+    process.stderr.write(`fleet-lint: ${visibleLine(err.message)}\n`);
     return 2;
   }
   const result = lintFleet(dirs, opts.roster, rules);
   const errors = result.violations.filter((v) => v.severity === 'error').length;
   const warnings = result.violations.length - errors;
-  const exit = result.unmeasured.length ? 2 : (errors ? 1 : 0);
+  const exit = errors ? 1 : (result.unmeasured.length ? 2 : 0);
   const counts = { agents: result.agents.length, dormant: result.dormancy.detected, violations: result.violations.length, errors, warnings, unmeasured: result.unmeasured.length };
 
   if (opts.json) {
-    process.stdout.write(`${JSON.stringify({ ...result, counts, exit }, null, 2)}\n`);
+    process.stdout.write(`${printJson({ ...result, counts, exit })}\n`);
     return exit;
   }
-  for (const v of result.violations) process.stdout.write(`${v.file}:${v.line}: ${v.severity === 'warning' ? 'warning ' : ''}[${v.check}] ${v.message}\n`);
-  for (const u of result.unmeasured) process.stdout.write(`${u.path}: [could-not-measure] ${u.reason}\n`);
+  for (const v of result.violations) process.stdout.write(`${visibleLine(`${v.file}:${v.line}: ${v.severity === 'warning' ? 'warning ' : ''}[${v.check}] ${v.message}`)}\n`);
+  for (const u of result.unmeasured) process.stdout.write(`${visibleLine(`${u.path}: [could-not-measure] ${u.reason}`)}\n`);
   const note = dormancyNote(result.dormancy);
-  if (note) process.stdout.write(`${note}\n`);
-  const verdict = exit === 0 ? (warnings ? 'clean (warnings only)' : 'clean') : exit === 1 ? 'violations found' : 'COULD NOT MEASURE - this is not a pass';
+  if (note) process.stdout.write(`${visibleLine(note)}\n`);
+  const verdict = exit === 0 ? (warnings ? 'clean (warnings only)' : 'clean') : exit === 1 ? `violations found${counts.unmeasured ? '; something was not measured, see above' : ''}` : 'COULD NOT MEASURE - this is not a pass';
   process.stdout.write(`fleet-lint: ${counts.agents} agents (${counts.dormant} dormant detected), ${errors} errors, ${warnings} warnings, ${counts.unmeasured} unmeasured -> ${verdict}\n`);
   return exit;
 }
@@ -477,7 +487,7 @@ if (startedDirectly(import.meta.url)) {
   try {
     process.exitCode = main();
   } catch (err) {
-    process.stderr.write(`fleet-lint: unexpected failure, nothing was measured: ${err && err.message}\n`);
+    process.stderr.write(`fleet-lint: unexpected failure, nothing was measured: ${visibleLine(err && err.message)}\n`);
     process.exitCode = 2;
   }
 }

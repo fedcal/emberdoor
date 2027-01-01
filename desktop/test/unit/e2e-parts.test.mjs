@@ -8,7 +8,8 @@ const text = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
 const names = readdirSync(new URL('../e2e/', import.meta.url));
 
 test('the parts together are every file that `npm run test:e2e` runs, each one once', () => {
-  assert.equal(JSON.parse(text('../../package.json')).scripts['test:e2e'], 'node --test --test-concurrency=1 "test/e2e/*.test.mjs"');
+  assert.equal(JSON.parse(text('../../package.json')).scripts['test:e2e'], 'node --test --test-timeout=600000 --test-concurrency=1 "test/e2e/*.test.mjs"');
+  assert.match(text('../../scripts/e2e-part.mjs'), /\['--test', '--test-timeout=600000', '--test-concurrency=1', \.\.\.files\]/, 'a part runs its files as the whole does');
   const all = Object.values(partsOf(names)).flat();
   assert.deepEqual(all.toSorted(), names.filter((name) => name.endsWith('.test.mjs')).toSorted());
   assert.equal(new Set(all).size, all.length);

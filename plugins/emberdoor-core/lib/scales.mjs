@@ -15,10 +15,10 @@
 import fs from 'node:fs';
 
 import { ADVERSARIAL_CLASS, resolveModel } from './models.mjs';
+import { isDay } from './plain-values.mjs';
 
 export const SCALES_FILENAME = 'scales.json';
 export const DIMENSION_STATUSES = Object.freeze(['enforced', 'resolved']);
-const ISO = /^\d{4}-\d{2}-\d{2}$/;
 const ID = /^[a-z][a-z0-9-]*$/;
 
 /** True for a file in `profiles/` that is a context profile, i.e. any `*.json` but scales.json. */
@@ -34,7 +34,7 @@ export function validateScales(s) {
   if (!isObj(s)) return ['scales.json must contain a JSON object'];
   if (s.schema !== 'scales.v1') problems.push('"schema" must be "scales.v1"');
   if (typeof s.source !== 'string' || !s.source) problems.push('"source" is required');
-  for (const k of ['checkedOn', 'expires']) if (!ISO.test(s[k] || '')) problems.push(`"${k}" must be an ISO date`);
+  for (const k of ['checkedOn', 'expires']) if (!isDay(s[k])) problems.push(`"${k}" must be an ISO date (got ${JSON.stringify(s[k])})`);
   const order = Array.isArray(s.order) ? s.order : [];
   if (!order.length || !order.every((id) => typeof id === 'string' && ID.test(id))) problems.push('"order" must list the scale ids, least strict first');
   if (!order.includes(s.default)) problems.push(`"default" must be one of "order" (got ${JSON.stringify(s.default)})`);

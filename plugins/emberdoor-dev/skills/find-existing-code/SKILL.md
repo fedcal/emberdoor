@@ -48,8 +48,7 @@ Rust, PHP, CSS and SCSS. Options: `--shared <folder>` puts shared code first,
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | everything was searched | go on, with or without candidates |
-| 1 | the request has no usable words | say what the code does |
-| 2 | some code was not read, or there was no code | open the places it names, and say so |
+| 2 | some code was not read, there was no code, or the request has no usable words | open the places it names and say so, or say what the code does |
 
 Two lines explain an exit 2, and either may stand next to good candidates:
 
@@ -57,6 +56,10 @@ Two lines explain an exit 2, and either may stand next to good candidates:
   because they are another repository inside this one.
 - `NOT READ`: lines where the words of the request stand in code whose form the search does not recognise.
   It is not a parser. Open those lines before you say that nothing exists.
+
+When the project has an inventory (`.emberdoor/inventory/inventory.json`, made by `emberdoor inventory build`), its list of
+files is used and the tree is not walked again. `OUT OF DATE` names the files that changed since: a changed one is read as
+it is now, a new one is not searched and the exit code is 2.
 
 `Left out` counts what was passed over on purpose, JSON files and MDX pages without code among it. Looking for a
 design token, open those JSON files too: a project may keep its tokens there.
@@ -70,7 +73,16 @@ Read the two or three best ones, and their callers. For each, one of four answer
 3. **Write new code**, because it differs in something that matters: name what.
 4. **Replace it**, if it is wrong for its present callers too. That is a change of its own.
 
-This advises and does not block. The person who writes the code decides.
+**The default is to refactor, not to copy, from the second copy on.** When what you are about to write repeats something, name the place and
+propose the change in a sentence that somebody can carry out: "call `prettyDay` (src/ui/labels.js:2) from the new page",
+"give `prettyDay` a locale, its three callers accept it", "extract the rounding of both into `roundMoney`".
+
+- It is in the scope of the task: refactor it in the same task, with the tests of every place that changes.
+- It is not: write your code, and record a follow-up (an issue, a task) with both places. Do not widen the task on your own.
+- The one exception: two pieces that look alike and change for different reasons are not a duplicate. Leave them apart, and
+  write the reason down (Step 4).
+
+This stops nobody. It blocks only where a project asks for it (Step 5).
 
 ## Step 3 — Copies that already exist
 
@@ -83,25 +95,49 @@ same, or the same with other names or values. Generated, vendored and fixture fi
 counted. Exit 0 none, 1 found, 2 none found but some code was not read, or no file was long enough to
 compare. Style sheets match only when the rules are the very same.
 
-A copy is a question and not a defect. Take it to Step 4.
+In code that exists already, refactor the copies that the task touches. List the others as a follow-up, with their places,
+and do not rewrite them unasked. Step 4 says which stretches are no duplicate.
 
 ## Step 4 — Share, or leave apart
 
-**Extract** when all three hold:
+**Share it from the second copy on**, new or existing, when both hold:
 
 1. The copies change for the same reason. Check it: `git log --oneline -- <file>` for each place, and look
    for changes that were made twice.
-2. They are used in at least three places, **or** they are one decision that must never differ (a tax
-   rule, a permission check, a date format in a contract).
-3. The shared thing has a name in the words of the domain. `netPrice` is a name. `handleData`, `utils` and
+2. The shared thing has a name in the words of the domain. `netPrice` is a name. `handleData`, `utils` and
    `processItems` say that no shared idea was found.
 
-**Leave them apart** when one is missing, and write down what would change the answer: "a third caller",
-"the first time we fix the same defect in both".
+   No such name yet: look for one before you extract. It is not a reason to keep the copies.
+
+**Leave them apart** in one case only: they look alike and change for different reasons, such as an address check that a
+carrier decides and one that the tax office decides. Write the reason down, and what would change the answer: "the first
+time the same fix has to be made in both".
 
 **Put it back into its callers** when a shared piece has flags that choose behaviour for one caller each,
 or when each change for one caller puts another at risk. Copy it into each caller, remove what that caller
 does not use, and only then look for what is really common.
+
+Write the case down and let the script give the answer with its reason:
+
+```json
+{
+  "name": "netPrice",
+  "copies": ["src/cart.js:12", "src/invoice.js:40"],
+  "sameReason": true,
+  "because": "both follow the tax rule, changed in both in March",
+  "oneDecision": true,
+  "deployables": 2
+}
+```
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/judge-sharing.mjs" case.json
+```
+
+It prints EXTRACT with the next step, LEAVE APART with the reason and what would change it, or PUT BACK INTO THE CALLERS when
+`flags` holds a switch with one caller. Exit 1 asks for what is missing, a name
+included. With `--root .` it adds how many commits changed the
+copies together. `sameReason` stays your reading: the script cannot know it.
 
 Read `references/sharing.md` before extracting a component (its interface) or before moving code to a
 package that other repositories install (the steps and what each costs).
@@ -113,16 +149,26 @@ Put this in the hand-over or the pull request when a component, a helper or a to
 ```text
 Looked for: format date; formatDate(value: Date): string
 Found: src/ui/labels.js:2 prettyDay — not used: always Italian, this page follows the reader's language
+Found: src/orders.js:9 roundTotal — refactored: both now call roundMoney in src/money.js
+Found: src/old/table.js:4 sortRows — not used: outside this task; follow-up: issue #412
 Not searched: 3 Ruby files
 ```
 
-With no candidates, write `Found: nothing`, and keep the other two lines.
+With no candidates, write `Found: nothing`, and keep the other two lines. Then check the note against the change:
+
+```bash
+node "${CLAUDE_SKILL_DIR}/scripts/check-reuse-note.mjs" --note handover.md --base main
+```
+
+It searches for each new component, function and token of the change. Exit 1 names a candidate that the note leaves out,
+with the refactor to do, or an answer with no reason, or a refactor put off with no follow-up. It stops nothing by itself:
+a project that wants it to stop a merge puts it in its own CI.
 
 ## Exit criteria
 
 1. The search ran with words and with a signature, and its exit code was read.
-2. Every candidate that was opened has a reason for being used or not.
+2. Every candidate that was opened was reused or refactored, or has a reason and, when the work was put off, a follow-up.
 3. Languages that were not searched are named.
-4. A decision to extract names the reason to change, the uses and the domain name.
-5. A decision to wait names what would change it.
+4. A decision to share names the reason to change, the places and the domain name; copies outside the task are a follow-up.
+5. A decision to leave two pieces apart names the different reasons, and what would change it.
 6. After an extraction the tests of every former copy pass, and the detector no longer lists it.

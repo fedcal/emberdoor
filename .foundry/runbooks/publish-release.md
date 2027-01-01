@@ -116,7 +116,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 pull request (trap 5).
 
 At a minor bump (patch 0) the 30 verticals' `emberdoor-core` range is rewritten in the bump commit
-(`^0.3.0` now, `^0.4.0` at the next minor); step 3 lists the places.
+(`^0.4.0` now, `^0.5.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
 
@@ -162,9 +162,11 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
    ```bash
    grep -h '"version": "\^' "$REL"/plugins/*/.claude-plugin/plugin.json | sort -u   # expect exactly one line, the new minor
    ```
+   **At a patch bump too:** `node scripts/release-tags.mjs --check` exits `1` when a range still allows a published core that cannot read a pack format or a register rule the plugin ships: raise that range to `VERSION`. It needs the tags (`git fetch --tags`).
 3. `CHANGELOG.md`: turn `## [Unreleased]` into `## [X.Y.Z] — YYYY-MM-DD` and add an empty
    `## [Unreleased]` above it. Compare the new section with every earlier released section and delete
-   each bullet already released (trap 9). The two site changelog pages are generated from this file
+   each bullet already released (trap 9; `release-tags --check` exits 1 on it, and 2 while the previous
+   release has no tag here: tag it first). The two site changelog pages are generated from this file
    (step 4); never edit them by hand.
 4. Present-tense version statements: `ROADMAP.md` (line 3), the READMEs, the site pages
    `project/security.md`, `project/faq.md` and `index` (EN and IT), and
@@ -196,7 +198,7 @@ All thirty-one plugins and the marketplace move to `VERSION` in one commit.
 ```bash
 (cd "$REL" && node scripts/validate-assets.mjs)
 (cd "$REL" && node scripts/rename/rename.mjs --check)
-(cd "$REL" && node --test 'plugins/*/test/*.test.mjs' </dev/null)
+(cd "$REL" && node --test --test-timeout=600000 'plugins/*/test/*.test.mjs' </dev/null)
 (cd "$REL" && node scripts/gen-plugin-readmes.mjs --check)
 (cd "$REL" && node scripts/release-tags.mjs --check)
 (cd "$REL/site" && npm ci && npm run gen && npm run gen:check && npm run build && npm run check:links)
@@ -209,10 +211,16 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "31 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "32 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
-- Site: `npm run gen` runs 32 generators; `gen:check` ends clean; the build ends with "Complete!". The
-  build runs `check-meta` as part of it; `check:links` is the separate last command and exits 0.
+- Site: `npm run gen` runs every generator, after `npm ci`; `gen:check` ends clean; the build ends with
+  "Complete!". The build runs `check-meta` as part of it; `check:links` is the separate last command and
+  exits 0. It also runs `check-notices`: when that names a package without a licence notice, follow the
+  commands it prints, and look at the licence before you commit. When Pagefind changes version, first run
+  `node site/scripts/fetch-pagefind-notices.mjs` (it uses the network) and read what it wrote: it takes the
+  notices of what is inside Pagefind, and stops on a hand-copied file that is not in
+  `site/scripts/lib/pagefind-parts.mjs`. That list is made by hand: when the compiler or a crate changed,
+  read the source again.
 
 Generators read review dates from git history, and the bump edits generator inputs such as
 `marketplace.json`. So after the `chore(release)` commit, run `npm run gen` in `site/` again, commit
@@ -226,12 +234,12 @@ The whole suite in a bare environment, with no `claude` on `PATH` (a CI runner h
 
 ```bash
 BARE=$(mktemp -d); mkdir "$BARE/bin" "$BARE/home"; ln -s "$(command -v node)" "$BARE/bin/node"; ln -s "$(command -v npm)" "$BARE/bin/npm"
-(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
-  "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test 'plugins/*/test/*.test.mjs'" </dev/null)
+(cd "$REL" && env -i HOME="$BARE/home" PATH="$BARE/bin:/usr/bin:/bin:/sbin:/usr/sbin" TMPDIR="${TMPDIR:-/tmp}" sh -c \
+  "if command -v claude; then echo 'claude is on PATH: not bare'; exit 2; fi; node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'" </dev/null)
 ```
 
 `/sbin` is on that `PATH` because macOS keeps `sha256sum` there, and the deploy template tests need it, as
-on a runner. `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
+on a runner; `/usr/sbin` because macOS keeps `lsof` there, which the stuck-command tests need (0.4.0). `TMPDIR` is passed on because `env -i` would move the temporary folder to `/tmp`, which is not
 where a macOS account or runner keeps it.
 
 Expected: exit 0, `fail 0`. Exit 2 means `claude` is still reachable and nothing was measured. A test
@@ -242,7 +250,8 @@ Coverage, exactly as the Linux job of `.github/workflows/validate.yml` runs it (
 that file if they differ):
 
 ```bash
-(cd "$REL" && node --test --experimental-test-coverage --test-coverage-lines=96 \
+(cd "$REL" && node --test --test-timeout=600000 \
+  --experimental-test-coverage --test-coverage-lines=96 \
   --test-coverage-branches=82 --test-coverage-functions=94 'plugins/*/test/*.test.mjs' </dev/null)
 ```
 
@@ -356,7 +365,7 @@ Expected: four jobs, all `success`:
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
 | Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty-one plugins on the same commit |
-| GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section |
+| GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section; `release-files.json` listed, attested without a key, and attached |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
@@ -366,8 +375,25 @@ git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 30
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
+**Provenance (ROADMAP M99).** The list of the hook files must be attached and attested by this workflow. Not
+exercised yet: write here what the first release shows.
+
+```bash
+dir=$(mktemp -d) && gh release download "$TAG" --repo "$REPO" --pattern release-files.json --dir "$dir"
+gh attestation verify "$dir/release-files.json" --repo "$REPO" \
+  --signer-workflow "$REPO/.github/workflows/release.yml" --source-ref "refs/tags/$TAG" --deny-self-hosted-runners
+```
+
+Expected: exit 0 for both. After step 14, on the updated machine, `emberdoor doctor --verify-release` exits 0.
+Exit 1 there names a file that is not the released one: stop and find out why. Exit 2 says that the anchor
+could not be read, never that the files are right. If a step of the `release` job is red, the release is not
+published, or not complete if it existed: the last step says which. Re-run the failed jobs of that run
+(`gh run rerun <RUN_ID> --failed --repo "$REPO"`); the tags stay where they are.
+
 At 0.3.5: 14 `<plugin>--v0.3.5` tags and `https://github.com/fedcal/emberdoor/releases/tag/v0.3.5`. Re-running is
-idempotent: `gh workflow run release.yml --repo "$REPO" -f version="$TAG"`. A red `smoke-install` cannot
+idempotent: `gh workflow run release.yml --repo "$REPO" --ref "$TAG" -f version="$TAG"`. The `--ref` is needed
+because the attestation has to come from the tag; without it only a tag older than the list goes through, with a
+warning and no list. A red `smoke-install` cannot
 be fixed by moving the tag: publish the next patch (Rollback).
 
 ### 11. Roadmap sync
@@ -630,8 +656,10 @@ Each: symptom, cause, remedy. The first group was met on 2026-12-08, the second 
     passing the directory reports `MODULE_NOT_FOUND`.
 17. **`base` matters for Pages project sites.** With `base: ''`, every internal link must
     include it. A link written as `/en/start/` 404s in production while working in `astro dev`.
-18. **Some official sources block automated checks** (403 from `hhs.gov`, `iso.org`). A 403 is not a
+18. **Some official sources block automated checks** (403 from `hhs.gov`). A 403 is not a
     dead link, but it is also not verification: annotate it rather than claiming the URL was checked.
+    The ISO site is never opened by a program and never linked: name a standard by its number, and take
+    its edition and dates from ISO Open Data (decided by the maintainer on 2026-12-31).
 19. **Writing the documentation from the source is a code review.** Drafting the reference pages
     against the implementation surfaced seven defects the test suite did not: an expired override still
     suppressing a gate, facts that failed their own schema, an index that exceeded the budget it
