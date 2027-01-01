@@ -3,7 +3,8 @@
 #
 #   desktop/scripts/linux/demo/demo.sh deb   <folder>                        # the .deb of both architectures
 #   desktop/scripts/linux/demo/demo.sh up    <folder> <plugin version> [arm64|amd64]
-#   desktop/scripts/linux/demo/demo.sh press <folder> [arm64|amd64]          # presses the button, pictures
+#   desktop/scripts/linux/demo/demo.sh press <folder> [arm64|amd64] [project] # presses the button, pictures
+#                   project: progetto-di-esempio (empty, as given) or progetto-pronto (after `emberdoor init`)
 #
 # <folder> keeps the .deb files and, in <folder>/<arch>-<version>/, the pictures. Another .deb of the app (the
 # released one): put it in <folder> in place of the built one of that architecture.
@@ -37,7 +38,7 @@ case "$what" in
     ;;
   press)
     arch=${3:-arm64}
-    timeout 600 docker exec "emberdoor-demo-$arch" press.sh < /dev/null
+    timeout 600 docker exec "emberdoor-demo-$arch" press.sh "${4:-progetto-di-esempio}" < /dev/null
     ;;
   *) echo "no such step: $what" >&2; exit 2 ;;
 esac
