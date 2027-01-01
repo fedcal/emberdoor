@@ -122,6 +122,10 @@ node "${CLAUDE_SKILL_DIR}/scripts/measure-blur.mjs" dist/index.html --budget blu
 default, because a limit depends on the device. With no browser the script counts the blurred surfaces in the CSS,
 says that the cost was not measured and exits 2.
 
+The same file can also limit animation, for example `{ "layoutOrPaint": 0, "endless": 0, "notStoppedByReducedMotion": 0 }`.
+Only transform and opacity are cheap to animate ([web.dev](https://web.dev/articles/animations-guide)); the other
+limits are yours.
+
 ## Check
 
 ```bash

@@ -1,0 +1,9 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Within the animation budget</title>
+<style>
+.fade { width: 100px; height: 100px; background: #246; animation: fade 1s; }
+@keyframes fade { from { opacity: 0; } }
+.button { transition: transform .2s, opacity .2s; }
+.button:hover { transform: scale(1.05); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<div class="fade"></div><button class="button">Press</button></html>

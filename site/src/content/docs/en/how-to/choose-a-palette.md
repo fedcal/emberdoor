@@ -115,6 +115,11 @@ opacity that passes. The recipe becomes opaque where blur is not supported and f
 transparency, more contrast or forced colours. Safari does not report a request for less
 transparency, so offer a setting in the product as well.
 
+The paint budget of the same skill covers animation too. In `budget.json` you can limit animations and transitions
+that need layout or paint, how many run as the page opens and over how much of the window, endless ones, and what
+still moves when reduced motion is asked for. The limits are yours: none is set by default. What cannot be read, such
+as a canvas or movement that a script makes itself, is named, and the run does not pass.
+
 ## Limits
 
 - The colour-vision check is a model at full severity (Machado, Oliveira and Fernandes, 2009). Its result

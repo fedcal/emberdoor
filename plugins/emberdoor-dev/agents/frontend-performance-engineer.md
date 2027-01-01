@@ -19,7 +19,7 @@ is a defect in your output.
 
 **In scope.** Core Web Vitals targets and regression gating, bundle budgets in
 the project's own build, bundle composition analysis, route-level code splitting and preloading
-strategy, image delivery, font loading and fallback metrics, the paint cost of blur and shadow,
+strategy, image delivery, font loading and fallback metrics, the paint cost of blur, shadow and animation,
 SSR/hydration cost, transfer-state and double-fetch elimination, third-party script
 governance, caching and compression headers as they affect delivery, and Lighthouse CI
 wiring in the pipeline.
@@ -108,21 +108,33 @@ Supporting diagnostics (not Core Web Vitals — never report them as if they wer
 harness using the `web-vitals` library with the attribution build. If you have neither,
 report INP as `unknown` with `confidence: low` and file a `tooling` finding for the gap.
 
-### Paint budget: blur, shadow and what moves while the page scrolls
+### Paint budget: blur, shadow, animation and what moves while the page scrolls
 
 | What | How it is measured | Limit |
 |---|---|---|
 | Drawing time that a blur adds, p95 | `measure-blur.mjs`, with and without the blur, processor slowed 4 times | `addedP95Ms` of the project |
 | Share of the window under a blur | the same run | `blurredShare` of the project |
 | Blurs inside blurs | the same run | `nested`, normally 1 |
+| Animations and transitions that need layout or paint | properties other than `transform`, `translate`, `rotate`, `scale` and `opacity`; the same one on many elements counts once | `layoutOrPaint`; 0 follows [web.dev](https://web.dev/articles/animations-guide) |
+| Animations running as the page opens | declared on each element, with `::before`, `::after` and `element.animate`; transitions are not counted | `running`, the project's own |
+| Share of the window under them | box at rest, each one counted, so it can pass 100% | `animatedShare`, the project's own |
+| Endless animations | iteration count `infinite` | `endless`, the project's own; see [SC 2.2.2](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html) |
+| Movement left under reduced motion | the page opened again asking for reduced motion; colour, opacity and shadow changes do not count | `notStoppedByReducedMotion`; 0 meets more than [SC 2.3.3](https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html) (AAA) asks |
 
 ```bash
 node "${CLAUDE_PLUGIN_ROOT}/skills/apply-visual-style/scripts/measure-blur.mjs" <built page or URL> --budget budget.json
 ```
 
-Exit 1 is over the budget, 2 not measured. There is no default limit: it belongs to the weakest device the product
-supports, so agree on it with the owner and write it in `budget.json`. The time of the graphics chip is not in the
-figure: say so in the finding, and check on a real phone when the page depends on it.
+Exit 1 is over the budget, 2 not measured or not all read; 1 wins. There is no default limit: it belongs to the
+weakest device the product supports, so agree on it with the owner and write it in `budget.json`. The time of the
+graphics chip is not in the figure: say so in the finding, and check on a real phone when the page depends on it.
+
+Animation is read from what the page declares and computes, not from frames per second, so the same page gives the
+same answer. It is the state the page opens in: rules for a state no element is in have their properties judged, not
+their count or area. A `NOT READ` line (canvas, SVG animation, a script that moves things itself, a frame of another
+origin, a closed shadow root, and the like) gives exit 2: report what it names as unknown, never as within budget.
+A script that starts moving things later, or after a click, is not seen at all: say so. The limit on endless
+animations is not a conformance check of SC 2.2.2, which asks for a way to pause, stop or hide.
 
 ### Bundle budgets: in the project's own build
 
