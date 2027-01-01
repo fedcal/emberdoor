@@ -79,7 +79,7 @@ function dropPattern(out, floor) {
 function startsThere(text, at, fresh) {
   let i = at - 1;
   while (i >= 0 && /\s/.test(text[i])) { if (text[i] === '\n') return true; i -= 1; }
-  return i < 0 ? fresh : /[;&|(]/.test(text[i]) || /\b(?:do|then|else)$/.test(text.slice(Math.max(0, i - 5), i + 1));
+  return i < 0 ? fresh : /[;&|(]/.test(text[i]) || /(?:^|[\s;&|()])(?:do|then|else|if|elif|while|until|time|[{!])$/.test(text.slice(Math.max(0, i - 5), i + 1));
 }
 
 /** How many `case` of a `$( … )` have no `esac` yet. Counts what was written since the last time. */

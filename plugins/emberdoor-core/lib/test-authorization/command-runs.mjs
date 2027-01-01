@@ -76,8 +76,8 @@ const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/\$(?=["'])|["'`\
 /** The file of a script says the same name: `python3 sqlmap.py`. */
 const withoutEnding = (word) => word.replace(/\.(?:py|rb|pl|js|php)$/i, '');
 const scriptOrProgram = (word, programs) => lookUp(word, programs) ?? lookUp(withoutEnding(word), programs);
-/** The ways a name can stand in a text: escapes dropped, or folders, or a blank as in "\nnmap" and `"a "+"nmap"`; quotes dropped as in n''map, or an end as in -c'nmap'. */
-const WAYS = [(t) => t, (t) => t.replaceAll('\\', '/'), (t) => t.replace(/\\[nrtvf]|["'`+]/g, ' ')];
+/** The ways a name can stand in a text: escapes dropped, or folders, or a blank as in "\nnmap" and `"a "+"nmap"`; quotes dropped as in n''map, or an end as in -c'nmap', or `-S` of env, as in '-Snmap'. */
+const WAYS = [(t) => t, (t) => t.replaceAll('\\', '/'), (t) => t.replace(/(?<![\w-])-[a-zA-Z0]*?S(?=\w)|\\[nrtvf]|["'`+]/g, ' ')];
 /** Every listed program named in a text as a word of its own. The one reader of names: for what is read, and for what is too long to be read. */
 const namedIn = (text, programs) => (step(text.length), [...new Set(WAYS.flatMap((way) => bare(way(text)).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))])
   .map((w) => scriptOrProgram(w, programs)).filter(Boolean);
@@ -143,14 +143,24 @@ function split(ws) {
 const WORK = 20;
 /** A backslash at the end of a line joins it to the next one. `\\` at the end of a line is a backslash, and the line ends. */
 const joinLines = (text) => text.replace(/\\(\r?\n|[^])/g, (pair, next) => (next.endsWith('\n') ? '' : pair));
-/** `-o pipefail`, `-eo pipefail`: the next word is the value of this option of a shell. */
-const takesNext = (option = '') => SHELL_TAKES.has(option) || /^[-+][a-zA-Z]+[oO]$/.test(option);
+/** The places of the words that are the value of an option of a shell: `-o pipefail`, and one word for each `o` of a group, as in `-euo pipefail`. In zsh and ksh what follows the `o` in the group is its value. */
+function shellValues(args, name) {
+  const taken = (group) => (/zsh|ksh/.test(name) ? Number(/^[^oO]*[oO]$/.test(group)) : group.match(/o/gi)?.length ?? 0);
+  const values = new Set();
+  for (let i = 0; i < args.length; i += 1) {
+    const group = /^[-+][a-zA-Z]{2,}$/.test(args[i]) && !WHOLE_WORDS.test(args[i]);
+    for (let left = SHELL_TAKES.has(args[i]) ? 1 : group ? taken(args[i]) : 0; left > 0 && /^[^-+]/.test(args[i + 1] ?? ''); left -= 1) values.add(i += 1);
+  }
+  return values;
+}
+/** bash takes these with one dash too: they are no group of letters. */
+const WHOLE_WORDS = /^-(?:debugger|help|login|noediting|noprofile|norc|posix|restricted|verbose|version)$/;
 /** The shells of one grammar. For them `-n` means: read, and run nothing. */
 const POSIX = /^(?:sh|bash|rbash|zsh|dash|ash|ksh|mksh)$/;
 /** Options that leave `-n` as it is, and make no shell one that talks to a person. */
 const PLAIN_OPTIONS = /^-[cefnuvx]+$/;
 /** A word that the shell takes as it stands at its beginning: no option, and nothing it puts something else in the place of. */
-const IS_WORD = /^[^-+$`{*?[\\\ufffe]/;
+const IS_WORD = /^[^-+$`{*?[\ufffe]/;
 /** Variables whose value is a folder, a name or a number of the system, when the command gives them no other. */
 const HARMLESS = /\$(?:\{(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)\}|(?:HOME|PWD|OLDPWD|USER|LOGNAME|TMPDIR|UID|HOSTNAME)(?!\w)|[?$#!](?!\w))/g;
 
@@ -380,6 +390,9 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const options = () => {
       while (at < rest.length && ((rest[at].startsWith('-') && rest[at] !== '-') || ASSIGNS.test(rest[at]))) {
         if (w.split && rest[at] === w.split) { evaluate(rest.slice(at + 1).join(' '), depth); at = rest.length; return; }
+        // `env -S'ls a'`, `--split-string='ls a'`: the text begins in the word of the option.
+        const begun = w.split ? /^(?:-[a-zA-Z0]*S|--s[a-z-]*=?)(.*)$/s.exec(rest[at]) : null;
+        if (begun) { evaluate([begun[1], ...rest.slice(at + 1)].join(' ').trim(), depth); at = rest.length; return; }
         if (rest[at] === '--') { at += 1; dashed = true; return; }
         if (ASSIGNS.test(rest[at])) {
           // `watch 'A=1; ls a'`: the last word, with blanks in it, is a text. For these two it is a value.
@@ -412,16 +425,17 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
 
   function shellOf(args, depth, input, opener = null, name = 'sh') {
     const grammar = name === 'fish' ? name : POSIX.test(name) ? 'posix' : 'unsure';
+    const values = shellValues(args, name);
     for (let i = 0; i < args.length; i += 1) {
       const a = args[i];
-      if ((/^-[a-z]+$/i.test(a) && /c/i.test(a)) || /^--(?:session-|init-)?command$/i.test(a)) { evaluate(args.slice(i + 1).find((w, n, left) => !/^[-+]/.test(w) && !takesNext(left[n - 1])) ?? '', depth, { input, grammar }); return; }
+      if ((/^-[a-z]+$/i.test(a) && /c/i.test(a)) || /^--(?:session-|init-)?command$/i.test(a)) { evaluate(args.find((w, n) => n > i && !/^[-+]/.test(w) && !values.has(n)) ?? '', depth, { input, grammar }); return; }
       const joined = /^--(?:session-|init-)?command=(.+)$/is.exec(a)?.[1] ?? glued(a, /c/i);
       if (joined !== undefined) { evaluate(joined, depth, { input, grammar }); return; }
     }
     // A zsh that talks to a person takes a `#` on its input for a word.
     const typed = name === 'zsh' && args.some((a) => /^-/.test(a) && !/^-[delfnsuvx]+$/.test(unmark(a))) ? 'unsure' : grammar;
     args.forEach((a, i) => { if (/^--(?:rcfile|init-file)$/.test(a)) scriptOf([args[i + 1]], null, depth); });
-    const left = args.filter((a, i) => !/^[-+]/.test(a) && !takesNext(args[i - 1]) && !(opener && args[i - 1] === '-s'));
+    const left = args.filter((a, i) => !/^[-+]/.test(a) && !values.has(i) && !(opener && args[i - 1] === '-s'));
     // `sg docker "nmap …"`: a group, then a text. `su - kali x`: a user, then a script.
     const rest = opener ? left.slice(1) : left;
     if (opener === 'sg' && rest.length) evaluate(rest.join(' '), depth, { input });

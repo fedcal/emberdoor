@@ -23,7 +23,7 @@ import { plainName } from './programs.mjs';
 const WRAP = {
   sudo: { takes: '-u -g -h -p -C -T -D -R -r -t -U --user --group --host --chdir' }, doas: { takes: '-u -C' }, env: { idle: true, takes: '-u -C --unset --chdir', split: '-S' },
   nice: { takes: '-n' }, ionice: { takes: '-c -n -p' }, timeout: { takes: '-s -k --signal --kill-after', skip: 1 }, gtimeout: { takes: '-s -k', skip: 1 },
-  stdbuf: { takes: '-i -o -e' }, watch: { takes: '-n -d', late: true }, strace: { takes: '-e -o -p -s -u -E' }, ltrace: { takes: '-e -o -p -s -u' }, dtruss: { takes: '-n -p' }, flock: { takes: '-w -E', skip: 1 },
+  stdbuf: { takes: '-i -o -e' }, watch: { takes: '-n', late: true }, strace: { takes: '-e -o -p -s -u -E' }, ltrace: { takes: '-e -o -p -s -u' }, dtruss: { takes: '-n -p' }, flock: { takes: '-w -E', skip: 1 },
   nohup: {}, setsid: {}, time: { takes: '-o -f' }, command: { asks: /^-[a-zA-Z]*[vV]/ }, builtin: {}, exec: { idle: true, takes: '-a' }, unbuffer: {}, torsocks: {}, torify: {}, tsocks: {}, busybox: {}, caffeinate: { takes: '-t -w' },
   proxychains: { takes: '-f' }, proxychains4: { takes: '-f' }, runuser: { takes: '-u -g -G' }, chronic: {}, script: { takes: '-c -t -T -m -I -O -B -o -E', skip: 1, whole: true }, unshare: {}, nsenter: { takes: '-t -S -G --target --setuid --setgid' }, chroot: { skip: 1 }, faketime: { takes: '-f', skip: 1 },
   noglob: {}, nocorrect: {}, arch: {}, pkexec: { takes: '--user' }, taskset: { skip: 1 }, firejail: {}, proot: { takes: '-r -b -w -q' }, setpriv: { takes: '--reuid --regid --groups --inh-caps --bounding-set' },
