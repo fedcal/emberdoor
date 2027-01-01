@@ -213,6 +213,7 @@ Version 0.4.0 was prepared and not published; what it held is part of this relea
   accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed. A scan
   baseline whose `created` is not written YYYY-MM-DD now says that its age is not known.
   Thanks to [@Yheo-Nr1](https://github.com/Yheo-Nr1), who proposed a fix for it (#438).
+- A register check no longer answers 'could not measure' for a good value because the machine was busy.
 
 ### Security
 
