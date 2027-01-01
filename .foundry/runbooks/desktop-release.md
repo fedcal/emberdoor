@@ -8,7 +8,8 @@ risk: high
 
 # Release, withdraw and repair Emberdoor, the desktop app
 
-**Never run.** No step below has been executed against GitHub, Apple or Microsoft: it is written from
+**Never run.** No release step below has been executed against GitHub, Apple or Microsoft (the Store package alone
+was tried on 2027-01-01): it is written from
 the workflow files and from the vendors' documentation read on 2026-12-24. Set `lastVerified` only
 after a real release has followed it.
 
@@ -172,9 +173,23 @@ certificate, key or password.
    changed, merge. Then `curl -s https://emberdoor.federicocalo.dev/desktop/stable.json | head -5`.
 7. **See it arrive.** On a computer with the previous version: About, "Check now". The new version is
    found, downloaded and, on macOS, installed only after "Restart to update".
-8. **The Store** (when the account exists): download the `store-windows` artefact of the run, add it to a
-   new submission in Partner Center. The Store signs it, reviews it and updates installed copies; the
-   app's own updater is off there.
+8. **The Store**: download the `store-windows` artefact of the run, add it to a new submission in Partner
+   Center, with «Don't publish this submission until I select Publish now», and press Publish now with the
+   release of step 5. Microsoft says certification takes up to three business days
+   (<https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-certification-process>,
+   read 2027-01-01): tag at least a week before a date. The Store signs the package, reviews it and updates
+   installed copies; the app's own updater is off there.
+
+## Before Windows is in a release
+
+- The repository variable `MSIX_IDENTITY_NAME` (`FedericoCal.Emberdoor`) is what switches Windows on in
+  `desktop-release.yml`. Set it only before the tag that has to carry Windows: a Windows job that fails
+  stops the whole release, Linux too.
+- The release notes and the privacy page name Windows.
+- Try the package: `git push origin <branch>:refs/heads/trial/store-package` (or "Run workflow" once the
+  file is on `main`) runs `desktop-store-trial.yml`: MSIX with the real identity, installed with a
+  certificate made and removed in the run, used, Windows App Certification Kit, uninstalled. Read
+  `report.txt` in the artifact. The runner is a Windows Server, not Windows 11. Delete the trial branch after.
 
 ## Staged release
 
@@ -260,4 +275,5 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - 2026-12-24 - Dry run through the tag checks and the draft job; tag ruleset active; Linux only preview.
 - 2026-12-24 - Added the signing facts, the keyless release and the version of the Store package.
 - 2026-12-25 - Added the two switches and the file with Anthropic's answer. Not tried in a workflow run.
+- 2027-01-01 - The Store package trial on GitHub's Windows; step 8 and what has to be true before Windows.
 - 2027-01-01 - Step 6 and the definition of done: line 27 of the first notes changes only after the first signed list is served.
