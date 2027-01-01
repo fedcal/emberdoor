@@ -70,6 +70,18 @@ Ci sono 24 schede, metà con il vecchio nome e spente, mescolate alle altre. Era
 
 Proposta: raccoglierle in fondo e dire che sono state sostituite, con il comando per toglierle.
 
+### 5. Le icone nei pulsanti principali vanno curate di più
+
+Richiesta della persona: migliorare lo stile delle icone nei pulsanti di azione (CTA), tra margine e padding. Non ha indicato
+un pulsante preciso, e non c'è un'immagine.
+
+Da dove partire: `Button` in `desktop/src/ui/controls.jsx` mette insieme icona e testo, `Icon` in `desktop/src/ui/text.jsx`
+disegna l'icona, e gli spazi sono in `desktop/src/ui/theme-styles.mjs`.
+
+Da controllare: distanza tra icona e testo, spazio interno ai lati e sopra e sotto, allineamento verticale e grandezza
+dell'icona rispetto al testo. Va guardato in tutti i tipi di pulsante, anche mentre lavora o è disattivato, con il testo
+ingrandito, nella finestra stretta e nel tema scuro.
+
 ### Cose più piccole
 
 - **Guida:** il file della prova sta solo nel ramo `prova/ubuntu`. Con un semplice `git pull` su `main` non si trova.
