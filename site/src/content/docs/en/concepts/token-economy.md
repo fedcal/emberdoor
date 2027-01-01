@@ -3,7 +3,7 @@ title: Token economy
 description: "Seven mechanisms built to reduce what a session costs (the saving has not been measured), each with the code behind it, and how the estimate is computed."
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2027-01-01"
 ---
 
 Cost control is an engineering problem with measurable levers, not an attitude. Emberdoor implements
@@ -161,7 +161,7 @@ It measures two things and compares each with a ceiling:
 | Figure | Ceiling | Measured on 2026-12-31 | Verdict |
 |---|---:|---:|---|
 | **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 35,800 with all 35 plugins; about 1,370 with `emberdoor-core` alone | **over by about 30,800** with everything enabled; within with the kernel alone |
-| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 131, the mean of 20 fixed prompts against this repository's 45 facts (534 with the scoring of 0.3.7) | within |
+| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 158 on 2027-01-01, the mean of 20 fixed prompts against this repository's 59 facts. It was 131 with 45 facts on 2026-12-31 (534 with the scoring of 0.3.7): it grows with the memory | **over by about 8** |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
 plugin found is counted; `--enabled` counts only the plugins your settings enable, and `--json` prints the figures as
