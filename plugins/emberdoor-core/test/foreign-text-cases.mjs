@@ -230,6 +230,8 @@ export const ARGUMENT_ONLY = [
   'scripts/stuck-commands.mjs',
   'scripts/surface-check.mjs',
   'scripts/task-coverage.mjs',
+  // The eight programs of a task: their input and their files are tried in foreign-text-task.test.mjs, and jira-task.mjs
+  // in jira-task-foreign.test.mjs of emberdoor-pmo.
   'plugins/emberdoor-core/scripts/task-team.mjs',
   'plugins/emberdoor-core/scripts/task-trace.mjs',
   'plugins/emberdoor-core/skills/analyse-task/scripts/begin.mjs',

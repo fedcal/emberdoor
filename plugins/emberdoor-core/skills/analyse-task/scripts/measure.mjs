@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 import { loadSchema, validate } from '../../../lib/emberdoor.mjs';
+import { visibleLine } from '../../../lib/printable.mjs';
 import { FILES, checkAnalysis, readAnalysis } from '../../../lib/task-analysis.mjs';
 
 const { cases } = JSON.parse(fs.readFileSync(new URL('../references/cases.json', import.meta.url), 'utf8'));
@@ -90,11 +91,11 @@ function checksOf(command, args) {
 function main([command, id, ...rest]) {
   if (command === 'prepare' && rest.length === 1) { process.stdout.write(prepare(id, rest[0])); return 0; }
   const checks = checksOf(command, [id, ...rest]);
-  for (const [what, passed, found] of checks) process.stdout.write(`${passed ? 'pass' : 'FAIL'}  ${what}${passed ? '' : `: ${JSON.stringify(found)}`}\n`);
+  for (const [what, passed, found] of checks) process.stdout.write(`${passed ? 'pass' : 'FAIL'}  ${what}${passed ? '' : `: ${visibleLine(JSON.stringify(found))}`}\n`);
   return checks.every(([, passed]) => passed) ? 0 : 1;
 }
 
 try { process.exitCode = main(process.argv.slice(2)); } catch (e) {
-  process.stderr.write(`${e.message}\n`);
+  process.stderr.write(`${visibleLine(e.message)}\n`);
   process.exitCode = 2;
 }
