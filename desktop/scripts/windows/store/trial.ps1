@@ -82,7 +82,7 @@ try {
   $location = $installed.InstallLocation
   $private = Join-Path $env:LOCALAPPDATA "Packages\$family"
   $npm = (& npm prefix -g).Trim()
-  $project = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Prova Store più spazi'
+  $project = Join-Path ([Environment]::GetFolderPath('MyDocuments')) "Prova Store pi$([char]0x00F9) spazi"
   New-Item -ItemType Directory -Force -Path $project | Out-Null
   & git -C $project init -q
 
@@ -106,6 +106,25 @@ try {
       Save-Screen (Join-Path $Out "$Picture-1-project.png")
     }
     return $window
+  }
+
+  # The app's own process writing into the project, after the person's yes in a dialog of the system.
+  function Write-DeliveryFile($Window, $Page) {
+    Invoke-Element $Page
+    Start-Sleep -Seconds 4
+    $review = Find-Element $Window 'review-form' 20
+    if ($review) { Invoke-Element $review; Start-Sleep -Seconds 3 }
+    $write = Find-Element $Window 'write-form' 10
+    if ($write -and $write.Current.IsEnabled) {
+      Invoke-Element $write
+      $yes = Find-Named $Window 'Create*' 15
+      if ($yes) { Invoke-Element $yes; Start-Sleep -Seconds 8 }
+    }
+    Get-Texts $Window | Set-Content (Join-Path $Out 'config-texts.txt') -Encoding UTF8
+    Save-Screen (Join-Path $Out 'claude-4-config.png')
+    $file = Join-Path $project '.emberdoor\delivery.json'
+    if (Test-Path $file) { Check 'the app wrote the delivery file into the project' $true }
+    else { Note "NOT MEASURED: no delivery file was written (review button: $($null -ne $review), write button: $($null -ne $write)); see config-texts.txt" }
   }
 
   Part 'the app starts and closes' {
@@ -136,6 +155,12 @@ try {
     Set-ItemProperty -Path "$link\shell\open\command" -Name '(Default)' -Value "`"$Trial\probe.exe`" `"%1`""
     try {
       $window = Open-Project 'standin'
+      # Asked before the link is used: until then only programs that the app itself started have written.
+      Note '  written by programs that the app started, seen from outside the package:'
+      Note "    in AppData: $(Test-Path (Join-Path $env:APPDATA 'store-trial-child.txt'))"
+      Note "    in the registry: $(Test-Path 'HKCU:\Software\StoreTrialChild')"
+      Note "    in Documents: $(Test-Path (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'store-trial-child.txt'))"
+      Note "    redirected copy of the AppData file in the package's folder: $(Test-Path (Join-Path $private 'LocalCache\Roaming\store-trial-child.txt'))"
       if ($window) {
         $button = Find-Element $window 'start-claude' 30
         Check 'the button to open Claude Code is there' ($null -ne $button)
@@ -146,11 +171,6 @@ try {
       $log | ForEach-Object { Note "  probe: $_" }
       Check 'the app started claude.exe' (@($log | Where-Object { $_ -like 'args=`[--version`]*' }).Count -gt 0)
       Check 'the link claude-cli:// reached its handler' (@($log | Where-Object { $_ -like 'args=`[claude-cli://*' }).Count -gt 0)
-      foreach ($one in @{ 'AppData' = (Join-Path $env:APPDATA 'store-trial-child.txt'); 'Documents' = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'store-trial-child.txt') }.GetEnumerator()) {
-        Note "  written by a child in $($one.Key), seen from outside the package: $(Test-Path $one.Value)"
-      }
-      Note "  written by a child in the registry, seen from outside the package: $(Test-Path 'HKCU:\Software\StoreTrialChild')"
-      Note "  redirected copy of the AppData file inside the package's folder: $(Test-Path (Join-Path $private 'LocalCache\Roaming\store-trial-child.txt'))"
     } finally {
       Remove-Item (Join-Path $npm 'claude.exe') -Force -ErrorAction SilentlyContinue
       Remove-Item $link -Recurse -Force -ErrorAction SilentlyContinue
@@ -167,10 +187,11 @@ try {
       Check 'Claude Code is found' ($null -ne (Find-Element $window 'start-claude' 60))
       $run = Find-Element $window 'run-doctor' 10
       if ($run) { Invoke-Element $run }
-      $result = Find-Element $window 'doctor-result' 120
-      Check 'Run the checks gives a result' ($null -ne $result)
+      Check 'Run the checks gives a result' (Wait-Text $window 'Folder examined: *' 120)
       Save-Screen (Join-Path $Out 'claude-2-checks.png')
       Get-Texts $window | Set-Content (Join-Path $Out 'claude-texts.txt') -Encoding UTF8
+      $configuration = Find-Element $window 'view-config' 10
+      if ($configuration) { Write-DeliveryFile $window $configuration } else { Note 'NOT MEASURED: no Configuration page to write the delivery file from' }
       $about = Find-Element $window 'view-about' 10
       if ($about) {
         Invoke-Element $about; Start-Sleep -Seconds 4

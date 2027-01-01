@@ -67,6 +67,27 @@ function Get-Texts($Root) {
   return @($names)
 }
 
+# A page says some things in plain text, which has no id to be found by.
+function Wait-Text($Root, [string]$Like, [int]$Seconds) {
+  $until = (Get-Date).AddSeconds($Seconds)
+  do {
+    if (@(Get-Texts $Root | Where-Object { $_ -like $Like }).Count -gt 0) { return $true }
+    Start-Sleep -Seconds 2
+  } while ((Get-Date) -lt $until)
+  return $false
+}
+
+# A button of a dialog of the system, by what it says.
+function Find-Named($Root, [string]$Like, [int]$Seconds) {
+  $button = New-Object System.Windows.Automation.PropertyCondition($script:Automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
+  $until = (Get-Date).AddSeconds($Seconds)
+  do {
+    foreach ($one in $Root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $button)) { if ($one.Current.Name -like $Like) { return $one } }
+    Start-Sleep -Milliseconds 500
+  } while ((Get-Date) -lt $until)
+  return $null
+}
+
 function Save-Screen([string]$File) {
   $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $picture = New-Object System.Drawing.Bitmap $bounds.Width, $bounds.Height
