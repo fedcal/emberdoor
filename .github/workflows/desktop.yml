@@ -24,7 +24,8 @@ concurrency:
 jobs:
   build:
     name: Build and test, unsigned (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    # The macOS leg can use the maintainer's runner, by the same switch as validate.yml, job `test`.
+    runs-on: ${{ matrix.os == 'macos-latest' && vars.MAC_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MAC_RUNNER || matrix.os }}
     timeout-minutes: 25
     defaults:
       run:

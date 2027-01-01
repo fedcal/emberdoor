@@ -750,7 +750,7 @@ Priority: should · Milestone: M151 · State: built
 `frontend-performance-engineer`. No budget for blur, layers or animation.
 
 - **Check:** a page over the budget is a finding
-- **Proof:** blur, `test/visual-styles.test.mjs`; animation, `test/animation-budget.test.mjs` and `test/animation-unread.test.mjs`, on five fixture pages and pages written by the tests. Layers are limited as nested blurs and, in `check-layers.mjs`, as heights that cast a shadow; compositor layers are not counted
+- **Proof:** blur, `test/visual-styles.test.mjs`; animation, `test/animation-budget.test.mjs`, `test/animation-unread.test.mjs` and `test/animation-frames.test.mjs`, on five fixture pages and pages written by the tests. Layers are limited as nested blurs and, in `check-layers.mjs`, as heights that cast a shadow; compositor layers are not counted
 
 ### REQ-CRAFT-121 · The clause numbers of EN 301 549 are right
 

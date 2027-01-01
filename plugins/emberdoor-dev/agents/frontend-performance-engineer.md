@@ -133,8 +133,7 @@ Animation is read from what the page declares and computes, not from frames per 
 same answer. It is the state the page opens in: rules for a state no element is in have their properties judged, not
 their count or area. A `NOT READ` line (a canvas, a frame of another site, movement that a script keeps making
 in the first screen, SVG animation, a closed shadow root, and the like) gives exit 2: report what it names as unknown,
-never as within budget. Movement by a script that is slow, that ends as soon as the page has opened, or that starts
-later or after a click, may be missed. Below the first screen, only animations, frames, canvases and quick changes of an element's own style are noticed:
+never as within budget. Slow movement by a script, or movement that ends as soon as the page has opened, or that starts later or after a click, may be missed. Below the first screen, only animations, frames, canvases and quick changes of an element's own style are noticed:
 an animated image, or anything else that a script moves there, may be missed.
 Say so in the finding. The limit on endless
 animations is not a conformance check of SC 2.2.2, which asks for a way to pause, stop or hide.
