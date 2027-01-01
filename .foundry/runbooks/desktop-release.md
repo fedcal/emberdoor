@@ -161,6 +161,13 @@ certificate, key or password.
    expected. With one signature the workflow `Desktop app` fails on the pull request: do
    not merge it. Installed apps would refuse the list too.
 
+   **First list only: release notes `0.1.0-beta.1`, line 27.** The line "It does not tell you about newer
+   versions yet: look at the releases page." stays until this step is done for the first time and the
+   list is served. Only then, in a pull request, replace it with the wording the maintainer approved on
+   2027-01-01, and change the same line in the notes of the published GitHub release:
+   - EN: "It tells you when a newer version is listed, and downloads nothing: you get it from the releases page."
+   - IT: "Ti avvisa quando nell’elenco c’è una versione nuova, e non scarica nulla: la prendi dalla pagina dei rilasci."
+
    Use `beta.json*` for a beta. Commit both files on a branch, open a pull request, check that only they
    changed, merge. Then `curl -s https://emberdoor.federicocalo.dev/desktop/stable.json | head -5`.
 7. **See it arrive.** On a computer with the previous version: About, "Check now". The new version is
@@ -244,6 +251,7 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - [ ] The day on which the manifest has to be made again is in a calendar (45 days).
 - [ ] Manifest merged and served; an earlier version found the update (from the second release).
 - [ ] Release report: version, share, what is signed and what is not.
+- [ ] First signed list only: line 27 of the notes of `0.1.0-beta.1` replaced as in step 6, after the list is served.
 - [ ] This runbook updated, `lastVerified` set.
 
 ## Changelog
@@ -252,3 +260,4 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - 2026-12-24 - Dry run through the tag checks and the draft job; tag ruleset active; Linux only preview.
 - 2026-12-24 - Added the signing facts, the keyless release and the version of the Store package.
 - 2026-12-25 - Added the two switches and the file with Anthropic's answer. Not tried in a workflow run.
+- 2027-01-01 - Step 6 and the definition of done: line 27 of the first notes changes only after the first signed list is served.
