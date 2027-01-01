@@ -49,4 +49,4 @@ export function hasProgram(text) {
 }
 
 /** Whether an Android file is a list of colours and nothing else. */
-export const isColourList = (text) => /<color\b/.test(text) && !text.replace(/<!--[\s\S]*?-->/g, '').replace(/<\?xml[^>]*\?>/, '').replace(/<\/?resources\b[^>]*>/g, '').replace(/<color\s+name="[^"]+"\s*>\s*#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\s*<\/color>/gi, '').trim();
+export const isColourList = (text) => /<color\b/.test(text) && !text.split(/<!--[\s\S]*?-->/).join('').replace(/<\?xml[^>]*\?>/, '').replace(/<\/?resources\b[^>]*>/g, '').replace(/<color\s+name="[^"]+"\s*>\s*#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\s*<\/color>/gi, '').trim();

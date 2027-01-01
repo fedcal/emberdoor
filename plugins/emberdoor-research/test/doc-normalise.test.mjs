@@ -191,7 +191,7 @@ describe('REQ-ADOPT-009 to -014: preview, apply, proof and undo', () => {
     const root = project(files, { research: { documents: { format: 'markdown', never: ['never.rst'] } }, protectedPaths: ['keep/**'] });
     const r = normalise(root, 'plan');
     for (const [file, why] of [['LICENSE.rst', 'licence'], ['vendor/x/a.rst', 'vendored'], ['tests/fixtures/f.rst', 'fixture'], ['gen.rst', 'generated'], ['keep/k.rst', 'protected path'], ['never.rst', 'never']]) {
-      assert.match(r.out, new RegExp(`left +${file.replace(/\./g, '\\.')} .*${why}`), file);
+      assert.match(r.out, new RegExp(`left +${file.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')} .*${why}`), file);
     }
     normalise(root, 'apply');
     assert.deepEqual(documents(root), files);

@@ -163,7 +163,9 @@ function mapped(specifier, paths) {
     if (specifier.length < star + tail || (best && best.star >= star) || !specifier.startsWith(pattern.slice(0, star)) || !specifier.endsWith(pattern.slice(star + 1))) continue;
     best = { star, targets, fill: specifier.slice(star, specifier.length - tail) };
   }
-  return best ? best.targets.map((t) => t.replace('*', () => best.fill)) : [];
+  // TypeScript allows one `*` in a target.
+  const filled = (target) => { const star = target.indexOf('*'); return star === -1 ? target : target.slice(0, star) + best.fill + target.slice(star + 1); };
+  return best ? best.targets.map(filled) : [];
 }
 
 /** A name that `$lib` of SvelteKit, or `paths` and `baseUrl` of TypeScript, may map to a file of the tree; else null. */

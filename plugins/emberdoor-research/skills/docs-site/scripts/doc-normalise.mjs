@@ -32,7 +32,7 @@ const posix = path.posix;
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const show = flat;
 
-export const constructsPage = () => `# Constructs that are converted\n\nPrinted by \`node doc-normalise.mjs constructs\` from the tables the converters read. A document with\nany other construct is left whole, and the plan names it and its line.\n${Object.entries(TABLES).map(([format, table]) => `\n## ${format}\n\n| Id | Construct |\n|---|---|\n${table.map((c) => `| ${c.id} | ${c.what.replace(/\|/g, '\\|')} |`).join('\n')}\n`).join('')}`;
+export const constructsPage = () => `# Constructs that are converted\n\nPrinted by \`node doc-normalise.mjs constructs\` from the tables the converters read. A document with\nany other construct is left whole, and the plan names it and its line.\n${Object.entries(TABLES).map(([format, table]) => `\n## ${format}\n\n| Id | Construct |\n|---|---|\n${table.map((c) => `| ${c.id} | ${c.what.replace(/[\\|]/g, '\\$&')} |`).join('\n')}\n`).join('')}`;
 
 function readJson(file, missing) {
   let text;

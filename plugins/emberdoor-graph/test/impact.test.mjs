@@ -64,7 +64,8 @@ test('impact reads the changed files from standard input, and refuses a name git
 
 test('a reader that stops early, as head does, ends the command without a stack trace', { skip: process.platform === 'win32' }, () => {
   const root = project({ 'a.mjs': '', ...Object.fromEntries(Array.from({ length: 3000 }, (_, i) => [`f${i}.mjs`, "import './a.mjs';\n"])) }, { state: false });
-  const r = spawnSync('sh', ['-c', '"$0" "$1" importers a.mjs --live --root "$2" | head -1', process.execPath, SCRIPT, root], { encoding: 'utf8' });
+  const env = { ...process.env, TEST_NODE: process.execPath, TEST_SCRIPT: SCRIPT, TEST_ROOT: root };
+  const r = spawnSync('sh', ['-c', '"$TEST_NODE" "$TEST_SCRIPT" importers a.mjs --live --root "$TEST_ROOT" | head -1'], { encoding: 'utf8', env });
   assert.equal(r.stderr, '');
   assert.match(r.stdout, /^f0\.mjs:1/);
 });

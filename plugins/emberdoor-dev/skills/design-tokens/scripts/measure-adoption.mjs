@@ -93,7 +93,7 @@ function boundOf(found, text, at) {
     if (f.prop) return [{ name: kebab(f.prop), value: f.value, line: at(f.at) }];
     const [root] = /^[\w$]+/.exec(f.from) ?? [''];
     if (/style|css|sx|theme/i.test(f.from)) return []; // an object with such a name is read wherever it stands
-    const made = /^[\w$]+$/.test(f.from) && new RegExp(`\\b(?:const|let|var)\\s+${root.replace(/\$/g, '\\$')}\\s*(?::[^=\\n]+)?=\\s*(?=[{[])`).exec(text);
+    const made = /^[\w$]+$/.test(f.from) && new RegExp(`\\b(?:const|let|var)\\s+${root.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}\\s*(?::[^=\\n]+)?=\\s*(?=[{[])`).exec(text);
     if (!made) return [{ name: 'style', value: HOLE, computed: f.from, line: at(f.at) }];
     const from = made.index + made[0].length;
     return styleOf(text, from, closing(text, from) + 1).map((d) => (d.prop ? { name: kebab(d.prop), value: d.value, line: at(d.at) } : { name: 'style', value: HOLE, computed: d.from, line: at(d.at) }));
