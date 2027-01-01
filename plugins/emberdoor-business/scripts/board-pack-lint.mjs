@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { HEAD, PARTS, dayOf, hole, links, noneOf, pieces, placeOf, plain, readHead, readPack, sheetOf, stated, unanswered, unnumbered } from '../lib/board-pack.mjs';
+import { HEAD, PARTS, dayOf, hole, links, nobody, noneOf, pieces, placeOf, plain, readHead, readPack, sheetOf, stated, unanswered, unnumbered, untitled } from '../lib/board-pack.mjs';
 import { args, createCheck, projectText } from '../lib/check.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { isDay } from '../lib/plain-values.mjs';
@@ -84,8 +84,8 @@ function checkLinks(check, where, e) {
 function checkEntry(check, where, part, e, meeting) {
   const at = `${where.file}:${e.line}`;
   const waiting = NOT_YET.test(plain(textOf(e, 'Now')));
-  if (!answered(e, 'title')) check.find('entry-says-nothing', `${at} does not say what it is about: write it there`);
-  const absent = part.labels.filter((l) => !answered(e, l.name) && !(l.name === 'On' && waiting)).map((l) => l.name);
+  if (untitled(textOf(e, 'title'))) check.find('entry-says-nothing', `${at} does not say what it is about: write it there`);
+  const absent = part.labels.filter((l) => (!answered(e, l.name) || (l.person && nobody(textOf(e, l.name)))) && !(l.name === 'On' && waiting)).map((l) => l.name);
   if (absent.length) check.find('entry-lacks', `${at} lacks ${absent.join(', ')}: write ${absent.length > 1 ? 'each' : 'it'} on its own line under the entry`);
   for (const l of part.labels.filter((x) => x.day)) for (const p of pieces(e, l.name)) if (!unanswered(p.text)) checkDay(check, `${where.file}:${p.line}`, l, p.text, meeting);
   for (const name of part.counts ?? []) {

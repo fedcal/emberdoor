@@ -48,7 +48,7 @@ node ${CLAUDE_PLUGIN_ROOT}/scripts/board-pack-lint.mjs board/2027-01-20.md
 ```
 
 `0`: nothing found. `1`: each fault, with file, line and what to do. `2`: no file, one that cannot be read, one with none of the six
-parts, or one with a line over 10,000 characters. Correct the pack with the user and run it again until it exits `0`.
+parts, or one with a line over 10,000 characters or more than 2,000,000 in all. Correct the pack with the user and run it again until it exits `0`.
 
 | Finding | What to ask |
 |---|---|
@@ -68,7 +68,9 @@ What the check does not do:
   the name of a source, and the number of a page or a meeting in a heading.
 - It does not see a figure written in letters. A bare number up to 31 beside a month is read as a day: for "In March 12 customers
   left", write "12 customers left in March 2027".
-- A figure with no currency or unit in the text matches the same number in Figures, whatever its unit there.
+- A figure with no currency or unit in the text matches the same number in Figures, whatever its currency or unit
+  there, except a percentage: 12 does not match 12%.
+- It does not read comments, or the settings between two lines of dashes at the top of the file.
 - What a decision costs, its options and the result it expects are what the board is asked to weigh: read those yourself.
 
 ## 4. The meeting
