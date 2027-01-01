@@ -3960,7 +3960,7 @@ yet researched".
       **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
 - [x] The lint of a board pack, promised by the Outcome, exits 1 on a board pack with a fault, 0 on a clean one and 2
       with no file.
-      **Met:** `plugins/emberdoor-business/test/board-pack.test.mjs`, 14 of 14 (2027-01-01): a clean pack exits 0 in English and Italian, each fault exits 1 with its line, and no file, an unreadable one or a text that is no board pack exits 2.
+      **Met:** `plugins/emberdoor-business/test/board-pack.test.mjs`, 28 of 28 (2027-01-01): a clean pack exits 0 in English and Italian, each fault exits 1 with its line, and no file, an unreadable one or a text that is no board pack exits 2.
 
 **Agents:** `decision-steward`, `evidence-grader`, `business-case-analyst`.
 
