@@ -211,8 +211,8 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 
 | Check | Fails when |
 |---|---|
-| project state directory exists | the directory is missing |
-| `config.json` present and parses as JSON | the file is missing, or is not valid JSON — in which case every setting in it is being ignored |
+| project state directory exists | a file, or a link that leads nowhere, has its place. When the project was never set up, the line is `CNM` and says how to set it up |
+| `config.json` present and parses as JSON | the file is missing in a project that was set up, or is not valid JSON — in which case every setting in it is being ignored |
 | every setting in `config.json` has the right type | a setting parses but has the wrong type, e.g. `"protectedPaths": "**/*.lock"` where an array is expected |
 | enforcement level is valid | `enforcement` is not `gate`, `warn` or `off` |
 | links under `.emberdoor/` | Emberdoor would have to write through one. See [Links in a project](#links-in-a-project) |
@@ -240,7 +240,7 @@ Runs the state checks (directory, `config.json`, setting types, enforcement leve
 ```text
 $ emberdoor doctor
   ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
-         <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
+         <path to node> — the gate hooks run this binary
   ok   project state directory exists
          /home/me/project/.emberdoor
   ok   config.json present and parses as JSON
@@ -293,7 +293,7 @@ All checks passed.
 Captured on a freshly initialised project with an empty home directory. The Node path and version in the first line are replaced by placeholders; yours print the real ones.
 
 Exit code is `1` when any check failed, `2` when nothing failed but at least one check could not
-measure (`CNM`), and `0` otherwise, in which case the final line is `All checks passed.` A `note`
+measure (`CNM`: a project that was never set up is one of these), and `0` otherwise, in which case the final line is `All checks passed.` A `note`
 never changes the exit code.
 
 ## `emberdoor scan`

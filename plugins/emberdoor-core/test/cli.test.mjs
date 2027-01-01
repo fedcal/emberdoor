@@ -188,8 +188,8 @@ describe('emberdoor doctor', () => {
     // Reproduce: mkdtemp + `git init -q`, then `emberdoor doctor` with no prior `emberdoor init`.
     const dir = makeProject();
     const r = runCli(dir, ['doctor']);
-    assert.notEqual(r.status, 0, 'doctor must report the missing state as a failing check');
-    assert.match(r.stdout, /FAIL.*project state directory exists/);
+    assert.equal(r.status, 2, 'a project that was never set up is could-not-measure, never clean and never a violation');
+    assert.match(r.stdout, / CNM .*this project is not set up for Emberdoor yet/);
 
     assert.equal(
       fs.existsSync(path.join(dir, '.emberdoor')),

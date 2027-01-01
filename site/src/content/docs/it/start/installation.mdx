@@ -226,7 +226,7 @@ node "${CLAUDE_PLUGIN_ROOT}/bin/emberdoor.mjs" doctor
 
 ```text
   ok   node runtime v26.13.1 on PATH (Node 22 is the tested floor)
-         /usr/local/bin/node — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
+         /usr/local/bin/node — the gate hooks run this binary
   ok   project state directory exists
          /home/me/acme-api/.emberdoor
   ok   config.json present and parses as JSON
@@ -270,7 +270,7 @@ fatti attivi e fatti scaduti o superati.
 | `/plugin install` non risolve `emberdoor-core@emberdoor` | Il marketplace non è mai stato aggiunto, oppure è stato aggiunto quando il progetto si chiamava Foundry e si chiama ancora `foundry` | Nel secondo caso scrivi `@foundry` ([perché](/it/start/upgrade/)); altrimenti esegui `/plugin marketplace add fedcal/emberdoor` |
 | Gli hook non scattano mai, `/mcp` non elenca `emberdoor` | La sessione è iniziata prima dell'installazione del plugin | Riavvia Claude Code oppure esegui `/reload-plugins` |
 | `emberdoor: command not found` | Non esiste un comando `emberdoor` nudo: Claude Code aggiunge la directory `bin/`, non un alias | Chiama `node <radice-plugin>/bin/emberdoor.mjs`, oppure crea un alias |
-| ` FAIL  project state directory exists` | Il progetto non è mai stato inizializzato | Esegui `emberdoor init` |
+| ` CNM   this project is not set up for Emberdoor yet` | Il progetto non è mai stato preparato. Non è un guasto, e il codice di uscita è `2` | In Claude Code, aperto nel progetto, scrivi `/emberdoor-core:emberdoor-init` |
 | ` FAIL  enforcement level is valid` | `.emberdoor/config.json` contiene un valore diverso da `gate`, `warn` o `off` | Correggi il valore. Un tipo sbagliato o una chiave sconosciuta non ferma le altre impostazioni: ogni chiave errata ripiega da sola sul suo default, e `emberdoor doctor` la nomina sotto `every setting in config.json has the right type` |
 | ` FAIL  index within budget` | Più fatti di quanti il budget dell'indice ne ammetta | Consolida i fatti troppo stretti, o falli scadere; vedi `emberdoor memory prune`. Alzare `indexTokenBudget` tassa ogni sessione futura |
 | ` FAIL  every decision and risk records its reasoning` | Un fatto `decision` o `risk` non ha la riga `**Why:**` | Riscrivi il fatto con `memory_write`: il controllo cerca letteralmente quella stringa |

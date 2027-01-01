@@ -204,8 +204,8 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 
 | Controllo | Fallisce quando |
 |---|---|
-| esiste la directory di stato del progetto | la directory manca |
-| `config.json` presente e analizzabile come JSON | il file manca, oppure non è JSON valido — e in tal caso ogni impostazione al suo interno viene ignorata |
+| esiste la directory di stato del progetto | al suo posto c'è un file, o un collegamento che non porta da nessuna parte. Se il progetto non è mai stato preparato, la riga è `CNM` e dice come prepararlo |
+| `config.json` presente e analizzabile come JSON | il file manca in un progetto già preparato, oppure non è JSON valido — e in tal caso ogni impostazione al suo interno viene ignorata |
 | ogni impostazione di `config.json` ha il tipo giusto | un'impostazione è analizzabile ma ha il tipo sbagliato, per esempio `"protectedPaths": "**/*.lock"` dove era atteso un array |
 | livello di enforcement valido | `enforcement` non è `gate`, `warn` o `off` |
 | collegamenti in `.emberdoor/` | Emberdoor dovrebbe scrivere attraverso uno di essi. Vedi [Collegamenti in un progetto](#collegamenti-in-un-progetto) |
@@ -233,7 +233,7 @@ Esegue i controlli sullo stato (directory, `config.json`, tipi delle impostazion
 ```text
 $ emberdoor doctor
   ok   node runtime vXX.Y.Z on PATH (Node 22 is the tested floor)
-         <path to node> — the gate hooks run this binary; if `node` cannot start, every gated call is blocked: disable the plugin with /plugin to recover
+         <path to node> — the gate hooks run this binary
   ok   project state directory exists
          /home/me/project/.emberdoor
   ok   config.json present and parses as JSON
@@ -286,7 +286,7 @@ All checks passed.
 Catturato su un progetto appena inizializzato con una home vuota. Il percorso e la versione di Node nella prima riga sono sostituiti da segnaposto; la tua stampa quelli reali.
 
 Il codice di uscita è `1` se un controllo è fallito, `2` se nulla è fallito ma almeno un controllo non
-è stato misurabile (`CNM`), `0` altrimenti, e in quel caso l'ultima riga è `All checks passed.` Una
+è stato misurabile (`CNM`: un progetto mai preparato è uno di questi casi), `0` altrimenti, e in quel caso l'ultima riga è `All checks passed.` Una
 `note` non cambia mai il codice di uscita.
 
 ## `emberdoor scan`
