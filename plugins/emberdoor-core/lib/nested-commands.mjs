@@ -6,13 +6,26 @@
  * nestedCommands() gives every inner command, innermost first, then the outer one, with `${X}` where an
  * inner one stood; `quoted` says that it stands inside "…", at any depth, `around` that others stood in it. Quotes are followed as the shell does: nothing runs inside '…'; `$(` and a backtick
  * run inside "…", a plain parenthesis does not. Every character lands in one result, so the whole is
- * linear. It never fails. It knows no comments: lib/shell-comments.mjs gives it the text without them. Node standard library only.
+ * linear. In `$'…'` a backslash takes the next character in some shells and not in others: where it matters both readings
+ * are given, the one of bash and zsh last. It never fails. It knows no comments: lib/shell-comments.mjs gives it the text without them. Node standard library only.
  */
 import { step } from './judge-budget.mjs';
 
 export function nestedCommands(command) {
   const cmd = String(command);
+  const plain = read(cmd, false);
+  if (!cmd.includes("$'") || !cmd.includes("\\'")) return plain;
+  const last = read(cmd, true);
+  const key = ({ text, quoted, around }) => `${quoted} ${around} ${text}`;
+  const given = new Set(last.map(key));
+  return [...plain.filter((n) => !given.has(key(n))), ...last];
+}
+
+/** One reading. `takes`: a backslash in `$'…'` takes the next character. */
+function read(cmd, takes) {
   step(cmd.length);
+  /** Where the last `$` stood that can open `$'`: not the second one of `$$`, and none behind a backslash. */
+  let dollar = -2;
   const found = [];
   const open = (kind, quoted) => ({ kind, quoted, quote: '', text: [], around: false });
   const stack = [open('', false)];
@@ -24,7 +37,10 @@ export function nestedCommands(command) {
   for (let i = 0; i < cmd.length; i += 1) {
     const ch = cmd[i];
     const top = stack[stack.length - 1];
-    if (top.quote === "'") {
+    if (top.quote === "$'" && ch === '\\') {
+      top.text.push(cmd.slice(i, i + 2));
+      i += 1;
+    } else if (top.quote === "'" || top.quote === "$'") {
       if (ch === "'") top.quote = '';
       top.text.push(ch);
     } else if (ch === '\\') {
@@ -39,13 +55,16 @@ export function nestedCommands(command) {
       top.quote = top.quote ? '' : '"';
       top.text.push(ch);
     } else if (!top.quote && ch === "'") {
-      top.quote = "'";
+      top.quote = takes && dollar === i - 1 ? "$'" : "'";
       top.text.push(ch);
     } else if (!top.quote && ch === '(') {
       stack.push(open('(', top.quoted));
     } else if (!top.quote && ch === ')' && top.kind === '(') {
       close();
-    } else top.text.push(ch);
+    } else {
+      if (ch === '$' && dollar !== i - 1) dollar = i;
+      top.text.push(ch);
+    }
   }
   while (stack.length) close();
   return found;
