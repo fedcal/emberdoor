@@ -348,11 +348,11 @@ test('a reason points at its place in the analysis, and without a rule there is 
 
 test('a department says why it was not called, and that it is not known when the analysis is silent', () => {
   const of = (p, id, room = null) => p.departments.find((d) => d.department === id && d.room === room);
-  const [legal, support, security] = [of(propose(), 'emberdoor-legal'), of(propose(), 'emberdoor-support'), of(propose(), 'emberdoor-dev', 'security')];
+  const [legal, infra, security] = [of(propose(), 'emberdoor-legal'), of(propose(), 'emberdoor-infra'), of(propose(), 'emberdoor-dev', 'security')];
   assert.deepEqual([legal.verdict, legal.reasons.some((r) => r.areas.includes('licences') && r.answer === 'no')], ['not-called', true]);
   assert.match(of(propose({ licences: undefined }), 'emberdoor-legal').reasons[0].text, /does not say/);
   assert.equal(of(propose({}, null), 'emberdoor-legal').state, 'not-known', 'never "off" when nobody could look');
-  assert.deepEqual([support.verdict, support.status, security.verdict, security.agents.includes(APPSEC)], ['no-agents', 'planned', 'called', true]);
+  assert.deepEqual([infra.verdict, infra.status, security.verdict, security.agents.includes(APPSEC)], ['no-agents', 'planned', 'called', true]);
   const p = propose({ 'new-personal-data': yes('Data that is kept') });
   assert.deepEqual([row(p, PRIVACY).verdict, row(p, PRIVACY).reasons[0].point, p.team.includes(PRIVACY)], ['maybe', 'Data that is kept', false]);
 });
