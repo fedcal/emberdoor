@@ -126,6 +126,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
   message names the file and the value. This is about days written YYYY-MM-DD: a `date-time` in another form that was
   accepted, such as `2 Mar 2027 10:00`, still is, and there a day that does not exist is not noticed. A scan
   baseline whose `created` is not written YYYY-MM-DD now says that its age is not known.
+  Thanks to [@Yheo-Nr1](https://github.com/Yheo-Nr1), who proposed a fix for it (#438).
 
 ## [0.4.0] — 2026-12-31
 
