@@ -101,7 +101,7 @@ about you or your projects, and no statistics.
 
 It is on when you install the app. A downloaded copy looks about half a minute after it opens, and
 then every four hours while it is open. To stop this, open **About** and, at **Look for updates by
-itself**, choose **No, only when I ask**. It then asks only when you press **Check now**. A copy that
+itself**, choose **No, only when I ask**. It then asks only when you press **Check now** in **About**. A copy that
 comes from an app store does not ask: the store keeps it up to date.
 
 ## Reporting a problem

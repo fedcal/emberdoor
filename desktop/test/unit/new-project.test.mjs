@@ -63,6 +63,11 @@ test('a project that lost its configuration failed, and its line names no comman
   assert.deepEqual([r.verdict, r.setUp, r.checks.at(-1).label], ['failed', 'again', 'config.json missing — running on built-in defaults']);
 });
 
+test('a file in the place of the folder: the folder that was examined is still named, and it is not a new project', () => {
+  const r = parseDoctor({ stdout: ' FAIL  project state directory cannot be used: it is a link to nowhere or not a folder\n         /work/odd/.emberdoor\n\n1 check(s) failed.\n', code: 1 });
+  assert.deepEqual([r.verdict, r.setUp, r.stateFolder, r.checks.length], ['failed', null, '/work/odd/.emberdoor', 1]);
+});
+
 test('a result that cannot be read hides none of its lines and gives no step', () => {
   const r = parseDoctor({ stdout: before042(), code: 0 });
   assert.deepEqual([r.verdict, r.setUp, r.checks.filter(({ status }) => status === 'fail').length], ['unreadable', null, 3]);

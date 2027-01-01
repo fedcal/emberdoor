@@ -104,7 +104,7 @@ identificativi, dati su di te o sui tuoi progetti, né statistiche.
 È attivo quando installi l'app. Una copia scaricata controlla circa mezzo minuto dopo l'apertura, e
 poi ogni quattro ore finché resta aperta. Per fermarlo, apri **Informazioni** e, alla voce **Cerca gli
 aggiornamenti da sola**, scegli **No, solo quando lo chiedo**. Allora chiede solo quando premi
-**Controlla ora**. Una copia che arriva da uno store non chiede nulla: la tiene aggiornata lo store.
+**Controlla ora** in **Informazioni**. Una copia che arriva da uno store non chiede nulla: la tiene aggiornata lo store.
 
 ## Segnalare un problema
 
