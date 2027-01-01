@@ -63,7 +63,9 @@ export function gaps(manifest, dir) {
 function fingerprint() {
   const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)])).sort();
   const scripts = path.join(ROOT, 'site', 'scripts');
-  const inputs = [...walk(path.join(ROOT, 'brand', 'source')), ...walk(path.join(scripts, 'brand')), path.join(scripts, 'make-brand.mjs')];
+  // The figures of the people are drawn for the app and the video: no piece of the kit is made from them.
+  const figures = path.join(ROOT, 'brand', 'source', 'figures') + path.sep;
+  const inputs = [...walk(path.join(ROOT, 'brand', 'source')).filter((f) => !f.startsWith(figures)), ...walk(path.join(scripts, 'brand')), path.join(scripts, 'make-brand.mjs')];
   return sha(inputs.map((f) => `${path.relative(ROOT, f).split(path.sep).join('/')} ${sha(f.endsWith('.ttf') ? fs.readFileSync(f) : lf(f))}`).join('\n'));
 }
 
