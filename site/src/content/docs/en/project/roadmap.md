@@ -27,7 +27,7 @@ This page is generated from [`ROADMAP.md`](https://github.com/fedcal/emberdoor/b
 
 ## Progress
 
-454 of 1175 exit-criteria boxes are ticked (39%).
+456 of 1175 exit-criteria boxes are ticked (39%).
 
 The count follows the roadmap's own rule: every line that starts, after optional spaces, with `- [x]` or `- [ ]`, counted under the `### 5.n` heading it follows. Gate boxes belong to their section, so the milestone column is lower than the section column.
 
@@ -35,7 +35,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | --- | --- | --- | --- | --- |
 | 5.0 Released | 5 | 5 | 100% | — |
 | 5.3 Phase 1: Foundation | 79 | 111 | 71% | 79 / 104 |
-| 5.4 Phase 2: Business departments | 62 | 81 | 77% | 62 / 75 |
+| 5.4 Phase 2: Business departments | 63 | 81 | 78% | 63 / 75 |
 | 5.5 Phase 3: Security and infrastructure | 13 | 40 | 33% | 13 / 35 |
 | 5.6 Phase 4: Stacks and mobile | 26 | 30 | 87% | 22 / 24 |
 | 5.7 Phase 5: Standards | 1 | 61 | 2% | 1 / 53 |
@@ -49,7 +49,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.17 Revision 2j milestones: adopting an existing repository (M137–M138) | 18 | 26 | 69% | 18 / 26 |
 | 5.18 Revision 2k milestone: adapting to a platform update (M139) | 7 | 10 | 70% | 7 / 10 |
 | 5.19 Revision 2l milestone: proof that a passing run means something (M140) | 0 | 5 | 0% | 0 / 5 |
-| 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 44 | 52 | 85% | 44 / 52 |
+| 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151) | 45 | 52 | 87% | 45 / 52 |
 | 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164) | 9 | 85 | 11% | 9 / 85 |
 | 5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174) | 16 | 52 | 31% | 16 / 52 |
 | 5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172) | 4 | 5 | 80% | 4 / 5 |
@@ -57,7 +57,7 @@ The count follows the roadmap's own rule: every line that starts, after optional
 | 5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180) | 5 | 14 | 36% | 5 / 14 |
 | 5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186) | 34 | 47 | 72% | 34 / 47 |
 | 5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194) | 3 | 61 | 5% | 3 / 61 |
-| **All of section 5** | **454** | **1175** | **39%** | **444 / 1118** |
+| **All of section 5** | **456** | **1175** | **39%** | **446 / 1118** |
 
 ## Being worked on now
 
@@ -148,7 +148,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.4 Phase 2: Business departments
 
-17 milestones; 62 of 75 milestone boxes ticked.
+17 milestones; 63 of 75 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m29"></a>**M29** | Procurement and vendors | done | current work | `0.5.3` | [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M29+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m29--procurement-and-vendors--target-053) |
 | <a id="m30"></a>**M30** | Legal and contracts | done | current work | `0.5.4` | [M12](#m12) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M30+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m30--legal-and-contracts--target-054) |
 | <a id="m31"></a>**M31** | Product management | done | current work | `0.5.5` | [M15](#m15) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M31+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m31--product-management--target-055) |
-| <a id="m32"></a>**M32** | Strategy and OKRs | in progress, 4 of 5 | current work | `0.5.6` | [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M32+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m32--strategy-and-okrs--target-056) |
+| <a id="m32"></a>**M32** | Strategy and OKRs | done | current work | `0.5.6` | [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M32+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m32--strategy-and-okrs--target-056) |
 | <a id="m33"></a>**M33** | Business operations | in progress, 3 of 4 | current work | `0.5.7` | [M11](#m11) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M33+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m33--business-operations--target-057) |
 
 ### 5.5 Phase 3: Security and infrastructure
@@ -350,7 +350,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 
 ### 5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)
 
-7 milestones; 44 of 52 milestone boxes ticked.
+7 milestones; 45 of 52 milestone boxes ticked.
 
 | Id | Milestone | Status | Order | Target | Depends on | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -360,7 +360,7 @@ The P0 set, marked in the milestone headings: M92–M95, M100.
 | <a id="m148"></a>**M148** | Mobile first and responsive, checked on a page | in progress, 6 of 7 | current work | unassigned (D120; order: Q180) | [M94](#m94), [M151](#m151) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M148+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m148--mobile-first-and-responsive-checked-on-a-page--target-unassigned-d120-order-q180) |
 | <a id="m149"></a>**M149** | Reuse before writing | in progress, 6 of 7 | current work | unassigned (D120, D148; order: Q180) | [M94](#m94), [M137](#m137), [M107](#m107) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-d148-order-q180) |
 | <a id="m150"></a>**M150** | Choosing a software pattern | in progress, 6 of 7 | current work | unassigned (D120, D148; order: Q180) | [M149](#m149) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-d148-order-q180) |
-| <a id="m151"></a>**M151** | The existing design and frontend assets, strengthened | in progress, 8 of 9 | order is an open question | unassigned (D121; order: Q180) | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
+| <a id="m151"></a>**M151** | The existing design and frontend assets, strengthened | done | order is an open question | unassigned (D121; order: Q180) | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Issue search](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Section](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
 
 ### 5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)
 
