@@ -1,5 +1,5 @@
 /**
- * In which currency is a bank export? Node standard library only. One file in emberdoor-economics and emberdoor-accounting.
+ * In which currency is a bank export? Node standard library only. One file of emberdoor-economics.
  *
  *   settingProblems(spec)                          what is wrong with the settings below, as [key, sentence]
  *   readCurrency(found, columns, spec, says)       { error } or { notes }: the sentences to print at every run

@@ -72,7 +72,7 @@ blocked. The [changelog](/en/project/changelog/) says what each release changed.
 Append `#<ref>` to the marketplace source to pin it to a branch or tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.4.0
+claude plugin marketplace add fedcal/emberdoor#v0.4.1
 ```
 
 You then read the catalog as it stood at that tag, and install the versions it lists. Emberdoor's own
