@@ -1,5 +1,5 @@
 {
- "source": "183df44d1c0293f31ef54999a1c8d5b991291ad3aadb7efc49b6e5ee86901231",
+ "source": "4864018db5d4328cb6aeb6118183cb962bef8468532fd891fd6eaf5c90db67fe",
  "files": [
   {
    "path": "app-icons/macos/app.iconset/icon_16x16.png",
@@ -606,7 +606,7 @@
    "bytes": 1924,
    "sha256": "2a8b9e7533dd311417c74e9a2bcab517f70da66ee972ce6439d252986dbebc8b",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-40.png",
@@ -639,7 +639,7 @@
    "bytes": 2142,
    "sha256": "4c6fea8ca4fe0381878de72cbf8a1d9a51290c058e89180b343a99ea44f3a1cf",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-48.png",
@@ -672,7 +672,7 @@
    "bytes": 2599,
    "sha256": "05cbd8f3228389b8594b153fc3e2aabbbf6226d86e77b91eaf1a0902e496e6a0",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-60.png",
@@ -705,7 +705,7 @@
    "bytes": 3453,
    "sha256": "35eb5f22784cf42a9d0b0f14fedafe7560d5a33546e1ed4edb56be206d24245a",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-64.png",
@@ -738,7 +738,7 @@
    "bytes": 3638,
    "sha256": "9cb2c9d452f48cdfc0ceb0871a8eff1e589cc88c845db6acda09298a9d21c9bb",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-72.png",
@@ -771,7 +771,7 @@
    "bytes": 4136,
    "sha256": "bccadc91ad3a21c2c609789c878ce9be72bf26af4920535925c97bec7fa3f34d",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-80.png",
@@ -804,7 +804,7 @@
    "bytes": 4569,
    "sha256": "e65765c73c0964c80e7081ba35c1586c235b7a482c3d46838bcc5b1e92d6191d",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-96.png",
@@ -837,7 +837,7 @@
    "bytes": 6003,
    "sha256": "c0de36833ebb2e6ff7c2fd4fa8e97262d2a15c2cc91ed96cc71f65e4b4750356",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-256.png",
@@ -870,7 +870,7 @@
    "bytes": 16868,
    "sha256": "544c12dfb535b4fb0061f61ac5edf56186c68a98644cf515310025fab3656d10",
    "named": false,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/linux/hicolor/16x16/apps/dev.federicocalo.emberdoor.png",
@@ -1175,7 +1175,7 @@
    "sha256": "1c217f4c1f5ef0c347579acd7717b21fa3a2ec0ef9015e7709844ffdfcbf6c4e",
    "named": false,
    "textContrast": 9.4,
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "video/closing.png",
@@ -1337,7 +1337,7 @@
    "sha256": "b25895c66f1c8f343a748b0211b314d0ad51bcbc08d3a643f0450e48d049b5ad",
    "named": true,
    "back": "light",
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/orizzontale-su-chiaro.png",
@@ -1349,7 +1349,7 @@
    "sha256": "2397180e704d9e9caafc7d8379ab6a2846301ce1280bbe70c971836263c6df5f",
    "named": true,
    "back": "light",
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/orizzontale-nero.svg",
@@ -1433,7 +1433,7 @@
    "sha256": "3bfb1907f521ddd7a734cc51cf8c2a8e91c5d84075ba823be8c30222dfc06bc0",
    "named": true,
    "back": "light",
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/verticale-su-chiaro.png",
@@ -1445,7 +1445,7 @@
    "sha256": "02cee151377381af21cb62ba8f64b0ac75d2c5d0d21b9398cffca4657c42c4e9",
    "named": true,
    "back": "light",
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/verticale-nero.svg",
@@ -1529,7 +1529,7 @@
    "sha256": "4cf6831de2594ac475fb4661b9fa96962fb550bba5b1ea097328f1c5c2079b02",
    "named": false,
    "back": "light",
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/simbolo-su-chiaro.png",
@@ -1541,7 +1541,7 @@
    "sha256": "027b8f727e114a76adac3a5ac28d2042e398311a63b2ac96e28f25b8ae67eded",
    "named": false,
    "back": "light",
-   "approved": null
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/simbolo-nero.svg",
@@ -1751,8 +1751,8 @@
    "path": "press/scheda-stampa.it.html",
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
-   "bytes": 18156,
-   "sha256": "1076771d731086cfd78d3aaaf8637959884c1a483873847cdaba5fe009bde4c8",
+   "bytes": 18303,
+   "sha256": "42f9e2d5028e9a1e9fd0c52455427803d78952ab791b01abe51478d7718c53dd",
    "named": true,
    "approved": "2027-01-01"
   },
@@ -1760,8 +1760,8 @@
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 18057,
-   "sha256": "cf12607cb4ffb47d0d736d25b3f7f3c8c6fc9378eb471985c9ad549b42fdc759",
+   "bytes": 18219,
+   "sha256": "4bbcaa364934ccc55446d6ba9a8cb541a11376f1a022cb7cd48c79a08ba9d912",
    "named": true,
    "approved": "2027-01-01"
   },

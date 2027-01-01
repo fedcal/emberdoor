@@ -80,9 +80,8 @@ L’app non contiene Claude Code. Se lo hai installato, un pulsante apre il tuo 
 
 Creato da [federicocalo.dev](https://federicocalo.dev/it/), con l’aiuto dell’IA. Lo mantiene una persona, e [il progetto è aperto a chi vuole contribuire](/it/project/contributing/).
 
-- **Contatto per la stampa:** Da completare: lo fornisce il maintainer.
-- **Breve biografia:** Da completare: lo fornisce il maintainer.
-- **Foto:** Da completare: lo fornisce il maintainer.
+- **Contatto per la stampa:** info@federicocalo.dev
+- **Breve biografia:** Federico Calò è uno sviluppatore software di Soleto, nel Salento. Si è laureato in Informatica all’Università degli Studi di Bari Aldo Moro nel luglio 2024. Nel tempo libero segue servizi e progetti propri: software su misura, formazione, consulenza e assistenza informatica.
 
 ## Immagini dell’app
 

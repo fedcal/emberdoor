@@ -15,7 +15,15 @@ export const ZIP_MB = 10;
  * What only the maintainer can supply. `undefined`: still waiting. `null`: left out on purpose, the line
  * disappears. Otherwise a text for each language: { en: '…', it: '…' }.
  */
-export const SUPPLIED = Object.freeze({ contact: undefined, biography: undefined, photo: undefined, screens: undefined });
+export const SUPPLIED = Object.freeze({
+  contact: { en: 'info@federicocalo.dev', it: 'info@federicocalo.dev' },
+  biography: {
+    en: 'Federico Calò is a software developer based in Soleto, Salento, Italy. He graduated in Computer Science at the University of Bari Aldo Moro in July 2024. In his free time he runs services and projects of his own: custom software, training, consulting and IT support.',
+    it: 'Federico Calò è uno sviluppatore software di Soleto, nel Salento. Si è laureato in Informatica all’Università degli Studi di Bari Aldo Moro nel luglio 2024. Nel tempo libero segue servizi e progetti propri: software su misura, formazione, consulenza e assistenza informatica.',
+  },
+  photo: null,
+  screens: undefined,
+});
 export const waiting = () => Object.keys(SUPPLIED).filter((k) => SUPPLIED[k] === undefined);
 
 /** The app cannot run the checks of this version of the plugin, nor of the ones before. */
@@ -33,7 +41,7 @@ export const DESCRIPTIONS = Object.freeze({
   en: {
     line: '{name} is an open source framework for Claude Code: some rules are checks that run when the agent acts, not sentences in a file.',
     short: '{name} is an open source framework for Claude Code. Some rules are checks that run when the agent acts: one refuses “all tests pass” when no test, build or lint succeeded in that turn. Not a sandbox. Desktop app: a first version, {state}. Free.',
-    long: 'Writing “never force-push” in the instructions of a coding agent is advice, not a rule. {name} is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. One refuses a forced push written in a form it recognises. Another refuses an answer with certain English phrases, such as “all tests pass”, when no test, build or lint succeeded in that turn. Another validates the handoffs between agents. Its desktop app is a first version, {state}: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether {name} improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.',
+    long: 'Writing “never force-push” in the instructions of a coding agent is advice, not a rule. {name} is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. One refuses a forced push written in a form it recognises. Another refuses an answer with certain English phrases, such as “all tests pass”, when no test, build or lint succeeded in that turn. Another validates the handoffs between agents. Its desktop app is a first version, {state}: it opens a project, shows what is installed and keeps the configuration locally. It does not give agents work, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether {name} improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.',
   },
   it: {
     line: '{name} è un framework open source per Claude Code: alcune regole sono controlli che girano quando l’agente agisce, non frasi in un file.',

@@ -23,7 +23,7 @@ For anyone who writes, talks or makes a video about Emberdoor. Every text on thi
 
 ### In 150 words
 
-> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Emberdoor is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. One refuses a forced push written in a form it recognises. Another refuses an answer with certain English phrases, such as “all tests pass”, when no test, build or lint succeeded in that turn. Another validates the handoffs between agents. Its desktop app is a first version, not yet downloadable: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Emberdoor improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
+> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Emberdoor is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. One refuses a forced push written in a form it recognises. Another refuses an answer with certain English phrases, such as “all tests pass”, when no test, build or lint succeeded in that turn. Another validates the handoffs between agents. Its desktop app is a first version, not yet downloadable: it opens a project, shows what is installed and keeps the configuration locally. It does not give agents work, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Emberdoor improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
 
 ## Download the kit
 
@@ -80,9 +80,8 @@ The app does not contain Claude Code. If you have it installed, a button opens y
 
 Created by [federicocalo.dev](https://federicocalo.dev/en/), with AI help. One person maintains it, and [the project is open to contributors](/en/project/contributing/).
 
-- **Press contact:** To be supplied by the maintainer.
-- **Short biography:** To be supplied by the maintainer.
-- **Photo:** To be supplied by the maintainer.
+- **Press contact:** info@federicocalo.dev
+- **Short biography:** Federico Calò is a software developer based in Soleto, Salento, Italy. He graduated in Computer Science at the University of Bari Aldo Moro in July 2024. In his free time he runs services and projects of his own: custom software, training, consulting and IT support.
 
 ## Pictures of the app
 
