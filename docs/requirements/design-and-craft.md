@@ -22,7 +22,7 @@ The maintainer, 2026-12-17, relayed by the coordinator:
 | Palettes for logos | none: `design-tokens` says it "structures decisions, it does not make them"; the brand kit of M128 is a file that references other files | 001 to 003, 007, 009, 011, 020 to 022, 026 | M145, M146 | built: a palette from the logo colour; planned: logo variants (M146) |
 | Colours for all the alerts, colour coding | contrast of declared pairs only; nothing compares two states with each other | 004 to 006, 010, 023 to 025, 027 | M145, M146 | built: alert colours, their contrast and separation, the cue check; planned: domain states, one meaning per colour (M146) |
 | Glassmorphism and other styles | 0 files, 0 roadmap lines | 030 to 037 | M147 | built: the glass recipe and its check; planned: other styles, cost measured (M147) |
-| Accessible UI and UX | `audit-accessibility`, `accessibility-engineer`, `ux-review`, `ux-architect` | 100 to 127 | M151 | built: 27 of 28 audit rows; planned: 1, the budget for animation of row 120 (M151) |
+| Accessible UI and UX | `audit-accessibility`, `accessibility-engineer`, `ux-review`, `ux-architect` | 100 to 127 | M151 | built: 28 of 28 audit rows |
 | Mobile first | the words, in four assets, with no check | 040 to 047 | M148 | planned (M148) |
 | Reusable code | no asset looks for existing code before writing new code | 050 to 057 | M149 | planned (M149) |
 | Very advanced software patterns | integration patterns in `integration-architect`; both architects exclude design inside one process | 060 to 068 | M150 | planned (M150) |
@@ -59,7 +59,7 @@ with findings and parts it could not measure exits 1 and prints both.
 
 ## Counts
 
-86 requirements, 81 of 2026-12-17 and 5 of 2026-12-24. By milestone: M145 11, M146 9, M147 8, M148 9, M149 8, M150 9, M151 28, M172 3, M25 1. By priority: 46 `must`, 37 `should`, 3 `could`. Built: 46; planned: 40, counted from the state lines on 2027-01-01.
+86 requirements, 81 of 2026-12-17 and 5 of 2026-12-24. By milestone: M145 11, M146 9, M147 8, M148 9, M149 8, M150 9, M151 28, M172 3, M25 1. By priority: 46 `must`, 37 `should`, 3 `could`. Built: 47; planned: 39, counted from the state lines on 2027-01-01.
 
 ## Sources
 
@@ -745,11 +745,12 @@ Priority: should · Milestone: M151 · State: built
 
 ### REQ-CRAFT-120 · Budgets cover what is painted
 
-Priority: should · Milestone: M151 · State: planned
+Priority: should · Milestone: M151 · State: built
 
 `frontend-performance-engineer`. No budget for blur, layers or animation.
 
 - **Check:** a page over the budget is a finding
+- **Proof:** blur, `test/visual-styles.test.mjs`; animation, the 13 tests of `test/animation-budget.test.mjs`, on five fixture pages and pages written by the test. Layers are limited as nested blurs and, in `check-layers.mjs`, as heights that cast a shadow; compositor layers are not counted
 
 ### REQ-CRAFT-121 · The clause numbers of EN 301 549 are right
 
@@ -876,7 +877,7 @@ before the change and passes after it, or, for wording, fails if the old wording
 | 117 | `angular-component: SKILL.md probe E` | The search has an unbalanced parenthesis, so `grep` fails and the count is always 0. A project that uses `input()` then gets decorators. | "parentheses not balanced", 0 for a file that has both | A correct expression, as in `detection-probes.md` | the command of the skill, run on a fixture, prints 1 | M151 | fixed here |
 | 118 | `angular-engineer` | It always runs Karma with `--browsers=ChromeHeadless`. Vitest is now the default runner of new projects, with Karma still supported. | angular.dev/cli/test, the `runner` option (default `vitest`), read 2026-12-17 | Read the runner from the workspace file and use its command | the agent text holds no fixed browser flag outside the Karma case | M151 | fixed here |
 | 119 | `angular-engineer, frontend-performance-engineer, accessibility-engineer` | Three of the five frontend assets assume Angular. A React or Vue project gets Angular file names and `ng` commands. | descriptions and exit criteria | Split what holds for any stack from what is Angular; the stack parts come from the packs of M104 and the stack milestones of Phase 4 | a routing test: a React accessibility request gets no Angular instruction | M151 | fixed here |
-| 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034 | a page over the budget is a finding | M151 | planned |
+| 120 | `frontend-performance-engineer` | No budget for blur, layers or animation. | its budget tables | A frame budget, fed by REQ-CRAFT-034 | a page over the budget is a finding | M151 | built |
 | 121 | `accessibility-engineer` | It says clause 9.2 covers "the Level AA set as a whole". In V3.2.1 clause 9.2 is "Operable"; the conformance requirements are 9.6. | EN 301 549 V3.2.1, contents and pp. 45 to 51 | Correct the sentence and name the version read | a test that fails if the old sentence returns | M151 | fixed here |
 | 122 | `frontend-performance-engineer` | On an empty or wrong directory it prints 0 kB and exits 0, and it ignores files in subdirectories. | run on an empty directory: exit 0 | Walk the tree; no JavaScript found is exit 2 | the gate, taken from the page and run: 0, 1 and 2 | M151 | fixed here |
 | 123 | `ux-architect` | It declares visual language "out of Emberdoor's scope", which is no longer true. | its scope table | Point to `design-palette` and `apply-visual-style`; model and effort unchanged | the table names both skills | M151 | fixed here |

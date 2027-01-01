@@ -117,6 +117,12 @@ l'opacità minima che passa. La ricetta diventa opaca dove la sfocatura non è s
 meno trasparenza, più contrasto o colori forzati. Safari non segnala la richiesta di meno
 trasparenza, quindi offri anche un'impostazione nel prodotto.
 
+Il budget di disegno della stessa skill copre anche le animazioni. In `budget.json` puoi limitare le animazioni e le
+transizioni che richiedono layout o ridisegno, quante partono all'apertura della pagina e su quanta parte della
+finestra, quelle senza fine e ciò che si muove ancora quando si chiede di ridurre il movimento. I limiti sono tuoi:
+nessuno ha un valore predefinito. Ciò che non si può leggere, come un canvas o un movimento prodotto da uno script,
+viene nominato, e l'esecuzione non passa.
+
 ## Limiti
 
 - Il controllo sulla visione dei colori è un modello alla massima gravità (Machado, Oliveira e Fernandes,

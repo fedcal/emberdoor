@@ -81,6 +81,24 @@ describe('the budget of animation, on a rendered page', () => {
     assert.equal(r.code, 2, r.all);
     assert.match(r.err, /NOT READ.*\.a:hover/);
   });
+  const html = (body) => put('x.html', `<!doctype html><meta name="viewport" content="width=device-width"><title>x</title>${body}`);
+  test('what is hidden is judged for what it moves, and is not counted as running', { skip }, () => {
+    const r = run(html('<style>.s{animation:w 1s infinite}@keyframes w{to{width:9px}}</style><div hidden><i class="s">s</i></div>'), ROOMY);
+    assert.equal(r.code, 1, r.all);
+    assert.deepEqual([r.json.motion.running, r.json.motion.layoutOrPaint.length, r.json.motion.notStopped.length], [0, 1, 1], r.all);
+  });
+  test('an animation that follows the scroll is judged, and its run is not read', { skip }, () => {
+    const page = (property) => html(`<style>.p{height:9px;animation:g linear;animation-timeline:scroll()}@keyframes g{to{${property}}}@media (prefers-reduced-motion:reduce){.p{animation:none}}</style><div class="p"></div>`);
+    assert.equal(run(page('width:9px'), ROOMY).code, 1);
+    const r = run(page('transform:scale(2)'), ROOMY);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.err, /NOT READ.*follows the scroll/);
+  });
+  test('a script that moves things inside a frame is noticed', { skip }, () => {
+    const r = run(fixture('frame.html'), ROOMY);
+    assert.equal(r.code, 2, r.all);
+    assert.match(r.err, /NOT READ.*script/);
+  });
   test('the page that is not opened is not measured', { skip }, () => {
     assert.equal(run(path.join(dir, 'absent.html'), ROOMY).code, 2);
   });

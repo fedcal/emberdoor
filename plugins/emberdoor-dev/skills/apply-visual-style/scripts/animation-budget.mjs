@@ -104,7 +104,7 @@ export function readMotion({ attribute }) {
   };
   for (const root of roots) for (const sheet of [...root.styleSheets, ...(root.adoptedStyleSheets ?? [])]) readSheet(sheet, root);
 
-  const animation = (label, names, endless, where) => {
+  const animation = (names, endless, where) => {
     if (!keyframes.has(names)) { out.unread.add(`the keyframes of "${names}" (${where})`); return false; }
     const properties = keyframes.get(names);
     cost(`animation "${names}"`, properties, where);
@@ -120,16 +120,20 @@ export function readMotion({ attribute }) {
     for (const pseudo of ['', '::before', '::after']) {
       const s = getComputedStyle(el, pseudo || null);
       if (pseudo && (s.content === 'none' || s.content === 'normal')) continue;
-      if (s.display === 'none') continue;
-      const where = name(el, pseudo);
+      // What is hidden can be shown: what it moves is judged, and nothing of it runs now.
+      const hidden = s.display === 'none' || !el.checkVisibility();
+      const where = `${name(el, pseudo)}${hidden ? ', hidden' : ''}`;
       const durations = list(s.animationDuration);
       const counts = list(s.animationIterationCount);
       const states = list(s.animationPlayState);
       list(s.animationName).forEach((n, i) => {
-        if (n === 'none' || !(seconds(durations[i % durations.length]) > 0.001) || parseFloat(counts[i % counts.length]) === 0 || states[i % states.length] === 'paused') return;
-        out.running += 1;
-        out.area += areaOfPart(el, s, pseudo);
-        if (animation(where, n, counts[i % counts.length] === 'infinite', where)) out.moving.push(`${where}: animation "${n}"`);
+        const timelines = list(s.animationTimeline || 'auto');
+        const scrolls = timelines[i % timelines.length] !== 'auto';
+        if (n === 'none' || (!scrolls && !(seconds(durations[i % durations.length]) > 0.001)) || parseFloat(counts[i % counts.length]) === 0 || states[i % states.length] === 'paused') return;
+        const runs = !hidden && !scrolls;
+        if (scrolls) out.unread.add(`how much moves as "${n}" follows the scroll (${where})`);
+        if (runs) { out.running += 1; out.area += areaOfPart(el, s, pseudo); }
+        if (animation(n, runs && counts[i % counts.length] === 'infinite', where)) out.moving.push(`${where}: animation "${n}"`);
       });
       const times = list(s.transitionDuration);
       const properties = list(s.transitionProperty).filter((p, i) => p !== 'none' && seconds(times[i % times.length]) > 0.001);
@@ -181,12 +185,23 @@ export function readMotion({ attribute }) {
   return { layoutOrPaint: [...out.costly.values()], running: out.running, endless: out.endless, animatedShare: out.area / out.window, moving: out.moving, states: stopsAll ? [] : [...out.states], unread: [...out.unread] };
 }
 
+/** Runs in the main world: what the watchers of the page and of its frames of the same origin have seen. */
+function askScripts(top) {
+  const ask = (w) => {
+    let seen = null;
+    let inner = [];
+    try { seen = w.__emberdoorScripts?.(); inner = Array.from(w.frames, ask); } catch { return { frames: 0, rewritten: 0 }; } // another origin is named as a frame
+    return seen && [seen, ...inner].reduce((a, b) => b && { frames: Math.max(a.frames, b.frames), rewritten: Math.max(a.rewritten, b.rewritten) }, seen);
+  };
+  return ask(top);
+}
+
 async function readOnce(client, spec, size, reduced) {
   const media = [{ name: 'prefers-reduced-motion', value: reduced ? 'reduce' : 'no-preference' }];
   const init = `(${watchScripts.toString()})(${JSON.stringify(DRIVEN)});`;
   return visit(client, spec, size, { media, init }, async ({ send, evaluate }) => {
     await new Promise((r) => { setTimeout(r, WATCHED_MS); });
-    const scripts = (await send('Runtime.evaluate', { expression: 'window.__emberdoorScripts?.()', returnByValue: true })).result?.value;
+    const scripts = (await send('Runtime.evaluate', { expression: `(${askScripts.toString()})(window)`, returnByValue: true })).result?.value;
     const read = await evaluate(readMotion, { attribute: DRIVEN });
     // A closed shadow root cannot be entered from the page; the protocol says that it is there.
     const { root } = await send('DOM.getDocument', { depth: -1, pierce: true });
