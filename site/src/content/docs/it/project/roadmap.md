@@ -27,17 +27,17 @@ Questa pagina è generata da [`ROADMAP.md`](https://github.com/fedcal/emberdoor/
 
 ## Progresso
 
-455 caselle dei criteri di uscita su 1172 sono spuntate (39%).
+454 caselle dei criteri di uscita su 1175 sono spuntate (39%).
 
 Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi facoltativi, con `- [x]` o `- [ ]`, contata sotto il titolo `### 5.n` che la precede. Le caselle dei gate appartengono alla loro sezione, quindi la colonna delle milestone è più bassa di quella delle sezioni.
 
 | Sezione | Spuntate | Caselle | Quota | Nelle milestone (spuntate su caselle) |
 | --- | --- | --- | --- | --- |
 | <span lang="en">5.0 Released</span> | 5 | 5 | 100% | — |
-| <span lang="en">5.3 Phase 1: Foundation</span> | 80 | 111 | 72% | 80 / 104 |
-| <span lang="en">5.4 Phase 2: Business departments</span> | 62 | 80 | 78% | 62 / 74 |
+| <span lang="en">5.3 Phase 1: Foundation</span> | 79 | 111 | 71% | 79 / 104 |
+| <span lang="en">5.4 Phase 2: Business departments</span> | 62 | 81 | 77% | 62 / 75 |
 | <span lang="en">5.5 Phase 3: Security and infrastructure</span> | 13 | 40 | 33% | 13 / 35 |
-| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 26 | 29 | 90% | 22 / 23 |
+| <span lang="en">5.6 Phase 4: Stacks and mobile</span> | 26 | 30 | 87% | 22 / 24 |
 | <span lang="en">5.7 Phase 5: Standards</span> | 1 | 61 | 2% | 1 / 53 |
 | <span lang="en">5.8 Phase 6: Stabilisation</span> | 1 | 5 | 20% | 1 / 5 |
 | <span lang="en">5.9 Track E: real-world evidence (parallel; gates stable promotions and 1.0.0)</span> | 1 | 9 | 11% | — |
@@ -49,7 +49,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.17 Revision 2j milestones: adopting an existing repository (M137–M138)</span> | 18 | 26 | 69% | 18 / 26 |
 | <span lang="en">5.18 Revision 2k milestone: adapting to a platform update (M139)</span> | 7 | 10 | 70% | 7 / 10 |
 | <span lang="en">5.19 Revision 2l milestone: proof that a passing run means something (M140)</span> | 0 | 5 | 0% | 0 / 5 |
-| <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 44 | 51 | 86% | 44 / 51 |
+| <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span> | 44 | 52 | 85% | 44 / 52 |
 | <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span> | 9 | 85 | 11% | 9 / 85 |
 | <span lang="en">5.22 Revision 2o milestones: the integration guides and the desktop application (M165–M171, M173, M174)</span> | 16 | 52 | 31% | 16 / 52 |
 | <span lang="en">5.23 Revision 2o milestones: a direction before the code, type, and the generated look (M172)</span> | 4 | 5 | 80% | 4 / 5 |
@@ -57,7 +57,7 @@ Il conteggio segue la regola della roadmap: ogni riga che inizia, dopo spazi fac
 | <span lang="en">5.25 Revision 2p milestones: Emberdoor's own mark, and every detail of an interface (M179–M180)</span> | 5 | 14 | 36% | 5 / 14 |
 | <span lang="en">5.26 Revision 2p milestones: posts, images, video, games, office files, and where Emberdoor works (M181–M186)</span> | 34 | 47 | 72% | 34 / 47 |
 | <span lang="en">5.27 Revision 2q milestones: the application as a platform of tasks, and a TypeScript agent (M187–M194)</span> | 3 | 61 | 5% | 3 / 61 |
-| **Tutta la sezione 5** | **455** | **1172** | **39%** | **445 / 1115** |
+| **Tutta la sezione 5** | **454** | **1175** | **39%** | **444 / 1118** |
 
 ## In lavorazione adesso
 
@@ -119,7 +119,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.3 Phase 1: Foundation</span>
 
-22 milestone; 80 caselle su 104 spuntate.
+22 milestone; 79 caselle su 104 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -143,12 +143,12 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m17"></a>**M17** | <span lang="en">Connector tiers</span> | completata | lavoro in corso | <span lang="en">`0.3.8`</span> | [M05](#m05), [M16](#m16) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M17+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m17--connector-tiers--target-038) |
 | <a id="m68"></a>**M68** | <span lang="en">Model registry and routing policy</span> | in corso, 6 di 9 | lavoro in corso | <span lang="en">`0.3.9`</span> | [M11](#m11), [M13](#m13), [M16](#m16) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M68+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m68--model-registry-and-routing-policy--target-039) |
 | <a id="m69"></a>**M69** | <span lang="en">Measured token accounting and budgets</span> | in corso, 9 di 11 | lavoro in corso | <span lang="en">`0.4.0` or later, after its spike</span> | [M11](#m11), [M68](#m68) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M69+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m69--measured-token-accounting-and-budgets--target-040-or-later-after-its-spike) |
-| <a id="m70"></a>**M70** | <span lang="en">Connector catalogue</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M70+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m70--connector-catalogue--target-040) |
+| <a id="m70"></a>**M70** | <span lang="en">Connector catalogue</span> | in corso, 7 di 8 | lavoro in corso | <span lang="en">`0.4.0`</span> | [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M70+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m70--connector-catalogue--target-040) |
 | <a id="m73"></a>**M73** | <span lang="en">Code-side flows</span> | in corso, 1 di 7 | lavoro in corso | <span lang="en">`0.4.1`</span> | [M11](#m11), [M12](#m12), [M15](#m15), [M17](#m17) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M73+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m73--code-side-flows--target-041) |
 
 ### <span lang="en">5.4 Phase 2: Business departments</span>
 
-17 milestone; 62 caselle su 74 spuntate.
+17 milestone; 62 caselle su 75 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -167,7 +167,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m29"></a>**M29** | <span lang="en">Procurement and vendors</span> | completata | lavoro in corso | <span lang="en">`0.5.3`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M29+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m29--procurement-and-vendors--target-053) |
 | <a id="m30"></a>**M30** | <span lang="en">Legal and contracts</span> | completata | lavoro in corso | <span lang="en">`0.5.4`</span> | [M12](#m12) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M30+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m30--legal-and-contracts--target-054) |
 | <a id="m31"></a>**M31** | <span lang="en">Product management</span> | completata | lavoro in corso | <span lang="en">`0.5.5`</span> | [M15](#m15) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M31+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m31--product-management--target-055) |
-| <a id="m32"></a>**M32** | <span lang="en">Strategy and OKRs</span> | completata | lavoro in corso | <span lang="en">`0.5.6`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M32+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m32--strategy-and-okrs--target-056) |
+| <a id="m32"></a>**M32** | <span lang="en">Strategy and OKRs</span> | in corso, 4 di 5 | lavoro in corso | <span lang="en">`0.5.6`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M32+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m32--strategy-and-okrs--target-056) |
 | <a id="m33"></a>**M33** | <span lang="en">Business operations</span> | in corso, 3 di 4 | lavoro in corso | <span lang="en">`0.5.7`</span> | [M11](#m11) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M33+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m33--business-operations--target-057) |
 
 ### <span lang="en">5.5 Phase 3: Security and infrastructure</span>
@@ -189,7 +189,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.6 Phase 4: Stacks and mobile</span>
 
-11 milestone; 22 caselle su 23 spuntate.
+11 milestone; 22 caselle su 24 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -198,7 +198,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m46"></a>**M46** | <span lang="en">Node and TypeScript</span> | completata | lavoro in corso | <span lang="en">`0.6.9`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M46+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m46--node-and-typescript--target-069) |
 | <a id="m47"></a>**M47** | <span lang="en">Go</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M47+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m47--go--target-040) |
 | <a id="m48"></a>**M48** | <span lang="en">.NET and C#</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M48+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m48--net-and-c--target-040) |
-| <a id="m49"></a>**M49** | <span lang="en">JVM beyond Spring</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M49+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m49--jvm-beyond-spring--target-040) |
+| <a id="m49"></a>**M49** | <span lang="en">JVM beyond Spring</span> | in corso, 3 di 4 | lavoro in corso | <span lang="en">`0.4.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M49+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m49--jvm-beyond-spring--target-040) |
 | <a id="m50"></a>**M50** | <span lang="en">Python gaps</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M44](#m44) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M50+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m50--python-gaps--target-040) |
 | <a id="m51"></a>**M51** | <span lang="en">Android</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M44](#m44), [M10](#m10) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M51+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m51--android--target-040) |
 | <a id="m52"></a>**M52** | <span lang="en">iOS</span> | completata | lavoro in corso | <span lang="en">`0.4.0`</span> | [M51](#m51) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M52+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m52--ios--target-040) |
@@ -350,7 +350,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 
 ### <span lang="en">5.20 Revision 2n milestones: visual design and engineering craft (M145–M151)</span>
 
-7 milestone; 44 caselle su 51 spuntate.
+7 milestone; 44 caselle su 52 spuntate.
 
 | Id | Milestone | Stato | Ordine | Obiettivo | Dipende da | GitHub |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -360,7 +360,7 @@ L'insieme P0, indicato nei titoli delle milestone: M92–M95, M100.
 | <a id="m148"></a>**M148** | <span lang="en">Mobile first and responsive, checked on a page</span> | in corso, 6 di 7 | lavoro in corso | <span lang="en">unassigned (D120; order: Q180)</span> | [M94](#m94), [M151](#m151) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M148+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m148--mobile-first-and-responsive-checked-on-a-page--target-unassigned-d120-order-q180) |
 | <a id="m149"></a>**M149** | <span lang="en">Reuse before writing</span> | in corso, 6 di 7 | lavoro in corso | <span lang="en">unassigned (D120, D148; order: Q180)</span> | [M94](#m94), [M137](#m137), [M107](#m107) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M149+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m149--reuse-before-writing--target-unassigned-d120-d148-order-q180) |
 | <a id="m150"></a>**M150** | <span lang="en">Choosing a software pattern</span> | in corso, 6 di 7 | lavoro in corso | <span lang="en">unassigned (D120, D148; order: Q180)</span> | [M149](#m149) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M150+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m150--choosing-a-software-pattern--target-unassigned-d120-d148-order-q180) |
-| <a id="m151"></a>**M151** | <span lang="en">The existing design and frontend assets, strengthened</span> | completata | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (D121; order: Q180)</span> | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
+| <a id="m151"></a>**M151** | <span lang="en">The existing design and frontend assets, strengthened</span> | in corso, 8 di 9 | ordine ancora da decidere (domanda aperta) | <span lang="en">unassigned (D121; order: Q180)</span> | [M147](#m147), [M150](#m150), [M94](#m94), [M104](#m104) | [Ricerca issue](https://github.com/fedcal/emberdoor/issues?q=in%3Atitle+%22M151+%C2%B7%22) · [Sezione](https://github.com/fedcal/emberdoor/blob/main/ROADMAP.md#m151--the-existing-design-and-frontend-assets-strengthened--target-unassigned-d121-order-q180) |
 
 ### <span lang="en">5.21 Revision 2o milestones: the end-to-end delivery cycle (M152–M164)</span>
 

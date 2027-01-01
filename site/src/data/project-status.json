@@ -3,8 +3,8 @@
   "releaseDate": "2027-01-01",
   "preRelease": true,
   "roadmap": {
-    "ticked": 455,
-    "total": 1172,
+    "ticked": 454,
+    "total": 1175,
     "revised": "2026-12-31"
   },
   "tests": {

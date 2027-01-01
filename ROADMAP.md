@@ -155,7 +155,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | Stage | Boxes ticked | Share | Note |
 |---|---|---|---|
 | Released (`0.2.0`, `0.2.1`, §5.0) | 5 of 5 | 100% | |
-| Phase 1 · Foundation | 80 of 111 | 72% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
+| Phase 1 · Foundation | 79 of 111 | 71% | `0.2.4`–`0.2.10` and `0.3.0` were released on `main` (see `CHANGELOG.md` for what each carried); an unticked box is not met |
 | **Track V · Market validation** (§5.13) | 30 of 93 | 32% | current work. Since D39 it gates the launch (M91) and every claim about outcomes, not the phases. By 2026-12-08 the ticked ones were two of M87 and six of M82; the rest were ticked on 2026-12-25 with their evidence beside each box. 54 boxes at revision 2d; 27 added by 2e; 8 more in 2f: seven pilot-readiness boxes on M84 (D35), and M90 has 7 boxes where it had 6 (three superseded by D30 and kept as text, four written for D30) |
 | **Revision 2e milestones** (§5.14, M92–M110) | 51 of 193 | 26% | M92–M104, M106, M107 and M110 are current work (D26, D31, D39; the start-now table, §5.14.1); M108 follows M107's token measurement; M105 (pilot harness) does not start (D54); M109 starts with M107 and M108 (D92); 140 boxes at revision 2e; 2 added to M95 (D34) and 18 on M109 (D32) in 2f Revision 2g filled M110 with 8 boxes. Revision 2o added 2 boxes to M96. Revision 2q added 1 box to M93. |
 | **Revision 2g milestones** (§5.15, M111–M134) | 44 of 138 | 32% | the firm layer (M111–M114) and the departments (M115–M134), all current work (D38, D39); every department depends on the firm layer, and the firm layer on M82, M93, M94, M95, M101 and M103 |
@@ -163,7 +163,7 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2j milestones** (§5.17, M137–M138) | 18 of 26 | 69% | added by revision 2j (D100 to D102); three boxes of the inventory of M137 are ticked; when the rest starts is Q155 |
 | **Revision 2k milestone** (§5.18, M139) | 7 of 10 | 70% | added by revision 2k (D103); when it starts is Q164 |
 | **Revision 2l milestone** (§5.19, M140) | 0 of 5 | 0% | added by revision 2l; when it starts is Q170 |
-| **Revision 2n milestones** (§5.20, M145–M151) | 44 of 51 | 86% | added by revision 2n (D120, D121); boxes of M145, M147, M148 and M151 are ticked on tests in the tree; when the rest starts is Q180. Revision 2o added 1 box to M148 |
+| **Revision 2n milestones** (§5.20, M145–M151) | 44 of 52 | 85% | added by revision 2n (D120, D121); boxes of M145, M147, M148 and M151 are ticked on tests in the tree; when the rest starts is Q180. Revision 2o added 1 box to M148 |
 | **Revision 2o · Delivery cycle** (§5.21, M152–M164) | 9 of 85 | 11% | added by revision 2o (D122 to D127, D131, D132, D134); built first, tried at the end; nothing is available until M163 and M164 have passed |
 | **Revision 2o · Guides and desktop application** (§5.22, M165–M171, M173, M174) | 16 of 52 | 31% | added by revision 2o (D128, D129, D133, D135, D136); the guides are published when their review is clean, the stable version of the application when M170 is met, neither waits for the cycle; revision 2p added 1 box to M170; the application and the guides are in `main` since 2026-12-25; the pull request that prepares the preview (#405) is open. On 2026-12-25 one box was added to M168 (REQ-DESK-044), and that of ADR-0010 in M165 was ticked |
 | **Revision 2o · Direction, type and look** (§5.23, M172) | 4 of 5 | 80% | added by revision 2o (D130); four boxes are ticked, each on its test file |
@@ -171,14 +171,14 @@ follows; recount with the same rule at each release). No tick state changed in r
 | **Revision 2p · Logo, kits and interface details** (§5.25, M179, M180) | 5 of 14 | 36% | added by revision 2p (D143, D145); work has started on branches |
 | **Revision 2p · First slices of the new sectors** (§5.26, M181–M186) | 34 of 47 | 72% | added by revision 2p (D142); built in parallel, first slices only (D148), behind the preview (T45); the ticked boxes are proven by tests in the tree |
 | **Revision 2q · The application as a platform of tasks** (§5.27, M187–M194) | 3 of 61 | 5% | added by revision 2q (D157 to D160, D162 to D165); the screens of M187 to M193 are approved and their code may start, outside the preview (M175), which goes first; two boxes of M194, the TypeScript agent, and one of M193 are ticked; its routing run and its reading by a person are open |
-| Phase 2 · Business departments | 62 of 80 | 78% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
+| Phase 2 · Business departments | 62 of 81 | 77% | current work since D39 (revision 2f); until then it waited on the Track V gate (D24). Revision 2o added 1 box to M25, revision 2p 1 to M66 |
 | Phase 3 · Security and infrastructure | 13 of 40 | 33% | current work since D39 (revision 2f). Six are boxes of M40 and M43, ticked on 2026-12-24 with tests on invented output; the seventh is the box of the incident calculator; six boxes of M37, M39 and M41 were ticked on 2026-12-25. One box was added to each on the same day, for a real host and a real restore; M40's infra agent is not built |
-| Phase 4 · Stacks and mobile | 26 of 29 | 90% | current work since D39 (revision 2f) |
+| Phase 4 · Stacks and mobile | 26 of 30 | 87% | current work since D39 (revision 2f) |
 | Phase 5 · Standards | 1 of 61 | 2% | current work since D39 (revision 2f); M73 is in Phase 1 |
 | Phase 6 · Stabilisation | 1 of 5 | 20% | |
 | Track E · Real-world evidence | 1 of 9 | 11% | E3 met |
 | `1.0.0` | 0 of 6 | 0% | |
-| **All of §5** | 455 of 1172 | 39% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
+| **All of §5** | 454 of 1175 | 39% | 74 of 374 at revision 2d; 74 of 558 at revision 2e; 81 of 586 once the M95 version-preflight box and M82's six boxes were ticked, recounted on 2026-12-08 81 of 730 after revision 2g added 144 boxes (8 on M110, 136 in §5.15). 81 of 762 after revision 2i: 24 boxes added to 18 milestones, 10 in §5.16, and 2 removed (M112, M132; D55). 87 of 798 after revision 2j added 26 boxes in §5.17 and revision 2k 10 in §5.18. 87 of 863 after revision 2l added 11 boxes to seven milestones and 5 in §5.19 (95 of 863 once M100's eight boxes were ticked; 94 of 863 after its benign-corpus box was unticked, review F6), and revision 2n 49 in §5.20. 87 of 1007 after revision 2o added 85 boxes in §5.21, 50 in §5.22, 5 in §5.23 and 4 to M25, M96 and M148. 87 of 1106 after revision 2p added 36 boxes in §5.24, 14 in §5.25, 47 in §5.26 and 1 each to M66 and M170. 100 of 1106 on 2026-12-24, with five boxes of M96 ticked; its exit-code box stays unticked until an independent review confirms the fixes. 103 of 1106 once three boxes of M94 were ticked as well; its other five stay unticked. 106 of 1106 with three boxes of M137. 112 of 1106 with four boxes of M104 and two of M46. The department work, joined to it, adds four ticked boxes (two in §5.14, two in §5.15), the first box of M39, six boxes of M40 and M43, and one new box on each of those two: 123 of 1108, counted from the ticks. 123 of 1170 after revision 2q added 61 boxes in §5.27 and 1 to M93. One box of ADR-0010 (M165) was then ticked and one added to M168 for REQ-DESK-044, both on 2026-12-25. 151 of 1172 with two boxes of M194. 248 of 1172 on the same day, with ninety boxes ticked on proof already in the tree and seven of small steps, counted from the ticks. 277 of 1172 on the same day, after the branches of M15, M66, M70, M88 to M90, the Track V fixes and eight small boxes were joined. 280 of 1172 with the 22 role agents (M118, M120, M124). 316 of 1172 on 2026-12-31, with 20 boxes of the support, sales and marketing checks and 16 of accounting, finance and tax; 334 with 10 of the spend ceilings, posts and videos and 8 already proven on main. 356 of 1172 with 22 of the stack packs and mobile. 87 of 1172 as recorded before; the second group of 2026-12-31 (code graph, adoption, design and the customer roles) added 60, to 416.
 
 
 ---
@@ -3089,10 +3089,11 @@ Today there is no catalogue, and `doctor` reports no connector by platform.
 - [x] The same test runs every `outwardTools` name through the M17 `outward-tools.json` matcher and
       fails on any name that would not be gated. Every name that publishes a Play release, changes a
       staged rollout, submits an App Store review or releases a version is listed in `irreversible`.
-- [x] `emberdoor doctor`, on a fixture MCP configuration with one mapped server, prints that connector
+- [ ] `emberdoor doctor`, on a fixture MCP configuration with one mapped server, prints that connector
       as `configured` and the other three as `absent`. With no readable MCP configuration it prints
       `could-not-measure`, not `absent`.
-      **Met:** `node --test plugins/emberdoor-core/test/connectors.test.mjs` (2026-12-31).
+      **Open:** `doctor` reports `configured` from the server name alone, and section 4.13 asks that the server be healthy
+      too (`node --test plugins/emberdoor-core/test/connectors.test.mjs` covers the name).
 - [x] `node plugins/emberdoor-core/scripts/check-connector-credentials.mjs` **(new)**, which the
       `secret-hygiene` skill calls, exits 1 on a fixture repository that holds a `.p8` file or a JSON
       file with a `private_key` field, 0 on a clean fixture and 2 when the path cannot be read. Every
@@ -3957,6 +3958,8 @@ yet researched".
       record; a pre-mortem and an assumption register as `risk.v1`; a decision cooling-off lock;
       an objective cascade and cadence swept by `review-due` (REQ-K410B-003, -004, -005, -007).
       **Met:** the tests of `emberdoor-business` (`objectives`, `department`, `strategy-registers`, `process-registers`, `comms-check`), with `brief-lint` and `cost-base`; read by a second reader (2026-12-31).
+- [ ] The lint of a board pack, promised by the Outcome, exits 1 on a board pack with a fault, 0 on a clean one and 2
+      with no file.
 
 **Agents:** `decision-steward`, `evidence-grader`, `business-case-analyst`.
 
@@ -4558,6 +4561,8 @@ and build checks. This is measured by JVM frameworks covered moving from **1 (Sp
       **Met:** `node --test plugins/emberdoor-dev/test/jvm-pack.test.mjs` (2026-12-31).
 - [x] A parent-POM override exits 2 (declared, not effective).
       **Met:** `node --test plugins/emberdoor-dev/test/jvm-pack.test.mjs` (2026-12-31).
+- [ ] Kotlin, Quarkus, Micronaut and Jakarta EE fixtures each get version-aware guidance on their coding conventions
+      from a rule of the `jvm` pack, and a Micronaut fixture gets its support date from a dated policy page.
 
 **Agents:** `domain-researcher`, `spring-engineer`, `licence-analyst`.
 
@@ -10553,6 +10558,8 @@ loosened, no name changed, and no model or effort of an agent changed: that need
       **Met:** `measure-adoption.mjs`, `check-review.mjs` and `frontend-stack.mjs`, with their tests (2026-12-31).
 - [x] Reflow and target size come from the check of M148, the paint budget from M147, the search from M149 and the chooser from M150 (REQ-CRAFT-120, -125, -126, -127).
       **Met:** `measure-adoption.mjs`, `check-review.mjs` and `frontend-stack.mjs`, with their tests (2026-12-31).
+- [ ] The paint budget of REQ-CRAFT-120 covers animation as well as blur: a fixture page whose animation is over the
+      budget is a finding.
 
 **Owner.** Agents build and review; the maintainer answers the questions of §7.2 that name this milestone.
 **If not met:** each row left open stays in the audit table and on the limits page (M89).
