@@ -65,6 +65,7 @@
   "emberdoor-business:deliberate-decision": "\"Do we raise the price in spring?\"",
   "emberdoor-business:run-premortem": "docs/adr/0042-raise-the-price.md",
   "emberdoor-business:check-change-message": "comms/facts.md \"comms/audience-*.md\"",
+  "emberdoor-business:prepare-board-pack": "board/2027-01-20.md",
   "emberdoor-data:run-experiment": "experiments/signup.json --export exports/signup.csv",
   "emberdoor-research:synthesise-interviews": "study/checkout.json --check",
   "emberdoor-business:review-portfolio": "--ideas",

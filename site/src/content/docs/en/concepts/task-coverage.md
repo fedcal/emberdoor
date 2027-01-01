@@ -50,7 +50,7 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-accounting      10/13 covered (77%)  R 10/13 · H 0/0
   emberdoor-ai              no catalogue
   emberdoor-assurance       no catalogue
-  emberdoor-business        14/19 covered (74%)  R 2/4 · H 12/15
+  emberdoor-business        15/20 covered (75%)  R 2/4 · H 13/16
   emberdoor-core            no catalogue
   emberdoor-data            no catalogue
   emberdoor-deals           no catalogue
