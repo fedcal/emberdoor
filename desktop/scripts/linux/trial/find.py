@@ -15,19 +15,40 @@ def run(*command, data=None):
     return subprocess.run(command, input=data, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, check=True).stdout
 
 
-def words(negate):
-    image = run('import', '-window', 'root', '-crop', f'{WIDTH}x{HEIGHT}+{LEFT}+{TOP}', 'png:-')
-    change = ['-colorspace', 'Gray', '-resize', f'{SCALE * 100}%'] + (['-negate'] if negate else [])
-    read = run('tesseract', 'stdin', 'stdout', '--psm', '11', 'tsv', data=run('convert', 'png:-', *change, 'png:-', data=image))
-    for row in read.decode().splitlines()[1:]:
+def boxes(image):
+    """The main buttons: where the screen is much more red than blue, as `(x, y, width, height)`."""
+    run('convert', 'png:-', '/tmp/page.png', data=image)
+    said = run('convert', '(', '/tmp/page.png', '-channel', 'R', '-separate', ')', '(', '/tmp/page.png', '-channel', 'B', '-separate', ')',
+               '-compose', 'minus_src', '-composite', '-threshold', '30%', '-define', 'connected-components:verbose=true',
+               '-define', 'connected-components:area-threshold=1500', '-connected-components', '8', 'null:')
+    for line in said.decode().splitlines()[1:]:
+        cells = line.split()
+        if len(cells) >= 5 and cells[4] in ('gray(255)', 'srgb(255,255,255)'):
+            size, x, y = cells[1].split('+')
+            w, h = size.split('x')
+            yield int(x), int(y), int(w), int(h)
+
+
+def read(image, change, mode, left=0, top=0):
+    said = run('tesseract', 'stdin', 'stdout', '--psm', mode, 'tsv', data=run('convert', 'png:-', *change, '-resize', f'{SCALE * 100}%', 'png:-', data=image))
+    for row in said.decode().splitlines()[1:]:
         cells = row.split('\t')
         if len(cells) == 12 and cells[11].strip():
             x, y, w, h = (int(cell) for cell in cells[6:10])
-            yield x, y, w, h, cells[11].strip()
+            yield x + left * SCALE, y + top * SCALE, w, h, cells[11].strip()
+
+
+# Dark letters on light, light letters on a dark ground, and then the white letters of each main button, cut out.
+def readings():
+    image = run('import', '-window', 'root', '-crop', f'{WIDTH}x{HEIGHT}+{LEFT}+{TOP}', '+repage', 'png:-')
+    yield read(image, ['-colorspace', 'Gray'], '11')
+    yield read(image, ['-colorspace', 'Gray', '-negate'], '11')
+    for x, y, w, h in boxes(image):
+        yield read(image, ['-crop', f'{w - 8}x{h - 8}+{x + 4}+{y + 4}', '+repage', '-colorspace', 'Gray', '-negate'], '7', x + 4, y + 4)
 
 
 def phrases(found):
-    """The words that stand side by side, as `(x, y, width, height, text)`."""
+    """The groups of words that stand side by side."""
     rows = []
     for word in sorted(found, key=lambda one: (one[1] + one[3] / 2, one[0])):
         middle = word[1] + word[3] / 2
@@ -39,10 +60,10 @@ def phrases(found):
         group = []
         for word in sorted(row):
             if group and word[0] - (group[-1][0] + group[-1][2]) > GAP:
-                yield joined(group)
+                yield group
                 group = []
             group.append(word)
-        yield joined(group)
+        yield group
 
 
 def joined(group):
@@ -55,18 +76,70 @@ def plain(text):
     return ''.join(letter for letter in text.lower() if letter.isalnum())
 
 
+CIRCLES = ('O', 'o', '0')  # the circle of a choice, as it is read: a word of its own, or stuck to the label
+
+
+def pieces(group):
+    """A phrase whole, and what stands between the circles and bars in it: choices side by side read as one line."""
+    yield group
+    piece = []
+    for word in group:
+        if word[4] in CIRCLES or not plain(word[4]):
+            if piece:
+                yield piece
+            piece = []
+        else:
+            piece.append(word)
+    if piece:
+        yield piece
+
+
+def match(group, wanted):
+    for piece in pieces(group):
+        x, y, w, h, text = joined(piece)
+        if plain(text) in wanted or (text[:1] in CIRCLES and plain(text[1:]) in wanted):
+            return x, y, w, h
+    return None
+
+
+def here(wanted):
+    # Each reading misses some of what the others find.
+    for found in readings():
+        for group in phrases(found):
+            found = match(group, wanted)
+            if found:
+                x, y, w, h = found
+                return LEFT + (x + w // 2) // SCALE, TOP + (y + h // 2) // SCALE
+    return None
+
+
+def page():
+    return run('import', '-window', 'root', '-crop', f'{WIDTH}x{HEIGHT}+{LEFT}+{TOP}', 'rgb:-')
+
+
+def scroll(button, times):
+    run('xdotool', 'mousemove', '600', '500')
+    run('xdotool', 'click', '--repeat', str(times), '--delay', '60', button)
+    time.sleep(1.5)
+
+
 def main(label):
     wanted = {plain(label), plain(label + ' (required)')}
-    for _ in range(30):
-        # Dark letters on light, then light letters on a button: each reading misses some of the other.
-        for negate in (False, True):
-            for x, y, w, h, text in phrases(words(negate)):
-                if plain(text) in wanted:
-                    print(LEFT + (x + w // 2) // SCALE, TOP + (y + h // 2) // SCALE)
-                    return 0
-        run('xdotool', 'mousemove', '600', '500')
-        run('xdotool', 'click', '--repeat', '5', '--delay', '60', '5')
-        time.sleep(1.5)
+    # From where the page is down to its end, then once from its top.
+    for from_top in (False, True):
+        if from_top:
+            scroll('4', 80)
+        before = None
+        for _ in range(60):
+            seen = page()
+            if seen == before:
+                break
+            where = here(wanted)
+            if where:
+                print(*where)
+                return 0
+            before = seen
+            scroll('5', 3)
     return 1
 
 
