@@ -3,7 +3,7 @@ title: Economia dei token
 description: "Sette meccanismi per ridurre il costo di una sessione (risparmio non misurato), ciascuno col codice che lo implementa, e come si calcola la stima."
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2027-01-01"
 ---
 
 Il controllo dei costi è un problema di ingegneria con leve misurabili, non un atteggiamento.
@@ -166,7 +166,7 @@ Misura due cose e confronta ciascuna con un tetto:
 
 | Cifra | Tetto | Misurata il 2026-12-31 | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | circa 35.800 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 30.800** con tutto abilitato; entro il tetto con il solo kernel |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-01 circa 36.100 con tutti i 35 plugin; circa 1.590 con il solo `emberdoor-core` | **oltre di circa 31.100** con tutto abilitato; entro il tetto con il solo kernel |
 | **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
@@ -179,8 +179,8 @@ lì il superamento è un avviso, non un errore.
 
 | Plugin | Stima di Claude Code | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6.713 | 6.192 |
-| `emberdoor-business` | 3.801 | 3.024 |
+| `emberdoor-dev` | 6.713 | 6.188 |
+| `emberdoor-business` | 3.998 | 3.181 |
 | `emberdoor-pmo` | 3.694 | 2.819 |
 | `emberdoor-growth` | 3.266 | 2.756 |
 | `emberdoor-legal` | 1.853 | 2.103 |
@@ -188,7 +188,7 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-economics` | 1.568 | 1.575 |
 | `emberdoor-data` | 1.796 | 1.571 |
 | `emberdoor-quality` | 1.925 | 1.513 |
-| `emberdoor-core` | 1.623 | 1.279 |
+| `emberdoor-core` | 1.905 | 1.500 |
 | `emberdoor-ai` | 1.568 | 1.187 |
 | `emberdoor-oss` | 1.373 | 1.059 |
 | `emberdoor-marketing` | 1.264 | 1.053 |
@@ -214,13 +214,13 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-office` | 183 | 152 |
-| **Tutti i 35 plugin** | **41.615** | **35.769** |
+| **Tutti i 35 plugin** | **42.094** | **36.056** |
 
-*Metodo.* 2026-12-31, Emberdoor 0.3.10 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+*Metodo.* 2027-01-01, Emberdoor 0.4.1 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. Tutte le cifre della prima colonna sono state lette il 2026-12-31.
+quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. Tutte le cifre della prima colonna sono state lette il 2027-01-01.
 
 ## Che cosa viene registrato
 

@@ -3,7 +3,7 @@ title: Token economy
 description: "Seven mechanisms built to reduce what a session costs (the saving has not been measured), each with the code behind it, and how the estimate is computed."
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2027-01-01"
 ---
 
 Cost control is an engineering problem with measurable levers, not an attitude. Emberdoor implements
@@ -160,7 +160,7 @@ It measures two things and compares each with a ceiling:
 
 | Figure | Ceiling | Measured on 2026-12-31 | Verdict |
 |---|---:|---:|---|
-| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | about 35,800 with all 35 plugins; about 1,370 with `emberdoor-core` alone | **over by about 30,800** with everything enabled; within with the kernel alone |
+| **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | on 2027-01-01 about 36,100 with all 35 plugins; about 1,590 with `emberdoor-core` alone | **over by about 31,100** with everything enabled; within with the kernel alone |
 | **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 131, the mean of 20 fixed prompts against this repository's 45 facts (534 with the scoring of 0.3.7) | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
@@ -173,8 +173,8 @@ warning there, not a failure.
 
 | Plugin | Claude Code's own estimate | `emberdoor tokens --budget` |
 |---|---:|---:|
-| `emberdoor-dev` | 6,713 | 6,192 |
-| `emberdoor-business` | 3,801 | 3,024 |
+| `emberdoor-dev` | 6,713 | 6,188 |
+| `emberdoor-business` | 3,998 | 3,181 |
 | `emberdoor-pmo` | 3,694 | 2,819 |
 | `emberdoor-growth` | 3,266 | 2,756 |
 | `emberdoor-legal` | 1,853 | 2,103 |
@@ -182,7 +182,7 @@ warning there, not a failure.
 | `emberdoor-economics` | 1,568 | 1,575 |
 | `emberdoor-data` | 1,796 | 1,571 |
 | `emberdoor-quality` | 1,925 | 1,513 |
-| `emberdoor-core` | 1,623 | 1,279 |
+| `emberdoor-core` | 1,905 | 1,500 |
 | `emberdoor-ai` | 1,568 | 1,187 |
 | `emberdoor-oss` | 1,373 | 1,059 |
 | `emberdoor-marketing` | 1,264 | 1,053 |
@@ -208,13 +208,13 @@ warning there, not a failure.
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
 | `emberdoor-office` | 183 | 152 |
-| **All 35 plugins** | **41,615** | **35,769** |
+| **All 35 plugins** | **42,094** | **36,056** |
 
-*Method.* 2026-12-31, Emberdoor 0.3.10 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
+*Method.* 2027-01-01, Emberdoor 0.4.1 plus the changes not yet released, Claude Code 2.1.358 on macOS. The first column is the `Always-on` line of
 `claude --plugin-dir plugins/<name> plugin details <name>`; the second is names, `description` and `when_to_use` at four
 characters per token. Both are **estimates**: the tokens a real session is billed for were **not measured**. A session
 can also carry less: Claude Code [shortens the skill list](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. Every figure of the first column was read on 2026-12-31.
+once it passes 1% of the model's context window. MCP tool names and schemas are in neither column. Every figure of the first column was read on 2027-01-01.
 
 ## What is recorded
 
