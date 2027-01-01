@@ -3,7 +3,7 @@ title: "Plugin"
 description: "Ogni plugin di Emberdoor presentato come il reparto che è, raggruppato per tipo, con stato, abilitazione predefinita e gli agenti e le skill che include."
 sidebar:
   order: 0
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Emberdoor include 35 plugin. Ciascuno è un reparto: un insieme di agenti e skill per un tipo di lavoro. `emberdoor-core` è il kernel condiviso dagli altri. Questa pagina è generata dal `plugin.json` e dall'albero di directory di ogni plugin.
@@ -50,7 +50,7 @@ Calcolano i costi, pianificano e governano il lavoro.
 | [`emberdoor-procurement`](/it/plugins/procurement/) | Fornitori: responsabile, dati, accordo, rinnovo e preavviso, e quanto vale un livello di servizio mancato. | in incubazione | no | 1 | 2 |
 | [`emberdoor-deals`](/it/plugins/deals/) | Prepara una vendita, un acquisto o una raccolta: la data room, con una risposta per ogni documento. | in incubazione | no | 1 | 1 |
 | [`emberdoor-pmo`](/it/plugins/pmo/) | Gestione dei progetti: roadmap, backlog, requisiti, rischio, metriche di flusso e reportistica. | stabile | no | 10 | 12 |
-| [`emberdoor-business`](/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 7 | 15 |
+| [`emberdoor-business`](/it/plugins/business/) | Governance di un'attività gestita come flotta di agenti: progettazione dei ruoli, registro delle azioni, revisione delle decisioni. | stabile | no | 7 | 16 |
 | [`emberdoor-people`](/it/plugins/people/) | Competenze mancanti, piani di apprendimento, retribuzione negli annunci e revisione degli accessi. Non valuta mai una persona. | in incubazione | no | 1 | 4 |
 | [`emberdoor-sustainability`](/it/plugins/sustainability/) | Temi ambientali, obiettivi a partire da un valore misurato e un inventario delle emissioni dai tuoi dati. | in incubazione | no | 1 | 2 |
 

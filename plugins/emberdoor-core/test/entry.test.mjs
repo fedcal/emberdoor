@@ -79,6 +79,7 @@ const STARTED = {
   'plugins/emberdoor-dev/skills/find-existing-code/scripts/find-existing.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/assumption-lint.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/benefits-lint.mjs': ['--no-such-option'],
+  'plugins/emberdoor-business/scripts/board-pack-lint.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/combination-lint.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/comms-check.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/decision-rights-lint.mjs': ['--no-such-option'],
