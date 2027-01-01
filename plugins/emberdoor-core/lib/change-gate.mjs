@@ -53,23 +53,41 @@ export function standsIn(text, word) {
 const SETS = /(?:^|\s)(?:[A-Za-z_]\w*=|(?:use|use-context|select|set|switch|checkout|login|link|ssh|exec|cd|pushd|source|\.)\s)/;
 /**
  * A program that only keeps a message sets nothing for a later run, whatever the message says. The command is walked from its start,
- * so that a quote or a comment is passed whole; what a message starts itself, with `$( )`, stays. The bound keeps a long command short work.
+ * so that a quote, a comment or the heredoc of another program is passed whole; what a message starts itself, with `$( )`, stays. The bound keeps a long command short work.
  */
-const BELOW = String.raw`<<-?[ \t]*(['"]?)(\w+)\1([^\n]*)\n((?:[^\n]*\n){0,400}?)[ \t]*\2(?![^\n)])`;
+const BELOW = String.raw`<<-?[ \t]*(['"]?)(\w+)(?!\w)\1([^\n]*)\n((?:[^\n]*\n){0,400}?)[ \t]*\2(?![^\n)])`;
 const QUOTED = String.raw`"(?:[^"\\]|\\[^])*"|'[^']*'`;
-const WALK = new RegExp(String.raw`\b(?:git[ \t]+(?:commit|tag|notes)|gh[ \t]+(?:pr|issue|release)|glab[ \t]+(?:mr|issue|release))\b(?:"\$\(cat[ \t]*${BELOW}\s*\)"|${BELOW.replaceAll('\\1', '\\5').replaceAll('\\2', '\\6')}|${QUOTED}|\\[^]|[^\n;&|"'\\#])*|${QUOTED}|\\[^]|(?<!\S)#[^\n]*`, 'g');
-const MESSAGE = /((?:^|[ \t])(?:-[a-zA-Z]*[mbtn]|--(?:message|body|title|notes))(?:[ \t]+|=))(?:"(?:[^"\\$`]|\\[^])*"|'[^']*')/g;
-const withoutMessages = (command) => command.replace(WALK, (part) => (/^g/.test(part)
-  ? part.replace(new RegExp(BELOW, 'g'), (whole, quote, _end, after, body) => (!quote && /\$\(|`/.test(body) ? whole : after)).replace(MESSAGE, '$1x') : part));
+/** `git -C app -c user.name=a commit`: options of git itself, and the value of those two. */
+const OF_GIT = String.raw`(?:[ \t]+(?:-[Cc][ \t]+[^\s;&|"'<#]+|--?[\w-]+(?:=[^\s;&|"'<#]+)?))*`;
+const WALK = new RegExp(String.raw`\b(?:git${OF_GIT}[ \t]+(?:commit|tag|notes)|gh[ \t]+(?:pr|issue|release)|glab[ \t]+(?:mr|issue|release))\b(?:"\$\(cat[ \t]*${BELOW}\s*\)"|${BELOW.replaceAll('\\1', '\\5').replaceAll('\\2', '\\6')}|${QUOTED}|\\[^]|[^\n;&|"'\\#])*|${BELOW.replaceAll('\\1', '\\9').replaceAll('\\2', '\\10')}|${QUOTED}|\\[^]|(?<!\S)#[^\n]*`, 'g');
+const MESSAGE = /((?:^|[ \t])(?:-[a-zA-Z]*[mbtn]|--(?:message|body|title|notes))(?:[ \t]+|=))(?:"(?:[^"\\$`]|\\[^]|\$(?!\())*"|'[^']*')/g;
+/** The body of a heredoc for another program is walked by itself: a quote left open in it ends there. */
+const ownBody = (part) => part.replace(new RegExp(`^${BELOW}`), (whole, _quote, _end, _after, body) => { const at = whole.indexOf('\n') + 1; return whole.slice(0, at) + withoutMessages(body) + whole.slice(at + body.length); });
+function withoutMessages(command) {
+  step(command.length);
+  return command.replace(WALK, (part) => {
+    if (part.startsWith('<<')) return ownBody(part);
+    return /^g/.test(part) ? part.replace(new RegExp(BELOW, 'g'), (whole, quote, _end, after, body) => (!quote && /\$\(|`/.test(body) ? whole : after)).replace(MESSAGE, '$1x') : part;
+  });
+}
 
 /** `git switch -c work main`: from here on the branch is "work". Where it began says nothing about the run. */
-const NEW_BRANCH = /\b(checkout|switch)\b(?:[ \t]+-\S+)*?[ \t]+(?:-[bBcC]|--create|--force-create|--orphan)[ \t]+(\S+)[^$`]*$/;
+const MAKES = /^(?:-[bBcC]|--create|--force-create|--orphan)$/;
+function withoutStart(part) {
+  const words = part.trim().split(/\s+/);
+  const verb = words.findIndex((w) => w === 'checkout' || w === 'switch');
+  const end = words.indexOf('--');
+  const at = verb < 0 ? -1 : words.findIndex((w, i) => i > verb && MAKES.test(w));
+  if (!words.slice(0, verb).includes('git') || at < 0 || at + 1 >= words.length || (end >= 0 && end < at)) return part;
+  const left = [...words.slice(verb + 1, at), ...words.slice(at + 2)];
+  return left.some((w) => /[$`]/.test(w)) ? part : [...words.slice(0, verb + 1), words[at + 1]].join(' ');
+}
 
 /** The parts of a command that set where a later run goes. */
 function settingParts(command) {
   step(command.length * 2);
   const text = withoutMessages(command);
-  return [text, ...spelledOut(text)].flatMap((t) => t.split(/[;&|\n]+/)).map((part) => (/\bgit\b/.test(part) ? part.replace(NEW_BRANCH, '$1 $2') : part)).filter((part) => SETS.test(part));
+  return [text, ...spelledOut(text)].flatMap((t) => t.split(/[;&|\n]+/)).map(withoutStart).filter((part) => SETS.test(part));
 }
 
 /** Is the run about production? Its own words say so, or a part of the command that sets where it goes. */

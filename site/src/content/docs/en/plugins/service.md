@@ -131,8 +131,11 @@ Each answers 0 when there is nothing to correct and 2 when it could not measure.
 | `when` | words of which one stands in the command when it is about production. Leave it out and every such command counts |
 | `unless` | words with which the command changes nothing |
 
-`enabled` is `true` or `false`, without quotes. With anything else the gate is not taken as off: it asks about every command, and says what
-to put right. The text of a commit message, or the branch a new one starts from, does not count as a word of `when`.
+`enabled` is `true` or `false`, without quotes. When it is missing or `null`, the gate is off. With any other value it is not taken as off: it
+asks about every shell command, and says what to put right.
+
+A command that stands before the listed one, such as `git switch main`, counts for `when`. The text of a commit message between quotes
+does not, and neither does the branch a new one starts from. A command started inside the message with `$( … )` does.
 
 Write each change in the register `production-changes`: what and why, the way back, from when until when, who asked and who
 agreed. `emberdoor.mjs register show production-changes` lists the fields, `register example` prints a first row.

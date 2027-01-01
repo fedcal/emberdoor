@@ -5,6 +5,9 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
+import { changesIn, readSetting } from '../lib/change-gate.mjs';
+import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
+import { gateTools } from '../lib/test-authorization.mjs';
 import { spawnSync } from './bounded-spawn.mjs';
 import { LONG, at, ledger, project } from './authorization-fixture.mjs';
 
@@ -205,9 +208,25 @@ test('a branch that is made, and the text of a message, say nothing about where 
     'git checkout -b work origin/main && git push -u origin work', 'git switch -c work main && git push -u origin work', 'git switch --create work main; git push origin work', 'git checkout -q -b work main && git push origin work',
     'git commit -m "set main as the default" && git push origin work', "git commit -am 'use main here' && git push origin work", "git commit -F - <<'END'\nset main as the default\nEND\ngit push origin work",
     "git commit -m \"$(cat <<'END'\nset main as the default\n\nexport main\nEND\n)\" && git push origin work", 'gh pr create --title "set main" --body "use main" && git push origin work', 'bash -n bin/ship.sh',
+    'git -C . commit -m "switch main" && git push origin work', "git -C app -c user.name=a commit -am 'use main' && git push origin work", 'git commit -m "v$V: switch main" && git push origin work', 'git commit -m "costs 5 $, switch main" && git push origin work',
+    "bash <<'END'\ngit commit -m \"now use main\"\ngit push origin work\nEND", "ssh build <<END\ngit switch -c work main\ngit push origin work\nEND",
+    'git checkout origin/main -b work && git push -u origin work', 'git switch main -c work && git push origin work', 'git -C app checkout main --create work && git push origin work',
   ]) assert.equal(ask(root, command).said, 'silent', command);
   for (const command of [
-    'git checkout main && git push', 'git switch main; git push', 'git checkout -b main && git push', 'git switch -c main origin/work && git push', 'git push origin main', 'git checkout -b work && git push origin work:main', 'git commit -m "a" && git checkout main && git push',
+    "cat > n.md <<'E'\ngit commit -m 'a\nE\ngit switch main && git push # it's", "cat <<'E'\ngit commit -m \"\nE\ngit switch main && git push\necho \"a\"", 'git commit -m "v${V:-$(git switch main)}" && git push', 'git commit -m "`git switch main`" && git push',
+    "bash <<'END'\ngit switch main\ngit push\nEND", 'git checkout -b work $(git switch main) && git push', 'git checkout main -- -b work && git push', 'git checkout work -b main && git push', 'git -C . switch main && git commit -m a && git push', 'git switch main && git checkout -b "$B" && git push origin work', 'git checkout -b work; git checkout main; git push',
+    'git checkout main && git push', 'git switch main; git push', 'git checkout -b main && git push', 'git switch -c main origin/work && git push', 'git push origin main', 'git checkout -b work && git push origin work:main', 'git commit -m "a" && git checkout main && git push', 'git p\\ush origin main',
     'git commit -m "a \\"b\\" c"; git switch main && git push', "git commit -F - <<'END'\na\nEND\ngit switch main\ngit push", 'git commit -m "$(git switch main)" && git push', "git commit -F - <<END\n$(git switch main)\nEND\ngit push", "git commit -F - <<'END' && git switch main && git push\na\nEND", '# git commit -F - <<END\ngit switch main\ngit push\nEND', 'echo "git commit -m " ; git switch main; git push; echo " "', 'git commit -m a && ssh main "git push"', 'git -C main checkout -b work && git push', 'bash bin/ship.sh', 'bash bin/ship.sh -n',
   ]) assert.equal(ask(root, command).said, 'ask', command);
+});
+
+test('a long word behind a heredoc sign costs little time', () => {
+  const { commands } = readSetting({ enabled: true, commands: [{ command: 'git push', target: 'site', when: ['main'] }] });
+  for (const command of [`git commit <<${'a'.repeat(60_000)}\nb\ngit push`, `${'git checkout main '.repeat(3_500)}\ngit push`, `${"git commit -m 'a' <<E\n".repeat(2_800)}git push`, `git commit -m "${'$ '.repeat(30_000)}\ngit push`]) {
+    const before = process.cpuUsage();
+    startBudget(() => { throw new Error('past'); }, { maxMs: Infinity });
+    try { changesIn(command, commands, {}, gateTools); } catch (e) { assert.equal(e.message, 'past'); } finally { stopBudget(); }
+    const { user, system } = process.cpuUsage(before);
+    assert.ok((user + system) / 1000 < 1500, `${command.slice(0, 40)}: ${Math.round((user + system) / 1000)} ms`);
+  }
 });

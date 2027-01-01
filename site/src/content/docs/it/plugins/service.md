@@ -132,8 +132,11 @@ Ognuno risponde 0 quando non c'è nulla da correggere e 2 quando non ha potuto m
 | `when` | parole di cui almeno una compare nel comando quando riguarda la produzione. Se manca, conta ogni comando simile |
 | `unless` | parole con cui il comando non cambia nulla |
 
-`enabled` è `true` o `false`, senza virgolette. Con qualsiasi altro valore il gate non si considera spento: chiede conferma per ogni comando, e dice
-che cosa correggere. Il testo di un messaggio di commit, o il ramo da cui ne parte uno nuovo, non conta come parola di `when`.
+`enabled` è `true` o `false`, senza virgolette. Se manca o è `null`, il gate è spento. Con qualsiasi altro valore non si considera spento: chiede
+conferma per ogni comando di shell, e dice che cosa correggere.
+
+Un comando che sta prima di quello elencato, come `git switch main`, conta per `when`. Il testo di un messaggio di commit fra virgolette
+non conta, e nemmeno il ramo da cui ne parte uno nuovo. Un comando avviato dentro il messaggio con `$( … )` conta.
 
 Scrivi ogni modifica nel registro `production-changes`: che cosa e perché, come si torna indietro, da quando a quando, chi l'ha chiesta e
 chi l'ha approvata. `emberdoor.mjs register show production-changes` elenca i campi, `register example` stampa una prima riga.

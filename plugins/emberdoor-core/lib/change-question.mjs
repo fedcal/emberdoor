@@ -10,7 +10,7 @@
  * production. `unless`: words that make it change nothing.
  *
  * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/change-question.test.mjs:
- *  1. Off or absent: exit 0, silence, no line in the record. An "enabled" that is no true or false is not off: see 5.
+ *  1. Off, absent, or with no "enabled": exit 0, silence, no line in the record. Another "enabled" that is no true or false is not off: see 5.
  *  2. A listed command, and no change that names the target, is agreed and is inside its time: `ask`, with what is missing. An
  *     agreed change that covers it: exit 0, silence, and one line in .emberdoor/audit/actions.jsonl with the changeId.
  *  3. An open emergency with a reason covers it as well, and the line holds the reason.
