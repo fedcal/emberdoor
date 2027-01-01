@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { goTo, launch } from './launch.mjs';
+import { endApp } from './start.mjs';
 
 const SAID = /did not close in the usual way/;
 
@@ -13,7 +14,8 @@ test('a run that was stopped is told once, and one that was closed is not', asyn
     assert.doesNotMatch(await first.page.locator('body').innerText(), SAID);
     // As a crash of the program does: no code of the app runs.
     const gone = once(first.app.process(), 'exit');
-    first.app.process().kill('SIGKILL');
+    // On Windows the process is a shell with the app under it (start.mjs): the shell alone would leave the app going.
+    endApp(first.app.process());
     await gone;
 
     last = await launch({ claude: false, again: first.home });
