@@ -77,20 +77,6 @@ function Wait-Text($Root, [string]$Like, [int]$Seconds) {
   return $false
 }
 
-# A button of a box of the system over the window, by what it says: the page has buttons of its own, outside it.
-function Find-DialogButton($Root, [string]$Match, [int]$Seconds) {
-  $window = New-Object System.Windows.Automation.PropertyCondition($script:Automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Window)
-  $button = New-Object System.Windows.Automation.PropertyCondition($script:Automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Button)
-  $until = (Get-Date).AddSeconds($Seconds)
-  do {
-    foreach ($box in $Root.FindAll([System.Windows.Automation.TreeScope]::Descendants, $window)) {
-      foreach ($one in $box.FindAll([System.Windows.Automation.TreeScope]::Descendants, $button)) { if ($one.Current.Name -match $Match) { return $one } }
-    }
-    Start-Sleep -Milliseconds 500
-  } while ((Get-Date) -lt $until)
-  return $null
-}
-
 # The first field of a form whose text is $Now gets $Then.
 function Set-FieldHolding($Root, [string]$Now, [string]$Then) {
   $edit = New-Object System.Windows.Automation.PropertyCondition($script:Automation::ControlTypeProperty, [System.Windows.Automation.ControlType]::Edit)

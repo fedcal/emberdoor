@@ -121,8 +121,12 @@ try {
     $write = Find-Element $Window 'write-form' 10
     if ($write -and $write.Current.IsEnabled) {
       Invoke-Element $write
-      $yes = Find-DialogButton $Window '^(Write|Create)$' 15
-      if ($yes) { Invoke-Element $yes; Start-Sleep -Seconds 8 }
+      # The box of the system has the cursor on Cancel: one step to the side is the yes. A picture says what it showed.
+      Start-Sleep -Seconds 4
+      Save-Screen (Join-Path $Out 'claude-4-box.png')
+      [System.Windows.Forms.SendKeys]::SendWait('{TAB}')
+      [System.Windows.Forms.SendKeys]::SendWait('{ENTER}')
+      Start-Sleep -Seconds 8
     }
     Get-Texts $Window | Set-Content (Join-Path $Out 'config-texts.txt') -Encoding UTF8
     Save-Screen (Join-Path $Out 'claude-4-config.png')
