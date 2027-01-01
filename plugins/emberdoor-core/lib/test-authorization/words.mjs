@@ -10,12 +10,12 @@
  */
 
 /** What looks like a web address, an address of version 4, one of version 6, and a full name in any alphabet. */
-const SYSTEMS = [/:\/\//, /\d+\.\d+\.\d+/, /[0-9a-f]*::|([0-9a-f]+:){3}/i, /^[\p{L}\p{N}_*-]+(\.[\p{L}\p{N}_*-]+)*\.(\p{L}{2,}|xn--[a-z0-9-]+|\*)([:/]|$)/iu];
+const SYSTEMS = [/:\/\//, /(?<!\d)\d+\.\d+\.\d+/, /::|(?<![0-9a-f])([0-9a-f]+:){3}/i, /^[\p{L}\p{N}_*-]+(\.[\p{L}\p{N}_*-]+)*\.(\p{L}{2,}|xn--[a-z0-9-]+|\*)([:/]|$)/iu];
 
 /** Parts and patterns of a system. None of them can be compared, so each is a doubt. */
 const HINTS = [
   /\S@\S/, // an account on a machine, or a mail address
-  /[\p{L}\p{N}.-]\*|\*[\p{L}\p{N}.-]/u, /[?\][%#]\S*\.\p{L}{2,}/u, // a pattern of names
+  /[\p{L}\p{N}.-]\*|\*[\p{L}\p{N}.-]/u, /(?:^|\s)[^\s?\][%#]*[?\][%#]\S*\.\p{L}{2,}/u, // a pattern of names
   /\d\.[x#?]/i, /(^|[\s(,])\.\d/, /\d\s+\.\s*\d|\d\.\s+\d/, /\b(1\d\d|2[0-5]\d)\.\d{1,3}\b/, // a part of an address, or one with spaces
   /\b\d{1,3}\/([89]|[12]\d|3[0-2])\b/, /\b0x[0-9a-f]+/i, /\b\d{8,10}\b/, /\b[0-9a-f]{3,4}:[0-9a-f]{3,4}\b/i, // a short block, one number, the head of version 6
   /[[(]\s*(\.|dot)\s*[\])]|\p{L}\s+dot\s+\p{L}|hxxp/iu, // written so that nobody clicks on it
@@ -32,7 +32,7 @@ const PLAIN = new Set([
 const tidy = (sentence) => String(sentence).normalize('NFKC').replace(/\p{Cf}/gu, '').replaceAll('\u3002', '.').replaceAll('\u2019', "'");
 
 export function systemsIn(sentence) {
-  return tidy(sentence).split(/[\s,;"'<>(){}|=`\u00ab\u00bb\u2018-\u201f]+/).map((w) => w.replace(/^(?!::)[^\p{L}\p{N}_*[]+|[^\p{L}\p{N}_*\]/]+$/gu, ''))
+  return tidy(sentence).split(/[\s,;"'<>(){}|=`\u00ab\u00bb\u2018-\u201f]+/).map((w) => w.replace(/^(?!::)[^\p{L}\p{N}_*[]+|(?<![^\p{L}\p{N}_*\]/])[^\p{L}\p{N}_*\]/]+$/gu, ''))
     .filter((w) => SYSTEMS.some((like) => like.test(w)));
 }
 

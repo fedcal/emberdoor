@@ -35,6 +35,8 @@ function once(fn) {
 }
 
 function firewall(exported) {
+  // lib/first-boot.mjs works it out from the steps of a file: there is no output of ufw to read yet.
+  if (exported.firewall) return exported.firewall();
   const lines = exported.lines('ufw-status.txt');
   if (lines === null) throw new NotMeasured('ufw is not installed, and this check reads no other firewall');
   const status = readStatus(lines);

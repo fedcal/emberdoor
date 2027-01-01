@@ -1,6 +1,6 @@
 {
   "plugin": "emberdoor-security",
-  "updated": "2026-12-25",
+  "updated": "2026-12-31",
   "coverageRule": "A task is covered when a check or a skill exists for it and a listed test exercises it on a fixture (ROADMAP 2.2, strict reading: a hook alone does not cover a task). Uncovered tasks stay listed with a reason.",
   "tasks": [
     {
@@ -61,24 +61,100 @@
       "tests": ["test/test-authorisation.test.mjs"]
     },
     {
-      "id": "write-the-rules-of-an-engagement",
+      "id": "stop-an-active-test-without-permission",
+      "title": "Refuse a testing program unless a written permission covers its kind, its target and this moment, and write down each run",
+      "driver": "R",
+      "source": "ROADMAP.md, M34",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/test-authorization-status.mjs" },
+        { "type": "skill", "path": "skills/authorise-security-test/SKILL.md" }
+      ],
+      "tests": ["test/department.test.mjs", "test/test-authorisation.test.mjs"]
+    },
+    {
+      "id": "write-the-rules-of-a-test",
       "title": "Draft complete rules of engagement and report findings with the command, time and target of each",
       "driver": "R",
       "source": "ROADMAP.md, M35",
-      "covered": false,
-      "reason": "Not built. The check of a written permission exists; the drafting and reporting skills and the signed record of M34 do not.",
-      "assets": [],
-      "tests": []
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/test-rules.mjs" },
+        { "type": "skill", "path": "skills/write-test-rules/SKILL.md" }
+      ],
+      "tests": ["test/test-rules.test.mjs"]
+    },
+    {
+      "id": "guide-a-phase-of-an-authorised-test",
+      "title": "Say what to settle, cover, record and stop for in each of the five phases of a test, only under a permission that covers it now",
+      "driver": "R",
+      "source": "ROADMAP.md, M36",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/test-phase.mjs" },
+        { "type": "skill", "path": "skills/run-test-phase/SKILL.md" }
+      ],
+      "tests": ["test/test-phase.test.mjs"]
+    },
+    {
+      "id": "order-the-security-programme",
+      "title": "Put the open security risks and serious findings of every department in one order, each with a decision and a person",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/security-programme.mjs" },
+        { "type": "skill", "path": "skills/plan-security-programme/SKILL.md" }
+      ],
+      "tests": ["test/programme.test.mjs"]
+    },
+    {
+      "id": "compare-a-saved-cloud-plan",
+      "title": "Compare a saved infrastructure plan or cloud export with the settings the owner forbids",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/cloud-posture.mjs" },
+        { "type": "skill", "path": "skills/check-cloud-and-cryptography/SKILL.md" }
+      ],
+      "tests": ["test/programme.test.mjs"]
+    },
+    {
+      "id": "list-the-cryptography-in-use",
+      "title": "List every place that names an algorithm, a key length or a protocol version, against the project's own list",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/crypto-inventory.mjs" },
+        { "type": "skill", "path": "skills/check-cloud-and-cryptography/SKILL.md" }
+      ],
+      "tests": ["test/programme.test.mjs"]
+    },
+    {
+      "id": "rehearse-being-attacked",
+      "title": "Record a hunt, a tabletop exercise and what detection saw of an authorised test, and find what is missing",
+      "driver": "H",
+      "source": "ROADMAP.md, M116",
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-exercises.mjs" },
+        { "type": "skill", "path": "skills/rehearse-an-attack/SKILL.md" }
+      ],
+      "tests": ["test/exercises.test.mjs", "test/department.test.mjs"]
     },
     {
       "id": "lint-detection-rules",
       "title": "Lint Sigma rules and their ATT&CK tags against a pinned snapshot",
       "driver": "H",
       "source": "ROADMAP.md, M38",
-      "covered": false,
-      "reason": "Not built. The licences of the rules and of the ATT&CK data must be read before anything is pinned.",
-      "assets": [],
-      "tests": []
+      "covered": true,
+      "assets": [
+        { "type": "check", "path": "scripts/check-detection-rules.mjs" },
+        { "type": "skill", "path": "skills/check-detection-rules/SKILL.md" }
+      ],
+      "tests": ["test/detection-rules.test.mjs"]
     }
   ]
 }

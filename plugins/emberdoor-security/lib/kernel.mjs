@@ -23,8 +23,12 @@ const MODULES = {
   'registers.mjs': ['checkRegister', 'loadDescriptions', 'readRows', 'rowsFile', 'today'],
   'register-values.mjs': ['instant', 'normal', 'show'],
   'reserved-acts.mjs': ['noticesFor'],
-  'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'createCalendar', 'parseCidr', 'parseCsv', 'parseHolidays'],
+  'parse/index.mjs': ['cidrContains', 'cidrOverlaps', 'createCalendar', 'parseCidr', 'parseCsv', 'parseHolidays', 'parseYaml'],
   'emberdoor.mjs': ['config'],
+  'safe-write.mjs': ['safeAppend', 'safeMkdir'],
+  'state-folders.mjs': ['stateBase'],
+  // The gate of active tests lives in the kernel, with the two registers of permissions it reads.
+  'test-authorization.mjs': ['auditFile', 'covers', 'gateStatus', 'judgePlannedTest', 'parseExclusion', 'parseTarget', 'gateRegisters', 'shownByHand'],
 };
 
 /** The lib folders to try, in order. A PATH entry that is not absolute is skipped: it depends on where we stand. */
@@ -35,11 +39,11 @@ export function kernelPlaces({ env = process.env, pluginRoot = PLUGIN_ROOT } = {
   return [path.join(pluginRoot, '..', KERNEL, 'lib'), ...onPath];
 }
 
-export async function loadKernel(opts = {}) {
+export async function loadKernel({ modules = MODULES, ...opts } = {}) {
   const lib = kernelPlaces(opts).find((dir) => fs.existsSync(path.join(dir, 'registers.mjs')));
   if (!lib) return { error: `the plugin ${KERNEL} was not found: install and enable it, then try again` };
   const out = {};
-  for (const [file, names] of Object.entries(MODULES)) {
+  for (const [file, names] of Object.entries(modules)) {
     let mod;
     try { mod = await import(pathToFileURL(path.join(lib, file)).href); } catch (e) {
       return { error: `${KERNEL} cannot be used (${file}: ${e.message}): update it` };
@@ -53,7 +57,7 @@ export async function loadKernel(opts = {}) {
 
 /** The descriptions this plugin ships, whether or not the runtime lists the plugin as enabled. */
 function ownDescriptions(kernel, root) {
-  const registers = new Map();
+  const registers = kernel.gateRegisters();
   const dir = path.join(PLUGIN_ROOT, 'registers');
   for (const name of fs.readdirSync(dir).filter((f) => f.endsWith('.json'))) {
     const file = path.join(dir, name);

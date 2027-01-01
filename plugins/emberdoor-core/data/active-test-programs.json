@@ -1,0 +1,1294 @@
+{
+  "_comment": "Programs whose only common use is an active security test, by category. The gate of active tests matches them where a shell looks for a command, never in a text, a file name or an argument of another program. The six categories are the activities of the register test-authorisations. They follow the way Kali Linux groups its packages (source below); which program stands where is our own choice, and no package list was copied. General programs that also test (curl, ssh, nc, openssl) are not here: that is a limit of the gate. For each program, `reads` says where its targets stand: words = every word that is not an option, first = the first such word, option = only the options in `to`, none = it works on files and touches no system, never = its targets cannot be read from the command, so the gate always refuses it. `takes` lists options followed by a value that is no target, `alone` options with no value, `to` options followed by a target, `from` options that take targets from a file or at random, which cannot be read here, `glued` options whose value may stand in the same word (-p22). An option in no list is refused, because it may name another system: add it here only after reading in the documentation of the program that it names none. `dashes: either` is for programs that read one and two dashes alike. `scripts` names the option that loads scripts and the only ones let through. The options were read on the same day in the published manual, help text or source of each program. `ordinary` lists the names that are also ordinary words: as ./name, as a package of npx or as a service of compose they are read as a program of the project itself. `secret` lists the options of `takes` whose value may be a password, a cookie or a key: the record of a run shows *** in its place. `another` is for a second program with the same name (Ory Hydra, a login server): when the first word is one of its own commands and no option of `unless` is there, it is not the listed one.",
+  "source": {
+    "title": "Kali Linux, metapackages",
+    "url": "https://www.kali.org/docs/general-use/metapackages/",
+    "checkedOn": "2026-12-31"
+  },
+  "ordinary": [
+    "responder",
+    "empire",
+    "chisel",
+    "bully",
+    "fierce",
+    "kismet",
+    "reaver",
+    "john"
+  ],
+  "categories": {
+    "network-scanning": {
+      "like": "kali-tools-information-gathering",
+      "programs": [
+        {
+          "names": [
+            "nmap"
+          ],
+          "reads": "words",
+          "dashes": "either",
+          "takes": [
+            "-p",
+            "--exclude-ports",
+            "--top-ports",
+            "--port-ratio",
+            "-oN",
+            "-oX",
+            "-oG",
+            "-oA",
+            "-oS",
+            "--min-rate",
+            "--max-rate",
+            "--min-hostgroup",
+            "--max-hostgroup",
+            "--min-parallelism",
+            "--max-parallelism",
+            "--min-rtt-timeout",
+            "--max-rtt-timeout",
+            "--initial-rtt-timeout",
+            "--host-timeout",
+            "--script-timeout",
+            "--max-retries",
+            "--scan-delay",
+            "--max-scan-delay",
+            "-T",
+            "-e",
+            "--exclude",
+            "--version-intensity"
+          ],
+          "glued": [
+            "-p",
+            "-T",
+            "-PS",
+            "-PA",
+            "-PU",
+            "-PY",
+            "-PO"
+          ],
+          "from": [
+            "-iL",
+            "-iR",
+            "--excludefile",
+            "--resume"
+          ],
+          "alone": [
+            "-sL",
+            "-sn",
+            "-Pn",
+            "-PS",
+            "-PA",
+            "-PU",
+            "-PY",
+            "-PO",
+            "-PE",
+            "-PP",
+            "-PM",
+            "-n",
+            "-R",
+            "--system-dns",
+            "--traceroute",
+            "-sS",
+            "-sT",
+            "-sA",
+            "-sW",
+            "-sM",
+            "-sU",
+            "-sN",
+            "-sF",
+            "-sX",
+            "-sY",
+            "-sZ",
+            "-sO",
+            "-sV",
+            "-sC",
+            "-sSV",
+            "-sTV",
+            "-sCV",
+            "-sVC",
+            "-sSC",
+            "-sSCV",
+            "-sTCV",
+            "-sSU",
+            "-F",
+            "-r",
+            "--version-light",
+            "--version-all",
+            "--version-trace",
+            "--script-trace",
+            "-O",
+            "--osscan-limit",
+            "--osscan-guess",
+            "-v",
+            "-vv",
+            "-vvv",
+            "-d",
+            "-dd",
+            "--reason",
+            "--open",
+            "--packet-trace",
+            "--append-output",
+            "--noninteractive",
+            "--no-stylesheet",
+            "--webxml",
+            "-6",
+            "-A",
+            "--send-eth",
+            "--send-ip",
+            "--privileged",
+            "--unprivileged"
+          ],
+          "scripts": {
+            "option": "--script",
+            "harmless": [
+              "default",
+              "ssl-cert",
+              "ssl-enum-ciphers",
+              "http-title",
+              "http-headers",
+              "http-server-header",
+              "ssh-hostkey",
+              "ssh2-enum-algos",
+              "banner"
+            ]
+          }
+        },
+        {
+          "names": [
+            "masscan"
+          ],
+          "reads": "words",
+          "dashes": "either",
+          "to": [
+            "--range",
+            "--ranges"
+          ],
+          "takes": [
+            "-p",
+            "--ports",
+            "--port",
+            "--rate",
+            "--max-rate",
+            "-e",
+            "--adapter",
+            "-oX",
+            "-oJ",
+            "-oL",
+            "-oG",
+            "-oB",
+            "--wait",
+            "--exclude",
+            "--retries",
+            "--shard",
+            "--seed"
+          ],
+          "glued": [
+            "-p"
+          ],
+          "from": [
+            "-iL",
+            "--includefile",
+            "--excludefile",
+            "-c",
+            "--conf",
+            "--resume",
+            "--readscan"
+          ],
+          "alone": [
+            "--banners",
+            "--open",
+            "--open-only",
+            "--ping",
+            "-v",
+            "-vv"
+          ]
+        },
+        {
+          "names": [
+            "rustscan"
+          ],
+          "reads": "option",
+          "to": [
+            "-a",
+            "--addresses"
+          ],
+          "takes": [
+            "-p",
+            "--ports",
+            "-r",
+            "--range",
+            "-b",
+            "--batch-size",
+            "-t",
+            "--timeout",
+            "-u",
+            "--ulimit",
+            "--tries",
+            "--scan-order",
+            "--output-json",
+            "--output-csv",
+            "--output-xml"
+          ],
+          "alone": [
+            "-n",
+            "--no-config",
+            "--no-banner",
+            "-g",
+            "--greppable",
+            "--accessible",
+            "--overwrite"
+          ]
+        },
+        {
+          "names": [
+            "naabu"
+          ],
+          "reads": "option",
+          "dashes": "either",
+          "to": [
+            "-host"
+          ],
+          "from": [
+            "-list",
+            "-l",
+            "-config",
+            "-resume"
+          ],
+          "takes": [
+            "-p",
+            "-port",
+            "-tp",
+            "-top-ports",
+            "-ep",
+            "-exclude-ports",
+            "-eh",
+            "-exclude-hosts",
+            "-pts",
+            "-port-threshold",
+            "-rate",
+            "-c",
+            "-o",
+            "-output",
+            "-s",
+            "-scan-type",
+            "-retries",
+            "-timeout",
+            "-iv",
+            "-ip-version",
+            "-mrt",
+            "-max-runtime",
+            "-T",
+            "-timing"
+          ],
+          "alone": [
+            "-ec",
+            "-exclude-cdn",
+            "-cdn",
+            "-display-cdn",
+            "-j",
+            "-json",
+            "-csv",
+            "-silent",
+            "-verify",
+            "-v",
+            "-verbose",
+            "-nc",
+            "-no-color",
+            "-debug",
+            "-stats",
+            "-sD",
+            "-service-discovery",
+            "-sV",
+            "-service-version",
+            "-sn",
+            "-host-discovery",
+            "-Pn",
+            "-skip-host-discovery",
+            "-duc",
+            "-disable-update-check",
+            "-no-stdin",
+            "-port-state"
+          ]
+        },
+        {
+          "names": [
+            "zenmap",
+            "unicornscan",
+            "hping3",
+            "fping",
+            "arp-scan",
+            "netdiscover",
+            "zmap",
+            "onesixtyone",
+            "snmpwalk",
+            "enum4linux",
+            "enum4linux-ng",
+            "nbtscan",
+            "dnsenum",
+            "dnsrecon",
+            "fierce",
+            "amass"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "web-scanning": {
+      "like": "kali-tools-web",
+      "programs": [
+        {
+          "names": [
+            "nikto"
+          ],
+          "reads": "option",
+          "dashes": "either",
+          "to": [
+            "-h",
+            "-host",
+            "-url"
+          ],
+          "from": [
+            "-config"
+          ],
+          "takes": [
+            "-p",
+            "-port",
+            "-o",
+            "-output",
+            "-Format",
+            "-Tuning",
+            "-timeout",
+            "-C",
+            "-Cgidirs",
+            "-Plugins",
+            "-useragent",
+            "-maxtime",
+            "-Display",
+            "-evasion",
+            "-ask",
+            "-Pause",
+            "-root",
+            "-Save",
+            "-Add-header",
+            "-id",
+            "-key",
+            "-RSAcert",
+            "-404code",
+            "-404string",
+            "-Platform"
+          ],
+          "alone": [
+            "-ssl",
+            "-nossl",
+            "-nolookup",
+            "-nointeractive",
+            "-nocheck",
+            "-nocookies",
+            "-noslash",
+            "-nosslkeepalive",
+            "-ipv4",
+            "-ipv6",
+            "-check6"
+          ],
+          "secret": [
+            "-id",
+            "-key",
+            "-Add-header"
+          ]
+        },
+        {
+          "names": [
+            "gobuster"
+          ],
+          "reads": "option",
+          "to": [
+            "-u",
+            "--url"
+          ],
+          "skip": [
+            "dir"
+          ],
+          "takes": [
+            "-w",
+            "--wordlist",
+            "-t",
+            "--threads",
+            "-o",
+            "--output",
+            "-x",
+            "--extensions",
+            "-s",
+            "--status-codes",
+            "-b",
+            "--status-codes-blacklist",
+            "-a",
+            "--useragent",
+            "-c",
+            "--cookies",
+            "-H",
+            "--headers",
+            "-U",
+            "--username",
+            "-P",
+            "--password",
+            "-m",
+            "--method",
+            "--timeout",
+            "--delay",
+            "--exclude-length"
+          ],
+          "alone": [
+            "-q",
+            "--quiet",
+            "-k",
+            "--no-tls-validation",
+            "-e",
+            "--expanded",
+            "-n",
+            "--no-status",
+            "-f",
+            "--add-slash",
+            "--no-progress",
+            "--no-error",
+            "--no-color",
+            "--random-agent",
+            "--force"
+          ],
+          "secret": [
+            "-c",
+            "--cookies",
+            "-H",
+            "--headers",
+            "-P",
+            "--password"
+          ]
+        },
+        {
+          "names": [
+            "ffuf"
+          ],
+          "reads": "option",
+          "dashes": "either",
+          "to": [
+            "-u"
+          ],
+          "from": [
+            "-request",
+            "-config"
+          ],
+          "takes": [
+            "-w",
+            "-t",
+            "-o",
+            "-of",
+            "-od",
+            "-mc",
+            "-ml",
+            "-mr",
+            "-ms",
+            "-mt",
+            "-mw",
+            "-mmode",
+            "-fc",
+            "-fl",
+            "-fr",
+            "-fs",
+            "-ft",
+            "-fw",
+            "-fmode",
+            "-rate",
+            "-p",
+            "-H",
+            "-X",
+            "-b",
+            "-d",
+            "-e",
+            "-timeout",
+            "-maxtime",
+            "-maxtime-job",
+            "-recursion-depth",
+            "-recursion-strategy",
+            "-mode",
+            "-enc",
+            "-acc",
+            "-ack",
+            "-acs",
+            "-debug-log"
+          ],
+          "alone": [
+            "-ac",
+            "-ach",
+            "-c",
+            "-v",
+            "-s",
+            "-sa",
+            "-se",
+            "-sf",
+            "-ic",
+            "-json",
+            "-recursion",
+            "-ignore-body",
+            "-raw",
+            "-http2",
+            "-noninteractive",
+            "-or",
+            "-D"
+          ],
+          "secret": [
+            "-b",
+            "-H",
+            "-d"
+          ]
+        },
+        {
+          "names": [
+            "feroxbuster"
+          ],
+          "reads": "option",
+          "to": [
+            "-u",
+            "--url"
+          ],
+          "from": [
+            "--request-file",
+            "--resume-from",
+            "--stdin"
+          ],
+          "takes": [
+            "-w",
+            "--wordlist",
+            "-t",
+            "--threads",
+            "-o",
+            "--output",
+            "-x",
+            "--extensions",
+            "-s",
+            "--status-codes",
+            "-C",
+            "--filter-status",
+            "-S",
+            "--filter-size",
+            "-W",
+            "--filter-words",
+            "-N",
+            "--filter-lines",
+            "-X",
+            "--filter-regex",
+            "-d",
+            "--depth",
+            "-L",
+            "--scan-limit",
+            "-T",
+            "--timeout",
+            "-a",
+            "--user-agent",
+            "-H",
+            "--headers",
+            "-b",
+            "--cookies",
+            "-m",
+            "--methods",
+            "--data",
+            "--dont-scan",
+            "--rate-limit",
+            "--time-limit",
+            "--response-size-limit",
+            "--debug-log",
+            "--limit-bars"
+          ],
+          "alone": [
+            "-n",
+            "--no-recursion",
+            "-k",
+            "--insecure",
+            "-q",
+            "--quiet",
+            "--silent",
+            "-v",
+            "-vv",
+            "--json",
+            "-A",
+            "--random-agent",
+            "-f",
+            "--add-slash",
+            "--dont-extract-links",
+            "--auto-tune",
+            "--auto-bail",
+            "--no-state",
+            "-D",
+            "--dont-filter",
+            "-E",
+            "--collect-extensions",
+            "-B",
+            "--collect-backups",
+            "-g",
+            "--collect-words",
+            "--force-recursion",
+            "--unique"
+          ],
+          "secret": [
+            "-H",
+            "--headers",
+            "-b",
+            "--cookies",
+            "--data"
+          ]
+        },
+        {
+          "names": [
+            "wpscan"
+          ],
+          "reads": "option",
+          "to": [
+            "--url"
+          ],
+          "takes": [
+            "-e",
+            "--enumerate",
+            "-o",
+            "--output",
+            "-f",
+            "--format",
+            "-t",
+            "--max-threads",
+            "--throttle",
+            "--detection-mode",
+            "--plugins-detection",
+            "--plugins-version-detection",
+            "--user-agent",
+            "--ua",
+            "--headers",
+            "--api-token",
+            "--request-timeout",
+            "--connect-timeout",
+            "--cache-ttl",
+            "--cache-dir",
+            "--cookie-jar",
+            "--exclude-content-based"
+          ],
+          "alone": [
+            "-v",
+            "--verbose",
+            "--force",
+            "--no-update",
+            "--update",
+            "--no-banner",
+            "--banner",
+            "--random-user-agent",
+            "--rua",
+            "--clear-cache",
+            "--disable-tls-checks",
+            "--stealthy"
+          ],
+          "secret": [
+            "--api-token",
+            "--headers"
+          ]
+        },
+        {
+          "names": [
+            "whatweb"
+          ],
+          "reads": "words",
+          "takes": [
+            "-a",
+            "--aggression",
+            "-t",
+            "--max-threads",
+            "-p",
+            "--plugins",
+            "-g",
+            "--grep",
+            "-U",
+            "--user-agent",
+            "-H",
+            "--header",
+            "-c",
+            "--cookie",
+            "--colour",
+            "--color",
+            "--log-object",
+            "--log-brief",
+            "--log-xml",
+            "--log-json",
+            "--log-json-verbose",
+            "--log-verbose",
+            "--log-errors",
+            "--open-timeout",
+            "--read-timeout",
+            "--wait",
+            "--max-redirects",
+            "--cookie-jar"
+          ],
+          "glued": [
+            "-a"
+          ],
+          "alone": [
+            "-v",
+            "--verbose",
+            "-q",
+            "--quiet",
+            "--no-errors",
+            "--no-cookies",
+            "--debug"
+          ],
+          "from": [
+            "-i",
+            "--input-file"
+          ],
+          "secret": [
+            "-H",
+            "--header",
+            "-c",
+            "--cookie"
+          ]
+        },
+        {
+          "names": [
+            "wafw00f"
+          ],
+          "reads": "words",
+          "takes": [
+            "-o",
+            "--output",
+            "-f",
+            "--format",
+            "-t",
+            "--test",
+            "-T",
+            "--timeout",
+            "-H",
+            "--headers"
+          ],
+          "alone": [
+            "-a",
+            "--findall",
+            "-v",
+            "--verbose",
+            "-r",
+            "--noredirect",
+            "--no-colors"
+          ],
+          "from": [
+            "-i",
+            "--input-file"
+          ]
+        },
+        {
+          "names": [
+            "dirb",
+            "dirbuster",
+            "wfuzz",
+            "zaproxy",
+            "zap.sh",
+            "zap-baseline",
+            "zap-full-scan",
+            "burpsuite",
+            "arachni",
+            "skipfish",
+            "joomscan",
+            "davtest",
+            "zap-baseline.py",
+            "zap-full-scan.py",
+            "zap-api-scan.py"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "credential-testing": {
+      "like": "kali-tools-passwords",
+      "programs": [
+        {
+          "names": [
+            "hydra"
+          ],
+          "reads": "first",
+          "takes": [
+            "-l",
+            "-L",
+            "-p",
+            "-P",
+            "-C",
+            "-e",
+            "-t",
+            "-T",
+            "-w",
+            "-W",
+            "-c",
+            "-s",
+            "-o",
+            "-b",
+            "-x"
+          ],
+          "glued": [
+            "-l",
+            "-L",
+            "-p",
+            "-P",
+            "-C",
+            "-e",
+            "-t",
+            "-T",
+            "-w",
+            "-W",
+            "-c",
+            "-s",
+            "-o",
+            "-b",
+            "-x"
+          ],
+          "alone": [
+            "-S",
+            "-O",
+            "-u",
+            "-f",
+            "-F",
+            "-4",
+            "-6",
+            "-I",
+            "-v",
+            "-V",
+            "-vV",
+            "-d",
+            "-y",
+            "-q",
+            "-K"
+          ],
+          "from": [
+            "-M",
+            "-R"
+          ],
+          "secret": [
+            "-p"
+          ],
+          "another": {
+            "first": [
+              "serve",
+              "create",
+              "get",
+              "list",
+              "update",
+              "delete",
+              "clients",
+              "keys",
+              "token",
+              "migrate",
+              "perform",
+              "introspect",
+              "revoke",
+              "janitor",
+              "import",
+              "version",
+              "help",
+              "completion"
+            ],
+            "unless": [
+              "-l",
+              "-L",
+              "-p",
+              "-P",
+              "-C",
+              "-x"
+            ]
+          }
+        },
+        {
+          "names": [
+            "john",
+            "hashcat",
+            "hashid",
+            "hash-identifier"
+          ],
+          "reads": "none"
+        },
+        {
+          "names": [
+            "medusa",
+            "ncrack",
+            "patator",
+            "crowbar",
+            "cewl",
+            "brutespray",
+            "kerbrute",
+            "thc-pptp-bruter"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "exploitation": {
+      "like": "kali-tools-exploitation",
+      "programs": [
+        {
+          "names": [
+            "sqlmap"
+          ],
+          "reads": "option",
+          "to": [
+            "-u",
+            "--url"
+          ],
+          "from": [
+            "-m",
+            "-r",
+            "-l",
+            "-g",
+            "-c",
+            "-d",
+            "--openapi"
+          ],
+          "takes": [
+            "-p",
+            "--data",
+            "--cookie",
+            "--param-del",
+            "--cookie-del",
+            "--level",
+            "--risk",
+            "--dbms",
+            "--os",
+            "--technique",
+            "--tamper",
+            "--prefix",
+            "--suffix",
+            "--string",
+            "--not-string",
+            "--regexp",
+            "--code",
+            "--time-sec",
+            "--union-cols",
+            "--union-char",
+            "--union-from",
+            "--threads",
+            "--delay",
+            "--timeout",
+            "--retries",
+            "--output-dir",
+            "-H",
+            "--header",
+            "--headers",
+            "-A",
+            "--user-agent",
+            "--referer",
+            "--host",
+            "-X",
+            "--method",
+            "--auth-type",
+            "--auth-cred",
+            "--ignore-code",
+            "--skip",
+            "--param-exclude",
+            "--param-filter",
+            "--randomize",
+            "--csrf-token",
+            "-D",
+            "-T",
+            "-C",
+            "-U",
+            "--exclude",
+            "--where",
+            "--start",
+            "--stop",
+            "--first",
+            "--last",
+            "-v",
+            "-s",
+            "-t",
+            "--charset",
+            "--csv-del",
+            "--dump-format",
+            "--encoding",
+            "--har",
+            "--report-json",
+            "--crawl",
+            "--crawl-exclude",
+            "--test-filter",
+            "--test-skip",
+            "--time-limit",
+            "--table-prefix",
+            "--base64",
+            "--binary-fields"
+          ],
+          "alone": [
+            "--batch",
+            "-o",
+            "-f",
+            "--fingerprint",
+            "-b",
+            "--banner",
+            "--current-user",
+            "--current-db",
+            "--hostname",
+            "--is-dba",
+            "--users",
+            "--passwords",
+            "--privileges",
+            "--roles",
+            "--dbs",
+            "--tables",
+            "--columns",
+            "--schema",
+            "--count",
+            "--dump",
+            "--comments",
+            "--statements",
+            "--random-agent",
+            "--mobile",
+            "--ignore-proxy",
+            "--ignore-redirects",
+            "--ignore-timeouts",
+            "--drop-set-cookie",
+            "--force-ssl",
+            "--skip-urlencode",
+            "--skip-static",
+            "--skip-waf",
+            "--skip-heuristics",
+            "--smart",
+            "--text-only",
+            "--titles",
+            "--lengths",
+            "--no-cast",
+            "--no-escape",
+            "--null-connection",
+            "--no-keep-alive",
+            "--flush-session",
+            "--fresh-queries",
+            "--forms",
+            "--hex",
+            "--parse-errors",
+            "--eta",
+            "--cleanup",
+            "--exclude-sysdbs",
+            "--abort-on-empty",
+            "--proof"
+          ],
+          "glued": [
+            "-v"
+          ],
+          "secret": [
+            "--cookie",
+            "--auth-cred",
+            "--data",
+            "-H",
+            "--header",
+            "--headers"
+          ]
+        },
+        {
+          "names": [
+            "msfconsole",
+            "msfvenom",
+            "msfdb",
+            "msfrpcd",
+            "armitage",
+            "commix",
+            "routersploit",
+            "rsf.py",
+            "beef-xss",
+            "setoolkit",
+            "xsser",
+            "crackmapexec",
+            "netexec",
+            "nxc"
+          ],
+          "reads": "never"
+        },
+        {
+          "names": [
+            "nuclei"
+          ],
+          "why": "Its documentation says that most community templates run by default and that -itags adds those that may stop a service, and it calls no tag, severity or folder harmless. So no selection counts as a mere look.",
+          "readAt": {
+            "urls": [
+              "https://docs.projectdiscovery.io/opensource/nuclei/running",
+              "https://docs.projectdiscovery.io/opensource/nuclei/faq",
+              "https://docs.projectdiscovery.io/templates/structure"
+            ],
+            "checkedOn": "2026-12-31"
+          },
+          "reads": "option",
+          "itself": [
+            "-update-templates",
+            "--update-templates",
+            "-ut",
+            "-update",
+            "--update",
+            "-up"
+          ],
+          "dashes": "either",
+          "to": [
+            "-u",
+            "-target"
+          ],
+          "from": [
+            "-l",
+            "-list",
+            "-resume",
+            "-config",
+            "-tp",
+            "-profile"
+          ],
+          "takes": [
+            "-t",
+            "-templates",
+            "-s",
+            "-severity",
+            "-es",
+            "-exclude-severity",
+            "-tags",
+            "-etags",
+            "-exclude-tags",
+            "-itags",
+            "-include-tags",
+            "-id",
+            "-template-id",
+            "-eid",
+            "-exclude-id",
+            "-it",
+            "-include-templates",
+            "-et",
+            "-exclude-templates",
+            "-em",
+            "-exclude-matchers",
+            "-a",
+            "-author",
+            "-pt",
+            "-type",
+            "-ept",
+            "-exclude-type",
+            "-tc",
+            "-template-condition",
+            "-eh",
+            "-exclude-hosts",
+            "-o",
+            "-output",
+            "-rl",
+            "-rate-limit",
+            "-c",
+            "-concurrency",
+            "-bs",
+            "-bulk-size",
+            "-timeout",
+            "-retries",
+            "-mhe",
+            "-max-host-error",
+            "-H",
+            "-header",
+            "-V",
+            "-var",
+            "-me",
+            "-markdown-export",
+            "-se",
+            "-sarif-export",
+            "-je",
+            "-json-export",
+            "-jle",
+            "-jsonl-export",
+            "-srd",
+            "-store-resp-dir"
+          ],
+          "alone": [
+            "-silent",
+            "-nc",
+            "-no-color",
+            "-j",
+            "-jsonl",
+            "-v",
+            "-verbose",
+            "-stats",
+            "-ni",
+            "-no-interactsh",
+            "-dr",
+            "-disable-redirects",
+            "-as",
+            "-automatic-scan",
+            "-nt",
+            "-new-templates",
+            "-or",
+            "-omit-raw",
+            "-ot",
+            "-omit-template",
+            "-nm",
+            "-no-meta",
+            "-ts",
+            "-timestamp",
+            "-ms",
+            "-matcher-status",
+            "-duc",
+            "-disable-update-check",
+            "-sresp",
+            "-store-resp",
+            "-dut",
+            "-disable-unsigned-templates",
+            "-no-stdin"
+          ],
+          "secret": [
+            "-H",
+            "-header",
+            "-V",
+            "-var"
+          ]
+        }
+      ]
+    },
+    "wireless-testing": {
+      "like": "kali-tools-wireless, kali-tools-802-11 and kali-tools-bluetooth",
+      "programs": [
+        {
+          "names": [
+            "aireplay-ng",
+            "airodump-ng",
+            "airbase-ng",
+            "aircrack-ng",
+            "airmon-ng",
+            "wifite",
+            "reaver",
+            "bully",
+            "mdk3",
+            "mdk4",
+            "kismet",
+            "hcxdumptool",
+            "fluxion",
+            "bettercap"
+          ],
+          "reads": "never"
+        }
+      ]
+    },
+    "post-exploitation": {
+      "like": "kali-tools-post-exploitation and kali-tools-sniffing-spoofing",
+      "programs": [
+        {
+          "names": [
+            "mimikatz",
+            "evil-winrm",
+            "bloodhound-python",
+            "sharphound",
+            "rubeus",
+            "powersploit",
+            "empire",
+            "starkiller",
+            "responder",
+            "linpeas",
+            "linpeas.sh",
+            "winpeas",
+            "winpeasx64",
+            "chisel",
+            "ligolo-ng",
+            "weevely",
+            "impacket-psexec",
+            "impacket-wmiexec",
+            "impacket-smbexec",
+            "impacket-secretsdump",
+            "impacket-ntlmrelayx",
+            "psexec.py",
+            "wmiexec.py",
+            "smbexec.py",
+            "secretsdump.py",
+            "ntlmrelayx.py"
+          ],
+          "reads": "never"
+        }
+      ]
+    }
+  }
+}

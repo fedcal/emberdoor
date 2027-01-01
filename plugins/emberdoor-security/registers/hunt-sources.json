@@ -1,0 +1,64 @@
+{
+  "format": "register.1",
+  "id": "hunt-sources",
+  "title": "Logs searched in a hunt",
+  "purpose": "Which saved files were searched, and which time does each cover?",
+  "boundary": "The times are those somebody wrote down. A gap inside a file does not show here.",
+  "requirements": [
+    "REQ-CONS-TECH-054"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "hunt": {
+      "type": "ref",
+      "about": "The hunt.",
+      "required": true,
+      "to": "hunts"
+    },
+    "log": {
+      "type": "text",
+      "about": "Which log: the same words for every file of the same log.",
+      "required": true
+    },
+    "file": {
+      "type": "evidence",
+      "about": "The saved file and its sha256.",
+      "required": true
+    },
+    "from": {
+      "type": "time",
+      "about": "The time of its first line.",
+      "required": true
+    },
+    "to": {
+      "type": "time",
+      "about": "The time of its last line.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "times-reversed",
+      "kind": "compare",
+      "field": "to",
+      "is": ">=",
+      "than": {
+        "field": "from"
+      },
+      "why": "The last line is older than the first."
+    }
+  ],
+  "example": [
+    {
+      "id": "src-1",
+      "hunt": "hunt-1",
+      "log": "sign-ins of the web server",
+      "file": {
+        "path": "evidence/auth.log",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "from": "2026-12-01T00:00:03Z",
+      "to": "2026-12-12T23:59:41Z"
+    }
+  ]
+}

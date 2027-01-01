@@ -1,7 +1,7 @@
 /**
  * Benign corpus per blocking gate (ROADMAP M100, REQ-ECCP-033): commands that look like the thing
  * a gate guards against and are ordinary work. `emberdoor gates corpus` runs every one through the
- * real hook in a throwaway project and prints, per gate, how many were blocked out of
+ * real hook of its gate in a throwaway project and prints, per gate, how many were blocked out of
  * how many: the false-block rate WITH its denominator. A gate default is not raised to `block`
  * without this figure (ROADMAP M100).
  *
@@ -30,9 +30,16 @@ import { compareVersions } from './runtime-version.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const CORPUS_FILE = path.join(HERE, '..', 'data', 'gate-benign-corpus.jsonl');
 const HOOKS = path.join(HERE, '..', 'hooks');
-const HOOK_NAMES = new Set(['guard-bash', 'guard-write', 'connector-gate', 'stop-verify']);
+const HOOK_NAMES = new Set(['guard-bash', 'guard-write', 'guard-test-authorization', 'connector-gate', 'stop-verify']);
 const GATE_ID = /^[a-z0-9][a-z0-9-]{0,63}(?::[a-z0-9][a-z0-9-]{0,63})?$/;
 const isObject = (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v);
+/** The question about production is off until a project lists its own commands: it is measured with this list, and with no agreed change. */
+const PRODUCTION = [
+  { command: 'kubectl apply', target: 'shop', when: ['shop-prod'], unless: ['--dry-run=client'] }, { command: 'terraform apply', target: 'network' }, { command: 'npm run deploy:prod', target: 'shop' },
+  { command: 'git push', target: 'shop', when: ['main'], unless: ['--dry-run'] }, { command: 'docker compose up', target: 'shop', when: ['prod', 'prod.example.com'] }, { command: 'rsync', target: 'shop', when: ['prod'] },
+];
+/** The gates held by another hook than guard-bash, and the settings their rows are measured with. */
+const ELSEWHERE = { 'production-change': { hook: 'guard-test-authorization', config: { service: { changeGate: { enabled: true, commands: PRODUCTION } } } } };
 
 /** Parse the corpus: `{ entries, rejected }`. An entry has an `id`, a `gate`, and a `command` or a `hook` with its `input`. */
 // A row that looks like a secret is stored cut by this mark, so that no detector matches the file.
@@ -73,7 +80,7 @@ function project(row) {
     return file;
   };
   fs.mkdirSync(path.join(root, '.git'));
-  put(path.join(STATE, 'config.json'), JSON.stringify({ hookTiming: false, ...row.config }));
+  put(path.join(STATE, 'config.json'), JSON.stringify({ hookTiming: false, ...ELSEWHERE[row.gate]?.config, ...row.config }));
   for (const [name, value] of Object.entries(row.files ?? {})) put(name, JSON.stringify(value));
   const transcript = row.transcript ? put(path.join('.git', 'transcript.jsonl'), row.transcript.map((l) => `${JSON.stringify(l)}\n`).join('')) : null;
   return { root, transcript };
@@ -102,7 +109,7 @@ function blocked(row) {
   try {
     const { EMBERDOOR_PROJECT_DIR: _p, CLAUDE_PROJECT_DIR: _c, ...clean } = process.env;
     const env = Object.fromEntries(Object.entries(row.env ?? {}).map(([k, v]) => [k, agentName(String(v))]));
-    const r = spawnSync(process.execPath, [path.join(HOOKS, `${row.hook ?? 'guard-bash'}.mjs`)], {
+    const r = spawnSync(process.execPath, [path.join(HOOKS, `${row.hook ?? ELSEWHERE[row.gate]?.hook ?? 'guard-bash'}.mjs`)], {
       input: JSON.stringify(payload(row, place)), encoding: 'utf8', cwd: place.root, env: { ...clean, ...env }, timeout: 20_000,
     });
     // 0 is a pass (perhaps with a decision on stdout) and 2 a block. Anything else (a module that
@@ -141,7 +148,7 @@ export function render(m) {
     'Emberdoor gate benign corpus: benign commands blocked / benign commands tried, per gate',
     ...m.rows.map((r) => `${r.gate}: ${r.blocked}/${r.total} blocked, false-block rate ${pct(r.blocked, r.total)}${ci(r.blocked, r.total)}`),
     `all gates: ${m.blockedTotal}/${m.total} blocked, false-block rate ${pct(m.blockedTotal, m.total)}${ci(m.blockedTotal, m.total)}`,
-    'Coverage: the gates that refuse a call. A gate that only asks (a protected path, a settings file, an outward connector, a file not read) has no row: a person answers it.',
+    'Coverage: the gates that refuse a call, and production-change, measured with an example list of commands. Another gate that only asks (a protected path, a settings file, an outward connector, a file not read) has no row: a person answers it.',
     'A gate default is not raised to block without this figure. A small denominator is a wide interval, not a guarantee.',
   ].join('\n');
 }

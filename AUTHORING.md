@@ -742,7 +742,7 @@ Every agent declares, verbatim, in its body:
 Schemas live in `plugins/emberdoor-core/schemas/*.schema.json` (JSON Schema 2020-12) and are
 versioned by filename: `finding.v1`, `adr.v1`, `plan.v1`, `requirement.v1`, `risk.v1`,
 `estimate.v1`, `compliance-check.v1`, `review.v1`, `handoff.v1`, `handoff.v2`, `fact.v1`, `tracker-item.v1`,
-`check-result.v1`, `pack.v2`, `pack.v3`, `pack.v4`, `pack.v6`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
+`check-result.v1`, `pack.v2`, `pack.v3`, `pack.v4`, `pack.v6`, `strike.v1`, `design.v1`, `plan.v2`, `debug.v1`, `review.v2`, `tenant.v1`, `environment.v1`, `signal.v1`, `change-impact.v1`, `test-authorization.v1`. `check-result.v1` is written by the kernel check runner (`lib/checks.mjs`), not
 by an agent. `pack.v2` is a pack file a plugin ships in `packs/`, read by the kernel loader (`lib/packs.mjs`).
 `pack.v6` is the same for a stack pack, which has no legal text: its rules are in
 `plugins/emberdoor-dev/packs/STACK-PACK.md`. It is experimental: it can change in place until it is
@@ -753,6 +753,8 @@ official text they were read against (`plugins/emberdoor-legal/packs/PACK-FORMAT
 `tenant.v1` and `environment.v1` describe a delivery file, `.emberdoor/delivery.json`, that a person writes and
 `emberdoor-delivery` reads; no agent emits them. A field they do not have goes in `extra`,
 which nothing reads, until a `v2` has it.
+`test-authorization.v1` is the written permission for an active security test. No agent emits it: the kernel makes it from a row of the
+register `test-authorisations`, and a row that does not satisfy it covers nothing.
 `signal.v1` is a question for the owner of another domain, never a ruling: at most 3 for one agent in one
 wave, written as a list under `<agent>.signals`; the orchestrator adds the `disposition` (`lib/signals.mjs`).
 `change-impact.v1` lists the files each department must change because of one deliberate change; `emberdoor impact

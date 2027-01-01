@@ -33,6 +33,7 @@ import { hasState } from './state-folders.mjs';
  *  - `handoffSummaryTokenBudget`: a larger budget is looser, withheld;
  *  - `indexTokenBudget`, `memoryRetrieval`, `tokenBudgets`: no gate reads them, applied;
  *  - `connectors.toolClasses`: `outward`/`irreversible` entries are added, `read`/`local` withheld;
+ *  - `testAuthorizationGate`: never changed by a profile;
  *  - every other key, at any depth (`growth`, `business`, `lateral`, `connectors.gate`, …): a
  *    boolean may be switched on, never off; nested objects are compared key by key; any other
  *    value that differs from the current one is withheld, because it cannot be ranked.
@@ -140,6 +141,9 @@ function mergeRanked(cur, next, where, ctx) {
     } else if (!where && key === 'handoffSummaryTokenBudget') {
       if (typeof value === 'number' && (typeof was !== 'number' || value <= was)) out[key] = value;
       else if (!same(was, value)) ctx.withheld.push(`${at} ${was} kept (a larger budget lets more through the subagent firewall)`);
+    } else if (!where && key === 'testAuthorizationGate') {
+      // Here `disabled: true` is the loose value, so the rule for booleans below would be the wrong way round (ADR 0004).
+      if (!same(was, value)) ctx.withheld.push(`${at} not changed (only a person turns the gate of active tests off, in config.json)`);
     } else if (!where && NEUTRAL.has(key)) {
       out[key] = value;
     } else if (where === 'connectors' && key === 'toolClasses') {

@@ -1,4 +1,4 @@
-# 0004. Never let overrides bypass the engagement gate; allow disabling only by one explicit, reasoned, recorded key
+# 0004. Never let overrides bypass the test-authorization gate; allow disabling only by one explicit, reasoned, recorded key
 
 <!-- adr.v1: number + title -->
 
@@ -8,6 +8,8 @@
 - **Decision class:** one-way door (once projects rely on the gate, loosening it silently is the failure this ADR exists to prevent)
 - **Supersedes:** —
 - **Superseded by:** —
+- **Renamed:** 2026-12-31, maintainer (Q151): the signed authorization is `test-authorization`; "engagement" names only the firm's work record (D94). Names in this file follow; the decision and its number do not change. The file keeps its published address
+- **Clarified:** 2026-12-31, review of M34: "does not block" has one exception. While the gate is disabled, a run whose audit row cannot be written (no space, no right to write, a link or a folder in the place of the file) is refused, because D2 wants no such run without a row. The message says that the record could not be written
 - **Review by:** M34 (`0.4.1`), when the gate and its D1 tests land
 
 ## Context
@@ -15,16 +17,16 @@
 <!-- adr.v1: context -->
 
 Emberdoor plans offensive tooling in `emberdoor-security` (Phase 3). `ROADMAP.md` §4.6 specifies an
-engagement gate, `hooks/guard-engagement.mjs` in `emberdoor-core`, that will deny any command in an
+test-authorization gate, `hooks/guard-test-authorization.mjs` in `emberdoor-core`, that will deny any command in an
 offensive category (6 categories: network scanning, web scanning, credential attack, exploitation
 framework, wireless or packet injection, post-exploitation) unless a valid, signed, in-window,
-in-scope `engagement.v1` record exists. Neither the hook nor the contract exists in the tree yet;
+in-scope `test-authorization.v1` record exists. Neither the hook nor the contract exists in the tree yet;
 both arrive in M34.
 
 The existing guard hooks can be loosened today. `guard-bash` and `guard-write` consult
 `.emberdoor/overrides.json` through `activeOverride` (`plugins/emberdoor-core/hooks/guard-bash.mjs:180`,
 `plugins/emberdoor-core/hooks/guard-write.mjs:70`), and `enforcement: off` switches gates off (memory
-fact-0009). If the engagement gate inherited those paths, a developer opt-out would stand in for a
+fact-0009). If the test-authorization gate inherited those paths, a developer opt-out would stand in for a
 client's authorization. `ROADMAP.md` §4.6 records, from research-02, that a Rules of Engagement is
 the client's legal authorization and that acting outside one is access "without right" (C05, rated
 `high` there; legal sufficiency is for a lawyer, not this ADR). Open question Q1 asked whether a
@@ -48,7 +50,7 @@ by the maintainer.
 
 | # | Driver (source → stimulus → response measure) | 25010 characteristic | Weight |
 |---|---|---|---|
-| D1 | A session runs an offensive-category command with no valid engagement record while the gate is on → it is denied whatever `overrides.json` or `enforcement` say → categories that any override or enforcement level can open: 0 of 6 | Safety | 40 |
+| D1 | A session runs an offensive-category command with no valid authorization record while the gate is on → it is denied whatever `overrides.json` or `enforcement` say → categories that any override or enforcement level can open: 0 of 6 | Safety | 40 |
 | D2 | A project runs with the gate disabled → every offensive-category command stays traceable → such commands that leave no row in `.emberdoor/audit/actions.jsonl`: 0 | Security | 25 |
 | D3 | A session starts or `emberdoor doctor` runs while the gate is disabled → the state is visible → sessions or doctor runs that do not report it: 0 | Interaction capability | 20 |
 | D4 | A maintainer works in an isolated lab with no client → the gate can be turned off deliberately → configuration keys that can disable it: exactly 1, and only with a non-empty reason | Flexibility | 15 |
@@ -60,7 +62,7 @@ by the maintainer.
 
 ### Option A — Treat it like every other gate (extend what exists)
 
-The engagement gate honours `.emberdoor/overrides.json` entries and `enforcement: warn` / `off`, exactly
+The test-authorization gate honours `.emberdoor/overrides.json` entries and `enforcement: warn` / `off`, exactly
 as `guard-bash` does today.
 
 - **Pros:**
@@ -77,13 +79,13 @@ as `guard-bash` does today.
 ### Option B — Make the gate impossible to disable
 
 No override, no enforcement level and no configuration key can turn the gate off. The only way out is
-writing or renewing an engagement record (the strict answer to open question Q1).
+writing or renewing an authorization record (the strict answer to open question Q1).
 
 - **Pros:**
   - The strongest possible guarantee: there is no disable path to misuse.
   - Nothing to record or report, because the gate is never off.
 - **Cons:**
-  - A personal CTF lab needs a fabricated engagement record, which teaches users to forge the very
+  - A personal CTF lab needs a fabricated authorization record, which teaches users to forge the very
     document the gate trusts.
   - Users who find the gate unusable may uninstall the kernel or patch the hook, losing all evidence.
 - **Cost:** build: as the M34 gate without the D1 path · run: none extra · reverse: loosening later
@@ -92,10 +94,10 @@ writing or renewing an engagement record (the strict answer to open question Q1)
 ### Option C — Never bypassed by overrides; disabled only by one explicit, reasoned key that is recorded and reported (D1)
 
 `overrideStatus`, `activeOverride` and every `enforcement` value are ignored by this gate. One key in
-`.emberdoor/config.json`, `"engagementGate": { "disabled": true, "reason": "…", "since": "YYYY-MM-DD" }`,
+`.emberdoor/config.json`, `"testAuthorizationGate": { "disabled": true, "reason": "…", "since": "YYYY-MM-DD" }`,
 disables it, and only when `reason` is non-empty; otherwise the gate stays on. While disabled, the
 gate appends one row per offensive-category command to `.emberdoor/audit/actions.jsonl` with
-`engagementGate: "disabled"`, the reason and the category, and `emberdoor doctor` and `session-start`
+`testAuthorizationGate: "disabled"`, the reason and the category, and `emberdoor doctor` and `session-start`
 report the disabled state each time. Re-enabling is deleting the key or setting `disabled: false`.
 
 - **Pros:**
@@ -134,8 +136,8 @@ about whether an isolated lab may opt out, and the maintainer took it explicitly
 
 <!-- adr.v1: decision -->
 
-We will make the engagement gate ignore every override and enforcement level and allow it to be
-disabled only by one explicit `engagementGate` key with a non-empty reason, with every
+We will make the test-authorization gate ignore every override and enforcement level and allow it to be
+disabled only by one explicit `testAuthorizationGate` key with a non-empty reason, with every
 offensive-category command recorded and the disabled state reported by `emberdoor doctor` and
 `session-start`, because no override may open any of the 6 offensive categories (D1) while an
 isolated lab still needs one honest way to opt out (D4).
@@ -149,14 +151,14 @@ isolated lab still needs one honest way to opt out (D4).
 - D1: from M34, a test proves that an unexpired `overrides.json` entry and `enforcement: warn` or
   `off` change nothing.
 - D2: while disabled, each offensive-category run writes one audit row carrying the reason.
-- D3: `emberdoor doctor` prints a line of the form `engagement gate DISABLED: REASON (since DATE, N
+- D3: `emberdoor doctor` prints a line of the form `test-authorization gate DISABLED: REASON (since DATE, N
   runs recorded)`, and `session-start` announces it in every session.
 
 **Negative**
 
 - We accept Safety at "records but does not block while explicitly disabled" in exchange for
   Flexibility at "one honest, reasoned opt-out for isolated labs".
-- The engagement gate behaves differently from every other Emberdoor gate, so `enforcement: off` no
+- The test-authorization gate behaves differently from every other Emberdoor gate, so `enforcement: off` no
   longer means "all gates off"; the docs must say so.
 - More to build and test in M34: the key, the audit rows, the doctor line and the session-start line.
 
@@ -174,8 +176,8 @@ The check that fails when this decision is silently violated (run from the repos
 holds today and keeps holding after M34:
 
 ```bash
-test -z "$(find plugins -name guard-engagement.mjs ! -path 'plugins/emberdoor-core/hooks/*')" \
-  && ! grep -nE 'activeOverride|overrideStatus' plugins/emberdoor-core/hooks/guard-engagement.mjs 2>/dev/null
+test -z "$(find plugins -name guard-test-authorization.mjs ! -path 'plugins/emberdoor-core/hooks/*')" \
+  && ! grep -nE 'activeOverride|overrideStatus' plugins/emberdoor-core/hooks/guard-test-authorization.mjs 2>/dev/null
 ```
 
 The first line fails if the gate appears anywhere outside the kernel. The second fails if the hook
@@ -191,8 +193,8 @@ override lookup from it; if the behaviour should change, supersede this ADR inst
 
 ## Implementation notes
 
-- Affected components (M34): `plugins/emberdoor-core/hooks/guard-engagement.mjs`, the `engagement.v1`
-  schema, `.emberdoor/config.json` (`engagementGate`), `.emberdoor/audit/actions.jsonl`, `emberdoor doctor`,
+- Affected components (M34): `plugins/emberdoor-core/hooks/guard-test-authorization.mjs`, the `test-authorization.v1`
+  schema, `.emberdoor/config.json` (`testAuthorizationGate`), `.emberdoor/audit/actions.jsonl`, `emberdoor doctor`,
   `session-start`.
 - Migration/rollout: M34 (`0.4.1`), after M05 (PowerShell gate) and M10 (stdlib parsers).
 - Exit path if we are wrong: a superseding ADR; removing the key returns the gate to Option B, the

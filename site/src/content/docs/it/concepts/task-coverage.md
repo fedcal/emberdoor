@@ -60,7 +60,7 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-games           no catalogue
   emberdoor-graph           no catalogue
   emberdoor-growth          no catalogue
-  emberdoor-infra           2/4 covered (50%)  R 0/0 · H 2/4
+  emberdoor-infra           4/4 covered (100%)  R 0/0 · H 4/4
   emberdoor-legal           no catalogue
   emberdoor-marketing       no catalogue
   emberdoor-mobile          6/7 covered (86%)  R 0/0 · H 6/7
@@ -75,7 +75,8 @@ Real-task coverage (ROADMAP §2.2)
   emberdoor-research        no catalogue
   emberdoor-risk            no catalogue
   emberdoor-sales           no catalogue
-  emberdoor-security        5/7 covered (71%)  R 2/3 · H 3/4
+  emberdoor-security        13/13 covered (100%)  R 5/5 · H 8/8
+    ✗ emberdoor-security: task "stop-an-active-test-without-permission": its tests mention none of its assets, so nothing shows they exercise them
   emberdoor-service         no catalogue
   emberdoor-standards       no catalogue
   emberdoor-support         no catalogue

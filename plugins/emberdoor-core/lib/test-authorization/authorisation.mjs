@@ -133,5 +133,6 @@ export function judge({ test, authorisation: a, sameDocument = [], unplaced = []
   const targets = judgeTargets({ inScope: a.inScope, outOfScope, prohibited, addresses, targets: test.targets, activity: test.activity }, kernel);
   reasons.push(...targets.reasons);
   const told = a.addresses?.length ? [`Addresses as stated by ${a.addressesConfirmedBy}. They can change: ask again if a system has moved.`] : [];
+  if (kernel.normal(String(test.tester)) === kernel.normal(String(a.authoriser))) told.push(`${a.authoriser} signs the permission and does the test. That is right only when the systems are their own.`);
   return { reasons, notes: [...targets.notes, ...told], startsNow: !reasons.length && at.now >= start };
 }

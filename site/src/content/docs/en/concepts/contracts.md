@@ -77,6 +77,7 @@ They live in `plugins/emberdoor-core/schemas/` as JSON Schema 2020-12, named
 | `change-impact.v1` | The files each department must change because of one deliberate change, read by [`emberdoor impact check`](/en/how-to/trace-a-change/) | `id`, `change`, `departments` (**at least 1**) |
 | `graph.v1` | The files of a project and the relations between them: names, never contents. Written and read by `emberdoor-graph` | `producedBy` aside: `roots`, `build`, `nodes`, `edges`, `groups` |
 | `pack.v4` | `pack.v2` plus, for a re-read, the official text a control was read against and the day (a data file; no `producedBy`) | `pack`, `controls` |
+| `test-authorization.v1` | A client's written permission for an active security test. The kernel makes it from a row of the register `test-authorisations` | `authorizationId`, `client`, `authorizer`, `signedDocument`, `signedOn`, `window`, `inScope`, `exclude`, `allowedActivities`, `haltingCriteria`, `contacts`, `thirdPartyNotices`, `dataHandling`, `state` |
 
 Three of these encode a rule rather than a shape. `adr.v1` requires at least two options, because a
 decision record with one option is a justification written after the fact. `compliance-check.v1`

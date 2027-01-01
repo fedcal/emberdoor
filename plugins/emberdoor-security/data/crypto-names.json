@@ -1,0 +1,266 @@
+{
+  "_comment": "Names of cryptography to look for in source and configuration. It holds no opinion: which one is allowed is written in the project's register crypto-policy. $1 and $2 stand for the parts a pattern caught, in capitals; an empty part leaves no dash. The first pattern that matches a place wins. A file is read by its ending or, without one, by its whole name (fileNames, patterns); every other ending is counted and printed, unless notText says that it holds no text.",
+  "extensions": [
+    "js",
+    "mjs",
+    "cjs",
+    "ts",
+    "tsx",
+    "jsx",
+    "java",
+    "kt",
+    "kts",
+    "py",
+    "rb",
+    "go",
+    "rs",
+    "php",
+    "cs",
+    "c",
+    "h",
+    "cc",
+    "cpp",
+    "hpp",
+    "swift",
+    "scala",
+    "sh",
+    "ps1",
+    "sql",
+    "tf",
+    "hcl",
+    "yaml",
+    "yml",
+    "json",
+    "toml",
+    "ini",
+    "conf",
+    "cfg",
+    "cnf",
+    "properties",
+    "xml",
+    "gradle",
+    "env",
+    "vue",
+    "svelte",
+    "astro",
+    "mts",
+    "cts",
+    "dart",
+    "ex",
+    "exs",
+    "erl",
+    "lua",
+    "pl",
+    "pm",
+    "r",
+    "m",
+    "mm",
+    "vb",
+    "fs",
+    "groovy",
+    "bash",
+    "zsh",
+    "psm1",
+    "bat",
+    "cmd",
+    "proto",
+    "tfvars",
+    "service",
+    "ovpn",
+    "config",
+    "html"
+  ],
+  "fileNames": [
+    "sshd?_config",
+    "(?:docker|container)file(?:[.].+)?",
+    "makefile",
+    "jenkinsfile",
+    "caddyfile",
+    "vagrantfile",
+    "procfile",
+    "nginx[.]conf[.].+"
+  ],
+  "notText": [
+    "png",
+    "jpg",
+    "jpeg",
+    "gif",
+    "ico",
+    "webp",
+    "avif",
+    "svg",
+    "woff",
+    "woff2",
+    "ttf",
+    "otf",
+    "mp3",
+    "mp4",
+    "webm",
+    "pdf",
+    "zip",
+    "gz"
+  ],
+  "skipFolders": [
+    "node_modules",
+    "vendor",
+    "dist",
+    "build",
+    "target",
+    ".git",
+    ".venv",
+    "venv",
+    "coverage",
+    "third_party",
+    ".emberdoor",
+    ".foundry",
+    ".claude"
+  ],
+  "skipFiles": [
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "composer.lock",
+    "go.sum",
+    "Cargo.lock",
+    "poetry.lock"
+  ],
+  "names": [
+    {
+      "name": "AES-$1-$2",
+      "pattern": "aes[-_]?(128|192|256)[-_/]?(gcm|cbc|ctr|ecb|ccm|cfb|ofb|xts|siv)"
+    },
+    {
+      "name": "AES-$1",
+      "pattern": "aes[-_]?(128|192|256)"
+    },
+    {
+      "name": "AES-$1",
+      "pattern": "aes[-_/](gcm|cbc|ctr|ecb|ccm|cfb|ofb|xts|siv)"
+    },
+    {
+      "name": "3DES",
+      "pattern": "(?:des[-_]?ede3?|3des|triple[-_]?des)"
+    },
+    {
+      "name": "DES-$1",
+      "pattern": "des[-_](cbc|ecb|cfb|ofb)"
+    },
+    {
+      "name": "RC4",
+      "pattern": "(?:rc4|arcfour)"
+    },
+    {
+      "name": "RC2",
+      "pattern": "rc2"
+    },
+    {
+      "name": "BLOWFISH",
+      "pattern": "blowfish"
+    },
+    {
+      "name": "CHACHA20-POLY1305",
+      "pattern": "chacha20[-_]?poly1305"
+    },
+    {
+      "name": "CHACHA20",
+      "pattern": "x?chacha20"
+    },
+    {
+      "name": "MD5",
+      "pattern": "md5"
+    },
+    {
+      "name": "MD4",
+      "pattern": "md4"
+    },
+    {
+      "name": "SHA3-$1",
+      "pattern": "sha3[-_]?(224|256|384|512)"
+    },
+    {
+      "name": "SHA-$1",
+      "pattern": "sha[-_]?(224|256|384|512)"
+    },
+    {
+      "name": "SHA-1",
+      "pattern": "sha[-_]?1"
+    },
+    {
+      "name": "RSA-$1",
+      "pattern": "rsa[-_: ]?(?:bits)?[\"' ]*[:=]?[\"' ]*(1024|2048|3072|4096|8192)"
+    },
+    {
+      "name": "RSA",
+      "pattern": "(?:rsa[-_]?(?:pss|oaep|pkcs1|sha256|sha512|sha1)|(?<=with)rsa(?:encryption)?|[\"']rsa[\"'])"
+    },
+    {
+      "name": "KEY-$1",
+      "pattern": "modulus[-_]?length[\"' ]*[:=][\"' ]*(1024|2048|3072|4096|8192)"
+    },
+    {
+      "name": "ECDSA",
+      "pattern": "ecdsa"
+    },
+    {
+      "name": "ED25519",
+      "pattern": "ed25519"
+    },
+    {
+      "name": "ED448",
+      "pattern": "ed448"
+    },
+    {
+      "name": "X25519",
+      "pattern": "x25519"
+    },
+    {
+      "name": "SECP$1",
+      "pattern": "secp(256k1|256r1|384r1|521r1)"
+    },
+    {
+      "name": "SECP256R1",
+      "pattern": "prime256v1"
+    },
+    {
+      "name": "ML-KEM-$1",
+      "pattern": "ml[-_]?kem[-_]?(512|768|1024)"
+    },
+    {
+      "name": "ML-DSA-$1",
+      "pattern": "ml[-_]?dsa[-_]?(44|65|87)"
+    },
+    {
+      "name": "SLH-DSA",
+      "pattern": "slh[-_]?dsa"
+    },
+    {
+      "name": "BCRYPT",
+      "pattern": "bcrypt"
+    },
+    {
+      "name": "SCRYPT",
+      "pattern": "scrypt"
+    },
+    {
+      "name": "ARGON2",
+      "pattern": "argon2(?:id|i|d)?"
+    },
+    {
+      "name": "PBKDF2",
+      "pattern": "pbkdf2"
+    },
+    {
+      "name": "TLS-1.$1",
+      "pattern": "tls[-_ ]?v?1[._]([0-3])"
+    },
+    {
+      "name": "TLS-1.0",
+      "pattern": "tlsv1(?![._0-9])"
+    },
+    {
+      "name": "SSL-$1",
+      "pattern": "ssl[-_ ]?v([23])"
+    }
+  ]
+}

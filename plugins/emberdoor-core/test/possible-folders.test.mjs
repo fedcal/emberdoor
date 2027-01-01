@@ -2,6 +2,7 @@
  * Where a command can be in more than one folder (lib/possible-folders.mjs), the names it writes count in each of them.
  * The commands here are texts that the gate judges: none is run.
  */
+import { PRODUCT_NAMES } from '../lib/names.mjs';
 import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -73,7 +74,8 @@ describe('a name after a change of folder', () => {
 test('a second state folder is named where the folder is known, and not after a change to one that is not told', () => {
   const second = (command) => Boolean(judgeShellWrites(command, { policy, stateRoot: ROOT, cwd: ROOT }).second);
   fs.mkdirSync(path.join(ROOT, '.emberdoor'));
-  assert.deepEqual(['mkdir .foundry', 'pushd src; popd; mkdir .foundry', 'cd src | cat; mkdir .foundry', 'cd "$WHERE"; mkdir .foundry', 'cd src; mkdir .foundry'].map(second), [true, true, true, false, false]);
+  const OTHER = `.${PRODUCT_NAMES[0]}`;
+  assert.deepEqual([`mkdir ${OTHER}`, `pushd src; popd; mkdir ${OTHER}`, `cd src | cat; mkdir ${OTHER}`, `cd "$WHERE"; mkdir ${OTHER}`, `cd src; mkdir ${OTHER}`].map(second), [true, true, true, false, false]);
   fs.rmdirSync(path.join(ROOT, '.emberdoor'));
 });
 

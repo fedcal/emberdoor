@@ -1,0 +1,24 @@
+{
+  "format": "register.1",
+  "id": "windows-exceptions",
+  "title": "Exceptions to the Windows server policy",
+  "purpose": "Which server may keep a setting that differs from our policy, why, who decided it, and until when?",
+  "boundary": "A clean check says each exception names a server, the value it accepts, a person, a reason and an end that has not passed. It does not say the exception is safe.",
+  "requirements": ["REQ-CONS-ORG-021"],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "host": { "type": "text", "about": "The name of the server, as the audit export gives it.", "required": true },
+    "policy": { "type": "ref", "to": "windows-policy", "about": "The row of the policy it departs from.", "required": true },
+    "accepted": { "type": "text", "about": "The value found and accepted, exactly as the check prints it. Another value is a finding again.", "required": true },
+    "reason": { "type": "text", "about": "Why this server cannot follow the policy.", "required": true },
+    "decidedBy": { "type": "person", "about": "Who accepted it.", "required": true },
+    "expiresOn": { "type": "date", "about": "The last day it counts.", "required": true }
+  },
+  "rules": [
+    { "id": "exception-ended", "kind": "due", "field": "expiresOn", "permission": true, "why": "The exception has ended: decide again, or change the setting." },
+    { "id": "exception-twice", "kind": "unique", "fields": ["host", "policy"], "why": "Two exceptions for one setting of one server can accept different values." }
+  ],
+  "example": [
+    { "id": "old-print-server", "host": "PRINT-1", "policy": "password-length", "accepted": "8", "reason": "The scanner software accepts no longer password; it is replaced in spring", "decidedBy": "Ada Example", "expiresOn": "2027-03-31" }
+  ]
+}

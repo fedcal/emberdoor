@@ -1,0 +1,181 @@
+{
+  "_comment": "What to settle, record and stop for in each phase of a security test. Method level only: it names no tool, no command and no way in. The program prints it only for a test that a written permission covers.",
+  "sources": [
+    {
+      "title": "OWASP Web Security Testing Guide v4.2, the stable version",
+      "url": "https://wstg.owasp.org/v4.2/",
+      "readOn": "2026-12-31"
+    },
+    {
+      "title": "NIST SP 800-115, sections 3 to 6",
+      "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf",
+      "readOn": "2026-12-31"
+    },
+    {
+      "title": "Kali Linux on Windows (WSL)",
+      "url": "https://www.kali.org/docs/wsl/",
+      "readOn": "2026-12-31"
+    }
+  ],
+  "windows": "On Windows, programs packaged for Kali Linux run inside WSL. The gate reads a command that begins with wsl in the same way.",
+  "phases": [
+    {
+      "id": "web-api",
+      "title": "Web applications and interfaces",
+      "activities": [
+        "web-scanning",
+        "credential-testing",
+        "exploitation"
+      ],
+      "settle": [
+        "Which roles exist, and one test account for each, made for this test.",
+        "Which pages change data, send messages or take money, and which copy of the system is safe for them.",
+        "Whether the interface has a written description, and which old versions still answer."
+      ],
+      "cover": [
+        "WSTG 4.1 and 4.2: what is reachable and how it is set up",
+        "WSTG 4.3 and 4.4: accounts and signing in",
+        "WSTG 4.5 and 4.6: who may see and do what, and the session",
+        "WSTG 4.7 to 4.9: input, errors and cryptography",
+        "WSTG 4.10 to 4.12: business rules, the browser side and interfaces"
+      ],
+      "record": [
+        "Each chapter: done, not done and why. A chapter left out is a limit of the report.",
+        "For a finding, the run, the account used and one example with invented data."
+      ],
+      "stop": [
+        "Data of a real person appear.",
+        "A message, an order or a payment leaves the test system."
+      ],
+      "handOn": [
+        "To the developers: the check that is missing, and a test that fails without it.",
+        "To detection: which line of the log showed the test, or that none did."
+      ]
+    },
+    {
+      "id": "network",
+      "title": "Networks and machines",
+      "activities": [
+        "network-scanning",
+        "wireless-testing",
+        "exploitation"
+      ],
+      "settle": [
+        "Which addresses belong to the owner today: an address can have changed hands.",
+        "Which machines are old or fragile (printers, controllers, medical and industrial devices). They go in what must not be touched, or are tested by hand with their operator.",
+        "The most requests in a second that the owner accepts."
+      ],
+      "cover": [
+        "NIST SP 800-115, 4.1 to 4.3: what exists, which services answer, which known defects they have",
+        "NIST SP 800-115, 4.4: wireless, when the permission names it",
+        "NIST SP 800-115, 5.2: confirming a defect, only as far as the permission says"
+      ],
+      "record": [
+        "Machines that answered and were not on the owner's list.",
+        "Machines on the list that did not answer: they were not tested."
+      ],
+      "stop": [
+        "A service or a machine stops answering.",
+        "An address turns out to belong to somebody else."
+      ],
+      "handOn": [
+        "To operations: services nobody knew, versions with no more updates.",
+        "To detection: whether the scan was noticed, by whom and after how long."
+      ]
+    },
+    {
+      "id": "identity",
+      "title": "Identities and the directory",
+      "activities": [
+        "credential-testing",
+        "network-scanning",
+        "exploitation"
+      ],
+      "settle": [
+        "After how many wrong attempts an account is locked, and how many attempts are allowed below that number.",
+        "Which accounts are excluded: emergency accounts, service accounts, people on leave.",
+        "Who unlocks an account at any hour of the test."
+      ],
+      "cover": [
+        "NIST SP 800-115, 5.1: strength of passwords, on copies where that is possible",
+        "Rights that are wider than the role, old accounts, and accounts with no owner",
+        "Second factor: where it is missing, and which older ways to sign in go around it"
+      ],
+      "record": [
+        "Counts and account names, never a password. A password that was found is changed, not written down.",
+        "Every account that was locked, and when it was opened again."
+      ],
+      "stop": [
+        "More than one account is locked.",
+        "A password of a person outside the scope appears."
+      ],
+      "handOn": [
+        "To the owner of the directory: the accounts to change today, before the report.",
+        "To detection: whether many failed attempts raised an alert."
+      ]
+    },
+    {
+      "id": "cloud-tenant",
+      "title": "Cloud accounts",
+      "activities": [
+        "network-scanning",
+        "web-scanning",
+        "credential-testing",
+        "exploitation"
+      ],
+      "needsProviderRules": true,
+      "settle": [
+        "Which accounts, projects or subscriptions, by number, and who owns each.",
+        "What the provider forbids, in its own words, today.",
+        "Which costs the test may cause, and who watches them."
+      ],
+      "cover": [
+        "Rights of people, roles and programs, compared with what they use",
+        "Storage, databases and interfaces that answer to everybody",
+        "Secrets in settings, images and saved states",
+        "Which actions are written in the provider's log, and who reads it"
+      ],
+      "record": [
+        "The number of the account in every finding.",
+        "Every resource made for the test, and when it was removed."
+      ],
+      "stop": [
+        "Something of another customer or of the provider itself is reached.",
+        "The provider asks or interrupts."
+      ],
+      "handOn": [
+        "To operations: the change in the definition of the infrastructure, not only in the console.",
+        "To the provider: a defect of its own service, by the way its rules name."
+      ]
+    },
+    {
+      "id": "post-exploitation",
+      "title": "What an attacker could reach afterwards",
+      "activities": [
+        "post-exploitation"
+      ],
+      "settle": [
+        "The question to answer, for example: could the orders be read from here? The phase ends when it is answered.",
+        "Which systems may be entered from the first one. None is an answer.",
+        "Which proof is enough without copying real data: a count, the name of a table, an invented record placed by the owner."
+      ],
+      "cover": [
+        "NIST SP 800-115, 5.2: how far one defect reaches, only on systems named in the permission",
+        "Which wall should have stopped it, and whether it did"
+      ],
+      "record": [
+        "Every system entered, with the time in and the time out.",
+        "Every file, account and setting that was left or changed, and its removal, confirmed by the owner."
+      ],
+      "stop": [
+        "The question is answered.",
+        "A system outside the permission is reached, also by mistake.",
+        "Signs of a real attacker: from then on it is an incident, with the skill record-incident."
+      ],
+      "handOn": [
+        "To the owner: the shortest list of changes that closes the path.",
+        "To detection: each step with its time, to be compared with what was seen."
+      ]
+    }
+  ]
+}
