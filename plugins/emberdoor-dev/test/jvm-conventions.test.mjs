@@ -170,3 +170,20 @@ test('a project with none of the four gets none of the guidance', () => {
   const java = { 'pom.xml': pom(props('<maven.compiler.release>21</maven.compiler.release>')), 'src/A.java': `package org.example.my_app;\n${JAVAX}${OBSERVER}${FIELD}${NULLABLE}`, [BEANS]: '' };
   assert.deepEqual(applied(java), []);
 });
+
+test('Kotlin has no semicolons: a private member above an observer is not a private observer', () => {
+  const src = 'class A {\n    private val a: Foo\n    private fun n(x: Int) = x\n    fun on(@Observes e: E) {}\n}\n';
+  answers('quarkus-private-observer', { 'pom.xml': quarkusPom('3.40.0'), 'src/A.kt': src }, 0);
+  answers('quarkus-private-observer', { 'pom.xml': quarkusPom('3.40.0'), 'src/A.kt': 'class A {\n    private fun on(@Named("x") @Observes e: E) {}\n}\n' }, 1);
+});
+
+test('a Gradle version written as a reference is read from gradle.properties', () => {
+  const generated = {
+    'gradle.properties': 'quarkusPlatformVersion=3.40.0\nquarkusPluginVersion=3.40.0\n',
+    'settings.gradle': 'pluginManagement { plugins { id "io.quarkus" version "${quarkusPluginVersion}" } }\n',
+    'build.gradle': "plugins { id 'io.quarkus' }\ndependencies { implementation enforcedPlatform(\"io.quarkus.platform:quarkus-bom:${quarkusPlatformVersion}\") }\n",
+    'src/A.java': JAVAX,
+  };
+  answers('quarkus-javax', generated, 1, /Quarkus 3\.40/);
+  answers('quarkus-javax', { 'build.gradle': 'dependencies { implementation "io.quarkus:quarkus-bom:$v" }\n', 'src/A.java': JAVAX }, 2);
+});

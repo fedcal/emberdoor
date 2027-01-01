@@ -71,7 +71,7 @@ function packageName(dir) {
 /* --------------------------------------------------------------- Quarkus */
 
 // A private method with an observed parameter, or a CDI producer: @Produces with arguments is JAX-RS.
-const OBSERVER = /\bprivate\b[^;{}()=]*\([^;{}]*?@Observes(?:Async)?\b|@Produces\b(?!\s*\()(?:\s*@[\w.]+(?:\([^()]*\))?)*\s*\bprivate\b|\bprivate\b(?:\s+(?:static|final))*\s+@Produces\b(?!\s*\()/g;
+const OBSERVER = /\bprivate\b(?:(?!\b(?:val|var|class|public|internal|protected)\b)[^;{}()=])*\((?:[^;{}()=]|\([^()]*\))*?@Observes(?:Async)?\b|@Produces\b(?!\s*\()(?:\s*@[\w.]+(?:\([^()]*\))?)*\s*\bprivate\b|\bprivate\b(?:\s+(?:static|final))*\s+@Produces\b(?!\s*\()/g;
 const QUARKUS_READ = 'the rule was read for Quarkus 2.16 to 4.0';
 
 const privateObserver = (dir) => versioned(dir, 'quarkus', JVM_SOURCE, OBSERVER,
@@ -87,7 +87,7 @@ const quarkusJavax = (dir) => versioned(dir, 'quarkus', JVM_SOURCE, JAVAX,
 /* ------------------------------------------------------------- Micronaut */
 
 // A field only: a method has "(" after its name, and a Kotlin constructor parameter is not lateinit.
-const PRIVATE_FIELD = /(?=(?:@[\w.:]+(?:\([^()]*\))?\s*|\b(?:private|final|transient|volatile)\s+)*?@(?:field:)?(?:Inject|Value|Property)\b|\bprivate\s)(?:(?:@[\w.:]+(?:\([^()]*\))?|\b(?:private|final|transient|volatile))\s+)+(?:lateinit\s+var\s+\w+\s*:|(?!(?:var|val|fun|class)\b)[\w.]+(?:<[^;=(){}]*>)?(?:\[\])*\s+\w+\s*[;=])/g;
+const PRIVATE_FIELD = /(?:(?:@[\w.:]+(?:\([^()]*\))?|\b(?:private|final|transient|volatile))\s+)+(?:lateinit\s+var\s+\w+\s*:|(?!(?:var|val|fun|class)\b)[\w.]+(?:<[^;=(){}]*>)?(?:\[\])*\s+\w+\s*[;=])/g;
 const INJECTED = /@(?:field:)?(?:Inject|Value|Property)\b/;
 
 function privateInjection(dir) {

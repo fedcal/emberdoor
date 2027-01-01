@@ -110,14 +110,17 @@ function catalogueVersions(text, f) {
   });
 }
 
-function ofGradle(file, f) {
+/** `$name` or `${name}` read from the gradle.properties files; any other text is left as it is. */
+const referred = (raw, properties) => properties.get(/^\$\{?(\w+)\}?$/.exec(raw ?? '')?.[1]) ?? raw;
+
+function ofGradle(file, f, properties) {
   const text = bare(file.text);
   const toml = file.rel.endsWith('.toml');
   if (!(toml ? f.catalogue : f.gradleNamed).test(text)) return [];
   const dir = toml ? folderOf(file.rel).replace(/(^|\/)gradle\/$/, '$1') : folderOf(file.rel);
   const raw = toml ? catalogueVersions(text, f) : f.gradle.flatMap((p) => [...text.matchAll(p)].map((m) => m[1]));
   if (!raw.length) return [{ dir, named: true }];
-  return raw.map((v) => ({ dir, ...(numbers(v) ?? { problem: `${file.rel}: the ${f.name} version is not written as a number` }) }));
+  return raw.map((v) => ({ dir, ...(numbers(referred(v, properties)) ?? { problem: `${file.rel}: the ${f.name} version is not written as a number` }) }));
 }
 
 /* ------------------------------------------------------------------ both */
@@ -133,7 +136,9 @@ export function declaredVersions(dir, framework) {
   });
   const broken = read.filter((p) => p.problem).map((p) => ({ dir: folderOf(p.rel), problem: p.problem }));
   const gradle = sources(dir, (name) => /\.gradle(\.kts)?$|^gradle\.properties$|\.versions\.toml$/.test(name));
-  return [...fromMaven, ...broken, ...gradle.files.flatMap((file) => ofGradle(file, f))];
+  const properties = new Map(gradle.files.filter((file) => file.rel.endsWith('gradle.properties'))
+    .flatMap((file) => [...file.text.matchAll(/^\s*([\w.]+)\s*[=:]\s*(\S+)/gm)].map((m) => [m[1], m[2]])));
+  return [...fromMaven, ...broken, ...gradle.files.flatMap((file) => ofGradle(file, f, properties))];
 }
 
 export function versionFor(declared, rel) {

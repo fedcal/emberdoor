@@ -3,7 +3,7 @@ title: Check a project with its stack pack
 description: Run the stack pack of a project with the tools it already has, know what code it runs, and read what was found and what could not be measured.
 sidebar:
   order: 5
-last_reviewed: "2026-12-31"
+last_reviewed: "2027-01-01"
 ---
 
 Use this page to check a project with the pack for its technology, and to get the errors of its own compiler and linter
@@ -145,6 +145,26 @@ the command lists them and never counts them as findings. Read them, with how to
 node <emberdoor-core>/bin/emberdoor.mjs stacks show node-typescript
 ```
 
+## Coding conventions in JVM frameworks
+
+The `jvm` pack checks a few conventions of Kotlin, Quarkus, Micronaut and Jakarta EE. Each one applies to the versions
+its source was read for, on 1 January 2027, and the version is the one the build file declares. A project that does not
+use the framework gets none of its checks: they are reported as not applicable.
+
+| Finding | Applies to | Source |
+|---|---|---|
+| `for (i in 0..n - 1)` instead of `0..<n` | Kotlin 1.9 or later | [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html) |
+| a Kotlin package name with an underscore | any Kotlin version: the page names none | [Kotlin coding conventions](https://kotlinlang.org/docs/coding-conventions.html) |
+| a private observer or producer | Quarkus 2.16 to 4.0 | [Quarkus CDI reference](https://quarkus.io/version/3.40/guides/cdi-reference) |
+| a `javax.*` import of a Jakarta package | Quarkus 3.0 or later | [Quarkus 3.0 migration guide](https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0) |
+| a private injected field | Micronaut 4 and 5 | [Micronaut guide](https://docs.micronaut.io/5.2.x/core/) |
+| an import of `io.micronaut.core.annotation.Nullable` or `NonNull` | Micronaut 5 or later | [Micronaut guide](https://docs.micronaut.io/5.2.x/core/) |
+| an empty `beans.xml` | Jakarta EE 10 or later | [Jakarta CDI 4.0](https://jakarta.ee/specifications/cdi/4.0/jakarta-cdi-spec-4.0.html) |
+
+Where a check has something to report and the version cannot be told, the answer is UNKNOWN: for example when a parent
+POM that is not in the project can set it, when a profile sets it, or when no build file writes it as a number. A clean
+result of a check that reads source code is REVIEW, because a pattern can miss a form.
+
 ## When the answer is UNKNOWN
 
 | Reason printed | What to do |
@@ -230,8 +250,9 @@ The same list, in the words of the pack, is printed by `stacks show`. A clean an
 
 ### Java, Kotlin and the JVM (`jvm`)
 
-- Kotlin, Micronaut and Jakarta EE coding conventions.
-- Micronaut support dates.
+- Most coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE: only the ones in [the table above](#coding-conventions-in-jvm-frameworks) are checked.
+- Micronaut support dates: on 1 January 2027 no dated support policy page of Micronaut was found.
+- A version of Kotlin, Quarkus or Micronaut set by a settings plugin, a convention plugin or the command line.
 - Properties given on the command line, in `settings.xml` or by a plugin.
 - Whether a Gradle toolchain of one script applies to another.
 - Which JDK distribution is used and under which licence.

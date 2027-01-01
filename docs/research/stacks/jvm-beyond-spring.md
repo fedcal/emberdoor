@@ -22,6 +22,30 @@ asked, so nothing here says how teams work.
 `openjdk.org` also refused the fetch on 2026-12-31, so JEP 444 and JEP 491 were not read again; the two
 virtual thread pages above are what the pack cites.
 
+## Coding conventions, read on 2027-01-01
+
+| Rule of the pack | What the page says | Versions it holds for | Source |
+|---|---|---|---|
+| `kotlin-until-range` | A loop with an exclusive upper bound uses `..<`; the 1.9.0 release notes mark the operator and its standard library API stable | 1.9 or later | <https://kotlinlang.org/docs/coding-conventions.html>, <https://kotlinlang.org/docs/whatsnew19.html> |
+| `kotlin-package-name` | Package names are lowercase and have no underscores | the page names none | <https://kotlinlang.org/docs/coding-conventions.html> |
+| `quarkus-private-observer` | Users are encouraged not to use private members in beans, which need reflection. Private injected fields are rewritten by default, so the rule leaves them out | the guides of 2.16, 3.2, 3.33, 3.40 and 4.0 say it | <https://quarkus.io/version/3.40/guides/cdi-reference> |
+| `quarkus-javax` | Quarkus 3.0 is based on Jakarta EE 10: `javax.*` packages became `jakarta.*` | 3.0 or later | <https://github.com/quarkusio/quarkus/wiki/Migration-Guide-3.0> |
+| `micronaut-private-injection` | A private injected field is set with reflection, which is not recommended | the guides of 4.10 and 5.2 say it | <https://docs.micronaut.io/5.2.x/core/>, <https://docs.micronaut.io/4.10.x/core/> |
+| `micronaut-nullability` | Since Micronaut 5 the guide recommends JSpecify over Micronaut's own nullability annotations | 5 or later | <https://docs.micronaut.io/5.2.x/core/> |
+| `jakarta-empty-beans` | CDI 4.0 made an empty `beans.xml` mean discovery mode `annotated`; Jakarta EE 10 holds CDI 4.0. A CDI Full product has an option for the old meaning | 10 or later | <https://jakarta.ee/specifications/cdi/4.0/jakarta-cdi-spec-4.0.html> |
+
+## Micronaut support
+
+Read on 2027-01-01: the support page (<https://micronaut.io/support/>) names commercial providers and links the
+project's policies. The [versioning](https://github.com/micronaut-projects/micronaut-policies/blob/main/VERSIONS_POLICY.md)
+and [release cadence](https://github.com/micronaut-projects/micronaut-policies/blob/main/RELEASE_CADENCE.md) pages give
+no support period and no end date. The security policy of `micronaut-core`
+(<https://github.com/micronaut-projects/micronaut-core/blob/HEAD/SECURITY.md>) says that fixes for a CVSS score of 9.0
+or more go to the releases of the previous three months, and for 4.0 to 8.9 to the most recent release; it dates no
+release line. Release posts still ship security releases for lines 3, 4 and 5. So the kernel table has no Micronaut
+entry. Oracle publishes a support roadmap for its Graal Development Kit (<https://graal.cloud/gdk/about/>): those are
+the dates of Oracle's build, not of Micronaut, and they are not used.
+
 ## What follows for the pack
 
 - Check: the Maven release (C10), Gradle compatibility without a toolchain (C11), pooled virtual threads,
@@ -33,7 +57,7 @@ virtual thread pages above are what the pack cites.
 
 ## Not established
 
-- Coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE: none was read, so there is no rule.
-- Micronaut support dates: no dated policy was found.
+- Coding conventions of Kotlin, Quarkus, Micronaut and Jakarta EE beyond the rules of the table above.
+- Micronaut support dates: no dated policy was found, see below.
 - Kotlin and Quarkus dates in the kernel table were not compared with the pages above.
 - How Java teams lay out multi-module projects.
