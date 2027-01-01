@@ -6,7 +6,7 @@ FROM ubuntu:24.04@sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e79042
 # The base image leaves translations out: without them the windows of the system stay in English.
 RUN rm -f /etc/dpkg/dpkg.cfg.d/excludes && apt-get update -qq \
   && apt-get install -y -qq --no-install-recommends ca-certificates curl git locales procps python3 xdg-utils \
-     xvfb xauth openbox xdotool wmctrl x11-utils imagemagick dbus-x11 ffmpeg tesseract-ocr tesseract-ocr-eng fonts-dejavu \
+     xvfb xauth openbox xdotool wmctrl x11-utils imagemagick dbus-x11 ffmpeg fonts-dejavu \
      libatomic1 tzdata language-pack-it language-pack-gnome-it-base > /dev/null \
   && locale-gen it_IT.UTF-8 en_US.UTF-8 > /dev/null \
   && useradd --create-home --uid 10001 --shell /bin/bash demo
@@ -33,5 +33,4 @@ RUN set -e; export PATH="$HOME/.local/bin:$PATH"; \
 RUN git init -q "$HOME/progetto-di-esempio" && git init -q "$HOME/progetto-pronto" && cd "$HOME/progetto-pronto" \
   && PATH="$HOME/.local/bin:$PATH" node "$HOME/.claude/plugins/cache/emberdoor/emberdoor-core/$PLUGIN_VERSION/bin/emberdoor.mjs" init < /dev/null
 COPY --chmod=755 session.sh press.sh /usr/local/bin/
-COPY find.py /usr/local/lib/find.py
 CMD ["session.sh"]

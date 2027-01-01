@@ -27,7 +27,7 @@ case "$what" in
     arch=${4:-arm64}
     context=$(mktemp -d)
     trap 'rm -rf "$context"' EXIT
-    cp "$here/Dockerfile" "$here/session.sh" "$here/press.sh" "$here/../trial/find.py" "$context/"
+    cp "$here/Dockerfile" "$here/session.sh" "$here/press.sh" "$context/"
     cp "$out"/*_"$arch"*.deb "$context/"
     timeout 2400 docker build --platform "linux/$arch" --build-arg "PLUGIN_VERSION=$version" --tag "emberdoor-demo:$arch-$version" "$context" < /dev/null
     mkdir -p "$out/$arch-$version"
