@@ -7,7 +7,6 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { readDelivery } from '../../src/core/delivery-file.mjs';
-import { FIRST_GOOD } from '../../src/core/emberdoor-version.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { readPlugins } from '../../src/core/plugin-list.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
@@ -55,21 +54,22 @@ const wordsOf = (markup) => [...markup.matchAll(/>([^<]+)</g)].map((m) => m[1].r
 test('each plugin has its name, version, state and place, and ours say what is known of a newer one', async () => {
   const page = wordsOf(await draw(read([
     entry(CORE), entry(`${PRODUCT.command}-ops@${PRODUCT.marketplace}`, { version: '0.0.1', enabled: false }),
-    entry('formatter@tools', { version: 'unknown', enabled: false }), entry('notes@synced'), entry('other@tools', { scope: 'project', projectPath: '/elsewhere', enabled: false, errors: ['x'] }),
+    entry('formatter@tools', { version: 'unknown', enabled: false }), entry('notes@synced'), entry(`${PRODUCT.command}-dev@${PRODUCT.marketplace}`, { version: '9.1.0' }), entry('other@tools', { scope: 'project', projectPath: '/elsewhere', enabled: false, errors: ['x'] }),
   ])));
-  assert.match(page, new RegExp(`${PRODUCT.plugin}\\n[\\s\\S]*?On\\nversion 9\\.0\\.0\\nFrom the marketplace “${PRODUCT.marketplace}”\\.\\nWhether a newer version exists is not known\\.`));
-  assert.match(page, new RegExp(`${PRODUCT.command}-ops\\n[\\s\\S]*?Off\\nversion 0\\.0\\.1[\\s\\S]*?A newer version exists: ${FIRST_GOOD.replaceAll('.', '\\.')} or later`));
+  assert.match(page, new RegExp(`${PRODUCT.plugin}\\n[\\s\\S]*?On\\nversion 9\\.0\\.0\\nFrom the marketplace “${PRODUCT.marketplace}”\\.[\\s\\S]*?A newer version exists: 9\\.1\\.0 or later\\.`));
+  assert.match(page, new RegExp(`${PRODUCT.command}-ops\\n[\\s\\S]*?Off\\nversion 0\\.0\\.1[\\s\\S]*?A newer version exists: 9\\.1\\.0 or later`));
   assert.match(page, /Other plugins: 3[\s\S]*notes[\s\S]*From your claude\.ai account[\s\S]*formatter[\s\S]*Off\nversion not known[\s\S]*other[\s\S]*Only for another folder[\s\S]*found a problem/);
   assert.match(page, new RegExp(`claude plugin marketplace update ${PRODUCT.marketplace}\\nclaude plugin update ${CORE} --scope user`));
+  assert.match(page, /\/plugin\nThen open the Marketplaces tab, choose “[^”]+” and turn on auto-update/);
   assert.doesNotMatch(page, /up to date/i, 'the list cannot prove it');
   assert.doesNotMatch(page, /claude plugin (?:disable|enable|uninstall|update) (?:formatter|notes|other)/, 'no command for the plugins of others');
 });
 
-test('the page has no button that changes a plugin', async () => {
+test('a plugin has buttons only for ours, and the command to copy stays beside them', async () => {
   const markup = await draw(read([entry(CORE), entry('formatter@tools')]));
   const page = markup.slice(markup.indexOf('id="plugins-ours"'));
   const buttons = [...page.matchAll(/ id="([^"]+)"[^>]*role="button"|role="button"[^>]* id="([^"]+)"/g)].map((m) => m[1] ?? m[2]).filter((id) => id.includes('plugin'));
-  assert.deepEqual(buttons, ['plugin-commands-0', 'look-for-plugins']);
+  assert.deepEqual(buttons, ['plugin-commands-0', `plugins-refresh-${PRODUCT.marketplace}`, 'plugins-update-all', 'look-for-plugins']);
 });
 
 test('without ours, the page says how to install it, and a list with nothing is not "not known"', async () => {
@@ -91,7 +91,9 @@ test('the earlier name is read only as something found, with how to change it', 
     const update = `claude plugin marketplace update ${FORMER.marketplace}`;
     assert.ok(page.includes(update));
     assert.ok(!page.includes(`plugin update ${FORMER.plugin}`), 'it goes away with the update of its marketplace');
-    const rest = [update, FORMER.plugin, `“${FORMER.marketplace}”`, `«${FORMER.marketplace}»`].reduce((text, one) => text.replaceAll(one, ''), page);
+    const remove = `claude plugin uninstall ${FORMER.plugin}@${FORMER.marketplace} --scope user`;
+    assert.ok(page.includes(remove), 'and how to take it away is said');
+    const rest = [update, remove, FORMER.plugin, `“${FORMER.marketplace}”`, `«${FORMER.marketplace}»`].reduce((text, one) => text.replaceAll(one, ''), page);
     assert.doesNotMatch(rest, new RegExp(FORMER.name, 'i'));
   }
 });

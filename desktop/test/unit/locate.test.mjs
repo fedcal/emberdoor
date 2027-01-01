@@ -65,7 +65,7 @@ const found = async (...plugins) => locateEmberdoor(machine({ answers: list(...p
 test('the plugin is found through the list Claude Code gives, asked in the project folder', async () => {
   const m = machine({ answers: list({ id: 'other@x', installPath: '/x' }, core()) });
   assert.deepEqual(await locateEmberdoor(m, claude, '/project'), {
-    state: 'found', version: '0.3.5', enabled: true, plugin: PRODUCT.plugin, former: false, marketplace: PRODUCT.marketplace, ours: true, cli: program(`/h/.claude/plugins/cache/${PRODUCT.command}`, PRODUCT),
+    state: 'found', version: '0.3.5', enabled: true, elsewhere: false, plugin: PRODUCT.plugin, former: false, marketplace: PRODUCT.marketplace, ours: true, cli: program(`/h/.claude/plugins/cache/${PRODUCT.command}`, PRODUCT),
   });
   assert.deepEqual(m.started, [['/a/claude', 'plugin', 'list', '--json', '/project']]);
 });

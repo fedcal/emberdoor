@@ -1,6 +1,8 @@
 # Read the plugins of Claude Code
 
-The page "Plugins" shows what is installed on this computer. It only reads. What changes something is a command that the person copies.
+The page "Plugins" shows what is installed on this computer. Looking at it only reads. A change is a command that the person copies, or that the app runs from a button: one of
+the closed list in `src/core/plugin-actions.mjs`, for a plugin of ours, from a marketplace whose address is ours, after
+the person has seen the command and said yes (`src/parts/plugins/computer.mjs`).
 
 - `src/computer/plugins.mjs` asks, `src/core/plugin-list.mjs` reads the answer and makes the commands to copy, `src/parts/plugins` is the page.
 - To leave the page out of a build, take away its line in `src/parts/index.mjs`.

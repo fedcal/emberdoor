@@ -6,7 +6,7 @@ import { createPlugins } from '../../src/computer/plugins.mjs';
 import { createWorkbench } from '../../src/computer/workbench.mjs';
 import { connectionOf } from '../../src/core/connection.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
-import { switchCommands } from '../../src/core/plugin-list.mjs';
+import { commandOf, stepsOf } from '../../src/core/plugin-actions.mjs';
 
 const entry = (more = {}) => ({ id: `${PRODUCT.plugin}@${PRODUCT.marketplace}`, version: '99.0.0', scope: 'user', enabled: true, installPath: '/h/.claude/plugins/core', ...more });
 const forFolder = (projectPath, more) => entry({ scope: 'project', projectPath, ...more });
@@ -55,7 +55,7 @@ for (const [name, list, state, enabled] of CASES) {
   test(`the program of the plugin starts only when it is known to be on: ${name}`, async () => {
     const { started, workbench } = computer(list);
     const { verdict, reason } = await workbench.doctor('/project');
-    const expected = { true: ['passed', undefined, 1], false: ['not-run', 'disabled', 0], null: ['not-run', 'state-unknown', 0] }[enabled];
+    const expected = { true: ['passed', undefined, 1], false: ['not-run', state === 'elsewhere' ? 'elsewhere' : 'disabled', 0], null: ['not-run', 'state-unknown', 0] }[enabled];
     assert.deepEqual([verdict, reason, started.length], expected);
   });
 }
@@ -73,6 +73,6 @@ test('a plugin of which it is not known is never connected, whatever its checks 
 
 test('no command to switch is offered when it is not known which way', async () => {
   const [seen] = (await computer([entry(missing)]).plugins.read({ folder: '/project' })).plugins;
-  const { turn, remove } = switchCommands(seen);
-  assert.deepEqual([turn, remove], [null, `claude plugin uninstall ${PRODUCT.plugin}@${PRODUCT.marketplace} --scope user`]);
+  const { turn, remove } = stepsOf(seen);
+  assert.deepEqual([turn, commandOf(remove)], [undefined, `claude plugin uninstall ${PRODUCT.plugin}@${PRODUCT.marketplace} --scope user`]);
 });

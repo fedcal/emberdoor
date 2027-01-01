@@ -11,9 +11,9 @@ export default definePart({
   id: 'plugins', place: 'main', words, screen: () => import('./screen.jsx'),
   icon: 'M9 3v5M15 3v5M6 8h12v3a6 6 0 01-12 0zM12 17v4',
   heading: () => ({ title: ['plugins.title'], lead: ['plugins.lead'] }),
-  commands: ['plugins.look'],
+  commands: ['plugins.look', 'plugins.run'],
   /** What is on depends on the folder, so another project is another list. */
-  perProject: { plugins: null },
+  perProject: { plugins: null, pluginRun: null },
   async onShow(kit) {
     // The project before this one may still be asked about: its answer is dropped, and this one is asked after it.
     await kit.settled('plugins.look');
@@ -21,5 +21,11 @@ export default definePart({
   },
   actions: (kit) => ({
     lookForPlugins: () => look(kit, ({ state }) => kit.say(state === 'read' ? 'plugins.looked' : 'plugins.not-looked')),
+    /** Asks the computer's side to run one step: it shows the command and asks for a yes before anything. */
+    runPlugin: ({ act, id = null, scope = null }) => kit.act('plugins.run', { project: kit.get().project?.path ?? null, act, id, scope }, ({ ran, results, found }) => {
+      if (!ran) return;
+      kit.change({ plugins: found, pluginRun: results });
+      kit.say(results.every(({ code }) => code === 0) ? 'plugins.ran' : 'plugins.not-ran');
+    }, 'plugins.running'),
   }),
 });

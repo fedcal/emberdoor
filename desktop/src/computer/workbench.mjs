@@ -5,18 +5,21 @@
 import { notChecked, parseCheck } from '../core/delivery-check.mjs';
 import { isNewEnough } from '../core/emberdoor-version.mjs';
 import { visible } from '../core/plain.mjs';
+import { commandOf, installHere } from '../core/plugin-actions.mjs';
 import { childEnvironment, pathsOf, readShell } from './environment.mjs';
 import { parseDoctor } from '../core/doctor-output.mjs';
 import { locateClaude, locateEmberdoor, locateNode, withoutProject } from './locate.mjs';
 
 const DOCTOR_BUDGET_MS = 60_000;
-const notRun = (reason) => ({ verdict: 'not-run', reason, checks: [], unparsed: [], examined: null, at: null });
+const notRun = (reason, install = null) => ({ verdict: 'not-run', reason, ...(install && { install }), checks: [], unparsed: [], examined: null, at: null });
 /** Why a started program gave no result; anything else means that it never started. */
 const UNFINISHED = { timeout: 'timeout', 'too-much': 'too-much', ERR_CHILD_PROCESS_STDIO_MAXBUFFER: 'too-much', stopped: 'stopped' };
 
 /** Why the plugin's program is not started, or null. What Claude Code does not run, or did not get from us, this app does not run either. */
 export function whyNot(emberdoor, node) {
   if (emberdoor.state !== 'found') return { 'cannot-ask': 'cannot-ask', timeout: 'claude-late' }[emberdoor.reason] ?? 'emberdoor';
+  // Installed for another folder is not switched off: there is nothing here to switch on.
+  if (emberdoor.elsewhere) return emberdoor.ours ? 'elsewhere' : 'other-marketplace';
   if (emberdoor.enabled !== true) return emberdoor.enabled === false ? 'disabled' : 'state-unknown';
   if (!emberdoor.ours) return 'other-marketplace';
   if (!isNewEnough(emberdoor.version)) return 'too-old';
@@ -65,7 +68,7 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
   /** What the window shows: states and versions, no paths. */
   async function inspect(project) {
     const { node, claude, emberdoor } = await look(project, { again: true });
-    const show = ({ state, version, reason, enabled, marketplace, plugin, former }) => ({ state, version, reason, enabled, marketplace, plugin, former });
+    const show = ({ state, version, reason, enabled, elsewhere, marketplace, plugin, former }) => ({ state, version, reason, enabled, elsewhere, marketplace, plugin, former });
     return { node: show(node), claude: show(claude), emberdoor: show(emberdoor) };
   }
 
@@ -76,6 +79,8 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
   async function ask(project, args, { cwd = project, env: more = {}, timeoutMs = DOCTOR_BUDGET_MS, start = run } = {}) {
     const { machine, node, emberdoor } = await look(project, { again: false });
     const refused = whyNot(emberdoor, node);
+    // The names are ours and checked: `whyNot` says `elsewhere` only for a plugin of ours.
+    if (refused === 'elsewhere') return { refused, install: commandOf(installHere(`${emberdoor.plugin}@${emberdoor.marketplace}`)) };
     if (refused) return { refused };
     const result = await start(node.program, [emberdoor.cli, ...args], { cwd, env: { ...machine.env, ...more }, timeoutMs });
     return result.reason ? { refused: UNFINISHED[result.reason] ?? 'failed' } : result;
@@ -83,7 +88,7 @@ export function createWorkbench({ env, platform, home, files, run, now = () => n
 
   async function doctor(project) {
     const result = await ask(project, ['doctor']);
-    if (result.refused) return notRun(result.refused);
+    if (result.refused) return notRun(result.refused, result.install);
     const { stateFolder, ...parsed } = parseDoctor(result);
     return { ...parsed, examined: await examinedBy(files, platform, stateFolder, project), at: now() };
   }

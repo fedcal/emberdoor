@@ -35,14 +35,15 @@ function Origin({ found: { marketplace, plugin, former, version } }) {
 }
 
 /** Whether the plugin that was found is on: 'on', 'off' or 'unknown'. Null for the other programs, which have no such state. */
-function onOf(name, { state, enabled }) {
+function onOf(name, { state, enabled, elsewhere }) {
   if (name !== 'emberdoor' || state !== 'found') return null;
+  if (elsewhere) return 'elsewhere';
   return { true: 'on', false: 'off' }[enabled] ?? 'unknown';
 }
 /** What a plugin that is not on says. */
-const NOT_ON = { off: 'project.emberdoor.disabled', unknown: 'project.emberdoor.state-unknown' };
+const NOT_ON = { elsewhere: 'project.emberdoor.elsewhere', off: 'project.emberdoor.disabled', unknown: 'project.emberdoor.state-unknown' };
 /** Found is good news only for a program that works: a plugin that is off, or may be, does not have the colour of it. */
-const NOT_ON_TONE = { off: 'neutral', unknown: 'unmeasured' };
+const NOT_ON_TONE = { elsewhere: 'neutral', off: 'neutral', unknown: 'unmeasured' };
 
 function Program({ name, found, children }) {
   const { t } = useInterface();
@@ -97,7 +98,7 @@ function SetUp({ kind, primary }) {
 }
 
 function DoctorResult({ doctor, primary }) {
-  const { t, state: { settings: { language } } } = useInterface();
+  const { t, session, state: { settings: { language } } } = useInterface();
   const line = ({ status, label, detail }, i) => ({
     key: i, data: { check: status },
     content: <><Badge tone={CHECK_TONE[status]}>{t(`doctor.${status}`)}</Badge><Words meaning={{ language: 'en' }}>{label}</Words>{detail && <Code>{detail}</Code>}</>,
@@ -105,6 +106,7 @@ function DoctorResult({ doctor, primary }) {
   return (
     <Stack id="doctor-result" data={{ verdict: doctor.verdict }}>
       <Message tone={VERDICT_TONE[doctor.verdict]}>{t(...doctorSummary(doctor))}</Message>
+      {doctor.install && <><Code framed>{doctor.install}</Code><Link id="doctor-plugins-page" onPress={() => session.show('plugins')}>{t('doctor.plugins-page')}</Link></>}
       {doctor.setUp && <SetUp kind={doctor.setUp} primary={primary} />}
       {doctor.verdict !== 'not-run' && <Words quiet>{doctor.examined ? t('doctor.examined', { folder: doctor.examined.folder }) : t('doctor.examined.unknown')}</Words>}
       {doctor.at && <Words quiet>{t('doctor.at', { time: when(doctor.at, language, 'hour') })}</Words>}

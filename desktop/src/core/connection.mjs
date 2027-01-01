@@ -51,6 +51,7 @@ function ofProduct({ project, programs, doctor }) {
   const { state, enabled } = programs.emberdoor;
   if (state === 'absent') return { state: 'not-connected', why: 'plugin-absent' };
   if (state !== 'found') return { state: 'unchecked', why: programs.emberdoor.reason === 'timeout' ? 'claude-late' : 'no-claude' };
+  if (programs.emberdoor.elsewhere) return { state: 'not-connected', why: 'plugin-elsewhere' };
   if (enabled === false) return { state: 'not-connected', why: 'plugin-off' };
   if (enabled !== true) return { state: 'unchecked', why: 'plugin-unknown' };
   if (!doctor || doctor.verdict === 'not-run') return { state: 'unchecked', why: 'checks-not-run' };
