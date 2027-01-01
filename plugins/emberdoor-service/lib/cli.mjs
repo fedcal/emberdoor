@@ -9,6 +9,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
+import { visibleLine } from './printable.mjs';
+
 export function options(argv, { values = ['root'], flags = ['json'], usage }) {
   const out = Object.fromEntries([['root', '.'], ...flags.map((f) => [f, false])]);
   for (let i = 0; i < argv.length; i += 1) {
@@ -28,5 +30,6 @@ export function rootOf({ root }) {
 }
 
 export const codeOf = ({ findings, unmeasured }) => (unmeasured.length ? 2 : findings.length ? 1 : 0);
-export const plain = (v) => String(v).replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]+/g, ' ');
+/** One line, with what redraws or hides written out: the rule of every report (AUTHORING.md 1.9). */
+export const plain = (v) => visibleLine(v);
 export const findingLine = (f) => `${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`;

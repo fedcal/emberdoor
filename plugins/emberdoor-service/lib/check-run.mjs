@@ -7,6 +7,7 @@
  */
 import { codeOf, findingLine, options, plain, rootOf } from './cli.mjs';
 import { loadKernel, readRegister } from './kernel.mjs';
+import { printJson } from './printable.mjs';
 
 export function checkScript({ usage, boundary, values = [], flags = [] }, body) {
   return async (argv, { now = new Date(), out = console.log, env = process.env, ...rest } = {}) => {
@@ -17,7 +18,7 @@ export function checkScript({ usage, boundary, values = [], flags = [] }, body) 
       : await body({ args, root: root.dir, kernel, now, ...rest, read: (id) => readRegister(kernel, id, { root: root.dir, now }) });
     const { findings = [], unmeasured = [], lines = [], extra = {} } = result;
     const code = codeOf({ findings, unmeasured });
-    out(args.json ? JSON.stringify({ code, findings, unmeasured, ...extra, boundary }, null, 2)
+    out(args.json ? printJson({ code, findings, unmeasured, ...extra, boundary })
       : [...lines, ...findings.map(findingLine), ...unmeasured.map((u) => `could not measure: ${u}`), ...(code ? [] : ['Nothing to correct was found.']), boundary].map(plain).join('\n'));
     return code;
   };

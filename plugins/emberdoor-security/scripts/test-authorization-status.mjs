@@ -9,6 +9,7 @@
 import { options, plain, rootOf } from '../lib/cli.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel } from '../lib/kernel.mjs';
+import { printJson } from '../lib/printable.mjs';
 
 export async function run(argv, { now = new Date(), out = console.log, env = process.env } = {}) {
   const args = options(argv, { usage: 'usage: test-authorization-status.mjs [--root <dir>] [--json]' });
@@ -17,7 +18,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   if (kernel.error) { out(`could not measure: ${plain(kernel.error)}`); return 2; }
   const { lines, disabled } = kernel.gateStatus(root.dir, now);
   const code = disabled ? 1 : 0;
-  out(args.json ? JSON.stringify({ code, lines }, null, 2) : [...(disabled ? [] : ['test-authorization gate on']), ...lines].map(plain).join('\n'));
+  out(args.json ? printJson({ code, lines }) : [...(disabled ? [] : ['test-authorization gate on']), ...lines].map(plain).join('\n'));
   return code;
 }
 

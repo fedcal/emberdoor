@@ -8,9 +8,9 @@
  * `clock` is lib/zones.mjs. The hours are those of the place, so a day on which the clock changes is an hour longer or shorter.
  * Public holidays are not known here: they count unless they are in closedOn.
  */
+import { isDay } from './plain-values.mjs';
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
-const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const DAY = 86_400_000;
 const MIN = 60_000;
 /** Longer than this between opening and end is a mistake in a date, not a figure. */
@@ -23,7 +23,7 @@ export function readHours(value, clock) {
   const wrong = [
     [!clock.isZone(v.timeZone), 'timeZone is a place such as Europe/Rome'], [!Array.isArray(v.days) || !v.days.length || v.days.some((d) => !DAYS.includes(d)), 'days is a list of mon, tue, wed, thu, fri, sat, sun'],
     [!TIME.test(v.from ?? ''), 'from is a time such as 09:00'], [!(TIME.test(v.to ?? '') || v.to === '24:00') || !(v.from < v.to), 'to is a later time of the same day, 24:00 at most'],
-    [v.closedOn !== undefined && !(Array.isArray(v.closedOn) && v.closedOn.every((d) => DATE.test(d))), 'closedOn is a list of days such as 2026-12-25'],
+    [v.closedOn !== undefined && !(Array.isArray(v.closedOn) && v.closedOn.every(isDay)), 'closedOn is a list of days such as 2026-12-25'],
   ].filter(([is]) => is).map(([, why]) => why);
   return wrong.length ? { problem: `In which hours does somebody answer? (set service.hours in .emberdoor/config.json to "always", or to an object: ${wrong.join('; ')})` } : { hours: { ...v, clock } };
 }

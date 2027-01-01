@@ -10,6 +10,7 @@
  * would leave the program outside the gate with nobody noticing.
  */
 import fs from 'node:fs';
+import { isDay } from '../plain-values.mjs';
 
 export const CATEGORIES = Object.freeze(['network-scanning', 'web-scanning', 'credential-testing', 'exploitation', 'wireless-testing', 'post-exploitation']);
 const READS = ['words', 'first', 'option', 'none', 'never'];
@@ -29,7 +30,7 @@ export function programProblems(doc) {
   const here = Object.keys(doc?.categories ?? {});
   for (const c of CATEGORIES) if (!here.includes(c)) out.push(`the category ${c} is missing`);
   for (const c of here) if (!CATEGORIES.includes(c)) out.push(`${c} is not an activity a permission can allow`);
-  if (!/^https:\/\//.test(doc?.source?.url ?? '') || !/^\d{4}-\d{2}-\d{2}$/.test(doc?.source?.checkedOn ?? '')) out.push('it has no source with the day it was read');
+  if (!/^https:\/\//.test(doc?.source?.url ?? '') || !isDay(doc?.source?.checkedOn)) out.push('it has no source with the day it was read');
   const seen = new Map();
   for (const [category, { programs = [] }] of Object.entries(doc?.categories ?? {})) {
     if (!programs.length) out.push(`${category} lists no program`);

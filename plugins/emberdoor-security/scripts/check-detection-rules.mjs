@@ -21,6 +21,7 @@ import { judgeRule, kindOf, SPEC } from '../lib/detection-rules.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 import { readRules } from '../lib/rule-yaml.mjs';
+import { printJson } from '../lib/printable.mjs';
 
 const USAGE = 'usage: check-detection-rules.mjs [--root <dir>] [--rules <folder>] [--json]';
 const BOUNDARY = 'This reads how a rule is written. It does not say that a rule fires, that it fires on the right events, or that what you do not detect is absent. No tag is not a finding.';
@@ -100,7 +101,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const kinds = judged.flatMap((j) => j.kinds);
   const code = codeOf({ findings, unmeasured });
   const attack = snapshots.map(({ domain, version, modified, file, expires }) => ({ domain, version, modified, file, expires }));
-  if (args.json) out(JSON.stringify({ code, specification: SPEC, files: files.length, rules: kinds.length, attack, findings, unmeasured, boundary: BOUNDARY }, null, 2));
+  if (args.json) out(printJson({ code, specification: SPEC, files: files.length, rules: kinds.length, attack, findings, unmeasured, boundary: BOUNDARY }));
   else {
     const others = kinds.filter((k) => k !== 'detection').length;
     out([

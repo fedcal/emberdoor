@@ -12,6 +12,7 @@ import fs from 'node:fs';
 import { options, plain, rootOf } from '../lib/cli.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { printJson } from '../lib/printable.mjs';
 
 const data = (name) => JSON.parse(fs.readFileSync(new URL(`../data/${name}.json`, import.meta.url), 'utf8'));
 export const phases = () => data('test-phases');
@@ -44,7 +45,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const { phases: all, windows } = phases();
   const usage = `usage: test-phase.mjs --phase ${all.map((p) => p.id).join('|')} --test <row id> [--root <dir>] [--json]`;
   const args = options(argv, { values: ['root', 'phase', 'test'], usage });
-  const stop = (message) => { out(args.json ? JSON.stringify({ code: 2, refused: [{ rule: 'could-not-tell', message }], boundary: BOUNDARY }) : `could not measure: ${plain(message)}\nREFUSED: do not go on.`); return 2; };
+  const stop = (message) => { out(args.json ? printJson({ code: 2, refused: [{ rule: 'could-not-tell', message }], boundary: BOUNDARY }) : `could not measure: ${plain(message)}\nREFUSED: do not go on.`); return 2; };
   if (args.error) return stop(args.error);
   const phase = all.find((p) => p.id === args.phase);
   if (!phase || !args.test) return stop(`say which phase and which planned test. ${usage}`);
@@ -62,10 +63,10 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const refused = refusals({ phase, planned, permission, verdict, provider, now, kernel });
   if (refused.length || !permission) {
     const code = refused.some((r) => r.unsure) || !permission ? 2 : 1;
-    out(args.json ? JSON.stringify({ code, refused, boundary: BOUNDARY }, null, 2) : [...refused.map((r) => `${planned.id}  ${r.rule}: ${r.message}`), 'REFUSED: do not go on.', BOUNDARY].map(plain).join('\n'));
+    out(args.json ? printJson({ code, refused, boundary: BOUNDARY }) : [...refused.map((r) => `${planned.id}  ${r.rule}: ${r.message}`), 'REFUSED: do not go on.', BOUNDARY].map(plain).join('\n'));
     return code;
   }
-  out(args.json ? JSON.stringify({ code: 0, phase, test: planned.id, authorisation: permission.id, provider, boundary: BOUNDARY }, null, 2) : [...printed({ phase, planned, permission, provider, windows }), BOUNDARY].map(plain).join('\n'));
+  out(args.json ? printJson({ code: 0, phase, test: planned.id, authorisation: permission.id, provider, boundary: BOUNDARY }) : [...printed({ phase, planned, permission, provider, windows }), BOUNDARY].map(plain).join('\n'));
   return 0;
 }
 

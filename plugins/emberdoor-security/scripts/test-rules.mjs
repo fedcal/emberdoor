@@ -15,6 +15,7 @@ import { readRuns, reportText, toFinding, trail } from '../lib/test-report.mjs';
 import { judgeRules, ruleDocument } from '../lib/test-rules.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
+import { printJson } from '../lib/printable.mjs';
 
 const USAGE = 'usage: test-rules.mjs [--root <dir>] [--rules <row id>] [--document | --report] [--json]';
 const BOUNDARY = 'This compares what was written down. It does not say that the document is legally sufficient, that a signature is genuine or that a finding is true. A draft permits nothing.';
@@ -68,7 +69,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const code = codeOf({ findings, unmeasured });
   if (code === 0 && wants && !args.json) { out(wants === 'document' ? ruleDocument(rows[0]) : reportText(report)); return 0; }
   const states = rows.map((r) => ({ id: r.id, state: r.state }));
-  if (args.json) out(JSON.stringify({ code, rules: states, findings, unmeasured, ...(report && code === 0 ? { report: report.findings.map((t) => toFinding(t.row, t.trail)) } : {}), boundary: BOUNDARY }, null, 2));
+  if (args.json) out(printJson({ code, rules: states, findings, unmeasured, ...(report && code === 0 ? { report: report.findings.map((t) => toFinding(t.row, t.trail)) } : {}), boundary: BOUNDARY }));
   else out([...findings.map(findingLine), ...unmeasured.map((u) => `could not measure: ${u}`), ...(code ? [] : states.map((s) => `${s.id}: every part is written${s.state === 'draft' ? '. DRAFT: nobody signed it and it permits nothing' : `, ${s.state}`}`)), BOUNDARY, ...all.notices.map((n) => `Notice: ${n}`)].map(plain).join('\n'));
   return code;
 }

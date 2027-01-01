@@ -12,10 +12,11 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { isDay } from '../plain-values.mjs';
 
 /** A reason is something a person can read: at least three letters, not a full stop or a character nobody sees. */
 const text = (v) => (typeof v === 'string' && (v.match(/\p{L}/gu) ?? []).length >= 3 ? v.trim() : '');
-const day = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(v) ? v : 'a day nobody wrote');
+const day = (v) => (isDay(v) ? v : 'a day nobody wrote');
 
 export function readSwitch(folders) {
   const said = folders.map((base) => {
