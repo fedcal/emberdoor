@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { askedNow, attention, budgetNotices, isQuiet, readHours } from '../lib/attention.mjs';
+import { cost } from '../../emberdoor-core/test/growth.mjs';
 import { askedCount, dataFolderOf, noticeSettings } from '../lib/cli.mjs';
 import { notifierOf, tell, watchRecord } from '../lib/notify.mjs';
 import { apply, emptyOffice, view } from '../lib/office.mjs';
@@ -174,8 +175,12 @@ test('a full record is counted without reading all its lines, as the whole offic
   for (const [name, events, count] of [['asked last', [...calls(0), question(1901)], 1], ['asked first, then at work', [question(0), ...calls(1)], 0]]) {
     const data = dataFolder(t);
     fs.writeFileSync(path.join(data, 'events.jsonl'), events.map((e) => `${JSON.stringify(e)}\n`).join(''));
-    assert.equal(parsed(() => askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now), count), events.length, name);
+    const whole = () => askedNow(view(readEvents(data).events.reduce(apply, emptyOffice()), now).sessions, now);
+    assert.equal(parsed(whole, count), events.length, name);
     const quick = parsed(() => askedCount({ data, now }), count);
     assert.ok(quick <= 3, `${name}: ${quick} of ${events.length} lines are parsed`);
+    const [all, one] = [cost(whole), cost(() => askedCount({ data, now }))];
+    t.diagnostic(`${name}: a part of ${(one / all).toFixed(3)} of the processor time`);
+    assert.ok(one < all / 4, `${name}: ${one} ms against ${all} ms`);
   }
 });
