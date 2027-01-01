@@ -234,17 +234,17 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   }
   /**
    * A text inside the command is made ready as the command itself was: an apostrophe in a comment, or in a heredoc, opens no quote.
-   * Where prepare() loses its way, or is not sure, the text is read without its comments and also as it stands.
+   * Where prepare() loses its way, the text is read without its comments and also as it stands. Where shells differ, in both ways.
    */
   const asRead = (text) => {
     const ready = prepare(text, isListed, texts);
     unended ??= Boolean(ready.lost);
-    if (ready.lost) return [...new Set([shell.withoutComments(joinLines(shell.withoutComments(text).text)).text, text])];
-    return ready.unsure ? [ready.text, text] : [ready.text];
+    const other = ready.doubt ? prepare(text, isListed, texts, true) : ready;
+    const ways = ready.lost ? [shell.withoutComments(joinLines(shell.withoutComments(text).text)).text, text] : [ready.text];
+    return [...new Set(other.lost ? ways : [...ways, other.text])];
   };
-  /** The ways to read a text in the grammar of the shell it goes to. `unsure`: a `#` may begin a comment there, or not. */
+  /** The ways to read a text in the grammar of the shell it goes to. In one that is not `posix` a `#` may begin a comment, or not. */
   function inGrammar(text, grammar) {
-    if (grammar === 'cmd') return [joinLines(text)];
     if (grammar === 'posix' && !SWITCHES_COMMENTS.test(command)) return asRead(text);
     return [...new Set((grammar === 'fish' ? fromFish(text) : [text]).flatMap((way) => [...asRead(way), joinLines(way)]))];
   }
