@@ -38,6 +38,8 @@
  * A command it lets through goes on to the question about a change to production, which has a switch of its own.
  */
 import { askAboutChange } from '../lib/change-question.mjs';
+// The kernel times each hook that imports it (M100); the event is handed to it so that the line says what was judged.
+import { setEventContext } from '../lib/emberdoor.mjs';
 import { isHookEnd } from '../lib/hook-end.mjs';
 import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
 import { NoRecord, plain, writeRuns } from '../lib/run-lines.mjs';
@@ -162,6 +164,7 @@ async function main({ input, command, problem }) {
 // The name of an error is safe to show, its message may repeat the command.
 const failed = (e) => (e instanceof NoRecord ? refuse(e.message, [], WAY_NO_RECORD) : refuse(`the gate failed (${String(e?.name ?? 'Error').replace(/\W/g, '')}), which is a defect of the gate`));
 const given = await stdin().then(readInput, () => ({ problem: 'its input cannot be read' }));
+setEventContext(given.input);
 process.exitCode = await main(given).catch(failed);
 // Nothing against the command itself: does it change production? A project says so by itself (lib/change-question.mjs).
 if (process.exitCode === 0) await askAboutChange(given.input ?? null, given.problem).catch((e) => { if (isHookEnd(e)) throw e; process.exitCode = failed(e); });

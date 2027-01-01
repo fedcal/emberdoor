@@ -76,3 +76,11 @@ test('an option that takes no word, or one that holds the text itself, hides no 
   // For env and sudo a word with `=` in it is a value, also with a command in it.
   for (const command of ["env -S'ls nmap'", 'env -u S ls nmap', "env 'A=1; nmap 192.0.2.5'", "sudo 'A=1; nmap 192.0.2.5'"]) assert.deepEqual(runs(command), [], command);
 });
+
+test('a lone dash of env, options inside the text of -S, and more words in front of a case hide no program', () => {
+  for (const command of ['env - nmap 192.0.2.5', 'env - A=1 nmap 192.0.2.5', "env -S '- nmap 192.0.2.5'", "env -S '-i nmap 192.0.2.5'", "env -S'-i nmap 192.0.2.5'", "env --split-string='-i nmap 192.0.2.5'"]) reads(command, ['192.0.2.5']);
+  // A lone dash is read as `-i` is.
+  for (const command of ['env - ls nmap', 'env -i ls nmap']) refused(command, /no target of nmap/);
+  assert.deepEqual(runs('env - ls notes.txt'), []);
+  for (const command of ['echo "$(time -p case a in a) nmap 192.0.2.5 ;; esac)"', 'echo "$(coproc case a in a) nmap 192.0.2.5 ;; esac)"']) reads(command, ['192.0.2.5']);
+});

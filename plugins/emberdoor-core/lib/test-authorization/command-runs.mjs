@@ -398,11 +398,11 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     let at = 0;
     let dashed = false;
     const options = () => {
-      while (at < rest.length && ((rest[at].startsWith('-') && rest[at] !== '-') || ASSIGNS.test(rest[at]))) {
-        if (w.split && rest[at] === w.split) { evaluate(rest.slice(at + 1).join(' '), depth); at = rest.length; return; }
+      while (at < rest.length && ((rest[at].startsWith('-') && (rest[at] !== '-' || w.split)) || ASSIGNS.test(rest[at]))) {
+        if (w.split && rest[at] === w.split) { evaluate(`env ${rest.slice(at + 1).join(' ')}`, depth); at = rest.length; return; }
         // `env -S'ls a'`, `--split-string='ls a'`: the text begins in the word of the option.
         const begun = w.split ? /^(?:-[a-zA-Z0]*S|--s[a-z-]*=?)(.*)$/s.exec(rest[at]) : null;
-        if (begun) { evaluate([begun[1], ...rest.slice(at + 1)].join(' ').trim(), depth); at = rest.length; return; }
+        if (begun) { evaluate(['env', begun[1], ...rest.slice(at + 1)].join(' '), depth); at = rest.length; return; }
         if (rest[at] === '--') { at += 1; dashed = true; return; }
         if (ASSIGNS.test(rest[at])) {
           // `watch 'A=1; ls a'`: the last word, with blanks in it, is a text. For these two it is a value.

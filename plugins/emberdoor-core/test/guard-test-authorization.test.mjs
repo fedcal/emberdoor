@@ -45,7 +45,9 @@ test('refused: no record, no project, and a record that cannot be read', () => {
 test('refused: an expired window, before it begins, and a test that is over', () => {
   denied(authorizedProject({ permissions: [permission({ validFrom: at(-48), validTo: at(-0.1) })] }), COVERED, /expired|run out/i);
   denied(authorizedProject({ tests: [planned('network-scanning', { startsAt: at(1), endsAt: at(2) })] }), COVERED, /begins at/);
-  denied(authorizedProject({ tests: [planned('network-scanning', { startsAt: at(-3), endsAt: at(-2) })] }), COVERED, /test-time-passed/);
+  // A test of a day before today is refused by the register instead (planned-in-the-past). The gate is asked in a zone twelve
+  // hours behind UTC, where the day it counts from has always begun before a test that ended two hours ago, at any hour.
+  denied(authorizedProject({ tests: [planned('network-scanning', { startsAt: at(-3), endsAt: at(-2) })] }), COVERED, /test-time-passed/, { env: { TZ: 'Etc/GMT+12' } });
   denied(authorizedProject({ tests: [planned('network-scanning', { state: 'stopped' })] }), COVERED, /no test of the kind/);
 });
 
