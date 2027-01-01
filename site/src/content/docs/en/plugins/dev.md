@@ -298,7 +298,7 @@ package manager, the test runner and the commands of a package, and `typescript-
 - `accessibility-engineer` fixes accessibility; it does not decide whether a conformance claim is honest.
 - `database-architect`, `migration-engineer` and `optimise-query` assume PostgreSQL. Lock behaviour, `EXPLAIN` output and DDL differ elsewhere.
 - `audit-accessibility` runs an automated pass first; automation cannot decide most WCAG criteria. The manual checklist needs a human or a browser session.
-- `design-palette` and `apply-visual-style` read tokens and stylesheets, not the rendered page. The colour-vision check is a model, and its result for tritan vision is an approximation. The only visual style with a recipe is glassmorphism.
+- `design-palette` and `apply-visual-style` read tokens and stylesheets, not the rendered page. The colour-vision check is a model. The only visual style with a recipe is glassmorphism.
 - `design-direction` finds an empty or generic answer, not a poor one, and its signs of a generated look are dated opinions that never fail a build. `design-typography` measures stylesheets; its limits are house rules, and taste stays with a person.
 - `supply-chain-guardian` needs an SBOM generator and a vulnerability source in the environment. It names their absence instead of guessing.
 - There is no implementation agent for other stacks: outside Angular, TypeScript, Spring and Python, only the stack-neutral agents and skills apply.

@@ -122,8 +122,8 @@ as a canvas or movement that a script makes itself, is named, and the run does n
 
 ## Limits
 
-- The colour-vision check is a model at full severity (Machado, Oliveira and Fernandes, 2009). Its result
-  for tritan vision is an approximation. It does not replace a test with people.
+- The colour-vision check uses models at full severity: Machado, Oliveira and Fernandes (2009) for protan and
+  deutan vision, Brettel, Viénot and Mollon (1997) for tritan vision. It does not replace a test with people.
 - The limit of 0.08 is Emberdoor's default, chosen from measurements. No standard sets one, and a project
   can change it in the manifest. A value below 0.08 also needs
   `loweredBy` (person, date, reason), or the check exits 2.

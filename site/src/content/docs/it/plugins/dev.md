@@ -300,7 +300,7 @@ gestore di pacchetti, il test runner e i comandi di un pacchetto, e `typescript-
 - `accessibility-engineer` corregge l'accessibilità; non decide se una dichiarazione di conformità sia onesta.
 - `database-architect`, `migration-engineer` e `optimise-query` presuppongono PostgreSQL. Comportamento dei lock, output di `EXPLAIN` e DDL cambiano altrove.
 - `audit-accessibility` esegue prima un passaggio automatico; l'automazione non decide la maggior parte dei criteri WCAG. La checklist manuale richiede una persona o una sessione di browser.
-- `design-palette` e `apply-visual-style` leggono token e fogli di stile, non la pagina renderizzata. Il controllo sulla visione dei colori è un modello, e il risultato per la visione tritan è un'approssimazione. L'unico stile visivo con una ricetta è il glassmorphism.
+- `design-palette` e `apply-visual-style` leggono token e fogli di stile, non la pagina renderizzata. Il controllo sulla visione dei colori è un modello. L'unico stile visivo con una ricetta è il glassmorphism.
 - `design-direction` trova una risposta vuota o generica, non una risposta debole, e i suoi segnali dell'aspetto generato sono opinioni datate che non fanno mai fallire una build. `design-typography` misura i fogli di stile; i suoi limiti sono regole di Emberdoor, e il gusto resta a una persona.
 - `supply-chain-guardian` richiede nell'ambiente un generatore di SBOM e una fonte di vulnerabilità. Ne dichiara l'assenza invece di indovinare.
 - Per gli altri stack non c'è un agente di implementazione: fuori da Angular, TypeScript, Spring e Python valgono solo gli agenti e le skill indipendenti dallo stack.

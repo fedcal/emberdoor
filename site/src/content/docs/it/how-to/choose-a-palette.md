@@ -125,8 +125,9 @@ viene nominato, e l'esecuzione non passa.
 
 ## Limiti
 
-- Il controllo sulla visione dei colori è un modello alla massima gravità (Machado, Oliveira e Fernandes,
-  2009). Il risultato per la visione tritan è un'approssimazione. Non sostituisce una prova con le persone.
+- Il controllo sulla visione dei colori usa modelli alla massima gravità: Machado, Oliveira e Fernandes (2009)
+  per le visioni protan e deutan, Brettel, Viénot e Mollon (1997) per la visione tritan. Non sostituisce una prova
+  con le persone.
 - Il limite di 0,08 è il valore predefinito di Emberdoor, scelto in base a misure. Nessuno standard ne fissa
   uno, e un progetto può cambiarlo nel manifest. Un valore sotto 0,08 richiede anche
   `loweredBy` (persona, data, motivo), altrimenti il controllo esce con 2.
