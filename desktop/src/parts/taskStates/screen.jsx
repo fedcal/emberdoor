@@ -165,7 +165,7 @@ function NoOptions({ page, choice }) {
 
 function Body({ view }) {
   const { t, session } = useInterface();
-  if (!view) return <PageState id="reading" kind="loading" level={2} title={t('taskStates.reading')} />;
+  if (!view) return <PageState id="reading" kind="loading" shape="lines" level={2} title={t('taskStates.reading')} />;
   const { page, choice, review } = view;
   if (page.state === 'no-platform') return <Nothing id="no-platform" kind="empty" title={t('taskStates.none')} say={t('taskStates.none.say')}><Button id="connect" primary onPress={() => session.show('connect')}>{t('taskImport.none.connect')}</Button></Nothing>;
   const again = <Button id="read-states" primary starts="taskStates.read" onPress={() => session.readStates()}>{t('taskStates.again')}</Button>;

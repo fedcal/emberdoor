@@ -2,7 +2,7 @@ import { FORMER, PRODUCT } from '../../core/identity.mjs';
 import { installCommands, switchCommands, updateCommands } from '../../core/plugin-list.mjs';
 import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
-import { Badge, Button, Code, Disclosure, Frame, Heading, List, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Code, Disclosure, Frame, Heading, List, Loading, Message, Panel, Panels, Row, Section, Stack, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 const TONE = { on: 'success', off: 'neutral', elsewhere: 'neutral', unknown: 'unmeasured' };
@@ -125,7 +125,7 @@ function Unknown({ found: { reason, claude } }) {
 export default function PluginsScreen() {
   const { t, state } = useInterface();
   const { plugins: found } = state;
-  if (!found) return isWorking(state, 'plugins.look') ? <Words quiet>{t('plugins.looking')}</Words> : <LookAgain />;
+  if (!found) return isWorking(state, 'plugins.look') ? <Loading title={t('plugins.looking')} shape="cards" /> : <LookAgain />;
   if (found.state !== 'read') return <Unknown found={found} />;
   return (
     <>

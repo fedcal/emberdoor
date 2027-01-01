@@ -151,7 +151,7 @@ export default function WorkspaceScreen() {
   if (example) return <ExampleNote />;
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel></Panels>;
   const again = <Button id="read-workspace" primary={!workspace?.desks} onPress={session.readWorkspace}>{t('workspace.again')}</Button>;
-  if (!workspace) return <PageState id="workspace-reading" kind="loading" level={2} title={t('workspace.reading')} />;
+  if (!workspace) return <PageState id="workspace-reading" kind="loading" shape="cards" level={2} title={t('workspace.reading')} />;
   if (!workspace.desks) return <><PageState id="workspace-failed" kind="error" level={2} title={t('workspace.failed')} actions={again}>{t(`error.${workspace.error}`)}</PageState><Ways /></>;
   const isEmpty = [...seen(workspace.desks, Date.now()), ...workspace.programs ?? [], ...workspace.asks ?? []].length === 0;
   return (

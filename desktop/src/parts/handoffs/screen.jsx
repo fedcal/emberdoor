@@ -105,7 +105,7 @@ function WhichTask({ tasks, chosen }) {
 function Content({ handoffs }) {
   const { t, session } = useInterface();
   const again = <Button id="read-handoffs" onPress={session.readHandoffs}>{t('handoffs.again')}</Button>;
-  if (!handoffs || handoffs.state === 'reading') return <PageState id="handoffs-reading" kind="loading" level={2} title={t('handoffs.reading')} />;
+  if (!handoffs || handoffs.state === 'reading') return <PageState id="handoffs-reading" kind="loading" shape="lines" level={2} title={t('handoffs.reading')} />;
   if (handoffs.state === 'not-read') return <PageState id="handoffs-failed" kind="error" level={2} title={t('handoffs.failed')} kept={t('handoffs.failed.kept')} actions={again}>{t(`handoffs.why.${handoffs.reason}`)}</PageState>;
   return <Read handoffs={handoffs} again={again} />;
 }

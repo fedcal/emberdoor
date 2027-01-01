@@ -1,15 +1,20 @@
 /** Updates: what was found, the person's two choices, and the buttons. The release notes are shown as plain text. */
+import { isWorking } from '../../core/session.mjs';
 import { when } from '../../core/when.mjs';
-import { Button, Choice, Row, Section, Words } from '../../ui/kit.jsx';
+import { Button, Choice, Loading, Row, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 
 function Found({ updates }) {
-  const { t, state: { settings: { language } } } = useInterface();
+  const { t, state } = useInterface();
+  const { language } = state.settings;
   const { phase, reason, version, notes, asOf } = updates;
   const key = ['off', 'failed', 'blocked'].includes(phase) ? `updates.${phase}.${reason}` : `updates.phase.${phase}`;
+  const said = t(key, { version, date: asOf && when(asOf, language) });
+  // A download that the person's own question started already has its bar in the strip above the foot.
+  const isLoading = phase === 'checking' || (phase === 'downloading' && !isWorking(state, 'updates.check'));
   return (
     <>
-      <Words role="status">{t(key, { version, date: asOf && when(asOf, language) })}</Words>
+      {isLoading ? <Loading title={said} /> : <Words role="status">{said}</Words>}
       {updates.withdrawn && <Words tone="danger">{t('updates.withdrawn')}</Words>}
       {notes && <Words strong>{t('updates.notes', { version })}</Words>}
       {notes && <Words>{notes[language] ?? notes.en}</Words>}

@@ -16,7 +16,7 @@ export default definePart({
   actions: (kit) => {
     const use = (updates) => kit.change({ updates, updateRefused: null });
     return {
-      checkForUpdates: () => kit.act('updates.check', undefined, use),
+      checkForUpdates: () => kit.act('updates.check', undefined, use, 'updates.phase.checking'),
       changeUpdates(next) {
         const { enabled, channel } = kit.get().updates;
         return kit.act('updates.settings', { enabled, channel, ...next }, use);

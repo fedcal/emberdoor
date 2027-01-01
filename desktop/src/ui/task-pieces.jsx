@@ -4,8 +4,9 @@
  * anything else. Only the screens of the task pages import this file: it leaves the package with their switch.
  */
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Choice, Disclosure, Field, Link } from './controls.jsx';
+import { Bar, LoadingBar, Shape } from './loading.jsx';
 import { useInterface } from './platform.mjs';
 import { Badge, Facts, Frame, List, Message } from './surfaces.jsx';
 import { Code, Heading, Mark, Words } from './text.jsx';
@@ -68,23 +69,25 @@ export function Sign({ sign, children }) {
 }
 
 const PAGE_STATES = {
-  loading: { role: 'status' }, empty: { tone: 'neutral' }, unknown: { tone: 'unmeasured' },
+  loading: {}, empty: { tone: 'neutral' }, unknown: { tone: 'unmeasured' },
   error: { tone: 'danger', role: 'alert' }, offline: { tone: 'warning', role: 'alert' },
 };
 
 /**
  * A part of a page that has nothing to show, and why. `word` names the kind of state beside its sign, `kept` says what
- * was left as it was, `actions` what can be done.
+ * was left as it was, `actions` what can be done. One that is loading has the bar of ui/loading.jsx, which also tells a
+ * screen reader, and `shape` is that of what arrives.
  */
-export function PageState({ id, kind, word, title, children, kept, actions, level = 3 }) {
-  const { colour, moves, styles } = useInterface();
+export function PageState({ id, kind, word, title, children, kept, actions, shape, level = 3 }) {
+  const { styles } = useInterface();
   const { tone, role } = PAGE_STATES[kind];
   return (
     <View role={role} style={[styles.stack, styles.well]}>
-      {!tone && <View aria-hidden><ActivityIndicator animating={moves} hidesWhenStopped={false} color={colour('text-muted')} /></View>}
       {tone && (word ? <Badge tone={tone}>{word}</Badge> : <Mark tone={tone} />)}
       <Heading level={level} id={`${id}-title`}>{title}</Heading>
+      {kind === 'loading' && <LoadingBar title={title} />}
       {children && asWords(children)}
+      {shape && <Shape of={shape} />}
       {kept && <Words quiet>{kept}</Words>}
       {actions && <View style={styles.row}>{actions}</View>}
     </View>
@@ -336,16 +339,11 @@ export function Criteria({ points, ...shared }) {
 
 /** How far something got, when there is a true number. Without one, a `PageState` that is loading says it. */
 export function Progress({ label, value, max, say }) {
-  const { colour, styles } = useInterface();
-  const look = taskStyles({ colour });
-  const done = Math.min(Math.max(value, 0), max);
+  const { styles } = useInterface();
   return (
     <View style={[styles.stack, styles.hair]}>
       <View style={[styles.row, styles.apart]}><Words>{label}</Words><Words strong>{say}</Words></View>
-      <View role="progressbar" aria-label={label} aria-valuemin={0} aria-valuemax={max} aria-valuenow={done} aria-valuetext={say} style={look.bar}>
-        <View style={[look.barFill, { flexGrow: done }]} />
-        <View style={{ flexGrow: max - done }} />
-      </View>
+      <Bar label={label} value={value} max={max} say={say} />
     </View>
   );
 }

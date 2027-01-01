@@ -1,6 +1,6 @@
 /** Where a new task goes on a platform, what it is and whose: the board, its status, the type and the person. What could not be read says so, and nothing is sent in its place. */
 import { visibleLine } from '../../core/tasks/suspect-text.mjs';
-import { Button, Choice, Message, Row, Words } from '../../ui/kit.jsx';
+import { Button, Choice, Loading, Message, Row, Words } from '../../ui/kit.jsx';
 import { wayOf } from './flow.mjs';
 import { Why } from './outcome.jsx';
 import { useSay } from './say.jsx';
@@ -62,7 +62,7 @@ export function NoWays({ view }) {
 export function Choices({ view }) {
   const { ways, choice, problems } = view;
   const { t } = useSay();
-  if (!ways) return <Words>{t('taskCreate.loading')}</Words>;
+  if (!ways) return <Loading title={t('taskCreate.loading')} />;
   const way = wayOf(view);
   if (way?.state !== 'ok') return <NoWays view={view} />;
   return <>{way.boards && <Board way={way} choice={choice} />}<Kind way={way} choice={choice} problem={problems.kind} /><Person way={way} choice={choice} /></>;
