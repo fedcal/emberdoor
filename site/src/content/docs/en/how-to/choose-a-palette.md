@@ -117,8 +117,10 @@ transparency, so offer a setting in the product as well.
 
 The paint budget of the same skill covers animation too. In `budget.json` you can limit animations and transitions
 that need layout or paint, how many run as the page opens and over how much of the window, endless ones, and what
-still moves when reduced motion is asked for. The limits are yours: none is set by default. What cannot be read, such
-as a canvas or movement that a script makes itself, is named, and the run does not pass.
+still moves when reduced motion is asked for. The limits are yours: none is set by default. A canvas, a frame of another site and movement that a script makes in the first screen as the page opens are named as
+not read, and the run does not pass. What starts later, or after a click, is not seen. Below the first screen, only
+animations, frames, canvases and quick changes of an element's own style are noticed: an animated image, or anything
+else that a script moves there, may be missed.
 
 ## Limits
 
