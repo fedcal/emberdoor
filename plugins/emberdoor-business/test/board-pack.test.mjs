@@ -243,16 +243,18 @@ test('what a person reads: file, line, what to do, and the result last', () => {
 const rules = (text, more = {}) => { const r = project({ files: { ...files(text), ...more } }).script('board-pack-lint.mjs', 'board/pack.md'); return [r.code, r.findings.map((f) => f.rule)]; };
 const change = (from, to) => { const text = CLEAN.replace(from, to); assert.notEqual(text, CLEAN, `nothing replaced: ${from}`); return text; };
 
+const between = (head, unit, tail) => (n) => head + unit.repeat(Math.floor(n / unit.length)) + tail;
+
 test('reading takes time in proportion to the text, whatever it holds', () => {
   const pack = (line) => `# P\n\n## Figures\n\n- Sales: 12\n  - Source: ${line}\n  - On: 2026-12-31\n`;
   const all = (text) => { const s = readPack(text); readHead(s); for (const x of s) for (const e of x.entries) for (const p of e.pieces) { links(p.text); dayOf(p.text); plain(p.text); unanswered(p.text); stated(p.text); } };
   const lines = [['', '](', 'x'], ['', '](<', ''], ['', '](a b', ''], ['[x](', '(', ''], ['', '[a](b', ''], ['', '`', 'x'], ['', '*', 'x'], ['', '<<', ''], ['', '<<a>', ''], ['', '1,1', 'a'], ['', 'mar ', ''], ['a', ' ', 'b'], ['none', '-', '\u2028']];
   for (const [head, unit, tail] of lines) {
-    const g = growth((t) => all(pack(t)), unit, 60_000, { head, tail });
+    const g = growth((t) => all(pack(t)), unit, 60_000, MOST, between(head, unit, tail));
     assert.ok(g < MOST, `${JSON.stringify(head + unit)} under a label: ${g.toFixed(0)}`);
   }
   for (const [head, unit, tail] of [['a', ' ', 'b'], ['## a', ' ', 'b'], ['## a', '#', 'b'], ['## ', '*', 'x'], ['- a', ' ', 'b'], ['', '```\n', ''], ['', '<!-- ', ''], ['- ', '\u2028', 'x']]) {
-    const g = growth(all, unit, 60_000, { head, tail });
+    const g = growth(all, unit, 60_000, MOST, between(head, unit, tail));
     assert.ok(g < MOST, `${JSON.stringify(head + unit)}: ${g.toFixed(0)}`);
   }
 });
