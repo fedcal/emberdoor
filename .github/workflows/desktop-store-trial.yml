@@ -1,0 +1,74 @@
+name: Desktop app Store package trial
+
+# Builds the MSIX for the Microsoft Store with the identity of Partner Center and tries it on a Windows of
+# GitHub: install, use, Windows App Certification Kit, uninstall (desktop/scripts/windows/store/trial.ps1).
+# Started by hand, or by pushing the branch trial/store-package. No secret and no signing key: the package is
+# installed with a certificate made and removed inside the run, and only the unsigned file is kept. Nothing is
+# submitted or published. The identity is public by nature: anyone can read it from a Store package.
+# Actions are pinned by commit SHA: a moving tag is a supply-chain hole.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['trial/store-package']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: desktop-store-trial-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trial:
+    name: MSIX installed and used (windows-latest)
+    runs-on: windows-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+        working-directory: desktop
+    env:
+      # The repository variable MSIX_IDENTITY_NAME stays unset until a release has to deliver Windows: it switches
+      # Windows on in desktop-release.yml.
+      MSIX_IDENTITY_NAME: FedericoCal.Emberdoor
+      MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+      MSIX_PUBLISHER_NAME: ${{ vars.MSIX_PUBLISHER_NAME }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Build the app as a release for a store builds it
+        run: |
+          npm ci --ignore-scripts
+          node node_modules/electron/install.js
+          node scripts/release/mark.mjs store
+          npm run package -- --distribute
+      - name: Pack it
+        run: node scripts/release/msix.mjs
+      - name: Install it, use it, certify it, remove it
+        shell: powershell
+        run: |
+          $package = @(Get-ChildItem out\*.msix)
+          if ($package.Count -ne 1) { throw "expected one package, found $($package.Count)" }
+          $expected = (node -e "import('./scripts/release/msix.mjs').then((m) => console.log(m.storeVersion(require('./package.json').version)))")
+          & .\scripts\windows\store\trial.ps1 -Package $package[0].FullName -IdentityName $env:MSIX_IDENTITY_NAME `
+            -Publisher $env:MSIX_PUBLISHER -PublisherName $env:MSIX_PUBLISHER_NAME -Version $expected.Trim() -Out "$env:RUNNER_TEMP\store-trial"
+          exit $LASTEXITCODE
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: store-trial-report
+          path: ${{ runner.temp }}/store-trial
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-package-UNSIGNED
+          path: desktop/out/*.msix
+          retention-days: 30
+          if-no-files-found: error

@@ -15,6 +15,8 @@ export const LINUX_ICONS = HICOLOR;
 /** What the window shows on Windows and on Linux. */
 export const WINDOW_ICON = path.join(HICOLOR, '256x256', 'apps', `${APP.id}.png`);
 export const STORE_LOGOS = path.join(ICONS, 'windows', 'store-assets');
+/** The same logos at each scale and size in pixels that Windows asks for. */
+export const STORE_SIZES = path.join(ICONS, 'windows', 'msix');
 
 /** What goes into the program itself, or undefined: on Linux a program has no icon. */
 export const systemIcon = (platform) => (SYSTEM[platform] ? path.join(ICONS, SYSTEM[platform]) : undefined);

@@ -1,0 +1,226 @@
+# Tries the Store package of the app on a Windows of GitHub: run by .github/workflows/desktop-store-trial.yml,
+# never on a person's computer (it installs programs and trusts a certificate, which it removes).
+# The certificate is made for this run, its key never leaves the store of the runner, and no signed file is kept.
+# Writes report.txt in -Out. Exit 0: every check passed. 1: one failed.
+param(
+  [Parameter(Mandatory)][string]$Package,
+  [Parameter(Mandatory)][string]$IdentityName,
+  [Parameter(Mandatory)][string]$Publisher,
+  [Parameter(Mandatory)][string]$PublisherName,
+  [Parameter(Mandatory)][string]$Version,
+  [Parameter(Mandatory)][string]$Out
+)
+$ErrorActionPreference = 'Stop'
+$script:Failed = 0
+$Trial = 'C:\trial'
+New-Item -ItemType Directory -Force -Path $Out, $Trial | Out-Null
+$Report = Join-Path $Out 'report.txt'
+
+function Note([string]$Text) { Add-Content -Path $Report -Value $Text -Encoding UTF8; Write-Host $Text }
+function Check([string]$What, [bool]$Good, [string]$Detail = '') {
+  if (-not $Good) { $script:Failed++ }
+  Note ("{0} {1}{2}" -f $(if ($Good) { 'ok  ' } else { 'FAIL' }), $What, $(if ($Detail) { ": $Detail" } else { '' }))
+}
+function Part([string]$Name, [scriptblock]$Body) {
+  Note ''; Note "== $Name"
+  try { & $Body } catch { Check "$Name ran to its end" $false "$($_.Exception.Message) (line $($_.InvocationInfo.ScriptLineNumber))" }
+}
+
+. (Join-Path $PSScriptRoot 'window.ps1')
+
+$system = Get-CimInstance Win32_OperatingSystem
+Note "$($system.Caption) $($system.Version), session $((Get-Process -Id $PID).SessionId). This is a Windows Server of GitHub, not a person's Windows 11."
+try { Set-DisplayResolution -Width 1920 -Height 1080 -Force | Out-Null } catch { Note "the screen stays as it is: $($_.Exception.Message)" }
+$bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+Note "screen $($bounds.Width) x $($bounds.Height)"
+$kits = Join-Path ${env:ProgramFiles(x86)} 'Windows Kits\10'
+$signtool = Get-ChildItem (Join-Path $kits 'bin\*\x64\signtool.exe') | Sort-Object FullName | Select-Object -Last 1
+$signed = Join-Path $env:RUNNER_TEMP 'signed-for-this-run.msix'
+$certificate = $null
+$installed = $null
+
+Part 'the package as it would be uploaded' {
+  $open = Join-Path $Trial 'open'
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  [System.IO.Compression.ZipFile]::ExtractToDirectory($Package, $open)
+  [xml]$manifest = Get-Content (Join-Path $open 'AppxManifest.xml') -Raw -Encoding UTF8
+  $identity = $manifest.Package.Identity
+  Check 'Identity Name' ($identity.Name -ceq $IdentityName) $identity.Name
+  Check 'Publisher' ($identity.Publisher -ceq $Publisher) $identity.Publisher
+  Check 'PublisherDisplayName' ($manifest.Package.Properties.PublisherDisplayName -ceq $PublisherName) $manifest.Package.Properties.PublisherDisplayName
+  Check 'version' ($identity.Version -eq $Version) "$($identity.Version), expected $Version"
+  Check 'architecture' ($identity.ProcessorArchitecture -eq 'x64')
+  $capabilities = @($manifest.Package.Capabilities.ChildNodes | ForEach-Object { $_.Name })
+  Check 'the only capability is runFullTrust' (($capabilities -join ',') -eq 'runFullTrust') ($capabilities -join ',')
+  foreach ($logo in 'StoreLogo', 'Square44x44Logo', 'Square150x150Logo') {
+    $found = @(Get-ChildItem (Join-Path $open 'Assets') -Filter "$logo*.png")
+    Check "logo $logo" ($found.Count -ge 1) "$($found.Count) file(s)"
+  }
+  Check 'resources.pri is there, so the sizes of the logos are used' (Test-Path (Join-Path $open 'resources.pri'))
+  Check 'no signature of ours in the file to upload' (-not (Test-Path (Join-Path $open 'AppxSignature.p7x')))
+  Note ("size {0:N0} MiB" -f ((Get-Item $Package).Length / 1MB))
+}
+
+try {
+  Part 'install, signed with a certificate made and removed inside this run' {
+    $script:certificate = New-SelfSignedCertificate -Type Custom -Subject $Publisher -KeyUsage DigitalSignature -CertStoreLocation 'Cert:\CurrentUser\My' `
+      -KeyExportPolicy NonExportable -NotAfter (Get-Date).AddDays(1) -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}')
+    $public = Join-Path $env:RUNNER_TEMP 'public.cer'
+    Export-Certificate -Cert $script:certificate -FilePath $public | Out-Null
+    Import-Certificate -FilePath $public -CertStoreLocation 'Cert:\LocalMachine\TrustedPeople' | Out-Null
+    Copy-Item $Package $signed
+    & $signtool.FullName sign /fd SHA256 /sha1 $script:certificate.Thumbprint $signed | Out-Null
+    Check 'signed' ($LASTEXITCODE -eq 0)
+    Add-AppxPackage -Path $signed
+    $script:installed = Get-AppxPackage -Name $IdentityName
+    Check 'installed' ($null -ne $script:installed) $script:installed.PackageFullName
+    Note "package family name: $($script:installed.PackageFamilyName) (compare with Partner Center)"
+    Check 'in WindowsApps' ($script:installed.InstallLocation -like '*\WindowsApps\*') $script:installed.InstallLocation
+  }
+  if (-not $installed) { throw 'nothing was installed: the rest cannot be measured' }
+  $family = $installed.PackageFamilyName
+  $location = $installed.InstallLocation
+  $private = Join-Path $env:LOCALAPPDATA "Packages\$family"
+  $npm = (& npm prefix -g).Trim()
+  $project = Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'Prova Store più spazi'
+  New-Item -ItemType Directory -Force -Path $project | Out-Null
+  & git -C $project init -q
+
+  # Starts the app, opens the project through the system's dialog, and returns the window.
+  function Open-Project([string]$Picture) {
+    $app = Start-Installed $family $location ''
+    $window = Find-AppWindow
+    Check 'the window opens' ($null -ne $window)
+    if (-not $window) { return $null }
+    Note "package of the running app: $([Store]::PackageOf($app.Id))"
+    Set-Maximized $window
+    $choose = Find-Element $window 'choose' 60
+    Check 'the button that opens a project is there' ($null -ne $choose)
+    if ($choose) {
+      Save-Screen (Join-Path $Out "$Picture-0-home.png")
+      Invoke-Element $choose
+      Select-Folder $project
+      $looked = Find-Element $window 'run-doctor' 60
+      Check 'the project opens' ($null -ne $looked)
+      Start-Sleep -Seconds 8
+      Save-Screen (Join-Path $Out "$Picture-1-project.png")
+    }
+    return $window
+  }
+
+  Part 'the app starts and closes' {
+    $app = Start-Installed $family $location '--self-check'
+    $ended = $app.WaitForExit(90000)
+    Check 'it starts, shows its page and leaves' ($ended -and ($app.ExitCode -eq 0 -or $null -eq $app.ExitCode)) "ended=$ended exit=$($app.ExitCode)"
+  }
+
+  Part 'without Claude Code' {
+    Check 'no claude on this computer' (-not (Get-Command claude -ErrorAction SilentlyContinue))
+    $window = Open-Project 'none'
+    if ($window) {
+      $texts = Get-Texts $window
+      $texts | Set-Content (Join-Path $Out 'none-texts.txt') -Encoding UTF8
+      Check 'no button to start Claude Code' ($null -eq (Find-Element $window 'start-claude' 2))
+    }
+    Stop-App
+  }
+
+  Part 'with a stand-in for claude.exe: what a program started by the installed app sees' {
+    $compiler = 'C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe'
+    & $compiler /nologo /out:"$Trial\probe.exe" (Join-Path $PSScriptRoot 'probe.cs') | Out-Null
+    Copy-Item "$Trial\probe.exe" (Join-Path $npm 'claude.exe')
+    $link = 'HKCU:\Software\Classes\claude-cli'
+    New-Item -Path "$link\shell\open\command" -Force | Out-Null
+    Set-ItemProperty -Path $link -Name '(Default)' -Value 'URL:claude-cli'
+    Set-ItemProperty -Path $link -Name 'URL Protocol' -Value ''
+    Set-ItemProperty -Path "$link\shell\open\command" -Name '(Default)' -Value "`"$Trial\probe.exe`" `"%1`""
+    try {
+      $window = Open-Project 'standin'
+      if ($window) {
+        $button = Find-Element $window 'start-claude' 30
+        Check 'the button to open Claude Code is there' ($null -ne $button)
+        if ($button) { Invoke-Element $button; Start-Sleep -Seconds 8 }
+      }
+      Stop-App
+      $log = @(Get-Content "$Trial\probe.log" -ErrorAction SilentlyContinue)
+      $log | ForEach-Object { Note "  probe: $_" }
+      Check 'the app started claude.exe' (@($log | Where-Object { $_ -like 'args=`[--version`]*' }).Count -gt 0)
+      Check 'the link claude-cli:// reached its handler' (@($log | Where-Object { $_ -like 'args=`[claude-cli://*' }).Count -gt 0)
+      foreach ($one in @{ 'AppData' = (Join-Path $env:APPDATA 'store-trial-child.txt'); 'Documents' = (Join-Path ([Environment]::GetFolderPath('MyDocuments')) 'store-trial-child.txt') }.GetEnumerator()) {
+        Note "  written by a child in $($one.Key), seen from outside the package: $(Test-Path $one.Value)"
+      }
+      Note "  written by a child in the registry, seen from outside the package: $(Test-Path 'HKCU:\Software\StoreTrialChild')"
+      Note "  redirected copy of the AppData file inside the package's folder: $(Test-Path (Join-Path $private 'LocalCache\Roaming\store-trial-child.txt'))"
+    } finally {
+      Remove-Item (Join-Path $npm 'claude.exe') -Force -ErrorAction SilentlyContinue
+      Remove-Item $link -Recurse -Force -ErrorAction SilentlyContinue
+    }
+  }
+
+  Part 'with the real Claude Code and the plugins of this repository' {
+    & npm install -g --silent '@anthropic-ai/claude-code' | Out-Null
+    Note "claude $((& claude --version) -join ' ')"
+    & claude plugin marketplace add $env:GITHUB_WORKSPACE | ForEach-Object { Note "  $_" }
+    foreach ($plugin in 'emberdoor-core', 'emberdoor-delivery') { & claude plugin install "$plugin@emberdoor" | ForEach-Object { Note "  $_" } }
+    $window = Open-Project 'claude'
+    if ($window) {
+      Check 'Claude Code is found' ($null -ne (Find-Element $window 'start-claude' 60))
+      $run = Find-Element $window 'run-doctor' 10
+      if ($run) { Invoke-Element $run }
+      $result = Find-Element $window 'doctor-result' 120
+      Check 'Run the checks gives a result' ($null -ne $result)
+      Save-Screen (Join-Path $Out 'claude-2-checks.png')
+      Get-Texts $window | Set-Content (Join-Path $Out 'claude-texts.txt') -Encoding UTF8
+      $about = Find-Element $window 'view-about' 10
+      if ($about) {
+        Invoke-Element $about; Start-Sleep -Seconds 4
+        $texts = Get-Texts $window
+        $texts | Set-Content (Join-Path $Out 'about-texts.txt') -Encoding UTF8
+        Save-Screen (Join-Path $Out 'claude-3-about.png')
+        Check 'About says that the store keeps it up to date' (($texts -join "`n") -like '*The store this app comes from keeps it up to date*')
+      } else { Check 'the About page can be opened' $false }
+    }
+    Stop-App
+    $data = Join-Path $private 'LocalCache\Roaming\dev.federicocalo.emberdoor'
+    Note "data of the app in the package's own folder: $(Test-Path $data); in the usual roaming folder: $(Test-Path (Join-Path $env:APPDATA 'dev.federicocalo.emberdoor'))"
+  }
+
+  Part 'uninstall' {
+    Get-AppxPackage -Name $IdentityName | Remove-AppxPackage
+    Start-Sleep -Seconds 5
+    Check 'no longer installed' ($null -eq (Get-AppxPackage -Name $IdentityName))
+    Check 'its files are gone' (-not (Test-Path $location))
+    Check 'the folder of the package, with its data, is gone' (-not (Test-Path $private))
+    Check 'nothing of the app is left in the roaming folder' (-not (Test-Path (Join-Path $env:APPDATA 'dev.federicocalo.emberdoor')))
+    Check 'the project of the person is still there' (Test-Path (Join-Path $project '.git'))
+  }
+
+  Part 'Windows App Certification Kit' {
+    $appcert = Join-Path $kits 'App Certification Kit\appcert.exe'
+    if (-not (Test-Path $appcert)) { Note 'NOT RUN: the runner has no appcert.exe'; return }
+    & $appcert reset | Out-Null
+    $xml = Join-Path $Out 'wack.xml'
+    $said = & $appcert test -appxpackagepath $signed -reportoutputpath $xml 2>&1
+    $said | Set-Content (Join-Path $Out 'wack-said.txt') -Encoding UTF8
+    if (-not (Test-Path $xml)) { Note "NOT RUN: no report, exit $LASTEXITCODE. Last words: $(($said | Select-Object -Last 4) -join ' / ')"; return }
+    [xml]$result = Get-Content $xml -Raw
+    Note "overall result: $($result.REPORT.OVERALL_RESULT)"
+    foreach ($test in $result.SelectNodes('//TEST')) {
+      $outcome = $test.RESULT.InnerText.Trim()
+      if ($outcome -ne 'PASS') {
+        Note "  $outcome - $($test.NAME) (optional: $($test.OPTIONAL))"
+        foreach ($message in $test.SelectNodes('.//MESSAGE')) { Note "      $($message.TEXT)" }
+      }
+    }
+  }
+} finally {
+  Get-AppxPackage -Name $IdentityName -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue
+  if ($certificate) {
+    Remove-Item "Cert:\LocalMachine\TrustedPeople\$($certificate.Thumbprint)" -ErrorAction SilentlyContinue
+    Remove-Item "Cert:\CurrentUser\My\$($certificate.Thumbprint)" -DeleteKey -ErrorAction SilentlyContinue
+  }
+  Remove-Item $signed -Force -ErrorAction SilentlyContinue
+}
+Note ''
+Note "$script:Failed check(s) failed"
+exit $(if ($script:Failed -gt 0) { 1 } else { 0 })

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Lays out the Windows app as an MSIX package and packs it, for the Microsoft Store, which signs it.
- * The identity is the one Partner Center gives the app; the logos are the approved ones (../icons.mjs).
+ * The identity is the one Partner Center gives the app; the logos are the approved ones (../icons.mjs), one file for
+ * each size that Windows asks for, which an index (resources.pri, made by MakePri) lets it find.
  *
  *   MSIX_IDENTITY_NAME=… MSIX_PUBLISHER=… MSIX_PUBLISHER_NAME=… msix.mjs
  *
@@ -9,12 +10,13 @@
  */
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { cp, mkdir, writeFile } from 'node:fs/promises';
+import { cp, mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { APP as IDENTITY_OF_APP } from '../../src/core/identity.mjs';
 import { isVersion } from '../../src/core/update/version.mjs';
-import { STORE_LOGOS } from '../icons.mjs';
+import { STORE_LOGOS, STORE_SIZES } from '../icons.mjs';
 import { Broken } from './version.mjs';
 
 const APP = fileURLToPath(new URL('../../', import.meta.url));
@@ -64,7 +66,7 @@ export function appxManifest({ version, env }) {
   </Resources>
   <Applications>
     <Application Id="App" Executable="${IDENTITY_OF_APP.name}.exe" EntryPoint="Windows.FullTrustApplication">
-      <uap:VisualElements DisplayName="${IDENTITY_OF_APP.name}" Description="Configure a project and approve its delivery cycle"
+      <uap:VisualElements DisplayName="${IDENTITY_OF_APP.name}" Description="Open a project, run its checks and fill in its delivery file"
         BackgroundColor="transparent" Square150x150Logo="Assets\\Square150x150Logo.png" Square44x44Logo="Assets\\Square44x44Logo.png" />
     </Application>
   </Applications>
@@ -75,7 +77,10 @@ export function appxManifest({ version, env }) {
 `;
 }
 
-export async function layOut({ version, env, app, assets, out }) {
+/** The files of `sizes` that are one of the logos the manifest names, at a scale or at a size in pixels. */
+export const sizedLogos = (names) => names.filter((name) => LOGOS.some((logo) => name.startsWith(logo.replace(/png$/, '')) && /\.(?:scale|targetsize)-[\w-]+\.png$/.test(name)));
+
+export async function layOut({ version, env, app, assets, sizes, out }) {
   const manifest = appxManifest({ version, env });
   const missing = LOGOS.filter((name) => !existsSync(path.join(assets, name)));
   if (missing.length > 0) throw new Broken(`the logos are not all there: ${missing.join(', ')}`);
@@ -83,16 +88,32 @@ export async function layOut({ version, env, app, assets, out }) {
   await cp(app, out, { recursive: true });
   await mkdir(path.join(out, 'Assets'), { recursive: true });
   for (const name of LOGOS) await cp(path.join(assets, name), path.join(out, 'Assets', name));
+  for (const name of sizes ? sizedLogos(await readdir(sizes)) : []) await cp(path.join(sizes, name), path.join(out, 'Assets', name));
   await writeFile(path.join(out, 'AppxManifest.xml'), manifest);
 }
 
-/** The newest MakeAppx of the Windows SDK on this computer. */
-function makeAppx() {
+/** The settings MakePri writes would put each size in a file of its own, which only a bundle of packages reads. */
+export const onePriFile = (config) => config.replace(/\s*<packaging>[\s\S]*?<\/packaging>/, '');
+
+/** Writes resources.pri of the logos alone: nothing else of the app is looked up by size or language through Windows. */
+async function indexLogos(out, makePri) {
+  const work = await mkdtemp(path.join(os.tmpdir(), 'store-pri-'));
+  try {
+    const [root, config] = [path.join(work, 'root'), path.join(work, 'priconfig.xml')];
+    await cp(path.join(out, 'Assets'), path.join(root, 'Assets'), { recursive: true });
+    execFileSync(makePri, ['createconfig', '/o', '/cf', config, '/dq', 'en-US'], { stdio: 'inherit' });
+    await writeFile(config, onePriFile(readFileSync(config, 'utf8')));
+    execFileSync(makePri, ['new', '/o', '/pr', root, '/cf', config, '/mn', path.join(out, 'AppxManifest.xml'), '/of', path.join(out, 'resources.pri')], { stdio: 'inherit' });
+  } finally { await rm(work, { recursive: true, force: true }); }
+}
+
+/** The newest tool of this name in the Windows SDK on this computer. */
+function sdkTool(name) {
   const bin = path.join(process.env['ProgramFiles(x86)'] ?? '', 'Windows Kits', '10', 'bin');
   const found = (existsSync(bin) ? readdirSync(bin) : [])
     .sort((a, b) => a.localeCompare(b, 'en', { numeric: true })).reverse()
-    .map((sdk) => path.join(bin, sdk, 'x64', 'makeappx.exe')).find(existsSync);
-  if (!found) throw new Error('MakeAppx is not here: the Windows SDK is needed');
+    .map((sdk) => path.join(bin, sdk, 'x64', name)).find(existsSync);
+  if (!found) throw new Error(`${name} is not here: the Windows SDK is needed`);
   return found;
 }
 
@@ -100,8 +121,9 @@ async function main() {
   try {
     const { version } = JSON.parse(readFileSync(path.join(APP, 'package.json'), 'utf8'));
     const out = path.join(APP, 'out', 'msix');
-    await layOut({ version, env: process.env, app: path.join(APP, 'out', `${IDENTITY_OF_APP.name}-win32-x64`), assets: STORE_LOGOS, out });
-    execFileSync(makeAppx(), ['pack', '/o', '/d', out, '/p', path.join(APP, 'out', `${IDENTITY_OF_APP.file}-${version}.msix`)], { stdio: 'inherit' });
+    await layOut({ version, env: process.env, app: path.join(APP, 'out', `${IDENTITY_OF_APP.name}-win32-x64`), assets: STORE_LOGOS, sizes: STORE_SIZES, out });
+    await indexLogos(out, sdkTool('makepri.exe'));
+    execFileSync(sdkTool('makeappx.exe'), ['pack', '/o', '/d', out, '/p', path.join(APP, 'out', `${IDENTITY_OF_APP.file}-${version}.msix`)], { stdio: 'inherit' });
     return 0;
   } catch (error) {
     console.error(error.message);
