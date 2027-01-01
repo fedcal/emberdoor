@@ -387,7 +387,7 @@ describe('outcome harness: sessions and arms', () => {
         while (Date.now() < Number(at)) {}
         process.stdout.write(takeLock(file) ? 'took' : 'left');
         process.stdin.resume();`;
-      for (let round = 0; round < 12; round += 1) {
+      for (let round = 0; round < 36; round += 1) {
         fs.writeFileSync(o.lockFile, '999999999');
         const at = String(Date.now() + 250);
         const children = [];
