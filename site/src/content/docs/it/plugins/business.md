@@ -425,6 +425,8 @@ Ogni controllo esce con `0` se non ha trovato nulla, `1` se indica qualcosa, `2`
   sola opzione e un giorno che non può essere giusto. Una parte che non ha nulla da dire contiene "Nessuno: " e il perché. Il modello è
   nostro: per scriverlo non abbiamo letto leggi o standard sui documenti per i consigli. Il fascicolo può essere in italiano o in
   inglese; i nomi italiani delle voci sono nella skill.
+  Non apre le fonti e non confronta gli obiettivi con i tuoi registri. Non controlla una quantità sotto il dieci, un anno e le parole di
+  un dissenso; il resto dell'elenco è nella skill.
 
 Una decisione può anche restare chiusa per un periodo. Scrivi `lockedUntil: 2027-03-01` nella sua scheda: `review-due.mjs
 --check-locks` esce con `1` quando un'altra decisione la sostituisce prima di quel giorno senza `releaseReason:` e senza

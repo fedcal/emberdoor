@@ -47,8 +47,8 @@ Above the parts stand Meeting (Riunione) and Last meeting (Riunione precedente).
 node ${CLAUDE_PLUGIN_ROOT}/scripts/board-pack-lint.mjs board/2027-01-20.md
 ```
 
-`0`: nothing found. `1`: each fault, with file, line and what to do. `2`: no file, one that cannot be read, or one with none of the
-six parts. Correct the pack with the user and run it again until it exits `0`.
+`0`: nothing found. `1`: each fault, with file, line and what to do. `2`: no file, one that cannot be read, one with none of the six
+parts, or one with a line over 10,000 characters. Correct the pack with the user and run it again until it exits `0`.
 
 | Finding | What to ask |
 |---|---|
@@ -57,10 +57,19 @@ six parts. Correct the pack with the user and run it again until it exits `0`.
 | `one-option` | What happens if the board says no? |
 | `day-after-meeting`, `day-not-after-meeting` | Which of the two days is wrong? |
 | `source-not-found` | Was the export moved, or never saved? |
+| `source-outside` | Can a copy of the file go into the project? The check never looks outside it |
 
-The check does not open the sources. It leaves a count below ten, a bare number from 1900 to 2100 (read as a year), text between
-backticks, and the words of a dissent alone. It does not see a figure written in letters. What a decision costs and the result
-it expects are what the board is asked to weigh, so read those yourself.
+Text wholly in square brackets, such as `[name]`, and words such as TBC or unknown count as no answer.
+
+What the check does not do:
+
+- It does not open the sources, and it does not compare the objectives with the `key-results` register. Compare them yourself.
+- It leaves alone a count below ten, a bare number from 1900 to 2100 (read as a year), code, the words of a dissent, the numbers in
+  the name of a source, and the number of a page or a meeting in a heading.
+- It does not see a figure written in letters. A bare number up to 31 beside a month is read as a day: for "In March 12 customers
+  left", write "12 customers left in March 2027".
+- A figure with no currency or unit in the text matches the same number in Figures, whatever its unit there.
+- What a decision costs, its options and the result it expects are what the board is asked to weigh: read those yourself.
 
 ## 4. The meeting
 

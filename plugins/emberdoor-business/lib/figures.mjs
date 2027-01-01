@@ -12,17 +12,24 @@ const CURRENCY = { '€': 'EUR', '$': 'USD', '£': 'GBP', eur: 'EUR', euro: 'EUR
 const MONEY = Object.keys(CURRENCY).map((c) => (c === '$' ? '\\$' : c)).join('|');
 const TIMES = { k: 1e3, thousand: 1e3, mila: 1e3, m: 1e6, mln: 1e6, million: 1e6, milione: 1e6, milioni: 1e6, bn: 1e9, billion: 1e9, miliardo: 1e9, miliardi: 1e9 };
 
+/** What a number is followed by when it counts something: "March 12%", "March 12,000", "March 12 million". */
+const COUNTS = `(?![.,'\u2019]\\d|\\s?(?:%|(?:percent|per cento?|${Object.keys(TIMES).join('|')}|${MONEY})(?!\\p{L})))`;
+const YEAR = `((?:19|20)\\d{2}|2100)(?!\\d)${COUNTS}`;
+
 const date = (day, mon, year) => ({ kind: 'date', day: day ? Number(day) : null, month: mon, year: year ? Number(year) : null });
 const slashed = (a, b, y) => (Number(b) > 12 ? date(b, Number(a), y) : date(a, Number(b), y));
+
+/** A day beside the name of a month. 35 is none, so the text keeps its figure. */
+const named = (day, mon, year) => (Number(day) >= 1 && Number(day) <= 31 ? date(day, month(mon), year) : undefined);
 
 /** Longest and most certain shapes first: what one takes, the next does not see. */
 const SHAPES = [
   [/https?:\/\/\S+/giu, () => null],
   [/(?<!\d)(\d{4})-(\d{2})-(\d{2})(?!\d)/gu, (m) => date(m[3], Number(m[2]), m[1])],
   [/(?<!\d)(\d{1,2})[/.](\d{1,2})[/.](\d{4})(?!\d)/gu, (m) => slashed(m[1], m[2], m[3])],
-  [new RegExp(`(?<![\\p{L}\\d])(\\d{1,2})(?:st|nd|rd|th|º|°)?\\s+(?:of\\s+)?(${NAMES})\\.?(?:,?\\s+(\\d{4}))?(?![\\p{L}\\d])`, 'giu'), (m) => date(m[1], month(m[2]), m[3])],
-  [new RegExp(`(?<!\\p{L})(${NAMES})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?(?:,?\\s+(\\d{4}))?(?![\\p{L}\\d])`, 'giu'), (m) => date(m[2], month(m[1]), m[3])],
-  [new RegExp(`(?<!\\p{L})(${NAMES})\\.?\\s+(\\d{4})(?!\\d)`, 'giu'), (m) => date(null, month(m[1]), m[2])],
+  [new RegExp(`(?<![\\p{L}\\d])(\\d{1,2})(?:st|nd|rd|th|º|°)?\\s+(?:of\\s+)?(${NAMES})\\.?(?:,?\\s+${YEAR})?(?![\\p{L}\\d])`, 'giu'), (m) => named(m[1], m[2], m[3])],
+  [new RegExp(`(?<!\\p{L})(${NAMES})\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?${COUNTS}(?:,?\\s+${YEAR})?(?![\\p{L}\\d])`, 'giu'), (m) => named(m[2], m[1], m[3])],
+  [new RegExp(`(?<!\\p{L})(${NAMES})\\.?\\s+${YEAR}`, 'giu'), (m) => date(null, month(m[1]), m[2])],
   [/(?<!\d)\d{1,2}:\d{2}(?!\d)/gu, (m) => ({ kind: 'name', text: m[0] })],
   [/(?<![\p{L}\d.])v?\d+\.\d+\.\d+(?:\.\d+)*(?![\p{L}\d])/giu, (m) => thousands(m[0]) ?? { kind: 'name', text: m[0].toLowerCase() }],
   [/(?<![\p{L}\d])\p{L}+-?\d+(?![\d.,]\d)/gu, (m) => (CURRENCY[m[0].replace(/[-\d]/g, '').toLowerCase()] ? undefined : { kind: 'name', text: m[0].toLowerCase() })],
