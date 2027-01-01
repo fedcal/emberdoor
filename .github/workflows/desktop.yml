@@ -10,9 +10,9 @@ name: Desktop app
 on:
   push:
     branches: [main]
-    paths: ['desktop/**', 'plugins/emberdoor-core/**', 'plugins/emberdoor-delivery/**', 'plugins/emberdoor-pmo/**', 'plugins/emberdoor-dev/skills/**', 'plugins/emberdoor-oss/skills/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'plugins/*/agents/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/**', 'scripts/**', 'brand/kit/app-icons/**', 'brand/source/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
   pull_request:
-    paths: ['desktop/**', 'plugins/emberdoor-core/**', 'plugins/emberdoor-delivery/**', 'plugins/emberdoor-pmo/**', 'plugins/emberdoor-dev/skills/**', 'plugins/emberdoor-oss/skills/**', 'brand/kit/app-icons/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'plugins/*/agents/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
+    paths: ['desktop/**', 'plugins/**', 'scripts/**', 'brand/kit/app-icons/**', 'brand/source/**', 'brand/source/palette.mjs', 'brand/source/figures/**', 'docs/requirements/app-tasks-interfaces.md', 'site/public/desktop/**', 'scripts/lib/notices.mjs', '.github/workflows/desktop.yml']
   workflow_dispatch:
 
 permissions:
@@ -23,6 +23,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # A branch of the app can leave a file of the kernel behind, above all a copy of a shared file after a merge,
+  # and the jobs below would not see it. The tests of the core hold those rules.
+  kernel:
+    name: Shared files and the tests of the kernel (ubuntu-latest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Every copy of a shared file is equal to its source
+        run: node scripts/sync-shared.mjs --check
+      - name: Unit tests of the core plugin
+        run: node --test --test-timeout=600000 'plugins/emberdoor-core/test/*.test.mjs'
+
   build:
     name: Build and test, unsigned (${{ matrix.os }})
     # The macOS leg can use the maintainer's runner, by the same switch as validate.yml, job `test`.
