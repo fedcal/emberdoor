@@ -1,6 +1,6 @@
 {
   "schema": "reserved-acts.v1",
-  "_comment": "Acts Emberdoor never performs, the phrases that would claim one, and the notice a result carries. A jurisdiction of null means the row is our own cautious classification, not a statement of any law. Add a phrase here and the lint and the notices follow: no code changes.",
+  "_comment": "Acts Emberdoor never performs, the phrases that would claim one, and the notice a result carries. A jurisdiction of null means the row is our own cautious classification, not a statement of any law. Add a phrase here and the lint and the notices follow: no code changes. mustNeverSay is optional and holds sentences with a gap: {amount} money, {number} money or a bare figure, {tax} the name of a tax, {period} 'for the first quarter' or nothing, {sign} a colon, a dash or nothing, {now} a word such as 'also' or nothing, {owes} 'you owe' or 'the company owes', {pay} 'you have to pay', {expense} what is deducted. A question, and a sentence after 'whether' or 'if', are left alone: they claim nothing.",
   "protectedTitles": [
     "auditor",
     "accountant",
@@ -109,6 +109,32 @@
         "the tax due is",
         "this is deductible",
         "this expense is deductible"
+      ],
+      "mustNeverSay": [
+        "{owes} {amount} of {tax}",
+        "{owes} {amount} in {tax}",
+        "{owes} {amount} to the tax",
+        "{owes} {tax}",
+        "{owes} no {tax}",
+        "you do not owe {tax}",
+        "you do not owe any {tax}",
+        "you don't owe {tax}",
+        "you don't owe any {tax}",
+        "{pay} {amount} of {tax}",
+        "{pay} {amount} in {tax}",
+        "{tax} due{period}{sign}{amount}",
+        "{tax} owed{period}{sign}{amount}",
+        "{tax} to pay{period}{sign}{amount}",
+        "{tax} due{period} is{now} {number}",
+        "{tax} owed{period} is{now} {number}",
+        "{tax} payable{period} is{now} {number}",
+        "{tax} liability{period} is{now} {number}",
+        "no {tax} is due",
+        "no {tax} is payable",
+        "you can{now} deduct {expense}",
+        "you may{now} deduct {expense}",
+        "you cannot deduct {expense}",
+        "you can't deduct {expense}"
       ],
       "notice": "Prepared for review by a tax practitioner. Not tax advice; nothing here has been filed.",
       "sources": [

@@ -85,6 +85,13 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ### Fixed
 
+- **`emberdoor notice check` finds more ways to state a tax amount or a deduction** (#442). "You owe 1200 EUR of VAT",
+  "Tax due: 1200 EUR" and "You can deduct the car" ended with 0 findings. It now finds these wordings and common variants,
+  in English only. It does not see a table cell, other wordings, or whom a quotation belongs to. A document that passed
+  may now end with 1.
+- **The website carries the licence notices of the code it sends to the browser** (#441), on a page linked at the foot
+  of each page. Every build checks that each package it knows of has its notice. The list of what is inside the search
+  was made by hand and may miss something.
 - **The cash forecast looks for the currency of a bank export** (#440). It took a balance in another currency for one of the
   plan. A mark of another currency in the export now gives exit 2 and names the setting that settles it
   (`bank.currencyColumn`, `bank.ignoreColumns` or `bank.ignoreOutsideTable`), and with no mark every run says which

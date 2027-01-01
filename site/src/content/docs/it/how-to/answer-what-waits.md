@@ -99,7 +99,9 @@ docs/terms.md:12  legal-advice  "this clause is enforceable": only a lawyer admi
 
 ## Limiti
 
-- Il controllo cerca le frasi elencate, che sono in inglese. Non trovarne nessuna non rende un testo
+- Il controllo cerca le frasi elencate, che sono in inglese. Per le tasse trova anche i modi più comuni di dare un importo o una
+  deduzione ("You owe 1200 EUR of VAT", "Tax due: 1200 EUR", "You can deduct the car"), e non segnala un giorno, una domanda o una
+  frase dopo "whether" o "if". Non vede la cella di una tabella, altre formulazioni, né di chi è una citazione. Non trovarne nessuna non rende un testo
   affidabile, e l'avviso non sostituisce la persona che lo deve leggere.
 - Una firma dice che una persona con quel nome ha risposto. Emberdoor non verifica chi ha scritto il nome, e a
   posteriori quel file non può mostrare se la riga l'ha scritta una persona o un programma.
