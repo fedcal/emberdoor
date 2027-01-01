@@ -17,9 +17,11 @@ sleep "${WAIT_OPEN:-10}"
 shot 01-aperta
 k 453 341 4; shot 02-scelta-cartella
 xdotool search --onlyvisible --name '^Apri la cartella di un progetto$' > /dev/null || fail 'the folder chooser did not open'
-# The folder chooser: the place typed by its keys.
-xdotool key ctrl+l; xdotool type --delay 60 "$HOME/$project"; sleep 1; shot 03-cartella-scritta
-xdotool key Return; sleep "${WAIT_PROJECT:-12}"; shot 04-progetto-aperto
+# The folder chooser lists the home: the row of the project, then "Apri".
+case "$project" in progetto-di-esempio) row=122 ;; progetto-pronto) row=145 ;; *) fail "no row known for $project" ;; esac
+k 310 "$row" 1; shot 03-cartella-scelta
+k 1150 837 "${WAIT_PROJECT:-12}"; shot 04-progetto-aperto
+xdotool search --onlyvisible --name "^$project - Emberdoor$" > /dev/null || fail 'the project did not open'
 pgrep -f '[/]opt/emberdoor/' > /dev/null || fail 'the app is gone after the folder chooser'
 shot 05-prima-del-pulsante
 k 397 398 "${WAIT_CHECKS:-20}"; shot 06-risultato
