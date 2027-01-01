@@ -132,6 +132,9 @@ Ognuno risponde 0 quando non c'è nulla da correggere e 2 quando non ha potuto m
 | `when` | parole di cui almeno una compare nel comando quando riguarda la produzione. Se manca, conta ogni comando simile |
 | `unless` | parole con cui il comando non cambia nulla |
 
+`enabled` è `true` o `false`, senza virgolette. Con qualsiasi altro valore il gate non si considera spento: chiede conferma per ogni comando, e dice
+che cosa correggere. Il testo di un messaggio di commit, o il ramo da cui ne parte uno nuovo, non conta come parola di `when`.
+
 Scrivi ogni modifica nel registro `production-changes`: che cosa e perché, come si torna indietro, da quando a quando, chi l'ha chiesta e
 chi l'ha approvata. `emberdoor.mjs register show production-changes` elenca i campi, `register example` stampa una prima riga.
 

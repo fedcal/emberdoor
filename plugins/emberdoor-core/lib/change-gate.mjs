@@ -21,7 +21,9 @@ const SETTING = ['enabled', 'commands'];
 
 /** Wrong entries are named, never skipped in silence: a command left out would pass with nobody noticing. */
 export function readSetting(setting) {
-  const wrong = [...Object.keys(setting).filter((k) => !SETTING.includes(k)).map((k) => `it has a key nobody reads, ${JSON.stringify(k).slice(0, 60)}`)];
+  if (setting === null || typeof setting !== 'object' || Array.isArray(setting)) return { commands: [], problems: ['it must be an object with "enabled" and "commands"'] };
+  // "true" between quotes is a text: taken for off, the gate would be off with nobody noticing.
+  const wrong = [...(typeof setting.enabled === 'boolean' ? [] : ['"enabled" must be true or false, without quotes']), ...Object.keys(setting).filter((k) => !SETTING.includes(k)).map((k) => `it has a key nobody reads, ${JSON.stringify(k).slice(0, 60)}`)];
   const list = setting.commands;
   if (!Array.isArray(list) || !list.length) return { commands: [], problems: [...wrong, '"commands" must be a list with at least one { "command", "target" }'] };
   const commands = [];
@@ -49,10 +51,30 @@ export function standsIn(text, word) {
 
 /** What an earlier part of the command sets for the run: a variable, a context, a branch, a machine, a folder. */
 const SETS = /(?:^|\s)(?:[A-Za-z_]\w*=|(?:use|use-context|select|set|switch|checkout|login|link|ssh|exec|cd|pushd|source|\.)\s)/;
+/**
+ * A program that only keeps a message sets nothing for a later run, whatever the message says. The command is walked from its start,
+ * so that a quote or a comment is passed whole; what a message starts itself, with `$( )`, stays. The bound keeps a long command short work.
+ */
+const BELOW = String.raw`<<-?[ \t]*(['"]?)(\w+)\1([^\n]*)\n((?:[^\n]*\n){0,400}?)[ \t]*\2(?![^\n)])`;
+const QUOTED = String.raw`"(?:[^"\\]|\\[^])*"|'[^']*'`;
+const WALK = new RegExp(String.raw`\b(?:git[ \t]+(?:commit|tag|notes)|gh[ \t]+(?:pr|issue|release)|glab[ \t]+(?:mr|issue|release))\b(?:"\$\(cat[ \t]*${BELOW}\s*\)"|${BELOW.replaceAll('\\1', '\\5').replaceAll('\\2', '\\6')}|${QUOTED}|\\[^]|[^\n;&|"'\\#])*|${QUOTED}|\\[^]|(?<!\S)#[^\n]*`, 'g');
+const MESSAGE = /((?:^|[ \t])(?:-[a-zA-Z]*[mbtn]|--(?:message|body|title|notes))(?:[ \t]+|=))(?:"(?:[^"\\$`]|\\[^])*"|'[^']*')/g;
+const withoutMessages = (command) => command.replace(WALK, (part) => (/^g/.test(part)
+  ? part.replace(new RegExp(BELOW, 'g'), (whole, quote, _end, after, body) => (!quote && /\$\(|`/.test(body) ? whole : after)).replace(MESSAGE, '$1x') : part));
+
+/** `git switch -c work main`: from here on the branch is "work". Where it began says nothing about the run. */
+const NEW_BRANCH = /\b(checkout|switch)\b(?:[ \t]+-\S+)*?[ \t]+(?:-[bBcC]|--create|--force-create|--orphan)[ \t]+(\S+)[^$`]*$/;
+
+/** The parts of a command that set where a later run goes. */
+function settingParts(command) {
+  step(command.length * 2);
+  const text = withoutMessages(command);
+  return [text, ...spelledOut(text)].flatMap((t) => t.split(/[;&|\n]+/)).map((part) => (/\bgit\b/.test(part) ? part.replace(NEW_BRANCH, '$1 $2') : part)).filter((part) => SETS.test(part));
+}
+
 /** Is the run about production? Its own words say so, or a part of the command that sets where it goes. */
-function isAbout(when, args, texts) {
+function isAbout(when, args, parts) {
   if (!when.length) return true;
-  const parts = texts.flatMap((text) => text.split(/[;&|\n]+/)).filter((part) => SETS.test(part));
   return when.some((w) => args.some((a) => standsIn(a.text, w)) || parts.some((part) => standsIn(part, w)));
 }
 
@@ -96,6 +118,7 @@ export function changesIn(command, commands, { pwsh = false } = {}, kernel) {
   const programs = programsOf(commands);
   if (!commands.length || !mayStart(command, programs)) return [];
   const texts = [command, ...spelledOut(command)];
+  const parts = settingParts(command);
   const found = [];
   let guessed = false;
   for (const run of findRuns(command, { pwsh }, programs, kernel)) {
@@ -104,7 +127,7 @@ export function changesIn(command, commands, { pwsh = false } = {}, kernel) {
     for (const entry of commands.filter((e) => plainName(e.words[0]) === run.program)) {
       const answer = matches(entry, run.args);
       if (answer === 'no' || entry.unless.some((u) => run.args.some((a) => a.text === u))) continue;
-      const named = isAbout(entry.when, run.args, texts);
+      const named = isAbout(entry.when, run.args, parts);
       const open = run.args.find((a) => a.open);
       if (!named && !open) continue;
       const hidden = `${JSON.stringify((open?.text ?? '').slice(0, 60))} is not written out`;

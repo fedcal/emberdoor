@@ -10,7 +10,7 @@
  * production. `unless`: words that make it change nothing.
  *
  * VERIFIABLE BEHAVIOUR CONTRACT, each line pinned by test/change-question.test.mjs:
- *  1. Off or absent: exit 0, silence, no line in the record.
+ *  1. Off or absent: exit 0, silence, no line in the record. An "enabled" that is no true or false is not off: see 5.
  *  2. A listed command, and no change that names the target, is agreed and is inside its time: `ask`, with what is missing. An
  *     agreed change that covers it: exit 0, silence, and one line in .emberdoor/audit/actions.jsonl with the changeId.
  *  3. An open emergency with a reason covers it as well, and the line holds the reason.
@@ -43,11 +43,14 @@ const textOf = (file) => { try { return readPlain(file); } catch { return ''; } 
 /** Does a setting above the folder name the gate, perhaps with letters written as codes? Where none does, nothing more is loaded. */
 const isNamed = (chain) => chain.flatMap((root) => stateFiles(root, 'config.json')).some((file) => /changeGate|\\u/.test(textOf(file)));
 
+/** Off is what says so: null, false, or an object whose "enabled" is false or not there. Anything else that is not on is a mistake, and it is said. */
+const isOff = (setting) => setting === null || setting === false || (typeof setting === 'object' && !Array.isArray(setting) && [undefined, null, false].includes(setting.enabled));
+
 /** Each project above the folder that switched the gate on, with its own list and its own register. */
 function switchedOn(chain, { configState, readConfig }) {
   return chain.flatMap((root) => stateFiles(root, 'config.json').flatMap((file) => {
     const setting = readConfig(root, { file }).config.service?.changeGate;
-    if (setting !== undefined) return setting?.enabled === true ? [{ root, setting }] : [];
+    if (setting !== undefined) return isOff(setting) ? [] : [{ root, setting }];
     // A file that cannot be read may have switched it on: when its text names the gate, it is not taken as off.
     return configState(root) === 'unreadable' && textOf(file).includes('changeGate') ? [{ root, setting: null }] : [];
   }));

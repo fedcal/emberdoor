@@ -24,9 +24,9 @@ const shop = ({ gate = { enabled: true, commands: COMMANDS }, changes = [change(
   { '.emberdoor/config.json': { ...config, ...(gate === 'absent' ? {} : { service: { changeGate: gate } }) }, ...files }, changes ? { 'production-changes': changes } : {},
 );
 /** { said: 'silent' | 'ask' | 'deny', reason } */
-function ask(root, command, { tool = 'Bash', event = 'PreToolUse', raw = null, cwd = root } = {}) {
+function ask(root, command, { tool = 'Bash', event = 'PreToolUse', raw = null, cwd = root, load = [] } = {}) {
   const input = raw ?? JSON.stringify({ session_id: 's-1', hook_event_name: event, tool_name: tool, tool_input: { command }, cwd });
-  const r = spawnSync(process.execPath, [HOOK], { input, encoding: 'utf8', cwd });
+  const r = spawnSync(process.execPath, [...load.flatMap((m) => ['--import', m]), HOOK], { input, encoding: 'utf8', cwd });
   if (r.status === 2) { assert.equal(r.stdout, ''); return { said: 'deny', reason: r.stderr }; }
   assert.equal(r.status, 0, r.stderr);
   if (!r.stdout) return { said: 'silent', reason: '' };
@@ -36,7 +36,7 @@ function ask(root, command, { tool = 'Bash', event = 'PreToolUse', raw = null, c
 const DEPLOY = 'npm run deploy:prod';
 
 test('off or absent, the gate lets the command through and writes no line', () => {
-  for (const gate of ['absent', { enabled: false, commands: COMMANDS }, { commands: COMMANDS }, { enabled: 'true', commands: COMMANDS }, null, 'on']) {
+  for (const gate of ['absent', { enabled: false, commands: COMMANDS }, { commands: COMMANDS }, { enabled: null, commands: COMMANDS }, null, false]) {
     const root = shop({ gate, changes: null });
     assert.equal(ask(root, DEPLOY).said, 'silent', JSON.stringify(gate));
     assert.equal(fs.existsSync(path.join(root, '.emberdoor', 'audit')), false);
@@ -108,6 +108,7 @@ test('a setting that cannot be used is said, and nothing passes as if it were of
   for (const [gate, says] of [
     [{ enabled: true }, /"commands" must be a list/], [{ enabled: true, commands: [] }, /"commands" must be a list/], [{ enabled: true, commands: [{ command: 'x y' }] }, /entry 1 of "commands" needs a text in "target"/],
     [{ enabled: true, commands: [...COMMANDS, { command: 'a b', target: 'c', whenn: ['d'] }] }, /entry 6 .* a key nobody reads, "whenn"/], [{ enabled: true, commands: COMMANDS, comands: 1 }, /a key nobody reads, "comands"/],
+    [{ enabled: 'true', commands: COMMANDS }, /"enabled" must be true or false, without quotes/], [{ enabled: 1, commands: COMMANDS }, /"enabled" must be true or false/], ['on', /it must be an object with "enabled" and "commands"/], [true, /it must be an object/], [[], /it must be an object/],
   ]) { const { said, reason } = ask(shop({ gate }), 'ls'); assert.equal(said, 'ask'); assert.match(reason, says); }
   const broken = shop({ files: { '.emberdoor/config.json': '{ "service": { "changeGate": { "enabled": true, }' } });
   assert.match(ask(broken, 'ls').reason, /cannot be used/);
@@ -149,4 +150,64 @@ test('a change that covers the command does not count when its line cannot be wr
   fs.mkdirSync(path.join(linked, '.emberdoor', 'registers'));
   fs.symlinkSync(path.join(elsewhere, '.emberdoor', 'registers', 'production-changes.json'), path.join(linked, '.emberdoor', 'registers', 'production-changes.json'));
   assert.equal(ask(linked, DEPLOY).said, 'ask');
+});
+
+/** Loaded into the hook: a method of the language that fails when it meets `mark`, as a defect of the gate would. */
+const failsAt = (method, mark) => `data:text/javascript,${encodeURIComponent(`const was = ${method}; ${method} = function (...given) { if (this?.source?.includes(${JSON.stringify(mark)}) || String(this) === ${JSON.stringify(mark)}) throw new TypeError('the text of the command'); return was.apply(this, given); };`)}`;
+
+test('a failure of the gate never lets the command through, wherever it happens', () => {
+  const root = shop();
+  // While a command is judged: a person is asked, and where nobody can answer it is refused.
+  const judging = [failsAt('String.prototype.indexOf', 'shop-prod')];
+  const command = 'kubectl apply --context shop-prod -f web.yaml';
+  const asked = ask(root, command, { load: judging });
+  assert.equal(asked.said, 'ask');
+  assert.match(asked.reason, /the gate failed \(TypeError\), which is a defect of the gate, so it cannot tell whether this changes production/);
+  assert.doesNotMatch(asked.reason, /the text of the command/);
+  assert.equal(ask(root, command, { load: judging, event: 'PreSkillShellCommand' }).said, 'deny');
+  // Before the settings are read, where there is no project to name: it is refused.
+  const before = ask(root, DEPLOY, { load: [failsAt('RegExp.prototype.test', 'changeGate')] });
+  assert.equal(before.said, 'deny');
+  assert.match(before.reason, /the gate failed \(TypeError\), which is a defect of the gate/);
+  assert.deepEqual(ledger(root), []);
+});
+
+test('each project above the folder is asked, and not only the nearest or the first', () => {
+  const inner = { service: { changeGate: { enabled: true, commands: [{ command: 'make ship', target: 'library' }] } } };
+  const root = shop({ changes: null, files: { 'sub/.git/HEAD': '', 'sub/.emberdoor/config.json': inner } });
+  const cwd = path.join(root, 'sub');
+  assert.match(ask(root, 'make ship', { cwd }).reason, /"make ship" on library/);
+  assert.match(ask(root, DEPLOY, { cwd }).reason, /"npm run deploy:prod" on shop/);
+  assert.equal(ask(root, 'make ship').said, 'silent');
+});
+
+test('what a program is given and cannot be read is asked about when the words of a listed command stand beside it', () => {
+  const root = shop({ changes: null });
+  assert.match(ask(root, 'bash -c "$STEP npm run deploy:prod"').reason, /a part of the command cannot be read here/);
+  assert.equal(ask(root, 'bash -c "$STEP npm run build"').said, 'silent');
+});
+
+test('a listed program that starts another one is asked about for both', () => {
+  const root = shop({ gate: { enabled: true, commands: [{ command: 'ssh shop-web', target: 'web' }, ...COMMANDS] }, changes: [change({ target: 'web' })] });
+  assert.equal(ask(root, 'ssh shop-web uptime').said, 'silent');
+  assert.match(ask(root, "ssh shop-web 'npm run deploy:prod'").reason, /no change names shop/);
+});
+
+test('a comment with an apostrophe hides no listed command in a text that a shell runs', () => {
+  const root = shop({ gate: { enabled: true, commands: [{ command: 'terraform apply', target: 'shop' }] }, changes: null });
+  for (const command of ["ssh build <<'END'\n# it's the new version\nterraform apply\nEND", 'bash -c "# it\'s the new version\nterraform apply"', String.raw`eval terraform\ apply`]) assert.equal(ask(root, command).said, 'ask', command);
+  for (const command of ["ssh build <<'END'\n# terraform apply comes later\nterraform plan\nEND", "bash -c \"cat > notes.md <<'N'\nterraform apply\nN\""]) assert.equal(ask(root, command).said, 'silent', command);
+});
+
+test('a branch that is made, and the text of a message, say nothing about where a later run goes', () => {
+  const root = shop({ gate: { enabled: true, commands: [{ command: 'git push', target: 'site', when: ['main'] }, { command: 'bin/ship.sh', target: 'site' }] }, changes: null });
+  for (const command of [
+    'git checkout -b work origin/main && git push -u origin work', 'git switch -c work main && git push -u origin work', 'git switch --create work main; git push origin work', 'git checkout -q -b work main && git push origin work',
+    'git commit -m "set main as the default" && git push origin work', "git commit -am 'use main here' && git push origin work", "git commit -F - <<'END'\nset main as the default\nEND\ngit push origin work",
+    "git commit -m \"$(cat <<'END'\nset main as the default\n\nexport main\nEND\n)\" && git push origin work", 'gh pr create --title "set main" --body "use main" && git push origin work', 'bash -n bin/ship.sh',
+  ]) assert.equal(ask(root, command).said, 'silent', command);
+  for (const command of [
+    'git checkout main && git push', 'git switch main; git push', 'git checkout -b main && git push', 'git switch -c main origin/work && git push', 'git push origin main', 'git checkout -b work && git push origin work:main', 'git commit -m "a" && git checkout main && git push',
+    'git commit -m "a \\"b\\" c"; git switch main && git push', "git commit -F - <<'END'\na\nEND\ngit switch main\ngit push", 'git commit -m "$(git switch main)" && git push', "git commit -F - <<END\n$(git switch main)\nEND\ngit push", "git commit -F - <<'END' && git switch main && git push\na\nEND", '# git commit -F - <<END\ngit switch main\ngit push\nEND', 'echo "git commit -m " ; git switch main; git push; echo " "', 'git commit -m a && ssh main "git push"', 'git -C main checkout -b work && git push', 'bash bin/ship.sh', 'bash bin/ship.sh -n',
+  ]) assert.equal(ask(root, command).said, 'ask', command);
 });
