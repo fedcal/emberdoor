@@ -7,12 +7,14 @@ import { useInterface } from '../../ui/platform.mjs';
 function App() {
   const { t, session, state: { updates, settings: { language } } } = useInterface();
   const seeUpdates = async () => { await session.show('about'); session.moveTo('updates'); };
-  const { phase, reason, version, asOf } = updates ?? {};
-  const key = ['off', 'failed', 'blocked'].includes(phase) ? `updates.${phase}.${reason}` : `updates.phase.${phase}`;
+  const { phase, reason, asOf } = updates ?? {};
+  // The number of a newer version is said with Updates, on the About page, and not here.
+  const newer = ['available', 'downloading', 'ready', 'downloaded', 'blocked'].includes(phase);
+  const key = ['off', 'failed'].includes(phase) ? `updates.${phase}.${reason}` : `updates.phase.${phase}`;
   return (
     <>
       <Heading level={3}>{t('upToDate.app')}</Heading>
-      <Words>{updates ? t(key, { version, date: asOf && when(asOf, language) }) : t('upToDate.app.unknown')}</Words>
+      <Words>{updates ? t(newer ? 'upToDate.app.newer' : key, { date: asOf && when(asOf, language) }) : t('upToDate.app.unknown')}</Words>
       <Link id="up-to-date-app" onPress={seeUpdates}>{t('upToDate.app.open')}</Link>
     </>
   );

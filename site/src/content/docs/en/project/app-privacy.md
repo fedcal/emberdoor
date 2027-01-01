@@ -4,7 +4,7 @@ description: What the Emberdoor desktop app keeps on your computer, which progra
 last_reviewed: "2027-01-01"
 ---
 
-This page is about the first beta of the desktop app, `0.1.0-beta.1`, for Linux and Windows. It does not cover
+This page is about the first preview of the desktop app (version 0.1.0, preview 1), for Linux and Windows. It does not cover
 this website, or the plugins when you use them in Claude Code.
 
 ## Who publishes it

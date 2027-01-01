@@ -11,3 +11,12 @@ export function compareVersions(a, b) {
   const first = left.findIndex((n, i) => n !== right[i]);
   return first === -1 ? 0 : Math.sign(left[first] - right[first]);
 }
+
+/**
+ * A version as a person reads it: the three numbers, and which preview it is when it is one. The whole number stays in the
+ * files, in the package and in what looks for updates.
+ */
+export function spokenVersion(version) {
+  const [, number, preview] = /^(\d+\.\d+\.\d+)(?:-beta\.(\d+))?$/.exec(version ?? '') ?? [];
+  return number ? { number, preview: preview ?? null } : { number: version ?? '', preview: null };
+}

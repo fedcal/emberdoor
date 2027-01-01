@@ -1,4 +1,5 @@
 /** What is around every page: the light behind it, the navigation, the title, the notice and the foot. */
+import { spokenVersion } from '../core/update/version.mjs';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { inPlace } from '../core/part.mjs';
@@ -46,7 +47,7 @@ function Foot() {
         <ZoomControl id="zoom" />
         <FullScreenButton id="full-screen" />
         {/* The About page has the version too. */}
-        {state.version !== '' && widthClass !== 'narrow' && <Words small>{t('app.version', { version: state.version })}</Words>}
+        {state.version !== '' && widthClass !== 'narrow' && <Words small>{t('app.version', { version: spokenVersion(state.version).number })}</Words>}
         <FootButton id="author" onPress={() => session.openAddress('author')}>{t('about.author')}</FootButton>
       </View>
     </View>
