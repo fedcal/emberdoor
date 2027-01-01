@@ -135,3 +135,15 @@ test('the window is changed only to what its control accepts', async () => {
   assert.deepEqual(await answer(commands['display.change'], { zoom: 125 }, () => {}), { ok: true, data: { zoom: 125 } });
   assert.deepEqual(await answer(commands['display.change'], { zoom: 1000 }, () => {}), { ok: false, error: 'unexpected' });
 });
+
+test('under the example no command of Claude Code changes a plugin, even one that was confirmed', async () => {
+  const changed = [];
+  const plugins = { read: async () => ({}), keepsData: async () => true, ourMarketplaces: async () => [], change: async (given) => { changed.push(given); return { code: 0 }; } };
+  let given;
+  const part = definePart({ id: 'probe', commands: ['probe.open', 'probe.change'] });
+  await createCommands([part], testHost({ cycle: { read() {} }, approvals: {}, plugins }), { load: async () => ({ commands: (all) => { given = all; return { 'probe.open': 1, 'probe.change': 1 }; } }) });
+  await given.plugins.change({ step: 1 });
+  await given.project.showExample(async () => ({}));
+  await assert.rejects(given.plugins.change({ step: 2 }), { message: 'example-open' });
+  assert.equal(changed.length, 1);
+});

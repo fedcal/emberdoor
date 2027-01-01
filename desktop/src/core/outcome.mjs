@@ -17,6 +17,8 @@ export function outcomeOf(reply) {
   const { data } = reply;
   if (data === null) return refused('cancelled');
   if (data?.errors?.length > 0) return refused('to-correct');
+  // Commands of Claude Code that did not all do what was asked (src/parts/plugins/computer.mjs): said, late or refused.
+  if (data?.ran !== undefined && data.outcome) return refused(data.outcome);
   if (data?.verdict === 'not-run' || data?.verdict === 'not-checked' || data?.outcome === 'refused') return refused(data.reason);
   // The list of the plugins did not come (src/computer/plugins.mjs).
   if (data?.state === 'unknown') return refused(data.reason);

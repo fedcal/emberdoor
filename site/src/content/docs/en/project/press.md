@@ -52,7 +52,7 @@ Each figure is read from the repository when this page is made.
 | Checks on what the agent does | 26 | 1 January 2027 | [list of the checks](/en/reference/gates/) |
 | Automatic tests | 12410 passed, 0 failed, on macOS | 1 January 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Works with | Claude Code only | 24 December 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
-| Desktop app | First version. No package to download yet: Linux is planned first, Mac later. So far it has been tried only on a Mac. | 24 December 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
+| Desktop app | First version. No package to download yet: Linux and Windows are planned first, Mac later. So far it has been tried by automatic tests on Linux, Windows and Mac. | 24 December 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
 
 The tests show that the checks do what they are written for, not that projects turn out better.
 

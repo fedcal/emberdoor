@@ -1,6 +1,8 @@
 # Read the plugins of Claude Code
 
-The page "Plugins" shows what is installed on this computer. It only reads. What changes something is a command that the person copies.
+The page "Plugins" shows what is installed on this computer. Looking at it only reads. A change is a command that the person copies, or that the app runs from a button: one of
+the closed list in `src/core/plugin-actions.mjs`, for a plugin of ours, from a marketplace whose address is ours, after
+the person has seen the command and said yes (`src/parts/plugins/computer.mjs`).
 
 - `src/computer/plugins.mjs` asks, `src/core/plugin-list.mjs` reads the answer and makes the commands to copy, `src/parts/plugins` is the page.
 - To leave the page out of a build, take away its line in `src/parts/index.mjs`.
@@ -23,7 +25,7 @@ The form of the answer is the documented one, under ["JSON output"](https://code
 | there is a problem | `errors` is not empty | its text stays out: it can name folders |
 
 An installation has one object for each place it was made for. The page shows one line for each plugin: the installation for this folder,
-or one that is on, or one for every folder. An entry in another form is counted on the page, and so is one whose name or marketplace has
+or one that is not for another folder, or else one of the others, whose commands are only copied and run there. An entry in another form is counted on the page, and so is one whose name or marketplace has
 a space or more than 100 letters. A name that is like ours in small letters and without `-` and `_`, but is not one of ours, has a warning.
 
 **On or off is read in one place**, `src/core/plugin-state.mjs`, for this page, Home, Connections and the checks. When `enabled` is
@@ -47,6 +49,14 @@ update`. For the plugins of others nothing is said.
 
 Only for ours: a name that we have published, from one of our marketplaces, in lower case letters. The name of a plugin or a marketplace of
 somebody else never becomes part of a command, because a person would paste it in a terminal.
+
+## Commands that the app runs
+
+Install, enable, update, remove, and the update of a marketplace of ours (`src/core/plugin-actions.mjs`). Each one runs only after a system
+dialog that lists it, at most 18 for each yes. After the yes the list and the addresses are read again, and anything that differs is refused.
+Install, enable and update need a marketplace listed with our repository and no reference. The app never adds `-y`, never switches a plugin
+off and never cuts a command off: after 120 seconds it says that it does not know yet. `remove` passes `--keep-data` when the help of
+`uninstall` has it; otherwise the dialog says that the saved data are deleted.
 
 ## When there is no list
 
@@ -72,6 +82,12 @@ then has no reader. It holds nothing that the app had open: on Linux a program g
 
 Asking twice changes nothing. More than five times in a minute is refused, with `error.too-often`. A `claude` inside the open project is not
 started, unless the project is the home folder or above it.
+
+## Known limits of the commands
+
+`claude` is started without `SSH_AUTH_SOCK` and the proxy variables, so an update can fail for a marketplace that was added as
+`git@github.com:`, or behind a proxy. The page says that it failed and gives the command for a terminal. A marketplace of ours that is pinned
+to a tag is refused like one from elsewhere.
 
 ## Never seen for real
 

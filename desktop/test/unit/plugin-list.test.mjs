@@ -1,9 +1,9 @@
 /** What the app makes of the list that Claude Code gives of its plugins: what is in it, and nothing that is not. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { FIRST_GOOD } from '../../src/core/emberdoor-version.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
-import { installCommands, readPlugins, switchCommands, updateCommands } from '../../src/core/plugin-list.mjs';
+import { commandOf, stepsOf } from '../../src/core/plugin-actions.mjs';
+import { installCommands, readPlugins, updateCommands } from '../../src/core/plugin-list.mjs';
 
 const entry = (id, more = {}) => ({ id, version: '1.2.3', scope: 'user', enabled: true, installPath: '/home/maria/.claude/plugins/cache/x', ...more });
 const read = (list, here = []) => readPlugins(list, (folder) => here.includes(folder));
@@ -96,19 +96,18 @@ test('ours are the pairs of name and marketplace that we have published, and ano
   for (const name of [`${PRODUCT.command}-ops;rm`, `${PRODUCT.command}-$(id)`, `${PRODUCT.command}-Ops`, `${PRODUCT.command}-`]) assert.equal(one(`${name}@${PRODUCT.marketplace}`).ours, false, name);
 });
 
-test('a newer version is named only when something on this computer proves it', () => {
+test('a newer version is named only when a plugin of ours on this computer has it, never from the first one the app accepts', () => {
   const newer = (...list) => read(list).plugins[0].newer;
-  const [major, minor, patch] = FIRST_GOOD.split('.').map(Number);
-  const before = `${major}.${minor}.${patch - 1}`;
-  assert.equal(newer(entry(mine('core'), { version: before })), FIRST_GOOD, 'the app knows the first version that it can work with');
-  assert.equal(newer(entry(mine('core'), { version: `${before}-02e239004902` })), FIRST_GOOD);
-  assert.equal(newer(entry(mine('core', FORMER), { version: 'unknown' })), FIRST_GOOD, 'the earlier name ended before it');
-  assert.equal(newer(entry(mine('core'), { version: FIRST_GOOD })), null, 'which is not the same as up to date');
+  assert.equal(newer(entry(mine('core'), { version: '0.0.1' })), null, 'the oldest version the app accepts is not the newest there is');
+  assert.equal(newer(entry(mine('core', FORMER), { version: 'unknown' })), null);
   assert.equal(newer(entry(mine('core'), { version: 'unknown' })), null);
   const [here, other] = [entry(mine('core'), { version: '7.0.0' }), entry(mine('core'), { version: '7.1.0', scope: 'project', projectPath: '/other', enabled: false })];
   assert.equal(newer(here, other), '7.1.0', 'another folder of this computer has it');
   assert.equal(newer({ ...here, version: '7.10.0' }, other), null, 'numbers, not letters');
   assert.equal(newer(entry('a@m', { version: '0.0.1' })), null, 'of others nothing is known');
+  // They are published together: one of them at a number proves that number for the others.
+  const { plugins } = read([entry(mine('core'), { version: '0.3.7' }), entry(mine('ops'), { version: '0.3.10' }), entry(mine('dev', FORMER), { version: '9.9.9' })]);
+  assert.deepEqual(plugins.map(({ name, newer: found }) => [name, found]).toSorted(), [[`${FORMER.command}-dev`, null], [`${PRODUCT.command}-core`, '0.3.10'], [`${PRODUCT.command}-ops`, null]].toSorted());
 });
 
 test('commands to copy are made for ours alone, and name the place that was found', () => {
@@ -121,10 +120,14 @@ test('commands to copy are made for ours alone, and name the place that was foun
     `claude plugin marketplace update ${PRODUCT.marketplace}`, `claude plugin marketplace update ${FORMER.marketplace}`,
     `claude plugin update ${core} --scope user`, `claude plugin update ${ops} --scope project`,
   ], 'the earlier name is changed by its marketplace; one in a folder, or for another folder, is not updated from here');
-  const of = (id) => switchCommands(plugins.find(({ name, marketplace }) => `${name}@${marketplace}` === id));
-  assert.deepEqual(of(core), { turn: `claude plugin disable ${core}`, remove: `claude plugin uninstall ${core} --scope user` });
-  assert.deepEqual(of(ops), { turn: `claude plugin enable ${ops}`, remove: `claude plugin uninstall ${ops} --scope project` });
-  for (const id of ['a@m', `${PRODUCT.plugin}@somebody-else`, mine('dev')]) assert.equal(of(id), null, id);
+  const of = (id) => {
+    const { turn, remove } = stepsOf(plugins.find(({ name, marketplace }) => `${name}@${marketplace}` === id));
+    return remove ? { turn: turn && commandOf(turn), remove: commandOf(remove) } : null;
+  };
+  assert.deepEqual(of(core), { turn: `claude plugin disable ${core} --scope user`, remove: `claude plugin uninstall ${core} --scope user --keep-data` });
+  assert.deepEqual(of(ops), { turn: `claude plugin enable ${ops} --scope project`, remove: `claude plugin uninstall ${ops} --scope project --keep-data` });
+  for (const id of ['a@m', `${PRODUCT.plugin}@somebody-else`]) assert.equal(of(id), null, id);
+  assert.deepEqual(of(mine('dev')), { turn: undefined, remove: `claude plugin uninstall ${mine('dev')} --scope project --keep-data` }, 'run in the folder it is installed for');
   assert.deepEqual(updateCommands(read([entry('a@m')]).plugins), []);
   assert.deepEqual(installCommands(), [`claude plugin marketplace add ${PRODUCT.source.replace('https://github.com/', '')}`, `claude plugin install ${core}`]);
 });

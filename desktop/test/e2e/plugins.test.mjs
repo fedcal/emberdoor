@@ -30,10 +30,21 @@ describe('the plugins of Claude Code', { skip: NO_STAND_IN }, () => {
   test('the commands are there to copy, and none of them is run', async () => {
     await s.page.locator('#plugin-commands-0').press('Enter');
     const text = await main();
-    for (const command of [`claude plugin marketplace update ${PRODUCT.marketplace}`, `claude plugin update ${CORE} --scope user`, `claude plugin disable ${CORE}`, `claude plugin uninstall ${CORE} --scope user`]) assert.ok(text.includes(command), command);
-    const chosen = await s.page.getByText(`claude plugin disable ${CORE}`).evaluate((e) => { getSelection().selectAllChildren(e); return String(getSelection()); });
-    assert.equal(chosen, `claude plugin disable ${CORE}`, 'it can be selected whole');
+    for (const command of [`claude plugin marketplace update ${PRODUCT.marketplace}`, `claude plugin update ${CORE} --scope user`, `claude plugin disable ${CORE} --scope user`, `claude plugin uninstall ${CORE} --scope user --keep-data`]) assert.ok(text.includes(command), command);
+    const chosen = await s.page.getByText(`claude plugin disable ${CORE} --scope user`).evaluate((e) => { getSelection().selectAllChildren(e); return String(getSelection()); });
+    assert.equal(chosen, `claude plugin disable ${CORE} --scope user`, 'it can be selected whole');
     assert.deepEqual([...new Set(await s.questions())], ['--version', 'plugin list --json']);
+  });
+
+  test('the button of a card names its plugin, and the keyboard reaches it before what opens under it', async () => {
+    await listIs([{ id: CORE, version: '99.0.0', scope: 'user', enabled: false, installPath: '/x' }]);
+    await lookAgain();
+    const turnOn = s.page.getByRole('button', { name: `Turn on: ${PRODUCT.plugin}`, exact: true });
+    await turnOn.waitFor();
+    const commands = s.page.getByRole('button', { name: `Commands and removal: ${PRODUCT.plugin}`, exact: true });
+    await turnOn.focus();
+    await s.page.keyboard.press('Tab');
+    assert.equal(await commands.evaluate((e) => e === document.activeElement), true);
   });
 
   test('a list that changed is seen when the person looks again, and the button keeps the focus', async () => {
@@ -52,6 +63,30 @@ describe('the plugins of Claude Code', { skip: NO_STAND_IN }, () => {
     await s.page.locator('[data-unknown=odd]').waitFor();
     assert.match(await main(), /form that this app does not know[\s\S]*9\.8\.7/);
     assert.deepEqual((await runAxe(s)).wrong, []);
+  });
+});
+
+/** In an app of its own: the list can be asked for only a few times a minute. */
+describe('the button that updates all', { skip: NO_STAND_IN }, () => {
+  test('is the main one when something is behind, and an ordinary one when nothing is seen behind', async () => {
+    const s = await launch();
+    try {
+      const colour = (id) => s.page.locator(`#${id}`).evaluate((e) => getComputedStyle(e).backgroundColor);
+      const both = async (version) => {
+        await writeFile(path.join(s.home, 'plugins.json'), JSON.stringify([CORE, `${PRODUCT.command}-ops@${PRODUCT.marketplace}`].map((id, i) => ({ id, version: i === 0 ? '99.0.0' : version, scope: 'user', enabled: true, installPath: '/x' }))));
+        await goTo(s.page, 'plugins');
+        await s.page.locator('#look-for-plugins').press('Enter');
+        await s.page.locator(`[data-plugin=${PRODUCT.command}-ops][data-newer="${version === '99.0.0' ? 'unknown' : '99.0.0'}"]`).waitFor();
+        // A button goes back to its colour little by little when its work ends.
+        await s.page.waitForFunction(() => !document.querySelector('main [aria-busy=true]') && !document.getAnimations().some((change) => change instanceof CSSTransition));
+        return [await colour('plugins-update-all'), await colour(`plugins-refresh-${PRODUCT.marketplace}`)];
+      };
+      const [all, ordinary] = await both('98.0.0');
+      assert.notEqual(all, ordinary);
+      assert.equal(all, await colour('plugin-1-update'), 'the same as the main button of a card');
+      const [calm, beside] = await both('99.0.0');
+      assert.equal(calm, beside);
+    } finally { await s.close(); }
   });
 });
 

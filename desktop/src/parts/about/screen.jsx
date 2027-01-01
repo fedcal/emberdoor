@@ -1,4 +1,5 @@
 import { PAGE_IDS } from '../../core/about.mjs';
+import { spokenVersion } from '../../core/update/version.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, Code, Facts, List, Panel, Panels, Pieces, Section, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
@@ -41,7 +42,7 @@ export default function AboutScreen() {
       <Panel as="side">
         <Section id="facts" title={t('about.facts')}>
           <Words>{t('about.independent')}</Words>
-          <Facts pairs={[[t('about.version'), version], [t('about.licence'), t('about.licence.name')]]} />
+          <Facts pairs={[[t('about.version'), spokenVersion(version).number], [t('about.licence'), t('about.licence.name')]]} />
         </Section>
         <Pieces place="about" />
       </Panel>

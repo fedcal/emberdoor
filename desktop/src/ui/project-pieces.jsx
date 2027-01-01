@@ -9,6 +9,7 @@ import { canBeAsked, heldIn, readingOf } from '../core/remote-view.mjs';
 import { Button } from './controls.jsx';
 import { CycleLine, FourAnswers } from './path.jsx';
 import { useInterface } from './platform.mjs';
+import { Loading } from './loading.jsx';
 import { AskRemote, LatestRelease, ReadingNotes, RemoteAnswer, RemoteDecisions, SeeDecisions, useRemoteStep } from './remote-pieces.jsx';
 import { Badge, Message, Row, Section } from './surfaces.jsx';
 import { Heading, Words } from './text.jsx';
@@ -137,10 +138,10 @@ export function DecisionsElsewhere() {
   );
 }
 
-/** While the file of the project is being read. */
-export function Reading() {
+/** While the files of the project, or what `title` says, are being read. */
+export function Reading({ title }) {
   const { t } = useInterface();
-  return <Section id="reading" title={t('app.working')} />;
+  return <Loading title={title ?? t('app.reading')} shape="cards" />;
 }
 
 /** The line of one release, and the four answers under it. */

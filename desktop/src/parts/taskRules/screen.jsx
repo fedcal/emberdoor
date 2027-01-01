@@ -138,7 +138,7 @@ function Review({ view }) {
 
 function Body({ view }) {
   const { t, session } = useInterface();
-  if (!view) return <PageState id="rules-reading" kind="loading" level={2} title={t('taskRules.reading')} />;
+  if (!view) return <PageState id="rules-reading" kind="loading" shape="lines" level={2} title={t('taskRules.reading')} />;
   const { page, choice, review, written } = view;
   if (page.state === 'failed') return <PageState id="rules-failed" kind="error" level={2} title={t('taskRules.failed')} actions={<Button id="read-rules" primary onPress={session.readRules}>{t('taskRules.again')}</Button>}>{t(`error.${page.error}`)}</PageState>;
   if (review) return <Review view={view} />;

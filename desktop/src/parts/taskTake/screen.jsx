@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Button, Field, Message, Words } from '../../ui/kit.jsx';
+import { Button, Field, Loading, Message, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { WriteReview } from '../../ui/task-pieces.jsx';
 
@@ -124,7 +124,7 @@ export default function TaskTake({ taskId }) {
   return (
     <>
       <Answer answer={panel?.answer} />
-      {panel?.view ? <Body taskId={taskId} view={panel.view} why={panel.why} answer={panel.answer} /> : <Words quiet>{t('taskTake.reading')}</Words>}
+      {panel?.view ? <Body taskId={taskId} view={panel.view} why={panel.why} answer={panel.answer} /> : <Loading title={t('taskTake.reading')} />}
       {panel?.view && <Button id="read-take" onPress={() => session.readTake(taskId)}>{t('taskTake.again')}</Button>}
     </>
   );

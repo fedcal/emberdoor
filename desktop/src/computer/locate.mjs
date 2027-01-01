@@ -7,7 +7,7 @@
 import path from 'node:path';
 import { pathsOf, searchDirectories } from './environment.mjs';
 import { FORMER, MARKETPLACES, PRODUCT } from '../core/identity.mjs';
-import { chooseInstall, isOnHere } from '../core/plugin-state.mjs';
+import { chooseInstall, isOnHere, stateOf } from '../core/plugin-state.mjs';
 
 const VERSION_BUDGET_MS = 10_000;
 const VERSION = /(\d{1,6}\.\d{1,6}\.\d{1,6})/;
@@ -100,7 +100,7 @@ function installOf(list, isHere, { plugin, command, former, marketplaces }) {
   const install = chooseInstall(mine, isHere);
   if (!install) return null;
   const marketplace = install.id.slice(start.length);
-  return { install, plugin, command, former, marketplace, ours: marketplaces.includes(marketplace), enabled: isOnHere(install, isHere) };
+  return { install, plugin, command, former, marketplace, ours: marketplaces.includes(marketplace), enabled: isOnHere(install, isHere), elsewhere: stateOf(install, isHere) === 'elsewhere' };
 }
 
 /** Of the two names the one that is on and ours; so who is in the middle of the change is not told that it is off. */

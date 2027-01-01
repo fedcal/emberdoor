@@ -104,9 +104,9 @@ function NotOpen({ task }) {
 }
 
 export default function TaskScreen() {
-  const { state: { project, example, task } } = useInterface();
+  const { t, state: { project, example, task } } = useInterface();
   if (example) return <ExampleNote />;
   if (!project) return <Panels><Panel as="main"><OpenProject /></Panel></Panels>;
-  if (task?.state === 'reading') return <Reading />;
+  if (task?.state === 'reading') return <Reading title={t('task.reading')} />;
   return task?.state === 'read' ? <OpenTask read={task} /> : <NotOpen task={task} />;
 }

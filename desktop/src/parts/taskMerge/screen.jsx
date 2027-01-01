@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { Button, Message, Words } from '../../ui/kit.jsx';
+import { Button, Loading, Message, Words } from '../../ui/kit.jsx';
 import { useInterface } from '../../ui/platform.mjs';
 import { WriteReview } from '../../ui/task-pieces.jsx';
 
@@ -119,7 +119,7 @@ export default function TaskMerge({ taskId }) {
     <>
       <Answer answer={panel?.answer} />
       <Held writeId={view?.held} />
-      {!view && <Words quiet>{t('taskMerge.reading')}</Words>}
+      {!view && <Loading title={t('taskMerge.reading')} />}
       {view?.state === 'read' && <Read view={view} />}
       {view?.state === 'merged' && <Message id="merge-done" tone="success">{t('taskMerge.done', { number: view.number, base: view.base, commit: view.commit.slice(0, SHORT) })}</Message>}
       {view?.state === 'failed' && <Message id="merge-error" tone="warning">{t(`error.${view.error}`)}</Message>}

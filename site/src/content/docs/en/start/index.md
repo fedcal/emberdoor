@@ -10,7 +10,7 @@ The documentation has five doors. Pick the one that matches what you want to do 
 
 **Coming from Foundry?** It is the same project under a new name: [what to run once](/en/start/upgrade/).
 
-A desktop app is in preparation, Linux first.
+A first preview of the desktop app is available for Linux and Windows.
 
 ## Add it to a project you already have
 

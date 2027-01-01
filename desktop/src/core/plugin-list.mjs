@@ -5,13 +5,13 @@
  *
  * Folders, the servers of a plugin and the texts of its errors stay here: they can hold a name of a client or a secret.
  */
-import { FIRST_GOOD } from './emberdoor-version.mjs';
 import { FORMER, MARKETPLACES, PRODUCT } from './identity.mjs';
-import { chooseInstall, stateOf } from './plugin-state.mjs';
+import { commandOf, idOf, refreshSteps, stepsOf } from './plugin-actions.mjs';
+import { chooseInstall, isElsewhere, stateOf } from './plugin-state.mjs';
 import { compareVersions, isVersion } from './update/version.mjs';
 
 /** What stands in place of a marketplace for a plugin that was not installed from one. */
-const NO_MARKETPLACE = Object.freeze({ inline: 'session', 'skills-dir': 'skills', synced: 'account' });
+const NO_MARKETPLACE = Object.freeze({ inline: 'session', 'skills-dir': 'skills', synced: 'account', builtin: 'builtin' });
 /** The scopes that a command can name. */
 const SCOPES = ['user', 'project', 'local'];
 const IN_PROJECT = ['project', 'local'];
@@ -55,21 +55,23 @@ const versionOf = ({ version, readFromFolder, folderVersion }) => {
 const numbersOf = (version) => { const [numbers] = /^[\d.]+(?=[-+]|$)/.exec(version ?? '') ?? []; return isVersion(numbers) ? numbers : null; };
 
 /**
- * A later version than this one that something on this computer proves to exist, or null. The list says nothing of
- * what a marketplace offers, so null is "not known" and never "up to date".
+ * The newest version that any plugin of ours has on this computer. They are published together, with one number, so it
+ * exists for each of them. The list of Claude Code says nothing of what a marketplace offers for an installed plugin.
  */
-function newerOf(version, installs, { ours, former }) {
-  if (!ours) return null;
+function newestOf(entries) {
+  const known = entries.filter((entry) => { const { name, place } = namesOf(entry.id); const family = familyOf(name, place); return family.ours && !family.former; })
+    .map((entry) => numbersOf(versionOf(entry))).filter(Boolean);
+  return known.toSorted(compareVersions).at(-1) ?? null;
+}
+
+/** A later version than this one that something on this computer proves to exist, or null: "not known", never "up to date". */
+function newerOf(version, newest, { ours, former }) {
   const mine = numbersOf(version);
-  if (former && mine === null) return FIRST_GOOD;
-  if (mine === null) return null;
-  const known = [FIRST_GOOD, ...installs.map((install) => numbersOf(versionOf(install))).filter(Boolean)];
-  const last = known.toSorted(compareVersions).at(-1);
-  return compareVersions(last, mine) > 0 ? last : null;
+  return ours && !former && mine !== null && newest !== null && compareVersions(newest, mine) > 0 ? newest : null;
 }
 
 /** One plugin out of all its installations. */
-function pluginOf(id, installs, isHere) {
+function pluginOf(id, installs, isHere, newest) {
   const { name, place } = namesOf(id);
   const chosen = chooseInstall(installs, isHere);
   const marketplace = Object.hasOwn(NO_MARKETPLACE, place) ? null : place;
@@ -79,11 +81,13 @@ function pluginOf(id, installs, isHere) {
     name, marketplace, version, ...family,
     origin: marketplace === null ? NO_MARKETPLACE[place] : isText(chosen.readFromFolder) ? 'folder' : 'marketplace',
     state: stateOf(chosen, isHere),
+    /** The installation is one of another folder, whether it is on here or not: its commands are run there. */
+    ...(isElsewhere(chosen, isHere) && { foreign: true }),
     scope: SCOPES.includes(chosen.scope) ? chosen.scope : null,
     /** On for one project only: whoever is told to leave out what a project brings does not load it. */
     onlyHere: stateOf(chosen, isHere) === 'on' && !installs.some((one) => one.enabled === true && !IN_PROJECT.includes(one.scope)),
     broken: Array.isArray(chosen.errors) && chosen.errors.length > 0,
-    newer: newerOf(version, installs, family),
+    newer: newerOf(version, newest, family),
   };
 }
 
@@ -102,32 +106,29 @@ const inOrder = (one, other) => {
 export function readPlugins(list, isHere) {
   const good = list.filter(isEntry);
   if (list.length > 0 && good.length === 0) return null;
-  const plugins = [...Map.groupBy(good, ({ id }) => id)].map(([id, installs]) => pluginOf(id, installs, isHere));
+  const plugins = [...Map.groupBy(good, ({ id }) => id)].map(([id, installs]) => pluginOf(id, installs, isHere, newestOf(good)));
   return { plugins: plugins.toSorted(inOrder), unreadable: list.length - good.length };
 }
 
-const idOf = ({ name, marketplace }) => `${name}@${marketplace}`;
-const at = ({ scope }) => (scope ? ` --scope ${scope}` : '');
+/** How many of ours are seen to have a newer version, and the newest one: `{ count, version }`, or null when none is seen. */
+export function behindIn(plugins) {
+  const newer = plugins.filter((one) => one.ours && !one.former && one.newer).map((one) => one.newer);
+  return newer.length > 0 ? { count: newer.length, version: newer.toSorted(compareVersions).at(-1) } : null;
+}
+
 const once = (all) => [...new Set(all)];
 
 /** To look for newer versions of ours and take them, in this order. The earlier name goes away with its marketplace's update. */
 export function updateCommands(plugins) {
-  const mine = plugins.filter(({ ours, origin, state }) => ours && origin === 'marketplace' && state !== 'elsewhere');
-  return [
-    ...once(mine.map(({ marketplace }) => marketplace)).map((marketplace) => `claude plugin marketplace update ${marketplace}`),
-    ...mine.filter(({ former }) => !former).map((plugin) => `claude plugin update ${idOf(plugin)}${at(plugin)}`),
-  ];
+  const here = plugins.filter(({ ours, origin, state, foreign }) => ours && origin === 'marketplace' && state !== 'elsewhere' && !foreign);
+  return [...refreshSteps(plugins), ...here.map((plugin) => stepsOf(plugin).update).filter(Boolean)].map(commandOf);
 }
 
-/** What switches a plugin in each state. When it is not known whether it is on, neither is offered. */
-const TURN = Object.freeze({ on: 'disable', off: 'enable' });
+/** The same for those installed only for another folder: each is run in that folder. */
+export const elsewhereCommands = (plugins) => plugins.map((plugin) => stepsOf(plugin).update).filter((step) => step?.elsewhere).map(commandOf);
 
-/** To switch one of ours, or take it away. Null for others, and for one that is installed only for another folder. */
-export function switchCommands(plugin) {
-  if (!plugin.ours || plugin.state === 'elsewhere') return null;
-  const turn = TURN[plugin.state];
-  return { turn: turn ? `claude plugin ${turn} ${idOf(plugin)}` : null, remove: `claude plugin uninstall ${idOf(plugin)}${at(plugin)}` };
-}
+/** The marketplaces of ours whose automatic update a person can turn on in Claude Code. */
+export const updatedMarketplaces = (plugins) => once(plugins.filter(({ ours, origin }) => ours && origin === 'marketplace').map(({ marketplace }) => marketplace));
 
 /** To have ours on for the person, those that are on for one project only. */
 export const personCommands = (plugins) => plugins.filter(({ ours, onlyHere }) => ours && onlyHere).map((plugin) => `claude plugin install ${idOf(plugin)} --scope user`);

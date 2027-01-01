@@ -1,0 +1,708 @@
+{
+ "note": "Real outputs of Claude Code 2.1.358 with the public marketplace fedcal/emberdoor (0.3.10), in a throw-away Linux container with an invented home and no credentials, on 2027-01-02. \"updated\" comes from a second run: the clone of the marketplace was first set back to the tag v0.3.9.",
+ "marketplaces": [
+  {
+   "name": "emberdoor",
+   "source": "github",
+   "repo": "fedcal/emberdoor",
+   "installLocation": "/tmp/home/.claude/plugins/marketplaces/emberdoor"
+  }
+ ],
+ "uninstallHelp": "Usage: claude plugin uninstall|remove [options] <plugin>\n\nUninstall an installed plugin\n\nOptions:\n  -h, --help           Display help for command\n  --json               Print one machine-readable result line on stdout instead\n                       of the human message (same exit codes; not with --prune)\n  --keep-data          Preserve the plugin's persistent data directory\n                       (~/.claude/plugins/data/{id}/)\n  --prune              Also remove auto-installed dependencies that are no\n                       longer needed (requires -y in non-interactive contexts)\n  -s, --scope <scope>  Uninstall from scope: user, project, or local (default:\n                       \"user\")\n  -y, --yes            Skip the --prune confirmation prompt (required when input\n                       or output is piped or redirected)\n",
+ "lists": {
+  "oneProjectOn": {
+   "folder": "/work/one",
+   "list": [
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "project",
+     "enabled": true,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:50.354Z",
+     "lastUpdated": "2027-01-01T23:07:50.354Z",
+     "projectPath": "/work/one",
+     "mcpServers": {
+      "emberdoor": {
+       "command": "node",
+       "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"
+       ],
+       "env": {
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+       }
+      }
+     },
+     "mcpServerNamespace": "emberdoor-core",
+     "projectEnabled": true
+    },
+    {
+     "id": "cc-plugin-agents-md@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "AGENTS.md",
+     "summary": "AGENTS.md as project instructions",
+     "category": "model-input",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag-gate@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin feature flags",
+     "summary": "Limits flags to official plugins",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Steady feature flags",
+     "summary": "Keeps a flag the same all session",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-plugin-authoring@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin authoring",
+     "summary": "How to write and debug plugins",
+     "category": "skills-and-agents",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-privacy@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "Privacy",
+     "summary": "Blocks your email as a client ID",
+     "category": "security",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-verbs@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Spinner verbs",
+     "summary": "The words beside the spinner",
+     "category": "interface",
+     "defaultEnabled": true
+    }
+   ]
+  },
+  "oneProjectOff": {
+   "folder": "/work/one",
+   "list": [
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "project",
+     "enabled": false,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:50.354Z",
+     "lastUpdated": "2027-01-01T23:07:50.354Z",
+     "projectPath": "/work/one",
+     "mcpServers": {
+      "emberdoor": {
+       "command": "node",
+       "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"
+       ],
+       "env": {
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+       }
+      }
+     },
+     "mcpServerNamespace": "emberdoor-core",
+     "projectEnabled": false
+    },
+    {
+     "id": "cc-plugin-agents-md@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "AGENTS.md",
+     "summary": "AGENTS.md as project instructions",
+     "category": "model-input",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag-gate@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin feature flags",
+     "summary": "Limits flags to official plugins",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Steady feature flags",
+     "summary": "Keeps a flag the same all session",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-plugin-authoring@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin authoring",
+     "summary": "How to write and debug plugins",
+     "category": "skills-and-agents",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-privacy@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "Privacy",
+     "summary": "Blocks your email as a client ID",
+     "category": "security",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-verbs@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Spinner verbs",
+     "summary": "The words beside the spinner",
+     "category": "interface",
+     "defaultEnabled": true
+    }
+   ]
+  },
+  "otherFolderOnly": {
+   "folder": "/work/two",
+   "list": [
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "project",
+     "enabled": false,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:50.354Z",
+     "lastUpdated": "2027-01-01T23:07:50.354Z",
+     "projectPath": "/work/one",
+     "projectEnabled": false
+    },
+    {
+     "id": "cc-plugin-agents-md@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "AGENTS.md",
+     "summary": "AGENTS.md as project instructions",
+     "category": "model-input",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag-gate@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin feature flags",
+     "summary": "Limits flags to official plugins",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Steady feature flags",
+     "summary": "Keeps a flag the same all session",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-plugin-authoring@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin authoring",
+     "summary": "How to write and debug plugins",
+     "category": "skills-and-agents",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-privacy@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "Privacy",
+     "summary": "Blocks your email as a client ID",
+     "category": "security",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-verbs@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Spinner verbs",
+     "summary": "The words beside the spinner",
+     "category": "interface",
+     "defaultEnabled": true
+    }
+   ]
+  },
+  "twoFolders": {
+   "folder": "/work/two",
+   "list": [
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "project",
+     "enabled": true,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:50.354Z",
+     "lastUpdated": "2027-01-01T23:07:50.354Z",
+     "projectPath": "/work/one",
+     "mcpServers": {
+      "emberdoor": {
+       "command": "node",
+       "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"
+       ],
+       "env": {
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+       }
+      }
+     },
+     "mcpServerNamespace": "emberdoor-core",
+     "projectEnabled": false
+    },
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "local",
+     "enabled": true,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:53.383Z",
+     "lastUpdated": "2027-01-01T23:07:53.383Z",
+     "projectPath": "/work/two",
+     "mcpServers": {
+      "emberdoor": {
+       "command": "node",
+       "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"
+       ],
+       "env": {
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+       }
+      }
+     },
+     "mcpServerNamespace": "emberdoor-core",
+     "projectEnabled": false
+    },
+    {
+     "id": "cc-plugin-agents-md@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "AGENTS.md",
+     "summary": "AGENTS.md as project instructions",
+     "category": "model-input",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag-gate@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin feature flags",
+     "summary": "Limits flags to official plugins",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Steady feature flags",
+     "summary": "Keeps a flag the same all session",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-plugin-authoring@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin authoring",
+     "summary": "How to write and debug plugins",
+     "category": "skills-and-agents",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-privacy@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "Privacy",
+     "summary": "Blocks your email as a client ID",
+     "category": "security",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-verbs@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Spinner verbs",
+     "summary": "The words beside the spinner",
+     "category": "interface",
+     "defaultEnabled": true
+    }
+   ]
+  },
+  "projectAndUser": {
+   "folder": "/work/two",
+   "list": [
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "project",
+     "enabled": true,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:50.354Z",
+     "lastUpdated": "2027-01-01T23:07:50.354Z",
+     "projectPath": "/work/one",
+     "mcpServers": {
+      "emberdoor": {
+       "command": "node",
+       "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"
+       ],
+       "env": {
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+       }
+      }
+     },
+     "mcpServerNamespace": "emberdoor-core",
+     "projectEnabled": false
+    },
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "user",
+     "enabled": true,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:58.400Z",
+     "lastUpdated": "2027-01-01T23:07:58.400Z",
+     "mcpServers": {
+      "emberdoor": {
+       "command": "node",
+       "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"
+       ],
+       "env": {
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+       }
+      }
+     },
+     "mcpServerNamespace": "emberdoor-core",
+     "projectEnabled": false
+    },
+    {
+     "id": "cc-plugin-agents-md@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "AGENTS.md",
+     "summary": "AGENTS.md as project instructions",
+     "category": "model-input",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag-gate@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin feature flags",
+     "summary": "Limits flags to official plugins",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Steady feature flags",
+     "summary": "Keeps a flag the same all session",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-plugin-authoring@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin authoring",
+     "summary": "How to write and debug plugins",
+     "category": "skills-and-agents",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-privacy@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "Privacy",
+     "summary": "Blocks your email as a client ID",
+     "category": "security",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-verbs@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Spinner verbs",
+     "summary": "The words beside the spinner",
+     "category": "interface",
+     "defaultEnabled": true
+    }
+   ]
+  },
+  "onBySharedSettingsOnly": {
+   "folder": "/work/three",
+   "list": [
+    {
+     "id": "emberdoor-core@emberdoor",
+     "version": "0.3.10",
+     "scope": "project",
+     "enabled": true,
+     "installPath": "/tmp/home/.claude/plugins/cache/emberdoor/emberdoor-core/0.3.10",
+     "installedAt": "2027-01-01T23:07:50.354Z",
+     "lastUpdated": "2027-01-01T23:07:50.354Z",
+     "projectPath": "/work/one",
+     "mcpServers": {
+      "emberdoor": {
+       "command": "node",
+       "args": [
+        "${CLAUDE_PLUGIN_ROOT}/mcp/server.mjs"
+       ],
+       "env": {
+        "CLAUDE_PROJECT_DIR": "${CLAUDE_PROJECT_DIR}"
+       }
+      }
+     },
+     "mcpServerNamespace": "emberdoor-core",
+     "projectEnabled": true
+    },
+    {
+     "id": "cc-plugin-agents-md@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "AGENTS.md",
+     "summary": "AGENTS.md as project instructions",
+     "category": "model-input",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag-gate@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin feature flags",
+     "summary": "Limits flags to official plugins",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-flag@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Steady feature flags",
+     "summary": "Keeps a flag the same all session",
+     "category": "background",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-plugin-authoring@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Plugin authoring",
+     "summary": "How to write and debug plugins",
+     "category": "skills-and-agents",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-privacy@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "hasUserConfig": true,
+     "displayName": "Privacy",
+     "summary": "Blocks your email as a client ID",
+     "category": "security",
+     "defaultEnabled": true
+    },
+    {
+     "id": "cc-plugin-verbs@builtin",
+     "version": "unknown",
+     "scope": "user",
+     "enabled": true,
+     "displayName": "Spinner verbs",
+     "summary": "The words beside the spinner",
+     "category": "interface",
+     "defaultEnabled": true
+    }
+   ]
+  }
+ },
+ "results": {
+  "update": {
+   "args": [
+    "plugin",
+    "update",
+    "emberdoor-core@emberdoor",
+    "--scope",
+    "project",
+    "--json"
+   ],
+   "code": 0,
+   "answer": {
+    "command": "update",
+    "outcome": "ok",
+    "plugin": "emberdoor-core@emberdoor",
+    "pluginId": "emberdoor-core@emberdoor",
+    "scope": "project",
+    "message": "emberdoor-core is already at the latest version (0.3.10).",
+    "updateOutcome": "up_to_date",
+    "oldVersion": "0.3.10",
+    "newVersion": "0.3.10"
+   }
+  },
+  "enable": {
+   "args": [
+    "plugin",
+    "enable",
+    "emberdoor-core@emberdoor",
+    "--scope",
+    "project",
+    "--json"
+   ],
+   "code": 0,
+   "answer": {
+    "command": "enable",
+    "outcome": "ok",
+    "plugin": "emberdoor-core@emberdoor",
+    "pluginId": "emberdoor-core@emberdoor",
+    "scope": "project",
+    "message": "Successfully enabled plugin: emberdoor-core (scope: project)"
+   }
+  },
+  "install": {
+   "args": [
+    "plugin",
+    "install",
+    "emberdoor-core@emberdoor",
+    "--scope",
+    "local",
+    "--json"
+   ],
+   "code": 0,
+   "answer": {
+    "command": "install",
+    "outcome": "ok",
+    "plugin": "emberdoor-core@emberdoor",
+    "pluginId": "emberdoor-core@emberdoor",
+    "scope": "local",
+    "message": "Successfully installed plugin: emberdoor-core@emberdoor (scope: local)"
+   }
+  },
+  "refresh": {
+   "args": [
+    "plugin",
+    "marketplace",
+    "update",
+    "emberdoor",
+    "--json"
+   ],
+   "code": 0,
+   "answer": {
+    "command": "marketplace-update",
+    "outcome": "ok",
+    "marketplace": "emberdoor",
+    "message": "Refreshing marketplace cache (timeout: 120s)\u2026\nCloning repository (timeout: 120s): https://github.com/fedcal/emberdoor.git\nReplacing the existing marketplace clone\u2026\nClone complete, validating marketplace\u2026\nSuccessfully updated marketplace: emberdoor"
+   }
+  },
+  "remove": {
+   "args": [
+    "plugin",
+    "uninstall",
+    "emberdoor-core@emberdoor",
+    "--scope",
+    "local",
+    "--keep-data",
+    "--json"
+   ],
+   "code": 0,
+   "answer": {
+    "command": "uninstall",
+    "outcome": "ok",
+    "plugin": "emberdoor-core@emberdoor",
+    "pluginId": "emberdoor-core@emberdoor",
+    "scope": "local",
+    "keptData": true,
+    "message": "Successfully uninstalled plugin: emberdoor-core (scope: local)"
+   }
+  },
+  "updated": {
+   "args": [
+    "plugin",
+    "update",
+    "emberdoor-core@emberdoor",
+    "--scope",
+    "project",
+    "--json"
+   ],
+   "code": 0,
+   "answer": {
+    "command": "update",
+    "outcome": "ok",
+    "plugin": "emberdoor-core@emberdoor",
+    "pluginId": "emberdoor-core@emberdoor",
+    "scope": "project",
+    "message": "Plugin \"emberdoor-core\" updated from 0.3.9 to 0.3.10 for scope project (/work/one). Restart to apply changes.",
+    "updateOutcome": "updated",
+    "oldVersion": "0.3.9",
+    "newVersion": "0.3.10"
+   }
+  }
+ }
+}

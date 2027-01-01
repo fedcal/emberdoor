@@ -4,7 +4,7 @@ description: Che cosa l'app desktop Emberdoor conserva sul computer, quali progr
 last_reviewed: "2027-01-01"
 ---
 
-Questa pagina riguarda la prima beta dell'app desktop, `0.1.0-beta.1`, per Linux. Non riguarda
+Questa pagina riguarda la prima anteprima dell'app desktop (versione 0.1.0, anteprima 1), per Linux e Windows. Non riguarda
 questo sito, né i plugin quando li usi in Claude Code.
 
 ## Chi la pubblica
@@ -27,7 +27,8 @@ programmi che l'app avvia sono un'altra cosa: vedi
 ## Che cosa resta sul computer
 
 L'app salva i suoi dati in una cartella, `~/.config/dev.federicocalo.emberdoor`, o sotto
-`$XDG_CONFIG_HOME` se l'hai impostata. L'app ci salva:
+`$XDG_CONFIG_HOME` se l'hai impostata. Su Windows la cartella dei dati sta sotto AppData, non sotto
+`~/.config`. L'app ci salva:
 
 - le tue impostazioni;
 - dimensione, posizione e zoom della finestra, e se era ingrandita o a schermo intero;
@@ -46,7 +47,7 @@ Electron e Chromium, su cui l'app è costruita, tengono nella stessa cartella an
 
 Per eliminare l'elenco delle operazioni, premi **Elimina questo elenco** nella pagina Informazioni.
 Per cancellare il resto, chiudi l'app ed elimina la cartella. Se rimuovi il pacchetto Linux, la
-cartella resta.
+cartella resta. Su Windows non abbiamo misurato che cosa resta dopo la disinstallazione.
 
 ## Nei tuoi progetti
 
@@ -59,12 +60,15 @@ chiede al plugin installato di controllare il file.
 I controlli eseguono il plugin installato dentro il progetto. Nelle nostre prove con i plugin 0.3.5
 e 0.3.6 non hanno modificato nessun file del progetto.
 
+I comandi che confermi per questo progetto, nella pagina Plugin, li esegue Claude Code, e possono
+fargli modificare le sue impostazioni in quel progetto, nella cartella `.claude`.
+
 ## Programmi del tuo computer
 
 Quando apri una cartella, l'app esegue:
 
 - la tua shell di accesso, con i tuoi file di avvio, per leggere `PATH` e dove Claude Code tiene i
-  suoi file. Dalla shell non prende altro;
+  suoi file. Dalla shell non prende altro. Su Windows l'app non esegue la shell di accesso;
 - `node --version` e `claude --version`, per il numero di versione;
 - `claude plugin list --json`, nella cartella che hai aperto, per l'elenco dei plugin: quali sono
   installati, la versione, se sono accesi e dove si trovano.
@@ -79,6 +83,11 @@ Quando premi un pulsante:
   server locale del plugin;
 - **Leggi da GitHub** esegue `gh`, con il tuo accesso;
 - **Verifica ora**, in Collegamenti, esegue `gh auth status` o `glab auth status`;
+- **Installa per questo progetto**, **Accendi**, **Aggiorna**, **Aggiorna tutti**, **Rimuovi** e
+  **Cerca versioni nuove**, nella pagina Plugin, eseguono `claude plugin marketplace list --json`, poi
+  ti mostrano ogni comando e chiedono un sì. Dopo il sì l'app esegue `claude plugin install`, `enable`,
+  `update`, `uninstall` o `marketplace update`, e rilegge l'elenco dei plugin. Per questo Claude Code
+  può scaricare file da dove si trova il marketplace;
 - **Apri Claude Code in questa cartella** chiede al sistema di aprirlo. L'app non gli manda messaggi.
 
 I programmi ricevono un elenco breve di variabili d'ambiente. Chiavi e token presenti nell'ambiente
@@ -94,7 +103,8 @@ I pulsanti che aprono una pagina la aprono nel tuo browser. Da lì valgono le re
 
 ## Scaricare e versioni nuove
 
-Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser.
+Se scarichi l'app da GitHub, GitHub riceve la richiesta del tuo browser. Se scarichi l'app dal
+Microsoft Store, Microsoft riceve la richiesta di scaricamento.
 
 Quando cerca una nuova versione, l'app chiede a `emberdoor.federicocalo.dev` un elenco firmato delle
 versioni, e nient'altro: non scarica alcun aggiornamento. Il sito che risponde vede il tuo indirizzo

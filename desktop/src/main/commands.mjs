@@ -81,6 +81,7 @@ export async function createCommands(parts, host, { load = loadFile, join = asyn
     askToWrite: project.changing(limited(host.askToWrite)),
     askToConfirm: project.changing(limited(host.askToConfirm)),
     workbench: host.workbench && Object.freeze({ ...host.workbench, doctor: project.changing(host.workbench.doctor) }),
+    plugins: host.plugins && Object.freeze({ ...host.plugins, change: project.changing(host.plugins.change) }),
     writer: host.writer && Object.freeze({ ...host.writer, write: project.changing(host.writer.write) }),
     /** Opens a page that is on a list of ours; the window sent only its name on that list. */
     async openListed(page) { if (!page) throw new CommandError('unexpected'); await openPage(page); },

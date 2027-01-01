@@ -101,7 +101,7 @@ function Notes({ tasks: { rows, broken, whole } }) {
 /** No list of before to keep in sight. */
 function NoList({ tasks }) {
   const { t, session } = useInterface();
-  if (tasks?.state !== 'failed') return <PageState id="tasks-reading" kind="loading" level={2} title={t('tasks.reading')}>{t('tasks.reading.explain')}</PageState>;
+  if (tasks?.state !== 'failed') return <PageState id="tasks-reading" kind="loading" shape="lines" level={2} title={t('tasks.reading')}>{t('tasks.reading.explain')}</PageState>;
   return <PageState id="tasks-failed" kind="error" level={2} title={t('tasks.failed')} actions={<Button id="read-tasks" primary onPress={session.readTasks}>{t('tasks.again')}</Button>}>{t(`error.${tasks.error}`)}</PageState>;
 }
 

@@ -20,6 +20,6 @@ export default definePart({
     checkConnection: (id) => kit.act('connections.check', { id }, ({ id: checked, ...result }) => {
       kit.change({ connections: { ...kit.get().connections, [checked]: result } });
       kit.say(`connect.checked.${result.state}`);
-    }),
+    }, 'connect.checking'),
   }),
 });

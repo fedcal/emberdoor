@@ -174,7 +174,7 @@ function All({ documents, task }) {
 /** Nothing to list: they are being read, there is none, or the list could not be made. */
 function NoList({ documents, loading }) {
   const { t, session } = useInterface();
-  if (loading) return <PageState id="documents-loading" kind="loading" level={2} title={t('documents.loading')} />;
+  if (loading) return <PageState id="documents-loading" kind="loading" shape="lines" level={2} title={t('documents.loading')} />;
   const again = <Button id="load-documents" primary starts="documents.load" onPress={session.loadDocuments}>{t(documents ? 'documents.load-again' : 'documents.load')}</Button>;
   if (documents?.state === 'read') return <PageState id="documents-none" kind="empty" level={2} word={t('documents.none.word')} title={t('documents.none')} actions={again}>{t('documents.none.explain')}</PageState>;
   return <PageState id="documents-failed" kind="error" level={2} title={t('documents.failed')} actions={again}>{t(documents ? `documents.state.${documents.state}` : 'documents.failed.explain')}</PageState>;

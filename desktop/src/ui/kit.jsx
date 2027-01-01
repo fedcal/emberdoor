@@ -3,6 +3,7 @@
  * platform says in its own way goes through `platform` (platform.mjs).
  */
 export { Button, Choice, Disclosure, Field, FootButton, Link, Problem } from './controls.jsx';
+export { Awaited, Loading } from './loading.jsx';
 export { CycleLine, FourAnswers, Place, STEP_STATES } from './path.jsx';
 export { Difference } from './difference.jsx';
 export { Badge, Facts, Fields, Frame, List, Message, Panel, Panels, Row, Section, Stack, Table, Tiles } from './surfaces.jsx';

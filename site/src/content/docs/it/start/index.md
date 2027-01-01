@@ -10,7 +10,7 @@ La documentazione ha cinque porte. Scegli quella che corrisponde a ciò che vuoi
 
 **Arrivi da Foundry?** È lo stesso progetto con un nome nuovo: [che cosa eseguire una volta](/it/start/upgrade/).
 
-È in preparazione un'applicazione desktop, prima per Linux.
+C'è una prima anteprima dell'app desktop, per Linux e Windows.
 
 ## Aggiungerlo a un progetto che hai già
 

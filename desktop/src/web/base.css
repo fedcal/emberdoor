@@ -14,11 +14,26 @@ body [class] { overflow-wrap: anywhere; }
 /* The scrolling page takes the first focus so that the keyboard scrolls it. It is not a control. */
 #page:focus-visible { outline: none; }
 
+/*
+ * What is pressed answers little by little to the pointer, and faster when it is held down. The times are zero when nothing
+ * may move. The hand is for what does something now: on what cannot be used, or is still working, it is the arrow.
+ */
+[role='button'], [role='link'], [role='checkbox'], select, :has(> input[type='radio']) { transition: background-color var(--normal) var(--curve), border-color var(--normal) var(--curve), box-shadow var(--normal) var(--curve); }
+[role='button']:active, [role='link']:active { transition-duration: var(--quick); }
+body [role][aria-disabled='true'] { cursor: default; }
+[role='checkbox']:not([aria-disabled='true']):hover { background-color: var(--over); }
+:has(> input[type='radio']:not(:checked)):hover { background-image: linear-gradient(var(--over), var(--over)); box-shadow: inset 0 0 0 1px var(--edge); }
+
+/* The moving part of the bar of a loading (ui/loading.jsx). It goes across and comes back, and is not there when nothing may move. */
+@keyframes sweep { from { transform: translateX(0); } to { transform: translateX(var(--sweep-end)); } }
+[data-sweeping] { animation: sweep var(--sweep) ease-in-out infinite alternate; }
+
 /* The radio button lies over the whole choice. Its focus is drawn around the choice, because it is not seen itself. */
 input[type='radio'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 :has(> input[type='radio']:focus-visible) { outline: var(--ring-width) solid var(--ring); outline-offset: 0; }
 
 select { box-sizing: border-box; width: 100%; max-width: 100%; min-width: 0; min-height: var(--control); padding: 6px 14px; border: 1px solid var(--edge); border-radius: 10px; color: var(--text); background: var(--field); font: 16px/1.5 system-ui, sans-serif; }
+select:hover { border-color: var(--text); box-shadow: inset 0 0 0 1px var(--text); }
 select[aria-invalid] { border: 2px solid var(--wrong); }
 @supports (appearance: base-select) {
   select, ::picker(select) { appearance: base-select; }

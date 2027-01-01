@@ -7,7 +7,6 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { readDelivery } from '../../src/core/delivery-file.mjs';
-import { FIRST_GOOD } from '../../src/core/emberdoor-version.mjs';
 import { FORMER, PRODUCT } from '../../src/core/identity.mjs';
 import { readPlugins } from '../../src/core/plugin-list.mjs';
 import { defaultPreferences } from '../../src/core/preferences.mjs';
@@ -55,21 +54,22 @@ const wordsOf = (markup) => [...markup.matchAll(/>([^<]+)</g)].map((m) => m[1].r
 test('each plugin has its name, version, state and place, and ours say what is known of a newer one', async () => {
   const page = wordsOf(await draw(read([
     entry(CORE), entry(`${PRODUCT.command}-ops@${PRODUCT.marketplace}`, { version: '0.0.1', enabled: false }),
-    entry('formatter@tools', { version: 'unknown', enabled: false }), entry('notes@synced'), entry('other@tools', { scope: 'project', projectPath: '/elsewhere', enabled: false, errors: ['x'] }),
+    entry('formatter@tools', { version: 'unknown', enabled: false }), entry('notes@synced'), entry(`${PRODUCT.command}-dev@${PRODUCT.marketplace}`, { version: '9.1.0' }), entry('other@tools', { scope: 'project', projectPath: '/elsewhere', enabled: false, errors: ['x'] }),
   ])));
-  assert.match(page, new RegExp(`${PRODUCT.plugin}\\n[\\s\\S]*?On\\nversion 9\\.0\\.0\\nFrom the marketplace “${PRODUCT.marketplace}”\\.\\nWhether a newer version exists is not known\\.`));
-  assert.match(page, new RegExp(`${PRODUCT.command}-ops\\n[\\s\\S]*?Off\\nversion 0\\.0\\.1[\\s\\S]*?A newer version exists: ${FIRST_GOOD.replaceAll('.', '\\.')} or later`));
+  assert.match(page, new RegExp(`${PRODUCT.plugin}\\n[\\s\\S]*?On\\nversion 9\\.0\\.0\\n(?:Update\\n)?From the marketplace “${PRODUCT.marketplace}”\\.[\\s\\S]*?A newer version exists: 9\\.1\\.0 or later\\.`));
+  assert.match(page, new RegExp(`${PRODUCT.command}-ops\\n[\\s\\S]*?Off\\nversion 0\\.0\\.1[\\s\\S]*?A newer version exists: 9\\.1\\.0 or later`));
   assert.match(page, /Other plugins: 3[\s\S]*notes[\s\S]*From your claude\.ai account[\s\S]*formatter[\s\S]*Off\nversion not known[\s\S]*other[\s\S]*Only for another folder[\s\S]*found a problem/);
   assert.match(page, new RegExp(`claude plugin marketplace update ${PRODUCT.marketplace}\\nclaude plugin update ${CORE} --scope user`));
+  assert.match(page, /\/plugin\nThen open the Marketplaces tab, choose “[^”]+” and turn on auto-update/);
   assert.doesNotMatch(page, /up to date/i, 'the list cannot prove it');
   assert.doesNotMatch(page, /claude plugin (?:disable|enable|uninstall|update) (?:formatter|notes|other)/, 'no command for the plugins of others');
 });
 
-test('the page has no button that changes a plugin', async () => {
+test('a plugin has buttons only for ours, and the command to copy stays beside them', async () => {
   const markup = await draw(read([entry(CORE), entry('formatter@tools')]));
-  const page = markup.slice(markup.indexOf('id="plugins-ours"'));
+  const page = markup.slice(markup.indexOf('id="plugins-newer"'));
   const buttons = [...page.matchAll(/ id="([^"]+)"[^>]*role="button"|role="button"[^>]* id="([^"]+)"/g)].map((m) => m[1] ?? m[2]).filter((id) => id.includes('plugin'));
-  assert.deepEqual(buttons, ['plugin-commands-0', 'look-for-plugins']);
+  assert.deepEqual(buttons, [`plugins-refresh-${PRODUCT.marketplace}`, 'plugins-update-all', 'plugin-commands-0', 'look-for-plugins']);
 });
 
 test('without ours, the page says how to install it, and a list with nothing is not "not known"', async () => {
@@ -91,7 +91,9 @@ test('the earlier name is read only as something found, with how to change it', 
     const update = `claude plugin marketplace update ${FORMER.marketplace}`;
     assert.ok(page.includes(update));
     assert.ok(!page.includes(`plugin update ${FORMER.plugin}`), 'it goes away with the update of its marketplace');
-    const rest = [update, FORMER.plugin, `“${FORMER.marketplace}”`, `«${FORMER.marketplace}»`].reduce((text, one) => text.replaceAll(one, ''), page);
+    const remove = `claude plugin uninstall ${FORMER.plugin}@${FORMER.marketplace} --scope user --keep-data`;
+    assert.ok(page.includes(remove), 'and how to take it away is said');
+    const rest = [update, remove, FORMER.plugin, `“${FORMER.marketplace}”`, `«${FORMER.marketplace}»`].reduce((text, one) => text.replaceAll(one, ''), page);
     assert.doesNotMatch(rest, new RegExp(FORMER.name, 'i'));
   }
 });
@@ -152,6 +154,112 @@ test('Home and this page say in both languages that ours is off, or that it is n
 
 test('of a plugin that is not ours the page says that a newer version is not known, and never that there is none', async () => {
   const page = wordsOf(await draw(read([entry(CORE), entry('formatter@tools'), entry('notes@synced')])));
-  // One for ours, one for each of the others.
-  assert.equal([...page.matchAll(/Whether a newer version exists is not known\./g)].length, 3);
+  // Said once, at the top, beside what looks for newer versions.
+  assert.equal([...page.matchAll(/Whether a newer version exists is not known\./g)].length, 1);
+  assert.doesNotMatch(page, /up to date|no newer version/i);
+});
+
+/** The page after a command, as the computer's side answered it. */
+async function drawRun(plugins, answer, language = 'en') {
+  const answers = { 'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences(language), person: 'maria', version: '0.0.0', project: null }, 'plugins.look': plugins, 'plugins.run': answer };
+  const ask = async (command) => ({ ok: true, data: answers[command] });
+  const session = createSession({ ask, parts: PARTS });
+  await session.start();
+  await session.show('plugins');
+  await session.runPlugin({ act: 'update-all' });
+  return { page: wordsOf(await drawing.draw(session, ask)), status: session.getState().status?.key };
+}
+const ran = (more) => ({ ran: true, results: [{ command: 'claude plugin update a --json', code: 0, reason: null, output: '' }], notRun: [], found: read([entry(CORE)]), ...more });
+
+test('the status says how the commands ended, and no end but a good one reads as done', async () => {
+  for (const [outcome, status] of [[undefined, 'plugins.ran'], ['failed', 'plugins.not-ran'], ['timeout', 'plugins.still-running'], ['cancelled', 'plugins.stopped'], ['part-done', 'plugins.part-done']]) {
+    assert.equal((await drawRun(read([entry(CORE)]), ran(outcome && { outcome }))).status, status, String(outcome));
+  }
+});
+
+test('what was run stays above "not known", and the commands that did not run are listed', async () => {
+  const late = await drawRun(read([entry(CORE)]), ran({ outcome: 'timeout', found: unknown('timeout') }));
+  assert.ok(late.page.indexOf('What was run') >= 0 && late.page.indexOf('What was run') < late.page.indexOf('Not known'), late.page);
+  const stopped = await drawRun(read([entry(CORE)]), ran({ outcome: 'failed', notRun: ['claude plugin update never-run --json'] }));
+  assert.match(stopped.page, /These commands did not run:\nclaude plugin update never-run --json/);
+});
+
+test('ours installed only for another folder: no command of this one, and the page says where to run them', async () => {
+  const foreign = read([entry(CORE, { scope: 'project', projectPath: '/elsewhere' })]);
+  const page = wordsOf(await draw(foreign));
+  assert.ok(page.includes('installed for another folder: run the command in that folder'), page);
+  const old = wordsOf(await draw(read([entry(`${FORMER.plugin}@${FORMER.marketplace}`, { scope: 'project', projectPath: '/elsewhere' })])));
+  assert.ok(old.includes('installed for another folder: run the command in that folder'), 'the earlier name too');
+  assert.ok(!page.includes(`plugin marketplace update ${PRODUCT.marketplace}`), 'nothing of it is asked for from here');
+  assert.equal(page.split(`claude plugin update ${CORE} --scope project`).length - 1, 1, 'only among those of another folder: the commands of the card are closed');
+});
+
+// The stand-in draws no `aria-label`: the names of the buttons are looked at in the app (test/e2e/plugins.test.mjs).
+const pressable = (markup) => [...markup.matchAll(/<[^>]*role="button"[^>]*>/g)].map(([tag]) => / id="([^"]+)"/.exec(tag)?.[1]);
+const named = (name) => `${PRODUCT.command}-${name}@${PRODUCT.marketplace}`;
+
+test('each card has one useful action in sight, or none', async () => {
+  const markup = await draw(read([
+    entry(CORE, { version: '9.1.0' }), entry(named('aaa'), { enabled: false }), entry(named('bbb'), { version: '9.0.0' }),
+    entry(named('ccc'), { version: '9.1.0', scope: 'project', projectPath: '/elsewhere', enabled: false }),
+  ], { inProject: true }));
+  const cards = markup.slice(0, markup.indexOf('id="plugins-terminal"')).split('role="article"').slice(1).map((card) => [/>(emberdoor-[a-z]+)</.exec(card)[1], pressable(card).filter((id) => !id?.startsWith('plugin-commands-')).map((id) => id.replace(/^plugin-\d+-/, ''))]);
+  assert.deepEqual(Object.fromEntries(cards), {
+    [PRODUCT.plugin]: [],
+    [`${PRODUCT.command}-aaa`]: ['enable'],
+    [`${PRODUCT.command}-bbb`]: ['update'],
+    [`${PRODUCT.command}-ccc`]: ['install'],
+  });
+});
+
+test('looking for newer versions stands above the cards, and what is not known is said once', async () => {
+  const markup = await draw(read([entry(CORE), entry(named('aaa')), entry('formatter@tools')]));
+  assert.ok(markup.indexOf('id="plugins-update-all"') < markup.indexOf('role="article"'), 'above the cards');
+  assert.ok(markup.indexOf('role="article"') < markup.indexOf('id="plugins-terminal"'), 'what is done in a terminal stays under them');
+  assert.equal(wordsOf(markup).split('Whether a newer version exists is not known.').length - 1, 1);
+});
+
+/** What stands above the cards. */
+const aboveCards = (markup) => markup.slice(markup.indexOf('id="plugins-newer"'), markup.indexOf('id="plugins-ours"'));
+
+test('what stands above the cards never contradicts them: how many are behind, and of the others that it is not known', async () => {
+  const newest = entry(CORE, { version: '9.1.0' });
+  for (const [language, list, sentence] of [
+    ['en', [newest, entry(named('aaa'))], '1 plugin has a newer version (9.1.0). For the others it is not known: look for it.'],
+    ['en', [newest, entry(named('aaa')), entry(named('bbb'))], '2 plugins have a newer version (9.1.0). For the others it is not known: look for it.'],
+    ['it', [newest, entry(named('aaa'))], '1 plugin ha una versione più recente (9.1.0). Per gli altri non si sa: cercala.'],
+    ['it', [newest, entry(named('aaa')), entry(named('bbb'))], '2 plugin hanno una versione più recente (9.1.0). Per gli altri non si sa: cercala.'],
+  ]) {
+    const above = wordsOf(aboveCards(await draw(read(list), language)));
+    assert.ok(above.includes(sentence), above);
+    assert.doesNotMatch(above, /Whether a newer version exists|Non si sa se esiste/);
+  }
+  assert.match(wordsOf(aboveCards(await draw(read([entry(CORE)])))), /Whether a newer version exists is not known\./);
+});
+
+test('a marketplace is looked in for the plugins of today, and not for those with the old name alone', async () => {
+  const old = entry(`${FORMER.plugin}@${FORMER.marketplace}`, { version: '0.3.4' });
+  const button = (marketplace) => `id="plugins-refresh-${marketplace}"`;
+  const both = await draw(read([entry(CORE), old]));
+  assert.deepEqual([both.includes(button(PRODUCT.marketplace)), both.includes(button(FORMER.marketplace))], [true, false]);
+  const alone = await draw(read([old]));
+  assert.ok(!alone.includes('id="plugins-newer"') && !alone.includes(button(FORMER.marketplace)), 'no title with nothing under it');
+  assert.ok(alone.includes('id="plugins-old"'), 'what to do is said there');
+  // Claude Code keeps the name a marketplace was added with: this is a plugin of today, and its only way to a newer version.
+  const kept = await draw(read([entry(`${PRODUCT.plugin}@${FORMER.marketplace}`)]));
+  assert.ok(kept.includes(button(FORMER.marketplace)));
+});
+
+test('in the Settings, what is behind is one short sentence and a button to where it is updated', async () => {
+  for (const [others, sentence] of [[[named('aaa')], '1 plugin has a newer version (9.1.0).'], [[named('aaa'), named('bbb')], '2 plugins have a newer version (9.1.0).'], [[], null]]) {
+    const answers = { 'jira.read': { state: 'none' }, 'app.state': { settings: defaultPreferences('en'), person: 'maria', version: '0.0.0', project: null }, 'plugins.look': read([entry(CORE, { version: '9.1.0' }), ...others.map((id) => entry(id))]) };
+    const ask = async (command) => ({ ok: true, data: answers[command] });
+    const session = createSession({ ask, parts: PARTS });
+    await session.start();
+    await session.lookForPlugins();
+    await session.show('settings');
+    const markup = await drawing.draw(session, ask);
+    assert.equal(markup.includes('id="up-to-date-update"'), sentence !== null);
+    if (sentence) assert.ok(wordsOf(markup).includes(sentence), wordsOf(markup));
+  }
 });

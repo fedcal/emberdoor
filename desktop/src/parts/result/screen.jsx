@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import { Badge, Button, Message, Row, Words } from '../../ui/kit.jsx';
+import { Badge, Button, Loading, Message, Row, Words } from '../../ui/kit.jsx';
 import { hasPage } from '../../core/tasks/page.mjs';
 import { useInterface } from '../../ui/platform.mjs';
 import { Line } from '../../ui/task-pieces.jsx';
@@ -78,7 +78,7 @@ export default function Result({ taskId }) {
   const { t, state, session } = useInterface();
   const view = state.result?.id === taskId ? state.result.view : null;
   useEffect(() => { session.readResult(taskId); }, [session, taskId, state.project?.path]);
-  if (!view) return <Words quiet>{t('result.reading')}</Words>;
+  if (!view) return <Loading title={t('result.reading')} />;
   return (
     <>
       {view.state === 'read' && <Read view={view} />}

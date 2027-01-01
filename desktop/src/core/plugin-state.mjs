@@ -6,12 +6,17 @@
  * file of the project asks for, which a setting of the person can overrule, so it is not looked at. `isHere(folder)` is
  * whether an installation for that folder is one for the folder that was asked about.
  */
-const isElsewhere = ({ projectPath }, isHere) => typeof projectPath === 'string' && projectPath !== '' && !isHere(projectPath);
+export const isElsewhere = ({ projectPath }, isHere) => typeof projectPath === 'string' && projectPath !== '' && !isHere(projectPath);
 const isFor = ({ projectPath }, isHere) => typeof projectPath === 'string' && projectPath !== '' && isHere(projectPath);
 
-/** Of the installations of a plugin the one that counts: made for this folder, then one that is on, then one for every folder. */
+/**
+ * Of the installations of a plugin the one that counts: made for this folder, then one that is not made for another folder
+ * (one that is on first), then the rest. Claude Code can say "on" for an installation of another folder too.
+ */
 export function chooseInstall(installs, isHere) {
-  return installs.find((one) => isFor(one, isHere)) ?? installs.find(({ enabled }) => enabled === true) ?? installs.find((one) => !isElsewhere(one, isHere)) ?? installs[0] ?? null;
+  const near = installs.filter((one) => !isElsewhere(one, isHere));
+  const on = ({ enabled }) => enabled === true;
+  return installs.find((one) => isFor(one, isHere)) ?? near.find(on) ?? near[0] ?? installs.find(on) ?? installs[0] ?? null;
 }
 
 /** 'on', 'off', 'elsewhere' (off, and installed only for another folder), or 'unknown' when Claude Code gives no yes or no. */

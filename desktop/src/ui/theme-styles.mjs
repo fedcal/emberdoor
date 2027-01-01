@@ -1,11 +1,11 @@
 /**
  * The styles of the components, made from the tokens. Each group gets `{ roles, aspect, dark, widthClass, density,
- * tint, mark }` from theme.mjs, which is the only file that uses this one. A number here is a proportion of a
+ * pressed, mark }` from theme.mjs, which is the only file that uses this one. A number here is a proportion of a
  * component (a hairline, a side that has nothing); every size, space and colour comes from a token.
  */
 import { PATH_SIZE } from './aspect.mjs';
 import { MENU_WIDTH, MOST, SPANS, spacing, TITLES } from './layout.mjs';
-import { CONTROL, DENSITY, ELEVATION, FOOTER, MENU, RADIUS, SPACE, TARGET, TYPE } from './look.mjs';
+import { CONTROL, DENSITY, ELEVATION, FOOTER, MENU, RADIUS, SPACE, TARGET, TYPE, WAIT } from './look.mjs';
 
 const WHOLE = '100%';
 const COLUMNS = 12;
@@ -83,29 +83,42 @@ export const surfaceStyles = ({ roles, aspect, dark, widthClass, density }) => {
   };
 };
 
-const press = ({ roles, aspect }) => {
+/** An edge that gets thicker inwards, so that nothing changes place. The mark of the keyboard is outside, with a gap. */
+const thicker = (colour) => cast(colour, { spread: LINE, inset: true });
+
+/** At rest, with the pointer on it (`Over`) and held down (`Down`), for each kind. `idle` comes last and wins over them. */
+const press = ({ roles, aspect, pressed }) => {
   const solid = isSolid(aspect);
   return {
     primary: { backgroundColor: roles['action-primary'], borderColor: roles['action-primary'], boxShadow: solid ? NONE : [cast('rgba(255, 255, 255, 0.35)', { y: 1, inset: true }), cast(aspect.callGlow, { y: 12, blur: 30, spread: -12 })] },
-    primaryOver: { backgroundColor: roles['action-primary-hover'], borderColor: roles['action-primary-hover'] },
+    primaryOver: { backgroundColor: roles['action-primary-hover'], borderColor: roles['action-primary-hover'], boxShadow: solid ? [thicker(roles['text-on-accent'])] : [cast(aspect.callGlow, { y: 10, blur: 34, spread: -8 })] },
     primaryDown: { backgroundColor: roles['action-primary-active'], borderColor: roles['action-primary-active'], boxShadow: NONE },
-    danger: { backgroundColor: roles['surface-danger'], borderColor: roles['surface-danger'] },
-    secondary: { backgroundColor: roles['surface-raised'], borderColor: roles['border-strong'] },
-    secondaryOver: { backgroundColor: roles['surface-overlay'], borderColor: roles['text-default'] },
-    secondaryDown: { backgroundColor: roles['surface-sunken'], borderColor: roles['text-default'] },
+    danger: { backgroundColor: roles['surface-danger'], borderColor: roles['surface-danger'], boxShadow: NONE },
+    dangerOver: { backgroundColor: pressed.danger.over, borderColor: pressed.danger.over, boxShadow: solid ? [thicker(roles['text-on-danger'])] : shadow(ELEVATION.pressable) },
+    dangerDown: { backgroundColor: pressed.danger.down, borderColor: pressed.danger.down, boxShadow: NONE },
+    secondary: { backgroundColor: roles['surface-raised'], borderColor: roles['border-strong'], boxShadow: NONE },
+    secondaryOver: { backgroundColor: pressed.secondary.over, borderColor: roles['text-default'], boxShadow: [thicker(roles['text-default'])] },
+    secondaryDown: { backgroundColor: pressed.secondary.down, borderColor: roles['text-default'], boxShadow: [thicker(roles['text-default'])] },
     idle: { backgroundColor: roles['action-disabled'], borderColor: roles['border-default'], borderStyle: 'dashed', boxShadow: NONE },
   };
 };
 
-export const controlStyles = ({ roles, aspect, tint, density }) => {
+export const controlStyles = ({ roles, aspect, pressed, density }) => {
   const { control } = DENSITY[density];
   const field = { minHeight: control, borderWidth: LINE, borderRadius: RADIUS.control, borderColor: roles['border-strong'], backgroundColor: roles['surface-raised'] };
   return {
-    ...press({ roles, aspect }),
+    ...press({ roles, aspect, pressed }),
     button: { minHeight: control, minWidth: control, maxWidth: WHOLE, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: CONTROL.iconGap, paddingVertical: SPACE.hair + 2, paddingHorizontal: CONTROL.side, borderWidth: CONTROL.edge, borderRadius: RADIUS.control },
-    busy: { position: 'absolute', left: BAR, top: 0, bottom: 0, justifyContent: 'center' },
+    withIcon: { paddingLeft: CONTROL.iconSide },
+    /** What the turning sign and its gap take is taken from the two sides, half each. */
+    withBusy: { paddingHorizontal: CONTROL.side - (CONTROL.busy + CONTROL.iconGap) / 2 },
+    busy: { width: CONTROL.busy, height: CONTROL.busy, flexShrink: 0 },
+    busyIcon: { width: CONTROL.buttonIcon, height: CONTROL.buttonIcon, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
+    icon: { flexShrink: 0 },
     link: { minHeight: TARGET.least, justifyContent: 'center', borderRadius: RADIUS.tag, maxWidth: WHOLE },
-    linkOver: { backgroundColor: tint },
+    /** The air around the words is a shadow of the same colour, so nothing beside the link moves. */
+    linkOver: { backgroundColor: pressed.plain.over, boxShadow: [cast(pressed.plain.over, { spread: SPACE.hair })] },
+    linkDown: { backgroundColor: pressed.plain.down, boxShadow: [cast(pressed.plain.down, { spread: SPACE.hair })] },
     field: { gap: CONTROL.labelGap, width: WHOLE, maxWidth: MOST.form, alignItems: 'flex-start' },
     fields: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-start', columnGap: SPACE.wide, rowGap: SPACE.normal, width: WHOLE },
     fieldPlace: { flexGrow: 1, flexShrink: 1, flexBasis: MENU.least, minWidth: 0 },
@@ -148,6 +161,25 @@ export const pathStyles = ({ roles, aspect, dark }) => {
   };
 };
 
+/**
+ * The bar of a loading, and the shape of what arrives under it. The bar has the colour of what is lit, as the path: copper
+ * is for what can be pressed or is chosen. The shape is quiet and never moves.
+ */
+export const waitStyles = ({ roles, aspect }) => ({
+  wait: { gap: SPACE.tight, width: WHOLE, alignItems: 'flex-start' },
+  waitBar: { flexDirection: 'row', width: WHOLE, maxWidth: MOST.form, height: WAIT.height, borderWidth: LINE, borderColor: roles['border-strong'], borderRadius: RADIUS.round, backgroundColor: roles['surface-sunken'], overflow: 'hidden' },
+  waitLit: { backgroundColor: aspect.lit },
+  waitPart: { width: `${WAIT.part * 100}%`, borderRadius: RADIUS.round },
+  waitStill: { gap: SPACE.wide },
+  waitPiece: { flexGrow: 1, flexBasis: 0, borderRadius: RADIUS.round },
+  shape: { width: WHOLE, gap: SPACE.close, paddingTop: SPACE.close },
+  shapeCard: { gap: SPACE.close, padding: SPACE.normal, borderWidth: LINE, borderColor: roles['border-default'], borderRadius: RADIUS.inner },
+  shapeLine: { height: WAIT.line, borderRadius: RADIUS.tag, backgroundColor: roles['border-subtle'] },
+  shapeLong: { width: '92%' }, shapeHalf: { width: '64%' }, shapeShort: { width: '38%' },
+  /** Not seen, and still there for a screen reader. */
+  unseen: { position: 'absolute', width: LINE, height: LINE, overflow: 'hidden' },
+});
+
 /** Lines of a file: what is added and what goes away, each with a bar at its side. */
 export const differenceStyles = ({ roles, aspect }) => ({
   diff: { width: WHOLE, borderWidth: LINE, borderColor: roles['border-default'], borderRadius: RADIUS.control, backgroundColor: aspect.well, overflow: 'hidden' },
@@ -159,7 +191,7 @@ export const differenceStyles = ({ roles, aspect }) => ({
   diffText: { flex: 1, minWidth: 0 },
 });
 
-export const frameStyles = ({ roles, aspect, mark, tint, widthClass, density }) => {
+export const frameStyles = ({ roles, aspect, mark, pressed, widthClass, density }) => {
   const space = spacing(widthClass, density);
   const under = widthClass === 'medium';
   const { control } = DENSITY[density];
@@ -178,8 +210,11 @@ export const frameStyles = ({ roles, aspect, mark, tint, widthClass, density }) 
     group: { gap: SPACE.hair / 2 },
     groupName: { ...font(TYPE.detail), paddingHorizontal: SPACE.close, paddingBottom: SPACE.hair },
     nav: { flexDirection: under ? 'column' : 'row', alignItems: 'center', justifyContent: under ? 'center' : 'flex-start', gap: under ? SPACE.hair / 2 : SPACE.close, minHeight: under ? Math.max(control, 52) : control, paddingVertical: SPACE.hair, paddingHorizontal: under ? 0 : SPACE.close, borderWidth: LINE, borderColor: 'transparent', borderLeftWidth: BAR, borderRadius: RADIUS.control },
-    navOver: { backgroundColor: tint },
+    navOver: { backgroundColor: pressed.plain.over, borderLeftColor: roles['border-strong'] },
+    navDown: { backgroundColor: pressed.plain.down, borderLeftColor: roles['text-default'] },
     navCurrent: { backgroundColor: roles['surface-selected'], borderColor: isSolid(aspect) ? roles['border-selected'] : aspect.shine, borderLeftColor: roles['border-selected'] },
+    /** The entry of the page that is shown keeps its colour: only its edge answers. */
+    navCurrentOver: { borderColor: roles['border-selected'], boxShadow: [thicker(roles['border-selected'])] },
     navWords: { ...font(under ? { ...TYPE.detail, size: 13, line: 18 } : TYPE.body), letterSpacing: under ? -0.2 : 0, textAlign: under ? 'center' : 'left', maxWidth: WHOLE },
     count: { minWidth: TARGET.least, height: TARGET.least, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACE.tight - 2, borderRadius: RADIUS.round, backgroundColor: roles['action-primary'] },
     countWords: font({ ...TYPE.detail, weight: '700' }),
@@ -191,14 +226,12 @@ export const frameStyles = ({ roles, aspect, mark, tint, widthClass, density }) 
     skipShown: { top: SPACE.tight },
     notice: { flexDirection: 'row', alignItems: 'center', flexShrink: 0 },
     noticeShown: { gap: SPACE.close, paddingVertical: SPACE.tight, paddingHorizontal: space.page, backgroundColor: roles['surface-overlay'], borderTopWidth: LINE, borderTopColor: roles['border-strong'] },
-    noticeWords: { flex: 1, minWidth: 0 },
+    noticeWords: { flex: 1, minWidth: 0 }, noticeWork: { gap: SPACE.tight },
     foot: { ...row, flexShrink: 0, justifyContent: 'space-between', columnGap: SPACE.normal, rowGap: SPACE.hair, minHeight: FOOTER.height, paddingVertical: SPACE.hair, paddingHorizontal: space.page, backgroundColor: aspect.side, borderTopWidth: LINE, borderTopColor: isSolid(aspect) ? roles['border-default'] : aspect.shine },
     footSide: { ...row, columnGap: SPACE.normal, rowGap: 0, flexShrink: 1 },
     footButton: { minHeight: TARGET.least + 2, minWidth: TARGET.least, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: SPACE.hair + 2, paddingHorizontal: SPACE.tight, borderRadius: RADIUS.tag },
-    footOver: { backgroundColor: tint },
-    zoom: { flexDirection: 'row', alignItems: 'center', borderWidth: LINE, borderColor: roles['border-strong'], borderRadius: RADIUS.tag, backgroundColor: roles['surface-raised'] },
-    zoomNow: { minWidth: SPACE.wide * 2, textAlign: 'center' },
-    leave: { borderWidth: LINE, borderColor: roles['border-strong'] },
+    footOver: { backgroundColor: pressed.plain.over },
+    footDown: { backgroundColor: pressed.plain.down }, footOff: { opacity: 0.6 },
     zoom: { flexDirection: 'row', alignItems: 'center', borderWidth: LINE, borderColor: roles['border-strong'], borderRadius: RADIUS.tag, backgroundColor: roles['surface-raised'] },
     zoomNow: { ...font({ ...TYPE.detail, weight: '600' }), minWidth: 46, textAlign: 'center' },
     leave: { borderWidth: LINE, borderColor: roles['border-strong'] },
