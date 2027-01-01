@@ -96,7 +96,7 @@ function screens(s, watched) {
       await page.locator('#run-doctor').click();
       await page.locator('#doctor-result').waitFor({ timeout: DOCTOR_MS });
       const verdict = await page.locator('#doctor-result').getAttribute('data-verdict');
-      assert.equal(verdict, WINDOWS ? 'not-run' : 'failed', 'an empty project does not pass');
+      assert.equal(verdict, WINDOWS ? 'not-run' : 'not-set-up', 'an empty project does not pass, and is not broken');
       if (!WINDOWS) assert.ok((await page.locator('#doctor-result').innerText()).includes(s.project), 'it names the folder');
     }],
     ['connect', async () => {

@@ -90,9 +90,11 @@ k 83 376 4; k 402 378 8; shot 11-github
 k 85 284 3; wheel 5 40; k 445 505 5; shot 12-claude
 k 85 694 3; shot 04-about
 # RELEASE_MARK: this package was marked as a release, for the trial only. It asks the site for the list of versions,
-# which is not published: it has to say so and go on. The words are only said when a server answered that.
+# and says what it found: nothing while no list is published, then the latest version or a newer one. Each of these is
+# only said when a server answered. A list that cannot be trusted or read is none of them, and stays a failure.
+answered() { seen 'There is no update...' || seen 'This is the latest...' || seen 'Version 0...'; }
 if [ -n "${RELEASE_MARK:-}" ]; then
-  check 'a release copy finds no list of versions, and says so' seen 'There is no update...'
+  check 'a release copy gets an answer about newer versions, and says it' answered
   check 'it goes on running' running
   check 'nothing was downloaded' test -z "$(ls -A "$config/updates" 2>/dev/null)"
   check 'the app wrote no error about updates' bash -c '! grep -q "^updates:" /tmp/pages.log'

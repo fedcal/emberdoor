@@ -14,6 +14,11 @@ export const PRODUCT = Object.freeze({
   source: 'https://github.com/fedcal/emberdoor', documentation: 'https://emberdoor.federicocalo.dev/',
 });
 /**
+ * What a person types in Claude Code to set a project up: a skill of the plugin, in every version that this app accepts. There is
+ * no `emberdoor` command in a terminal (test/unit/new-project.test.mjs looks for the skill in this repository).
+ */
+export const SET_UP = `/${PRODUCT.plugin}:${PRODUCT.command}-init`;
+/**
  * The name of the product before 0.3.5. The app looks for it, because a plugin that was not updated has it, a project
  * keeps the folder it was made with, and Claude Code keeps the name a marketplace was added with. It is shown only as
  * something found on the computer, never as the name of anything: test/unit/native.test.mjs.
