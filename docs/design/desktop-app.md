@@ -80,7 +80,12 @@ Search (Ctrl/Cmd+K) reaches every page and release; nothing paid starts there.
 ## States
 
 - **Empty** says what the place is for and offers the first useful action.
-- **Loading** draws the shape of what arrives. A percentage appears only when both numbers are true.
+- **Loading** has one bar, and a sentence that says what is going on. The bar is the same in the whole app
+  (`ui/loading.jsx`). Where nothing can be shown yet it stands in the page; for work started from a button it stands in
+  the strip above the foot, which is always in sight. The same work never has two bars. An amount appears only when
+  both numbers are true; otherwise a part of the bar goes from side to side and no amount is drawn or read.
+  The bar says that work goes on; the faint shape under it says what arrives. The shape is there only when it is
+  known, it stays still and it is not read out.
 - **Error** says what happened, what it does not affect, and the next action. Typed text is kept.
 - **Cannot be measured** is never drawn as a pass or a warning. No agent is "working" while its source is
   silent.
@@ -107,7 +112,7 @@ command for an agent is not approving a release: the two have different words an
 | Cards, navigation, footer | `SHEET` | translucent, with a lit upper edge (`shine`) and a soft shadow. Not blurred: only the field passes behind, and it is already soft |
 | Top bar, menus, panels | `GLASS` | blurred, `GLASS[theme].blur` |
 | Cycle line | `PATH`, `PATH_SIZE` | what is done is lit, the last stretch turns copper towards the person, what has not begun is an unlit track |
-| Motion | `ENTRANCE`, `MOTION` | sheets rise once, the light comes up, the path fills. Then nothing moves by itself, except the figures of the agents |
+| Motion | `ENTRANCE`, `MOTION` | sheets rise once, the light comes up, the path fills. Then nothing moves by itself, except the figures of the agents, the bar of a loading and the sign in a busy button, both only while the work lasts |
 
 - **Text on a sheet is measured where the light is strongest**, for each light alone and for all together.
   `text-muted`, `text-link` and the edges are stronger there: take them from `ON_FIELD`.
@@ -205,7 +210,7 @@ What counts is the width the app has **after** the zoom: a window of 960 at 200%
 | `WIDTHS`, `SHORT`, `SPACING`, `TITLES`, `MENU_WIDTH`, `SPANS`, `MOST`, `CYCLE_CARD`, `LEAST_STEP` | layout | everything that follows the width |
 | `ELEVATION`, `RADIUS`, `SPACE`, `TYPE` | look | height, corners, spaces inside a card, text |
 | `DENSITY`, `TARGET` | look | comfortable (44) and compact (32) controls; never under 24 |
-| `CONTROL`, `MENU`, `TINT`, `FEEDBACK`, `FOOTER` | look | buttons and fields, lists that open, where you are in a list, times of an answer, the foot |
+| `CONTROL`, `PRESS`, `WAIT`, `MENU`, `TINT`, `FEEDBACK`, `FOOTER` | look | buttons and fields, what is pressed under the pointer, the bar of a loading, lists that open, where you are in a list, times of an answer, the foot |
 | `MOTION`, `NO_MOTION` | look | durations and their still version |
 
 A component uses tokens only. A new theme is a new entry with the same role names.
@@ -218,6 +223,7 @@ Steps, environments, platforms, rooms and menu items are lists of any length wit
 | Component | Purpose and properties | States | Keyboard | Never |
 |---|---|---|---|---|
 | Button | one action: `kind` (main, secondary, danger, link), `label`, `onPress`, `busy`, `unavailable` (the reason) | rest, hover, focus, pressed, busy, unavailable | Enter, Space | two main ones on a screen; "OK"; unavailable without a reason; a second run while busy |
+| Loading | work that goes on: `title` (what is being done), `shape`, and for the bar `value`, `max`, `say` | no amount known, amount known, still | none: it is not pressed | an amount that is not true; a second bar for the same work; a loading without its sentence |
 | Choice | one of up to seven, all in sight: `label`, `help`, `options`, `value` | rest, hover, focus, chosen | Tab, Enter, Space | hiding three options in a list |
 | Short list | one of a few known values: the system's own list, dressed with our values | closed, open, chosen, unavailable, wrong | the system's | redrawing it by hand |
 | Field with suggestions | one of many, or of a list that comes from a server: `label`, `help`, `example`, `groups`, `none`, `load`, `value` | closed, open, where you are, chosen, nothing found, loading, not loaded, wrong | as in `design-controls` | deleting what was typed; opening because it took the focus |
@@ -244,8 +250,14 @@ The rules for lists, buttons, labels, errors and feedback are those of Emberdoor
 - **Where you are** is a light tint with a thin bar; **what is chosen** has the copper check, bold text and
   the selected surface. The bar is there because the tint alone does not reach 3:1. Measured on every row,
   tinted or chosen, in the four themes: text 9.66:1 or more, help 6.09:1 or more, the check 4.19:1 or more.
-- **A busy button** keeps its words and its width: the turning sign fits in the margin (`CONTROL.busy`). What
-  is going on, then the result, is written beside it.
+- **A busy button** keeps its words and its width: the turning sign stands before the words, as far from them as an
+  icon, or in the place of the icon (`CONTROL.busy`). What is going on is in the strip above the foot with its bar,
+  and then the result.
+- **The pointer and the keyboard** look different. Under the pointer a control changes its fill and thickens its edge
+  inwards, little by little (`MOTION.normal`), and more while it is held down: nothing beside it moves. The keyboard
+  focus is a ring outside the control, with a space between. Each step is at least 1.15:1 from the one before, and
+  words keep 4.5:1. With less motion the change is at once. What cannot be used does not change, and has no hand.
+- **An icon in a button** is 18 beside letters of 15, 8 from the words, and keeps its size when they take more lines.
 - **Going back says what comes back**: "Put the draft back", not "Undo".
 - **The foot.** On the left what was read and when, and "Example data" when it is so. In the middle one running
   activity with its true amounts, or nothing. On the right zoom, full screen, the version, help, and "Created
