@@ -34,8 +34,7 @@ function sample(work) {
  * reader, while its code is compiled and the heap grows: `$(` holds all its commands open at once, and most of what the
  * collector copies is there (Windows, runs 53179774957 and 53181133188: 77 and 61; on a Mac up to 65 when read only then).
  */
-export function growth(read, unit, size, most = MOST) {
-  const text = (n) => unit.repeat(Math.floor(n / unit.length));
+export function growth(read, unit, size, most = MOST, text = (n) => unit.repeat(Math.floor(n / unit.length))) {
   const [short, long] = [text(size / TIMES), text(size)];
   const shorts = () => { for (let i = 0; i < TIMES; i += 1) read(short); };
   read(long);

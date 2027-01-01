@@ -84,7 +84,7 @@ describe('a long command', () => {
   };
   test(`${TIMES} times as long takes about ${TIMES} times the work`, () => {
     for (const [name, unit] of Object.entries(UNITS)) {
-      const grows = growth((text) => spelledOut(text, { harmless: onlyPrints }), unit, 96_000);
+      const grows = growth((text) => spelledOut(text, { harmless: onlyPrints }), unit, 96_000, MOST, (n) => many(unit, n));
       assert.ok(grows < MOST, `${name}: ${TIMES} times the text takes ${grows.toFixed(1)} times the work`);
     }
   });
