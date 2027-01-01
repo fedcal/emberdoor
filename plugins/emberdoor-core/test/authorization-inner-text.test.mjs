@@ -52,9 +52,54 @@ test('a word is the one the shell receives: an escaped letter or blank, and a li
   for (const command of [String.raw`ls my\ nmap`, 'cp src/{nmap,hydra}.md docs/', 'echo {nmap,a}', '{ ls src/nmap; }', String.raw`grep a\ nmap notes.md`]) assert.deepEqual(runs(command), [], command);
 });
 
-test('a shell that only checks a script runs nothing', () => {
-  for (const command of ['bash -n nmap.sh', `bash -n -c '${RUN}'`, `sh -n <<'E'\n${RUN}\nE`, `zsh -fn -c '${RUN}'`]) assert.deepEqual(runs(command), [], command);
-  for (const command of [`bash -c '${RUN}' -n`, `bash -in -c '${RUN}'`, `bash -n +n -c '${RUN}'`, `nu -n -c '${RUN}'`, `bash -x -c '${RUN}'`]) assert.ok(runs(command).length, command);
+test('a shell that only checks a script runs nothing, and only the forms that are known to do so count', () => {
+  for (const command of ['bash -n nmap.sh', `bash -n -c '${RUN}'`, `bash -nc '${RUN}'`, `bash -n -x nmap.sh`, `sh -n <<'E'\n${RUN}\nE`, `zsh -fn -c '${RUN}'`, 'for f in nmap*.sh; do bash -n "$f"; done', `bash "$DIR/run.sh" 'nmap notes'`, 'bash $SCRIPT nmap']) assert.deepEqual(runs(command), [], command);
+  for (const options of ['-in -c', '-n +n -c', '-x -c', '-norc -c', '-noprofile -c', '-n -norc -c', '-n -O extglob +n -c', '-n -o posix -i -c', '-n --posix -c', '-n -- -c', '-n $MORE -c', '-n "$MORE" -c', '-n {+n,-c}', '-n {{+n,-x},-c}', '-n -c +n', '-n -c {+n,-x}', '-n -c $MORE', '-n \\+n -c', "-n '+n' -c", "-n $'+n' -c", '-c +x', '-c \\+x', '-c -o pipefail', '-c -eo pipefail', '-o pipefail -c']) {
+    assert.ok(runs(`bash ${options} '${RUN}'`).length, options);
+  }
+  for (const command of [`bash -c '${RUN}' -n`, `nu -n -c '${RUN}'`, `zsh -n -o exec -c '${RUN}'`, `zsh -no exec -c '${RUN}'`, `zsh -n --exec -c '${RUN}'`, `ksh '${RUN}'`, `ksh -x '${RUN}'`, `bash $FLAGS '${RUN}'`, `bash \${FLAGS} -x '${RUN}'`]) assert.ok(runs(command).length, command);
+});
+
+/** A sign that looks like the beginning of a comment, and is a part of a word. */
+const NO_COMMENT = {
+  'a pattern': 'y=${x%% #*}; RUN', 'a default': ': ${x:- #a}; RUN', 'a default in a default': ': ${x:-${y} #a}; RUN', 'quotes in a default': 'echo "${x:-"b #c"}"; RUN', 'a bracket in a default': 'echo ${x:-(a) #b}; RUN',
+  'a joined line': 'echo a\\\n#b; RUN', 'two joined lines': 'echo a\\\n\\\n#b; RUN', 'an escaped blank': 'echo a\\ #b; RUN', 'another blank': 'echo a\u00a0#b; RUN', 'a return': 'echo a\r#b; RUN',
+  'behind a command': 'echo $(ls)#b; RUN', 'behind a number': 'echo $((1))#b; RUN', 'behind a file': 'echo <(ls)#b; RUN', 'behind a list': 'a=(1 2)#b; RUN', 'a pattern in brackets': 'for f in *(#qN); do RUN; done', 'behind such a pattern': 'echo *(a)#b; RUN',
+  'in backticks': 'echo `ls #a`; RUN', 'in two backticks': 'echo `ls \\`ls #a\\`; RUN`', 'quotes in backticks': 'echo "`echo "a #b"`"; RUN', 'backticks in a default': ': ${x:-`ls #a`}; RUN',
+};
+test('a sign inside a word begins no comment, in the command and in a text', () => {
+  for (const [name, text] of Object.entries(NO_COMMENT)) {
+    const command = text.replace('RUN', RUN);
+    for (const way of [command, `bash -c ${quoted(command)}`, `ssh lab ${quoted(command)}`, `zsh <<'END'\n${command}\nEND`]) assert.ok(runs(way).length, `${name}: ${way}`);
+  }
+});
+
+test('a comment is still one behind such a word, and its end is where the shell ends it', () => {
+  const texts = ['echo ${x:-(a)} # NOTE', 'echo "${x:-"}"}" # NOTE', 'echo a\\\\ # NOTE', 'echo `ls #a` # NOTE', '(ls)# NOTE', 'ls; \\\n# NOTE', 'case $x in a)# NOTE\nls;; esac', 'ls `# NOTE` -l'].map((t) => t.replace('NOTE', `it's "${RUN}`));
+  for (const text of texts) for (const way of [text, `bash -c ${quoted(text)}`, `ssh lab <<'END'\n${text}\nEND`]) assert.deepEqual(runs(way), [], way);
+  // In a default between quotes the shells do not agree on an apostrophe: both readings are asked.
+  assert.ok(runs(`bash -c ${quoted(`echo "\${x#' #'}" #'\n${RUN}`)}`).length);
+});
+
+test('a shell with another grammar is read with it, and as the text stands', () => {
+  for (const command of [`fish -c 'echo (${RUN})'`, `fish -c 'set x (${RUN})'`, `echo 'echo (${RUN})' | fish`, `fish <<'E'\necho (${RUN})\nE`, `fish -c 'and ${RUN}'`, `fish -c 'or ${RUN}'`, `fish -c 'not ${RUN}'`, `fish -c 'begin; ${RUN}; end'`, `fish -c "echo 'a\\\\' #b'; ${RUN}"`,
+    `echo 'ls # a; ${RUN}' | zsh -i`, `bash +O interactive_comments -ic 'ls # a; ${RUN}'`, `echo 'echo # & ${RUN}' | cmd`]) assert.ok(runs(command).length, command);
+  for (const command of [`fish -c 'ls src/nmap'`, `fish -c 'echo (date) nmap'`, `zsh -ic 'ls # ${RUN}'`, `zsh -lc 'ls # ${RUN}'`, `echo 'ls # ${RUN}' | zsh`]) assert.deepEqual(runs(command), [], command);
+});
+
+test('an empty word of a list in braces is none, and a list in a list is not guessed', () => {
+  for (const command of ['{,nmap} 192.0.2.5', 'sudo {,nmap} 192.0.2.5', '{{sudo,nmap},192.0.2.5}', '{sudo,{nmap,192.0.2.5}}', 'sudo {-n,nmap} 192.0.2.5', `bash {-c,'${RUN}'}`, `bash {-x,-c} '${RUN}'`]) assert.ok(runs(command).length, command);
+  for (const command of ['cp {,old-}nmap.md', 'mv nmap{,.old}.md docs/', 'git add {{a,nmap},b}.md', 'ls {src,docs}/nmap']) assert.deepEqual(runs(command), [], command);
+});
+
+test('an option is the one the shell receives, and a text may begin with a value', () => {
+  for (const command of [`bash -\\c '${RUN}'`, `docker r\\un kali ${RUN}`, `find . -ex\\ec ${RUN} \\;`, `kubectl ex\\ec pod -- ${RUN}`, `watch 'A=1; ${RUN}'`, `watch -n 5 'A=1 ${RUN}'`, `heroku run 'A=1; ${RUN}'`]) assert.ok(runs(command).length, command);
+  for (const command of [`env GREETING='see nmap; hydra' node a.js`, `env A='x nmap y' ls`, `watch 'A=1; ls | grep nmap'`, `git commit -\\m 'use nmap'`, String.raw`find . -name \*nmap\* -print`]) assert.deepEqual(runs(command), [], command);
+});
+
+test('many heredocs: past a number of them the rest is read as commands', () => {
+  const many = 'cat <<E\nE\n'.repeat(7_700);
+  for (const command of [`${many}${RUN}`, `${many}bash <<E\n${RUN}\nE`, `bash <<'END'\n${many}bash <<E\n${RUN}\nE\nEND`]) assert.ok(runs(command).length);
 });
 
 test('a program that only renews its own files needs no permission, unless it is given a system', () => {
@@ -72,6 +117,29 @@ test('a name written with codes is seen where another part of the command cannot
   assert.deepEqual(runs(String.raw`bash -c "$NEXT a.txt"; echo $'\x6a\x6f\x68\x6e'`), []);
 });
 
+test('a text that is wrapped too many times to be read is refused for a name in it, also one written with codes', () => {
+  const wrapped = (text) => Array.from({ length: 8 }).reduce((t) => `bash -c ${quoted(t)}`, text);
+  assert.match(runs(wrapped(String.raw`$'\x6a\x6f\x68\x6e' hashes.txt`))[0]?.problem ?? '', /wrapped too many times/);
+  assert.deepEqual(runs(wrapped(String.raw`$'\x6c\x73' hashes.txt`)), []);
+});
+
+test('a number ends at its own brackets', () => {
+  for (const command of [`echo "$((())\n${RUN}\n)"`, `echo $(( (1 * (2 + 3)) + 1 )); ${RUN}`, `((1 << (2 - 1))); ${RUN}`]) assert.ok(runs(command).length, command);
+  for (const command of ['echo $(( (1 * (2 + 3)) + 1 )) nmap', 'x=$((1 << 2)); ls src/nmap', 'echo $(( ((1)) )) nmap']) assert.deepEqual(runs(command), [], command);
+});
+
+test('a command with a quote or a bracket that has no end is refused for a name in it', () => {
+  for (const text of [`echo "\`'\`"; ${RUN}`, `echo "\n${RUN}`]) assert.match(runs(text)[0]?.problem ?? '', /has no end/, text);
+  // Not for a comment, for an ordinary word, or where the text is only handed on.
+  for (const command of ['echo "a\nls" # nmap\necho "', 'echo "ask john', `bash -c "yq -i \\".tool=\\\\\\"nmap\\\\\\"\\" a.yml"`, `bash -c "osascript -e 'display notification \\"nmap done\\"'"`, `git commit -m 'a "quote, nmap'`, `echo 'a "quote, nmap' > notes.md`]) assert.deepEqual(runs(command), [], command);
+});
+
+test('a heredoc inside a text is found by the text it belongs to', () => {
+  for (const command of [`bash -c 'bash <<E\n${RUN}\nE'`, `cat <<'A' && bash -c 'bash <<E\n${RUN}\nE'\nls\nA`, `bash <<'A'\ncat <<B\nls\nB\nbash <<'C'\n${RUN}\nC\nA`]) {
+    assert.deepEqual(runs(command).map((r) => [r.program, r.targets, r.problem]), [['nmap', ['192.0.2.5'], null]], command);
+  }
+});
+
 test('in PowerShell a backslash before a quote is a part of the path', () => {
   assert.equal(runs(`cd C:\\'my files'; ${RUN}`, { pwsh: true }).length, 1);
 });
@@ -85,6 +153,8 @@ test('the length of a command is asked first, and the look for names has a budge
   const named = gate(root, `${open}\n${RUN}`);
   assert.match(named.reason, /it names nmap, of the programs of an active test, and is longer than the 64000 characters/);
   assert.equal(gate(root, `${'('.repeat(100_000)}\nls a`).denied, false);
+  // Past the budget the words are not spelled out: a name in codes is not told, and still refused.
+  assert.match(gate(root, String.raw`${open}${'\n'}$'\x6e\x6d\x61\x70' a`).reason, /it holds letters written as codes/);
   startBudget(() => {}, { maxMs: Infinity });
   try { assert.deepEqual(wholeNames(`${open}\nn"m"ap a`, programs, { asTyped: true }).names, ['nmap']); } finally { stopBudget(); }
   assert.ok(stepsUsed() < 12_000_000 * 2);

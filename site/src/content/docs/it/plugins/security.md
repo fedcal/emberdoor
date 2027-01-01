@@ -259,6 +259,8 @@ con quel motivo, un comando troppo lungo o troppo pesante da leggere riceve una 
 - un intermediario che non è nel suo elenco, e le parole che un progetto passa a un proprio programma, come `cargo run -- nmap …`;
 - un programma avviato da codice in un linguaggio che non legge, o attraverso una libreria di uno che legge;
 - un programma avviato dall'interno di un altro che ha una propria shell, come `psql` o `less`, o in una nuova finestra di terminale;
+- una differenza fra shell: un testo per un altro sistema, come in `ssh host "…"`, è letto come lo legge `sh`, anche quando là rispondono
+  Windows o `fish`;
 - un programma generico come `curl`, e quello che scrivi fuori da Claude Code;
 - la fine di un'esecuzione: le ore sono giudicate quando il comando parte, e un'esecuzione lunga, o che aspetta in un modo che il gate non
   conosce, può proseguire oltre;

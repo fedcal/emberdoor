@@ -1,14 +1,15 @@
 /**
  * A command of a POSIX shell made ready for command-runs.mjs: what is a text for a program is set apart from what is a command.
  *
- *   prepare(command, isListed)     { text, texts }: comments are gone; a heredoc is a here-string `<<< \ue200N` whose text is texts[N] =
+ *   prepare(command, isListed)     { text, texts, unsure }: comments are gone; a heredoc is a here-string `<<< \ue200N` whose text is texts[N] =
  *                                { body, quoted }, added to the `texts` it is given; `( … )` is `{ …; }`; the values of an array, and arithmetic, are left out
  *   literals(command)              Map: each variable that the command gives a value once, in full, and changes nowhere else
  *   writtenFiles(command)          the names of the files the command writes with a redirection or with tee
  *   substitutions(body)            the commands in `$( … )` and backticks of a heredoc the shell expands
  *
- * When this reader loses its way (a quote never closed), it gives the text back as it was: then a heredoc is judged line by line
- * as commands, which refuses too much and never too little. Reads nothing from disk. Each character is
+ * When this reader loses its way (a quote never closed, too many heredocs), it gives the text back as it was, with `lost`: then a
+ * heredoc is judged line by line as commands, which refuses too much and never too little. `unsure`: a comment was taken out behind
+ * a place that shells read in two ways. Reads nothing from disk. Each character is
  * read a fixed number of times, whatever the text holds: test/authorization-long.test.mjs. Node standard library only.
  */
 import { step } from '../judge-budget.mjs';
@@ -40,8 +41,9 @@ const MAX_ARITHMETIC = 1000;
 /** `((1 << 2))` holds no heredoc and no command. With a listed name or another sign in it, it is not taken for arithmetic. */
 function arithmetic(text, at, isListed) {
   const near = text.slice(at + 2, at + 2 + MAX_ARITHMETIC);
-  const close = near.indexOf('))');
-  if (close < 0) return -1;
+  let close = 0;
+  for (let depth = 0; close < near.length && (depth || near[close] !== ')'); close += 1) depth += near[close] === '(' ? 1 : near[close] === ')' ? -1 : 0;
+  if (near[close + 1] !== ')') return -1;
   const inside = near.slice(0, close);
   return /^[\w\s+\-*/%<>=!&|?:,()$~^]*$/.test(inside) && !isListed(inside) ? at + close + 4 : -1;
 }
@@ -89,6 +91,13 @@ function openCases(frame, out) {
   return frame.cases > 0;
 }
 
+/** What ends a word, so that a `#` behind it begins a comment. No other blank does: not a return, not U+00A0. */
+const ENDS_WORD = /[ \t\n;|&()]/;
+/** `"${x:-it's}"`: in the other forms of `"${…}"` an apostrophe quotes in some shells and not in others. */
+const DEFAULT = /^\$\{[\w@*#?!-]+:?[-=+?]/;
+/** Each has a sign of its own in the text, and these signs come to an end. */
+const MAX_TEXTS = 1000;
+
 export function prepare(command, isListed, texts = []) {
   step(command.length);
   const lost = { text: command, texts: [], lost: true };
@@ -98,19 +107,46 @@ export function prepare(command, isListed, texts = []) {
   // `from`: where the frame begins in `out`. `seen`, `cases` and `fresh` belong to openCases().
   const frame = (kind) => ({ quote: '', kind, from: out.length, seen: out.length, cases: 0, fresh: true });
   const stack = [frame('')];
-  const open = (kind, sign) => { if (cases && stack.length > 1) openCases(stack.at(-1), out); push(sign); stack.push(frame(kind)); };
+  const open = (kind, sign, more = {}) => { if (cases && stack.length > 1) openCases(stack.at(-1), out); push(sign); stack.push({ ...frame(kind), ...more }); };
+  const shut = (sign) => { push(sign); stack.pop(); stack.at(-1).seen = out.length; };
+  // Where a word goes on though the sign before says it ended, as in `a\ #b` and `$(ls)#b`; and where a joined line begins with no word.
+  let [goesOn, begins] = [-1, -1];
+  const inWord = (i) => i > 0 && i !== begins && (i === goesOn || !ENDS_WORD.test(command[i - 1]));
+  let [doubt, unsure] = [false, false];
   let waiting = [];
   for (let i = 0; i < command.length; i += 1) {
     const ch = command[i];
     const top = stack.at(-1);
     if (top.quote === "'") { if (ch === "'") top.quote = ''; push(ch); continue; }
-    if (ch === '\\') { if (command[i + 1] !== '\n') push(command.slice(i, i + 2)); i += 1; continue; }
+    if (ch === '\\') {
+      if (command[i + 1] !== '\n') { push(command.slice(i, i + 2)); goesOn = i + 2; } else if (inWord(i)) goesOn = i + 2; else begins = i + 2;
+      i += 1;
+      continue;
+    }
+    if (ch === '`') {
+      // The next one closes it, whatever stands open in between, and a command of its own stands there: `$( … )`.
+      let end = i + 1;
+      while (end < command.length && command[end] !== '`') end += command[end] === '\\' ? 2 : 1;
+      const body = command.slice(i + 1, end).replace(top.quote === '"' ? /\\([\\`$"])/g : /\\([\\`$])/g, '$1');
+      const inside = end < command.length ? prepare(body, isListed, texts) : lost;
+      if (inside.lost) return lost;
+      unsure ||= inside.unsure;
+      push(`$(${inside.text})`);
+      i = end;
+      continue;
+    }
+    if (ch === '$' && command[i + 1] === '{') {
+      open('${', '${', { inText: top.quote === '"' || (top.kind === '${' && top.inText), plain: DEFAULT.test(command.slice(i, i + 80)) });
+      i += 1;
+      continue;
+    }
     if (ch === '$' && command[i + 1] === '(') {
       const end = command[i + 2] === '(' ? arithmetic(command, i + 1, isListed) : -1;
-      if (end > 0) { push('0'); i = end - 1; } else { open('$(', '$('); i += 1; }
+      if (end > 0) { push('0'); i = end - 1; goesOn = end; } else { open('$(', '$('); i += 1; }
       continue;
     }
     if (top.quote === '"') { if (ch === '"') top.quote = ''; push(ch); continue; }
+    if (top.kind === '${' && top.inText && ch === "'") { doubt = true; if (!top.plain) top.quote = ch; push(ch); continue; }
     if (ch === '$' && command[i + 1] === "'") {
       let end = i + 2;
       while (end < command.length && command[end] !== "'") end += command[end] === '\\' ? 2 : 1;
@@ -118,12 +154,19 @@ export function prepare(command, isListed, texts = []) {
       continue;
     }
     if (ch === "'" || ch === '"') { top.quote = ch; push(ch); continue; }
-    if (ch === '#' && (i === 0 || /[\s;|&()]/.test(command[i - 1]))) { while (i + 1 < command.length && command[i + 1] !== '\n') i += 1; continue; }
+    // Nothing in `${ … }` is a comment, a heredoc or a group of commands.
+    if (top.kind === '${') { if (ch === '}') shut(ch); else push(ch); continue; }
+    if (ch === '#' && !inWord(i)) {
+      unsure ||= doubt;
+      while (i + 1 < command.length && command[i + 1] !== '\n') i += 1;
+      continue;
+    }
     if (ch === '<' && command[i + 1] === '<' && command[i + 2] === '<') { push('<<< '); i += 2; continue; }
     if (ch === '<' && command[i + 1] === '<') {
       const strip = command[i + 2] === '-';
       const found = delimiter(command, i + (strip ? 3 : 2));
       if (!found) { push('<<'); i += 1; continue; }
+      if (texts.length >= MAX_TEXTS) return lost;
       waiting.push({ ...found, strip, at: texts.length });
       texts.push({ body: '', quoted: found.quoted });
       push(` <<< ${String.fromCharCode(TEXT_AT + texts.length - 1)} `);
@@ -154,11 +197,14 @@ export function prepare(command, isListed, texts = []) {
       const before = out.slice(-80).map((s) => s.slice(-80)).join('').slice(-80);
       if (command[i + 1] === '(') { const end = arithmetic(command, i, isListed); if (end > 0) { push('true'); i = end - 1; continue; } }
       const defines = /(?:^|[\s;&|{}])[\w-]+[ \t]*$/.exec(before);
-      const shut = /^\([ \t]*\)/.exec(command.slice(i, i + 20));
-      if (defines && shut) { while (/^[ \t]$/.test(out.at(-1))) out.pop(); while (/^[\w-]$/.test(out.at(-1) ?? '')) out.pop(); i += shut[0].length - 1; continue; }
+      const empty = /^\([ \t]*\)/.exec(command.slice(i, i + 20));
+      if (defines && empty) { while (/^[ \t]$/.test(out.at(-1))) out.pop(); while (/^[\w-]$/.test(out.at(-1) ?? '')) out.pop(); i += empty[0].length - 1; continue; }
       if (/[A-Za-z_]\w*\+?=$/.test(before)) { open('array', ''); continue; }
       if (/[<>=]$/.test(before)) { open('$(', '('); continue; }
-      open('(', '{ ');
+      // `*(#qN)`, `@(a|b)`: a pattern in brackets goes on with the word it stands in.
+      const pattern = inWord(i);
+      open('(', '{ ', { pattern });
+      if (pattern) goesOn = i + 1;
       continue;
     }
     if (ch === ')') {
@@ -167,12 +213,13 @@ export function prepare(command, isListed, texts = []) {
       stack.pop();
       if (top.kind === 'array') out.push(kept(out.splice(top.from).join(''))); else push(top.kind === '(' ? '; }' : ')');
       stack.at(-1).seen = out.length;
+      if (top.kind !== '(' || top.pattern) goesOn = i + 1;
       continue;
     }
     push(ch);
   }
   if (waiting.length || stack.length > 1 || stack[0].quote) return lost;
-  return { text: out.join(''), texts };
+  return { text: out.join(''), texts, unsure };
 }
 
 const VALUE = `(?:'([^']*)'|"((?:[^"\\\\$\`]|\\\\[^$\`])*)"|([^\\s;&|()<>$\`'"\\\\*?[{~]+))`;
