@@ -194,6 +194,8 @@ const tenantCommitsIn = (ledger) => new Set(Object.values(ledger.subjects).flatM
 async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seams, actor, look, touched, now }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
+  /** Whether a push got no answer: then nobody can say that nothing was written. */
+  let isUnsure = false;
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
@@ -204,28 +206,34 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     if (!files.length) return done('ok', null, { written: true });
     const made = record.commit(tip, files);
     if (made.status !== 'ok') return done(made.status, made.reason);
-    pushes += 1;
     const pushed = record.push(made.id);
+    if (pushed !== 'not-sent') pushes += 1;
+    isUnsure ||= pushed === 'unknown';
     if (['denied', 'not-sent'].includes(pushed) || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed], { written: wasWritten(pushed) });
     if (pushed === 'pushed') {
       const noted = record.pushed(made.id, now);
       return done(noted.status, noted.reason ?? null, { at: made.id, written: true });
     }
     const after = record.refresh(now);
-    if (after.status !== 'ok') return done('could-not-measure', after.named || pushed === 'moved' ? after.reason : PUSH_REASON.unknown, { written: wasWritten(pushed) });
+    if (after.status !== 'ok') {
+      const why = isUnsure ? after.reason : ofAnother(after);
+      return done('could-not-measure', after.named || pushed === 'moved' ? why : PUSH_REASON.unknown, { written: wasWritten(pushed) });
+    }
     if (after.rewritten) return done('refused', REWRITTEN);
     tip = after.tip;
   }
 }
+/** Why the record could not be read or noted, for a run that wrote nothing: a record that is on the remote is not its own. */
+const ofAnother = ({ reason, isNotNoted }) => (isNotNoted ? `nothing of this run was written: ${reason}` : reason);
 /** After a push that did not go through: false when git said so, null when it said nothing. */
 const wasWritten = (pushed) => (pushed === 'unknown' ? null : false);
 const REWRITTEN = 'the branch of the record was rewritten or removed since this clone last read it: run emberdoor delivery verify-ledger';
 
 const EMPTY = { subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() }, answers: new Map() };
 /** The record could not be fetched, or is not the one this clone knew: what `writeRecord` gives when it stops. Null when all is well. */
-function unusableTip({ status, reason, tip = null, rewritten }, read) {
+function unusableTip({ status, reason, isNotNoted, tip = null, rewritten }, read) {
   if (status === 'ok' && !rewritten) return null;
-  const stop = status === 'ok' ? { outcome: 'refused', reason: REWRITTEN } : { outcome: 'could-not-measure', reason };
+  const stop = status === 'ok' ? { outcome: 'refused', reason: REWRITTEN } : { outcome: 'could-not-measure', reason: ofAnother({ reason, isNotNoted }) };
   return { ...stop, problems: [], results: [], tip: null, pushes: 0, unusable: tip ? read(tip) : EMPTY };
 }
 
@@ -370,7 +378,8 @@ export async function reconcile(ctx, options = {}) {
     subjects.push(shown(w.written ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
   }
   if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task, tenant)) subjects.push(shown(r, check, tenant));
-  const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
+  // What was sent, and what came of it: a note that this clone could not write afterwards is no failure of the push.
+  const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.written ? 'ok' : w.outcome }] : [];
   // A release that was only read for a task counts through that task, as far as the one rule says so.
   const asked = subjects.filter((s) => s.asked);
   return end(worst([w.outcome, ...asked.map((s) => s.outcome), ...problemOutcomes(asked)]), w.reason, {

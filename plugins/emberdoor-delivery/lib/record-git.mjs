@@ -100,8 +100,8 @@ function refusalOf(err, what) {
   if (!err.named) throw err;
   return notDone(err, what);
 }
-/** The remote has answered by now: whatever goes wrong in this clone after that takes nothing away from it. */
-const notNoted = (err, tip) => notDone(err, tip ? 'the record is on the remote, and this clone did not note where it is' : 'the remote has no record yet, and this clone did not note that');
+/** The remote has answered by now: whatever goes wrong in this clone after that takes nothing away from it. Whose record it is, only the caller knows: `isNotNoted`. */
+const notNoted = (err, tip) => ({ ...notDone(err, tip ? 'the record is on the remote, and this clone did not note where it is' : 'the remote has no record yet, and this clone did not note that'), isNotNoted: true });
 
 function makeCommit(git, tip, files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-delivery-'));

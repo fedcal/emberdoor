@@ -23,6 +23,9 @@ const open = () => taskFacts((t) => { t.changes[0].merged = null; t.tests = t.te
 const LATE = { status: null, stdout: Buffer.alloc(0), error: Object.assign(new Error('spawnSync git ETIMEDOUT'), { code: 'ETIMEDOUT' }) };
 const noteOf = (root) => path.join(root, '.git', 'emberdoor-delivery-fetched.json');
 const NOT_NOTED = 'the record is on the remote, and this clone did not note where it is: ';
+const NOTHING = 'nothing of this run was written: ';
+/** What the report says of the push: how often something was sent, and what came of it. */
+const pushesIn = (r) => r.calls.filter((c) => c.operation === 'record.push').map((c) => [c.attempts, c.outcome]);
 
 /** git as it is until `command` ran the first time; then `next(args)` can answer in its place. */
 function afterwards(command, next) {
@@ -53,6 +56,7 @@ describe('after the push', () => {
       assert.deepEqual([r.exitCode, r.verdict], [2, 'could-not-measure'], JSON.stringify(r));
       assert.ok(r.reason.startsWith(NOT_NOTED), r.reason);
       assert.match(r.reason, says);
+      assert.deepEqual(pushesIn(r), [[1, 'ok']], 'the push itself went well');
       assert.equal(r.record.tip, git(p.remote, ['rev-parse', 'refs/heads/emberdoor/delivery']));
       const [subject] = r.subjects;
       const written = Object.keys(p.record()).filter((file) => /ORD-142/.test(file) && !/result/.test(file));
@@ -92,8 +96,52 @@ test('there is no record yet and that cannot be noted: nobody says that there is
   fs.mkdirSync(noteOf(root));
   const r = await reconcile(p.ctx(root), { release: 'r-7' });
   assert.deepEqual([r.exitCode, r.verdict], [2, 'could-not-measure'], JSON.stringify(r));
-  assert.match(r.reason, /^the remote has no record yet, and this clone did not note that: /);
-  assert.deepEqual(p.record(), {});
+  assert.ok(r.reason.startsWith(`${NOTHING}the remote has no record yet, and this clone did not note that: `), r.reason);
+  assert.deepEqual([p.record(), pushesIn(r)], [{}, []]);
+});
+
+describe('the record on the remote is not of this run, and its place cannot be noted', () => {
+  const RECORD = 'refs/heads/emberdoor/delivery';
+  /** Another run is faster at the push number `at`, and from then on the note cannot be written. The pushes before it are lost on the way. */
+  const faster = (root, at = 1) => {
+    let count = 0;
+    return (program, args, options) => {
+      if (!args.includes('push')) return spawnSync(program, args, options);
+      count += 1;
+      if (count < at) return { status: 128, stdout: Buffer.alloc(0) };
+      const tree = git(p.remote, ['hash-object', '-w', '-t', 'tree', '--stdin']);
+      git(p.remote, ['update-ref', RECORD, git(p.remote, ['-c', 'user.name=t', '-c', 'user.email=t@example.org', 'commit-tree', tree, '-m', 'of another run'])]);
+      fs.rmSync(noteOf(root), { recursive: true, force: true });
+      fs.mkdirSync(noteOf(root));
+      return spawnSync(program, args, options);
+    };
+  };
+
+  test('from the start: nothing is sent, and it says that nothing of this run was written', async () => {
+    p = await platform({ tasks: { 'ORD-142': open() }, releases: { 'r-7': releaseFacts() } });
+    assert.equal((await reconcile(p.ctx(p.clone()), { release: 'r-7' })).exitCode, 0);
+    const before = p.record();
+    const root = p.clone();
+    fs.mkdirSync(noteOf(root));
+    const r = await reconcile(p.ctx(root), { task: 'ORD-142' });
+    assert.deepEqual([r.exitCode, r.verdict, r.reason.startsWith(NOTHING + NOT_NOTED)], [2, 'could-not-measure', true], r.reason);
+    assert.deepEqual([p.record(), pushesIn(r)], [before, []]);
+  });
+
+  test('another run was faster: it says that nothing of this run was written', async () => {
+    p = await platform({ releases: { 'r-7': releaseFacts() } });
+    const root = p.clone();
+    const r = await reconcile(p.ctx(root, { spawn: faster(root) }), { release: 'r-7' });
+    assert.deepEqual([r.exitCode, r.verdict, r.reason.startsWith(NOTHING + NOT_NOTED)], [2, 'could-not-measure', true], r.reason);
+    assert.deepEqual([p.record(), pushesIn(r)], [{}, [[1, 'could-not-measure']]]);
+  });
+
+  test('another run was faster after a push without an answer: nobody says that nothing was written', async () => {
+    p = await platform({ releases: { 'r-7': releaseFacts() } });
+    const root = p.clone();
+    const r = await reconcile(p.ctx(root, { spawn: faster(root, 2) }), { release: 'r-7' });
+    assert.deepEqual([r.exitCode, r.reason.startsWith(NOT_NOTED), pushesIn(r)], [2, true, [[2, 'could-not-measure']]], r.reason);
+  });
 });
 
 describe('the answer of the push was lost', () => {

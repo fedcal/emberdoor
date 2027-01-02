@@ -218,7 +218,7 @@ describe('a program that the settings name, where a git command that the record 
     const m = marker();
     const r = await meanwhile(p.clone(), (args) => args.includes('commit-tree'), m.program, (ctx) => reconcile(ctx, { release: 'r-7' }));
     assert.deepEqual([r.exitCode, r.reason, m.ran()], [2, 'the git settings or the address of the remote changed while this ran, so nothing was sent', false], JSON.stringify(r));
-    assert.deepEqual(p.record(), {});
+    assert.deepEqual([p.record(), r.calls.filter((c) => c.operation === 'record.push')], [{}, []], 'no push is counted');
   });
 
   test('it arrives after the steps are on the remote: that is said, and that this clone did not note them', async () => {
