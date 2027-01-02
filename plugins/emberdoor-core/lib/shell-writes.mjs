@@ -86,7 +86,8 @@ const PWSH_HERE = /\$?\([ \t]*(?:\$pwd|\$\{pwd\}|pwd|Get-Location|gl)(?:\.(?:Pat
 const SHELL_HERE = /\$\([ \t]*pwd(?:[ \t]+-[LP])?[ \t]*\)|`pwd(?:[ \t]+-[LP])?`|\$\{PWD(?:%%?\/|:?[-?=][^{}$`]*)\}/g;
 const hereAs = (text, pwsh) => (pwsh ? text.replace(PWSH_HERE, '$PWD') : text.replace(SHELL_HERE, '$PWD').replace(/(^|[\s=<>:])~\+(?=[\/\s;&|)]|$)/g, '$1$PWD'));
 const SETS_HERE = /(?<![\w$])PWD\s*=/;
-function homeFolder() { try { return toPosix(os.homedir()) || null; } catch { return null; } }
+// bash goes to HOME, also on Windows, where os.homedir() reads USERPROFILE; PowerShell goes where os.homedir() says.
+function homeFolder(dialect) { try { return toPosix((dialect !== 'powershell' && process.env.HOME) || os.homedir()) || null; } catch { return null; } }
 /** The word with the folder it starts at filled in, where that folder is known. */
 const placedWord = (word, home, cwd) => word.replace(STARTS_AT, (all, before = '', name) => {
   const folder = /PWD/.test(name) ? cwd : home;
@@ -679,7 +680,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const whole = tokenize(liftHeredocs(typed.replaceAll(MARK, ' ')).text);
   const values = valuesOf(whole.segments, whole.meta);
   for (const text of new Set([...readings, ...readings.flatMap(found.hiddenIn[dialect])])) for (const reading of quoteReadings(text)) {
-    const home = NAMES_HOME.test(text) && !SETS_HOME.test(typed) ? homeFolder() : null;
+    const home = NAMES_HOME.test(text) && !SETS_HOME.test(typed) ? homeFolder(dialect) : null;
     const here = namesHere(text) && !SETS_HERE.test(typed);
     const typedOnly = { home: null, here: false };
     const passes = home || here ? [typedOnly, { home, here }] : [typedOnly];

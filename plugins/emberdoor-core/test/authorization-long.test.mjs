@@ -19,15 +19,27 @@ const long = (unit, length) => {
   for (let i = 0; text.length < length; i += 1) text += typeof unit === 'function' ? unit(i) : unit;
   return `${text}\nls src/nmap`;
 };
+const read = (text) => { if (mayStart(text, programs)) findRuns(text, {}, programs, kernel); };
+const used = (from) => { const { user, system } = process.cpuUsage(from); return (user + system) / 1000; };
 /** Milliseconds of processor time, the least of three. */
 function cost(text) {
-  const once = () => {
-    const from = process.cpuUsage();
-    if (mayStart(text, programs)) findRuns(text, {}, programs, kernel);
-    const { user, system } = process.cpuUsage(from);
-    return (user + system) / 1000;
-  };
+  const once = () => { const from = process.cpuUsage(); read(text); return used(from); };
   return Math.min(once(), once(), once());
+}
+/**
+ * The same over many readings. Windows counts processor time in steps of about 16 ms, and the least of three short readings
+ * is one in which no memory was collected, which a long reading cannot avoid. Here each group lasts long enough for
+ * both: the milliseconds of one reading are those of the group, divided.
+ */
+const GROUP = 400;
+function steadyCost(text) {
+  const group = () => {
+    const from = process.cpuUsage();
+    let readings = 0;
+    do { read(text); readings += 1; } while (used(from) < GROUP);
+    return used(from) / readings;
+  };
+  return Math.min(group(), group(), group());
 }
 /** Four times this is the longest command the hook reads. */
 const SMALL = 16_000;
@@ -51,11 +63,11 @@ test('four times the text takes less than six times the work', () => {
   const slow = [];
   for (const [name, unit] of Object.entries(UNITS)) {
     const wrap = name === 'case inside one $( )' ? (n) => `echo $(case x in ${long(unit, n).replace('\nls src/nmap', '')} esac)\nls src/nmap` : (n) => unit.of ? `${unit.of(n)}\nls src/nmap` : long(unit, n);
-    // A second look before a verdict: the first runs also pay for the compiler.
-    const ratio = () => cost(wrap(4 * SMALL)) / Math.max(cost(wrap(SMALL)), NOISE);
-    let least = ratio();
-    if (least >= 6) least = Math.min(least, ratio());
-    if (least >= 6) slow.push(`${name}: ${least.toFixed(1)}`);
+    // A second, longer look before a verdict: the first runs also pay for the compiler.
+    const ratio = (of) => { const [large, small] = [of(wrap(4 * SMALL)), of(wrap(SMALL))]; return { times: large / Math.max(small, NOISE), large, small }; };
+    let seen = ratio(cost);
+    if (seen.times >= 6) seen = ratio(steadyCost);
+    if (seen.times >= 6) slow.push(`${name}: ${seen.times.toFixed(1)} (${seen.small.toFixed(0)} ms, then ${seen.large.toFixed(0)} ms)`);
   }
   assert.deepEqual(slow, []);
 });

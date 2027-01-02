@@ -70,7 +70,7 @@
         { "type": "check", "path": "scripts/test-authorization-status.mjs" },
         { "type": "skill", "path": "skills/authorise-security-test/SKILL.md" }
       ],
-      "tests": ["test/department.test.mjs", "test/test-authorisation.test.mjs"]
+      "tests": ["test/department.test.mjs", "test/test-authorisation.test.mjs", "test/test-authorization-status.test.mjs"]
     },
     {
       "id": "write-the-rules-of-a-test",
