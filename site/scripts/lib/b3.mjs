@@ -32,6 +32,9 @@ const triple = (v) => v.split('.').map(Number);
 export const byVersion = (a, b) => { const [x, y] = [triple(a), triple(b)]; return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; };
 export const SESSION_AI_AGENT = `claude-code_${RUNTIME_SUPPORT.protections.map((p) => p.floor).sort(byVersion).pop().replace(/\./g, '-')}_harness`;
 
+/** On Windows the CLI prints `\` after the folder a page shows as a placeholder: the committed pages use `/`. */
+export const forwardSlashes = (text) => text.replace(/(\/home\/me\/[\w-]+|\/tmp\/emberdoor-docs)((?:\\[\w.@-]+)+)/g, (_, base, rest) => `${base}${rest.replaceAll('\\', '/')}`);
+
 /** Literal text as inline code in a table cell. */
 export const code = codeCell;
 

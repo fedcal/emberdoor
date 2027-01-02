@@ -998,6 +998,12 @@ export function metricsFiles(root) {
     .filter((f) => realInside(root, f)); // names in it can reach a session
 }
 
+/** The text of a log kept under metrics/, whole, or '' when it is not there or cannot be read. */
+export function logText(root, file) {
+  const real = readableLog(root, file);
+  try { return real ? fs.readFileSync(real, 'utf8') : ''; } catch { return ''; }
+}
+
 /**
  * The real path of a log from metricsFiles() when it can be read, else null. A log is moved aside when it would
  * pass METRICS_MAX_BYTES, which is over what readInside() takes, so it has a limit of its own.

@@ -49,7 +49,9 @@ function leftOut(root, ids, loaded) {
   const looksLike = (name) => !OPEN_MARK.test(name) && ids.some((id) => name.toLowerCase().includes(id));
   const { ids: kept, strange } = kernel.keptRegisters(root);
   const here = `${kernel.stateName(root)}/registers`;
-  const unknown = kept.filter((id) => !loaded.registers.has(id)).map((id) => ({ name: path.basename(kernel.rowsFile(root, id).file ?? id), message: 'does not have the name of a register' }));
+  // A register whose description was not read keeps its name: the reason is said where the register is asked for.
+  const broken = new Set(loaded.problems.map((p) => p.id));
+  const unknown = kept.filter((id) => !loaded.registers.has(id) && !broken.has(id)).map((id) => ({ name: path.basename(kernel.rowsFile(root, id).file ?? id), message: 'does not have the name of a register' }));
   const others = kernel.stateBases(root).filter((base) => base !== kernel.stateBase(root))
     .flatMap((base) => ids.flatMap((id) => ['json', 'csv'].map((ext) => path.join(base, 'registers', `${id}.${ext}`)))).filter((file) => fs.existsSync(file));
   const unread = [...unknown, ...strange];

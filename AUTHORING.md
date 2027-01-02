@@ -156,7 +156,7 @@ disallowedTools: Write, Edit     # applied before tools resolution
 model: sonnet                    # sonnet|opus|haiku|fable|<full id>|inherit
 effort: medium                   # low|medium|high|xhigh|max — validated by the loader
 maxTurns: 20                     # positive integer — validated by the loader
-skills: [skill-a, skill-b]       # preloaded into the agent context at startup
+skills: [skill-a, skill-b]       # preloaded into the agent context at startup; never one with disable-model-invocation: true
 memory: project                  # user|project|local — persistent cross-session memory
 background: false
 isolation: worktree              # temporary git worktree, isolated checkout

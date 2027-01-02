@@ -86,6 +86,7 @@ export function createClient(output, input, { timeoutMs = 30_000 } = {}) {
   input.on('end', () => close('the browser closed the connection'));
   return {
     close,
+    isClosed: () => closed !== null,
     on(listener) { listeners.add(listener); return () => listeners.delete(listener); },
     send(method, params = {}, sessionId, ms = timeoutMs) {
       if (closed) return Promise.reject(new Error(closed));
@@ -146,6 +147,8 @@ export async function launch({ path: binary, prefix = [] }, { timeoutMs = 30_000
     killTree(child);
     await exited(child, 3000);
     client?.close('the run is over');
+    // A process the browser started may outlive it and hold these pipes open, and this one would wait for it.
+    for (const stream of child.stdio) stream?.destroy();
     process.removeListener('exit', emergency);
     process.removeListener('SIGINT', onSignal);
     process.removeListener('SIGTERM', onSignal);

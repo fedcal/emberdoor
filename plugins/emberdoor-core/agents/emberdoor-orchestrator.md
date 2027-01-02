@@ -123,7 +123,7 @@ A signal with `basis: "analogy"` is never dispatched as it is: it becomes a find
 When the owner is not installed, `to` names the plugin and the question goes in `openQuestions` of
 your handoff. Write the whole list back with `blackboard_write` under the same agent name: a list
 that leaves one out is refused. Do not answer the question yourself; that is a ruling on a domain you do
-not own. `emberdoor doctor` prints how many signals are pending; the wave ends at 0.
+not own. `emberdoor.mjs doctor` prints how many signals are pending; the wave ends at 0.
 
 ### 6. Synthesise
 

@@ -504,3 +504,15 @@ describe('a title prefix is not an identity', () => {
     assert.match(r.stdout, /NOT THE SYNC'S \(ignored\): 1\n {2}#5 M02: a bug/);
   });
 });
+
+test('a revision in several sections takes its name from the §5.12 table, and one with no row keeps its heading (#352)', () => {
+  const section = (n, rev, name, id) => [`### 5.${n} Revision ${rev} milestones: ${name}`, '', `#### ${id} · Title of ${id}`, '', '- [ ] done', ''];
+  const parsed = parseRoadmap([
+    '## 5. Milestones', '', '### 5.12 Target GitHub milestones', '',
+    '| GitHub milestone title | Action | Issues |', '|---|---|---|', '| `Revision 2o — Delivery and application` | create | M01, M02 |', '',
+    ...section(13, '2o', 'the delivery cycle', 'M01'), ...section(14, '2o', 'a direction before the code', 'M02'), ...section(15, '2p', 'the preview', 'M03'),
+  ].join('\n'));
+  const names = Object.fromEntries(parsed.groups.map((g) => [g.key, g.name]));
+  assert.equal(names['rev:2o'], 'Revision 2o — Delivery and application');
+  assert.equal(names['rev:2p'], 'Revision 2p: the preview');
+});

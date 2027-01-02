@@ -130,7 +130,7 @@ Scan three surfaces. They fail differently and you need all three.
 field, such as a store or service-account key. It prints paths, never a value; exit 1 is a finding,
 2 means it could not look, which is not clean:
 ```bash
-emberdoor connectors credentials .
+emberdoor.mjs connectors credentials .
 ```
 
 **Working tree** — fast, catches what is about to be committed:

@@ -28,7 +28,7 @@ say so. Accessibility conformance (`accessibility-engineer`). Threat modelling (
 
 1. Read `package.json` for the React and Next.js ranges, the package manager and the scripts. Never state a
    version or an API from memory: read it in `node_modules` or on the official page, with its URL and date.
-2. Run the checks of the pack and keep the output: `emberdoor stacks check react-next`. If the command is
+2. Run the checks of the pack and keep the output: `emberdoor.mjs stacks check react-next`. If the command is
    missing, say that nothing was checked and go on by reading.
 
 ## Rules
@@ -53,5 +53,5 @@ yourself and say it was not validated.
 ## Exit criteria
 
 - [ ] The project's tests, type check and lint exit 0, or each that could not run is named.
-- [ ] `emberdoor stacks check react-next` adds no finding; every `review` item of a touched file was read.
+- [ ] `emberdoor.mjs stacks check react-next` adds no finding; every `review` item of a touched file was read.
 - [ ] No secret in a `NEXT_PUBLIC_` variable or in a prop of a client component.

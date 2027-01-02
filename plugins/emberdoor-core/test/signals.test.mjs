@@ -182,6 +182,6 @@ describe('who is told to do it', () => {
   });
   test('the orchestrator asks for signals in the dispatch and answers each before the next wave', () => {
     const text = read('agents', 'emberdoor-orchestrator.md');
-    for (const word of ['<agent>.signals', 'signal.v1', '`dispatched`', '`finding`', '`discarded`', 'emberdoor doctor']) assert.ok(text.includes(word), word);
+    for (const word of ['<agent>.signals', 'signal.v1', '`dispatched`', '`finding`', '`discarded`', 'emberdoor.mjs doctor']) assert.ok(text.includes(word), word);
   });
 });
