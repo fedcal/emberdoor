@@ -77,7 +77,7 @@ These gates are on by default and refuse: [verify-before-claiming](/en/reference
 the destructive-command rules such as [git-push-force](/en/reference/gates/git-push-force/),
 [secrets](/en/reference/gates/secrets/) and [subagent-firewall](/en/reference/gates/subagent-firewall/).
 They start after `emberdoor init`: before that, in a project, they decide nothing. Others only
-ask, and one is off by default: [every gate](/en/reference/gates/) says which does what. Emberdoor does not turn the
+ask, and two are off by default: [every gate](/en/reference/gates/) says which does what. Emberdoor does not turn the
 text of your `CLAUDE.md` into rules. A gate reads a command or a file as text: it does not see what a child process
 writes. It is a seatbelt, not a sandbox: [the limits](/en/start/limits/). How many violations they stop in a real
 session has not been measured yet.

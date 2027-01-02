@@ -50,8 +50,8 @@ registrano una metrica.
 | `PermissionDenied` | tutti | `permission-outcome.mjs` | 10 s | — |
 <!-- /gen:events -->
 
-Ogni guardia legge `.emberdoor/config.json`. Quando `enforcement` è `off`, ogni guardia restituisce
-subito nessuna opinione. Quando è `warn`, `guard-bash` degrada il diniego a un `ask` su
+Ogni guardia legge `.emberdoor/config.json`. Quando `enforcement` è `off`, ogni guardia tranne
+`guard-test-authorization` restituisce subito nessuna opinione. Quando è `warn`, `guard-bash` degrada il diniego a un `ask` su
 `PreToolUse`, ma non su `PreSkillShellCommand`: un comando iniettato non può chiedere conferma e
 Claude Code tratta `ask` come un diniego, quindi nega e spiega perché. I rilevatori di segreti
 continuano a negare. `subagent-firewall` e `stop-verify` sono governati dalle proprie
@@ -455,7 +455,7 @@ caratteri ammessi, come `anna.rossi` o `mcp__gmail_anna_example_com__send`: quel
 | `session-end.mjs` | gli eventi d'uso in `.emberdoor/metrics/`, `tokenBudgets` | metrica `session_end`, con `budgetWarnings` se un budget è superato; lo stesso avviso su stderr |
 | `model-switch.mjs` | il payload di `PostModelSwitch` | metrica `model_switch`; un avviso quando si abbandona una cache ancora calda |
 
-Con `enforcement: "off"`, o prima di `emberdoor init`, gli hook bloccanti non esprimono alcun parere e non scrivono nulla.
+Con `enforcement: "off"`, o prima di `emberdoor init`, gli hook bloccanti non esprimono alcun parere e non scrivono nulla. `guard-test-authorization.mjs` non legge `enforcement`, e rifiuta un programma per i test attivi anche dove non c'è un progetto.
 
 ## Override
 
@@ -499,7 +499,7 @@ firewall di contesto (alza `handoffSummaryTokenBudget`) e `verify-before-claimin
 | Percorsi protetti diversi | sostituisci `protectedPaths` |
 | Ritorni dei subagent più grandi | alza `handoffSummaryTokenBudget` |
 
-`enforcement: off` disattiva ogni gate. `warn` addolcisce solo le regole Bash, e
+`enforcement: off` disattiva ogni gate tranne `strike-check`, `guard-test-authorization` e `production-change`, che hanno un interruttore proprio. `warn` addolcisce solo le regole Bash, e
 solo per le chiamate allo strumento Bash (un comando iniettato da una skill non può chiedere
 conferma, quindi resta negato): non
 spegne il controllo di completamento né il context firewall, perché quelli hanno impostazioni

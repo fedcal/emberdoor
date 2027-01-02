@@ -14,7 +14,7 @@ Each state below is what a page of the vendor said on the date it was read. It i
 
 ## Rules or advice
 
-For the rules to block, two things are needed: plugin hooks load, and the kernel plugin, which ships a top-level `bin/` folder, can be installed. The rules still wait for `emberdoor init` in the project: without a `.emberdoor/` folder every gate is silent.
+For the rules to block, two things are needed: plugin hooks load, and the kernel plugin, which ships a top-level `bin/` folder, can be installed. The rules still wait for `emberdoor init` in the project: without a `.emberdoor/` folder every gate is silent, except the one on active security tests.
 
 | Surface | What Emberdoor does there | Measured by Emberdoor |
 |---|---|---|

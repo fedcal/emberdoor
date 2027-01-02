@@ -50,8 +50,8 @@ metric.
 | `PermissionDenied` | all | `permission-outcome.mjs` | 10 s | — |
 <!-- /gen:events -->
 
-Every guard reads `.emberdoor/config.json`. When `enforcement` is `off`, every guard returns no
-opinion immediately. When it is `warn`, `guard-bash` downgrades a denial to an `ask` on
+Every guard reads `.emberdoor/config.json`. When `enforcement` is `off`, every guard except
+`guard-test-authorization` returns no opinion immediately. When it is `warn`, `guard-bash` downgrades a denial to an `ask` on
 `PreToolUse` — but not on `PreSkillShellCommand`, where an injected command cannot prompt and
 Claude Code treats `ask` as deny, so it denies and says why. The secret detectors still deny. `subagent-firewall` and `stop-verify` are governed by their own settings —
 `handoffSummaryTokenBudget` and `verifyOnStop` — and are switched off only by `enforcement: off`.
@@ -442,7 +442,7 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 | `session-end.mjs` | `.emberdoor/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch`; one notice when a warm prompt cache is given up |
 
-Under `enforcement: "off"`, or before `emberdoor init`, the blocking hooks return no opinion and write nothing.
+Under `enforcement: "off"`, or before `emberdoor init`, the blocking hooks return no opinion and write nothing. `guard-test-authorization.mjs` does not read `enforcement`, and refuses a program of an active test also where there is no project.
 
 ## Overrides
 
@@ -485,7 +485,7 @@ Not overridable per rule: credential detection (fix the value instead), the cont
 | Different protected paths | replace `protectedPaths` |
 | Larger subagent returns | raise `handoffSummaryTokenBudget` |
 
-`enforcement: off` disables every gate. `warn` softens only the Bash rules, and only for
+`enforcement: off` disables every gate except `strike-check`, `guard-test-authorization` and `production-change`, which have a switch of their own. `warn` softens only the Bash rules, and only for
 Bash tool calls — a skill-injected command cannot prompt, so it is still denied; it does not
 switch off the completion check or the context firewall, because those have their own settings and
 a level called "warn" should not silently disable a gate whose own flag says it is on. Context

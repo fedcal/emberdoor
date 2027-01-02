@@ -14,7 +14,7 @@ Ogni stato riportato sotto è quello che diceva una pagina del fornitore nel gio
 
 ## Regole o consigli
 
-Perché le regole blocchino servono due cose: che gli hook dei plugin si carichino e che il plugin del kernel, che contiene una cartella `bin/` al primo livello, si possa installare. Le regole aspettano comunque `emberdoor init` nel progetto: senza la cartella `.emberdoor/` ogni gate tace.
+Perché le regole blocchino servono due cose: che gli hook dei plugin si carichino e che il plugin del kernel, che contiene una cartella `bin/` al primo livello, si possa installare. Le regole aspettano comunque `emberdoor init` nel progetto: senza la cartella `.emberdoor/` ogni gate tace, tranne quello sui test di sicurezza attivi.
 
 | Superficie | Che cosa fa Emberdoor lì | Misurato da Emberdoor |
 |---|---|---|
