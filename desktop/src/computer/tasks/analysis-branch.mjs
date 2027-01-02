@@ -32,7 +32,7 @@ import { createDigest } from './digest.mjs';
 import { createGitObjects } from './git-objects.mjs';
 import { listedIn } from './answer-files.mjs';
 import { createBringing } from './latest-branches.mjs';
-import { createOwnGit, HOOKS_OFF, isNoRepository, no, whyNotMove } from './git-own.mjs';
+import { createOwnGit, HOOKS_OFF, isNoRepository, no, NOTHING_FETCHED, whyNotMove } from './git-own.mjs';
 import { lastFetch } from './last-fetch.mjs';
 import { ownWriter } from './program.mjs';
 
@@ -272,7 +272,7 @@ export function createBranchWork(given, { startProgram, now = () => performance.
   const git = createOwnGit(given, startProgram);
   const person = ownWriter('git', given, startProgram);
   const asked = async (project, args) => {
-    const answer = await person.start([...HOOKS_OFF, '-C', project, ...args], { timeoutMs: ASK_MS, env: { GIT_OPTIONAL_LOCKS: '0', LC_ALL: 'C' } });
+    const answer = await person.start([...HOOKS_OFF, '-C', project, ...args], { timeoutMs: ASK_MS, env: { ...NOTHING_FETCHED, GIT_OPTIONAL_LOCKS: '0', LC_ALL: 'C' } });
     return { code: answer.code, trouble: troubleOf(answer), stdout: answer.stdout.replace(/\n$/, '') };
   };
   const look = createLook({ git, asked, now });

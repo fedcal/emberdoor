@@ -17,7 +17,13 @@ const NOTHING = '/dev/null';
 export const QUIET = {
   GIT_CONFIG_GLOBAL: NOTHING, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: NO_FILE, LC_ALL: 'C',
 };
-/** For the few steps in the project's own repository, whose settings are read. */
+/**
+ * For every step in the project's own repository, whose settings are read. Where an object is missing in a partial clone, git asks the
+ * remote for it, through what these settings name: an older git, which does not know the first variable, is stopped by the second.
+ * What goes out runs in our repository, and not with these.
+ */
+export const NOTHING_FETCHED = Object.freeze({ GIT_NO_LAZY_FETCH: '1', GIT_ALLOW_PROTOCOL: 'none' });
+/** For the same steps. */
 export const HOOKS_OFF = Object.freeze(['-c', `core.hooksPath=${NOTHING}`, '-c', 'core.fsmonitor=false']);
 
 /** The project can keep a list of its commits beside them (`objects/info/commit-graph`), and git believes it without looking at the commits. */
@@ -40,7 +46,7 @@ export const isNoRepository = ({ code, stderr }) => code === 128 && stderr.inclu
 
 /** Where the project keeps its objects and references, or null when it is no repository. */
 async function storeOf(run, project) {
-  const answer = await run([...HOOKS_OFF, '-C', project, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--show-object-format']);
+  const answer = await run([...HOOKS_OFF, '-C', project, 'rev-parse', '--path-format=absolute', '--git-common-dir', '--show-object-format'], { env: NOTHING_FETCHED });
   if (isNoRepository(answer)) return null;
   const [common, format] = answer.stdout.split('\n');
   if (answer.code !== 0 || !path.isAbsolute(common)) throw new GitFailed('git did not say where the repository is');
@@ -64,7 +70,7 @@ export function createOwnGit(given, startProgram) {
     const own = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-git-'));
     const env = { GIT_DIR: own, GIT_OBJECT_DIRECTORY: path.join(store.common, 'objects'), GIT_INDEX_FILE: path.join(own, 'index') };
     const at = (more = {}) => ({ ...more, env: { ...env, ...more.env } });
-    const inProject = (args, more) => run([...HOOKS_OFF, '--git-dir', store.common, ...args], more);
+    const inProject = (args, more = {}) => run([...HOOKS_OFF, '--git-dir', store.common, ...args], { ...more, env: { ...more.env, ...NOTHING_FETCHED } });
     async function mayRun(args) {
       if (await namedFor(args, inProject) !== null) throw new GitFailed('the settings of the project name a program that git could start');
     }
