@@ -62,7 +62,7 @@ gate nobody could ever execute.
 5. **Answer the signals.** An agent that noticed a consequence for another domain wrote at most 3
    `signal.v1` under `<agent>.signals`; ask for that in the dispatch. Give each one a `disposition`
    (`dispatched` to its owner, `finding`, or `discarded` with a reason) and write the whole list back.
-   `emberdoor doctor` names the ones still pending.
+   `emberdoor.mjs doctor` names the ones still pending.
 6. **Synthesise.** Read summaries with `blackboard_read`. Write the answer yourself; resolve
    disagreements between specialists explicitly rather than averaging them.
 7. **Record.** `memory_write` for every decision, constraint and risk the run produced.

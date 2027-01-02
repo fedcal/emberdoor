@@ -192,7 +192,7 @@ and no gate, which is the state most projects are already in.
 ## Existing documents in other formats
 
 A project keeps its own format unless its owner asks for a conversion. When asked, build the
-inventory (`emberdoor inventory build`), then run `scripts/doc-normalise.mjs` in this order:
+inventory (`emberdoor.mjs inventory build`), then run `scripts/doc-normalise.mjs` in this order:
 
 1. `detect` lists every document, its format and the evidence.
 2. `plan` changes no document. Show the owner the whole output: the step that decided each target,
