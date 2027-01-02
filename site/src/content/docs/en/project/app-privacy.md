@@ -1,7 +1,7 @@
 ---
 title: Emberdoor app privacy
 description: What the Emberdoor desktop app keeps on your computer, which programs it runs, and what reaches the network.
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 This page is about the first preview of the desktop app (version 0.1.0, preview 1), for Linux and Windows. It does not cover
@@ -47,6 +47,8 @@ Electron and Chromium, on which the app is built, keep files of their own in the
 To delete the list of operations, press **Delete this list** on the About page. To erase the rest,
 close the app and delete the folder. If you remove the Linux package, the folder stays. On Windows we
 have not measured what stays after you uninstall the app.
+
+What you install or remove with the app’s plugin buttons stays that way in Claude Code even after you uninstall the app.
 
 ## In your projects
 

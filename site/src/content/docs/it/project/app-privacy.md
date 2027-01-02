@@ -1,7 +1,7 @@
 ---
 title: Privacy dell'app Emberdoor
 description: Che cosa l'app desktop Emberdoor conserva sul computer, quali programmi esegue e che cosa arriva in rete.
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Questa pagina riguarda la prima anteprima dell'app desktop (versione 0.1.0, anteprima 1), per Linux e Windows. Non riguarda
@@ -48,6 +48,8 @@ Electron e Chromium, su cui l'app è costruita, tengono nella stessa cartella an
 Per eliminare l'elenco delle operazioni, premi **Elimina questo elenco** nella pagina Informazioni.
 Per cancellare il resto, chiudi l'app ed elimina la cartella. Se rimuovi il pacchetto Linux, la
 cartella resta. Su Windows non abbiamo misurato che cosa resta dopo la disinstallazione.
+
+I plugin che installi o togli con i pulsanti dell’app restano così in Claude Code anche se disinstalli l’app.
 
 ## Nei tuoi progetti
 
