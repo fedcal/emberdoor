@@ -172,7 +172,7 @@ Misura due cose e confronta ciascuna con un tetto:
 | Cifra | Tetto | Misurata | Esito |
 |---|---:|---:|---|
 | **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-02 circa 37.000 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 32.000** con tutto abilitato; entro il tetto con il solo kernel |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 64 il 2027-01-02, media di 20 prompt fissi sui 59 fatti di questo repository; 14 non aggiungono nulla. Erano 158 con gli stessi fatti e il punteggio precedente | entro il tetto |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 117 il 2027-01-02, media di 20 prompt fissi sui 59 fatti di questo repository; 14 non aggiungono nulla. Erano 158 con gli stessi fatti e il punteggio precedente | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa

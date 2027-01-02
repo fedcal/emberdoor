@@ -820,22 +820,63 @@ function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
   return { action: sameTitle ? 'updated' : 'created', id: data.id, file, supersedes: data.supersedes };
 }
 
-/** Keyword retrieval. No embeddings: deterministic, offline, and good enough on <2k facts. */
-export function searchFacts(root, query, { limit = 8, type = null, minScore = 1 } = {}) {
+/** True when `term` occurs in `text` at the start of a word: "test" finds "tests" but not "latest". */
+export function startsAWord(text, term) {
+  for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
+    if (i === 0 || !/[a-z0-9à-ÿ]/.test(text[i - 1])) return true;
+  }
+  return false;
+}
+
+/** Up to this many facts no term is common: in a young memory most facts are on one subject. */
+export const YOUNG_MEMORY_FACTS = 10;
+/** From this many facts on, a common term is discounted in full. */
+export const GROWN_MEMORY_FACTS = 40;
+
+/**
+ * What a term found in `holders` of `facts` facts is worth, from 1 down to almost 0 (found in all of
+ * them). A term keeps its full weight when all its holders fit in the answer (`limit`), because then there
+ * is nothing to choose between. Above that the discount grows with the memory. It has a price: a
+ * question with one telling word, found in title and body, passes the default threshold while at most 15
+ * of 18 facts hold it, 9 of 20, and 5 from 25 facts on. A sixth fact on the subject then silences it.
+ * Discounting less there (rarity counted from `limit`) put the recall figure over its ceiling of 150.
+ */
+function termWeight(holders, facts, limit) {
+  if (holders <= limit) return 1;
+  const rarity = Math.log((facts + 1) / holders) / Math.log(facts + 1);
+  const grown = (facts - YOUNG_MEMORY_FACTS) / (GROWN_MEMORY_FACTS - YOUNG_MEMORY_FACTS);
+  return 1 - Math.min(1, Math.max(0, grown)) * (1 - rarity);
+}
+
+/**
+ * Keyword retrieval. No embeddings: deterministic, offline, and good enough on <2k facts.
+ *
+ * `strict` is for text nobody asked a question with (every prompt a user types): a term counts only
+ * at the start of a word, and `termWeight` makes a term count less when many facts contain it.
+ */
+export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false } = {}) {
   const terms = String(query || '')
     .toLowerCase()
     .split(/[^a-z0-9à-ÿ_.-]+/)
     .filter((t) => t.length > 2);
   if (!terms.length) return [];
-  const facts = activeFacts(root).filter((f) => !type || f.type === type);
+  const found = strict ? startsAWord : (text, term) => text.includes(term);
+  const facts = activeFacts(root).filter((f) => !type || f.type === type).map((f) => ({
+    fact: f,
+    title: String(f.title || '').toLowerCase(),
+    tags: (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase(),
+    body: String(f.body || '').toLowerCase(),
+  }));
+  const holders = (t) => facts.filter((f) => found(f.title, t) || found(f.tags, t) || found(f.body, t)).length;
+  const worth = new Map(terms.map((t) => [t, strict ? termWeight(holders(t), facts.length, limit) : 1]));
   const weight = { high: 1.15, medium: 1, low: 0.8 };
   return facts
-    .map((fact) => {
-      const title = String(fact.title || '').toLowerCase();
-      const tags = (Array.isArray(fact.tags) ? fact.tags : []).join(' ').toLowerCase();
-      const body = String(fact.body || '').toLowerCase();
+    .map(({ fact, title, tags, body }) => {
       let score = 0;
-      for (const t of terms) score += (title.includes(t) ? 3 : 0) + (tags.includes(t) ? 2 : 0) + (body.includes(t) ? 1 : 0);
+      for (const t of terms) {
+        const hits = (found(title, t) ? 3 : 0) + (found(tags, t) ? 2 : 0) + (found(body, t) ? 1 : 0);
+        score += hits * worth.get(t);
+      }
       if (fact.type === 'decision' || fact.type === 'constraint') score *= 1.2;
       return { fact, score: score * (weight[fact.confidence] ?? 1) };
     })
