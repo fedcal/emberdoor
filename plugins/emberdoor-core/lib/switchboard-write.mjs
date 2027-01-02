@@ -146,8 +146,8 @@ export function decodeAnsiC(body) {
  * are nothing. A `$(` or backtick inside double quotes is recorded: its command is not parsed.
  * `meta` runs parallel to `segments` (ROADMAP M82): the separator that ended each one (`|` for
  * a pipe), the `(` and `)` met since the segment before it, whether it opens with a quoted
- * string, and `rest`, what stands glued behind a `$( … )` that ends it: `.log` in `> $(date).log`.
- * writesSwitchboard() does not read it.
+ * string, `rest`, what stands glued behind a `$( … )` that ends it: `.log` in `> $(date).log`, and `at`, where
+ * the segment begins and ends in `cmd`. writesSwitchboard() does not read it.
  *
  * `dqEscapes` reads a backslash inside double quotes as bash does: `\"`, `\\`, `\$`, `` \` `` and
  * a backslash-newline are escapes, so `"\""` is one string holding a quote. Without it the
@@ -164,10 +164,12 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
   let [quote, started, dqSubst, literal, pre] = [null, false, false, false, ''];
   let [from, script] = [0, false]; // where the open quote began in `cur`; is the word a text for another shell?
   const [meta, opened] = [[], []]; // `opened`: for each `(`, the segment before it when that is a `$(`
+  let begins = 0; // where the segment begins
   const endWord = () => { if (started || cur) { ws.push(cur); script = cur === 'eval' || /^-[A-Za-z]{0,16}c$/.test(cur); } cur = ''; started = false; };
-  const endSegment = (sep = '') => {
+  const endSegment = (sep = '', to = cmd.length) => {
     endWord();
-    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '' }); pre = ''; }
+    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '', at: [begins, to] }); pre = ''; }
+    begins = to + sep.length;
     if (sep === '(' || sep === ')') pre += sep;
     ws = [];
     script = false;
@@ -204,16 +206,16 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
     } else if (ch === ';' || ch === '\n' || ch === '(' || ch === ')' || ch === '`') {
       const output = ch === '(' && cur.endsWith('$');
       if (output) cur += SUBST; // `> $(…)/x` keeps a target word
-      endSegment(ch);
+      endSegment(ch, i);
       if (ch === '(') opened.push(output ? meta.length - 1 : -1);
       if (ch === ')') { const at = opened.pop() ?? -1; if (at !== -1) meta[at].rest = GLUED(cmd, i + 1); }
     } else if (ch === '|') {
       if (cmd[i - 1] === '>' || (cmd[i - 1] === '&' && cmd[i - 2] === '>')) cur += ch; // `>|`, `>&|`
-      else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');
+      else if (cmd[i + 1] === '|') { endSegment('||', i); i += 1; } else endSegment('|', i);
     } else if (ch === '&') {
-      if (cmd[i + 1] === '&') { endSegment('&&'); i += 1; }
+      if (cmd[i + 1] === '&') { endSegment('&&', i); i += 1; }
       else if (cmd[i - 1] === '>' || cmd[i - 1] === '<' || cmd[i + 1] === '>') cur += ch;
-      else endSegment('&');
+      else endSegment('&', i);
     } else if (/\s/.test(ch)) {
       endWord();
     } else {

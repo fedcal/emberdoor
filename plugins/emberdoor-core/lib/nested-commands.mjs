@@ -22,19 +22,36 @@ export function nestedCommands(command, { body = false } = {}) {
   return [...plain.filter((n) => !given.has(key(n))), ...last];
 }
 
+/**
+ * Where the commands stand that run inside "…", or in a `body`: `[from, to]` of each one that is in no other, with its own
+ * inner ones and without the signs around it.
+ */
+export function innerPlaces(command, { body = false } = {}) {
+  const places = [];
+  read(String(command), true, body, (from, to) => places.push([from, to]));
+  return places;
+}
+
+/** The shell takes these backslashes out of what stands in backticks before it runs it: the text is given as typed and as it is run. */
+const IN_BACKTICKS = /\\([\\`$])/g;
+const IN_BACKTICKS_QUOTED = /\\([\\`$"])/g;
 /** The `quote` of a body: no sign closes it. */
 const BODY = '<<';
 /** One reading. `takes`: a backslash in `$'…'` takes the next character. */
-function read(cmd, takes, body) {
+function read(cmd, takes, body, tell = () => {}) {
   step(cmd.length);
   /** Where the last `$` stood that can open `$'`: not the second one of `$$`, and none behind a backslash. */
   let dollar = -2;
   const found = [];
-  const open = (kind, quoted) => ({ kind, quoted, quote: '', text: [], around: false });
+  const open = (kind, quoted, from = 0) => ({ kind, quoted, from, quote: '', text: [], around: false });
   const stack = [{ ...open('', false), quote: body ? BODY : '' }];
-  const close = () => {
-    const { text, quoted, around } = stack.pop();
-    found.push({ text: text.join(''), quoted, around });
+  const close = (at) => {
+    const { kind, text, quoted, around, from } = stack.pop();
+    if (quoted && !stack.at(-1).quoted) tell(from, at);
+    const typed = text.join('');
+    found.push({ text: typed, quoted, around });
+    const run = kind === '`' ? typed.replace(quoted ? IN_BACKTICKS_QUOTED : IN_BACKTICKS, '$1') : typed;
+    if (run !== typed) found.push({ text: run, quoted, around });
     if (stack.length) { stack[stack.length - 1].text.push('${X}'); stack[stack.length - 1].around = true; }
   };
   for (let i = 0; i < cmd.length; i += 1) {
@@ -50,9 +67,9 @@ function read(cmd, takes, body) {
       top.text.push(cmd.slice(i, i + 2));
       i += 1;
     } else if (ch === '`') {
-      if (top.kind === '`') close(); else stack.push(open('`', top.quoted || top.quote !== ''));
+      if (top.kind === '`') close(i); else stack.push(open('`', top.quoted || top.quote !== '', i + 1));
     } else if (ch === '$' && cmd[i + 1] === '(') {
-      stack.push(open('(', top.quoted || top.quote !== ''));
+      stack.push(open('(', top.quoted || top.quote !== '', i + 2));
       i += 1;
     } else if (ch === '"' && top.quote !== BODY) {
       top.quote = top.quote ? '' : '"';
@@ -63,12 +80,12 @@ function read(cmd, takes, body) {
     } else if (!top.quote && ch === '(') {
       stack.push(open('(', top.quoted));
     } else if (!top.quote && ch === ')' && top.kind === '(') {
-      close();
+      close(i);
     } else {
       if (ch === '$' && dollar !== i - 1) dollar = i;
       top.text.push(ch);
     }
   }
-  while (stack.length) close();
+  while (stack.length) close(cmd.length);
   return found;
 }

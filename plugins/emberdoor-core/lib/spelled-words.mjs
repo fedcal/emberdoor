@@ -7,6 +7,8 @@
  *   spelledOut(command)                  [text] when it says something else than the command, or [], and the same for
  *                                        each text that the command gives to a shell
  *   spelledOut(command, { defaults })    only when a default value was put in place, heredocs left as typed
+ *   spelledOut(command, { own })         the command in full, and a text for a shell only when it holds a default value:
+ *                                        for a reader that opens those texts by itself, and knows which run here
  *
  * One pass over the characters. Node standard library only.
  */
@@ -25,10 +27,11 @@ const at = (re, text, i) => { re.lastIndex = i; return re.exec(text)?.[0].length
 const heredocAt = (cmd, i) => { HEREDOC.lastIndex = i; const [, strip, delim] = HEREDOC.exec(cmd); return { strip: strip === '-', delim: delim.replace(/['"\\]/g, ''), quoted: /['"\\]/.test(delim) }; };
 /** Programs that take a text and run it as a command. */
 const TAKES_COMMAND = /^(?:.*\/)?(?:(?:ba|da|k|z)?sh|ssh|su|eval)$/;
-const quoted = (value) => `'${value.replaceAll("'", "'\\''")}'`;
+/** An apostrophe goes between double quotes: a reader that keeps backslashes (tokenize) gets the same word as one that does not. */
+const quoted = (value) => `'${value.replaceAll("'", `'"'"'`)}'`;
 
 class Speller {
-  constructor(cmd, { bodies }) { Object.assign(this, { cmd, bodies, i: 0, out: [], pipelines: [], from: 0, keeps: false, word: null, braces: [], heredocs: [], defaults: false, open: false, starts: false, scripts: [] }); }
+  constructor(cmd, { bodies }) { Object.assign(this, { cmd, bodies, i: 0, out: [], pipelines: [], from: 0, keeps: false, word: null, braces: [], heredocs: [], defaults: false, open: false, starts: false, texts: [], scripts: [] }); }
 
   begin() { this.word ??= { from: this.i, value: [], live: false, quoted: false }; return this.word; }
   add(piece, next) { this.begin().value.push(piece); this.i = next; }
@@ -40,7 +43,7 @@ class Speller {
     const typed = this.cmd.slice(word.from, this.i);
     const value = word.value.join('');
     this.starts ||= TAKES_COMMAND.test(value);
-    if (this.starts && !word.live && /\s/.test(value) && /['"\\]|\$\{/.test(value)) this.scripts.push(value);
+    if (!word.live && /\s/.test(value) && /['"\\]|\$\{/.test(value)) this.texts.push(value);
     const whole = typed.length === value.length + 2 && /^['"]/.test(typed) && typed.slice(1, -1) === value;
     if (word.live || typed === value) this.out.push(typed);
     else if (PLAIN.test(value)) this.out.push(value);
@@ -51,7 +54,9 @@ class Speller {
   endPipeline() {
     this.endWord();
     this.pipelines.push({ typed: this.cmd.slice(this.from, this.i), text: this.out.join(''), keeps: this.keeps });
-    this.out = []; this.from = this.i; this.keeps = false; this.starts = false;
+    // A text on either side of the shell: `sh -c '…'`, `echo '…' | sh`.
+    if (this.starts) this.scripts.push(...this.texts);
+    this.out = []; this.texts = []; this.from = this.i; this.keeps = false; this.starts = false;
   }
 
   /** `${`: a default value goes on as part of the word; anything else is kept as it stands, up to its end. */
@@ -197,11 +202,11 @@ function read(cmd, options) {
  * `harmless(text)`: does a pipeline only print or search? What it prints is then no command, and it stays as typed,
  * unless it is kept in a file that another part of the command can run.
  */
-export function spelledOut(command, { defaults = false, harmless = () => false } = {}) {
+export function spelledOut(command, { defaults = false, own = false, harmless = () => false } = {}) {
   const cmd = String(command);
   if (!/['"\\]|\$\{/.test(cmd)) return [];
   const all = read(cmd, { bodies: !defaults });
-  const scripts = all.scripts.flatMap((text) => spelledOut(text, { defaults, harmless }));
+  const scripts = all.scripts.flatMap((text) => spelledOut(text, { defaults: defaults || own, harmless }));
   if (defaults && !all.defaults) return scripts;
   const parts = all.pipelines.map((p) => ({ ...p, prints: p.text !== p.typed && harmless(p.text) }));
   const quiet = parts.some((p) => p.prints && p.keeps) && parts.every((p) => p.prints || (p.text === p.typed && harmless(p.text)));
