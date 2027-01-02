@@ -34,7 +34,8 @@ import { projectFolders } from '../scripts/win-spawn.mjs';
 import { askGit } from './safe-git.mjs';
 
 /**
- * What `git init`, `git clone` and `actions/checkout` with its default token write, and why each does no harm. In
+ * What `git init`, `git clone` and `actions/checkout` with its default token write, then what people and their tools add to a
+ * clone, and why each does no harm. The second part was tried on a list, a fetch and a push, with a program in place of each value. In
  * this list `*` is the part between the first and the last point. A new name needs its reason here.
  */
 export const HARMLESS = Object.freeze({
@@ -60,6 +61,18 @@ export const HARMLESS = Object.freeze({
   'gc.auto': 'when git tidies up by itself, which is switched off in every call here',
   'submodule.*.url': 'the address of a submodule: no call here goes into one',
   'submodule.*.active': 'whether a submodule is used: no call here goes into one',
+  'lfs.repositoryformatversion': 'a number that only Git LFS reads: no call here starts it, because it starts from a filter or a hook',
+  'lfs.*.access': 'how Git LFS signs in to an address, which it does not choose; git does not read it',
+  'lfs.*.locksverify': 'whether the hook of Git LFS asks for locks before a push: the hooks are switched off, and git does not read it',
+  'remote.*.gh-resolved': 'which repository `gh` takes for its own commands: git does not read it',
+  'branch.*.vscode-merge-base': 'a note of VS Code about where a branch began: git does not read it',
+  'branch.*.pushremote': 'for a push that names no remote: every call here names one, and its addresses are compared',
+  'core.autocrlf': 'the line ends of the working files, which no call here reads or writes',
+  'pull.rebase': 'for a pull, which is never made here',
+  'push.autosetupremote': 'for a push that names no branch: every call here names its own',
+  'commit.gpgsign': 'for the commits of `git commit`: no call here makes one, and the signature of a push is switched off',
+  'user.signingkey': 'the name of a key, which is not a program: nothing is signed here',
+  'core.sparsecheckout': 'which files are in the working folder: no call here writes one',
 });
 /** Allowed when the address between the points is on the host of the expected repository: that host gets what it is sent anyway. */
 const HEADER = 'http.*.extraheader';

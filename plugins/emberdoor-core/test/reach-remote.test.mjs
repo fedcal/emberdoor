@@ -97,7 +97,10 @@ describe('a name that no clone has: nothing is started', () => {
     'remote.origin.pushurl': 'remote.*.pushurl', 'remote.origin.proxy': 'remote.*.proxy', 'url.https://example.org/.insteadOf': 'url.*.insteadof', 'url.https://example.org/.pushInsteadOf': 'url.*.pushinsteadof', 'http.proxy': null, 'http.sslVerify': 'http.sslverify', 'http.extraHeader': 'http.extraheader', 'http.https://example.org/.extraheader': 'http.*.extraheader', 'http.https://github.com/.proxy': 'http.*.proxy', 'http.https://github.com/.cookieFile': 'http.*.cookiefile', 'http.https://github.com/.sslVerify': 'http.*.sslverify',
     'remote.origin.promisor': 'remote.*.promisor', 'extensions.partialClone': 'extensions.partialclone', 'protocol.ext.allow': 'protocol.*.allow', 'ssh.variant': null,
     // Harmless as far as anybody knows, and not in the list: the list is closed.
-    'gc.pruneExpire': 'gc.pruneexpire', 'user.signingKey': 'user.signingkey', 'submodule.active': null, 'submodule.lib.update': 'submodule.*.update', 'submodule.lib.fetchRecurseSubmodules': 'submodule.*.fetchrecursesubmodules', 'submodule.recurse': null, 'core.sparseCheckout': 'core.sparsecheckout', 'some.new.setting': 'some.*.setting', 'branch.main.pushRemote': 'branch.*.pushremote', 'remote.pushDefault': 'remote.pushdefault',
+    'gc.pruneExpire': 'gc.pruneexpire', 'submodule.active': null, 'submodule.lib.update': 'submodule.*.update', 'submodule.lib.fetchRecurseSubmodules': 'submodule.*.fetchrecursesubmodules', 'submodule.recurse': null, 'some.new.setting': 'some.*.setting', 'remote.pushDefault': 'remote.pushdefault',
+    // Beside one that is in the list: each of those is one key, and not what stands around it.
+    'lfs.url': null, 'lfs.access': null, 'lfs.https://example.org/.url': 'lfs.*.url', 'lfs.extension.x.clean': 'lfs.*.clean', 'lfs.customtransfer.x.path': 'lfs.*.path', 'lfs.standaloneTransferAgent': 'lfs.standalonetransferagent', 'remote.origin.lfsurl': 'remote.*.lfsurl',
+    'gpg.format': null, 'gpg.ssh.defaultKeyCommand': 'gpg.*.defaultkeycommand', 'commit.template': null, 'push.default': null, 'push.followTags': 'push.followtags', 'pull.ff': null, 'core.sparseCheckoutCone': 'core.sparsecheckoutcone', 'branch.main.vscode-merge-base-x': 'branch.*.vscode-merge-base-x',
   };
   let w;
   before(() => { w = world(); });
@@ -190,6 +193,62 @@ describe('the names of the list', () => {
       const answer = askRemote(to, { command: 'ls-remote', remote }, { accepts, env: as(w.home), timeoutMs: 60_000 });
       assert.equal(answer.ok, true, `${how.join(' ')}: ${JSON.stringify(answer.refused)}`);
     }
+  });
+
+  /**
+   * What people and their tools write into a clone, with the values that they write. Each was tried on a list, a fetch and a push,
+   * with plain git too: nothing is started, and nothing goes anywhere else.
+   */
+  const ORDINARY = {
+    'lfs.repositoryformatversion': ['0'], 'lfs.https://github.com/example/orders.git/info/lfs.access': ['basic'], 'lfs.https://github.com/example/orders.git/info/lfs.locksverify': ['true', 'false'],
+    'remote.origin.gh-resolved': ['base', 'somebody/orders'], 'branch.main.vscode-merge-base': ['origin/main'], 'branch.main.pushRemote': ['other', '.'],
+    'core.autocrlf': ['true', 'input'], 'pull.rebase': ['true', 'interactive'], 'push.autoSetupRemote': ['true'], 'commit.gpgSign': ['true'], 'user.signingKey': ['ABCDEF'], 'core.sparseCheckout': ['true'],
+  };
+  const CALLS = [{ command: 'ls-remote', remote: 'origin', refs: ['HEAD'] }, FETCH, { command: 'push', options: ['--porcelain'], remote: 'origin', refs: ['HEAD:refs/heads/mine'] }];
+  /** The world with another remote, for a push that would go astray, and a note of each address that ssh is asked for. */
+  function watched() {
+    const w = world();
+    const [asked, ssh] = [path.join(w.dir, 'asked'), path.join(w.home, 'ssh.sh')];
+    fs.writeFileSync(ssh, `echo "$1" >> '${posix(asked)}'\n${fs.readFileSync(ssh, 'utf8')}`);
+    w.set('remote.other.url', 'git@example.org:somebody/orders.git');
+    git(w.dir, w.home, ['config', '--global', 'gpg.program', w.program]); // the person's own, which a signature would start
+    const at = (branch) => run(w.bare, w.home, ['rev-parse', '--verify', '-q', `refs/heads/${branch}`]).stdout.trim();
+    return { ...w, at, settings: () => fs.readFileSync(path.join(w.clone, '.git', 'config'), 'utf8'), asked: () => { const all = fs.existsSync(asked) ? [...new Set(fs.readFileSync(asked, 'utf8').trim().split('\n'))] : []; fs.rmSync(asked, { force: true }); return all; } };
+  }
+
+  for (const [key, values] of Object.entries(ORDINARY)) {
+    test(`${key} starts nothing and sends nothing elsewhere`, () => {
+      for (const value of values) {
+        const w = watched();
+        w.set(key, value);
+        const before = w.settings();
+        for (const what of CALLS) {
+          assert.deepEqual([ask(w, what).refused, w.asked(), w.ran()], [undefined, ['git@github.com'], false], `${value}: ${what.command}`);
+          const r = run(w.clone, w.home, [what.command, ...(what.options ?? []), what.remote, ...what.refs]);
+          assert.deepEqual([r.status, w.asked(), w.ran()], [0, ['git@github.com'], false], `plain git, ${value}: ${what.command}: ${r.stderr}`);
+        }
+        assert.deepEqual([w.has(), w.at('mine'), w.settings()], [true, git(w.clone, w.home, ['rev-parse', 'HEAD']), before]);
+      }
+      // A program in place of the value: git may refuse the value, and starts nothing.
+      for (const value of [null, '!', 'ext::']) {
+        const w = watched();
+        w.set(key, value === null ? w.program : `${value}${w.program}`);
+        for (const what of CALLS) {
+          assert.equal(ask(w, what).refused, undefined);
+          run(w.clone, w.home, [what.command, ...(what.options ?? []), what.remote, ...what.refs]);
+          assert.deepEqual([w.ran(), w.asked().filter((address) => address !== 'git@github.com')], [false, []], `${value}: ${what.command}`);
+        }
+      }
+    });
+  }
+
+  test('branch.*.pushremote does change where a push goes that names no remote, and ours names one', () => {
+    const w = watched();
+    w.set('branch.main.pushRemote', 'other');
+    run(w.clone, w.home, ['push', '-q', '--no-verify']);
+    assert.deepEqual(w.asked(), ['git@example.org'], 'plain git, without a name');
+    for (const remote of [undefined, '']) assert.equal(ask(w, { command: 'push', remote, refs: [] }).refused?.code, 'unread', 'a push without a name is not made');
+    assert.deepEqual(w.asked(), []);
   });
 
   test('no other command is there to be asked for', () => {

@@ -79,6 +79,31 @@ describe('a setting in the files of the repository', () => {
     });
   }
 
+  test('what people and their tools write into a clone does not stop the record, and it is the same record', async () => {
+    const written = async (settings) => {
+      p = await platform({ tasks: { 'ORD-142': taskFacts() }, releases: { 'r-7': releaseFacts() } });
+      const root = p.clone();
+      for (const [key, value] of Object.entries(settings)) git(root, ['config', key, value]);
+      for (const options of [{ release: 'r-7' }, { task: 'ORD-142' }]) {
+        const r = await reconcile(p.ctx(root), options);
+        assert.equal(r.exitCode, 0, JSON.stringify(r));
+      }
+      for (const start of Object.values(COMMANDS)) assert.equal((await start(p.ctx(root))).exitCode, 0);
+      // The commit of the delivery file is another one in every run.
+      const record = JSON.stringify(p.record()).replaceAll(git(p.remote, ['rev-parse', 'main']), 'MAIN');
+      await p.close();
+      return record;
+    };
+    const m = marker();
+    const plain = await written({});
+    assert.equal(await written({
+      'lfs.repositoryformatversion': '0', 'lfs.https://github.com/example/orders.git/info/lfs.access': 'basic', 'lfs.https://github.com/example/orders.git/info/lfs.locksverify': 'true',
+      'remote.origin.gh-resolved': 'base', 'branch.main.vscode-merge-base': 'origin/main', 'branch.main.pushRemote': m.program, 'core.autocrlf': 'true', 'pull.rebase': 'true', 'push.autoSetupRemote': 'true',
+      'commit.gpgSign': 'true', 'user.signingKey': m.program, 'core.sparseCheckout': 'true',
+    }), plain);
+    assert.equal(m.ran(), false);
+  });
+
   test('in a file of the project that the settings include', async () => {
     const root = await delivered();
     const m = marker();
