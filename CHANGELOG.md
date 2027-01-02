@@ -42,8 +42,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - `inventory status` and `inventory build` took a git that failed or ran out of time, when asked for the last commit,
   for a repository with no commit, and `status` then named every committed file as changed. They now answer 2, could not
   measure.
-- `check-reuse-note.mjs` and `emberdoor doctor` read git without starting a program that the project's own settings name.
-  Where the changed files cannot be known without one, the check says so and exits with 2.
+- Hooks, `emberdoor doctor` and the review scripts read git without starting a program that the project's own settings
+  name. Where an answer needs one, they name the setting, say what was not measured, and how to keep the program.
+- `check-reuse-note.mjs` compares the files itself. A changed file that Git LFS or git-crypt keeps in another form is
+  named as not searched, and the other files are still checked.
+- A `cd` behind `builtin` with an option is read as bash and zsh read it.
 
 ## [0.4.1] — 2027-01-02
 
