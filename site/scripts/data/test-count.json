@@ -1,9 +1,9 @@
 {
   "command": "node --test 'plugins/*/test/*.test.mjs'",
-  "passed": 15038,
+  "passed": 15042,
   "failed": 0,
   "date": "2027-01-02",
   "platform": "macOS",
   "node": "v26.13.1",
-  "seconds": 580
+  "seconds": 495
 }
