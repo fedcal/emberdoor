@@ -50,6 +50,8 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - `inventory status` and `inventory build` took a git that failed or ran out of time, when asked for the last commit,
   for a repository with no commit, and `status` then named every committed file as changed. They now answer 2, could not
   measure.
+- `check-reuse-note.mjs` and `emberdoor doctor` read git without starting a program that the project's own settings name.
+  Where the changed files cannot be known without one, the check says so and exits with 2.
 
 ## [0.4.1] — 2027-01-02
 
