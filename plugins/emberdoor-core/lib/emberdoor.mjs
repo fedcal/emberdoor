@@ -345,6 +345,13 @@ const CONFIG_RULES = {
     check: validTdd,
     expected: 'an object { "level": "off"|"warn", "failFirst": true|false } ("gate" is not accepted: test-order evidence warns, it never blocks)',
   },
+  // M34: the one way to turn the gate of active tests off, and never without a reason (docs/adr/0004). The gate reads the
+  // files itself (lib/test-authorization/gate-switch.mjs): this rule only tells a person that a value is not what it looks like.
+  testAuthorizationGate: {
+    check: (v) => isPlainObject(v) && Object.keys(v).every((k) => ['disabled', 'reason', 'since'].includes(k)) && typeof v.disabled === 'boolean'
+      && (!v.disabled || (typeof v.reason === 'string' && (v.reason.match(/\p{L}/gu) ?? []).length >= 3)),
+    expected: 'an object of the form { "disabled": true, "reason": "<why, in words>", "since": "YYYY-MM-DD" }; without a reason the gate stays on',
+  },
   // M104: the stack packs this project chose. Absent means none: a pack that matches is proposed, never run.
   stacks: {
     check: (v) => isPlainObject(v) && Object.keys(v).every((k) => k === 'packs') && Array.isArray(v.packs)
@@ -814,7 +821,7 @@ function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
 }
 
 /** True when `term` occurs in `text` at the start of a word: "test" finds "tests" but not "latest". */
-function startsAWord(text, term) {
+export function startsAWord(text, term) {
   for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
     if (i === 0 || !/[a-z0-9à-ÿ]/.test(text[i - 1])) return true;
   }
@@ -822,9 +829,9 @@ function startsAWord(text, term) {
 }
 
 /** Up to this many facts no term is common: in a young memory most facts are on one subject. */
-const YOUNG_MEMORY_FACTS = 10;
+export const YOUNG_MEMORY_FACTS = 10;
 /** From this many facts on, a common term is discounted in full. */
-const GROWN_MEMORY_FACTS = 40;
+export const GROWN_MEMORY_FACTS = 40;
 
 /**
  * What a term found in `holders` of `facts` facts is worth, from 1 down to almost 0 (found in all of
@@ -846,15 +853,16 @@ function termWeight(holders, facts, limit) {
  *
  * `strict` is for text nobody asked a question with (every prompt a user types): a term counts only
  * at the start of a word, and `termWeight` makes a term count less when many facts contain it.
+ * `known` is the active facts, from a caller that has read them already.
  */
-export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false } = {}) {
+export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false, known = null } = {}) {
   const terms = String(query || '')
     .toLowerCase()
     .split(/[^a-z0-9à-ÿ_.-]+/)
     .filter((t) => t.length > 2);
   if (!terms.length) return [];
   const found = strict ? startsAWord : (text, term) => text.includes(term);
-  const facts = activeFacts(root).filter((f) => !type || f.type === type).map((f) => ({
+  const facts = (known ?? activeFacts(root)).filter((f) => !type || f.type === type).map((f) => ({
     fact: f,
     title: String(f.title || '').toLowerCase(),
     tags: (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase(),
@@ -989,6 +997,12 @@ export function metricsFiles(root) {
   const p = paths(root);
   return [path.join(p.metrics, 'events.jsonl'), path.join(p.metrics, 'events.1.jsonl')]
     .filter((f) => realInside(root, f)); // names in it can reach a session
+}
+
+/** The text of a log kept under metrics/, whole, or '' when it is not there or cannot be read. */
+export function logText(root, file) {
+  const real = readableLog(root, file);
+  try { return real ? fs.readFileSync(real, 'utf8') : ''; } catch { return ''; }
 }
 
 /**

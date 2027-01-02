@@ -26,6 +26,7 @@ import { ALWAYS_ASKED, ALWAYS_PROTECTED } from './write-rules.mjs';
 import { filledIn, once } from './shell-values.mjs';
 import { withUnknown } from './held-names.mjs';
 import { nestedCommands } from './nested-commands.mjs';
+import { inEachShell } from './starting-programs.mjs';
 import { findActs, findReaches, findWritesTo, splitFind } from './find-tests.mjs';
 
 const FINDS = new Set(['find', 'gfind', 'bfs']);
@@ -186,6 +187,15 @@ function leftOut(seg, shown) {
 export function walkedCommands(segments, meta, ctx) {
   const out = { at: new Map(), names: new Map() };
   if (!segments.some((ws) => ws.some((w) => A_WALK.test(w)))) return out;
+  for (const found of inEachShell((stays) => walkedFrom(segments, meta, { ...ctx, stays }))) for (const kind of ['at', 'names']) {
+    for (const [key, list] of found[kind]) out[kind].set(key, [...new Set([...(out[kind].get(key) ?? []), ...list])]);
+  }
+  return out;
+}
+
+/** The same in one shell. `ctx.stays(seg)`: does a `cd` of this command leave it where it is? */
+function walkedFrom(segments, meta, ctx) {
+  const out = { at: new Map(), names: new Map() };
   const state = { cwd: ctx.cwd, cdMentionedEmberdoor: false, pwsh: ctx.pwsh, folders: ctx.folders };
   const run = (i, words, file) => { if (!out.at.has(i)) out.at.set(i, []); out.at.get(i).push({ words, file, cwd: state.cwd }); };
   // `C:\a\b`: on Windows, and in PowerShell, a backslash is also what stands between two folders.
@@ -284,7 +294,7 @@ export function walkedCommands(segments, meta, ctx) {
   segments.forEach((ws, i) => {
     step(ws.length);
     const seg = parse(ws);
-    if (CD.has(seg.name)) changeDirectory(seg.operands[0], state);
+    if (CD.has(seg.name) && !ctx.stays(seg)) changeDirectory(seg.operands[0], state);
     const piped = i > 0 && meta[i - 1].end === '|';
     const arriving = piped ? files : [];
     const reader = ws.findIndex((w) => READS_NAMES.has(w));

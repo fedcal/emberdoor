@@ -81,25 +81,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # The Node lines under test come from scripts/data/node-lts.json (dated, with its source), never
-    # from this file. When Node retires a line, that one file changes and the matrix follows.
+    # from this file. When Node retires a line, that one file changes and the matrix follows. The number of
+    # parts of each system comes from scripts/data/test-parts.json in the same way.
     outputs:
       node: ${{ steps.lines.outputs.node }}
       newest: ${{ steps.lines.outputs.newest }}
+      legs: ${{ steps.lines.outputs.legs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: lines
         run: node scripts/node-matrix.mjs >> "$GITHUB_OUTPUT"
 
   test:
-    name: Unit tests (${{ matrix.os }}, Node ${{ matrix.node }})
+    name: Unit tests (${{ matrix.os }}, Node ${{ matrix.node }}${{ matrix.parts > 1 && format(', part {0} of {1}', matrix.part, matrix.parts) || '' }})
     needs: node-lts
     # macOS legs use GitHub's machine unless the repository variable MAC_RUNNER names the label of the
     # maintainer's runner AND the event is not from a fork (docs/maintainers/mac-runner.md). This line
     # is convenience, not protection: a pull request can edit this file. The protections are the fork
     # approval setting, the check before each start and the job-started hook on the Mac itself.
     runs-on: ${{ matrix.os == 'macos-latest' && vars.MAC_RUNNER != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && vars.MAC_RUNNER || matrix.os }}
-    # A ceiling for a run that hangs, not a target. On 2026-12-31 (run 53047008681) the Windows legs took 30 and
-    # 31 minutes, and one was stopped at the old ceiling of 35 while its tests went on; macOS took 25 to 28, Ubuntu 15 to 23.
+    # A ceiling for a run that hangs, not a target. Issue #445: on 2027-01-02 (run 53221450342) whole suites on
+    # Windows and macOS Node 26 were cut at 50 minutes, so those two systems run in parts.
     timeout-minutes: 50
     defaults:
       run:
@@ -107,14 +109,19 @@ jobs:
     strategy:
       # A compatibility matrix: the point is to learn which combinations break, not to stop at the first.
       fail-fast: false
-      matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
-        node: ${{ fromJSON(needs.node-lts.outputs.node) }}
+      # One leg for each system, Node line and part. macOS has two parts and no more: its machines are scarce
+      # for this account, and a job that finds none is cancelled. Linux is whole, so coverage is measured on the whole.
+      matrix: ${{ fromJSON(needs.node-lts.outputs.legs) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
+      - name: Start the browser once before the tests, and say how long it took
+        # The first start on a new machine reads hundreds of MiB from its disk. In run 53247566534 three test files
+        # started the first browser of the machine and none was answered within the 30 s of the product.
+        timeout-minutes: 8
+        run: node scripts/warm-browser.mjs
       - name: Unit tests for every plugin, with a coverage floor (Linux legs)
         # The thresholds fail the run on every Linux leg, so coverage cannot regress unnoticed on any
         # Node line. They sit about a point under what the suite currently measures (96.75 line /
@@ -136,17 +143,22 @@ jobs:
           --test-coverage-branches=82
           --test-coverage-functions=94
           'plugins/*/test/*.test.mjs'
-      - name: Unit tests for every plugin (macOS and Windows legs)
+      - name: Unit tests for every plugin, one part (macOS and Windows legs)
+        # The same command on the files of this part, which are balanced by the time each one took. It ends
+        # with exit 1 before any test when a file is in no part or in two.
         if: runner.os != 'Linux'
-        run: node --test --test-timeout=600000 'plugins/*/test/*.test.mjs'
+        env:
+          SYSTEM: ${{ matrix.os }}
+          PART: ${{ matrix.part }}
+        run: node scripts/test-parts.mjs "$SYSTEM" "$PART"
       - name: Time the scriptable quickstart steps in a fresh temp directory
-        # One leg per OS is enough: the newest supported line.
-        if: matrix.node == needs.node-lts.outputs.newest
+        # One leg per OS is enough: the newest supported line, first part.
+        if: matrix.node == needs.node-lts.outputs.newest && matrix.part == 1
         run: node scripts/quickstart-timing.mjs --runs 3
       - name: Time the install commands too, from this checkout and without an account
         # Reported, not gating: the step above is the gate. Never run on Linux or Windows before
         # 2026-12-24, so a failure here must be read, not hidden behind a red matrix.
-        if: matrix.node == needs.node-lts.outputs.newest
+        if: matrix.node == needs.node-lts.outputs.newest && matrix.part == 1
         continue-on-error: true
         run: |
           npm install -g @anthropic-ai/claude-code@2.1.352
@@ -154,6 +166,8 @@ jobs:
 
       - name: Time the hooks `bench hooks` measures (ROADMAP M100), published and never a gate
         timeout-minutes: 10
+        # Once for each system and Node line, on its first part.
+        if: matrix.part == 1
         # Fifty runs of each of the seven hooks that command measures, not of every registered one, on every leg. No latency figure fails a build: the step fails only when a
         # hook could not be timed. release.yml attaches these files to the release.
         run: |
@@ -161,6 +175,7 @@ jobs:
           node plugins/emberdoor-core/bin/emberdoor.mjs bench hooks --n 50 \
             --out "bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: matrix.part == 1
         with:
           name: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}
           path: bench-hooks-${{ matrix.os }}-node${{ matrix.node }}.json

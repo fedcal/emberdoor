@@ -8,7 +8,7 @@ last_reviewed: "2026-12-25"
 
 ## Emberdoor è pronto per la produzione?
 
-Non ancora. Emberdoor è alla 0.4.1, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
+Non ancora. Emberdoor è alla 0.4.2, quindi pre-1.0, e le sue interfacce possono cambiare tra un rilascio e l'altro. Lo costruisce un solo maintainer, non risultano utenti esterni e la valutazione dei risultati non è stata eseguita, quindi nulla mostra che migliori il lavoro. I gate sono una cintura di sicurezza, non una sandbox né un controllo certificato. Leggi [Limiti](/it/start/limits/) e [Il progetto Emberdoor](/it/project/) prima di farvi affidamento.
 
 ## Che cosa succede se il maintainer si ferma?
 
@@ -16,7 +16,7 @@ Non esiste un piano di successione. Emberdoor ha un solo maintainer e la roadmap
 
 ## Emberdoor invia dati?
 
-Nessuna telemetria: Emberdoor non manda le sue registrazioni da nessuna parte. I suoi plugin usano la rete solo quando una persona lo chiede: `jira-read.mjs` legge Jira, `emberdoor delivery check --online` legge GitHub, la sonda di latenza invia richieste all'indirizzo che le dai, e il controllo di una pagina apre nel tuo browser l'indirizzo che gli dai. [Un test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) elenca gli script che usano la rete. Ciò che Emberdoor registra resta sulla tua macchina, in `.emberdoor/metrics/events.jsonl` e `.emberdoor/audit/`. Questo vale solo per il codice di Emberdoor: Claude Code, e ogni strumento o connettore che chiedi a un agente di usare, hanno il proprio comportamento di rete.
+Nessuna telemetria: Emberdoor non manda le sue registrazioni da nessuna parte. I suoi plugin usano la rete solo quando una persona lo chiede: `jira-read.mjs` legge Jira, `emberdoor delivery check --online` legge GitHub, la sonda di latenza invia richieste all'indirizzo che le dai, `live-verify.mjs`, quando lo accendi, interroga gli host che dichiari, e il controllo di una pagina apre nel tuo browser l'indirizzo che gli dai. [Un test](https://github.com/fedcal/emberdoor/blob/main/plugins/emberdoor-core/test/published-limits.test.mjs) elenca gli script che usano la rete. Ciò che Emberdoor registra resta sulla tua macchina, in `.emberdoor/metrics/events.jsonl` e `.emberdoor/audit/`. Questo vale solo per il codice di Emberdoor: Claude Code, e ogni strumento o connettore che chiedi a un agente di usare, hanno il proprio comportamento di rete.
 
 ## Esiste una versione a pagamento?
 

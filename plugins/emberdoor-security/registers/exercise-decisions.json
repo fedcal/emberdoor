@@ -1,0 +1,133 @@
+{
+  "format": "register.1",
+  "id": "exercise-decisions",
+  "title": "Decisions of an exercise",
+  "purpose": "What did the team decide at each event of the story, and which step of the runbook was used or missing?",
+  "boundary": "It holds what was said in the room. It does not judge the people.",
+  "requirements": [
+    "REQ-CONS-TECH-055"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "exercise": {
+      "type": "ref",
+      "about": "The exercise.",
+      "required": true,
+      "to": "exercises"
+    },
+    "order": {
+      "type": "number",
+      "about": "Its place in the story, 1 first.",
+      "required": true,
+      "min": 1,
+      "whole": true
+    },
+    "event": {
+      "type": "text",
+      "about": "What was told to the team.",
+      "required": true
+    },
+    "decision": {
+      "type": "text",
+      "about": "What the team decided.",
+      "required": true
+    },
+    "decidedBy": {
+      "type": "person",
+      "about": "Who decided.",
+      "required": true
+    },
+    "runbook": {
+      "type": "choice",
+      "about": "Did a step of the runbook tell them what to do?",
+      "required": true,
+      "values": [
+        "used",
+        "missing"
+      ]
+    },
+    "step": {
+      "type": "text",
+      "about": "For used: the heading of that step, as the runbook writes it."
+    },
+    "action": {
+      "type": "text",
+      "about": "For missing: what changes, in the runbook or elsewhere."
+    },
+    "actionOwner": {
+      "type": "person",
+      "about": "Who does it."
+    },
+    "dueOn": {
+      "type": "date",
+      "about": "By which day."
+    },
+    "doneOn": {
+      "type": "date",
+      "about": "The day it was done.",
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "two-at-one-place",
+      "kind": "unique",
+      "fields": [
+        "exercise",
+        "order"
+      ],
+      "why": "The story has one order."
+    },
+    {
+      "id": "used-without-step",
+      "kind": "need",
+      "when": {
+        "runbook": "used"
+      },
+      "fields": [
+        "step"
+      ],
+      "why": "Name the step, so that it can be found."
+    },
+    {
+      "id": "missing-without-action",
+      "kind": "need",
+      "when": {
+        "runbook": "missing"
+      },
+      "fields": [
+        "action",
+        "actionOwner",
+        "dueOn"
+      ],
+      "why": "A gap found in an exercise and left open is found again in the incident."
+    },
+    {
+      "id": "action-late",
+      "kind": "forbid",
+      "when": {
+        "dueOn": {
+          "past": true
+        },
+        "doneOn": {
+          "filled": false
+        }
+      },
+      "why": "Its day has passed and it is not done."
+    }
+  ],
+  "example": [
+    {
+      "id": "d-1",
+      "exercise": "ex-1",
+      "order": 1,
+      "event": "A laptop with access to the customer list is gone.",
+      "decision": "Block the account, then call the owner of the data.",
+      "decidedBy": "Grace Example",
+      "runbook": "missing",
+      "action": "Add the step that blocks an account, with the page where it is done.",
+      "actionOwner": "Grace Example",
+      "dueOn": "2027-01-15"
+    }
+  ]
+}

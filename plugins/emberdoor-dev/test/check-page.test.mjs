@@ -220,6 +220,11 @@ const [record, mode] = process.argv.slice(2);
 const profile = process.argv.find((a) => a.startsWith('--user-data-dir=')).slice(16);
 fs.writeFileSync(record, JSON.stringify({ pid: process.pid, profile }));
 if (mode === 'dies') { process.stderr.write('no usable sandbox'); process.exit(1); }
+if (mode === 'dies-otherwise') { process.stderr.write('error while loading shared libraries: libnss3.so'); process.exit(1); }
+// What the browser says about its sandbox comes first, and a long trace after it.
+if (mode === 'dies-with-a-trace') { process.stderr.write('Failed to move to new namespace\\n' + '#0 0x55d5 base::debug\\n'.repeat(100), () => process.exit(1)); }
+if (mode === 'silent') process.stderr.write('Failed to connect to the bus');
+if (mode === 'silent-sandbox') process.stderr.write('The SUID sandbox helper binary is not configured correctly');
 const input = new net.Socket({ fd: 3, readable: true, writable: false });
 const output = new net.Socket({ fd: 4, readable: false, writable: true });
 let pending = '';
@@ -228,6 +233,7 @@ input.on('data', (d) => {
   for (let end = pending.indexOf('\\0'); end >= 0; end = pending.indexOf('\\0')) {
     const { id, method } = JSON.parse(pending.slice(0, end));
     pending = pending.slice(end + 1);
+    if (mode.startsWith('silent') && method === 'Browser.getVersion') continue;
     const ok = method === 'Browser.getVersion' || (method === 'Browser.close' && mode !== 'stays');
     output.write(JSON.stringify(ok ? { id, result: {} } : { id, error: { message: 'stub renders nothing' } }) + '\\0', () => {
       if (ok && method === 'Browser.close') process.exit(0);
@@ -256,6 +262,30 @@ describe('the process it starts is ended and its profile removed', () => {
     assert.match(r.all, /did not start/);
     assert.match(r.all, /no usable sandbox/);
     await gone('dies');
+  });
+  const why = async (mode) => {
+    const e = await launch(fake(mode), { timeoutMs: 1500 }).then(() => assert.fail('it started'), (error) => error.message);
+    await gone(mode);
+    return e;
+  };
+  const SLOW = /no answer in time\. The first start after switching the computer on can be slow; run it again\./;
+  test('a browser that gives no answer in time is said to be that, and the sandbox is not named', async () => {
+    const e = await why('silent');
+    assert.match(e, /^the browser did not start \(Browser\.getVersion: no answer in 1500 ms\)/);
+    assert.match(e, SLOW);
+    assert.match(e, /It said: Failed to connect to the bus/);
+    assert.doesNotMatch(e, /sandbox/i);
+  });
+  test('the sandbox is named when what the browser said points to it', async () => {
+    const NAMED = /The sandbox is never switched off; a system that cannot run it/;
+    for (const mode of ['silent-sandbox', 'dies', 'dies-with-a-trace']) assert.match(await why(mode), NAMED, mode);
+    assert.match(await why('silent-sandbox'), SLOW);
+  });
+  test('a browser that ends for another reason is neither slow nor stopped by its sandbox', async () => {
+    const e = await why('dies-otherwise');
+    assert.match(e, /libnss3/);
+    assert.doesNotMatch(e, SLOW);
+    assert.doesNotMatch(e, /sandbox/i);
   });
   test('a browser that cannot open a page is 2 at every width', async () => {
     const page = write('plain.html', '<h1>Hello</h1>');

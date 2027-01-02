@@ -20,7 +20,7 @@ Emberdoor is a framework built on Claude. It reproduces the technical, economic,
 </div>
 
 
-Version 0.4.1, pre-1.0, one maintainer.
+Version 0.4.2, pre-1.0, one maintainer.
 
 ## The departments
 
@@ -58,7 +58,7 @@ Rules applied, not suggested: each gate in this table is on by default and refus
 
 Contracts are not a gate: `blackboard_write` does not write an artifact that fails its versioned [JSON Schema](https://emberdoor.federicocalo.dev/en/concepts/contracts/). It does not judge whether a valid artifact is true.
 
-All 22 gates are listed under [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/). Read the [Limits](https://emberdoor.federicocalo.dev/en/start/limits/) before you rely on one: the Bash rules match raw command text, and Claude Code's auto and bypassPermissions modes route many edits through Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open). A file written through the shell is judged by the secret and protected-path rules only when the command itself names the target and the content (`sed -i`, a heredoc, `tee`, a redirection, `cp`, `mv`); a write made by a child process (`npm install`, a script, `make`), by another program's inline code or through a variable is not judged.
+28 gates are listed under [Gates](https://emberdoor.federicocalo.dev/en/reference/gates/). Read the [Limits](https://emberdoor.federicocalo.dev/en/start/limits/) before you rely on one: the Bash rules match raw command text, and Claude Code's auto and bypassPermissions modes route many edits through Bash ([anthropics/claude-code#89251](https://github.com/anthropics/claude-code/issues/89251), open). A file written through the shell is judged by the secret and protected-path rules only when the command itself names the target and the content (`sed -i`, a heredoc, `tee`, a redirection, `cp`, `mv`); a write made by a child process (`npm install`, a script, `make`), by another program's inline code or through a variable is not judged.
 
 ## Install
 
@@ -118,23 +118,23 @@ Without a name it lists the five profiles. The command refuses to run outside a 
 
 ## What is in the repository
 
-35 plugins (13 stable and 22 incubating), 121 agents, 163 skills and twenty-eight contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
+35 plugins (13 stable and 22 incubating), 121 agents, 172 skills and twenty-nine contract schemas. The showcase is `emberdoor-core` (kernel: gates, contracts, governed memory, MCP server, CLI), `emberdoor-dev` and `emberdoor-quality`. Every other plugin is an extension, listed on the [Extensions page](https://emberdoor.federicocalo.dev/en/plugins/extensions/). Every plugin declares `dependencies: [emberdoor-core]`.
 
 Run from the repository root, each command produces the number beside it:
 
 ```bash
 ls -d plugins/*/.claude-plugin | wc -l # 35 plugins
 ls -d plugins/*/agents/* | wc -l        # 121 agents
-ls -d plugins/*/skills/* | wc -l        # 163 skills
-ls plugins/emberdoor-core/schemas | wc -l # 28 schemas
-node --test 'plugins/*/test/*.test.mjs' # 12410 tests, 0 failures
+ls -d plugins/*/skills/* | wc -l        # 172 skills
+ls plugins/emberdoor-core/schemas | wc -l # 29 schemas
+node --test 'plugins/*/test/*.test.mjs' # 12941 tests, 0 failures
 ```
 
-The test count was measured on 2027-01-01 (macOS, Node v26.13.1, 471 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
+The test count was measured on 2027-01-02 (macOS, Node v26.13.1, 637 s). CI runs on Linux, Windows and macOS. Passing tests show that the gates do what they are coded to do. They do not show that the gates improve outcomes: no outcome run exists.
 
 ## What it costs in tokens
 
-`emberdoor tokens --budget` prints what Emberdoor itself adds. On 2026-12-31, with **all 35 plugins** enabled, their names, descriptions and session-start text come to about 35,800 tokens per session, over the project's own ceiling of 5,000. With `emberdoor-core` alone it is about 1,370, so enable only the plugins you use. A prompt unrelated to any recorded fact adds about 131 more (mean of 20 fixed prompts on this repository's 45 facts; ceiling 150). These are estimates at four characters per token; the tokens billed for a real session were not measured. The [cost of each plugin](https://emberdoor.federicocalo.dev/en/concepts/token-economy/#what-emberdoor-itself-adds-against-a-budget) is beside Claude Code's own estimate.
+`emberdoor tokens --budget` prints what Emberdoor itself adds. On 2027-01-02, with **all 35 plugins** enabled, their names, descriptions and session-start text come to about 37,000 tokens per session, over the project's own ceiling of 5,000. With `emberdoor-core` alone it is about 1,370, so enable only the plugins you use. A prompt unrelated to any recorded fact adds about 107 more on average, within the ceiling of 150 (mean of 20 fixed prompts on this repository's 59 facts, measured on 2027-01-02; 9 of the 20 add nothing; it grows with the memory, from about 90 with the first 45 of those facts). These are estimates at four characters per token; the tokens billed for a real session were not measured. The [cost of each plugin](https://emberdoor.federicocalo.dev/en/concepts/token-economy/#what-emberdoor-itself-adds-against-a-budget) is beside Claude Code's own estimate.
 
 ## Requirements
 

@@ -74,8 +74,8 @@ function inMetrics(root, words) {
 function inHistory(root, { fact, words }) {
   if (!/^fact-\d+$/.test(fact)) return false;
   try {
-    // --no-textconv: `log -p` would start a converter the project names (lib/safe-git.mjs).
-    const out = runGit(root, ['log', '--all', '--no-color', '--no-ext-diff', '--no-textconv', '-p', '--format=', '--', ...STATE_DIRS.map((dir) => `:(glob)**/${dir}/memory/facts/${fact}.md`)], { timeoutMs: GIT_TIMEOUT_MS });
+    // --no-textconv: `log -p` would start a converter the project names (lib/safe-git.mjs). --submodule=short: nor one of a submodule.
+    const out = runGit(root, ['log', '--all', '--no-color', '--no-ext-diff', '--no-textconv', '--submodule=short', '-p', '--format=', '--', ...STATE_DIRS.map((dir) => `:(glob)**/${dir}/memory/facts/${fact}.md`)], { timeoutMs: GIT_TIMEOUT_MS });
     return holds(out, words);
   } catch { return false; } // no git, no history: the other two traces decide
 }

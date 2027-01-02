@@ -109,7 +109,7 @@ would: `rm package-lock.json`, `touch yarn.lock`, `git checkout -- package-lock.
 
 ## Fail closed, and when a gate stays silent
 
-A gate is silent (no opinion) until the project ran `emberdoor init`, and under `enforcement: "off"` (`strike-check` follows its own two settings instead). Past those switches, a payload the gate cannot read is a deny, not a pass, and a gate that throws is a deny: [unreadable-input](/en/reference/gates/unreadable-input/). Nested `.git` directories and planted `.emberdoor/` directories cannot weaken a gate: every governing `.emberdoor/` votes and the strictest setting wins.
+A gate is silent (no opinion) until the project ran `emberdoor init`, and under `enforcement: "off"` (`strike-check` follows its own two settings instead). Two gates follow a switch of their own: [`guard-test-authorization`](/en/reference/gates/guard-test-authorization/) is on in every folder, also before `emberdoor init`, and [`production-change`](/en/reference/gates/production-change/) is off until you list your commands. Past those switches, a payload the gate cannot read is a deny, not a pass, and a gate that throws is a deny: [unreadable-input](/en/reference/gates/unreadable-input/). Nested `.git` directories and planted `.emberdoor/` directories cannot weaken a gate: every governing `.emberdoor/` votes and the strictest setting wins.
 
 With `runtime.unsupported: "block"` in the configuration (default `"warn"`), a Claude Code version too old to run a protection the project switched on turns every gated call into a deny.
 
@@ -126,6 +126,8 @@ With `runtime.unsupported: "block"` in the configuration (default `"warn"`), a C
 | `verify-before-claiming` | block for a short list of phrases, else a receipt | the same (needs `verifyOnStop`) | not run |
 | Subagent firewall | block | block | not run |
 | `strike-check` | by `lateralStrike` | by `lateralStrike` | by `lateralStrike` (`enforcement` is not read) |
+| `guard-test-authorization` | deny | deny | deny (`enforcement` is not read) |
+| `production-change`, once you turn it on | ask | ask | ask (`enforcement` is not read) |
 
 `strike-check` also needs `lateral.enabled: true`; with the shipped values it does nothing.
 

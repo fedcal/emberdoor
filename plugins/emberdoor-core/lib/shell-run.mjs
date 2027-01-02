@@ -15,6 +15,8 @@
  * any `--`. Node standard library only.
  */
 import fs from 'node:fs';
+import { startsAnother } from './starting-programs.mjs';
+import { longOptions } from './shell-options.mjs';
 import path from 'node:path';
 import { tokenize, parse, writeTargets, toPosix, isAbsolute, CD, IN_PLACE, QUOTED_GT, SUBST } from './switchboard-write.mjs';
 import { loadStacks } from './stack-data.mjs';
@@ -24,6 +26,7 @@ import { plainLine, GROUP } from './shell-line.mjs';
 import { mayChange } from './tree-change.mjs';
 import { countsATest, scriptOf } from './test-reach.mjs';
 import { projectPlaces, expandPath } from './project-paths.mjs';
+import { homeFolder } from './shell-home.mjs';
 import { shownCommand } from './shown-command.mjs';
 import { shownOutput, mostLines, canPrint, echoed } from './hidden-exit.mjs';
 import { expandNames, settledNames, setsUnseen, assign, inherit } from './shell-vars.mjs';
@@ -83,15 +86,16 @@ function setFlags(args) {
 /** The line inside `bash -c "…"` and the options it starts with; null when the shell is not run that way. */
 function shellLine(seg) {
   const start = { errexit: false, pipefail: false, construct: false };
-  for (let a = 0; a < seg.args.length; a += 1) {
-    const t = seg.args[a];
+  const args = longOptions(seg.name, seg.args);
+  for (let a = 0; a < args.length; a += 1) {
+    const t = args[a];
     if (/^--(?:norc|noprofile|login|posix)$/.test(t)) continue;
-    if (t === '-o' || t === '+o') { if (seg.args[a + 1] === 'pipefail') start.pipefail = t === '-o'; else if (seg.args[a + 1] === 'errexit') start.errexit = t === '-o'; else start.construct = true; a += 1; continue; }
+    if (t === '-o' || t === '+o') { if (args[a + 1] === 'pipefail') start.pipefail = t === '-o'; else if (args[a + 1] === 'errexit') start.errexit = t === '-o'; else start.construct = true; a += 1; continue; }
     if (!/^-[A-Za-z]+$/.test(t)) return null; // a script comes first: `bash ./x.sh -c …` runs the script
     if (/[^lieuxcvo]/.test(t.slice(1))) start.construct = true; // -n reads without running, and the rest is not known
     if (t.includes('e')) start.errexit = true;
-    if (t.endsWith('o')) { if (seg.args[a + 1] === 'pipefail') start.pipefail = true; else if (seg.args[a + 1] !== 'errexit') start.construct = true; else start.errexit = true; a += 1; continue; }
-    if (t.includes('c')) return typeof seg.args[a + 1] === 'string' ? { line: seg.args[a + 1].replace(new RegExp(QUOTED_GT, 'g'), '>'), start } : null;
+    if (t.endsWith('o')) { if (args[a + 1] === 'pipefail') start.pipefail = true; else if (args[a + 1] !== 'errexit') start.construct = true; else start.errexit = true; a += 1; continue; }
+    if (t.includes('c')) return typeof args[a + 1] === 'string' ? { line: args[a + 1].replace(new RegExp(QUOTED_GT, 'g'), '>'), start } : null;
   }
   return null;
 }
@@ -282,7 +286,7 @@ const editsInPlace = (seg) => IN_PLACE.has(seg.name) && seg.args.some((a) => /^-
 export function commandEvents(line, ctx = {}) {
   const { data = loadStacks(), profiles = null, checks = null, root = null, shell = 'bash', depth = 0, start = {} } = ctx;
   const places = ctx.places ?? (root ? projectPlaces(root) : null);
-  const home = /(?<![\w$])HOME=/.test(String(line ?? '')) ? null : ctx.home; // `~` is then another place
+  const home = /(?<![\w$])HOME=/.test(String(line ?? '')) ? null : ctx.home === undefined ? homeFolder(shell) : ctx.home; // `~` is then another place
   if (depth > MAX_DEPTH) return Object.assign([{ type: 'write', file: null }], { prints: true });
   const plain = plainLine(String(line ?? '').slice(0, 200_000), { shell });
   let tokenised;
@@ -290,7 +294,7 @@ export function commandEvents(line, ctx = {}) {
   const { segments, meta } = tokenised;
   if (!segments.length) return Object.defineProperty([], 'prints', { value: false });
   const heads = segments.map((ws) => headOf(ws));
-  const segs = segments.map((ws, k) => { const p = parse(ws); return { ...p, name: toolName(p.name), raw: heads[k].raw }; });
+  const segs = segments.map((ws, k) => { const p = parse(ws); return { ...p, name: toolName(p.name), raw: startsAnother(heads[k].raw) ? p.word : heads[k].raw }; });
   const lists = listsOf(meta);
   // The whole line is a command the project declares as several (`npm run lint && npm run unit`).
   if (depth === 0 && !plain.hazard) {
@@ -451,7 +455,8 @@ export function commandEvents(line, ctx = {}) {
         }
         if (CD.has(seg.name) || seg.name === 'popd') {
           if (k !== pipeline.segs.at(-1)) continue; // `cd web | true`: a command of a pipeline moves a shell of its own
-          state.cwd = certain ? changeTo({ ...seg, args: known(seg.args) }, state.cwd, home) : null;
+          // Where bash and zsh part, nothing says which folder it is.
+          state.cwd = certain && !seg.stays ? changeTo({ ...seg, args: known(seg.args) }, state.cwd, home) : null;
           if (state.cwd !== null && isDirectory(state.cwd)) sure.add(k);
           continue;
         }
@@ -463,7 +468,7 @@ export function commandEvents(line, ctx = {}) {
         if (SHELLS.has(seg.name)) {
           const inner = depth < 2 ? shellLine(seg) : null;
           if (inner) { enter(inner.line, inner.start); continue; }
-          if (depth >= 2 && seg.args.some((a) => /^-[A-Za-z]*c$/.test(a))) construct = true;
+          if (depth >= 2 && longOptions(seg.name, seg.args).some((a) => /^-[A-Za-z]*c$/.test(a))) construct = true;
         }
         const v = classify(seg, { data, profiles, checks, places, cwd: state.cwd });
         if (v) {
@@ -494,7 +499,7 @@ export function commandEvents(line, ctx = {}) {
         softWrite = softWrite || w.soft;
         const at = seg.name === 'git' && seg.args[0] === '-C' && seg.args[1] ? changeTo({ name: 'cd', args: known([seg.args[1]]) }, state.cwd, home) : state.cwd;
         for (const f of w.files) write([f], seg.found.includes(f) ? state.cwd : at);
-        const changed = mayChange({ ...seg, raw: head.raw }, {
+        const changed = mayChange(seg, {
           data, places, cwd: at, expand: (words) => known(words).map((t) => expandPath(t, { cwd: at, home }) ?? t),
           piped: k !== pipeline.segs[0], fed: ws.some((x) => /^<(?!<)/.test(x)), script: about.get(k).script,
         });

@@ -10,13 +10,13 @@ import { fileURLToPath } from 'node:url';
 
 import * as ip from '../../emberdoor-core/lib/parse/index.mjs';
 import { kernelPlaces, loadKernel } from '../lib/kernel.mjs';
-import { judge as judgeOne } from '../lib/authorisation.mjs';
-import { judgeTargets, parseTarget } from '../lib/targets.mjs';
-import { systemsIn } from '../lib/words.mjs';
+import { judge as judgeOne } from '../../emberdoor-core/lib/test-authorization/authorisation.mjs';
+import { judgeTargets, parseTarget } from '../../emberdoor-core/lib/test-authorization/targets.mjs';
+import { systemsIn } from '../../emberdoor-core/lib/test-authorization/words.mjs';
 import { run } from '../scripts/check-test-authorisation.mjs';
 
 const PLUGIN = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const shipped = (id) => JSON.parse(fs.readFileSync(path.join(PLUGIN, 'registers', `${id}.json`), 'utf8'));
+const shipped = (id) => JSON.parse(fs.readFileSync(path.join(PLUGIN, '..', 'emberdoor-core', 'registers', `${id}.json`), 'utf8'));
 const [AUTH, TESTS] = [shipped('test-authorisations'), shipped('security-tests')];
 const DOC = 'docs/security/authorisation-2027-01.pdf';
 const SIGNED = 'the signed text';
@@ -373,7 +373,7 @@ test('what can be read in two ways answers 2, as a target and as a scope', async
     'http://192.0.2.010/', 'http://3221225985/', 'http://0xC0.0.2.1/', 'http://0xc0000201/', 'http://192.0.513/', 'http://192.0.2.1%30/', 'https://a%2eexample.com/', 'http://192.0.2.1@a.example.com/',
     'http://192.0.2.10./', 'http://a.example.com:/', 'http://[::ffff:192.0.2.1]/', 'http://[2002:c000:20a::1]/', '2002:c000:20a::1', '2002::/16', 'intranet', 'http://localhost:3000/',
     'https://a.example.com/%c0%ae%c0%ae/admin', 'https://a.example.com/%ef%bc%8e%ef%bc%8e/admin',
-    '*.example.com', '192.0.2.1-20', '192.0.2.*', '192.0.2.5/24', '0.0.0.0/0', '::/0', '010.0.0.1', '3221225985', '0x7f000001', '127.1',
+    '*.example.com', '192.0.2.1-20', '192.0.2.*', '192.0.2.5/24', '0.0.0.0/0', '::/0', '0.0.0.0/1', '128.0.0.0/1', '64.0.0.0/3', '2000::/3', '010.0.0.1', '3221225985', '0x7f000001', '127.1',
     '::ffff:192.0.2.1', '64:ff9b::192.0.2.1', 'example.com:8443', 'ftp://example.com/', 'https://user@example.com/', 'example.com, example.org',
     'https://a.example.com/app/../admin', 'https://a.example.com/app/%2e%2e/admin', 'https://a.example.com/%61dmin', 'https://a.example.com/app//x',
     'https://a.example.com/app/..;/admin', 'https://a.example.com\\admin', 'ex\u0430mple.com', 'the test server', 'https://', '-example.com',
@@ -398,6 +398,9 @@ test('a name and an excluded address answer 2 until the reply of the owner is re
   const told = await check({ auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.3, 2001:db8::3'] })], tests });
   assert.equal(told.code, 0, told.text);
   assert.match(told.report.results[0].notes.join(), /Addresses as stated by Ada Example/);
+  assert.doesNotMatch(told.report.results[0].notes.join(), /signs the permission and does the test/);
+  const own = await check({ auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.3'], authoriser: tests[0].tester })], tests });
+  assert.match(own.report.results[0].notes.join(), /signs the permission and does the test/);
   await refused('target-excluded', { auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.10'] })], tests });
   for (const field of ['addressesConfirmedBy', 'addressesReply']) await refused('addresses-without-reply', { auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.3'], [field]: undefined })], tests });
   await unsure('scope-not-clear', { auths: [auth({ ...base, addresses: ['a.example.com = 192.0.2.3', 'b.example.com is elsewhere'] })], tests });

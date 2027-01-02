@@ -7,7 +7,7 @@ last_reviewed: "2026-12-31"
 ---
 
 <!-- gen:summary -->
-`emberdoor-core` registers 16 hook scripts on 13 events in `plugins/emberdoor-core/hooks/hooks.json`, in 22 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`.
+`emberdoor-core` registers 18 hook scripts on 13 events in `plugins/emberdoor-core/hooks/hooks.json`, in 27 entries (`guard-bash.mjs` is registered four times: `Bash` and `PowerShell`, each on `PreToolUse` and `PreSkillShellCommand`; on `PreToolUse` the first also covers the `Monitor` tool). Every entry that sets `onFailure: "block"` is a gate: `guard-bash.mjs`, `guard-write.mjs`, `connector-gate.mjs`, `guard-test-authorization.mjs`.
 <!-- /gen:summary -->
 
 All entries use hook *exec form* (`command` + `args`, never a shell pipeline), so they run unmodified on Linux, macOS and Windows.
@@ -22,13 +22,18 @@ metric.
 | Event | Matcher | Script | Timeout | `onFailure` |
 |---|---|---|---|---|
 | `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `session-start.mjs` | 15 s | — |
+| `SessionStart` | `startup\|resume\|clear\|compact\|fork` | `announce-test-authorization.mjs` | 15 s | — |
 | `UserPromptSubmit` | all | `prompt-context.mjs` | 20 s | — |
 | `PreToolUse` | `Bash\|Monitor` | `guard-bash.mjs` | 15 s | `block` |
 | `PreToolUse` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
 | `PreToolUse` | `Write\|Edit\|NotebookEdit` | `guard-write.mjs` | 15 s | `block` |
 | `PreToolUse` | `mcp__.*` | `connector-gate.mjs` | 15 s | `block` |
+| `PreToolUse` | `Bash\|Monitor` | `guard-test-authorization.mjs` | 15 s | `block` |
+| `PreToolUse` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `Bash` | `guard-bash.mjs` | 15 s | `block` |
 | `PreSkillShellCommand` | `PowerShell` | `guard-bash.mjs` | 15 s | `block` |
+| `PreSkillShellCommand` | `Bash` | `guard-test-authorization.mjs` | 15 s | `block` |
+| `PreSkillShellCommand` | `PowerShell` | `guard-test-authorization.mjs` | 15 s | `block` |
 | `PostToolUse` | `Write\|Edit` | `validate-contract.mjs` | 20 s | — |
 | `PostToolUse` | `Read\|Grep\|Write\|Edit\|NotebookEdit` | `track-read.mjs` | 10 s | — |
 | `PostToolUse` | `Agent\|Task` | `receipt-relay.mjs` | 10 s | — |
@@ -45,8 +50,8 @@ metric.
 | `PermissionDenied` | all | `permission-outcome.mjs` | 10 s | — |
 <!-- /gen:events -->
 
-Every guard reads `.emberdoor/config.json`. When `enforcement` is `off`, every guard returns no
-opinion immediately. When it is `warn`, `guard-bash` downgrades a denial to an `ask` on
+Every guard reads `.emberdoor/config.json`. When `enforcement` is `off`, every guard except
+`guard-test-authorization` returns no opinion immediately. When it is `warn`, `guard-bash` downgrades a denial to an `ask` on
 `PreToolUse` — but not on `PreSkillShellCommand`, where an injected command cannot prompt and
 Claude Code treats `ask` as deny, so it denies and says why. The secret detectors still deny. `subagent-firewall` and `stop-verify` are governed by their own settings —
 `handoffSummaryTokenBudget` and `verifyOnStop` — and are switched off only by `enforcement: off`.
@@ -437,7 +442,7 @@ the usage event. A pattern cannot recognise an address or a folder already writt
 | `session-end.mjs` | `.emberdoor/metrics/` usage events, `tokenBudgets` | metric `session_end`, with `budgetWarnings` when a budget is exceeded; the same warning on stderr |
 | `model-switch.mjs` | the `PostModelSwitch` payload | metric `model_switch`; one notice when a warm prompt cache is given up |
 
-Under `enforcement: "off"`, or before `emberdoor init`, the blocking hooks return no opinion and write nothing.
+Under `enforcement: "off"`, or before `emberdoor init`, the blocking hooks return no opinion and write nothing. `guard-test-authorization.mjs` does not read `enforcement`, and refuses a program of an active test also where there is no project.
 
 ## Overrides
 
@@ -480,7 +485,7 @@ Not overridable per rule: credential detection (fix the value instead), the cont
 | Different protected paths | replace `protectedPaths` |
 | Larger subagent returns | raise `handoffSummaryTokenBudget` |
 
-`enforcement: off` disables every gate. `warn` softens only the Bash rules, and only for
+`enforcement: off` disables every gate except `strike-check`, `guard-test-authorization` and `production-change`, which have a switch of their own. `warn` softens only the Bash rules, and only for
 Bash tool calls — a skill-injected command cannot prompt, so it is still denied; it does not
 switch off the completion check or the context firewall, because those have their own settings and
 a level called "warn" should not silently disable a gate whose own flag says it is on. Context

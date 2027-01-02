@@ -15,7 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import { estimateTokens, isName, modelText, metricsFiles, paths, readableLog, recordMetric } from './emberdoor.mjs';
+import { estimateTokens, isName, logText, modelText, metricsFiles, paths, readableLog, recordMetric } from './emberdoor.mjs';
 import { checkWritable, readInside, safeAppend } from './safe-write.mjs';
 export { validateTokenBudgets, budgetUse, budgetWarnings, isPassed, STOP_UNENFORCEABLE } from './token-budgets.mjs';
 
@@ -223,7 +223,7 @@ function readLedger(root) {
   const batches = new Set();
   const replies = new Map();
   for (const name of [LEDGER_ROLLED, LEDGER]) {
-    for (const line of (readInside(root, path.join(paths(root).metrics, name)) ?? '').split('\n')) {
+    for (const line of logText(root, path.join(paths(root).metrics, name)).split('\n')) {
       const entry = line.trim() && tryJson(line);
       if (entry?.b) batches.add(entry.b);
       if (entry?.r && Array.isArray(entry.c)) replies.set(entry.r, Object.fromEntries(COUNT_KEYS.map((k, i) => [k, entry.c[i] ?? 0])));

@@ -89,4 +89,4 @@ the user asks what is stored about them, or why something is missing.
 
 Who called whom, and how an agent ended: no hook says it. Which gate refused a call, tokens and cost are on the
 page and in the pane, not in the text of `show`. Notifications and the status line are commands of the kernel,
-`emberdoor notify` and `emberdoor statusline`, which the user starts or sets.
+`emberdoor.mjs notify` and `emberdoor.mjs statusline`, which the user starts or sets.

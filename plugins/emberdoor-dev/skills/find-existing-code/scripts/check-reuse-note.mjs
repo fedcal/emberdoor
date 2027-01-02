@@ -10,14 +10,17 @@
 // Astro is one component with the name of the file; what it defines inside is not read. For each, the search runs on the rest of the repository, and its best candidates must be in the note, each
 // with "reused: <how>", "refactored: <what>" or "not used: <why>". A reason that puts the refactor off needs "follow-up: <where>". With no candidate the note must say `Found: nothing`.
 //
-// Exit codes: 0 the note says it, or nothing was added; 1 it does not; 2 the change or the code could not be read.
+// Exit codes: 0 the note says it, or nothing was added; 1 it does not; 2 the change or the code could not be read,
+// also when a changed file was kept at the base in another form (Git LFS, git-crypt), which only a program of the project can read.
 
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { runGitWhole } from '../../../lib/safe-git.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { definitions } from './definitions.mjs';
 import { search } from './find-existing.mjs';
+import { holds } from './inventory.mjs';
 import { exitWith, isTest, parseOptions, readSources, rootProblem } from './sources.mjs';
 import { flat } from '../../../lib/printable.mjs';
 
@@ -28,7 +31,6 @@ const CLOSE = 0.6;
 function git(root, args) {
   try { return runGitWhole(root, args, { timeoutMs: 30_000, maxBuffer: 64 * 1024 * 1024 }).output.toString('utf8'); } catch { throw new Error(`git ${args[0]} failed: is ${root} a repository, and does it have the base?`); }
 }
-const atBase = (root, base, file) => { try { return git(root, ['show', `${base}:./${file}`]); } catch { return null; } };
 
 /** What others can use: exported in JavaScript and Go, not private in Python, a token in a stylesheet. Not a constant: it does no job. */
 const OFFERED = {
@@ -57,17 +59,28 @@ export function fileComponents(sources) {
   }).filter((c) => /^[\p{L}_$]/u.test(c.name));
 }
 
-/** `[{ file, name, line }]`: what the working tree has and the base has not. */
+const POINTER = /^version https:\/\/git-lfs\.github\.com\/spec\/v1\n[^]*^oid sha256:([0-9a-f]{64})$/m;
+/** The text of a file at the base. Git LFS and git-crypt keep another form there: `same` when it still is this file, `hidden` when nobody can say without their program. */
+function textAtBase(root, file, id) {
+  const text = git(root, ['cat-file', 'blob', id]);
+  const kept = POINTER.exec(text)?.[1];
+  if (!kept) return text.includes('\0') ? { hidden: true } : { text };
+  return createHash('sha256').update(readFileSync(path.join(root, file))).digest('hex') === kept ? { same: true } : { hidden: true };
+}
+
+/** `{ added: [{ file, name, line }], hidden: [file] }`: what the working tree has and the base has not. Files are compared with the objects of git here: `git diff` would start the filters that the project names. */
 export function addedNames(root, base, sources) {
   if (base.startsWith('-')) throw new Error('--base is a branch or a commit');
-  const changed = new Set([...git(root, ['diff', '--name-only', '-z', '--relative', base, '--']).split('\0'), ...git(root, ['ls-files', '-z', '--others', '--exclude-standard']).split('\0')].filter(Boolean));
-  return sources.files.filter((f) => changed.has(f.file) && !isTest(f.file)).flatMap((f) => {
-    const old = atBase(root, base, f.file);
+  const ids = new Map(git(root, ['ls-tree', '-r', '-z', base]).split('\0').filter(Boolean).map((l) => { const [meta, file] = l.split('\t'); return [file, meta.split(' ')[2]]; }));
+  const changed = sources.files.filter((f) => !isTest(f.file) && !(ids.has(f.file) && holds(root, f.file, ids.get(f.file))));
+  const read = changed.map((f) => ({ f, old: ids.has(f.file) ? textAtBase(root, f.file, ids.get(f.file)) : { text: null } }));
+  const added = read.filter(({ old }) => old.text !== undefined).flatMap(({ f, old: { text: old } }) => {
     if (f.component) return old === null || (f.was && !f.was(old)) ? [{ file: f.file, name: f.name, line: 1 }] : [];
     const before = new Set(old !== null ? definitions({ ...f, text: old }).map((d) => d.name) : []);
     const seen = new Set();
     return definitions(f).filter((d) => offered(f, d) && !before.has(d.name) && !seen.has(d.name) && seen.add(d.name)).map((d) => ({ file: f.file, name: d.name, line: d.line }));
   });
+  return { added, hidden: [...new Set(read.filter(({ old }) => old.hidden).map(({ f }) => f.file))] };
 }
 
 const mentions = (note, name) => note.split('\n').filter((l) => new RegExp(`(?<![\\w-])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\w-])`).test(l));
@@ -107,7 +120,7 @@ export function noteProblems({ added, sources, note }) {
 }
 
 export function main(argv, out = console.log, err = console.error) {
-  let o; let sources; let added; let note;
+  let o; let sources; let change; let note;
   try {
     o = parseOptions(argv, { values: { root: '.', base: 'main', note: '' }, lists: ['exclude'] });
     if (!o.note) throw new Error('--note needs the file of the hand-over or of the pull request');
@@ -115,9 +128,11 @@ export function main(argv, out = console.log, err = console.error) {
     note = readFileSync(o.note, 'utf8');
     const read = readSources(o.root, o);
     sources = { ...read, files: [...read.files, ...fileComponents(read), ...nameless(read)] };
-    added = addedNames(o.root, o.base, sources);
+    change = addedNames(o.root, o.base, sources);
   } catch (e) { err(flat(`could not check: ${e.message}`)); return 2; }
-  const unread = Object.entries(sources.unread).map(([why, files]) => `${files.length} ${why}`);
+  const { added, hidden } = change;
+  const left = { ...sources.unread, ...(hidden.length ? { [`changed, and kept at the base in another form, as Git LFS and git-crypt do (${hidden.slice(0, 3).join(', ')}${hidden.length > 3 ? ', ...' : ''})`]: hidden } : {}) };
+  const unread = Object.entries(left).map(([why, files]) => `${files.length} ${why}`);
   const problems = noteProblems({ added, sources, note });
   problems.forEach((p) => out(flat(`FINDING  ${p}`)));
   if (problems.length) out('This check stops nothing by itself. A project that wants it to stop a merge puts it in its own CI.');

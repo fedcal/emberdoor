@@ -173,6 +173,23 @@ export function scanPwsh(src, { smartQuotes = true } = {}) {
   return { statements, strings, ok };
 }
 
+/** The commands that run inside the strings of `src`: each `$( … )` of a string that PowerShell fills in, without the ones inside it. */
+export function commandsInStrings(src) {
+  const readings = SMART_QUOTE.test(src) ? [true, false] : [true];
+  return readings.flatMap((smart) => scanPwsh(src, { smartQuotes: smart }).strings.filter((s) => s.expands).flatMap(({ body }) => {
+    const found = [];
+    for (let i = 0; i < body.length; i += 1) {
+      if (body[i] === '`') { i += 1; continue; }
+      if (body[i] !== '$' || body[i + 1] !== '(') continue;
+      const end = endSubexpression(body, i + 2, quoteKinds(smart));
+      found.push(body.slice(i + 2, end < 0 ? body.length : end - 1));
+      if (end < 0) break;
+      i = end - 1;
+    }
+    return found;
+  }));
+}
+
 // A backtick before one of these keeps it literal; anything else it precedes is just itself.
 const STRUCTURAL = /[\s'"`$();|&@{}#,‘-„]/;
 const neutral = (ch) => (STRUCTURAL.test(ch) ? '_' : ch);

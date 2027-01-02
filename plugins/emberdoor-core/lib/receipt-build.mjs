@@ -25,7 +25,7 @@
  * receipt says so under `limitations`.
  */
 import { isTestFile } from './test-order.mjs';
-import { FILTERS, namedByProject, runGit } from './safe-git.mjs';
+import { runGit } from './safe-git.mjs';
 import { readTail, turnEvents, TAIL_BYTES, TAIL_BYTES_WIDE } from './transcript.mjs';
 import { loadStacks, verifyProfile, isNonCode, KINDS } from './stacks.mjs';
 import { MAX_BLOCKS } from './receipt.mjs';
@@ -46,12 +46,14 @@ const isDoc = (file, data) => isNonCode(file, data);
 
 /** What `git status` says; only the commit where the project's settings name a program that status would start. */
 function statusLines(root, limitations) {
-  if (namedByProject(root, FILTERS)) {
+  try {
+    return runGit(root, ['status', '--porcelain=v2', '--branch', '--untracked-files=all', '--ignore-submodules=dirty']).split('\n');
+  } catch (err) {
+    if (!err.named) throw err;
     const commit = runGit(root, ['rev-parse', '--verify', 'HEAD']).trim();
-    limitations.push('The changed files are not listed: the git settings of this project name a filter program, which is not started.');
+    limitations.push(`The changed files are not listed: ${err.message}.`);
     return [`# branch.oid ${commit}`, '# branch.upstream ?'];
   }
-  return runGit(root, ['status', '--porcelain=v2', '--branch', '--untracked-files=all', '--ignore-submodules=dirty']).split('\n');
 }
 
 /** Commit, base commit and changed files, or nulls with the reason git could not say. */

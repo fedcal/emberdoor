@@ -3,7 +3,7 @@ title: Gate reference
 description: "One page per Emberdoor gate: when it fires, what it decides, how to configure or override it, and what it does not catch."
 sidebar:
   order: 1
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.mjs` and `gates-prose.mjs` by `site/scripts/gen-gates.mjs`; the example output is captured from the real hook. The concept page [Gates](/en/concepts/gates/) explains how they fit together.
@@ -36,3 +36,5 @@ Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.m
 | [`subagent-firewall`](/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` |
 | [`connector`](/en/reference/gates/connector/) | `connector-gate.mjs` | ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver |
 | [`strike-check`](/en/reference/gates/strike-check/) | `strike-check.mjs` | by `lateralStrike`: `block` blocks, `warn` adds context |
+| [`guard-test-authorization`](/en/reference/gates/guard-test-authorization/) | `guard-test-authorization.mjs` | deny, whatever `enforcement` says |
+| [`production-change`](/en/reference/gates/production-change/) | `guard-test-authorization.mjs` | ask, whatever `enforcement` says (a skill-injected command: deny) |

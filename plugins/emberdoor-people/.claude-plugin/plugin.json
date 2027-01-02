@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-people",
   "displayName": "Emberdoor People",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Skill gaps, learning plans, job ad pay checks and access reviews. It never rates a person or advises on who to hire.",
   "author": {
     "name": "Federico Calò",

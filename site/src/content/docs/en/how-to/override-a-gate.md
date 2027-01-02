@@ -26,7 +26,9 @@ escalates an Edit of them to you as a prompt.
 | Allow larger subagent returns | raise `handoffSummaryTokenBudget` (default `300`) |
 | Stop the connector gate | `connectors.gate: false` |
 | Soften Bash denials to prompts | `enforcement: "warn"` |
-| Switch off the gates | `enforcement: "off"` |
+| Stop the gate of active security tests | `testAuthorizationGate` with `disabled: true` and a `reason` (no override exists) |
+| Stop the question before a change in production | `service.changeGate.enabled: false` (no override exists) |
+| Switch off the other gates | `enforcement: "off"` |
 
 ## Add an expiring override
 

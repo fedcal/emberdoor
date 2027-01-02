@@ -123,16 +123,22 @@ Questo plugin non ha agenti.
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `audit-linux-host` | `/emberdoor-infra:audit-linux-host [export folder]` | `/emberdoor-infra:audit-linux-host host-export` |
+| `audit-windows-policy` | `/emberdoor-infra:audit-windows-policy [export folder]` | `/emberdoor-infra:audit-windows-policy exports/srv-files-01` |
+| `prepare-first-boot` | `/emberdoor-infra:prepare-first-boot` (nessun argomento) | `/emberdoor-infra:prepare-first-boot` |
 | `prove-backups` | `/emberdoor-infra:prove-backups [system]` | `/emberdoor-infra:prove-backups "orders database"` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `audit-linux-host` | Use before a server goes live, after changing SSH or the firewall, or when nobody knows how a server was set up. It never connects to a host. Not for Windows Server, Kubernetes or Terraform environments. | output saved on the host -> missing rules with source, date and fix |
+| `audit-windows-policy` | Use before a Windows server goes live, after a change of Group Policy, or when nobody knows how a server was set up. It reads four saved files and never connects to a server. Not for Linux hosts, which audit-linux-host reads, and not for Entra ID or cloud settings. | four files saved on the server, the project's own policy -> settings that differ, legacy LAPS |
+| `prepare-first-boot` | Use when renting a single VPS or writing its user data. It reads a file, creates no server and connects to nothing. Not for a server that already runs, which audit-linux-host reads, and not for environments of several machines, which emberdoor-ops provisions with Terraform or OpenTofu. | questions about one new server -> cloud-init user data, checked before use |
 | `prove-backups` | Use when someone says "we have backups", before a risky migration or upgrade, when a customer or an auditor asks for restore evidence, or when the last restore is old. The log of the backup job, named in jobRecord of the same row, is never accepted as proof. It runs no backup and no restore. Not for recovery objectives of a whole business (emberdoor-risk plan-continuity). | restore records + the owner's answers -> .emberdoor/registers/backups.json, checked |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `audit-linux-host` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`; Strumenti vietati: `mcp__*` |  | no |
+| `audit-windows-policy` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
+| `prepare-first-boot` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob` |  | no |
 | `prove-backups` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Strumenti vietati: `mcp__*` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
@@ -163,4 +169,10 @@ Questo plugin non registra hook.
 - Una risposta pulita riguarda queste nove regole nel giorno della raccolta. Non dice che il server è sicuro.
 - Un controllo pulito dei backup dice che le registrazioni ci sono, non che sono vere.
 
-Non ci sono ancora: Windows Server e Active Directory, un file di primo avvio per un server a noleggio e un agente di ruolo.
+Altri due controlli leggono solo file. `/emberdoor-infra:prepare-first-boot` parte da un file di primo avvio per un server a noleggio e
+controlla l'ordine dei passi. `/emberdoor-infra:audit-windows-policy` confronta i criteri salvati di un server Windows con il tuo elenco, e
+trova il vecchio LAPS. Nessun server è ancora stato avviato con quel file e nessun export reale di Windows è stato letto. Un
+passo del primo avvio che avvia un servizio con `systemctl` passa anche quando nessun file definisce quel servizio: può venire solo da un
+pacchetto, e che cosa fa non è controllato.
+
+Non ci sono ancora il resto di Active Directory e un agente di ruolo.

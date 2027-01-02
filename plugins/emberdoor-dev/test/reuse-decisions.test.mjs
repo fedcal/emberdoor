@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { judgeSharing, isDomainName } from '../skills/find-existing-code/scripts/judge-sharing.mjs';
 import { interfaceProblems, readInterface } from '../skills/find-existing-code/scripts/check-interface.mjs';
@@ -139,6 +140,82 @@ describe('new code says what it did not reuse', () => {
     const r = check(root, 'Found: nothing');
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /DatePickerField: DatePicker \(src\/DatePicker\.jsx:1\)/);
+  });
+  describe('the changed files are read without the programs of the project', () => {
+    const marker = () => {
+      const dir = fs.mkdtempSync(path.join(tmp, 'marker-')); const at = path.join(dir, 'ran').replaceAll('\\', '/'); const program = path.join(dir, 'program.sh').replaceAll('\\', '/');
+      fs.writeFileSync(program, `#!/bin/sh\necho ran >> '${at}'\ncat\n`, { mode: 0o755 });
+      return { program, ran: () => { const yes = fs.existsSync(at); fs.rmSync(at, { force: true }); return yes; } };
+    };
+    const changed = (attributes) => {
+      const root = repo({ ...start, '.gitattributes': attributes }); git(root, 'checkout', '-qb', 'work');
+      write(root, { 'src/labels.js': `${start['src/labels.js']}export function vatShare(net) { return net; }\n` });
+      return root;
+    };
+    const raw = (bytes) => (root) => fs.appendFileSync(path.join(root, '.git', 'config'), Buffer.from(bytes, 'latin1'));
+    for (const [what, attributes, prepare] of [
+      ['filter.<name>.clean', '*.js filter=x\n', (root, program) => git(root, 'config', 'filter.x.clean', program)],
+      ['filter.<name>.process', '*.js filter=x\n', (root, program) => git(root, 'config', 'filter.x.process', program)],
+      ['a filter whose name is not UTF-8', Buffer.from('*.js filter=a\xffb\n', 'latin1'), (root, program) => raw(`[filter "a\xffb"]\n\tclean = ${program}\n`)(root)],
+      ['a hook that the settings name', '*.md text\n', (root, program) => raw(`[hook "x"]\n\tcommand = ${program}\n\tevent = post-index-change\n`)(root)],
+    ]) {
+      test(`${what}: nothing is started, and the answer stays`, (t) => {
+        const root = changed(attributes); const m = marker();
+       
+        prepare(root, m.program);
+        const touch = () => fs.utimesSync(path.join(root, 'src/menu.js'), new Date(1e12), new Date(1e12)); touch();
+        spawnSync('git', ['-C', root, 'diff', '--name-only', 'main', '--']);
+        if (!m.ran()) return t.skip('this git does not start it');
+        touch();
+        const answers = ['Added it', 'Looked for: vat share\nFound: nothing'].map((note) => check(root, note).code);
+        assert.equal(m.ran(), false);
+        assert.deepEqual(answers, [1, 0]);
+      });
+    }
+    test('a file that Git LFS keeps is compared by its hash, and one that changed is said and not guessed', () => {
+      const text = 'export function prettyDay(date) { return date; }\n';
+      const pointer = (body) => `version https://git-lfs.github.com/spec/v1\noid sha256:${createHash('sha256').update(body).digest('hex')}\nsize ${body.length}\n`;
+      const root = repo({ 'src/kept.js': pointer(text), 'src/secret.js': '\0GITCRYPT\0abc', 'src/other.js': 'export function openMenu() {}\n' });
+      git(root, 'checkout', '-qb', 'work'); git(root, 'config', 'filter.lfs.clean', 'git-lfs clean -- %f');
+      write(root, { 'src/kept.js': text });
+      fs.rmSync(path.join(root, 'src/secret.js'));
+      const same = check(root, 'nothing new');
+      assert.equal(same.code, 0, same.out);
+      write(root, { 'src/kept.js': `${text}export function vatShare(net) { return net; }\n`, 'src/secret.js': 'export function key() {}\n' });
+      const r = check(root, 'nothing new');
+      assert.equal(r.code, 2, r.out);
+      assert.match(r.out, /NOT SEARCHED {2}2 changed, and kept at the base in another form, as Git LFS and git-crypt do \(src\/kept\.js, src\/secret\.js\)/);
+      assert.equal(check(root, 'nothing new\nNot searched: the two files kept by a filter').code, 0);
+    });
+    test('a filter in a submodule is not started, and the answer stays', (t) => {
+      const root = repo(start); const sub = path.join(root, 'sub'); const m = marker();
+      write(root, { 'sub/b.txt': 'text\n', 'sub/.gitattributes': 'b.txt filter=y\n' });
+      git(sub, 'init', '-q'); git(sub, 'add', '-A'); git(sub, 'commit', '-qm', 'sub'); git(root, 'add', '-A'); git(root, 'commit', '-qm', 'with a submodule');
+      git(sub, 'config', 'filter.y.clean', m.program);
+      const edit = () => fs.writeFileSync(path.join(sub, 'b.txt'), 'next\n'); edit();
+      spawnSync('git', ['-C', root, 'diff', '--name-only', 'main', '--']);
+      if (!m.ran()) return t.skip('this git does not start it');
+      edit();
+      const r = check(root, 'Found: nothing\nNot searched: the submodule');
+      assert.equal(m.ran(), false);
+      assert.equal(r.code, 0, r.out);
+    });
+    test('converters, diff programs and a file monitor change nothing', () => {
+      const root = changed('*.js diff=x\n'); const m = marker();
+      for (const key of ['diff.x.textconv', 'diff.x.command', 'diff.external', 'core.fsmonitor']) git(root, 'config', key, m.program);
+      m.ran();
+      assert.equal(check(root, 'Added it').code, 1);
+      assert.equal(check(root, 'Looked for: vat share\nFound: nothing').code, 0);
+      assert.equal(m.ran(), false);
+    });
+    test('a filter of the account of the person, as Git LFS installs it, does not stop the check', () => {
+      const root = changed('*.js filter=mine\n'); const home = fs.mkdtempSync(path.join(tmp, 'home-'));
+      fs.writeFileSync(path.join(home, '.gitconfig'), '[filter "mine"]\n\tclean = cat\n\tsmudge = cat\n\trequired = true\n');
+      write(root, { 'note.md': 'Added it' });
+      const r = spawnSync(process.execPath, [path.join(SKILL, 'scripts', 'check-reuse-note.mjs'), '--note', 'note.md'], { cwd: root, encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: home } });
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stdout, /vatShare/);
+    });
   });
   test('a base that does not exist, or a folder with no git, is not a pass', () => {
     assert.equal(run('check-reuse-note.mjs', ['--note', 'note.md', '--base', 'nowhere'], added()).code, 2);

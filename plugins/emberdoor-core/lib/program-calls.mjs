@@ -9,8 +9,10 @@
  * Node standard library only.
  */
 import { step } from './judge-budget.mjs';
+import { longOptions } from './shell-options.mjs';
 
-const PROGRAM = String.raw`(?:\S*\/)?(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)`;
+const NAMES = String.raw`(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)`;
+const PROGRAM = String.raw`(?:\S*\/)?${NAMES}`;
 const IS_PROGRAM = new RegExp(`^${PROGRAM}$`);
 const HOLDS_PROGRAM = /\b(?:python|node|deno|bun|ruby|perl|php)/;
 /** Options that take a value of their own before the code, by program. In php `-r` is the code. */
@@ -23,8 +25,8 @@ const MARK = String.raw`<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))`;
 const READS_HEREDOC = new RegExp(String.raw`(?:^|[;&|(]|\s)${PROGRAM}(?:\s[^;&|]*)?(?<!<)${MARK}`);
 /** `cat <<E | python3`: the program gets it through a pipe. */
 const PIPED_HEREDOC = new RegExp(String.raw`(?<!<)${MARK}[^;&|]*\|[ \t]*${PROGRAM}(?:[ \t]+-[^;&|]*)?[ \t]*(?:$|[;&|)])`);
-/** `python3 <<< '…'` */
-const HERE_STRING = new RegExp(String.raw`(?:^|[;&|(]|\s)${PROGRAM}(?:[ \t]+-[^\s;&|<]*)*[ \t]*<<<[ \t]*(?:'([^']*)'|"((?:[^"\\]|\\[\s\S])*)")`, 'g');
+/** `python3 <<< '…'`. The folders before the name reach back to the last sign and no further: with `\S*` each of `a;a;a;` reads the rest again. */
+const HERE_STRING = new RegExp(String.raw`(?:^|[;&|(]|\s)(?:[^\s;&|(]*\/)?${NAMES}(?:[ \t]+-[^\s;&|<]*)*[ \t]*<<<[ \t]*(?:'([^']*)'|"((?:[^"\\]|\\[\s\S])*)")`, 'g');
 
 const CALL = /\b(?:system|p?open[23]?|Popen|getoutput|getstatusoutput|exec\w*|spawn\w*|run|call|check_call|check_output|create_subprocess_\w+|Command|capture\w*|passthru|shell_exec)\b(?:Sync)?\s*(?=[(\s'"\x60])/g;
 /** Ruby's and Perl's own quotes for a command: `%x(…)`, `qx{…}`. */
@@ -127,8 +129,9 @@ export function startedBy(code) {
 /** The text that a shell in the words of one command is given, when it may start such a program: `sh -c 'python3 -c …'`. */
 export function shellTextIn(words) {
   const at = words.findIndex((w) => SHELL.test(w));
-  const option = at === -1 ? -1 : words.findIndex((w, i) => i > at && /^-[A-Za-z]*c$/.test(w));
-  const text = option === -1 ? '' : words[option + 1] ?? '';
+  const args = at === -1 ? [] : longOptions(words[at].split('/').at(-1), words.slice(at + 1));
+  const option = args.findIndex((w) => /^-[A-Za-z]*c$/.test(w));
+  const text = option === -1 ? '' : args[option + 1] ?? '';
   return /\s/.test(text) && HOLDS_PROGRAM.test(text) ? [text] : [];
 }
 

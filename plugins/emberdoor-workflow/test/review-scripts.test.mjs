@@ -9,6 +9,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const SCRIPTS = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'scripts');
+const [MAJOR, MINOR] = execFileSync('git', ['version'], { encoding: 'utf8' }).match(/\d+/g).map(Number);
+/** Before 2.38 git cannot recompute a merge, and review-status says that it could not tell. */
+const NEW_GIT = MAJOR > 2 || (MAJOR === 2 && MINOR >= 38) ? {} : { skip: 'this git cannot recompute a merge: it needs 2.38' };
 const run = (script, args, cwd) => spawnSync(process.execPath, [path.join(SCRIPTS, script), ...args], { cwd, encoding: 'utf8' });
 
 describe('review-package', () => {
@@ -445,14 +448,14 @@ describe('review-status', () => {
       return git('rev-parse', 'HEAD');
     };
 
-    test('an untouched merge of the base branch passes, on HEAD or below it', () => {
+    test('an untouched merge of the base branch passes, on HEAD or below it', NEW_GIT, () => {
       branch('m1');
       const merged = merge('main');
       is(status([reviewed()], merged, c.main), 0);
       const next = commit('next.txt');
       is(status([reviewed(), round(merged, next)], next, c.main), 0);
     });
-    test('a merge edited by hand needs a review', () => {
+    test('a merge edited by hand needs a review', NEW_GIT, () => {
       branch('m2');
       git('merge', '-q', '--no-ff', '--no-commit', 'main');
       git('rm', '-q', 'one.txt');
@@ -463,7 +466,7 @@ describe('review-status', () => {
       is(status([reviewed(), round(merged, next)], next, c.main), 1, /in no reviewed range/);
       is(status([reviewed(), round(feat, next)], next, c.main), 0);
     });
-    test('a resolved conflict needs a review', () => {
+    test('a resolved conflict needs a review', NEW_GIT, () => {
       branch('m3');
       assert.throws(() => merge('conflicting'));
       commit('shared.txt', 'resolved\n');

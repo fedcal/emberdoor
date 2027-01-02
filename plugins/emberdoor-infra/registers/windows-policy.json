@@ -1,0 +1,28 @@
+{
+  "format": "register.1",
+  "id": "windows-policy",
+  "title": "Windows server policy",
+  "purpose": "Which security settings do we ask of our Windows servers, with which value, and why?",
+  "boundary": "A clean check says each setting we ask for has a value, a reason and a person. It does not say the list is enough, or that it follows a published baseline.",
+  "requirements": ["REQ-CONS-ORG-021"],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "export": { "type": "choice", "about": "Where the setting is found: security is the .inf of secedit /export, audit the .csv of auditpol /backup.", "required": true, "values": ["security", "audit"] },
+    "section": { "type": "text", "about": "For security: the section of the file, for example System Access, Registry Values or Privilege Rights." },
+    "setting": { "type": "text", "about": "The name as the export writes it. For audit: the GUID of the subcategory in braces, because its name changes with the language of the server.", "required": true },
+    "compare": { "type": "choice", "about": "How to compare: equals, at-least and at-most for numbers, same-set for a list of accounts in any order.", "required": true, "values": ["equals", "at-least", "at-most", "same-set"] },
+    "value": { "type": "text", "about": "The value we ask for, as the export writes it: 14, or 4,1 for a registry value, or *S-1-5-32-544. For audit: 0 none, 1 success, 2 failure, 3 both. Write none for a list that must be empty.", "required": true },
+    "never": { "type": "list", "of": { "type": "text" }, "about": "Values refused even when the comparison holds. A lockout after 0 attempts means never, and 0 is at most 10." },
+    "why": { "type": "text", "about": "What goes wrong without it, in one sentence.", "required": true },
+    "decidedBy": { "type": "person", "about": "Who asks for it.", "required": true }
+  },
+  "rules": [
+    { "id": "section-missing", "kind": "need", "when": { "export": "security" }, "fields": ["section"], "why": "The same name can stand in two sections." },
+    { "id": "setting-twice", "kind": "unique", "fields": ["export", "section", "setting"], "why": "Two rows about one setting can contradict each other." }
+  ],
+  "example": [
+    { "id": "password-length", "export": "security", "section": "System Access", "setting": "MinimumPasswordLength", "compare": "at-least", "value": "14", "why": "A short password is guessed offline once a hash leaks.", "decidedBy": "Ada Example" },
+    { "id": "lockout", "export": "security", "section": "System Access", "setting": "LockoutBadCount", "compare": "at-most", "value": "10", "never": ["0"], "why": "Without a limit a password can be tried for ever.", "decidedBy": "Ada Example" },
+    { "id": "audit-integrity", "export": "audit", "setting": "{0CCE9212-69AE-11D9-BED3-505054503030}", "compare": "equals", "value": "3", "why": "A change to the integrity of the system must leave a trace.", "decidedBy": "Ada Example" }
+  ]
+}

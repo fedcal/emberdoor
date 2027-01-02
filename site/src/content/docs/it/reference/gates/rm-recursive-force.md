@@ -3,7 +3,7 @@ title: rm-recursive-force
 description: "Blocca rm con un'opzione ricorsiva e una di forza insieme."
 sidebar:
   order: 3
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Blocca `rm` con un'opzione ricorsiva e una di forza insieme.

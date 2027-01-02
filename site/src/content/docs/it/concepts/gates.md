@@ -114,7 +114,7 @@ override `protected-path` con scadenza le silenzia.
 
 ## Fail closed, e quando un gate tace
 
-Un gate non dà parere finché il progetto non ha eseguito `emberdoor init`, e con `enforcement: "off"` (`strike-check` segue invece le proprie due impostazioni). Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.emberdoor/` piantate non possono indebolire un gate: ogni `.emberdoor/` che governa vota e vince l'impostazione più severa.
+Un gate non dà parere finché il progetto non ha eseguito `emberdoor init`, e con `enforcement: "off"` (`strike-check` segue invece le proprie due impostazioni). Due gate seguono un interruttore proprio: [`guard-test-authorization`](/it/reference/gates/guard-test-authorization/) è acceso in ogni cartella, anche prima di `emberdoor init`, e [`production-change`](/it/reference/gates/production-change/) è spento finché non elenchi i tuoi comandi. Superati questi interruttori, un payload che il gate non sa leggere è un deny, non un via libera, e un gate che lancia un'eccezione è un deny: [unreadable-input](/it/reference/gates/unreadable-input/). Cartelle `.git` annidate e `.emberdoor/` piantate non possono indebolire un gate: ogni `.emberdoor/` che governa vota e vince l'impostazione più severa.
 
 Con `runtime.unsupported: "block"` nella configurazione (default `"warn"`), una versione di Claude Code troppo vecchia per eseguire una protezione attivata dal progetto trasforma in deny ogni chiamata controllata.
 
@@ -131,6 +131,8 @@ Con `runtime.unsupported: "block"` nella configurazione (default `"warn"`), una 
 | `verify-before-claiming` | block per un breve elenco di frasi, altrimenti una ricevuta | lo stesso (serve `verifyOnStop`) | non eseguito |
 | Firewall dei subagenti | block | block | non eseguito |
 | `strike-check` | secondo `lateralStrike` | secondo `lateralStrike` | secondo `lateralStrike` (`enforcement` non viene letto) |
+| `guard-test-authorization` | deny | deny | deny (`enforcement` non viene letto) |
+| `production-change`, quando lo accendi | ask | ask | ask (`enforcement` non viene letto) |
 
 `strike-check` richiede anche `lateral.enabled: true`; con i valori distribuiti non fa nulla.
 

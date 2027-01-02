@@ -73,7 +73,7 @@ cosa ha cambiato ciascuna release.
 Aggiungi `#<ref>` alla sorgente del marketplace per fissarlo a un branch o a un tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.4.1
+claude plugin marketplace add fedcal/emberdoor#v0.4.2
 ```
 
 Leggi allora il catalogo com'era a quel tag e installi le versioni che elenca. È ciò che fa il
@@ -175,10 +175,13 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recor
   remove .claude/skills/token-budget/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook
+  edit settings.json: remove SessionStart hook
   edit settings.json: remove UserPromptSubmit hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook

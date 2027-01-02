@@ -185,6 +185,13 @@ function checkAgentRef(file, data, agentNames) {
   if (!agentNames.has(ref)) err(file, `agent: "${ref}" does not match any agent shipped by this marketplace`);
 }
 
+/** The plugin puts `bin/emberdoor.mjs` on PATH and no shim: a command written `emberdoor <verb>` names nothing. */
+const BARE_COMMAND = /(`|^[ \t]*(?:\$ )?)emberdoor [a-z]/m;
+
+function checkCommandName(file, source) {
+  if (BARE_COMMAND.test(source)) err(file, 'runs "emberdoor <command>", which no plugin provides; the command is "emberdoor.mjs <command>"');
+}
+
 function checkMcpPrefix(file, source) {
   if (BARE_MCP.test(source)) {
     err(file, 'names the MCP tool prefix "mcp__emberdoor__", which does not exist; a plugin server is addressed as "mcp__plugin_emberdoor-core_emberdoor__<tool>"');
@@ -386,6 +393,7 @@ function validateAgents(dir) {
     checkLanguage(full, source);
     checkMcpReachable(full, data, body);
     checkMcpPrefix(full, source);
+    checkCommandName(full, source);
   }
 }
 
@@ -422,6 +430,7 @@ function validateSkills(dir) {
     checkLanguage(full, source);
     checkMcpReachable(full, data, body);
     checkMcpPrefix(full, source);
+    checkCommandName(full, source);
     for (const { line, token } of findArgumentPlaceholders(source)) {
       err(full, `line ${line}: ${token} is replaced by a skill argument; write \\${token}, or $(${token.slice(1)}) in awk, or $ARGUMENTS[${token.slice(1)}] if an argument is meant`);
     }

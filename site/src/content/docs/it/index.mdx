@@ -45,7 +45,7 @@ certificato: usa un container o una macchina virtuale. Chi vuole più di un main
 
 **Ti servono:** Claude Code (ultima verifica sulla 2.1.358) e Node.js 22 o successivo. I test girano su Linux, macOS e Windows.
 
-**Costi e dati:** gratuito, Apache-2.0. Paghi il tuo consumo di Claude, e i plugin abilitati lo aumentano. Emberdoor non ha telemetria; ciò che registra resta sul tuo computer. Si collega solo quando una persona lo chiede: `jira-read.mjs` legge Jira, `emberdoor delivery check --online` legge GitHub, e due controlli aprono o chiamano un indirizzo che dai tu ([limite 10](/it/start/limits/)).
+**Costi e dati:** gratuito, Apache-2.0. Paghi il tuo consumo di Claude, e i plugin abilitati lo aumentano. Emberdoor non ha telemetria; ciò che registra resta sul tuo computer. Si collega solo quando una persona lo chiede: `jira-read.mjs` legge Jira, `emberdoor delivery check --online` legge GitHub, due controlli aprono o chiamano un indirizzo che dai tu, e `live-verify.mjs`, quando lo accendi, interroga gli host che dichiari ([limite 10](/it/start/limits/)).
 
 ## Installa
 
@@ -77,10 +77,12 @@ Questi gate sono attivi di default e rifiutano: [verify-before-claiming](/it/ref
 le regole sui comandi distruttivi come [git-push-force](/it/reference/gates/git-push-force/),
 [secrets](/it/reference/gates/secrets/) e [subagent-firewall](/it/reference/gates/subagent-firewall/).
 Partono dopo `emberdoor init`: prima, in un progetto, non decidono nulla. Altri chiedono
-soltanto conferma, e uno è spento di default: [tutti i gate](/it/reference/gates/) dice che cosa fa ciascuno. Emberdoor
+soltanto conferma, e due sono spenti di default: [tutti i gate](/it/reference/gates/) dice che cosa fa ciascuno. Emberdoor
 non trasforma il testo del tuo `CLAUDE.md` in regole. Un gate legge un comando o un file come testo: non vede ciò che
 scrive un processo figlio. È una cintura di sicurezza, non una sandbox: [i limiti](/it/start/limits/). Quante
 violazioni fermino in una sessione vera non è ancora stato misurato.
+
+Le alternative più vicine per far rispettare le regole: [abide](https://github.com/coldteadotai/abide) va meglio per le regole che richiedono un giudizio e funziona anche con Codex, OpenCode e Pi; [hookify](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/hookify), di Anthropic, va meglio se vuoi scrivere le tue regole in file Markdown.
 
 ## Arrivi da Foundry?
 

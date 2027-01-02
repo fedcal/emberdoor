@@ -3,7 +3,7 @@ title: git-reset-hard-remote
 description: "Blocks git reset --hard to a ref that discards commits."
 sidebar:
   order: 5
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Blocks `git reset --hard` to a ref that discards commits.

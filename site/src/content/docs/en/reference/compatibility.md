@@ -53,7 +53,7 @@ say so:
   the reason, when a protection that is on is inactive or the version cannot be read. A
   `SessionStart` hook cannot stop a session, so the block acts on the first gated call, not on
   the start itself. `enforcement: "warn"` does not turn the denial into a prompt;
-  `enforcement: "off"` switches it off with every other gate. A person can accept the gap for a
+  `enforcement: "off"` switches it off with the other gates that follow `enforcement`. A person can accept the gap for a
   while with a dated override for `runtime-unsupported` in `.emberdoor/overrides.json`. See
   [Configuration](/en/reference/configuration/).
 
@@ -129,7 +129,7 @@ missing any of them will not run it correctly.
 | `dependencies` in `plugin.json` | every vertical | Each vertical declares `emberdoor-core`, so installing one pulls the kernel |
 | `bin/` added to PATH | `emberdoor-core` | Puts `bin/emberdoor.mjs` within reach. Claude Code adds the directory, not a shim, so the name on PATH is `emberdoor.mjs` — see [CLI](/en/reference/cli/) |
 | `mcpServers` merged from `.mcp.json` | `emberdoor-core` | Registers the `emberdoor` MCP server |
-| `hooks` merged from `hooks/hooks.json` | `emberdoor-core` | Registers the sixteen hook scripts |
+| `hooks` merged from `hooks/hooks.json` | `emberdoor-core` | Registers the eighteen hook scripts |
 | `workflows/` | `emberdoor-core` | Three dynamic workflows |
 | `outputStyles` from `output-styles/` | `emberdoor-core` | Three output styles |
 | `metadata` free-form object | every plugin | Carries `emberdoor.vertical` and `emberdoor.contracts` |

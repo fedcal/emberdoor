@@ -57,7 +57,7 @@ Two lines explain an exit 2, and either may stand next to good candidates:
 - `NOT READ`: lines where the words of the request stand in code whose form the search does not recognise.
   It is not a parser. Open those lines before you say that nothing exists.
 
-When the project has an inventory (`.emberdoor/inventory/inventory.json`, made by `emberdoor inventory build`), its list of
+When the project has an inventory (`.emberdoor/inventory/inventory.json`, made by `emberdoor.mjs inventory build`), its list of
 files is used and the tree is not walked again. `OUT OF DATE` names the files that changed since: a changed one is read as
 it is now, a new one is not searched and the exit code is 2.
 
@@ -162,7 +162,8 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-reuse-note.mjs" --note handover.md --bas
 
 It searches for each new component, function and token of the change. Exit 1 names a candidate that the note leaves out,
 with the refactor to do, or an answer with no reason, or a refactor put off with no follow-up. It stops nothing by itself:
-a project that wants it to stop a merge puts it in its own CI.
+a project that wants it to stop a merge puts it in its own CI. Exit 2 is no answer: the base is not there, or some code was not read
+(a changed file that Git LFS or git-crypt kept at the base counts) and the note has no `not searched:` line.
 
 ## Exit criteria
 

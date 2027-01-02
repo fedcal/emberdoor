@@ -173,6 +173,12 @@ function buildCases(root) {
       input: { tool_name: 'mcp__acme__send_invoice', tool_input: { to: 'someone' } },
     },
     {
+      file: 'guard-test-authorization.mjs',
+      label: 'asks before a listed production command',
+      eventName: 'PreToolUse',
+      input: { tool_name: 'Bash', tool_input: { command: 'npm run deploy:prod' } },
+    },
+    {
       file: 'stop-verify.mjs',
       label: 'blocks a completion claim with no verification in the transcript',
       eventName: 'Stop',
@@ -237,6 +243,13 @@ describe('protocol conformance for every decision-emitting hook', () => {
     const c = cases().find((x) => x.label === 'asks before an outward connector call');
     const out = runHook(c.file, c.input, root);
     assertProtocolConformance(c.eventName, out);
+  });
+
+  test('guard-test-authorization.mjs — asks before a listed production command (PreToolUse/ask, opted in)', () => {
+    const own = initRoot();
+    fs.writeFileSync(path.join(own, '.emberdoor', 'config.json'), JSON.stringify({ service: { changeGate: { enabled: true, commands: [{ command: 'npm run deploy:prod', target: 'shop' }] } } }));
+    const c = cases().find((x) => x.label === 'asks before a listed production command');
+    assertProtocolConformance(c.eventName, runHook(c.file, c.input, own));
   });
 
   test('stop-verify.mjs — blocks an unverified completion claim (Stop/block)', () => {
@@ -944,7 +957,7 @@ describe('subagent-firewall: opt-in, the budget arithmetic, and what may switch 
  * unreadable payload read as nothing to block. A gate now denies it — exit 2, reason on stderr
  * (test/gate-fail-closed.test.mjs covers every arm). Every other hook stays fail-safe.
  */
-const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs']);
+const GATE_FILES = new Set(['guard-bash.mjs', 'guard-write.mjs', 'connector-gate.mjs', 'guard-test-authorization.mjs']);
 
 describe('robustness: malformed JSON and missing fields never crash a hook; non-gates never write to stderr', () => {
   for (const file of ALL_HOOK_FILES) {

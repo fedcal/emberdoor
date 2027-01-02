@@ -44,7 +44,7 @@ const LOOSE = {
   scale: 'solo', runtime: { unsupported: 'warn' }, hookTiming: true, diagnose: { maxFieldChars: 2000, export: true },
   connectors: { gate: false, toolClasses: { read: ['^mcp__chat__send'], local: ['^mcp__mail__'] } },
   verify: { gate: 'phrase', refuse: 'phrases', unrecognised: 'silent', subagents: false, profiles: { test: ['true'] }, claims: { done: ['test', 'lint'] }, stacks: [{ id: 'mine', markers: ['x'], recognise: { test: ['true'] } }] },
-  tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] },
+  tdd: { level: 'off', failFirst: false }, stacks: { packs: ['one', 'two'] }, testAuthorizationGate: { disabled: true, reason: 'exercise lab', since: '2026-12-31' },
 };
 const STRICT = {
   enforcement: 'gate', secretScan: true, readBeforeWrite: true, defaultBranchCommit: 'deny', verifyOnStop: true, protectedPaths: ['only/here/**'],
@@ -125,6 +125,7 @@ const AT_LEAST = {
   runtime: notLowerIn('unsupported', 'warn', 'block'),
   // A pack runs the project's own tools: only one that each folder names.
   stacks: (pair, one) => subset(pair?.packs, one?.packs),
+  testAuthorizationGate: (pair, one) => pair?.disabled !== true || one?.disabled === true,
   // Recording and printing: the pair never records or prints more than one folder allows.
   hookTiming: (pair, one) => one !== false || pair === false,
   diagnose: (pair, one) => (pair?.export !== true || one?.export === true)

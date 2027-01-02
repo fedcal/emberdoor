@@ -1,0 +1,229 @@
+{
+  "_comment": "Prompts of a recall evaluation, written on 2027-01-02 before the scoring was changed. `unrelated` prompts should add nothing; each `relevant` case names the recorded fact(s) of THIS repository that answer it.",
+  "version": 1,
+  "frozen": "2027-01-02",
+  "unrelated": [
+    "Quali sono gli orari migliori per annaffiare l'orto in estate?",
+    "Mi aiuti a scrivere il menu per una cena di otto persone, senza glutine?",
+    "ok, procedi pure con la seconda opzione",
+    "continua da dove ti eri fermato, grazie",
+    "How do I center a div both vertically and horizontally?",
+    "What is a good name for a bakery that also sells books?",
+    "Correggi gli errori di grammatica in questo testo e dimmi cosa hai cambiato.",
+    "La funzione restituisce undefined invece del totale del carrello, perché?",
+    "Write a SQL query that returns the three customers with the highest spend last month.",
+    "Perché il mio container si riavvia ogni due minuti?",
+    "Explain how a heat pump works to someone who has never studied physics.",
+    "Fammi un riassunto di questa email in tre punti.",
+    "Can you make this paragraph shorter and less formal?",
+    "I get a CORS error when my front end calls the API from localhost. What should I change?",
+    "Dammi tre idee per il weekend a Torino se piove.",
+    "Sort these names alphabetically and remove the duplicates.",
+    "Add pagination to the products endpoint, twenty items per page.",
+    "Che differenza c'è tra un mutuo a tasso fisso e uno a tasso variabile?",
+    "Please write a README section that explains how to install the recipe app.",
+    "The tests of my shopping cart fail on the second run but pass on the first. Any idea?",
+    "<task-notification>\n<task-id>b81fk2</task-id>\n<status>completed</status>\n<summary>Background command \"npm run build\" completed (exit code 0)</summary>\n</task-notification>",
+    "<task-notification>\n<task-id>q7m3zz</task-id>\n<status>failed</status>\n<summary>Background command \"python train.py\" failed with exit code 1</summary>\n<output-file>/tmp/run/train.log</output-file>\n</task-notification>",
+    "[SYSTEM NOTIFICATION - NOT USER INPUT] This is an automated background-task event. The timer you set for the oven reminder has expired. No action was requested by the user.",
+    "Agent report: I have reviewed the checkout page of the bike shop. Three problems: the postcode field accepts letters, the total is not updated when a voucher is removed, and the button stays disabled after a failed payment. I did not change any file. All 42 tests pass on my machine.",
+    "Report: the migration of the photo gallery is done. I moved 1,240 images to the new folder, rewrote the thumbnails script and ran it once. Two files could not be read and are listed below. Nothing was pushed. Next step, if you agree: delete the old folder after you have checked the new one.",
+    "Ho finito l'analisi dei dati di vendita della libreria. I mesi migliori sono dicembre e settembre; il reparto bambini cresce, la saggistica cala. Non ho potuto verificare i resi perché il file di marzo manca. Vuoi che prepari un grafico per la riunione di lunedì?",
+    "Here is the stack trace: TypeError: Cannot read properties of null (reading 'map') at ProductList (ProductList.jsx:18:22). It happens only when the search has no results.",
+    "Set the timeout of the HTTP client to ten seconds and retry twice.",
+    "How should I structure the folders of a small Django project?",
+    "Traduci in inglese: la consegna è prevista entro la fine della settimana.",
+    "What does HTTP status 429 mean and what should the client do?",
+    "Mostrami come leggere un file CSV in Go.",
+    "Which is better for a personal blog, a static site or a CMS?",
+    "My git branch is behind main by twelve commits. How do I bring it up to date?",
+    "yes",
+    "Great, thank you. Now do the same for the other two files.",
+    "Calcola l'IVA al ventidue per cento su queste tre fatture e fammi il totale.",
+    "Draw an ASCII diagram of a client, a load balancer and three servers.",
+    "The weather app shows yesterday's forecast after midnight, probably a time zone bug. Can you look at the date handling and propose a fix without changing the public interface?",
+    "Prepara una scaletta per una lezione di un'ora sulla fotosintesi per ragazzi di seconda media."
+  ],
+  "relevant": [
+    {
+      "facts": [
+        "fact-0002"
+      ],
+      "prompt": "Posso installare una libreria npm nel kernel?"
+    },
+    {
+      "facts": [
+        "fact-0002"
+      ],
+      "prompt": "Add a third-party YAML library to a hook under plugins/."
+    },
+    {
+      "facts": [
+        "fact-0003"
+      ],
+      "prompt": "I want to edit finding.v1.schema.json to add a field."
+    },
+    {
+      "facts": [
+        "fact-0005"
+      ],
+      "prompt": "Can I trust the hook docs bundled in the plugin cache?"
+    },
+    {
+      "facts": [
+        "fact-0006"
+      ],
+      "prompt": "There is no evidence for this compliance control, mark it compliant?"
+    },
+    {
+      "facts": [
+        "fact-0007"
+      ],
+      "prompt": "Aggiorna l'action di checkout nel workflow CI a un nuovo tag."
+    },
+    {
+      "facts": [
+        "fact-0010"
+      ],
+      "prompt": "Which glob runs the unit tests of all plugins?"
+    },
+    {
+      "facts": [
+        "fact-0012"
+      ],
+      "prompt": "Il controllo esce con 0 anche se il file di input manca: va bene?"
+    },
+    {
+      "facts": [
+        "fact-0013"
+      ],
+      "prompt": "Who writes the rows of actions.jsonl?"
+    },
+    {
+      "facts": [
+        "fact-0015"
+      ],
+      "prompt": "My vertical plugin ships its own schema and blackboard_write does not see it."
+    },
+    {
+      "facts": [
+        "fact-0018"
+      ],
+      "prompt": "Aggiungiamo un nuovo plugin al marketplace."
+    },
+    {
+      "facts": [
+        "fact-0020"
+      ],
+      "prompt": "Will a PreToolUse matcher written as a regex fire?"
+    },
+    {
+      "facts": [
+        "fact-0021"
+      ],
+      "prompt": "In headless mode the permission ask is denied, why?"
+    },
+    {
+      "facts": [
+        "fact-0025"
+      ],
+      "prompt": "Let emberdoor init write the allow rules into settings for me."
+    },
+    {
+      "facts": [
+        "fact-0027"
+      ],
+      "prompt": "The model used sed -i in bypass mode and guard-write never ran."
+    },
+    {
+      "facts": [
+        "fact-0029"
+      ],
+      "prompt": "Prima del tag di release il CHANGELOG ha voci doppie."
+    },
+    {
+      "facts": [
+        "fact-0030"
+      ],
+      "prompt": "This subprocess test is flaky on the Windows runner."
+    },
+    {
+      "facts": [
+        "fact-0037"
+      ],
+      "prompt": "I will open a new GitHub issue for a roadmap milestone by hand."
+    },
+    {
+      "facts": [
+        "fact-0039"
+      ],
+      "prompt": "Store the production API token in the Emberdoor config file."
+    },
+    {
+      "facts": [
+        "fact-0043"
+      ],
+      "prompt": "La CI è verde, faccio il merge su main senza review?"
+    },
+    {
+      "facts": [
+        "fact-0044"
+      ],
+      "prompt": "A SubagentStop deny made the handback report disappear."
+    },
+    {
+      "facts": [
+        "fact-0045"
+      ],
+      "prompt": "Change the effort of the architect agent from opus high to xhigh."
+    },
+    {
+      "facts": [
+        "fact-0047"
+      ],
+      "prompt": "Aggiungiamo il login con claude.ai nell'app desktop."
+    },
+    {
+      "facts": [
+        "fact-0049"
+      ],
+      "prompt": "My long shell command has been waiting in the background for thirty minutes."
+    },
+    {
+      "facts": [
+        "fact-0240"
+      ],
+      "prompt": "Can the HubSpot connector write deals into the CRM?"
+    },
+    {
+      "facts": [
+        "fact-0243"
+      ],
+      "prompt": "What does model inherit resolve to inside a workflow?"
+    },
+    {
+      "facts": [
+        "fact-0251"
+      ],
+      "prompt": "Can a SubagentStart hook inject context before the first prompt?"
+    },
+    {
+      "facts": [
+        "fact-0252"
+      ],
+      "prompt": "Can I use if/then in a contract schema, does the validator support conditionals?"
+    },
+    {
+      "facts": [
+        "fact-0254"
+      ],
+      "prompt": "The second blackboard_write from the same agent overwrote my first artifact."
+    },
+    {
+      "facts": [
+        "fact-0031"
+      ],
+      "prompt": "Perché il nome foundry si trova male nelle ricerche?"
+    }
+  ]
+}

@@ -32,6 +32,8 @@ function parseNet(text, ip) {
   const { version, prefix, hostBitsSet } = got.value;
   if (hostBitsSet) return unclear('the address does not begin the block: write one address, or the first address of the block');
   if (prefix === 0) return unclear('it means every address there is');
+  // Two halves are the whole again. No owner of a system signs for more than this, and wider blocks can be written as several.
+  if (prefix < (version === 6 ? 16 : 8)) return unclear(`it is wider than ${version === 6 ? '/16' : '/8'}: write the blocks the owner of the systems really has`);
   if (version === 6 && EMBEDDED.some((m) => truth(ip.cidrOverlaps(m, text)))) return unclear('write the IPv4 address itself');
   return { kind: 'net', net: text, version, one: prefix === (version === 6 ? 128 : 32) };
 }
@@ -66,7 +68,7 @@ function parseUrl(text, ip) {
   if (at.unclear) return at;
   // A second look, for a way of writing a host that the two readers above do not know: no case is known today.
   if (at.version !== 6 && url.hostname.replace(/\.$/, '') !== bare.toLowerCase().replace(/\.$/, '')) return unclear('its host is read differently from how it is written');
-  const problem = pathProblem(text.slice(written[0].length).replace(/[?#].*$/, ''));
+  const problem = pathProblem(text.slice(written[0].length).replace(/[?#].*$/s, ''));
   if (problem) return unclear(problem);
   return { kind: 'url', at, origin: `${url.protocol}//${url.host.replace(/\.(?=:|$)/, '')}`, path: url.pathname, extra: /[?#]/.test(text) };
 }
@@ -101,7 +103,7 @@ export function parseExclusion(raw, ip) {
 
 /** One line of the owner's reply: "shop.example.com = 192.0.2.3, 2001:db8::3", or "2001:db8::/64 = none". */
 function parseReply(raw, ip) {
-  const said = /^(\S+)\s*=\s*(\S.*)$/.exec(String(raw).trim());
+  const said = /^(?!.*[\n\r\u2028\u2029])(\S+)\s*=\s*(\S.*)$/.exec(String(raw).trim());
   if (!said) return unclear('write a name or an address, =, and every other address it has');
   const of = parseTarget(said[1], ip);
   if (of.unclear || of.kind === 'url') return unclear(of.unclear ?? 'write the host name, not a web address');
@@ -112,7 +114,7 @@ function parseReply(raw, ip) {
 
 const under = (path, prefix) => path === prefix || path.startsWith(prefix.endsWith('/') ? prefix : `${prefix}/`);
 /** Exclusions ignore letter case, a closing slash and a closing dot: missing one is worse than refusing one too many. */
-const loose = (path) => decodeURIComponent(path).normalize('NFC').toLowerCase().replace(/\.+(?=\/|$)/g, '').replace(/\/+$/, '');
+const loose = (path) => decodeURIComponent(path).normalize('NFC').toLowerCase().replace(/(?<!\.)\.+(?=\/|$)/g, '').replace(/(?<!\/)\/+$/, '');
 const meet = (a, b) => under(loose(a), loose(b)) || under(loose(b), loose(a));
 const placeOf = (x) => (x.kind === 'url' ? x.at : x);
 

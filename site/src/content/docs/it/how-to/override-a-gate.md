@@ -27,7 +27,9 @@ passa come richiesta una Edit su questi file.
 | Consentire ritorni più grandi dai subagenti | alza `handoffSummaryTokenBudget` (default `300`) |
 | Spegnere il gate dei connettori | `connectors.gate: false` |
 | Trasformare i rifiuti Bash in richieste | `enforcement: "warn"` |
-| Spegnere i gate | `enforcement: "off"` |
+| Spegnere il gate sui test di sicurezza attivi | `testAuthorizationGate` con `disabled: true` e un `reason` (non esiste override) |
+| Spegnere la domanda prima di una modifica in produzione | `service.changeGate.enabled: false` (non esiste override) |
+| Spegnere gli altri gate | `enforcement: "off"` |
 
 ## Aggiungi un override a scadenza
 

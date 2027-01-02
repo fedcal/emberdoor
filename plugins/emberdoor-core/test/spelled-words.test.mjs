@@ -63,7 +63,7 @@ test('ordinary commands with such quotes keep their answer', async () => {
 describe('spelledOut', () => {
   const read = (command) => spelledOut(command, { harmless: onlyPrints })[0] ?? command;
   test('joins the pieces of a word, and quotes one that needs it', () => {
-    for (const [typed, spelled] of [['a"b"\'c\'$\'\\x64\' e', 'abcd e'], ["a $'b c'", "a 'b c'"], ['a "it\'s"', 'a "it\'s"'], ["a it\\'s", "a 'it'\\''s'"], ['a \\\nb', 'a b'], ['a "$X/b" "$(c "d")"', 'a "$X/b" "$(c "d")"'], ['${A:-${B:-c}}d', 'cd'], ['${${A}:-c} d', 'c d'], ["'${A:-c}' d", "'${A:-c}' d"], ['${A%.js} ${#A} ${${A}}', '${A%.js} ${#A} ${${A}}'], ["$'ab\\0c' d", 'ab d'],
+    for (const [typed, spelled] of [['a"b"\'c\'$\'\\x64\' e', 'abcd e'], ["a $'b c'", "a 'b c'"], ["'a' C:\\b\\c.txt --out=C:\\d -oC:\\e r\\m", 'a C:\\b\\c.txt --out=C:\\d -oC:\\e rm'], ['a "it\'s"', 'a "it\'s"'], ["a it\\'s", `a 'it'"'"'s'`], ['a \\\nb', 'a b'], ['a "$X/b" "$(c "d")"', 'a "$X/b" "$(c "d")"'], ['${A:-${B:-c}}d', 'cd'], ['${${A}:-c} d', 'c d'], ["'${A:-c}' d", "'${A:-c}' d"], ['${A%.js} ${#A} ${${A}}', '${A%.js} ${#A} ${${A}}'], ["$'ab\\0c' d", 'ab d'],
       ['"$(a "b)" $(c \')\') # )\n)" \'d\'', '"$(a "b)" $(c \')\') # )\n)" d'], ['"$(a "$(b ")")")" \'d\'', '"$(a "$(b ")")")" d'], ["\"$(a $'\\')')\" 'd'", "\"$(a $'\\')')\" d"]]) {
       assert.equal(read(typed), spelled, typed);
     }

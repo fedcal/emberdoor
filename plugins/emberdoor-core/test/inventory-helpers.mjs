@@ -16,14 +16,17 @@ export const ENV = {
 export const git = (root, ...args) => execFileSync('git', ['-C', root, ...args], { env: ENV, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 
 /** A project of these files, committed unless `commit` is false; with `add: false` git tracks none of them. */
-export function project(files, { repository = true, add = true, commit = add } = {}) {
-  const root = materialise(tmpDir('inventory-'), { '.emberdoor/config.json': {}, ...files });
+export function project(files, { repository = true, add = true, commit = add, base } = {}) {
+  const root = materialise(tmpDir('inventory-', base), { '.emberdoor/config.json': {}, ...files });
   if (repository) { git(root, 'init', '-q'); if (add) git(root, 'add', '-A'); if (commit) git(root, 'commit', '-qm', 'one'); }
   return root;
 }
 
-export function run(root, ...args) {
-  const r = spawnSync(process.execPath, [CLI, 'inventory', ...args], { cwd: root, env: { ...ENV, EMBERDOOR_PROJECT_DIR: root }, encoding: 'utf8', timeout: 60_000, maxBuffer: 1 << 28 });
+/** Runs `emberdoor inventory` with these arguments. A last one that is an object holds more environment variables. */
+export function run(root, ...given) {
+  const more = typeof given.at(-1) === 'object' ? given.at(-1) : {};
+  const args = given.filter((a) => a !== more);
+  const r = spawnSync(process.execPath, [CLI, 'inventory', ...args], { cwd: root, env: { ...ENV, ...more, EMBERDOOR_PROJECT_DIR: root }, encoding: 'utf8', timeout: 60_000, maxBuffer: 1 << 28 });
   return { code: r.status, out: r.stdout, err: r.stderr, all: r.stdout + r.stderr };
 }
 

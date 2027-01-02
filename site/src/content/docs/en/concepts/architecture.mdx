@@ -20,7 +20,7 @@ kernel's gates.
 
 | Layer | Plugin | Owns |
 |---|---|---|
-| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-eight contract schemas, the MCP server, the CLI, all sixteen hooks, three workflows, three output styles |
+| Kernel | `emberdoor-core` | `.emberdoor/` state, the twenty-nine contract schemas, the MCP server, the CLI, all eighteen hooks, three workflows, three output styles |
 | Vertical | the other 30 | Agents, skills, registers and scripts of one domain. No contract schemas and no kernel state; only `emberdoor-growth`, `emberdoor-business` and `emberdoor-office` add hooks of their own: an advisory claim-substantiation gate, an action ledger and a recorder of who is working. |
 
 `emberdoor-core` ships `defaultEnabled: true`. Every vertical ships `defaultEnabled: false` and:
@@ -65,10 +65,10 @@ working against the old kernel.
 | `emberdoor-growth` | 6 | 7 | Positioning and messaging, launch and audience, fundraising narrative and funder targeting, personal reputation, finding collaborators — plus its own advisory claim-substantiation gate |
 | `emberdoor-oss` | 4 | 5 | Governance, RFC process, issue triage, semantic versioning, security advisories, release communication |
 | `emberdoor-delivery` | 0 | 1 | Incubating: a check of the delivery that the user's own platforms run |
-| `emberdoor-security` | 1 | 4 | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. |
-| `emberdoor-infra` | 0 | 2 | Servers: backups proven by a tried restore, and what is missing on a Linux host. |
+| `emberdoor-security` | 1 | 10 | Defensive security operations: the alert queue, vulnerability triage, the record of an incident and a check of the written permission for an active test. |
+| `emberdoor-infra` | 0 | 4 | Servers: backups proven by a tried restore, and what is missing on a Linux host. |
 | `emberdoor-standards` | 0 | 1 | Which files still cite a withdrawn edition of a standard, with a dated list to check them against. |
-| `emberdoor-service` | 1 | 1 | Service management: service definitions and the readiness review. |
+| `emberdoor-service` | 1 | 2 | Service management: service definitions and the readiness review. |
 | `emberdoor-platforms` | 2 | 1 | Vendor platforms: platform profile and customisation register. |
 | `emberdoor-people` | 1 | 4 | Skills and hours: what a plan needs, who can show it, what is missing. It never rates a person. |
 | `emberdoor-tax` | 1 | 1 | Tax: the facts, dated texts, dates and questions to take to the adviser. It gives no tax advice. |
@@ -104,7 +104,7 @@ four exist for work.
     - server.mjs stdio JSON-RPC server exposing nine tools and three resource kinds
   - .mcp.json Registers the server under the name `emberdoor`
   - hooks/
-    - hooks.json Sixteen hook scripts across twelve events
+    - hooks.json Eighteen hook scripts across thirteen events
     - session-start.mjs
     - prompt-context.mjs
     - guard-bash.mjs
@@ -120,7 +120,10 @@ four exist for work.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Twenty-eight JSON Schema 2020-12 contracts, versioned by filename
+    - permission-outcome.mjs
+    - guard-test-authorization.mjs
+    - announce-test-authorization.mjs
+  - schemas/ Twenty-nine JSON Schema 2020-12 contracts, versioned by filename
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -137,7 +140,7 @@ answer you get from `emberdoor memory search` on the command line and the answer
 
 The kernel has **zero runtime dependencies**. Everything is Node standard library — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. There is no `npm install` step at any point in using
-Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-eight
+Emberdoor, including the JSON Schema validator, which implements only the keyword subset the twenty-nine
 contracts use.
 
 ## The repository

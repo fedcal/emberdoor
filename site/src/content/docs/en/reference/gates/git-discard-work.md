@@ -3,7 +3,7 @@ title: git-discard-work
 description: "Asks you before a git command that can throw away work, or take it out of a folder others use."
 sidebar:
   order: 17
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Asks you before a git command that can throw away work, or take it out of a folder others use.

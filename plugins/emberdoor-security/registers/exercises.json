@@ -1,0 +1,59 @@
+{
+  "format": "register.1",
+  "id": "exercises",
+  "title": "Tabletop exercises",
+  "purpose": "When did we last rehearse an incident, with which scenario and which runbook?",
+  "boundary": "A clean check says an exercise was held and its actions are not late. It does not say the team would manage a real incident.",
+  "requirements": [
+    "REQ-CONS-TECH-055"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "scenario": {
+      "type": "path",
+      "about": "The file with the scenario.",
+      "required": true,
+      "file": true
+    },
+    "runbook": {
+      "type": "path",
+      "about": "The incident runbook that was used.",
+      "required": true,
+      "file": true
+    },
+    "heldOn": {
+      "type": "date",
+      "about": "The day it was held.",
+      "required": true,
+      "notFuture": true
+    },
+    "ledBy": {
+      "type": "person",
+      "about": "Who told the story.",
+      "required": true
+    },
+    "participants": {
+      "type": "list",
+      "about": "Who took part.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "person"
+      }
+    }
+  },
+  "rules": [],
+  "example": [
+    {
+      "id": "ex-1",
+      "scenario": "docs/exercises/stolen-laptop.md",
+      "runbook": "docs/runbooks/incident.md",
+      "heldOn": "2026-12-15",
+      "ledBy": "Ada Example",
+      "participants": [
+        "Alan Example",
+        "Grace Example"
+      ]
+    }
+  ]
+}

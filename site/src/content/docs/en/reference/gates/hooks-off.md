@@ -3,7 +3,7 @@ title: hooks-off
 description: "Asks before a change to the settings of Claude Code that switches the hooks, or a plugin of Emberdoor, off."
 sidebar:
   order: 22
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Asks before a change to the settings of Claude Code that switches the hooks, or a plugin of Emberdoor, off.

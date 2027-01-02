@@ -34,12 +34,13 @@ not "some markdown" — it is a named, versioned, machine-checkable artifact.
 | `pack.v2` | a jurisdiction, tax or standard pack file in a plugin's `packs/`, read by the kernel loader `lib/packs.mjs`; `pack.v1` (no `schema` key) stays loadable |
 | `pack.v3` | the older form of a stack pack, still read; it does not say what code of the project runs |
 | `pack.v4` | `pack.v2` whose controls may carry `checkedOn` and `source`: the day and the official text of the last re-read; the five legal packs use it |
-| `pack.v6` | experimental, can change until it is frozen: a stack pack in a plugin's `packs/`: how to recognise a technology, its checks and static tools, and what only a reader can judge; run by `emberdoor stacks check` |
+| `pack.v6` | experimental, can change until it is frozen: a stack pack in a plugin's `packs/`: how to recognise a technology, its checks and static tools, and what only a reader can judge; run by `emberdoor.mjs stacks check` |
 | `strike.v1` | the trace of one opt-in "Scan wide, strike narrow" pass (M13 pilot, off by default); written with `blackboard_write` under `<agent>.strike` because one agent keeps one file per wave; cross-field rules in `lib/strike.mjs` `strikeProblems()` |
 | `tenant.v1` | the delivery file of a project, `.emberdoor/delivery.json`, written by a person and read by `emberdoor.mjs delivery check`; never emitted by an agent |
 | `environment.v1` | one environment inside `tenant.v1`; never a file of its own |
 | `signal.v1` | a consequence for another domain, as a question for its owner; at most 3 for one agent in one wave, written as one list under `<agent>.signals`; the agent that runs the wave adds the `disposition`; rules in `lib/signals.mjs` |
-| `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor impact check` |
+| `test-authorization.v1` | the written permission for an active security test; made by the kernel from a row of the register `test-authorisations`, never emitted by an agent, and read by the gate of active tests |
+| `change-impact.v1` | the files each department must change because of one deliberate change (a price, a market, a policy); checked by `emberdoor.mjs impact check` |
 
 Full schemas: `${CLAUDE_PLUGIN_ROOT}/schemas/*.schema.json`.
 

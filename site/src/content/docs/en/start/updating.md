@@ -72,7 +72,7 @@ blocked. The [changelog](/en/project/changelog/) says what each release changed.
 Append `#<ref>` to the marketplace source to pin it to a branch or tag:
 
 ```bash
-claude plugin marketplace add fedcal/emberdoor#v0.4.1
+claude plugin marketplace add fedcal/emberdoor#v0.4.2
 ```
 
 You then read the catalog as it stood at that tag, and install the versions it lists. Emberdoor's own
@@ -173,10 +173,13 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 17 recor
   remove .claude/skills/token-budget/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook
+  edit settings.json: remove SessionStart hook
   edit settings.json: remove UserPromptSubmit hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook

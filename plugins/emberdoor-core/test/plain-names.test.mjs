@@ -62,7 +62,7 @@ describe('names that Windows reads in another way', { skip: !READY && 'this Node
       'git -C HOME~1 status', 'git diff HEAD~1 > out.patch', 'git checkout HEAD~1 -- docs/a.md', 'git restore --source=HEAD~2 docs', 'git checkout main~1', 'git checkout HEAD:docs',
       'scp a.zip user@host:/srv', 'rsync -a dist/ host:dist', 'rsync -av ./dist/ user@host:/srv/', `sh -c "echo \\"a: b. \\" > a.md"; `, 'scp host:a.zip .', 'scp -r user@host:docs ./', 'touch -d "2026-01-01 10:00" docs/a.md', 'cp -r docs ..', 'mv docs/a.md .', 'mv ./docs/../a.md docs/./b.md', 'echo "a: b." > docs/a.md', "sed -i 's:a:b:' docs/a.md",
       'echo x > "$OUT/a.md"', 'echo x > "${DIR:-docs}/a.md"', 'echo x > ~/a.md', 'echo x > "log-$(date +%H:%M).txt"', 'touch docs/file\\ name.txt', 'echo x > docs/a~b.md', 'echo x > docs/draft~',
-      'curl -o a.json https://example.test/a.', 'echo x > /dev/null', `echo x > ${letter}:/a.md`, 'touch C:\\tmp\\a.txt'], unsure, false);
+      'curl -o a.json https://example.test/a.', 'echo x > /dev/null', `echo x > ${letter}:/a.md`, 'touch C:\\tmp\\a.txt', 'OUT=C:\\tmp\\o.txt; echo "a" > $OUT', 'cp C:\\a\\b.txt docs'], unsure, false);
     each(["Set-Content docs/a.md 'Done: all of it.'", "Set-Content -Path a.md -Value 'It ends here.'", "Add-Content a.md -Value 'a.', 'b.' -Encoding utf8", 'New-Item -ItemType Directory docs', 'Set-Content $env:TEMP\\a.txt x',
       'Remove-Item Env:FOO', 'New-Item HKCU:\\Software\\X', 'Set-Content C:\\x\\a.txt x', "'a: b.' | Out-File docs\\a.md", 'Get-Content CLAUDE~1\\a.txt'], inPwsh(unsure), false);
   });

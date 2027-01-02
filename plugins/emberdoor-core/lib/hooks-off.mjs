@@ -137,7 +137,7 @@ export function endsPlugin(command, placed) {
   return placed().some((at) => {
     const all = [at.name, ...at.args];
     const program = all.findIndex(isClaude);
-    if (program === -1 || (program > 0 && !starts(commandName(at.name), all[program - 1] ?? ''))) return false;
+    if (program === -1 || (program > 0 && !at.holds && !starts(commandName(at.name), all[program - 1] ?? ''))) return false;
     const from = all.findIndex((a, i) => i > program && (a === 'plugin' || a === 'plugins'));
     if (from === -1) return false;
     // What backticks print is a word that the reader leaves out.

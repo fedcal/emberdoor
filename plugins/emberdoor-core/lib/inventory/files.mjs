@@ -81,7 +81,11 @@ function tracked(root, gaps) {
 function committed(root) {
   const top = gitTop(root);
   const ask = (...args) => runGitWhole(top, ['--no-replace-objects', '-C', root, `--work-tree=${top}`, ...args], { timeoutMs: GIT_TIMEOUT_MS, maxBuffer: 256 * 1024 * 1024 }).output.toString('latin1');
-  try { ask('rev-parse', '--verify', '--quiet', 'HEAD'); } catch { return new Map(); }
+  // git answers 1 when there is no commit. Any other end, such as a time limit, says nothing about the files.
+  try { ask('rev-parse', '--verify', '--quiet', 'HEAD'); } catch (e) {
+    if (e.status === 1) return new Map();
+    throw new CouldNotMeasure('git could not list the files of the last commit');
+  }
   try {
     return new Map(ask('ls-tree', '-r', '-z', 'HEAD').split('\0').map((row) => /^(\d{6}) \w+ ([0-9a-f]{40,64})\t([^]+)$/.exec(row)).filter(Boolean).map(([, mode, id, name]) => [name, `${mode} ${id}`]));
   } catch {

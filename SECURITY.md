@@ -74,20 +74,21 @@ Out of scope:
 
 ## The gates
 
-Emberdoor registers 19 hook scripts across four plugins (`plugins/*/hooks/hooks.json`). Seven of
+Emberdoor registers 21 hook scripts across four plugins (`plugins/*/hooks/hooks.json`). Eight of
 them can deny a call or ask before it runs:
 
 | Script | Plugin | Event | What it gates |
 |---|---|---|---|
 | `guard-bash.mjs` | emberdoor-core | `PreToolUse` and `PreSkillShellCommand` (Bash, PowerShell) | Nine destructive-command rules, including writes to Emberdoor's own configuration |
 | `guard-write.mjs` | emberdoor-core | `PreToolUse` (Write, Edit, NotebookEdit) | Credentials in written content, protected paths, first write to a file never read |
+| `guard-test-authorization.mjs` | emberdoor-core | `PreToolUse` (Bash, Monitor, PowerShell) and `PreSkillShellCommand` (Bash, PowerShell) | Commands that start a known security testing program with no permission that covers them; a change in production, when you switch that question on |
 | `connector-gate.mjs` | emberdoor-core | `PreToolUse` (`mcp__.*`) | MCP tools classified outward or irreversible |
 | `subagent-firewall.mjs` | emberdoor-core | `SubagentStop` | Subagent replies over the token budget |
 | `strike-check.mjs` | emberdoor-core | `SubagentStop` | Pilot agents that omit the `STRIKE:` line (off by default) |
 | `stop-verify.mjs` | emberdoor-core | `Stop`, `SubagentStop` | Refuses a turn that says one of a short list of phrases, such as "all tests pass", with no passing check it knows; records every other claim in a receipt |
 | `guard-claims.mjs` | emberdoor-growth | `PreToolUse` (Write, Edit) | Outbound copy carrying an unsourced claim |
 
-The other twelve scripts do not gate: `session-start.mjs`, `prompt-context.mjs`,
+The other thirteen scripts do not gate: `session-start.mjs`, `announce-test-authorization.mjs`, `prompt-context.mjs`,
 `validate-contract.mjs` (reports contract errors back to the agent), `track-read.mjs`,
 `lateral-inject.mjs`, `precompact-persist.mjs`, `session-end.mjs`, `model-switch.mjs`,
 `permission-outcome.mjs` and `receipt-relay.mjs` in emberdoor-core, `action-ledger.mjs` in
@@ -100,11 +101,12 @@ An entry in `.emberdoor/overrides.json` releases only these gates: the nine `gua
 `protected-path`, `read-before-write`, `growth-claim-substantiation` and `runtime-unsupported` (the denial
 that `runtime.unsupported: "block"` turns on for an unchecked Claude Code version). These have no override id:
 credential detection in `guard-write`, `stop-verify`, `subagent-firewall`, `connector-gate`,
-`strike-check`, and the denial of unreadable hook input. Writes to Emberdoor's own configuration
+`strike-check`, `guard-test-authorization`, `production-change`, and the denial of unreadable hook input. Writes to Emberdoor's own configuration
 files are always escalated to you, and no override covers them.
 
 "No override" does not mean "cannot be disabled". Whoever edits `.emberdoor/config.json` can set
-`secretScan: false`, `verifyOnStop: false`, `connectors.gate: false` or `enforcement: "off"`. The
+`secretScan: false`, `verifyOnStop: false`, `connectors.gate: false` or `enforcement: "off"`, and
+`testAuthorizationGate.disabled` with a reason for the gate of active tests, which does not read `enforcement`. The
 gates constrain the agent, not the project owner. See
 [Override or disable a gate](https://emberdoor.federicocalo.dev/en/how-to/override-a-gate/).
 
@@ -114,5 +116,5 @@ Emberdoor configures an AI agent that runs commands on your machine. Its gates r
 destructive action; they do not make an agent safe to run unattended on a system you care about.
 Most gates match patterns in command text, so a command the pattern does not describe passes.
 
-The hook scripts total about 2,700 lines, and most of the logic sits in `plugins/emberdoor-core/lib/`.
+The hook scripts total about 3,300 lines, and most of the logic sits in `plugins/emberdoor-core/lib/`.
 Read both before you trust them.
