@@ -47,23 +47,30 @@ const ASSIGNS = /^[A-Za-z_]\w*=/;
 /**
  * Typed as they stand here, these run what follows in the shell itself, so that a `cd` behind them moves it. Behind every
  * other starting program, and behind these given by a path, the `cd` is that of a child. `exec` is not among them: it ends the shell.
+ * The value: the shell in which it is a child's all the same. Measured with zsh 5.9 and bash 5.3: `command cd a` and `time -p cd a`
+ * move bash and not zsh, `noglob cd a` and `nocorrect cd a` move zsh and not bash. Nothing says which one runs a command.
  */
-const IN_SHELL = new Set(['command', 'builtin', 'time', 'noglob', 'nocorrect']);
+const IN_SHELL = new Map([['command', 'zsh'], ['builtin', null], ['time', null], ['noglob', 'bash'], ['nocorrect', 'bash']]);
+/** Two of them may each stop one shell, as in `command noglob cd a`: then it moves none. */
+const stopped = (place, shell) => (!shell || place.stays === shell ? {} : place.stays ? { child: true } : { stays: shell });
 /** Words of the shell before a command. */
 const KEYWORDS = new Set(['coproc', '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
 /** `env -S 'rm a'`, `-S'rm a'`, `--split-string='rm a'`: the command is the text of the option. */
 const SPLIT = /^(?:-[a-zA-Z0]*S|--split-string=?)(.*)$/s;
 
 /** The words to go on from behind the word at `at`, one of the options of `w`: the likeliest last. */
-function behindOption({ words, at, folder, child }, w) {
+function behindOption(place, w) {
+  const { words, at } = place;
   const word = words[at];
-  const on = (to, more = {}) => ({ words, at: to, w, folder, child, ...more });
+  // `time` with an option is another program in zsh.
+  const as = { ...place, w, ...(w === WRAPPERS.get('time') ? stopped(place, 'zsh') : {}) };
+  const on = (to, more = {}) => ({ ...as, at: to, ...more });
   if (word === '--') return [on(at + 1 + w.skip, { w: null })];
   const text = w.split ? SPLIT.exec(word)?.[1] : undefined;
   if (text !== undefined) {
     const [given, rest] = text ? [text, at + 1] : [words[at + 1] ?? '', at + 2];
     step(words.length + given.length);
-    return [{ words: [...given.trim().split(/\s+/), ...words.slice(rest)], at: 0, w, folder, child }];
+    return [{ ...as, words: [...given.trim().split(/\s+/), ...words.slice(rest)], at: 0 }];
   }
   if (w.takes2.has(word)) return [on(at + 3)];
   if (w.folder.has(word)) return [on(at + 2, { folder: words[at + 1] })];
@@ -84,14 +91,25 @@ function further(place, of) {
   // `coproc NAME { … }`: the word after it is a name when a block follows.
   if (KEYWORDS.has(word.toLowerCase())) return [{ ...place, at: at + (word === 'coproc' && words[at + 2] === '{' ? 2 : 1), child: place.child || word === 'coproc' }];
   const row = WRAPPERS.get(of(word));
-  return row?.here ? [{ ...place, at: at + 1, w: row, child: place.child || !IN_SHELL.has(word) }] : null;
+  return row?.here ? [{ ...place, at: at + 1, w: row, ...(IN_SHELL.has(word) ? stopped(place, IN_SHELL.get(word)) : { child: true }) }] : null;
+}
+
+/**
+ * What a reader that follows `cd` finds, once for each shell where the two part: `look(stays)`, and `stays(seg)` says whether
+ * a `cd` of this command, as parse() gives it, leaves the shell where it is.
+ */
+export function inEachShell(look) {
+  let parted = false;
+  const as = (shell) => look((seg) => { parted ||= Boolean(seg.stays); return seg.stays === shell; });
+  const found = [as('bash')];
+  return parted ? [...found, as('zsh')] : found;
 }
 
 /**
  * `of(word)`: the name of the program a word calls.
- * @returns {{ words: string[], child: boolean, folder?: string, others: { words: string[], child: boolean, folder?: string }[] }}
+ * @returns {{ words: string[], child: boolean, stays?: string, folder?: string, others: { words: string[], child: boolean, stays?: string, folder?: string }[] }}
  *   `words`: the program and its arguments, none when it starts nothing. `folder`: the one it is started in, when an option
- *   says so. `child`: a child of the shell runs it.
+ *   says so. `child`: a child of the shell runs it. `stays`: the one shell, `bash` or `zsh`, for which a child does.
  */
 export function programAt(words, of) {
   const found = [];
@@ -100,7 +118,7 @@ export function programAt(words, of) {
   while (todo.length) {
     step(1);
     const place = todo.pop();
-    const { words: list, at, w, folder, child = false } = place;
+    const { words: list, at, w, folder, child = false, stays } = place;
     if (at >= list.length) continue;
     if (!seen.has(list)) seen.set(list, new Set());
     const key = `${at} ${w ? 'o' : 'c'}`;
@@ -109,7 +127,7 @@ export function programAt(words, of) {
     const next = further(place, of);
     if (next) { todo.push(...next); continue; }
     step(list.length - at);
-    found.push({ words: list.slice(at), child, ...(folder === undefined ? {} : { folder }) });
+    found.push({ words: list.slice(at), child, ...(stays ? { stays } : {}), ...(folder === undefined ? {} : { folder }) });
   }
   const [first = { words: [] }, ...others] = found;
   return { ...first, others };

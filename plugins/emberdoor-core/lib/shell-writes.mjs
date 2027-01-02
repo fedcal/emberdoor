@@ -373,7 +373,8 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
       const next = segments[i + 1] && parse(segments[i + 1]).name;
       const to = (folder) => (out.here ? parse(inFolder(folder)) : seg).operands[0];
       const before = new Map();
-      changeFolder(seg, { to, told: (folder) => told(to(folder), folder, before), before: meta[i - 1]?.end, after: meta[i].end, next, home: pwsh ? null : home, isFolder: out.isFolder }, state);
+      // One of the two shells stays where it is: as behind `||`, where the folder may not have changed.
+      changeFolder(seg, { to, told: (folder) => told(to(folder), folder, before), before: seg.stays ? '||' : meta[i - 1]?.end, after: meta[i].end, next, home: pwsh ? null : home, isFolder: out.isFolder }, state);
       if (seg.operands[0]) noteFolder([seg.operands[0]], state.cwd, state, from);
     }
     noteMade(words, { before: meta[i - 1]?.end, after: meta[i].end }, state);

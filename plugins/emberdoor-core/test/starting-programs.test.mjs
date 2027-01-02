@@ -66,8 +66,29 @@ test('a folder change in a child leaves the shell where it was', async () => {
 });
 
 test('a folder change that the shell itself runs still moves it', async () => {
-  const all = [...IN_SHELL, 'command -p', 'time -p', '!'].map((p) => `${p} cd docs; rm package-lock.json`);
+  const all = ['builtin', 'time', '!'].map((p) => `${p} cd docs; rm package-lock.json`);
   assert.deepEqual(await failing(all, (said) => said !== ''), []);
+});
+
+/** In one of bash and zsh a `cd` behind these moves the shell, in the other it does not. */
+const PARTED = ['command', 'command -p', 'time -p', 'time --', 'noglob', 'nocorrect'];
+
+test('where bash and zsh part, the folder before a `cd` and the one after it both count', async () => {
+  const each = (put) => PARTED.flatMap(put);
+  const lock = each((p) => [`${p} cd docs; rm package-lock.json`, `${p} cd docs; rm ../package-lock.json`, `${p} cd docs && rm package-lock.json`, `${p} pushd docs; rm package-lock.json`, `${p} cd /tmp; cd docs; rm ../package-lock.json`, `(${p} cd docs; rm package-lock.json)`, `${p} cd docs; sh -c 'rm package-lock.json'`, `${p} cd /tmp; rm *.json`]);
+  assert.deepEqual(await failing(lock, (said) => !said.includes('`protected-path`')), []);
+  const folder = each((p) => [`${p} cd /tmp; rm -r .`, `${p} cd docs; rm -r ..`, `${p} cd /tmp; cd docs; rm -r ..`, `${p} cd /tmp && cd docs && rm -r ..`, `${p} cd docs; sh -c 'rm -r ..'`]);
+  assert.deepEqual(await failing(folder, (said) => !said.includes('`project-folder-removal`')), []);
+  const off = each((p) => [`${p} cd /tmp; echo '{"disableAllHooks":true}' > .claude/settings.json`, `${p} cd .claude; echo '{"disableAllHooks":true}' > settings.json`]);
+  assert.deepEqual(await failing(off, (said) => !said.includes('`hooks-off`')), []);
+  // In a bracket it ends there, and two words that stop one shell each stop both.
+  assert.deepEqual(await failing([...each((p) => [`(${p} cd docs); rm ../package-lock.json`, `${p} cd docs; npm test`, `${p} cd docs; rm -r out`]), 'command noglob cd docs; rm ../package-lock.json'], (said) => said !== ''), []);
+  assert.deepEqual(await failing(['command noglob cd docs; rm package-lock.json'], (said) => !said.includes('`protected-path`')), []);
+});
+
+test('the shell that a `cd` does not move is told', () => {
+  const stays = (text) => { const { started, stays: shell } = parse(text.split(' ')); return started ? 'both' : shell ?? 'none'; };
+  for (const [text, shell] of [['cd a', 'none'], ['builtin cd a', 'none'], ['time cd a', 'none'], ['! cd a', 'none'], ['command cd a', 'zsh'], ['command -p cd a', 'zsh'], ['time -p cd a', 'zsh'], ['time -- cd a', 'zsh'], ['command time -p cd a', 'zsh'], ['noglob cd a', 'bash'], ['nocorrect noglob cd a', 'bash'], ['noglob command cd a', 'both'], ['nice cd a', 'both'], ['/usr/bin/time cd a', 'both'], ['coproc cd a', 'both']]) assert.equal(stays(text), shell, text);
 });
 
 /** What a second program can be, which the reading of `parse()` does not look behind. */

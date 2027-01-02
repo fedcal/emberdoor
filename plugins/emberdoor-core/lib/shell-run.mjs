@@ -455,7 +455,8 @@ export function commandEvents(line, ctx = {}) {
         }
         if (CD.has(seg.name) || seg.name === 'popd') {
           if (k !== pipeline.segs.at(-1)) continue; // `cd web | true`: a command of a pipeline moves a shell of its own
-          state.cwd = certain ? changeTo({ ...seg, args: known(seg.args) }, state.cwd, home) : null;
+          // Where bash and zsh part, nothing says which folder it is.
+          state.cwd = certain && !seg.stays ? changeTo({ ...seg, args: known(seg.args) }, state.cwd, home) : null;
           if (state.cwd !== null && isDirectory(state.cwd)) sure.add(k);
           continue;
         }

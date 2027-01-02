@@ -3,7 +3,7 @@
  *
  * A question about ordinary work must not come from text that only names a command, so this reads one text only, as the
  * shell does: without comments and heredocs, but for one that a shell reads, quotes as quotes. `cd` is followed,
- * and ends with the `( … )` it stands in. A variable is filled in when the command gives it one value. What `sh -c`,
+ * and ends with the `( … )` it stands in; where bash and zsh part (`command cd a`), a command is given with the folder of each. A variable is filled in when the command gives it one value. What `sh -c`,
  * `eval` and a quoted `$( … )` hold, and what `xargs` or `timeout` start, are commands too.
  * `cwd` is null where the folder cannot be told. Linear in the text's length; reads nothing from disk, but for the name
  * of the home folder. Node standard library only.
@@ -17,7 +17,7 @@ import { shellReadings, withoutComments } from './shell-comments.mjs';
 import { homeFolder } from './shell-home.mjs';
 import { CD, QUOTED_GT, SUBST, changeDirectory, commandName, parse, toPosix, tokenize } from './switchboard-write.mjs';
 import { filledIn, surelyKnown, valuesOf } from './shell-values.mjs';
-import { WRAPPERS } from './starting-programs.mjs';
+import { WRAPPERS, inEachShell } from './starting-programs.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 /** Programs that start the command among their arguments. */
@@ -118,6 +118,7 @@ function commandsIn(text, start, depth) {
     const takes = TAKES.has(seg.name) || (holds && seg.args.some((a) => TAKES.has(commandName(a))));
     const args = seg.args.map((a) => received(a, values, state, takes));
     if (CD.has(seg.name)) {
+      if (state.stays(seg)) return;
       const to = args.find((a) => a === null || a === '-' || !/^-./.test(a));
       if (to) changeDirectory(driveWord(to), state); else state.cwd = to === undefined ? homeFolder(state.pwsh ? 'powershell' : 'bash') : null;
       return;
@@ -139,9 +140,9 @@ function commandsIn(text, start, depth) {
  * not known. `folders`: one of folderReadings(). `holds`: its words may be a command that it starts. `pwsh`: does PowerShell or `cmd` run it, where a backslash parts folders and `/c/x` names no drive?
  */
 export function placedCommands(command, cwd, { pwsh = false, folders = null } = {}) {
-  const start = { cwd: cwd ? driveFolder(toPosix(cwd), { pwsh }) : null, pwsh, folders, toShell: READS_PRINTED.test(command), handsHome: /"[^"]*\$\{?HOME\b/.test(command) };
+  const start = { cwd: cwd ? driveFolder(toPosix(cwd), { pwsh }) : null, pwsh, folders, toShell: READS_PRINTED.test(command), stays: () => false, handsHome: /"[^"]*\$\{?HOME\b/.test(command) };
   if (pwsh) return commandsIn(shellReadings(command, { pwsh }).at(-1), start, 0);
   const text = withoutComments(withoutHeredocs(command)).text.replaceAll('\\\n', '');
   const quoted = nestedCommands(text).filter((n) => n.quoted).flatMap((n) => commandsIn(n.text, { ...start, cwd: null }, 1));
-  return [...commandsIn(text, start, 0), ...quoted];
+  return [...inEachShell((stays) => commandsIn(text, { ...start, stays }, 0)).flat(), ...quoted];
 }
