@@ -161,13 +161,13 @@ describe('new code says what it did not reuse', () => {
     ]) {
       test(`${what}: nothing is started, and the answer stays`, (t) => {
         const root = changed(attributes); const m = marker();
-        write(root, { 'src/same.js': 'export function same() {}\n' }); git(root, 'add', 'src/same.js'); git(root, 'commit', '-qm', 'same');
+       
         prepare(root, m.program);
-        const touch = () => fs.utimesSync(path.join(root, 'src/same.js'), new Date(1e12), new Date(1e12)); touch();
+        const touch = () => fs.utimesSync(path.join(root, 'src/menu.js'), new Date(1e12), new Date(1e12)); touch();
         spawnSync('git', ['-C', root, 'diff', '--name-only', 'main', '--']);
         if (!m.ran()) return t.skip('this git does not start it');
         touch();
-        const answers = ['Added it', 'Looked for: vat share, same\nFound: nothing'].map((note) => check(root, note).code);
+        const answers = ['Added it', 'Looked for: vat share\nFound: nothing'].map((note) => check(root, note).code);
         assert.equal(m.ran(), false);
         assert.deepEqual(answers, [1, 0]);
       });
