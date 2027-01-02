@@ -155,8 +155,10 @@ test('a change that covers the command does not count when its line cannot be wr
   assert.equal(ask(linked, DEPLOY).said, 'ask');
 });
 
+/** The text as its numbers, so that no text becomes code. */
+const spelled = (text) => `String.fromCharCode(${Array.from({ length: text.length }, (_, i) => text.charCodeAt(i)).join(', ')})`;
 /** Loaded into the hook: a method of the language that fails when it meets `mark`, as a defect of the gate would. */
-const failsAt = (method, mark) => `data:text/javascript,${encodeURIComponent(`const was = ${method}; ${method} = function (...given) { if (this?.source?.includes(${JSON.stringify(mark)}) || String(this) === ${JSON.stringify(mark)}) throw new TypeError('the text of the command'); return was.apply(this, given); };`)}`;
+const failsAt = (method, mark) => `data:text/javascript,${encodeURIComponent(`const was = ${method}; ${method} = function (...given) { if (this?.source?.includes(${spelled(mark)}) || String(this) === ${spelled(mark)}) throw new TypeError('the text of the command'); return was.apply(this, given); };`)}`;
 
 test('a failure of the gate never lets the command through, wherever it happens', () => {
   const root = shop();

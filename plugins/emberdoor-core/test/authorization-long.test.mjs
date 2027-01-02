@@ -124,7 +124,7 @@ test('a run refused when short is refused behind a long text too, and leaves its
   }
   // The harmless commands of the list, with every listed name inside a longer word, name nothing: hydrate, Johnson.
   const { honest, pwshHonest } = JSON.parse(fs.readFileSync(new URL('./fixtures/authorization-commands.json', import.meta.url), 'utf8'));
-  const known = new RegExp([...programs.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[.+]/g, '\\$&')).join('|'), 'gi');
+  const known = new RegExp([...programs.keys()].sort((a, b) => b.length - a.length).map((n) => n.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('|'), 'gi');
   const inside = [...honest, ...pwshHonest].map((c) => c.replace(known, (n) => (n === 'hydra' ? 'hydrate' : n === 'john' ? 'Johnson' : `un${n}ed`)));
   assert.ok(inside.filter((c) => mayStart(c, programs)).length > 100);
   assert.deepEqual(inside.filter((c) => wholeNames(`${LONG}${c}`, programs).names.length), []);

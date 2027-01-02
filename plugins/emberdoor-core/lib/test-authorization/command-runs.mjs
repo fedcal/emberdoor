@@ -128,7 +128,7 @@ const REDIRECTS = /^(\d*|&)[<>]+[|!&-]?$/;
 function withoutRedirections(ws) {
   if (!ws.some((w) => w.includes('<') || w.includes('>'))) return { words: ws, fed: null };
   // `<( … )` is the path of a file with that output, not an input: `source <(…)`, `BASH_ENV=<(…)`.
-  const parts = ws.map((w, i) => (/^(?:[A-Za-z_]\w*=)?<\$\{X\}$/.test(w) && !/^\d*<$/.test(ws[i - 1] ?? '') ? w.replace('<', '') : w)).flatMap((w) => { const at = w.search(/[<>]/); return at > 0 && !/^(\d+|&)$/.test(w.slice(0, at)) ? [w.slice(0, at), w.slice(at)] : [w]; });
+  const parts = ws.map((w, i) => (/^(?:[A-Za-z_]\w*=)?<\$\{X\}$/.test(w) && !/^\d*<$/.test(ws[i - 1] ?? '') ? w.replaceAll('<', '') : w)).flatMap((w) => { const at = w.search(/[<>]/); return at > 0 && !/^(\d+|&)$/.test(w.slice(0, at)) ? [w.slice(0, at), w.slice(at)] : [w]; });
   const out = [];
   let fed = null;
   for (let i = 0; i < parts.length; i += 1) {
