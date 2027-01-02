@@ -276,7 +276,7 @@ describe('the review scripts of emberdoor-workflow', () => {
       assert.equal(p.ran(), false, `ran the program named by ${name}`);
       if (/^(filter|a filter with|a filter in a file)/.test(name)) {
         assert.equal(r.status, 0, r.stderr);
-        assert.match(fs.readFileSync(r.stdout.split('\n')[0], 'utf8'), /NOT REVIEWED: uncommitted changes, if any\. They were not counted/);
+        assert.match(fs.readFileSync(r.stdout.split('\n')[0], 'utf8'), /NOT REVIEWED: uncommitted changes, if any\. They were not counted: .*set it for your account/);
       }
     });
   }
@@ -335,28 +335,10 @@ describe('the review scripts of emberdoor-workflow', () => {
       const r = script(p, 'review-status.mjs', args);
       assert.equal(p.ran(), false);
       assert.equal(r.status, 2, 'could not tell, not a pass');
-      assert.match(r.stderr, /name a merge program, which is not started/);
+      assert.match(r.stderr, /name a program \(merge\.\w+\.driver\)/);
     });
   }
 });
-
-/** What may start a program, and the question that stands right before it. Any other call only reads objects, names or the index. */
-const ASKS = {
-  'receipt-build.mjs': { status: 'FILTERS' },
-  'review-package.mjs': { status: 'FILTERS' },
-  'review-status.mjs': { 'merge-tree': 'MERGE_PROGRAMS' },
-  'check-reuse-note.mjs': { diff: 'FILTERS' },
-};
-/** Why a call is not in order, or null. */
-function notInOrder(call, text) {
-  const why = startsProgram(call);
-  const pattern = ASKS[path.basename(call.file)]?.[call.command];
-  if (!why || !pattern) return why;
-  const before = text.slice(0, call.at).split('\n').slice(-9).join('\n');
-  if (!new RegExp(`if \\(namedByProject\\([^\\n]*, ${pattern}\\)\\)`).test(before)) return `${call.command} does not ask first`;
-  // A submodule has settings of its own, which the question does not cover.
-  return pattern === 'FILTERS' && !call.words.some((w) => /^'--ignore-submodules=(?:dirty|all)'$/.test(w)) ? `${call.command} looks into the submodules` : null;
-}
 
 describe('every way to git in the code that ships is followed to its commands', () => {
   // scripts/ and desktop/scripts do not ship: they run on a checkout of this repository.
@@ -367,12 +349,17 @@ describe('every way to git in the code that ships is followed to its commands', 
     .map((file) => ({ file, text: fs.readFileSync(path.join(repository, file), 'utf8') }));
   const starters = [...fs.readFileSync(path.join(CORE, 'lib', 'safe-git.mjs'), 'utf8').matchAll(/^export function (\w+)\(cwd, args\b/gm)].map((m) => m[1]);
   const textOf = new Map(sources.map((s) => [s.file, s.text]));
-  const problems = (files) => gitCalls(files, starters).flatMap((c) => { const why = notInOrder(c, files.find((f) => f.file === c.file).text); return why ? [`${c.file}:${c.line} ${why}`] : []; });
+  const problems = (files) => gitCalls(files, starters).flatMap((c) => { const why = startsProgram(c); return why ? [`${c.file}:${c.line} ${why}`] : []; });
+
+  test('each of the ways asks what the project names before it starts git', () => {
+    const text = fs.readFileSync(path.join(CORE, 'lib', 'safe-git.mjs'), 'utf8');
+    for (const name of starters) assert.match(text, new RegExp(`export function ${name}\\([^\\n]*\\{\\n  refuseToStart\\(cwd, args, timeoutMs\\);`), name);
+  });
 
   test('none starts a program that the project names', () => {
     assert.ok(starters.includes('runGit') && starters.includes('runGitWhole'));
     const calls = gitCalls(sources, starters);
-    assert.ok(calls.length >= 80, `only ${calls.length} calls were found`);
+    assert.ok(calls.length >= 75, `only ${calls.length} calls were found`);
     const reached = new Set(calls.map((c) => c.file));
     const silent = sources.filter((s) => new RegExp(`import \\{[^}]*\\b(?:${starters.join('|')})\\b[^}]*\\} from`).test(s.text) && !reached.has(s.file)).map((s) => s.file);
     assert.deepEqual(silent, [], 'files that import a way to git and where no call was found');
@@ -398,24 +385,20 @@ describe('every way to git in the code that ships is followed to its commands', 
     'a call in a template': "const git = (...args) => runGit(root, args);\nconst text = `it's ${git('diff', base)}`;",
     'a command that nobody can tell': 'runGit(root, [command, base]);',
     'changes with the converters on': "runGit(root, ['show', commit]);",
-    'changes that follow a submodule': "runGit(root, ['log', '--no-ext-diff', '--no-textconv', '-p']);",
+    'changes as a binary patch': "runGit(root, ['log', '--format=%H', '--binary']);",
+    'a history in the format of the project': "runGit(root, ['log', '-1', '--', file]);",
+    'a name that is written': "runGit(root, ['symbolic-ref', 'HEAD', ref]);",
+    'a setting that is written': "runGit(root, ['config', 'core.bare', 'true']);",
+    'a status that looks into the submodules': "runGit(root, ['status', '--porcelain']);",
+    'a command that is not in the table': "runGit(root, ['add', '-A']);",
   };
   for (const [name, text] of Object.entries(wrappers)) test(`the guard sees ${name}`, () => assert.equal(problems([{ file: 'x.mjs', text }]).length, 1));
 
   test('the guard sees a way to git that another file exports, and a starter under another name', () => {
     const files = [{ file: 'a.mjs', text: 'export const look = (root, args) => runGit(root, args);' }, { file: 'b.mjs', text: "import { look } from './a.mjs';\nlook(root, ['diff']);" }];
-    assert.deepEqual(problems(files), ['b.mjs:2 diff can start a program']);
+    assert.deepEqual(problems(files), ['b.mjs:2 diff looks into the submodules']);
     assert.deepEqual(renamed({ text: "import { runGit as run } from './safe-git.mjs';" }, starters), ['runGit']);
     assert.deepEqual(renamed({ text: 'const run = runGit;' }, starters), ['runGit']);
-  });
-
-  test('the guard wants the question right before the call, and leaves the submodules out', () => {
-    const at = (text) => problems([{ file: 'check-reuse-note.mjs', text }]);
-    const call = "runGit(root, ['diff', '--name-only', '--ignore-submodules=dirty', base]);";
-    assert.deepEqual(at(`if (namedByProject(root, FILTERS)) throw new Error('no');\n${call}`), []);
-    assert.equal(at(call).length, 1);
-    assert.equal(at(`if (namedByProject(root, MERGE_PROGRAMS)) throw new Error('no');\n${call}`).length, 1);
-    assert.equal(at(`if (namedByProject(root, FILTERS)) throw new Error('no');\n${call.replace("'--ignore-submodules=dirty', ", '')}`).length, 1);
   });
 
   test('what only reads is left alone, and so are words in comments and strings', () => {
@@ -441,13 +424,13 @@ describe('the verification receipt reads git without starting a program the proj
       const state = gitState(p.root);
       assert.equal(p.ran(), false);
       assert.equal(state.commit, head);
-      if (attributes) assert.match(state.limitations.join(' '), /name a filter program/);
+      if (attributes) assert.match(state.limitations.join(' '), /name a program \(filter\.x\.clean\)/);
       else assert.deepEqual(state.changedFiles, ['a.txt']);
     });
   }
 });
 
-test('every git call of the plugins goes through lib/safe-git.mjs, and none reads the working tree', () => {
+test('every git call of the plugins goes through lib/safe-git.mjs', () => {
   const plugins = path.join(CORE, '..');
   const sources = fs.readdirSync(plugins, { recursive: true }).map(String)
     .filter((f) => f.endsWith('.mjs') && !/(^|[\\/])(test|evals|node_modules)[\\/]/.test(f) && path.basename(f) !== 'safe-git.mjs');
@@ -455,9 +438,5 @@ test('every git call of the plugins goes through lib/safe-git.mjs, and none read
   for (const f of sources) {
     const text = fs.readFileSync(path.join(plugins, f), 'utf8');
     assert.doesNotMatch(text, /(?:spawn|spawnSync|execFile|execFileSync|exec|execSync|findProgram)\(\s*['"`]git\b/, `${f} starts git itself`);
-    const risky = [...text.matchAll(/\b(?:runGit\(\w+, \[|git\(\[?)\s*'(status|diff|add|checkout|stash|fetch|pull|ls-remote|merge|merge-tree)'/g)].map((m) => m[1]);
-    const allowed = { 'receipt-build.mjs': ['status'], 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'] }[path.basename(f)] ?? [];
-    assert.deepEqual(risky, allowed, `${f} runs a git command that can start a program`);
-    if (allowed.length) assert.match(text, /if \(namedByProject\(/, `${f} asks first`);
   }
 });

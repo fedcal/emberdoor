@@ -10,6 +10,8 @@
  *
  * `words` are the arguments as they stand in the source, with the lists of constants put in. Node standard library only.
  */
+import { STARTS } from '../lib/safe-git.mjs';
+
 const BEFORE_REGEX = /(?:^|[(,=:[!&|?{};>+\-*%~^]|\b(?:return|typeof|case|in|of))\s*$/;
 
 /** The text with the same length, where comments are blank and the inside of strings and patterns is `_`. `${...}` stays code. */
@@ -165,22 +167,32 @@ export function renamed({ text }, starters) {
 }
 
 const ASKED_FOR = /^--(?:ext-diff|textconv|filters|show-signature|open-files-in-pager)|%G|%\(signature/;
-const PATCH = /^(?:-[pucGSL]|-U\d*|--(?:patch|unified|cc|remerge-diff|patch-with-\w+))/;
+const PATCH = /^(?:-[pucGSL]|-U\d*|--(?:patch|unified|binary|cc|dd|remerge-diff|patch-with-\w+))/;
 const NO_PROGRAM = ['--no-ext-diff', '--no-textconv'];
-/** Commands that read objects, names or the index, and start nothing by themselves. */
-const ONLY_READS = new Set(['cat-file', 'check-ignore', 'config', 'diff-tree', 'for-each-ref', 'grep', 'log', 'ls-files', 'ls-tree', 'merge-base', 'rev-list', 'rev-parse', 'show', 'symbolic-ref', 'worktree']);
+const FORMAT = /^--(?:format|pretty|oneline)\b/;
+const READS_SETTINGS = /^(?:-l|--list|--get(?:-\w+)*)$/;
 
-/** Why a call may start a program that the project names, or null. A command that is not known may. */
+/**
+ * Why a call may start a program that the project names, or null. Which command can start what is the table of
+ * lib/safe-git.mjs, which asks before it runs one of them. Here are the options that change what a command starts.
+ */
 export function startsProgram({ command, words }) {
   if (command === null) return 'the command cannot be told from the source';
-  const said = words.map(literal).filter((w) => w !== null);
+  if (!Object.hasOwn(STARTS, command)) return `${command} is not in the table of lib/safe-git.mjs`;
+  const end = words.indexOf("'--'");
+  const given = end < 0 ? words : words.slice(0, end);
+  const said = given.map(literal).filter((w) => w !== null);
   const asked = said.find((w) => ASKED_FOR.test(w));
   if (asked) return `${asked} starts a program`;
-  if (!ONLY_READS.has(command)) return `${command} can start a program`;
+  // A submodule has settings of its own, which nobody asks about.
+  if (['status', 'diff'].includes(command) && !said.some((w) => /^--ignore-submodules=(?:dirty|all)$/.test(w))) return `${command} looks into the submodules`;
   if (command === 'worktree' && said[0] !== 'list') return 'only the list of the checkouts is read';
+  if (command === 'config' && !said.some((w) => READS_SETTINGS.test(w))) return 'config writes';
+  if (command === 'symbolic-ref' && (given.filter((w) => !/^['"`]-/.test(w)).length !== 1 || said.some((w) => /^(?:-d|-m|--delete)$/.test(w)))) return 'symbolic-ref writes a name, which starts a hook';
   if (command === 'ls-files' && said.some((w) => /^(?:-\w*m\w*|--modified)$/.test(w))) return 'ls-files --modified reads the working tree';
-  const patch = ['log', 'show', 'diff-tree'].includes(command) && (said.some((w) => PATCH.test(w)) || (command === 'show' && !said.some((w) => w.includes(':'))));
-  // `log` and `show` follow diff.submodule, which starts git in a submodule with the settings of that one. diff-tree does not.
-  const missing = patch ? [...NO_PROGRAM, ...(command === 'diff-tree' ? [] : ['--submodule=short'])].filter((w) => !said.includes(w)) : [];
+  const ofCommit = command === 'log' || (command === 'show' && !said.some((w) => w.includes(':')));
+  if (ofCommit && !said.some((w) => FORMAT.test(w))) return `${command} follows a format that the project can choose`;
+  const patch = command === 'diff' || (command === 'show' && ofCommit) || (['log', 'diff-tree'].includes(command) && said.some((w) => PATCH.test(w)));
+  const missing = patch ? NO_PROGRAM.filter((w) => !said.includes(w)) : [];
   return missing.length ? `${command} shows changes without ${missing.join(' ')}` : null;
 }

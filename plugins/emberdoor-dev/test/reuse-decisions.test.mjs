@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { judgeSharing, isDomainName } from '../skills/find-existing-code/scripts/judge-sharing.mjs';
 import { interfaceProblems, readInterface } from '../skills/find-existing-code/scripts/check-interface.mjs';
@@ -151,18 +152,41 @@ describe('new code says what it did not reuse', () => {
       write(root, { 'src/labels.js': `${start['src/labels.js']}export function vatShare(net) { return net; }\n` });
       return root;
     };
-    for (const key of ['clean', 'process']) {
-      test(`filter.<name>.${key}: could not measure, and nothing was started`, (t) => {
-        const root = changed('*.js filter=x\n'); const m = marker();
-        git(root, 'config', `filter.x.${key}`, m.program);
+    const raw = (bytes) => (root) => fs.appendFileSync(path.join(root, '.git', 'config'), Buffer.from(bytes, 'latin1'));
+    for (const [what, attributes, prepare] of [
+      ['filter.<name>.clean', '*.js filter=x\n', (root, program) => git(root, 'config', 'filter.x.clean', program)],
+      ['filter.<name>.process', '*.js filter=x\n', (root, program) => git(root, 'config', 'filter.x.process', program)],
+      ['a filter whose name is not UTF-8', Buffer.from('*.js filter=a\xffb\n', 'latin1'), (root, program) => raw(`[filter "a\xffb"]\n\tclean = ${program}\n`)(root)],
+      ['a hook that the settings name', '*.md text\n', (root, program) => raw(`[hook "x"]\n\tcommand = ${program}\n\tevent = post-index-change\n`)(root)],
+    ]) {
+      test(`${what}: nothing is started, and the answer stays`, (t) => {
+        const root = changed(attributes); const m = marker();
+        write(root, { 'src/same.js': 'export function same() {}\n' }); git(root, 'add', 'src/same.js'); git(root, 'commit', '-qm', 'same');
+        prepare(root, m.program);
+        const touch = () => fs.utimesSync(path.join(root, 'src/same.js'), new Date(1e12), new Date(1e12)); touch();
         spawnSync('git', ['-C', root, 'diff', '--name-only', 'main', '--']);
         if (!m.ran()) return t.skip('this git does not start it');
-        const r = check(root, 'Looked for: vat share\nFound: nothing');
+        touch();
+        const answers = ['Added it', 'Looked for: vat share, same\nFound: nothing'].map((note) => check(root, note).code);
         assert.equal(m.ran(), false);
-        assert.equal(r.code, 2, r.out);
-        assert.match(r.out, /could not check: .*name a filter program, which is not started/);
+        assert.deepEqual(answers, [1, 0]);
       });
     }
+    test('a file that Git LFS keeps is compared by its hash, and one that changed is said and not guessed', () => {
+      const text = 'export function prettyDay(date) { return date; }\n';
+      const pointer = (body) => `version https://git-lfs.github.com/spec/v1\noid sha256:${createHash('sha256').update(body).digest('hex')}\nsize ${body.length}\n`;
+      const root = repo({ 'src/kept.js': pointer(text), 'src/secret.js': '\0GITCRYPT\0abc', 'src/other.js': 'export function openMenu() {}\n' });
+      git(root, 'checkout', '-qb', 'work'); git(root, 'config', 'filter.lfs.clean', 'git-lfs clean -- %f');
+      write(root, { 'src/kept.js': text });
+      fs.rmSync(path.join(root, 'src/secret.js'));
+      const same = check(root, 'nothing new');
+      assert.equal(same.code, 0, same.out);
+      write(root, { 'src/kept.js': `${text}export function vatShare(net) { return net; }\n`, 'src/secret.js': 'export function key() {}\n' });
+      const r = check(root, 'nothing new');
+      assert.equal(r.code, 2, r.out);
+      assert.match(r.out, /NOT SEARCHED {2}2 changed, and kept at the base in another form, as Git LFS and git-crypt do \(src\/kept\.js, src\/secret\.js\)/);
+      assert.equal(check(root, 'nothing new\nNot searched: the two files kept by a filter').code, 0);
+    });
     test('a filter in a submodule is not started, and the answer stays', (t) => {
       const root = repo(start); const sub = path.join(root, 'sub'); const m = marker();
       write(root, { 'sub/b.txt': 'text\n', 'sub/.gitattributes': 'b.txt filter=y\n' });

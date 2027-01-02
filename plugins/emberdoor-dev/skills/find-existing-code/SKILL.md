@@ -163,7 +163,7 @@ node "${CLAUDE_SKILL_DIR}/scripts/check-reuse-note.mjs" --note handover.md --bas
 It searches for each new component, function and token of the change. Exit 1 names a candidate that the note leaves out,
 with the refactor to do, or an answer with no reason, or a refactor put off with no follow-up. It stops nothing by itself:
 a project that wants it to stop a merge puts it in its own CI. Exit 2 is no answer: the base is not there, some code was not read,
-or the project's own git settings name a filter program, which is not started.
+or a changed file was kept by Git LFS or git-crypt at the base.
 
 ## Exit criteria
 

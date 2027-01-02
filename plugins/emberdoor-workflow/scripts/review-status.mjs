@@ -39,7 +39,7 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { MERGE_PROGRAMS, namedByProject, runGit } from '../lib/safe-git.mjs';
+import { runGit } from '../lib/safe-git.mjs';
 import { visibleLine } from '../lib/printable.mjs';
 
 const NEEDS = { fixed: ['testName'], held: ['evidence'], rejected: ['evidence'], parked: ['ruling', 'decidedBy'], deferred: ['reason'] };
@@ -188,11 +188,11 @@ function standing(id, { listedIn }, dispositions) {
 function isUntouchedBaseMerge(commit, base) {
   const [, first, other, ...more] = attempt('rev-list', '--parents', '-n', '1', commit)?.[0].split(' ') ?? [];
   if (!other || more.length || !contains(base, other)) return false;
-  if (namedByProject(process.cwd(), MERGE_PROGRAMS)) unknown(`the merge ${commit.slice(0, 7)} is not recomputed: the git settings of this project name a merge program, which is not started`);
   let merged;
   try {
     merged = git('merge-tree', '--write-tree', first, other);
   } catch (e) {
+    if (e.named) return unknown(`the merge ${commit.slice(0, 7)} is not recomputed: ${e.message}`);
     if (e.status === 1) return false; // a conflict: somebody resolved it
     return unknown(`git cannot recompute the merge ${commit.slice(0, 7)} (needs git 2.38 or later)`);
   }

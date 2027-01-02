@@ -10,7 +10,7 @@
  *      read or written: exit 2.
  *   3. The file holds both full commit ids, the commit list, the diff stat and the diff.
  *   4. Uncommitted changes are not in the range; the file says how many paths are left out, or that
- *      they were not counted because the project's own git settings name a filter program.
+ *      they were not counted because the project's own git settings name a program that would start.
  *   5. No program that the repository's own configuration names is run.
  *   6. The file holds the diff as it is, secrets included: it is readable by its owner only, and
  *      an existing file or link at that path is replaced, never followed. The default folder may not
@@ -24,7 +24,7 @@ import { randomInt } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { FILTERS, namedByProject, runGit } from '../lib/safe-git.mjs';
+import { runGit } from '../lib/safe-git.mjs';
 import { safeMkdir } from '../lib/safe-write.mjs';
 import { STATE_DIRS } from '../lib/names.mjs';
 import { hasState, stateBase } from '../lib/state-folders.mjs';
@@ -67,10 +67,13 @@ if (!diff.trim()) fail(3, `nothing changed between ${refs[0]} and ${refs[1]}`);
 const root = git('rev-parse', '--show-toplevel').trim();
 // The packages themselves are not work left out of the review.
 const uncommitted = () => {
-  if (namedByProject(root, FILTERS)) return 'NOT REVIEWED: uncommitted changes, if any. They were not counted, because the git settings of this project name a filter program';
   // A submodule has settings of its own, so nothing is asked of its working tree.
-  const dirty = git('status', '--porcelain', '--untracked-files=all', '--ignore-submodules=dirty', '--', ':(top)', ...STATE_DIRS.map((d) => `:(top,exclude)${d}/scratch`))
-    .split('\n').filter(Boolean).length;
+  let listed;
+  try { listed = git('status', '--porcelain', '--untracked-files=all', '--ignore-submodules=dirty', '--', ':(top)', ...STATE_DIRS.map((d) => `:(top,exclude)${d}/scratch`)); } catch (e) {
+    if (!e.named) throw e;
+    return `NOT REVIEWED: uncommitted changes, if any. They were not counted: ${e.message}`;
+  }
+  const dirty = listed.split('\n').filter(Boolean).length;
   return dirty ? `NOT REVIEWED: ${dirty} uncommitted path(s) in the working tree` : 'working tree: clean';
 };
 const defaultDir = () => (hasState(root)
