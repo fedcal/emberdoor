@@ -83,6 +83,8 @@ function newRemote(tenant) {
   const work = path.join(dir, 'seed');
   git(dir, ['init', '-q', '--template=', '--bare', '-b', 'main', bare]);
   git(dir, ['init', '-q', '--template=', '-b', 'main', work]);
+  // git tidies a repository up in the background after a push, while `keep` may be copying it.
+  for (const settings of [path.join(bare, 'config'), path.join(work, '.git', 'config')]) fs.appendFileSync(settings, '[gc]\n\tauto = 0\n[maintenance]\n\tauto = false\n[receive]\n\tautogc = false\n');
   fs.mkdirSync(path.join(work, '.emberdoor'));
   fs.writeFileSync(path.join(work, '.emberdoor', 'delivery.json'), JSON.stringify(tenant));
   git(work, ['add', '-A']);
