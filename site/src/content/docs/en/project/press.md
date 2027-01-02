@@ -19,11 +19,11 @@ For anyone who writes, talks or makes a video about Emberdoor. Every text on thi
 
 ### In 50 words
 
-> Emberdoor is an open source framework for Claude Code. Some rules are checks that run when the agent acts: one refuses “all tests pass” when no test, build or lint succeeded in that turn. Not a sandbox. Desktop app: a first version, not yet downloadable. Free.
+> Emberdoor is an open source framework for Claude Code. Some rules are checks that run when the agent acts: one refuses “all tests pass” when no test, build or lint succeeded in that turn. Not a sandbox. Desktop app: a first version, for Linux and Windows. Free.
 
 ### In 150 words
 
-> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Emberdoor is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. One refuses a forced push written in a form it recognises. Another refuses an answer with certain English phrases, such as “all tests pass”, when no test, build or lint succeeded in that turn. Another validates the handoffs between agents. Its desktop app is a first version, not yet downloadable: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Emberdoor improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
+> Writing “never force-push” in the instructions of a coding agent is advice, not a rule. Emberdoor is an open source framework for Claude Code in which some rules are checks that run before or after the agent acts. One refuses a forced push written in a form it recognises. Another refuses an answer with certain English phrases, such as “all tests pass”, when no test, build or lint succeeded in that turn. Another validates the handoffs between agents. Its desktop app is a first version, for Linux and Windows: it opens a project, shows what is installed and keeps the configuration locally. It does not run agents, and its approvals are a demo with invented data. The checks are not a sandbox and do not see everything. Whether Emberdoor improves a project has not been measured. Free under Apache-2.0, made by one person with AI help, not affiliated with Anthropic.
 
 ## Download the kit
 
@@ -52,7 +52,7 @@ Each figure is read from the repository when this page is made.
 | Checks on what the agent does | 26 | 1 January 2027 | [list of the checks](/en/reference/gates/) |
 | Automatic tests | 12410 passed, 0 failed, on macOS | 1 January 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Works with | Claude Code only | 24 December 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
-| Desktop app | First version. No package to download yet: Linux and Windows are planned first, Mac later. So far it has been tried by automatic tests on Linux, Windows and Mac. | 24 December 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
+| Desktop app | First preview: on Linux from the [releases page](https://github.com/fedcal/emberdoor/releases), on Windows from the Microsoft Store. Mac later. | 24 December 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
 
 The tests show that the checks do what they are written for, not that projects turn out better.
 

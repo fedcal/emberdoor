@@ -15,7 +15,7 @@ export const BRAND = Object.freeze({
   /** Reverse-DNS identifier of the app. It names the Linux icon files. */
   id: 'dev.federicocalo.emberdoor',
   /** Address of the page of the preview, once the app can be downloaded. */
-  download: null,
+  download: 'https://github.com/fedcal/emberdoor/releases',
 });
 
 export const LINKS = Object.freeze({ code: 'github.com/fedcal/emberdoor', site: 'emberdoor.federicocalo.dev' });
