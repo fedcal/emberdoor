@@ -23,13 +23,14 @@ const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 /** Programs that start the command among their arguments. */
 export const STARTS = new Set(['xargs', ...[...WRAPPERS].filter(([, w]) => w.here).map(([name]) => name)]);
 const STARTED = new Set(['git', 'rm', 'mv']);
-/** Programs that start another one and are not in the table: looked behind when a program of the table started them. */
-const STARTS_TOO = new Set(['find', 'parallel', 'toybox', 'su']);
+/** Behind a starting program these only print or search: the words after them are no command, unless a shell reads what they print. */
+const QUIET = new Set(['echo', 'printf', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'cat', 'ls', 'head', 'tail', 'less', 'more']);
 /**
- * May the command stand among the words of `seg`? `timeout 5 rm`; `timeout 5 watch git …`, where a child runs the second;
- * and `sudo --odd v git …`, where the word taken for the program may be the value of the option.
+ * May the command stand among the words of `seg`? `timeout 5 rm`; `timeout 5 x git …`, where a child runs the second program,
+ * whatever it is; and `sudo --odd v git …`, where the word taken for the program may be the value of the option.
+ * `toShell`: a shell reads what `seg` prints.
  */
-const holdsCommand = (seg) => STARTS.has(seg.name) || (seg.started && (seg.others.length > 0 || STARTS_TOO.has(seg.name) || WRAPPERS.has(seg.name)));
+const holdsCommand = (seg, toShell) => STARTS.has(seg.name) || (seg.started && (seg.others.length > 0 || toShell || !(QUIET.has(seg.name) || STARTED.has(seg.name) || seg.name === 'claude')));
 /** `r\m` is `rm` to the shell: read as a path, its program would be `m`. Only for the names that a question is about. */
 function spelledName(seg, pwsh) {
   const name = !pwsh && seg.word.includes('\\') ? commandName(seg.word.replace(/\\([A-Za-z])/g, '$1')) : null;
@@ -97,6 +98,16 @@ function handedOver(text, pwsh, state) {
   return [text, text.replace(/\$\{HOME\}|\$HOME\b/g, () => (/\s/.test(own) ? `'${own}'` : own))];
 }
 
+/** Does a shell, or `xargs`, stand behind the part `i` in its pipeline? */
+function givesToShell(segments, meta, i) {
+  for (let k = i; meta[k].end === '|' && segments[k + 1]; k += 1) {
+    step(segments[k + 1].length);
+    const { name } = parse(segments[k + 1]);
+    if (SHELLS.has(name) || name === 'xargs') return true;
+  }
+  return false;
+}
+
 function commandsIn(text, start, depth) {
   const out = [];
   const { segments, meta } = tokenize(text, { dqEscapes: !start.pwsh });
@@ -108,7 +119,7 @@ function commandsIn(text, start, depth) {
     for (const p of meta[i].pre) { if (p === '(') outer.push(state.cwd); else if (outer.length) state.cwd = outer.pop(); }
     const read = parse(words);
     const seg = { ...read, name: spelledName(read, state.pwsh) };
-    const holds = holdsCommand(seg);
+    const holds = holdsCommand(seg, seg.started && !STARTED.has(seg.name) && givesToShell(segments, meta, i));
     const takes = TAKES.has(seg.name) || (holds && seg.args.some((a) => TAKES.has(commandName(a))));
     const args = seg.args.map((a) => received(a, values, state, takes));
     if (CD.has(seg.name)) {

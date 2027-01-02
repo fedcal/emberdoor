@@ -114,3 +114,19 @@ test('behind an option that the table does not know, and behind a program, a nam
   const folder = ['nice sudo --odd v rm -r .', 'caffeinate -i r\\m -r ..', 'echo "it\'s" && caffeinate -i r\\m -r ..', 'r\\m -r ..', 'timeout 5 \\rm -r .'];
   assert.deepEqual(await failing(folder, (said) => !said.includes('`project-folder-removal`')), []);
 });
+
+test('a second program that no table knows may start the rest of the words', async () => {
+  const put = [(c) => `timeout 5 zzqx ${c}`, (c) => `nice frobnicate --all ${c}`, (c) => `env -i qq-run -c ${c}`, (c) => `sudo -u a blorb x -- ${c}`, (c) => `nohup gnice ${c}`];
+  for (const [command, gate] of Object.entries(ASKED)) assert.deepEqual(await failing(put.map((p) => p(command)), (said) => !said.includes(gate)), [], command);
+});
+
+test('what a program only prints counts when a shell or xargs reads it', async () => {
+  const printed = ['| sh', '|& sh', '| sudo bash -s', '| tee out.log | sh', '| xargs -0 sh -c'].flatMap((to) => [`timeout 5 echo git branch -D x ${to}`, `nice printf '%s ' git branch -D x ${to}`]);
+  assert.deepEqual(await failing(printed, (said) => !said.includes('`git-discard-work`')), []);
+  assert.deepEqual(await failing(['timeout 5 echo claude plugin disable emberdoor-core | sh'], (said) => !said.includes('`hooks-off`')), []);
+});
+
+test('a program that only prints or searches, with no shell to read it, asks nothing', async () => {
+  const all = ['echo', 'printf', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'cat', 'ls', 'head', 'tail', 'less', 'more'].flatMap((p) => [`timeout 5 ${p} git branch -D x`, `nice ${p} git checkout -- . | cat`, `env A=1 ${p} claude plugin disable emberdoor-core > out.log`]);
+  assert.deepEqual(await failing([...all, 'timeout 5 grep -rn git branch -D docs | head', 'nice echo git branch -D x; sh build.sh'], (said) => said !== ''), []);
+});
