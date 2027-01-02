@@ -149,11 +149,23 @@ test('what a program only prints counts when a shell or xargs reads it', async (
 
 test('a program that only prints or searches, with no shell to read it, asks nothing', async () => {
   const all = ['echo', 'printf', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'cat', 'ls', 'head', 'tail', 'less', 'more'].flatMap((p) => [`timeout 5 ${p} git branch -D x`, `nice ${p} git checkout -- . | cat`, `env A=1 ${p} claude plugin disable emberdoor-core > out.log`]);
-  assert.deepEqual(await failing([...all, 'timeout 5 grep -rn git branch -D docs | head', 'nice echo git branch -D x; sh build.sh'], (said) => said !== ''), []);
+  assert.deepEqual(await failing([...all, 'timeout 5 grep -rn git branch -D docs | head', 'nice echo git branch -D x | ssh host', 'nice echo look at git branch -D x; npm run build.sh'], (said) => said !== ''), []);
 });
 
 test('what is printed counts when the shell reads it around a block, an eval or a substitution', async () => {
   const p = 'timeout 5 echo git branch -D x';
   const all = [`eval ${p} | sh`, `{ ${p}; } | sh`, `(${p}) | sudo bash`, `for a in b; do ${p}; done | sh`, `bash -c '${p}' | sh`, `eval "$(${p})"`, `sh -c "$(${p})"`, `source <(${p})`, `$(${p})`, `a; \`${p}\``];
   assert.deepEqual(await failing(all, (said) => !said.includes('`git-discard-work`')), []);
+});
+
+test('what is printed counts wherever the shell stands that may read it', async () => {
+  const ways = ['| (sh)', '| ash', '| mksh', '| parallel', '| sudo -u a -g b -H -E sh', '| sudo -s', '| su a', '| at now', '| pwsh.exe -', '| while read l; do eval "$l"; done', '| tee a.sh; sh a.sh', '> /tmp/a; sh /tmp/a', '> a; . ./a', '> a; source a', '> a; chmod +x a; ./a', '; sh build.sh'];
+  for (const command of ['git branch -D x', 'git checkout -- .', 'rm -r .']) {
+    const p = `nice echo ${command}`;
+    const all = [...ways.map((way) => `${p} ${way}`), `. <(${p})`, `a && . <(${p})`, `x=$(${p}); $x`, `x=$(${p}); eval "$x"`];
+    // In quotes the folder is not told, so a removal of "." is not asked there.
+    if (command.startsWith('git')) all.push(`./run.sh "$(${p})"`);
+    assert.deepEqual(await failing(all, (said) => !said.includes(ASKED[command])), [], command);
+  }
+  assert.deepEqual(await failing([...ways.slice(0, -1).map((way) => `nice echo npm ci ${way}`), 'nice echo git branch -D x | wc -l', 'nice echo git branch -D x > out.log'], (said) => said !== ''), []);
 });

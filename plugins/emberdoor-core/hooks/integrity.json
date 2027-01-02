@@ -82,7 +82,7 @@
     "lib/parse/text.mjs": "49928d9a8b8b550ee022fdba4f0b54abcf3444ddf397b8dc7b071c77e68d863d",
     "lib/parse/xml.mjs": "99fffc2417136029b132f1dafa2f71aed7aaa25e3af5894b38eb6e2b03fb7d36",
     "lib/parse/yaml.mjs": "1dfe9a5f11eae50a0748852d29aa42d4f9c615997c2ff2c47f2bdf7eed660f8d",
-    "lib/placed-commands.mjs": "ea958df55d9c2b0997e16b68fc74838523ed5e1eb5db93674ad85b27a23e05e0",
+    "lib/placed-commands.mjs": "b9600611ccf2a7fbb8c09df01dd33ef28ba6d293abe871ce053ed3a6e635dd37",
     "lib/plain-values.mjs": "ea1bbf4ad973d1c9dfda1c84f8984f7e6bfc759e1899e53b936de5af0d8ec583",
     "lib/plugins.mjs": "677e70b59ab2a022828751ee9fd389b9d8bb6598b91b1cce34c713de82900db6",
     "lib/possible-folders.mjs": "852cc687991383bfa9a5c0a2827817e66fa14cd957f92da9796de7c1e336c75f",

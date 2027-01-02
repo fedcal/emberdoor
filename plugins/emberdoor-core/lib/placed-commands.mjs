@@ -23,11 +23,21 @@ const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 /** Programs that start the command among their arguments. */
 export const STARTS = new Set(['xargs', ...[...WRAPPERS].filter(([, w]) => w.here).map(([name]) => name)]);
 const STARTED = new Set(['git', 'rm', 'mv']);
+/** What runs the text it is given: on its input, as its words or as its file. */
+const RUNS_TEXT = '(?:ba|z|da|k|a|mk|tc|c)?sh|fish|xargs|parallel|eval|source';
+/** These do it behind a pipe; elsewhere they are ordinary words, such as `at`. */
+const RUNS_INPUT = 'su|at|batch|crontab|pwsh|powershell|cmd|sudo[ \\t]+-[A-Za-z]*[si]';
 /**
- * May a shell of the command read what another program of it prints: a pipe into a shell or `xargs`, wherever the printer
- * stands (`{ …; } | sh`), or a substitution that is run. Asked of the whole command, so that no form of block is missed.
+ * May something in the command run what another program of it prints? Asked of the whole command, wherever the two stand: a pipe
+ * (`{ …; } | (sh)`), a loop that reads lines, a file that is written first and then run, a substitution, a variable in the place of a command. So a printer beside
+ * `sh build.sh` counts too: nothing here follows what goes from one to the other.
  */
-const READS_PRINTED = /\|&?[ \t\n]*(?:[^\s;&|]+[ \t]+){0,4}?(?:[^\s;&|]*\/)?(?:(?:ba|z|da|k)?sh|fish|xargs)(?![\w.-])|(?:\b(?:eval|source|(?:ba|z|da|k)?sh)\b[^;&|\n]{0,200}|(?:^|[;&|\n])[ \t]*)(?:\$\(|`|<\()/;
+const READS_PRINTED = new RegExp([
+  `(?:^|[\\s;&|(){}\`'"/])(?:${RUNS_TEXT})(?![\\w./-])`,
+  `\\|&?\\s*(?:sudo[ \\t]+)?(?:[^\\s;&|]*/)?(?:${RUNS_INPUT})(?:\\.exe)?(?![\\w./-])`,
+  '\\bsh\\b[^;&|\\n]{0,200}(?:\\$\\(|`|<\\()',
+  '(?:^|[;&|({\\n])[ \\t]*(?:\\.[ \\t]|\\$[({\\w]|`|<\\(|chmod[ \\t])',
+].join('|'));
 /** Behind a starting program these only print or search: the words after them are no command, unless a shell reads what they print. */
 const QUIET = new Set(['echo', 'printf', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'cat', 'ls', 'head', 'tail', 'less', 'more']);
 /**
