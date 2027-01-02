@@ -389,7 +389,7 @@ function saveArtifact(wave, agent, payload) {
 }
 function wroteText({ file, body }, payload, schema) {
   const count = Array.isArray(payload) ? `${payload.length} ${schema} items, ` : '';
-  return `Wrote ${shown(path.relative(ROOT, file))} (${count}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
+  return `Wrote ${shown(path.relative(ROOT, file).split(path.sep).join('/'))} (${count}${body.length} bytes, ~${estimateTokens(body)} tokens).\n` +
     `Return to your caller ONLY this path and a summary of at most ${config(ROOT).handoffSummaryTokenBudget} tokens.`;
 }
 /** What a written artifact says about the order of this run; empty without one. */

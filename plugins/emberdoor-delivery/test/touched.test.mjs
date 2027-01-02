@@ -16,7 +16,7 @@ import { sourceClone, withLines } from './fixtures/newer-release.mjs';
 let p;
 let s;
 let why;
-const asking = (root) => { const g = createGit({ kernel, root }); return createTouched(g, createLook(g)); };
+const asking = (root) => { const g = createGit({ kernel, root }); return createTouched(createLook(g)); };
 before(async () => { p = await platform(); s = sourceClone(p.remote); why = asking(s.dir); });
 after(async () => { await p.close(); cleanTemps(); });
 

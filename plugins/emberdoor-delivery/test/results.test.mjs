@@ -14,6 +14,7 @@ import { entriesOf, problemsIn } from '../lib/results.mjs';
 import { status } from '../lib/status.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
 import { kernel } from './fixtures/kernel.mjs';
+import { beginningsOf } from './fixtures/beginnings.mjs';
 import { cleanTemps, tempDir } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { at, digestsOf, releaseFacts, sha, taskFacts } from './fixtures/history.mjs';
@@ -130,7 +131,7 @@ describe('beside the table', () => {
         const root = await open();
         const { early, whole, good, minutes, idOf } = SUBJECTS[kind];
         const [seen, left] = make(resultOf(kind, minutes['in time'], { status: 'could-not-measure', ...(kind === 'task' ? { kind: 'end-to-end' } : {}) }));
-        const { report, subject, check } = await play(p, root, { kind, looks: [early(), early((f) => { f.tests.push(...seen); }), whole((f) => { f.tests.push(...left); })] }, idOf(1));
+        const { report, subject, check } = await play(p, root, beginningsOf(p, root), { kind, looks: [early(), early((f) => { f.tests.push(...seen); }), whole((f) => { f.tests.push(...left); })] }, idOf(1));
         assert.equal(report.exitCode, 2, JSON.stringify(report));
         assert.notEqual(subject.state, good);
         assert.ok(subject.problems.some((x) => x.code === 'gone'));

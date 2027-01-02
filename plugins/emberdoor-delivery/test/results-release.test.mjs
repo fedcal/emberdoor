@@ -2,6 +2,7 @@
 import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
+import { beginningsOf } from './fixtures/beginnings.mjs';
 import { cleanTemps } from './fixtures/project.mjs';
 import { platform } from './fixtures/platform.mjs';
 import { SUBJECTS, play, rowsFor } from './fixtures/results-table.mjs';
@@ -13,11 +14,13 @@ after(async () => { await p.close(); cleanTemps(); });
 
 describe('one result of a release', () => {
   const rows = rowsFor('release');
+  let from;
+  before(() => { from = beginningsOf(p, root, rows.map((row) => row.story.looks)); });
   test('the table has every combination', () => assert.equal(rows.length, 5 * 2 * 2 * 3 - 4));
 
   for (const { title, story, expected, ref, id } of rows) {
     test(title, async () => {
-      const { report, subject } = await play(p, root, story, id);
+      const { report, subject } = await play(p, root, from, story, id);
       const said = JSON.stringify(report);
       assert.equal(report.exitCode, expected.exit, said);
       assert.equal(subject.state === SUBJECTS.release.good, expected.good, said);

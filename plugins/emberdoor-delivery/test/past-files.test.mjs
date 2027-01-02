@@ -118,6 +118,14 @@ describe('the state folder has one of two names, and both are looked for in git'
     const past = pastFiles({ record: recordOf({ a: { [older]: good, [newer]: other } }), head: 'a', kernel })('a');
     assert.deepEqual([past.status, /differ/.test(past.reason)], ['could-not-measure', true]);
   });
+  test('one of them cannot be read, or git cannot say whether it is there: the other one does not govern alone', () => {
+    for (const there of [true, null]) {
+      const record = { ...recordOf({ a: { [newer]: good } }), hasPath: (commit, file) => (file === older ? there : file === newer) };
+      assert.deepEqual([tenantIn(record, 'a', kernel).why, tenantIn(record, 'a', kernel).file], ['unreadable', older]);
+      const past = pastFiles({ record, head: 'a', kernel })('a');
+      assert.deepEqual([past.status, /^git could not read .* of commit a/.test(past.reason)], ['could-not-measure', true], past.reason);
+    }
+  });
   test('a project that moved its folder keeps the steps of before the move', () => {
     const fileOf = pastFiles({ record: recordOf({ b: { [newer]: other }, a: { [older]: good } }), head: 'b', kernel });
     assert.deepEqual([fileOf('a').status, fileOf('a').place, fileOf('a').tenant.environments[1].approval], ['ok', 1, 'manual']);

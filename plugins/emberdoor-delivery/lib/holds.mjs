@@ -25,7 +25,8 @@
 import { confirmationIn, saysSomething } from './confirmations.mjs';
 import { someoneMayConfirm } from './decisions.mjs';
 
-const commitIn = (steps) => steps[0]?.evidence.find((e) => e.kind === 'release')?.commit;
+/** The commit that a release was built from, from the first of its steps. */
+export const commitIn = (steps) => steps[0]?.evidence.find((e) => e.kind === 'release')?.commit;
 const shownPlace = ({ file, lines, is, commits }) => ({ file, lines, is, commits });
 
 /** The commits of the merged changes that the record holds: { commit -> { task, change } }. */

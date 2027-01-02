@@ -14,6 +14,7 @@ import { cleanTemps, emberdoorJson, project, tempDir, tenant } from './fixtures/
 import { kernel } from './fixtures/kernel.mjs';
 import { adapterFor, git, platform } from './fixtures/platform.mjs';
 import { person } from './fixtures/history.mjs';
+import { beginningsOf } from './fixtures/beginnings.mjs';
 import { look } from './fixtures/newer-release.mjs';
 import { APPROVER, RED, say, storyOn } from './fixtures/confirmed.mjs';
 
@@ -23,23 +24,28 @@ const ENFORCED = { required: true, reviewers: [APPROVER], bypass: false };
 let p;
 let root;
 let s;
-let n = 0;
-before(async () => { p = await platform(); root = p.clone(); });
+let from;
+before(async () => { p = await platform(); root = p.clone(); from = beginningsOf(p, root); });
 after(async () => { await p.close(); cleanTemps(); });
-beforeEach(() => {
-  p.state.checks = {};
-  p.state.review = undefined;
+/** Each test has the story to itself: it is copied back for it (fixtures/beginnings.mjs). */
+const story = () => from.key('story', () => {
   say(p);
-  s = storyOn(p, n += 1);
+  const made = storyOn(p, 1);
   git(root, ['fetch', '-q', 'origin']);
+  return made;
+});
+beforeEach(async () => {
+  p.state.review = undefined;
+  s = await story();
 });
 const ask = (ctx = p.ctx(root)) => look({ ...p, ctx: () => ctx }, root, { task: s.id, facts: s.facts });
 /** The first release went wrong, and git cannot tell whether the newer one holds the change. */
-async function doubtful() {
+const doubtful = () => from.key('doubtful', async () => {
+  await story();
   await look(p, root, s.first());
   await look(p, root, s.first(RED));
   await look(p, root, s.newer(2, s.commits.rewritten));
-}
+});
 const conclusions = () => [...new Set(Object.values(p.state.checks).map((c) => c.conclusion))];
 
 /** What the platform answers about the rule, and why the words then count for nothing. */
@@ -175,7 +181,7 @@ describe('a confirmation, and the review of the file that holds it', () => {
     const text = renderStatus(shown);
     assert.match(text, new RegExp(`delivered, confirmed by github 1002[^]*was not looked at here[^]*reconcile --task ${s.id}`));
     say(p);
-    const other = storyOn(p, n += 1);
+    const other = storyOn(p, 2);
     await look(p, root, other.first());
     await look(p, root, { task: other.id, facts: other.facts });
     assert.doesNotMatch(renderStatus(status(p.ctx(root), { key: other.id })), /was not looked at here/);

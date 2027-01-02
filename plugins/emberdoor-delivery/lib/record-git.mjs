@@ -8,13 +8,19 @@
  *     unfit()                   null | why nothing is read from this clone
  *     files(tip)                Map(path -> { mode, bytes })
  *     fileAt(commit, path)      Buffer | null
- *     hasPath(commit, path)     is anything there, whether it can be read as a file or not?
+ *     hasPath(commit, path)     is anything there, whether it can be read as a file or not? null: git cannot say
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
  *     mainLine(commit)          { commits, complete }        it and its first parents, the newest first
  *     commit(tip, files)        the id of a commit that adds `files` on top of `tip`
  *     push(commit)              pushed | moved | denied | unknown
  *     history(tip)              { complete, problems }       what no file can show: an edit, a removal, a merge
+ *     whole(tip)                { files, history }           both of them, with one question less
+ *     expect(commits)           commits whose files will be asked for: they are read together
+ *     pushed(commit, now)       this clone wrote it: it is the last tip seen
  *   }
+ *
+ * One record is for one look, and it asks git as seldom as it can: what the remote says at `fetchHead` also serves the
+ * `refresh` after it, and the files of commits come together (lib/objects.mjs). A later `refresh` asks the remote again.
  *
  * `repository` (lib/repository.mjs) is the one that the delivery file names. Nothing is read from a remote, and nothing
  * written to it, unless every address of it is that repository: the name of a remote says nothing about what it is.
@@ -26,6 +32,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { filesOf, inBatch, isCommit, openObjects } from './objects.mjs';
 
 export const RECORD_BRANCH = 'emberdoor/delivery';
 const BRANCH_REF = `refs/heads/${RECORD_BRANCH}`;
@@ -45,26 +52,44 @@ function must(r, what) {
   return r;
 }
 
-/** The folder every worktree of this clone shares. */
-const commonDir = (git) => text(must(git(['rev-parse', '--path-format=absolute', '--git-common-dir']), 'find the repository'));
+/** The folder every worktree of this clone shares; null when git finds no repository. Asked once for each `git`, which is one command long. */
+const folders = new WeakMap();
+function commonDirOf(git) {
+  if (!folders.has(git)) {
+    const r = git(['rev-parse', '--path-format=absolute', '--git-common-dir']);
+    if (!r.ok) return null;
+    folders.set(git, text(r));
+  }
+  return folders.get(git);
+}
+function commonDir(git) {
+  const dir = commonDirOf(git);
+  if (dir === null) throw new Error('git could not find the repository');
+  return dir;
+}
 
-/** The files of a tree, in one `cat-file --batch`. */
-function readFiles(git, tip) {
-  const entries = words(must(git(['ls-tree', '-r', '-z', '--full-tree', tip]), 'list the record').out).map((line) => {
-    const tab = line.indexOf('\t');
-    const [mode, , oid] = line.slice(0, tab).split(' ');
-    return { mode, oid, path: line.slice(tab + 1) };
-  });
+/** What a tree holds: [{ mode, oid, path }], in git's own order. */
+const listFiles = (git, tip) => words(must(git(['ls-tree', '-r', '-z', '--full-tree', tip]), 'list the record').out).map((line) => {
+  const tab = line.indexOf('\t');
+  const [mode, , oid] = line.slice(0, tab).split(' ');
+  return { mode, oid, path: line.slice(tab + 1) };
+});
+
+/** The same, from a history that only ever added files: it is all that was added. Null when that does not say it. */
+function listOfAdded(history) {
+  if (!history?.complete || history.problems.length || history.added.some((e) => e.path.includes('\ufffd'))) return null;
+  return history.added.map((e) => [Buffer.from(e.path), e]).sort(([a], [b]) => Buffer.compare(a, b)).map(([, e]) => e);
+}
+
+/** The files of a list, in one `cat-file --batch`. */
+function readFiles(git, entries) {
   if (entries.length > MAX_FILES) throw new Error(`the record has more than ${MAX_FILES} files`);
   const out = must(git(['cat-file', '--batch'], { input: entries.map((e) => `${e.oid}\n`).join('') }), 'read the record').out;
+  const found = inBatch(out, entries.length);
   const files = new Map();
-  let at = 0;
-  for (const e of entries) {
-    const eol = out.indexOf(10, at);
-    const size = Number(out.subarray(at, eol).toString('latin1').split(' ')[2]);
-    if (!Number.isSafeInteger(size)) throw new Error('git could not read a file of the record');
-    files.set(e.path, { mode: e.mode, bytes: out.subarray(eol + 1, eol + 1 + size) });
-    at = eol + 1 + size + 1;
+  for (const [i, e] of entries.entries()) {
+    if (!found?.[i]) throw new Error('git could not read a file of the record');
+    files.set(e.path, { mode: e.mode, bytes: found[i].bytes });
   }
   return files;
 }
@@ -94,9 +119,9 @@ function makeCommit(git, tip, files) {
  * and here nobody can say who writes to that folder.
  */
 function borrows(git) {
-  const dir = git(['rev-parse', '--path-format=absolute', '--git-common-dir']);
-  if (!dir.ok) return false; // no repository: every other question says so
-  const objects = path.join(text(dir), 'objects');
+  const dir = commonDirOf(git);
+  if (dir === null) return false; // no repository: every other question says so
+  const objects = path.join(dir, 'objects');
   return fs.lstatSync(objects).isSymbolicLink() || fs.readdirSync(objects, { withFileTypes: true }).some((e) => e.isSymbolicLink())
     || Boolean(fs.lstatSync(path.join(objects, 'info', 'alternates'), { throwIfNoEntry: false }));
 }
@@ -113,20 +138,26 @@ function readMainLine(git, commit) {
   return { commits, complete: !shallowAt(git).includes(commits.at(-1)) };
 }
 
-/** What the history itself shows: every commit may only add files, on top of one parent. */
+/** What the history itself shows: every commit may only add files, on top of one parent. `added`: [{ mode, oid, path }], all that was. */
 function readHistory(git, tip) {
   const commits = text(must(git(['rev-list', '--parents', tip]), 'read the history')).split('\n').map((l) => l.split(' '));
   const cut = shallowAt(git);
   const problems = commits.filter((c) => c.length > 2).map(([id]) => ({ path: `commit ${id}`, message: 'a merge: the record has one line of history' }));
-  const out = must(git(['diff-tree', '--stdin', '-r', '--root', '--no-renames', '--name-status', '-z'], { input: commits.map(([id]) => `${id}\n`).join('') }), 'read the history').out;
-  let commit = null;
+  // `--always` names every commit, also one that changed nothing: git leaves out one that it cannot find, and ends with exit 0.
+  const out = must(git(['diff-tree', '--stdin', '--always', '-r', '--root', '--no-renames', '--raw', '--no-abbrev', '--no-ext-diff', '--no-textconv', '-z'], { input: commits.map(([id]) => `${id}\n`).join('') }), 'read the history').out;
+  const named = [];
+  const added = [];
   const parts = words(out);
   for (let i = 0; i < parts.length; i += 1) {
-    if (/^[a-f0-9]{40,64}$/.test(parts[i])) { commit = parts[i]; continue; }
+    // A path stands only after the entry that begins with a colon, so a file called like a commit is no commit.
+    if (!parts[i].startsWith(':')) { named.push(parts[i].trim()); continue; }
+    const [, mode, , oid, what] = parts[i].split(' ');
     const file = parts[i += 1];
-    if (parts[i - 1] !== 'A') problems.push({ path: file, message: `changed or removed after it was written, by commit ${commit}` });
+    if (what === 'A') added.push({ mode, oid, path: file });
+    else problems.push({ path: file, message: `changed or removed after it was written, by commit ${named.at(-1)}` });
   }
-  return { complete: !commits.some(([id]) => cut.includes(id)), problems };
+  if (named.length !== commits.length || named.some((id, i) => id !== commits[i][0])) throw new Error('git could not read the history: a commit of the record is missing');
+  return { complete: !commits.some(([id]) => cut.includes(id)), problems, added };
 }
 
 /** Another run was faster. Any other refusal is a rule or a missing permission, and trying again is no use. */
@@ -150,13 +181,42 @@ const NO_REPOSITORY = 'the delivery file of this clone cannot be read, or names 
 
 export function openRecord({ git, remote = 'origin', repository = null }) {
   if (!isRemoteName(remote)) throw new Error('that is not the name of a remote');
-  const seen = () => { const r = git(['rev-parse', '--verify', '--quiet', SEEN_REF]); return r.ok ? text(r) : null; };
+  const objects = openObjects(git);
+  const { has, fileAt, hasPath, expect } = objects;
   const stamp = () => path.join(commonDir(git), STAMP);
-  const has = (commit) => git(['cat-file', '-e', `${commit}^{commit}`]).ok;
+  /** The last tip seen; undefined until it was asked for. */
+  let last;
+  const seen = () => {
+    if (last === undefined) { const r = git(['rev-parse', '--verify', '--quiet', SEEN_REF]); last = r.ok ? text(r) : null; }
+    return last;
+  };
+  /** One process for commits with what else is asked of them, and for the last tip seen. When that names an object which is not here, only `seen` can say so. */
+  const ask = (names) => {
+    const found = objects.read([...names, SEEN_REF]);
+    last = found.get(SEEN_REF)?.id ?? last;
+    return (commit) => Boolean(found.get(isCommit(commit)));
+  };
+  const isBefore = (older, newer) => git(['merge-base', '--is-ancestor', older, newer]).ok;
+  /**
+   * From now on `tip` is the last one seen. Another look in this clone may have moved the mark since it was read here, so git
+   * is told what it has to be. When it is not, it is read again, and it only ever goes on: never back to what this look knew.
+   */
+  const keep = (tip, now) => {
+    while (tip && tip !== last) {
+      const was = last ?? null;
+      if (git(['update-ref', SEEN_REF, tip, was ?? '0'.repeat(tip.length)]).ok) { last = tip; break; }
+      last = undefined;
+      // The same as before: git could not write it. Another one, that is not in the history of `tip`: what the other look saw stands.
+      if (seen() === was || (last && !isBefore(last, tip))) break;
+    }
+    fs.writeFileSync(stamp(), `${JSON.stringify({ at: now })}\n`);
+  };
   const unreachable = { status: 'could-not-measure', reason: `the remote "${remote}" could not be read` };
   /** Every way to the remote is this one: the settings and the address are asked for before each call. */
   const online = (command, options, refs) => git.remote({ command, options, remote, refs }, repository);
-  const bring = (ref) => online('fetch', ['--no-tags', '--no-write-fetch-head', '--refmap='], [ref]).ok;
+  const bring = (...refs) => online('fetch', ['--no-tags', '--no-write-fetch-head', '--refmap='], refs).ok;
+  /** What `fetchHead` read from the remote, for the one `refresh` that follows it. */
+  let read = null;
 
   const unfit = () => (borrows(git) ? BORROWS : null);
 
@@ -175,14 +235,15 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
     remoteState,
     unfit,
     refresh(now) {
-      const state = remoteState();
+      const state = read ?? remoteState();
       if (state.status !== 'ok') return state;
+      if (!read && last === undefined) ask(state.tip ? [isCommit(state.tip)] : []);
+      read = null;
       const before = seen();
       if (state.tip && !has(state.tip) && !(bring(BRANCH_REF) && has(state.tip))) return unreachable;
-      const rewritten = Boolean(before) && before !== state.tip && !(state.tip && git(['merge-base', '--is-ancestor', before, state.tip]).ok);
+      const rewritten = Boolean(before) && before !== state.tip && !(state.tip && isBefore(before, state.tip));
       // The last tip seen is not moved over a rewrite, so every later run still finds it.
-      if (!rewritten && state.tip) git(['update-ref', SEEN_REF, state.tip]);
-      if (!rewritten) fs.writeFileSync(stamp(), `${JSON.stringify({ at: now })}\n`);
+      if (!rewritten) keep(state.tip, now);
       return { status: 'ok', tip: state.tip, rewritten };
     },
     lastSeen() {
@@ -190,18 +251,36 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
       try { fetchedAt = JSON.parse(fs.readFileSync(stamp(), 'utf8')).at ?? null; } catch { /* never fetched, or the note was removed */ }
       return { tip: seen(), fetchedAt: typeof fetchedAt === 'string' ? fetchedAt : null };
     },
-    files: (tip) => (tip ? readFiles(git, tip) : new Map()),
+    files: (tip) => (tip ? readFiles(git, listFiles(git, tip)) : new Map()),
+    whole(tip) {
+      if (!tip) return { files: new Map(), history: { complete: true, problems: [] } };
+      let history = null;
+      let failed = null;
+      try { history = readHistory(git, tip); } catch (err) { failed = err; }
+      // What is wrong with the files is said first.
+      const files = readFiles(git, listOfAdded(history) ?? listFiles(git, tip));
+      if (failed) throw failed;
+      return { files, history };
+    },
+    expect,
+    pushed: keep,
     fetchHead() {
       const state = remoteState();
       if (state.status !== 'ok') return state;
       if (!state.head) return { status: 'could-not-measure', reason: 'the remote has no default branch' };
-      return has(state.head) || (bring('HEAD') && has(state.head)) ? { status: 'ok', commit: state.head } : unreachable;
+      // All that the next questions need, in one process: both commits, the last tip seen, and the files of the default branch.
+      const names = [...filesOf(state.head), ...(state.tip ? [isCommit(state.tip)] : [])];
+      const isHere = ask(names);
+      if (!isHere(state.head)) {
+        // The record comes along when it is missing too. When that fails, the default branch is asked for alone.
+        const both = state.tip && !isHere(state.tip) && bring('HEAD', BRANCH_REF);
+        if (!(both || bring('HEAD')) || !ask(names)(state.head)) return unreachable;
+      }
+      read = state;
+      return { status: 'ok', commit: state.head };
     },
-    fileAt(commit, file) {
-      const r = git(['cat-file', 'blob', `${commit}:${file}`]);
-      return r.ok ? r.out : null;
-    },
-    hasPath: (commit, file) => git(['rev-parse', '--verify', '--quiet', `${commit}:${file}`]).ok,
+    fileAt,
+    hasPath,
     commit: (tip, files) => makeCommit(git, tip, files),
     push: (commit) => pushCommit(online, commit),
     history: (tip) => readHistory(git, tip),

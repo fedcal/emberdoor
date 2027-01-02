@@ -3,6 +3,7 @@ import { describe, test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 
 import { entriesOf, problemsIn } from '../lib/results.mjs';
+import { beginningsOf } from './fixtures/beginnings.mjs';
 import { cleanTemps } from './fixtures/project.mjs';
 import { platform } from './fixtures/platform.mjs';
 import { containmentRows, successes, tell, twoChangeRows } from './fixtures/results-stories.mjs';
@@ -24,11 +25,13 @@ describe('two changes of one task, the rule alone', () => {
 
 describe('two changes of one task', () => {
   const rows = twoChangeRows();
+  let from;
+  before(() => { from = beginningsOf(p, root, rows.map((row) => row.looks)); });
   test('the table has every combination', () => assert.equal(rows.length, 5 * 3 * 2 + 5 * 2));
 
   for (const row of rows) {
     test(row.title, async () => {
-      const { report, checks } = await tell(p, root, row);
+      const { report, checks } = await tell(p, root, from, row);
       const said = JSON.stringify([report, checks]);
       assert.equal(report.exitCode, row.expected.exit, said);
       assert.equal(report.subjects[0].problems.length > 0, row.expected.stands, said);

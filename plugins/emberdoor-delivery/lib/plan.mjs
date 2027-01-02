@@ -14,9 +14,9 @@ import { settle } from './settle.mjs';
 import { counting, reworkSince } from './history.mjs';
 import { recordedIn } from './confirmations.mjs';
 import { REVIEW_SAYS } from './review.mjs';
-import { holdsFor, mergesIn } from './holds.mjs';
+import { commitIn, holdsFor, mergesIn } from './holds.mjs';
 import { releaseRef } from './late.mjs';
-import { asksForNewer, cannotTell, confirmedBy, deliveredBy, lists, missingFrom, storyOf } from './production.mjs';
+import { asksForNewer, cannotTell, confirmedBy, deliveredBy, isInRelease, lists, missingFrom, storyOf } from './production.mjs';
 import { standing } from './results.mjs';
 import { trialsOf } from './answers.mjs';
 import { countsFor } from './order.mjs';
@@ -99,15 +99,34 @@ function releasesOf(ctx) {
   };
 }
 
+/** The releases that are live after `at`, or may still be, in no order: [{ id, state, at }]. */
+const standingAfter = (at, { ledger }, releases) => [...new Set([...ledger.subjects.release.keys(), ...releases.known.keys()])]
+  .map((id) => ({ id, state: stateOf(releases.stepsOf(id)), at: liveAt(releases.stepsOf(id)) ?? NOT_YET }))
+  .filter((r) => r.state && (r.state === 'live' || !isFinal('release', r.state)) && r.at > at);
+
+/**
+ * What will be asked of git: whether each later release holds what a task merged. For the task that is judged now from
+ * its facts, for the ones that come after it from the record. With it one visit to git answers for all of them
+ * (lib/contains.mjs). It decides nothing: a question that is not here is asked when it comes, and one that nobody
+ * asks changes no answer.
+ */
+function questionsOf(ctx, releases, now) {
+  const after = (at, ofTask) => standingAfter(at, ctx, releases).flatMap((r) => ofTask.map((merged) => ({ commit: commitIn(releases.stepsOf(r.id)), merged, ofTask })));
+  const merged = now.facts.changes.filter((c) => c.merged).map((c) => c.merged);
+  const recorded = ctx.wanted.task.filter((id) => id !== now.id).flatMap((id) => {
+    const steps = counting(ctx.ledger.subjects.task.get(id) ?? []);
+    const entered = steps.findLast((s) => s.to === 'in_release');
+    return entered && isInRelease(steps.at(-1).to) ? after(entered.at, [...mergesIn(new Map([[id, steps]])).keys()]) : [];
+  });
+  return [...after(merged.map((m) => m.at).sort()[0] ?? NOT_YET, merged.map((m) => m.commit)), ...recorded];
+}
+
 /**
  * The live releases after `at` that hold the changes or may hold them, the oldest first, up to one that answers for
  * the task. `without` are the live ones that do not hold them all: nothing about them is asked of the platform.
  */
-async function newerThan({ at, since }, { ledger }, releases, carriers, holds) {
-  const ids = new Set([...ledger.subjects.release.keys(), ...releases.known.keys()]);
-  const after = [...ids].filter((id) => !carriers.some((r) => r.id === id))
-    .map((id) => ({ id, state: stateOf(releases.stepsOf(id)), at: liveAt(releases.stepsOf(id)) ?? NOT_YET }))
-    .filter((r) => r.state && (r.state === 'live' || !isFinal('release', r.state)) && r.at > at)
+async function newerThan({ at, since }, ctx, releases, carriers, holds) {
+  const after = standingAfter(at, ctx, releases).filter(({ id }) => !carriers.some((r) => r.id === id))
     .sort((a, b) => (a.at < b.at ? -1 : 1));
   const hasNot = (r) => holds(r, { since }).has === 'no';
   const without = after.filter((r) => r.state === 'live' && hasNot(r)).map((r) => ({ id: r.id, at: r.at }));
@@ -154,7 +173,9 @@ async function task(id, ctx, releases) {
   const files = filesFor(steps, ctx);
   const said = steps.some(recordedIn) || files.some((t) => t.confirmations?.some((c) => c.task === id));
   const review = said ? await ctx.review() : null;
-  const holds = holdsFor({ id, facts: counted(read.facts, steps, ctx.tenant), files, look, touched, releases, merges: mergesIn(ledger.subjects.task), review });
+  const facts = counted(read.facts, steps, ctx.tenant);
+  look.expect(() => questionsOf(ctx, releases, { id, facts }));
+  const holds = holdsFor({ id, facts, files, look, touched, releases, merges: mergesIn(ledger.subjects.task), review });
   const judged = (found, without) => {
     const given = found.map((r) => ({ id: r.id, steps: r.steps, problems: r.problems, listed: lists(r.steps, id) }));
     const r = judge(ctx, 'task', id, read.facts, { doubt: doubtIn(found, steps, given, holds, review), releases: given, holds });

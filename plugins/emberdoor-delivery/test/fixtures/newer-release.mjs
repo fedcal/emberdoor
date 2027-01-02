@@ -3,8 +3,8 @@
  * generated table, with real commits, because only git can say whether a release holds a change.
  *
  *   sourceIn(remote, copies)   -> [{ merge, later, ... }]   commits pushed to a bare repository, named by what
- *                         they hold. A story needs one of its own: a release answers for every task whose merge it holds
- *   newerRows(commitsOf)  ->[{ id, one, two, title, looks, expected }]
+ *                         they hold. Stories in one record need one each: a release answers for every task whose merge it holds
+ *   newerRows(commits, n) ->[{ id, one, two, title, looks, expected }]   `n` gives the task and the releases names of their own
  *   look(p, root, { release | task, facts })   what `reconcile` answers to one look
  *   newerFacts(...)       the facts of the newer release, 200 minutes after the first one
  *
@@ -44,11 +44,12 @@ export function sourceClone(remote) {
 /** What was built on top of the merge. */
 const ON_TOP = ['later', 'repaired', 'reverted', 'inPart'];
 
-/** The same history again with a merge of its own: a release that holds one of them holds none of the others. */
+/** The same history again with a last commit and a merge of its own: a release that holds one of them holds none of the others. */
 function copyOf(run, commits, n) {
   const make = (commit, ...parents) => run('commit-tree', `${commit}^{tree}`, ...parents.flatMap((x) => ['-p', x]), '-m', `copy ${n}`);
-  const merge = make(commits.merge, `${commits.merge}^1`, `${commits.merge}^2`);
-  return { ...commits, merge, ...Object.fromEntries(ON_TOP.map((k) => [k, make(commits[k], merge)])) };
+  const head = make(commits.head, `${commits.head}^`);
+  const merge = make(commits.merge, `${commits.merge}^1`, head);
+  return { ...commits, head, merge, ...Object.fromEntries(ON_TOP.map((k) => [k, make(commits[k], merge)])) };
 }
 
 export function sourceIn(remote, copies = 0) {
@@ -136,7 +137,7 @@ export const taskOf = (commits, edit) => taskFacts((f) => {
   edit?.(f);
 });
 
-function rowOf({ first, newer, before, listed }, n, commits) {
+function rowOf({ first, newer, before, listed }, commits, n) {
   const [id, one, two] = [`ORD-${5000 + n}`, `r-${500 + 2 * n}`, `r-${501 + 2 * n}`];
   const how = NEWER[newer];
   const old = (edit) => ({ ...releaseFacts(edit), id: one, ref: `release/${one}`, items: [id], commit: commits.merge });
@@ -165,11 +166,11 @@ function rowOf({ first, newer, before, listed }, n, commits) {
   };
 }
 
-export function newerRows(commitsOf) {
+export function newerRows(commits, n = 0) {
   const rows = Object.keys(FIRST).flatMap((first) => Object.keys(NEWER).flatMap((newer) => ['in_release', 'delivered'].map((before) => ({ first, newer, before, listed: false }))));
   // The platform may also list the task among the items of the newer release: that alone proves nothing.
   const listed = Object.keys(NEWER).filter((n) => NEWER[n]).map((newer) => ({ first: 'a test failed', newer, before: 'in_release', listed: true }));
-  return [...rows, ...listed].map((row, n) => rowOf(row, n, commitsOf(n)));
+  return [...rows, ...listed].map((row) => rowOf(row, commits, n));
 }
 
 /**
