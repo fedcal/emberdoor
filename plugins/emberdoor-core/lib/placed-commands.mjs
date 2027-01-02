@@ -99,7 +99,9 @@ function commandsIn(text, start, depth) {
     if (!seg.name) return;
     const from = holds ? args.findIndex((a) => STARTED.has(commandName(a ?? ''))) : -1;
     out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd, pwsh: state.pwsh, ...(holds ? { holds } : {}) } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd, pwsh: state.pwsh });
-    if (depth < MAX_DEPTH) for (const inner of innerTexts(seg.name, args)) out.push(...commandsIn(inner, { ...state, pwsh: false }, depth + 1));
+    // Read with its backslashes too: a text between '…' keeps them, and `it\\'s` without one opens a quote that never ends.
+    const typed = args.map((a, k) => (a === null ? null : seg.args[k].replaceAll(QUOTED_GT, '>')));
+    if (depth < MAX_DEPTH) for (const inner of new Set([...innerTexts(seg.name, args), ...innerTexts(seg.name, typed)])) out.push(...commandsIn(inner, { ...state, pwsh: false }, depth + 1));
     const text = depth < MAX_DEPTH ? textForWindowsShell(seg.name, seg.args) : null;
     if (text !== null) out.push(...commandsIn(text.replaceAll(QUOTED_GT, '>'), { ...state, pwsh: true }, depth + 1));
   });

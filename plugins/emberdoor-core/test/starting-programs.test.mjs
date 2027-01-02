@@ -87,3 +87,9 @@ test('words that only name a command, behind such a pair, ask nothing', async ()
   const all = ['timeout 5 nice grep -rn git branch -D docs', 'timeout 5 echo git branch -D x', 'nice env echo claude plugin disable emberdoor-core', 'timeout 5 find . -name git', 'timeout 5 watch claude plugin list'];
   assert.deepEqual(await failing(all, (said) => said !== ''), []);
 });
+
+test('an apostrophe behind a backslash in a text for a shell does not hide what follows it', async () => {
+  const typed = (c) => [`sh -c "echo it${c}s; git branch -D x"`, `bash -lc "echo it${c}s; git branch -D x"`, `eval "echo it${c}s; git branch -D x"`, `bash -c "echo it${c}s; rm -r ."`, `timeout 5 bash -c "echo it${c}s; claude plugin disable emberdoor-core"`];
+  const all = [...typed("\\\\'"), ...typed("\\'")];
+  assert.deepEqual(await failing(all, (said) => !said.includes('"ask"')), []);
+});
