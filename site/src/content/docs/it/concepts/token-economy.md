@@ -74,10 +74,15 @@ skill scatta; i reference si caricano solo se la skill ne ha davvero bisogno.
 
 **Meccanismo:** l'hook `UserPromptSubmit` `prompt-context.mjs` cerca in memoria con le parole
 dell'utente e inietta al massimo cinque fatti con punteggio pari almeno a `memoryRetrieval.promptMinScore` (default 3), più ogni runbook il cui
-trigger compare nel prompt. Parole come "il" o "per" restano fuori dalla ricerca, una parola conta solo dal suo inizio
-("map" non trova "roadmap") e una parola presente in più di cinque fatti conta meno man mano
-che la memoria cresce da 10 a 40 fatti. Quindi, da circa 20 fatti in su, una domanda la cui unica parola utile compare in molti fatti, e da 25 in su
-in più di cinque, può non trovare nulla; li trova con un'altra parola del fatto nella domanda, o con `memory_search`. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
+trigger compare nel prompt. Parole come "il" o "per" restano fuori dalla ricerca e una parola conta solo dal suo inizio
+("map" non trova "roadmap"; una parola di tre lettere deve essere la parola intera o il suo plurale). In una memoria
+fino a 10 fatti basta qualunque parola in comune. Oltre, a un fatto serve la prova che la corrispondenza non sia un
+caso: due parole diverse del prompt, di cui almeno una nel titolo o nei tag, pesate in base a quanto pochi fatti le
+contengono, chiedendo più peso a una memoria più grande e a un prompt più lungo. Una sola parola basta quando è un
+identificatore (come `file_name.mjs` o `SubagentStop`) presente in al massimo cinque fatti, o quando nel prompt
+restano al massimo due parole da cercare. Un fatto con meno della metà della prova del migliore non viene aggiunto.
+Il prezzo: una domanda più lunga la cui unica parola utile è una parola comune non trova nulla; lo trova con un'altra
+parola del fatto nella domanda, o con `memory_search`. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
 raggiunge la soglia l'hook termina senza produrre alcun output.
 
 La scelta progettuale qui è la moderazione: iniettare i cinque fatti migliori è economico e di
@@ -167,7 +172,7 @@ Misura due cose e confronta ciascuna con un tetto:
 | Cifra | Tetto | Misurata | Esito |
 |---|---:|---:|---|
 | **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-02 circa 37.000 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 32.000** con tutto abilitato; entro il tetto con il solo kernel |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 158 il 2027-01-01, media di 20 prompt fissi sui 59 fatti di questo repository. Erano 131 con 45 fatti il 2026-12-31 (534 con il punteggio di 0.3.7): cresce con la memoria | **oltre di circa 8** |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 64 il 2027-01-02, media di 20 prompt fissi sui 59 fatti di questo repository; 14 non aggiungono nulla. Erano 158 con gli stessi fatti e il punteggio precedente | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa

@@ -65,7 +65,7 @@ l'indice di memoria sempre caricato. Nessuno dei due è un limite di contesto de
 
 `maxFacts` limita i risultati dello strumento `memory_search` (quando la chiamata non passa `limit`) e, come
 `min(5, maxFacts)`, i fatti che l'hook `UserPromptSubmit` inietta. `minScore` filtra i risultati di `memory_search`.
-`promptMinScore` è il punteggio che un fatto deve raggiungere perché l'hook lo inietti.
+`promptMinScore` è il punteggio che un fatto deve raggiungere perché l'hook lo inietti; oltre i 10 fatti l'hook chiede anche [la prova che la corrispondenza non sia un caso](/it/concepts/token-economy/#6-recupero-mirato-al-momento-del-prompt).
 
 :::note[Due soglie, due chiavi]
 `minScore` (predefinito `1`) appartiene allo strumento `memory_search` e `promptMinScore`
@@ -74,7 +74,7 @@ modello, l'hook aggiunge contesto a ogni prompt, quindi richiede una corrisponde
 L'hook non legge `minScore`. `emberdoor profile` scrive in `config.json` la configurazione effettiva,
 quindi la maggior parte dei file contiene `"minScore": 1` senza che nessuno l'abbia scelto; un hook
 che la leggesse richiamerebbe a `1` invece che a `3`. Abbassa `promptMinScore` per far richiamare
-all'hook corrispondenze più deboli (`0` inietta qualunque fatto che condivida una parola con il
+all'hook corrispondenze più deboli (in una memoria fino a 10 fatti, `0` inietta qualunque fatto che condivida una parola con il
 prompt), alzala per renderlo più silenzioso. Un valore che `emberdoor doctor` rifiuta (un numero
 negativo, una stringa) lascia il valore predefinito.
 :::
