@@ -339,12 +339,12 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
   let group = null;
   let printed = []; // by the pipeline, up to here
   /** A text for a shell, of which only what it says in full counts: a name that it does not tell asks nothing, as before. */
-  const collectLiteral = (text) => {
+  const collectLiteral = (text, startedIn) => {
     if (depth >= MAX_DEPTH) return;
     const { walks, overflow } = out;
     const [groups, open, notKnown, scripts] = [out.groups, out.open, out.notKnown, out.scripts].map((l) => l.length);
     out.walks = new Set();
-    for (const read of new Set([text, ...out.hiddenIn[dialect](text)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, { places: state.places, many: state.many });
+    for (const read of new Set([text, ...out.hiddenIn[dialect](text)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, { places: [...state.places, ...startedIn], many: state.many });
     Object.assign(out, { walks, overflow });
     out.open.length = open; out.notKnown.length = notKnown; out.scripts.length = scripts;
     for (const g of out.groups.slice(groups)) { g.targets = g.targets.filter(([t, from]) => from !== null && !t.includes('$') && !withSubst(t).includes(SUBST)); g.unplaced = []; }
@@ -368,9 +368,10 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
     if (inner) { leavePart(words, meta[i], state, inParts); return; }
     const piece = readSegment(ws, seg, { meta: meta[i], heredocs, dialect, state, segIn: out.here ? (folder) => parse(inFolder(folder)) : undefined, printed });
     // The other readings of `sudo --odd a rm b`, and the folder that `env -C docs` starts in.
+    const startedIn = []; // by `env -C docs`: where the texts of a shell run too
     for (const other of [...(seg.folder === undefined ? [] : [{ ...seg, others: [] }]), ...seg.others]) {
       const own = { ...state, ...(other.folder === undefined ? {} : { places: [] }) };
-      if (other.folder !== undefined) changeDirectory(driveWord(other.folder), own);
+      if (other.folder !== undefined) { changeDirectory(driveWord(other.folder), own); startedIn.push(own.cwd); }
       const does = readSegment(ws, other, { meta: { literal: false }, heredocs, dialect, state: own, printed });
       for (const key of ['targets', 'contents', 'scripts', 'windows', 'literal', 'created', 'made']) piece[key].push(...does[key]);
     }
@@ -402,14 +403,15 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
       group.contents.push(...produced);
     }
     out.scripts.push(...piece.scripts);
+    const whereTexts = { places: [...state.places, ...startedIn], many: state.many };
     for (const text of piece.windows) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else for (const read of quoteReadings(text)) collect(text, state.cwd, 'powershell', depth + 1, out, read, state.values, files ?? undefined, true, { places: state.places, many: state.many });
+      else for (const read of quoteReadings(text)) collect(text, state.cwd, 'powershell', depth + 1, out, read, state.values, files ?? undefined, true, whereTexts);
     }
-    for (const text of new Set(piece.literal)) collectLiteral(text);
+    for (const text of new Set(piece.literal)) collectLiteral(text, startedIn);
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else for (const read of new Set([script, ...out.hiddenIn[dialect](script)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, { places: state.places, many: state.many });
+      else for (const read of new Set([script, ...out.hiddenIn[dialect](script)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, whereTexts);
     }
   });
 }

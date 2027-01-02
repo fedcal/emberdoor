@@ -93,3 +93,10 @@ test('an apostrophe behind a backslash in a text for a shell does not hide what 
   const all = [...typed("\\\\'"), ...typed("\\'")];
   assert.deepEqual(await failing(all, (said) => !said.includes('"ask"')), []);
 });
+
+test('a text for a shell runs in the folder that `env -C` and `sudo -D` give', async () => {
+  const asked = ["env -C docs sh -c 'rm ../package-lock.json'", "sudo -D docs bash -c 'rm ../package-lock.json'", "echo 'rm ../package-lock.json' | env -C docs sh", "env -C docs eval 'rm ../package-lock.json'", "env -C docs bash <<< 'rm ../package-lock.json'", "env -C docs sh <<'E'\nrm ../package-lock.json\nE",
+    "env --chdir=docs nice sh -c 'echo a > ../package-lock.json'", "env -C docs sh -c \"sh -c 'rm ../package-lock.json'\"", "env -C docs sh -c 'cd .. && rm package-lock.json'"];
+  assert.deepEqual(await failing(asked, (said) => !said.includes('`protected-path`')), []);
+  assert.deepEqual(await failing([`env -C .claude sh -c 'echo "{\\"disableAllHooks\\":true}" > settings.json'`], (said) => !said.includes('`hooks-off`')), []);
+});
