@@ -23,6 +23,10 @@ const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 /** Programs that start the command among their arguments. */
 export const STARTS = new Set(['xargs', ...[...WRAPPERS].filter(([, w]) => w.here).map(([name]) => name)]);
 const STARTED = new Set(['git', 'rm', 'mv']);
+/** Programs that start another one and are not in the table: looked behind when a program of the table started them. */
+const STARTS_TOO = new Set(['find', 'parallel', 'toybox', 'su']);
+/** May the command stand among the words of `seg`? `timeout 5 rm`, and `timeout 5 watch git …`, where a child runs the second. */
+const holdsCommand = (seg) => STARTS.has(seg.name) || (seg.started && (STARTS_TOO.has(seg.name) || WRAPPERS.has(seg.name)));
 const MAX_DEPTH = 3;
 const HOME = /^(?:~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b)(?=[\\/]|$)/i;
 /** Commands whose words name folders. */
@@ -84,7 +88,8 @@ function commandsIn(text, start, depth) {
     step(words.length);
     for (const p of meta[i].pre) { if (p === '(') outer.push(state.cwd); else if (outer.length) state.cwd = outer.pop(); }
     const seg = parse(words);
-    const takes = TAKES.has(seg.name) || (STARTS.has(seg.name) && seg.args.some((a) => TAKES.has(commandName(a))));
+    const holds = holdsCommand(seg);
+    const takes = TAKES.has(seg.name) || (holds && seg.args.some((a) => TAKES.has(commandName(a))));
     const args = seg.args.map((a) => received(a, values, state, takes));
     if (CD.has(seg.name)) {
       const to = args.find((a) => a === null || a === '-' || !/^-./.test(a));
@@ -92,8 +97,8 @@ function commandsIn(text, start, depth) {
       return;
     }
     if (!seg.name) return;
-    const from = STARTS.has(seg.name) ? args.findIndex((a) => STARTED.has(commandName(a ?? ''))) : -1;
-    out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd, pwsh: state.pwsh } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd, pwsh: state.pwsh });
+    const from = holds ? args.findIndex((a) => STARTED.has(commandName(a ?? ''))) : -1;
+    out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd, pwsh: state.pwsh, ...(holds ? { holds } : {}) } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd, pwsh: state.pwsh });
     if (depth < MAX_DEPTH) for (const inner of innerTexts(seg.name, args)) out.push(...commandsIn(inner, { ...state, pwsh: false }, depth + 1));
     const text = depth < MAX_DEPTH ? textForWindowsShell(seg.name, seg.args) : null;
     if (text !== null) out.push(...commandsIn(text.replaceAll(QUOTED_GT, '>'), { ...state, pwsh: true }, depth + 1));
@@ -103,7 +108,7 @@ function commandsIn(text, start, depth) {
 
 /**
  * @returns {{ name: string, args: (string|null)[], cwd: string|null, pwsh: boolean }[]} `args`: null for one that is
- * not known. `folders`: one of folderReadings(). `pwsh`: does PowerShell or `cmd` run it, where a backslash parts folders and `/c/x` names no drive?
+ * not known. `folders`: one of folderReadings(). `holds`: its words may be a command that it starts. `pwsh`: does PowerShell or `cmd` run it, where a backslash parts folders and `/c/x` names no drive?
  */
 export function placedCommands(command, cwd, { pwsh = false, folders = null } = {}) {
   const start = { cwd: cwd ? driveFolder(toPosix(cwd), { pwsh }) : null, pwsh, folders };

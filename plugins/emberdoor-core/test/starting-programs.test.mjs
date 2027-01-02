@@ -69,3 +69,21 @@ test('a folder change that the shell itself runs still moves it', async () => {
   const all = [...IN_SHELL, 'command -p', 'time -p', '!'].map((p) => `${p} cd docs; rm package-lock.json`);
   assert.deepEqual(await failing(all, (said) => said !== ''), []);
 });
+
+/** What a second program can be, which the reading of `parse()` does not look behind. */
+const SECOND = [(c) => `mise exec -- ${c}`, (c) => `direnv exec . ${c}`, (c) => `watch ${c}`, (c) => `find . -name a -exec ${c} \\;`, (c) => `parallel ${c} ::: a`, (c) => `toybox ${c}`, (c) => `su a -c ${c}`, (c) => `pnpm exec ${c}`, (c) => `uv run ${c}`];
+const ASKED = { 'git branch -D x': '`git-discard-work`', 'rm -r .': '`project-folder-removal`', 'git checkout -- .': '`git-discard-work`', 'claude plugin disable emberdoor-core': '`hooks-off`' };
+
+test('a pair of starting programs answers as the plain command does', async () => {
+  for (const [command, gate] of Object.entries(ASKED)) {
+    // Every program of the table, first and second, once with each of a few others.
+    const pairs = STARTERS.flatMap((first, i) => [`${first} ${STARTERS[(i * 7 + 3) % STARTERS.length]} ${command}`, `timeout 5 ${first} ${command}`, `${first} nice ${command}`]);
+    const hidden = SECOND.flatMap((put) => ['timeout 5', 'nice', 'sudo -u a', 'env -i'].map((first) => `${first} ${put(command)}`));
+    assert.deepEqual(await failing([command, ...pairs, ...hidden], (said) => !said.includes(gate)), [], command);
+  }
+});
+
+test('words that only name a command, behind such a pair, ask nothing', async () => {
+  const all = ['timeout 5 nice grep -rn git branch -D docs', 'timeout 5 echo git branch -D x', 'nice env echo claude plugin disable emberdoor-core', 'timeout 5 find . -name git', 'timeout 5 watch claude plugin list'];
+  assert.deepEqual(await failing(all, (said) => said !== ''), []);
+});
