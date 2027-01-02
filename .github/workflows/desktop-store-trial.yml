@@ -46,7 +46,7 @@ jobs:
       - name: A junction does not take the app out of the project
         run: |
           npm ci --ignore-scripts
-          node --test test/unit/junctions.test.mjs
+          node --test --test-timeout=600000 test/unit/junctions.test.mjs
       - name: Build the app as a release for a store builds it
         run: |
           node node_modules/electron/install.js
