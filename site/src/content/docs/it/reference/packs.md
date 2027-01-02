@@ -3,7 +3,7 @@ title: Pack di conformità
 description: "Ogni pack di conformità letto dal loader del kernel: ambito, fonti e ogni controllo con tema, severità e applicabilità, generati dal JSON dei pack."
 sidebar:
   order: 13
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Oggi sono distribuiti 9 pack con 171 controlli, tutti in `emberdoor-legal`. Questa pagina è generata da `plugins/*/packs/*.json`; non modificarla a mano. Rigenerala con `node site/scripts/gen-packs.mjs`; la CI la esegue con `--check`.
