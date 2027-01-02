@@ -50,10 +50,30 @@ test('the workflow takes its legs from here, and the required check fails on any
   const legs = JSON.parse(/^legs=(.*)$/m.exec(r.stdout)[1]).include;
   assert.deepEqual(legs, legsOf(JSON.parse(/^node=(.*)$/m.exec(r.stdout)[1]), config));
   assert.match(yml, /matrix: \$\{\{ fromJSON\(needs\.node-lts\.outputs\.legs\) \}\}/);
-  assert.match(yml, /run: node scripts\/test-parts\.mjs run "\$SYSTEM" "\$PART"/);
   const summary = /^  tests-complete:\n(?:(?: {4}.*|\s*)\n)+/m.exec(yml)[0];
   assert.match(summary, /name: Unit tests pass on every OS and Node line/);
   assert.match(summary, /if: always\(\)\n/);
   assert.match(summary, /needs: \[node-lts, test\]/);
   assert.match(summary, /if \[ "\$r" != "success" \]; then/);
+});
+
+// The command of the workflow step, with the values of each leg in place of its variables.
+test('the step of the workflow, as written, names the files of its part and every file once over the parts', () => {
+  const words = /^ {8}run: node (scripts\/test-parts\.mjs .*)$/m.exec(yml)[1].split(' ');
+  for (const [system, count] of Object.entries(config.parts)) {
+    const listed = Array.from({ length: count }, (_, i) => {
+      const values = { '"$SYSTEM"': system, '"$PART"': String(i + 1) };
+      const r = spawnSync(process.execPath, [...words.map((w) => values[w] ?? w), '--list'], { cwd: REPO, encoding: 'utf8' });
+      assert.equal(r.status, 0, r.stderr);
+      return r.stdout.trim().split('\n');
+    });
+    assert.deepEqual(listed.flat().sort(), testFiles(REPO), system);
+  }
+});
+
+test('a part that does not exist ends with exit 1 and starts nothing', () => {
+  for (const args of [['windows-latest', '9'], ['run', 'windows-latest', '1'], ['windows-latest', '1', '--other']]) {
+    const r = spawnSync(process.execPath, ['scripts/test-parts.mjs', ...args], { cwd: REPO, encoding: 'utf8' });
+    assert.deepEqual([r.status, r.stdout], [1, ''], args.join(' '));
+  }
 });

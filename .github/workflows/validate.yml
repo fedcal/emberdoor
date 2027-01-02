@@ -151,7 +151,7 @@ jobs:
         env:
           SYSTEM: ${{ matrix.os }}
           PART: ${{ matrix.part }}
-        run: node scripts/test-parts.mjs run "$SYSTEM" "$PART"
+        run: node scripts/test-parts.mjs "$SYSTEM" "$PART"
       - name: Time the scriptable quickstart steps in a fresh temp directory
         # One leg per OS is enough: the newest supported line, first part.
         if: matrix.node == needs.node-lts.outputs.newest && matrix.part == 1
