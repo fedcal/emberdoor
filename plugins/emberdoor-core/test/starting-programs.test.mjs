@@ -1,0 +1,49 @@
+/** lib/starting-programs.mjs: the command behind a program that only starts it. No command here is run. */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+
+import { WRAPPERS, programAt } from '../lib/starting-programs.mjs';
+import { WRAPPERS as SAME } from '../lib/test-authorization/starters.mjs';
+import { parse } from '../lib/switchboard-write.mjs';
+import { ROOT, failing } from './shell-gate-fixture.mjs';
+
+fs.writeFileSync(path.join(ROOT, 'package-lock.json'), '{}');
+const at = (text) => { const { words, others } = programAt(text.split(' ').map((w) => w.replaceAll('_', ' ')), (w) => w.split('/').at(-1)); return [words, ...others.map((o) => o.words)].map((w) => w.join(' ')); };
+
+test('there is one table', () => assert.equal(SAME, WRAPPERS));
+
+test('the command behind options, values and other programs', () => {
+  for (const [text, ...found] of [['rm a', 'rm a'], ['timeout 5 rm a', 'rm a'], ['timeout -k 5 --signal=KILL 10 rm a', 'rm a'], ['nice -n 5 rm a', 'rm a'], ['nice -n5 rm a', 'rm a'], ['/usr/bin/sudo -u b rm a', 'rm a'], ['sudo -u b -- rm a', 'rm a'],
+    ['sudo -Eu b rm a', 'rm a', 'b rm a'], ['env -i X=1 rm a', 'rm a'], ['env -S rm_a b', 'rm a b'], ['env -Srm_a b', 'rm a b'], ['env -S X=1_sudo -E rm a', 'rm a', 'a'], ['then sudo nice ionice -c 3 rm a', 'rm a'], ['coproc X { rm a', 'rm a'], ['flock -w 5 l rm a', 'rm a'], ['exec -a b rm a', 'rm a'],
+    ['sudo --odd b rm a', 'b rm a', 'rm a'], ['sudo --odd rm a', 'rm a', 'a'], ['sudo --odd=b rm a', 'rm a'], ['command -v rm', '-v rm'], ['sudo -l', ''], ['env', ''], ['X=1', ''], ['timeout 5', ''], ['xargs rm a', 'xargs rm a'], ['ssh b rm a', 'ssh b rm a']]) assert.deepEqual(at(text), found, text);
+});
+
+test('a folder that an option gives is told', () => {
+  for (const text of ['env -C docs rm a', 'env --chdir=docs rm a', 'env -Cdocs rm a', 'sudo -D docs rm a', 'env -C docs nice rm a']) assert.equal(parse(text.split(' ')).folder, 'docs', text);
+  assert.equal(parse(['rm', 'a']).folder, undefined);
+});
+
+test('thousands of them take a time that grows as the text does', () => {
+  for (const unit of ['sudo -a ', 'sudo -a b ', 'nice ', 'env -S ', 'X=1 ']) assert.ok(programAt(unit.repeat(3_000).trim().split(' '), (w) => w).others.length <= 9_000, unit);
+});
+
+test('the folder counts, and so does every reading of an option that is not known', async () => {
+  const asked = ['env -C docs rm ../package-lock.json', 'sudo -D docs cp a ../package-lock.json', 'env -C docs rm package-lock.json', 'sudo --odd a rm package-lock.json', 'sudo -Z rm package-lock.json', 'sudo -u a git branch -D x', 'env -i git branch -D x'];
+  assert.deepEqual(await failing(asked, (said) => !/"ask"/.test(said)), []);
+});
+
+test('a literal text is read by every shell that takes its input', async () => {
+  const text = "'rm package-lock.json'";
+  const all = [`echo ${text} | bash -s a b`, `echo ${text} | bash -o pipefail`, `echo -n ${text} | sh -`, `printf 'ls\\nrm package-lock.json\\n' | sh`, `echo -e 'ls\\nrm package-lock.json' | bash`, `printf '%s\\n' ls ${text} | sh`, "eval 'r\\m package-lock.json'", "eval 'cp a \"$X\"; rm package-lock.json'", `cd docs && eval 'rm ../package-lock.json'`, `eval 'x=1 > "$O"'; bash -c 'rm package-lock.json > "$O"'`];
+  assert.deepEqual(await failing(all, (said) => !said.includes('`protected-path`')), []);
+});
+
+test('ordinary work behind them asks nothing', async () => {
+  const all = ['timeout 60 npm test', 'timeout 5 cat package-lock.json', 'nice -n 10 npm run build > out.log', 'sudo -u postgres psql -c "select 1"', 'sudo -E npm ci', 'env -i PATH="$PATH" npm test', 'env NODE_ENV=test npm test > out.log 2>&1', 'command -v rm && cat package-lock.json', 'sudo -l', 'time -p npm ci', 'caffeinate -i npm ci', 'flock -n /tmp/l npm ci',
+    'sudo --odd grep a package-lock.json', 'stdbuf -oL npm test | tee out.log', 'eval "$(ssh-agent -s)"', 'eval "$CMD"', 'eval "$(direnv hook bash)"; cat package-lock.json', 'eval "echo a > $OUT"; cat package-lock.json', 'eval "cp a $X"; ls package-lock.json', 'echo "$SCRIPT" | sh; cat package-lock.json', "echo 'npm ci' | sh", "echo 'rm package-lock.json' | cat",
+    "echo 'rm package-lock.json' | ssh host sh", "echo 'rm package-lock.json' | sh docs/a.sh", "printf 'a\\nb' | bash -c 'cat > out.txt'", 'curl -s https://a | tee out.txt', "echo 'rm package-lock.json' > docs/a.sh; sh -n docs/a.sh", 'timeout 5 ssh host rm package-lock.json',
+    "echo 'rm package-lock.json' | bash -c 'cat > out.txt'", "echo 'rm package-lock.json' | wc -l; echo ls | sh", 'npm exec rm package-lock.json --dry-run'];
+  assert.deepEqual(await failing(all, (said) => said !== ''), []);
+});

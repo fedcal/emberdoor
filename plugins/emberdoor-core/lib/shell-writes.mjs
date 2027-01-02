@@ -59,7 +59,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {
-  DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, tokenize, parse, writeTargets, optionValues, gitParts,
+  DEST_LAST, IN_PLACE, QUOTED_GT, SUBST, changeDirectory, tokenize, parse, writeTargets, optionValues, gitParts,
   expandBraces, globCouldBe, withSubst, toPosix, isAbsolute, quoteReadings, resolveAgainst,
 } from './switchboard-write.mjs';
 import { ALWAYS_PROTECTED, writeNames, secretExempt, secretIn, protectedFinder, isAlwaysAsked } from './write-rules.mjs';
@@ -207,8 +207,21 @@ function inFolders(name, word, folder, state) {
   return [...new Set((made?.length ? made : [folder, ...state.been]).map((f) => placedWord(name, null, f)))];
 }
 
-/** What one segment writes: its targets, the content it supplies, and any shell script it runs. */
-function readSegment(ws, seg, { meta, heredocs, dialect, state, segIn = () => seg }) {
+/** Does this shell run what it is given on its input? So it does without a script of its own, and with `-s`. `args`: with `-o` alone taking a value. */
+const readsInput = (args) => args.every((a, i) => /^[-+]/.test(a) || /^[-+][oO]$/.test(args[i - 1] ?? '')) || args.some((a) => /^-[A-Za-z]*s/.test(a));
+/** The texts that a program prints, as a shell behind a pipe may run them: `\n` ends a line in most of them, and printf has a format first. */
+function printedBy(name, args, stdin) {
+  if (PASSTHROUGH.has(name)) return stdin;
+  if (!ECHO.has(name)) return [];
+  const words = args.map(clean);
+  const from = words.findIndex((w) => !/^-[neErR]+$/.test(w));
+  const texts = name === 'printf' ? [...words, words.slice(1).join(' ')] : [words.slice(from < 0 ? words.length : from).join(' ')];
+  step(texts.reduce((sum, t) => sum + t.length, 0));
+  return [...new Set(texts.flatMap((t) => [t, t.replaceAll('\\n', '\n')]))].filter((t) => t.trim());
+}
+
+/** What one segment writes: its targets, the content it supplies, and any shell script it runs. `printed`: what the pipeline prints before it. */
+function readSegment(ws, seg, { meta, heredocs, dialect, state, segIn = () => seg, printed = [] }) {
   step(ws.length);
   const { name, args, operands } = seg;
   const pwsh = dialect === 'powershell';
@@ -217,6 +230,7 @@ function readSegment(ws, seg, { meta, heredocs, dialect, state, segIn = () => se
   const contents = scriptArgs.map(clean);
   const scripts = [];
   const windows = []; // texts for PowerShell or cmd
+  const literal = name === 'eval' && !pwsh ? [args.map(clean).join(' ')] : []; // texts for this shell, or for one behind a pipe
   if (ECHO.has(name) || (pwsh && PWSH_CONTENT.has(name))) contents.push(args.map(clean).join(' '));
   if (pwsh && meta.literal) contents.push(ws.map(clean).join(' '));
   if (SHELLS.has(name)) {
@@ -224,6 +238,7 @@ function readSegment(ws, seg, { meta, heredocs, dialect, state, segIn = () => se
     const at = own.findIndex((a) => /^-[A-Za-z]*c$/.test(a));
     if (at !== -1 && own[at + 1] !== undefined) scripts.push(clean(own[at + 1]));
     else if (!operands.length || operands[0] === '-') scripts.push(...stdin);
+    if (at === -1 && readsInput(own)) literal.push(...printed);
   } else if (textForWindowsShell(name, args) !== null) {
     windows.push(clean(textForWindowsShell(name, args)));
   } else if (PASSTHROUGH.has(name)) {
@@ -242,7 +257,7 @@ function readSegment(ws, seg, { meta, heredocs, dialect, state, segIn = () => se
   const made = MAKES_FOLDERS.has(name) ? folders.flatMap(([t, c]) => [[t, c], ...filledIn(t, state.values).map((n) => [n, c])])
     : DEST_LAST.has(name) || name === 'mv' ? targets.map(([t, c]) => [t, c]) : [];
   if (seg.name === 'git') noteFolder(gitFolderOf(args), gitParts(args, state).cwd, state, state.cwd);
-  return { targets, contents, scripts, windows, unplain: state.exact && writesUnplain(seg, targets, state), made, created: plainly(DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders]) };
+  return { targets, contents, scripts, windows, literal, prints: printedBy(name, args, stdin), unplain: state.exact && writesUnplain(seg, targets, state), made, created: plainly(DELETES.has(name) || name === 'find' ? folders : [...targets, ...folders]) };
 }
 
 /* ------------------------------------------------------------------ one command */
@@ -322,9 +337,21 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
   const inParts = { pwsh: dialect === 'powershell', branches: segments.some((ws) => ws.includes('case')) };
   const produced = [];
   let group = null;
+  let printed = []; // by the pipeline, up to here
+  /** A text for a shell, of which only what it says in full counts: a name that it does not tell asks nothing, as before. */
+  const collectLiteral = (text) => {
+    if (depth >= MAX_DEPTH) return;
+    const { walks, overflow } = out;
+    const [groups, open, notKnown, scripts] = [out.groups, out.open, out.notKnown, out.scripts].map((l) => l.length);
+    out.walks = new Set();
+    for (const read of new Set([text, ...out.hiddenIn[dialect](text)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, { places: state.places, many: state.many });
+    Object.assign(out, { walks, overflow });
+    out.open.length = open; out.notKnown.length = notKnown; out.scripts.length = scripts;
+    for (const g of out.groups.slice(groups)) { g.targets = g.targets.filter(([t, from]) => from !== null && !t.includes('$') && !withSubst(t).includes(SUBST)); g.unplaced = []; }
+  };
   segments.forEach((words, i) => {
     enterPart(words, meta[i], meta[i - 1]?.end, state, inParts);
-    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], unplaced: [], as: out.home || out.here ? 'placed' : 'typed' }; out.groups.push(group); }
+    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], unplaced: [], as: out.home || out.here ? 'placed' : 'typed' }; out.groups.push(group); printed = []; }
     const inFolder = (folder) => (out.here ? words.map((w) => placedWord(w, null, folder)) : words);
     const ws = inFolder(state.cwd);
     const seg = parse(ws);
@@ -339,7 +366,15 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
     }
     noteMade(words, { before: meta[i - 1]?.end, after: meta[i].end }, state);
     if (inner) { leavePart(words, meta[i], state, inParts); return; }
-    const piece = readSegment(ws, seg, { meta: meta[i], heredocs, dialect, state, segIn: out.here ? (folder) => parse(inFolder(folder)) : undefined });
+    const piece = readSegment(ws, seg, { meta: meta[i], heredocs, dialect, state, segIn: out.here ? (folder) => parse(inFolder(folder)) : undefined, printed });
+    // The other readings of `sudo --odd a rm b`, and the folder that `env -C docs` starts in.
+    for (const other of [...(seg.folder === undefined ? [] : [{ ...seg, others: [] }]), ...seg.others]) {
+      const own = { ...state, ...(other.folder === undefined ? {} : { places: [] }) };
+      if (other.folder !== undefined) changeDirectory(driveWord(other.folder), own);
+      const does = readSegment(ws, other, { meta: { literal: false }, heredocs, dialect, state: own, printed });
+      for (const key of ['targets', 'contents', 'scripts', 'windows', 'literal', 'created', 'made']) piece[key].push(...does[key]);
+    }
+    printed = [...printed, ...piece.prints];
     leavePart(words, meta[i], state, inParts);
     if (state.many && piece.targets.some(([t]) => !isAbsolute(clean(t)) && !DEVICE.test(clean(t)))) out.overflow = true;
     group.targets.push(...piece.targets);
@@ -371,6 +406,7 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
       if (depth >= MAX_DEPTH) out.overflow = true;
       else for (const read of quoteReadings(text)) collect(text, state.cwd, 'powershell', depth + 1, out, read, state.values, files ?? undefined, true, { places: state.places, many: state.many });
     }
+    for (const text of new Set(piece.literal)) collectLiteral(text);
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
       else for (const read of new Set([script, ...out.hiddenIn[dialect](script)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, { places: state.places, many: state.many });

@@ -17,10 +17,11 @@ import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings, withoutComments } from './shell-comments.mjs';
 import { CD, QUOTED_GT, SUBST, changeDirectory, commandName, parse, toPosix, tokenize } from './switchboard-write.mjs';
 import { filledIn, surelyKnown, valuesOf } from './shell-values.mjs';
+import { WRAPPERS } from './starting-programs.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'fish']);
 /** Programs that start the command among their arguments. */
-export const STARTS = new Set(['xargs', 'timeout', 'gtimeout', 'nice', 'stdbuf', 'caffeinate', 'setsid']);
+export const STARTS = new Set(['xargs', ...[...WRAPPERS].filter(([, w]) => w.here).map(([name]) => name)]);
 const STARTED = new Set(['git', 'rm', 'mv']);
 const MAX_DEPTH = 3;
 const HOME = /^(?:~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b)(?=[\\/]|$)/i;

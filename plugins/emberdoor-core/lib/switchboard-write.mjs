@@ -51,11 +51,10 @@ import { STATE_DIRS } from './names.mjs';
 import { settledNames } from './settled-names.mjs';
 import { clearsClaudeCodeForEmberdoorCli } from './switchboard-cli.mjs';
 import { workOf } from './shell-cuts.mjs';
+import { programAt } from './starting-programs.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
-const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
-  'coproc', '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
 const ALL_OPERANDS = new Set(['mv', 'tee', 'touch', 'truncate', 'rm', 'unlink', 'shred', 'rmdir', 'mkdir', 'ed', 'red', 'ex',
   'move-item', 'mi', 'move', 'set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni',
@@ -528,7 +527,10 @@ function cwdPlace(state) {
 export const commandName = (w) => path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, '');
 export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(w);
 
-/** A segment's words split into redirection targets and the command proper. */
+/**
+ * A segment's words split into redirection targets and the command proper: the program itself, behind the ones that only start
+ * it (lib/starting-programs.mjs). `word`: its name as typed. `others`: the same where an option of theirs is not known, for a rule that asks.
+ */
 export function parse(ws) {
   step(ws.length);
   const found = [];
@@ -554,15 +556,9 @@ export function parse(ws) {
     }
     rest.push(w);
   }
-  let k = 0;
-  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) {
-    // `coproc NAME { … }`: the word after it is a name when a block follows.
-    k += rest[k] === 'coproc' && rest[k + 2] === '{' ? 2 : 1;
-  }
-  const name = commandName(rest[k] || '');
-  const args = rest.slice(k + 1);
-  const operands = args.filter((a) => !isOption(a) && a !== '--');
-  return { name, args, operands, found };
+  const { words, folder, others } = programAt(rest, commandName);
+  const command = ([first = '', ...args], dir) => ({ name: commandName(first), word: first, args, operands: args.filter((a) => !isOption(a) && a !== '--'), folder: dir });
+  return { ...command(words, folder), found, others: others.map((o) => ({ ...command(o.words, o.folder), found: [], others: [] })) };
 }
 
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */

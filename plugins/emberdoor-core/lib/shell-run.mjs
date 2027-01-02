@@ -15,6 +15,7 @@
  * any `--`. Node standard library only.
  */
 import fs from 'node:fs';
+import { startsAnother } from './starting-programs.mjs';
 import { longOptions } from './shell-options.mjs';
 import path from 'node:path';
 import { tokenize, parse, writeTargets, toPosix, isAbsolute, CD, IN_PLACE, QUOTED_GT, SUBST } from './switchboard-write.mjs';
@@ -292,7 +293,7 @@ export function commandEvents(line, ctx = {}) {
   const { segments, meta } = tokenised;
   if (!segments.length) return Object.defineProperty([], 'prints', { value: false });
   const heads = segments.map((ws) => headOf(ws));
-  const segs = segments.map((ws, k) => { const p = parse(ws); return { ...p, name: toolName(p.name), raw: heads[k].raw }; });
+  const segs = segments.map((ws, k) => { const p = parse(ws); return { ...p, name: toolName(p.name), raw: startsAnother(heads[k].raw) ? p.word : heads[k].raw }; });
   const lists = listsOf(meta);
   // The whole line is a command the project declares as several (`npm run lint && npm run unit`).
   if (depth === 0 && !plain.hazard) {
@@ -496,7 +497,7 @@ export function commandEvents(line, ctx = {}) {
         softWrite = softWrite || w.soft;
         const at = seg.name === 'git' && seg.args[0] === '-C' && seg.args[1] ? changeTo({ name: 'cd', args: known([seg.args[1]]) }, state.cwd, home) : state.cwd;
         for (const f of w.files) write([f], seg.found.includes(f) ? state.cwd : at);
-        const changed = mayChange({ ...seg, raw: head.raw }, {
+        const changed = mayChange(seg, {
           data, places, cwd: at, expand: (words) => known(words).map((t) => expandPath(t, { cwd: at, home }) ?? t),
           piped: k !== pipeline.segs[0], fed: ws.some((x) => /^<(?!<)/.test(x)), script: about.get(k).script,
         });

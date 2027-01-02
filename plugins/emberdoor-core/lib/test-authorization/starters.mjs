@@ -1,7 +1,7 @@
 /**
  * What starts another program: a closed list. Data and small readers for command-runs.mjs; nothing here runs.
  *
- *   WRAPPERS    programs whose arguments hold a whole command: which words come first, and which options take a value
+ *   WRAPPERS    programs whose arguments hold a whole command: the table of lib/starting-programs.mjs, given on from here
  *   TEXTS       options (and words) of other programs whose value is a text that a shell runs
  *   RUNS_ITS_VALUE   variables of the environment that hold a command
  *   inContainer      the commands a container tool runs in a place of its own
@@ -12,34 +12,7 @@
  */
 import { plainName } from './programs.mjs';
 
-/**
- * `takes`: options with a value, `takes2` with two. `at`: the words that must come first, or it starts nothing. `may`: words that
- * may come first. `skip`: words before the command. `split`: the option whose value is the command. `asks`: a first word that only
- * asks. `packages`: the command is a package. `after`: the command stands only behind this word. `late`: it may begin later.
- * `place`: a word alone is the name of a place, and the command may stand behind "--". `idle`: with no command it opens nothing. `whole`: every
- * option with a value is in `takes`. `home`: "~" is a folder to start in.
- * Every other one than `idle` opens a shell when it is given no command, and that shell runs its input: command-runs.mjs, opened().
- */
-const WRAP = {
-  sudo: { takes: '-u -g -h -p -C -T -D -R -r -t -U --user --group --host --chdir' }, doas: { takes: '-u -C' }, env: { idle: true, takes: '-u -C --unset --chdir', split: '-S' },
-  nice: { takes: '-n' }, ionice: { takes: '-c -n -p' }, timeout: { takes: '-s -k --signal --kill-after', skip: 1 }, gtimeout: { takes: '-s -k', skip: 1 },
-  stdbuf: { takes: '-i -o -e' }, watch: { takes: '-n', late: true }, strace: { takes: '-e -o -p -s -u -E' }, ltrace: { takes: '-e -o -p -s -u' }, dtruss: { takes: '-n -p' }, flock: { takes: '-w -E', skip: 1 },
-  nohup: {}, setsid: {}, time: { takes: '-o -f' }, command: { asks: /^-[a-zA-Z]*[vV]/ }, builtin: {}, exec: { idle: true, takes: '-a' }, unbuffer: {}, torsocks: {}, torify: {}, tsocks: {}, busybox: {}, caffeinate: { takes: '-t -w' },
-  proxychains: { takes: '-f' }, proxychains4: { takes: '-f' }, runuser: { takes: '-u -g -G' }, chronic: {}, script: { takes: '-c -t -T -m -I -O -B -o -E', skip: 1, whole: true }, unshare: {}, nsenter: { takes: '-t -S -G --target --setuid --setgid' }, chroot: { skip: 1 }, faketime: { takes: '-f', skip: 1 },
-  noglob: {}, nocorrect: {}, arch: {}, pkexec: { takes: '--user' }, taskset: { skip: 1 }, firejail: {}, proot: { takes: '-r -b -w -q' }, setpriv: { takes: '--reuid --regid --groups --inh-caps --bounding-set' },
-  bwrap: { takes: '--unsetenv --dev --proc --tmpfs --dir --chdir --uid --gid --hostname --remount-ro --cap-add --cap-drop', takes2: '--bind --ro-bind --dev-bind --bind-try --ro-bind-try --symlink --setenv --file' },
-  'systemd-run': { takes: '-u -p -E -M -H --unit --property --setenv --uid --gid --slice --machine --host --description', lateWhen: /^--(?:on-|timer-property)/ }, launchctl: { at: 'submit', takes: '-l -p -o -e' },
-  lima: {}, wsl: { home: true, takes: '-d -u --distribution --user --cd --shell-type' }, npx: { takes: '-p --package -c --call', packages: true }, bunx: { packages: true }, uvx: { takes: '--from --with -p' }, pipx: { at: 'run' }, 'start-process': { takes: '-WorkingDirectory -Verb -WindowStyle' }, saps: {}, start: {},
-  npm: { at: 'exec|x', packages: true, takes: '-p --package -c --call' }, pnpm: { may: 'exec|dlx|x|run', packages: true, takes: '-C --dir --filter' }, yarn: { may: 'exec|dlx|run', packages: true, takes: '--cwd' }, bun: { at: 'x', packages: true },
-  uv: { at: 'run', takes: '--python -p --with --extra --group --project --directory --env-file' }, poetry: { at: 'run|shell' }, pipenv: { at: 'run|shell' }, pdm: { at: 'run' }, hatch: { at: 'run' }, rye: { at: 'run' }, conda: { at: 'run', takes: '-n -p --name --prefix --cwd' }, mamba: { at: 'run', takes: '-n -p' },
-  bundle: { at: 'exec' }, composer: { at: 'exec' }, snap: { at: 'run' }, flatpak: { at: 'run' }, mise: { at: 'exec|x' }, asdf: { at: 'exec' }, direnv: { at: 'exec', skip: 1 }, rbenv: { at: 'exec' }, pyenv: { at: 'exec' }, op: { at: 'run' }, doppler: { at: 'run' }, 'aws-vault': { at: 'exec', skip: 1 },
-  lxc: { at: 'exec|shell', skip: 1 }, incus: { at: 'exec|shell', skip: 1 }, 'lxc-attach': { takes: '-n --name' }, distrobox: { at: 'enter', takes: '-n --name', skip: 1, place: true }, toolbox: { at: 'run|enter', takes: '-c --container', place: true }, ctr: { at: 'run', skip: 2 }, limactl: { at: 'shell', skip: 1 }, multipass: { at: 'exec|shell', skip: 1 }, orb: { takes: '-m -u' },
-  sshpass: { takes: '-p -f -d -P' }, mosh: { skip: 1, takes: '-p' }, minikube: { at: 'ssh', takes: '-p -n --profile --node', place: true }, colima: { at: 'ssh', takes: '-p --profile', place: true }, 'podman-machine': { at: 'machine ssh', takes: '--username', place: true },
-  gcloud: { at: 'compute ssh', takes: '--zone --project --command --ssh-flag --ssh-key-file --account --configuration', skip: 1 }, fakeroot: { takes: '-l -s -i -b' }, apptainer: { at: 'exec|run|shell', takes: '-B --bind -H --home -W --workdir --pwd --env --overlay', skip: 1 }, singularity: { at: 'exec|run|shell', takes: '-B --bind -H --home -W --workdir --pwd --env --overlay', skip: 1 }, machinectl: { at: 'shell', skip: 1 }, 'systemd-nspawn': { takes: '-D -M -u -i --directory --machine --user --image --bind' }, crictl: { at: 'exec', skip: 1 },
-  tini: {}, 'dumb-init': {}, gosu: { skip: 1 }, 'su-exec': { skip: 1 }, valgrind: {}, perf: { at: 'stat|record|trace', takes: '-e -o -F -p' }, rlwrap: {}, 'ssh-agent': {}, 'dbus-run-session': {}, 'xvfb-run': { takes: '-n -s -e -f -w' }, prlimit: {}, numactl: { takes: '-m -N -C' }, chrt: { skip: 1 }, cpulimit: { takes: '-l -p -e' }, trickle: { takes: '-d -u -w -s -t' }, dotenv: { takes: '-f -e' }, 'dotenvx': { at: 'run', takes: '-f' }, chamber: { at: 'exec', skip: 1 }, vagrant: { at: 'ssh', takes: '-c --command', place: true },
-  ip: { at: 'netns exec', skip: 1 }, gdb: { after: '--args' }, lldb: { after: '--' }, open: { after: '-a' }, entr: {}, watchexec: { takes: '-w -e -i -f -s -d', late: true }, foreman: { at: 'run' }, heroku: { at: 'run', takes: '-a --app -r -s' }, gh: { at: 'codespace ssh', takes: '-c --codespace', place: true },
-};
-export const WRAPPERS = new Map(Object.entries(WRAP).map(([name, w]) => [name, { ...w, takes: new Set((w.takes ?? '').split(' ')), takes2: new Set((w.takes2 ?? '').split(' ')), at: w.at?.split(' ').map((x) => new RegExp(`^(?:${x})$`)) ?? [], may: w.may ? new RegExp(`^(?:${w.may})$`) : null, skip: w.skip ?? 0 }]));
+export { WRAPPERS } from '../starting-programs.mjs';
 
 /** Every shell the gate knows: the one list for `sh -c`, for a pipe into a shell, for a script and for a pane. */
 export const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh', 'ksh93', 'ash', 'fish', 'tcsh', 'csh', 'mksh', 'yash', 'rbash', 'nu', 'elvish']);
