@@ -42,10 +42,14 @@ const READS_PRINTED = new RegExp([
 const QUIET = new Set(['echo', 'printf', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'cat', 'ls', 'head', 'tail', 'less', 'more']);
 /**
  * May the command stand among the words of `seg`? `timeout 5 rm`; `timeout 5 x git …`, where a child runs the second program,
- * whatever it is; and `sudo --odd v git …`, where the word taken for the program may be the value of the option.
+ * whatever it is (`time x git …` too); and `sudo --odd v git …`, where the word taken for the program may be the value of the option.
  * `toShell`: a shell of the command may read what `seg` prints.
  */
-const holdsCommand = (seg, toShell) => STARTS.has(seg.name) || (seg.started && (seg.others.length > 0 || toShell || !(QUIET.has(seg.name) || STARTED.has(seg.name) || seg.name === 'claude')));
+const holdsCommand = (seg, toShell) => {
+  if (STARTS.has(seg.name) || (seg.started && seg.others.length > 0)) return true;
+  // `command -v git` only names it.
+  return Boolean(seg.behind && !seg.word.startsWith('-')) && (toShell || !(QUIET.has(seg.name) || STARTED.has(seg.name) || seg.name === 'claude'));
+};
 /** `r\m` is `rm` to the shell: read as a path, its program would be `m`. Only for the names that a question is about. */
 function spelledName(seg, pwsh) {
   const name = !pwsh && seg.word.includes('\\') ? commandName(seg.word.replace(/\\([A-Za-z])/g, '$1')) : null;

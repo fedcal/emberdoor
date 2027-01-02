@@ -533,7 +533,7 @@ const MOVES = new Set(['cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl', 'pu
  * A segment's words split into redirection targets and the command proper: the program itself, behind the ones that only start
  * it (lib/starting-programs.mjs). `word`: its name as typed. `others`: the same where an option of theirs is not known, for a rule that asks.
  * `started`: a child of the shell runs it. A `cd` that a child runs is named so that no rule takes it for one of the shell's.
- * `stays`: the shell for which a child runs it, where bash and zsh part (lib/starting-programs.mjs): both folders count.
+ * `stays`: the shell for which a child runs it, where bash and zsh part (lib/starting-programs.mjs): both folders count. `behind`: a word before it starts it.
  */
 export function parse(ws) {
   step(ws.length);
@@ -560,12 +560,12 @@ export function parse(ws) {
     }
     rest.push(w);
   }
-  const { words, folder, others, child, stays } = programAt(rest, commandName);
+  const { words, folder, others, child, stays, behind } = programAt(rest, commandName);
   const command = ([first = '', ...args], dir, started) => {
     const name = commandName(first);
     return { name: started && MOVES.has(name) ? `${name} apart` : name, word: first, args, operands: args.filter((a) => !isOption(a) && a !== '--'), folder: dir, started };
   };
-  return { ...command(words, folder, child), stays, found, others: others.map((o) => ({ ...command(o.words, o.folder, o.child), found: [], others: [] })) };
+  return { ...command(words, folder, child), stays, behind, found, others: others.map((o) => ({ ...command(o.words, o.folder, o.child), found: [], others: [] })) };
 }
 
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */

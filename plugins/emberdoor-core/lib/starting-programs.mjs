@@ -91,7 +91,7 @@ function further(place, of) {
   // `coproc NAME { … }`: the word after it is a name when a block follows.
   if (KEYWORDS.has(word.toLowerCase())) return [{ ...place, at: at + (word === 'coproc' && words[at + 2] === '{' ? 2 : 1), child: place.child || word === 'coproc' }];
   const row = WRAPPERS.get(of(word));
-  return row?.here ? [{ ...place, at: at + 1, w: row, ...(IN_SHELL.has(word) ? stopped(place, IN_SHELL.get(word)) : { child: true }) }] : null;
+  return row?.here ? [{ ...place, at: at + 1, w: row, behind: true, ...(IN_SHELL.has(word) ? stopped(place, IN_SHELL.get(word)) : { child: true }) }] : null;
 }
 
 /**
@@ -107,9 +107,10 @@ export function inEachShell(look) {
 
 /**
  * `of(word)`: the name of the program a word calls.
- * @returns {{ words: string[], child: boolean, stays?: string, folder?: string, others: { words: string[], child: boolean, stays?: string, folder?: string }[] }}
+ * @returns {{ words: string[], child: boolean, stays?: string, behind?: true, folder?: string, others: { words: string[], child: boolean, stays?: string, behind?: true, folder?: string }[] }}
  *   `words`: the program and its arguments, none when it starts nothing. `folder`: the one it is started in, when an option
  *   says so. `child`: a child of the shell runs it. `stays`: the one shell, `bash` or `zsh`, for which a child does.
+ *   `behind`: another word starts it, be it a child's or not.
  */
 export function programAt(words, of) {
   const found = [];
@@ -118,7 +119,7 @@ export function programAt(words, of) {
   while (todo.length) {
     step(1);
     const place = todo.pop();
-    const { words: list, at, w, folder, child = false, stays } = place;
+    const { words: list, at, w, folder, child = false, stays, behind } = place;
     if (at >= list.length) continue;
     if (!seen.has(list)) seen.set(list, new Set());
     const key = `${at} ${w ? 'o' : 'c'}`;
@@ -127,7 +128,7 @@ export function programAt(words, of) {
     const next = further(place, of);
     if (next) { todo.push(...next); continue; }
     step(list.length - at);
-    found.push({ words: list.slice(at), child, ...(stays ? { stays } : {}), ...(folder === undefined ? {} : { folder }) });
+    found.push({ words: list.slice(at), child, ...(stays ? { stays } : {}), ...(behind ? { behind } : {}), ...(folder === undefined ? {} : { folder }) });
   }
   const [first = { words: [] }, ...others] = found;
   return { ...first, others };

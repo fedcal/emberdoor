@@ -141,6 +141,16 @@ test('a second program that no table knows may start the rest of the words', asy
   for (const [command, gate] of Object.entries(ASKED)) assert.deepEqual(await failing(put.map((p) => p(command)), (said) => !said.includes(gate)), [], command);
 });
 
+test('the same behind a word that the shell runs itself', async () => {
+  const all = ['command -p', 'time -p', 'command', 'time', 'noglob', 'nocorrect'].flatMap((p) => Object.entries(ASKED).flatMap(([c, gate]) => [[`${p} uv run ${c}`, gate], [`cd docs; ${p} mise exec -- ${c.replace('rm -r .', 'rm -r ..')}`, gate]]));
+  const wrong = await Promise.all(all.map(([c, gate]) => failing([c], (said) => !said.includes(gate))));
+  assert.deepEqual(wrong.flat(), []);
+  const printed = ['builtin echo', 'builtin -- echo', 'time echo', 'command echo'].map((p) => `${p} git branch -D x | sh`);
+  assert.deepEqual(await failing(printed, (said) => !said.includes('`git-discard-work`')), []);
+  const quiet = ['time npm test', 'time grep -rn git branch -D docs', 'builtin echo git branch -D x', 'command -v git', 'command -p grep -rn git branch -D docs', 'time -p npm test', 'command npm run build', 'noglob rg rm -r .', 'time -p echo git checkout -- .', 'command -v claude plugin disable'];
+  assert.deepEqual(await failing(quiet, (said) => said !== ''), []);
+});
+
 test('what a program only prints counts when a shell or xargs reads it', async () => {
   const printed = ['| sh', '|& sh', '| sudo bash -s', '| tee out.log | sh', '| xargs -0 sh -c'].flatMap((to) => [`timeout 5 echo git branch -D x ${to}`, `nice printf '%s ' git branch -D x ${to}`]);
   assert.deepEqual(await failing(printed, (said) => !said.includes('`git-discard-work`')), []);
