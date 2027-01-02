@@ -1,5 +1,5 @@
 // `emberdoor tokens --budget` (ROADMAP M88) and the recall change it led to.
-import { describe, test } from 'node:test';
+import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -14,6 +14,7 @@ import { eagerSurface, frontmatterText } from '../lib/eager-surface.mjs';
 import { measureOverhead, overheadExit, sessionStartTokens } from '../lib/token-overhead.mjs';
 import { recallText } from '../lib/prompt-recall.mjs';
 
+import { frozenProject } from './recall-frozen.mjs';
 const CORE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(CORE, '..', '..');
 const CLI = path.join(CORE, 'bin', 'emberdoor.mjs');
@@ -163,9 +164,6 @@ describe('the published cost of each plugin', () => {
 });
 
 describe('recall on every prompt', () => {
-  const cfg = config(REPO);
-  const recalled = (p) => recallText(REPO, p, cfg);
-
   test('the 20 irrelevant prompts are the frozen ones, and the hook reads each of them', () => {
     const text = fs.readFileSync(PROMPTS, 'utf8').replace(/\r\n/g, '\n');
     assert.equal(crypto.createHash('sha256').update(text).digest('hex'), '97688a8cf740903b5ca089af0e21a44b44e2ce2a1732b3a18ad1a2623f1fd362');
@@ -174,12 +172,13 @@ describe('recall on every prompt', () => {
     assert.ok(prompts.every((p) => p.length >= 12), 'a shorter prompt is skipped by the hook and would measure nothing');
   });
 
-  test('questions a recorded fact answers still find it: at least 34 of 40 on this repository', () => {
+  test('questions a recorded fact answers still find it: at least 34 of 40 on the frozen copy of this repository', () => {
     // Measured on 2026-12-25: 20 of 20 on the set the scoring was adjusted to (20 before the change), 18 of
-    // 20 on the held-out set (16 before). Three of the facts expire on 2027-06-05.
+    // 20 on the held-out set (16 before).
     const cases = [...readJson(path.join(REPO, 'evals/recall/relevant.v1.json')).cases, ...readJson(path.join(REPO, 'evals/recall/holdout.v1.json')).relevant];
     assert.equal(cases.length, 40);
-    const missed = cases.filter((c) => !recalled(c.prompt).includes(`**${c.fact}**`)).map((c) => c.fact);
+    const frozen = frozenProject(after);
+    const missed = cases.filter((c) => !recallText(frozen, c.prompt, config(frozen)).includes(`**${c.fact}**`)).map((c) => c.fact);
     assert.ok(missed.length <= 6, `missed ${missed.join(', ')}`);
   });
 

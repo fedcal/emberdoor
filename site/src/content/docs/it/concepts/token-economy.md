@@ -82,7 +82,7 @@ al massimo cinque fatti richiama anche un fatto che lo ha solo nel testo, a meno
 sopra 3. I prompt più corti di 12 caratteri vengono ignorati, e quando non si trova nessun fatto l'hook termina senza
 produrre alcun output.
 
-Un fatto trovato arriva con il suo testo oppure con il solo titolo, che enuncia la regola; il testo lo dà
+Un fatto trovato arriva con il suo testo oppure con il solo titolo, che dovrebbe enunciare la regola; il testo lo dà
 `memory_search`. Fino a 10 fatti arrivano tutti con il testo. Oltre, la richiesta cresce a passi uguali, e da 40 fatti
 in su un fatto arriva con il testo in tre casi: contiene due parole diverse del prompt che, pesate in base a quanto
 pochi fatti le contengono, difficilmente sono lì per caso (una memoria più grande e un prompt più lungo chiedono di
@@ -177,7 +177,7 @@ Misura due cose e confronta ciascuna con un tetto:
 | Cifra | Tetto | Misurata | Esito |
 |---|---:|---:|---|
 | **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-02 circa 37.000 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 32.000** con tutto abilitato; entro il tetto con il solo kernel |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 117 il 2027-01-02, media di 20 prompt fissi sui 59 fatti di questo repository; 8 non aggiungono nulla. Erano 158 con gli stessi fatti quando ogni corrispondenza arrivava con il testo. Cresce con la memoria: circa 97 con i primi 45 di quei fatti | entro il tetto |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 107 il 2027-01-02, media di 20 prompt fissi sui 59 fatti di questo repository; 9 non aggiungono nulla. Con ogni corrispondenza data con il testo gli stessi fatti costano 137; erano 158 il 2027-01-01, prima che due di loro cambiassero titolo. Cresce con la memoria: circa 90 con i primi 45 di quei fatti | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa

@@ -86,7 +86,7 @@
     },
     {
       "facts": [
-        "fact-0041"
+        "fact-0255"
       ],
       "prompt": "Before changing the home page of the site, what must I check on phone and desktop?"
     },
@@ -98,7 +98,7 @@
     },
     {
       "facts": [
-        "fact-0046"
+        "fact-0256"
       ],
       "prompt": "What is in scope for the delivery cycle pilot?"
     },

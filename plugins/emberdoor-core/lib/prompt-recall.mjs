@@ -41,7 +41,7 @@ export function recallText(root, prompt, cfg) {
     '## Relevant project memory',
     ...facts.map(factLine),
     'These are recorded project facts. If the request contradicts one, say so before acting.',
-    ...(facts.some((f) => !f.full) ? ['Title only: `memory_search` has the text.'] : []),
+    ...(facts.some((f) => !f.full) ? ['Facts shown without text: `memory_search` has it.'] : []),
   ] : [];
   const bookLines = books.length ? [
     '', '## Runbook applies',

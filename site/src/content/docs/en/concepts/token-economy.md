@@ -78,7 +78,7 @@ five, can find nothing; one more word of the fact in the question, or `memory_se
 brings a fact that has it only in its text, unless `promptMinScore` was raised above 3. Prompts shorter than 12
 characters are ignored, and when no fact is found the hook exits with no output at all.
 
-A fact found comes either with its text or by its title alone, which states the rule; `memory_search` has the text.
+A fact found comes either with its text or by its title alone, which should state the rule; `memory_search` has the text.
 Up to 10 facts every one comes with its text. Above that the demand grows in equal steps, and from 40 facts on a fact
 comes with its text in three cases: two different words of the prompt are in it and, weighed by how few facts hold
 them, are unlikely to be there by chance (a larger memory and a longer prompt ask more); an identifier of the prompt
@@ -169,7 +169,7 @@ It measures two things and compares each with a ceiling:
 | Figure | Ceiling | Measured | Verdict |
 |---|---:|---:|---|
 | **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | on 2027-01-02, about 37,000 with all 35 plugins; about 1,370 with `emberdoor-core` alone | **over by about 32,000** with everything enabled; within with the kernel alone |
-| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 117 on 2027-01-02, the mean of 20 fixed prompts against this repository's 59 facts; 8 of them add nothing. It was 158 with the same facts when every match came with its text. It grows with the memory: about 97 with the first 45 of those facts | within |
+| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 107 on 2027-01-02, the mean of 20 fixed prompts against this repository's 59 facts; 9 of them add nothing. With every match given with its text the same facts cost 137; it was 158 on 2027-01-01, before two of them were retitled. It grows with the memory: about 90 with the first 45 of those facts | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
 plugin found is counted; `--enabled` counts only the plugins your settings enable, and `--json` prints the figures as

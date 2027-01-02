@@ -1,8 +1,8 @@
 /**
  * How much of a fact the prompt hook shows. Which facts are found is `searchFacts`' decision and is not
  * changed here, so no rule is lost. A shared word proves little by itself, and many matches are chance:
- * those are given in one line, the title, which states the rule. A fact whose match is unlikely to be
- * chance is given with its text.
+ * those are given in one line, by the title alone, which should state the rule. A fact whose match is
+ * unlikely to be chance is given with its text.
  */
 import { startsAWord, PROMPT_CONTEXT_MIN_SCORE, YOUNG_MEMORY_FACTS, GROWN_MEMORY_FACTS } from './emberdoor.mjs';
 

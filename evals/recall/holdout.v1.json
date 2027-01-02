@@ -21,7 +21,7 @@
     { "fact": "fact-0038", "prompt": "Can I work today without the agents and the MCP server of Foundry?" },
     { "fact": "fact-0042", "prompt": "May I copy a skill from an external repository into ours?" },
     { "fact": "fact-0044", "prompt": "What does the SubagentStop hook receive when an agent hands back its report?" },
-    { "fact": "fact-0046", "prompt": "Which stack did we fix for the pilot of the delivery cycle?" },
+    { "fact": "fact-0256", "prompt": "Which stack did we fix for the pilot of the delivery cycle?" },
     { "fact": "fact-0048", "prompt": "Who pays for the licences and the model costs of the platforms we integrate?" }
   ],
   "irrelevant": [

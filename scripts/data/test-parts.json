@@ -8,6 +8,7 @@
  "otherwise": 4,
  "seconds": {
   "windows-latest": {
+   "plugins/emberdoor-core/test/recall-evidence.test.mjs": 20,
    "plugins/emberdoor-accounting/test/bounds.test.mjs": 18,
    "plugins/emberdoor-accounting/test/close.test.mjs": 24,
    "plugins/emberdoor-accounting/test/invoice-rules.test.mjs": 18,
@@ -160,6 +161,7 @@
    "plugins/emberdoor-workflow/test/review-scripts.test.mjs": 44
   },
   "macos-latest": {
+   "plugins/emberdoor-core/test/recall-evidence.test.mjs": 10,
    "plugins/emberdoor-accounting/test/bounds.test.mjs": 11,
    "plugins/emberdoor-accounting/test/close.test.mjs": 15,
    "plugins/emberdoor-accounting/test/invoice-rules.test.mjs": 10,

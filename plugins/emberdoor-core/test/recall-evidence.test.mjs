@@ -1,15 +1,16 @@
 // The prompt hook: which facts it gives (the search's own answer, nothing lost) and in what form
 // (with their text, or by title alone). The numbers below sit on both sides of each threshold.
-import { describe, test } from 'node:test';
+import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { activeFacts, config, estimateTokens, searchFacts } from '../lib/emberdoor.mjs';
+import { config, estimateTokens, searchFacts } from '../lib/emberdoor.mjs';
 import { contentWords } from '../lib/function-words.mjs';
 import { recallText } from '../lib/prompt-recall.mjs';
+import { frozenProject } from './recall-frozen.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const readJson = (file) => JSON.parse(fs.readFileSync(path.join(REPO, file), 'utf8'));
@@ -112,9 +113,9 @@ describe('which facts come with their text', () => {
 
   test('a fact given by its title says where the text is; one given whole does not', (t) => {
     const root = project(t, pair(16, 100));
-    assert.match(recallText(root, both(9), config(root)), /Title only: `memory_search`/);
+    assert.match(recallText(root, both(9), config(root)), /Facts shown without text: `memory_search` has it\./);
     const small = project(t, pair(3, 8));
-    assert.doesNotMatch(recallText(small, both(6), config(small)), /Title only/);
+    assert.doesNotMatch(recallText(small, both(6), config(small)), /Facts shown without text/);
   });
 
   test('the best match comes first, and a constraint or decision before an equal convention', (t) => {
@@ -148,17 +149,17 @@ describe('on the evaluation sets', () => {
     }
   });
 
+  const frozen = frozenProject(after);
+  const onFrozen = (prompt) => recallText(frozen, prompt, config(frozen));
+  const meanTokens = (list) => list.reduce((n, p) => n + estimateTokens(onFrozen(p)), 0) / list.length;
+
   test('unrelated prompts of both sets cost at most the ceiling on average', () => {
-    for (const set of EVALS) {
-      const tokens = set.unrelated.map((p) => estimateTokens(recallText(REPO, p, config(REPO))));
-      const mean = tokens.reduce((a, b) => a + b, 0) / tokens.length;
-      assert.ok(mean <= CEILING, `${mean} over ${CEILING}, ${activeFacts(REPO).length} facts`);
-    }
+    for (const set of EVALS) assert.ok(meanTokens(set.unrelated) <= CEILING, `${meanTokens(set.unrelated)} over ${CEILING}`);
   });
 
-  test('requests that contradict a rule: at least 20 of 31 still bring it', () => {
-    const found = CONTRADICTIONS.filter((c) => recallText(REPO, c.prompt, config(REPO)).includes(c.fact));
-    assert.ok(found.length >= 20, `${found.length} of ${CONTRADICTIONS.length}`);
+  test('requests that contradict a rule: at least 21 of 31 still bring it', () => {
+    const found = CONTRADICTIONS.filter((c) => onFrozen(c.prompt).includes(`**${c.fact}**`));
+    assert.ok(found.length >= 21, `${found.length} of ${CONTRADICTIONS.length}`);
   });
 
   test('an Italian memory: the requests that contradict it bring the rule', (t) => {
@@ -170,11 +171,10 @@ describe('on the evaluation sets', () => {
 
   for (const [page, pattern] of [['README.md', /adds about (\d+) more on average, within the ceiling of 150/], ['README.it.md', /in media circa altri (\d+), entro il tetto di 150/],
     ['site/src/content/docs/en/concepts/token-economy.md', /\| 150 \| about (\d+) on /], ['site/src/content/docs/it/concepts/token-economy.md', /\| 150 \| circa (\d+) il /]]) {
-    test(`the figure ${page} publishes is within 20 tokens of what the hook adds now`, () => {
+    test(`${page} publishes what the hook adds on the frozen memory`, () => {
       const published = Number(pattern.exec(fs.readFileSync(path.join(REPO, page), 'utf8'))?.[1]);
-      const { prompts: fixed } = readJson('plugins/emberdoor-core/data/irrelevant-prompts.json');
-      const now = fixed.reduce((n, p) => n + estimateTokens(recallText(REPO, p, config(REPO))), 0) / fixed.length;
-      assert.ok(Math.abs(published - now) <= 20, `published ${published}, measured ${Math.round(now)}`);
+      const now = meanTokens(readJson('plugins/emberdoor-core/data/irrelevant-prompts.json').prompts);
+      assert.ok(Math.abs(published - now) <= 2, `published ${published}, measured ${Math.round(now)}`);
     });
   }
 });
