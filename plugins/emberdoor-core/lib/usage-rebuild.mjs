@@ -11,7 +11,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { paths } from './emberdoor.mjs';
+import { paths, logText } from './emberdoor.mjs';
 import { checkWritable, readInside, safeAppend } from './safe-write.mjs';
 import { detectUsageFormat, ingestUsageFile, parseOtlpMetrics, parseTranscript, readEvents, summarizeUsage } from './usage.mjs';
 
@@ -68,7 +68,7 @@ function lock(root) {
 
 /** The measured readings a set-aside folder holds. */
 function readingsIn(root, folder) {
-  return EVENT_FILES.flatMap((name) => (readInside(root, path.join(paths(root).metrics, folder, name)) ?? '')
+  return EVENT_FILES.flatMap((name) => logText(root, path.join(paths(root).metrics, folder, name))
     .split('\n').filter(isUsage).map((line) => JSON.parse(line)));
 }
 
@@ -137,7 +137,7 @@ function setAside(root, now) {
     checkWritable(root, path.join(folder, name));
   }
   const kept = EVENT_FILES.filter((name) => present.includes(name)).map((name) => [name,
-    (readInside(root, path.join(metrics, name)) ?? '').split('\n').filter((l) => l.trim() && !isUsage(l))]);
+    logText(root, path.join(metrics, name)).split('\n').filter((l) => l.trim() && !isUsage(l))]);
   // Named before anything moves, so a run cut short from here on can be accounted for.
   safeAppend(root, lockFile(root), `${path.basename(folder)}\n`);
   fs.mkdirSync(folder, { recursive: true });
