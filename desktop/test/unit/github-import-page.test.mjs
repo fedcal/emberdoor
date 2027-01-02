@@ -109,7 +109,8 @@ describe('the screens E-02 and E-04', { skip: !ON.tasks && 'the screens are buil
     let going;
     const page = await drawn({ 'taskImport.start': () => reply }, 'en', (session) => { going = session.startImport(); });
     assert.match(page, /Import going on[\s\S]*Tasks read: 0[\s\S]*id="stop-import"/);
-    assert.doesNotMatch(page, /progressbar|Tasks read: \d+ (of|%)/);
+    // The bar of the app moves from side to side here: it is given no amount, and no total is written.
+    assert.doesNotMatch(page, /aria-value|Tasks read: \d+ (of|%)|\d+%(?=[^<]*task)/i);
     finish(OUTCOME);
     await going;
   });

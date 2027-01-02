@@ -123,7 +123,8 @@ async function home(doctor, { language = 'en', claude = 'found', delivery } = {}
     'project.choose': { name: 'new', path: '/work/new' }, 'project.inspect': { claude: { ...found, state: claude }, emberdoor: found, node: found }, 'project.doctor': doctor, 'delivery.read': delivery,
   };
   const asked = [];
-  const ask = async (command) => { asked.push(command); return { ok: true, data: answers[command] }; };
+  // A part that a switch brings in asks for more than this page needs: to it the answer is that nobody could tell.
+  const ask = async (command) => { asked.push(command); return Object.hasOwn(answers, command) ? { ok: true, data: answers[command] } : { ok: false }; };
   const session = createSession({ ask, parts: PARTS });
   await session.start();
   await session.chooseProject();
