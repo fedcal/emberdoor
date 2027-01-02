@@ -10,11 +10,12 @@
 // Astro is one component with the name of the file; what it defines inside is not read. For each, the search runs on the rest of the repository, and its best candidates must be in the note, each
 // with "reused: <how>", "refactored: <what>" or "not used: <why>". A reason that puts the refactor off needs "follow-up: <where>". With no candidate the note must say `Found: nothing`.
 //
-// Exit codes: 0 the note says it, or nothing was added; 1 it does not; 2 the change or the code could not be read.
+// Exit codes: 0 the note says it, or nothing was added; 1 it does not; 2 the change or the code could not be read,
+// also when the git settings of the project name a filter program: it is not started, so what changed is not known.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
-import { runGitWhole } from '../../../lib/safe-git.mjs';
+import { FILTERS, namedByProject, runGitWhole } from '../../../lib/safe-git.mjs';
 import { startedDirectly } from '../../../lib/entry.mjs';
 import { definitions } from './definitions.mjs';
 import { search } from './find-existing.mjs';
@@ -60,7 +61,10 @@ export function fileComponents(sources) {
 /** `[{ file, name, line }]`: what the working tree has and the base has not. */
 export function addedNames(root, base, sources) {
   if (base.startsWith('-')) throw new Error('--base is a branch or a commit');
-  const changed = new Set([...git(root, ['diff', '--name-only', '-z', '--relative', base, '--']).split('\0'), ...git(root, ['ls-files', '-z', '--others', '--exclude-standard']).split('\0')].filter(Boolean));
+  if (namedByProject(root, FILTERS)) throw new Error('the git settings of this project name a filter program, which is not started, so the changed files are not known');
+  // A submodule has settings of its own, so nothing is asked of its working tree.
+  const edited = git(root, ['diff', '--name-only', '-z', '--relative', '--no-ext-diff', '--no-textconv', '--ignore-submodules=dirty', base, '--']);
+  const changed = new Set([...edited.split('\0'), ...git(root, ['ls-files', '-z', '--others', '--exclude-standard']).split('\0')].filter(Boolean));
   return sources.files.filter((f) => changed.has(f.file) && !isTest(f.file)).flatMap((f) => {
     const old = atBase(root, base, f.file);
     if (f.component) return old === null || (f.was && !f.was(old)) ? [{ file: f.file, name: f.name, line: 1 }] : [];

@@ -19,6 +19,8 @@ import { ensureDirs } from '../lib/emberdoor.mjs';
 import { readCommittedManifest } from '../lib/integrity.mjs';
 import { checkoutInfo } from '../lib/worktrees.mjs';
 import { gitState } from '../lib/receipt-build.mjs';
+import { unexplained } from '../lib/learning.mjs';
+import { gitCalls, renamed, startsProgram } from './git-calls.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -218,6 +220,33 @@ describe('the other git calls', () => {
     assert.equal(p.ran(), false);
   });
 
+  for (const key of ['diff.external', 'diff.x.textconv', 'diff.x.command']) {
+    test(`the history of a refused rule, with a submodule that names ${key}`, (t) => {
+      const p = project();
+      const at = '.emberdoor/memory/facts/fact-0001.md';
+      const sub = path.join(p.root, at);
+      const save = (text) => {
+        fs.writeFileSync(path.join(sub, 'b.txt'), text);
+        git(sub, ['add', '-A']);
+        git(sub, ['-c', 'user.name=Test', '-c', 'user.email=test@example.invalid', 'commit', '-q', '-m', 'sub']);
+        p.commit();
+      };
+      fs.mkdirSync(sub, { recursive: true });
+      git(sub, ['init', '-q']);
+      git(sub, ['config', 'maintenance.auto', 'false']);
+      fs.writeFileSync(path.join(sub, '.gitattributes'), 'b.txt diff=x\n');
+      save('one\n');
+      save('two\n');
+      git(sub, ['config', key, p.program]);
+      p.set('diff.submodule', 'diff');
+      fs.writeFileSync(path.join(p.root, '.emberdoor', 'memory', 'learned.jsonl'), `${JSON.stringify({ words: 'a'.repeat(64), fact: 'fact-0001' })}\n`);
+      plainGit(p.root, ['log', '--all', '--no-ext-diff', '--no-textconv', '-p', '--format=', '--', at]);
+      if (!p.ran()) return t.skip('this git does not start it');
+      assert.equal(unexplained(p.root).length, 1, 'the refusal has no trace');
+      assert.equal(p.ran(), false);
+    });
+  }
+
   test('the list of checkouts names the branch and starts nothing', () => {
     const p = project();
     filtered(p, 'x', 'clean');
@@ -309,6 +338,91 @@ describe('the review scripts of emberdoor-workflow', () => {
       assert.match(r.stderr, /name a merge program, which is not started/);
     });
   }
+});
+
+/** What may start a program, and the question that stands right before it. Any other call only reads objects, names or the index. */
+const ASKS = {
+  'receipt-build.mjs': { status: 'FILTERS' },
+  'review-package.mjs': { status: 'FILTERS' },
+  'review-status.mjs': { 'merge-tree': 'MERGE_PROGRAMS' },
+  'check-reuse-note.mjs': { diff: 'FILTERS' },
+};
+/** Why a call is not in order, or null. */
+function notInOrder(call, text) {
+  const why = startsProgram(call);
+  const pattern = ASKS[path.basename(call.file)]?.[call.command];
+  if (!why || !pattern) return why;
+  const before = text.slice(0, call.at).split('\n').slice(-9).join('\n');
+  if (!new RegExp(`if \\(namedByProject\\([^\\n]*, ${pattern}\\)\\)`).test(before)) return `${call.command} does not ask first`;
+  // A submodule has settings of its own, which the question does not cover.
+  return pattern === 'FILTERS' && !call.words.some((w) => /^'--ignore-submodules=(?:dirty|all)'$/.test(w)) ? `${call.command} looks into the submodules` : null;
+}
+
+describe('every way to git in the code that ships is followed to its commands', () => {
+  // scripts/ and desktop/scripts do not ship: they run on a checkout of this repository.
+  const repository = path.join(CORE, '..', '..');
+  const sources = ['plugins', 'desktop/src'].filter((dir) => fs.existsSync(path.join(repository, dir)))
+    .flatMap((dir) => fs.readdirSync(path.join(repository, dir), { recursive: true }).map((f) => `${dir}/${posix(String(f))}`))
+    .filter((f) => /\.[cm]?js$/.test(f) && !/\/(?:test|evals|node_modules)\//.test(f) && path.posix.basename(f) !== 'safe-git.mjs')
+    .map((file) => ({ file, text: fs.readFileSync(path.join(repository, file), 'utf8') }));
+  const starters = [...fs.readFileSync(path.join(CORE, 'lib', 'safe-git.mjs'), 'utf8').matchAll(/^export function (\w+)\(cwd, args\b/gm)].map((m) => m[1]);
+  const textOf = new Map(sources.map((s) => [s.file, s.text]));
+  const problems = (files) => gitCalls(files, starters).flatMap((c) => { const why = notInOrder(c, files.find((f) => f.file === c.file).text); return why ? [`${c.file}:${c.line} ${why}`] : []; });
+
+  test('none starts a program that the project names', () => {
+    assert.ok(starters.includes('runGit') && starters.includes('runGitWhole'));
+    const calls = gitCalls(sources, starters);
+    assert.ok(calls.length >= 80, `only ${calls.length} calls were found`);
+    const reached = new Set(calls.map((c) => c.file));
+    const silent = sources.filter((s) => new RegExp(`import \\{[^}]*\\b(?:${starters.join('|')})\\b[^}]*\\} from`).test(s.text) && !reached.has(s.file)).map((s) => s.file);
+    assert.deepEqual(silent, [], 'files that import a way to git and where no call was found');
+    assert.deepEqual(problems(sources), []);
+    assert.deepEqual(sources.flatMap((s) => renamed(s, starters).map((name) => `${s.file} ${name}`)), [], 'handed on as a value, so its calls are not followed');
+  });
+
+  test('none names an option that starts one, and none starts git by another way', () => {
+    for (const file of new Set(gitCalls(sources, starters).map((c) => c.file))) assert.doesNotMatch(textOf.get(file), /['"`]--(?:ext-diff|textconv|filters)\b/, file);
+    for (const s of sources) assert.doesNotMatch(s.text, /\b\w+\(\s*['"`]git(?:\.exe)?['"`]\s*,\s*\[/, `${s.file} starts git itself`);
+  });
+
+  const wrappers = {
+    'a list after the folder': "const git = (root, args) => runGit(root, args);\ngit(top, ['diff', '--name-only']);",
+    'a function with a body, and another name': 'function look(root, args) {\n  try { return runGitWhole(root, args, { timeoutMs: 1 }).output; } catch { return null; }\n}\nlook(top, ["diff"]);',
+    'the words one by one': "const git = (...args) => runGit(root, args);\ngit('diff', base);",
+    'two functions deep': "const git = (...args) => runGit(root, args);\nfunction attempt(...args) { return git(...args); }\nattempt('status');",
+    'options before the command': "const git = (...args) => runGitWhole(top, ['-C', root, `--work-tree=${top}`, '-c', 'a.b=c', ...args]);\ngit('diff', base);",
+    'the command from a constant': "const DIFF = ['diff', '-r'];\nconst git = (...args) => runGit(root, args);\ngit(...DIFF, base);",
+    'the options from the caller': "const list = (root, ...more) => runGit(root, ['ls-files', '-z', ...more]);\nlist(top, '--modified');",
+    'a function of the kernel': "kernel.runGit(root, ['status']);",
+    'a function that the caller gives': "export const look = ({ git }) => git(['diff', base]);",
+    'a call in a template': "const git = (...args) => runGit(root, args);\nconst text = `it's ${git('diff', base)}`;",
+    'a command that nobody can tell': 'runGit(root, [command, base]);',
+    'changes with the converters on': "runGit(root, ['show', commit]);",
+    'changes that follow a submodule': "runGit(root, ['log', '--no-ext-diff', '--no-textconv', '-p']);",
+  };
+  for (const [name, text] of Object.entries(wrappers)) test(`the guard sees ${name}`, () => assert.equal(problems([{ file: 'x.mjs', text }]).length, 1));
+
+  test('the guard sees a way to git that another file exports, and a starter under another name', () => {
+    const files = [{ file: 'a.mjs', text: 'export const look = (root, args) => runGit(root, args);' }, { file: 'b.mjs', text: "import { look } from './a.mjs';\nlook(root, ['diff']);" }];
+    assert.deepEqual(problems(files), ['b.mjs:2 diff can start a program']);
+    assert.deepEqual(renamed({ text: "import { runGit as run } from './safe-git.mjs';" }, starters), ['runGit']);
+    assert.deepEqual(renamed({ text: 'const run = runGit;' }, starters), ['runGit']);
+  });
+
+  test('the guard wants the question right before the call, and leaves the submodules out', () => {
+    const at = (text) => problems([{ file: 'check-reuse-note.mjs', text }]);
+    const call = "runGit(root, ['diff', '--name-only', '--ignore-submodules=dirty', base]);";
+    assert.deepEqual(at(`if (namedByProject(root, FILTERS)) throw new Error('no');\n${call}`), []);
+    assert.equal(at(call).length, 1);
+    assert.equal(at(`if (namedByProject(root, MERGE_PROGRAMS)) throw new Error('no');\n${call}`).length, 1);
+    assert.equal(at(`if (namedByProject(root, FILTERS)) throw new Error('no');\n${call.replace("'--ignore-submodules=dirty', ", '')}`).length, 1);
+  });
+
+  test('what only reads is left alone, and so are words in comments and strings', () => {
+    const text = "// git('diff') would\nconst git = (...args) => runGit(root, args);\nconst say = \"git('diff')\";\ngit('log', '--format=%H', '--', file);\ngit('show', `${base}:./${file}`);\n";
+    assert.deepEqual(problems([{ file: 'x.mjs', text }]), []);
+    assert.equal(gitCalls([{ file: 'x.mjs', text }], starters).length, 2);
+  });
 });
 
 describe('the verification receipt reads git without starting a program the project names', () => {
