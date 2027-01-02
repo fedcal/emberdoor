@@ -5,7 +5,8 @@
  *
  * The program used here only appends a line to a marker file in a temporary folder. Each case first
  * runs plain git as a control: where this git does not start the program, the case is skipped, so a
- * pass always means "git would have, Emberdoor did not".
+ * pass always means "git would have, Emberdoor did not". A git that Emberdoor stopped because it took too long is no pass
+ * either: nothingStarted() tries once more, and then fails as "not measured".
  */
 import { test, describe, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -21,6 +22,7 @@ import { checkoutInfo } from '../lib/worktrees.mjs';
 import { gitState } from '../lib/receipt-build.mjs';
 import { unexplained } from '../lib/learning.mjs';
 import { gitCalls, renamed, startsProgram } from './git-calls.mjs';
+import { LOADED, NOT_MEASURED, inTime } from './helpers/late-git.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
 const CORE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -32,10 +34,11 @@ function tempDir(label) {
   return dir;
 }
 const HOME = tempDir('home');
+process.env.EMBERDOOR_TEST_LATE = path.join(HOME, 'late');
 function environment() {
   const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)));
   for (const k of ['CLAUDE_PROJECT_DIR', 'EMBERDOOR_PROJECT_DIR', 'EMBERDOOR_PROFILES_DIR']) delete env[k];
-  return { ...env, HOME, USERPROFILE: HOME, XDG_CONFIG_HOME: HOME, AI_AGENT: SUPPORTED_AI_AGENT };
+  return { ...env, HOME, USERPROFILE: HOME, XDG_CONFIG_HOME: HOME, NODE_OPTIONS: LOADED, AI_AGENT: SUPPORTED_AI_AGENT };
 }
 const git = (cwd, args, opts = {}) => execFileSync('git', args, { cwd, encoding: 'utf8', env: environment(), stdio: ['pipe', 'pipe', 'ignore'], ...opts }).trim();
 const plainGit = (cwd, args) => spawnSync('git', args, { cwd, env: environment(), stdio: 'ignore' });
@@ -62,6 +65,13 @@ function project() {
   const commit = () => { git(root, ['add', '-A']); git(root, ['commit', '-q', '-m', 'first']); };
   const ran = () => { const yes = fs.existsSync(marker); fs.rmSync(marker, { force: true }); return yes; };
   return { root, program: posix(program), commit, ran, set: (k, v) => git(root, ['config', k, v]) };
+}
+/** What `work` gives, when it started no program of `p` and no git was too late to say so. */
+function nothingStarted(p, work, started = 'started a program that the project names') {
+  const { answer, late } = inTime(work);
+  assert.equal(p.ran(), false, started);
+  assert.equal(late, false, NOT_MEASURED);
+  return answer;
 }
 /** Make git read the file again: its date differs from the one in the index. */
 const touch = (file) => fs.utimesSync(file, new Date(1e12), new Date(1e12));
@@ -151,8 +161,7 @@ describe('session start starts no program that .git/config names', () => {
       for (const one of [control, p]) { prepare(one); one.ran(); }
       plainGit(control.root, command);
       if (!control.ran()) return t.skip('this git does not start it');
-      sessionStart(p.root);
-      assert.equal(p.ran(), false, `session start ran the program named by ${name}`);
+      nothingStarted(p, () => sessionStart(p.root), `session start ran the program named by ${name}`);
     });
   }
 
@@ -174,8 +183,7 @@ describe('session start starts no program that .git/config names', () => {
     git(folder, ['config', '--file', path.join(folder, 'config'), 'core.fsmonitor', p.program]);
     plainGit(folder, STATUS);
     if (!p.ran()) return t.skip('this git does not start it');
-    const said = sessionStart(folder);
-    assert.equal(p.ran(), false);
+    const said = nothingStarted(p, () => sessionStart(folder));
     if (OLD_GIT) t.diagnostic('this git takes the folder for a repository: refusing that needs 2.38');
     else assert.doesNotMatch(said, /## Repository/);
   });
@@ -204,9 +212,8 @@ describe('the other git calls', () => {
     }
     plainGit(control.root, ['rev-parse', '--verify', '--quiet', 'HEAD^{commit}']);
     if (!control.ran()) return t.skip('this git does not start it');
-    const r = spawnSync(process.execPath, [path.join(CORE, 'bin', 'emberdoor.mjs'), 'models', 'audit', '--agents', path.join(p.root, 'agents'), '--diff', 'HEAD'],
-      { cwd: p.root, encoding: 'utf8', env: environment() });
-    assert.equal(p.ran(), false);
+    const r = nothingStarted(p, () => spawnSync(process.execPath, [path.join(CORE, 'bin', 'emberdoor.mjs'), 'models', 'audit', '--agents', path.join(p.root, 'agents'), '--diff', 'HEAD'],
+      { cwd: p.root, encoding: 'utf8', env: environment() }));
     assert.equal(r.status, 2, 'could not measure, not a pass');
   });
 
@@ -215,13 +222,12 @@ describe('the other git calls', () => {
     fs.mkdirSync(path.join(p.root, 'hooks'));
     fs.writeFileSync(path.join(p.root, 'hooks', 'integrity.json'), '{}');
     p.commit();
-    assert.deepEqual(readCommittedManifest(p.root), { text: '{}' }, 'read when nothing is missing');
+    assert.deepEqual(nothingStarted(p, () => readCommittedManifest(p.root)), { text: '{}' }, 'read when nothing is missing');
     fs.writeFileSync(path.join(p.root, 'a.txt'), 'second\n');
     incomplete(p, 'HEAD', localRemote(p));
     plainGit(p.root, ['cat-file', '-e', 'HEAD:./hooks/integrity.json']);
     if (!p.ran()) return t.skip('this git does not start it');
-    assert.ok(readCommittedManifest(p.root).absent);
-    assert.equal(p.ran(), false);
+    assert.ok(nothingStarted(p, () => readCommittedManifest(p.root)).absent);
   });
 
   for (const key of ['diff.external', 'diff.x.textconv', 'diff.x.command']) {
@@ -246,8 +252,7 @@ describe('the other git calls', () => {
       fs.writeFileSync(path.join(p.root, '.emberdoor', 'memory', 'learned.jsonl'), `${JSON.stringify({ words: 'a'.repeat(64), fact: 'fact-0001' })}\n`);
       plainGit(p.root, ['log', '--all', '--no-ext-diff', '--no-textconv', '-p', '--format=', '--', at]);
       if (!p.ran()) return t.skip('this git does not start it');
-      assert.equal(unexplained(p.root).length, 1, 'the refusal has no trace');
-      assert.equal(p.ran(), false);
+      assert.equal(nothingStarted(p, () => unexplained(p.root)).length, 1, 'the refusal has no trace');
     });
   }
 
@@ -256,8 +261,7 @@ describe('the other git calls', () => {
     filtered(p, 'x', 'clean');
     for (const [k, v] of Object.entries({ 'core.fsmonitor': p.program, 'core.pager': p.program, 'pager.worktree': p.program, 'core.sshCommand': p.program })) p.set(k, v);
     p.ran();
-    assert.equal(checkoutInfo(p.root).branch, 'main');
-    assert.equal(p.ran(), false);
+    assert.equal(nothingStarted(p, () => checkoutInfo(p.root)).branch, 'main');
   });
 });
 
@@ -276,8 +280,7 @@ describe('the review scripts of emberdoor-workflow', () => {
       });
       plainGit(control.root, command);
       if (!control.ran()) return t.skip('this git does not start it');
-      const r = script(p, 'review-package.mjs', [bases[1], 'HEAD']);
-      assert.equal(p.ran(), false, `ran the program named by ${name}`);
+      const r = nothingStarted(p, () => script(p, 'review-package.mjs', [bases[1], 'HEAD']), `ran the program named by ${name}`);
       if (/^(filter|a filter with|a filter in a file)/.test(name)) {
         assert.equal(r.status, 0, r.stderr);
         assert.match(fs.readFileSync(r.stdout.split('\n')[0], 'utf8'), /NOT REVIEWED: uncommitted changes, if any\. They were not counted: .*set it for your account/);
@@ -337,8 +340,7 @@ describe('the review scripts of emberdoor-workflow', () => {
       if (!attributes) p.set('merge.default', 'all');
       plainGit(p.root, ['merge-tree', '--write-tree', feat, main]);
       if (!p.ran()) return t.skip('this git does not start it');
-      const r = script(p, 'review-status.mjs', args);
-      assert.equal(p.ran(), false);
+      const r = nothingStarted(p, () => script(p, 'review-status.mjs', args));
       assert.equal(r.status, 2, 'could not tell, not a pass');
       assert.match(r.stderr, /name a program \(merge\.\w+\.driver\)/);
     });
@@ -426,8 +428,7 @@ describe('the verification receipt reads git without starting a program the proj
       plainGit(p.root, ['status']);
       if (!p.ran()) return t.skip('this git does not start it');
       edited();
-      const state = gitState(p.root);
-      assert.equal(p.ran(), false);
+      const state = nothingStarted(p, () => gitState(p.root));
       assert.equal(state.commit, head);
       if (attributes) assert.match(state.limitations.join(' '), /name a program \(filter\.x\.clean\)/);
       else assert.deepEqual(state.changedFiles, ['a.txt']);

@@ -17,9 +17,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn, spawnSync } from './bounded-spawn.mjs';
-import { fileURLToPath, pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 import { correctionKey } from '../lib/corrections.mjs';
+import { LOADED, NOT_MEASURED } from './helpers/late-git.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
 
 const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -28,15 +29,6 @@ const BASE = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'ember
 after(() => fs.rmSync(BASE, { recursive: true, force: true, maxRetries: 5 }));
 const HOME = path.join(BASE, 'home');
 const PROGRAM = posix(path.join(BASE, 'program.sh'));
-/** Loaded into each run: it writes down a git that was stopped because it took too long. */
-const WATCH = path.join(BASE, 'watch.mjs');
-const WATCHES = `import cp from 'node:child_process'; import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
-const { execFileSync, spawnSync } = cp;
-const late = (program, error) => { if (error?.code === 'ETIMEDOUT' && /git(?:\\.exe)?$/i.test(program)) fs.appendFileSync(process.env.EMBERDOOR_TEST_MARK + '.late', 'late\\n'); };
-cp.execFileSync = (program, ...rest) => { try { return execFileSync(program, ...rest); } catch (error) { late(program, error); throw error; } };
-cp.spawnSync = (program, ...rest) => { const r = spawnSync(program, ...rest); late(program, r.error); return r; };
-syncBuiltinESMExports();
-`;
 const environment = (mark) => ({
   ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_|^CLAUDE_|^EMBERDOOR_/i.test(k))),
   HOME, USERPROFILE: HOME, XDG_CONFIG_HOME: HOME, AI_AGENT: SUPPORTED_AI_AGENT, EMBERDOOR_TEST_MARK: posix(mark),
@@ -156,7 +148,7 @@ function run(one, root) {
   const mark = `${root}-${createHash('sha256').update(one.name).digest('hex').slice(0, 12)}`;
   return new Promise((resolve, reject) => {
     fs.rmSync(`${mark}.late`, { force: true });
-    const child = spawn(process.execPath, one.args, { cwd: root, env: { ...environment(mark), NODE_OPTIONS: `--import=${pathToFileURL(WATCH).href}` }, stdio: ['pipe', 'pipe', 'pipe'] });
+    const child = spawn(process.execPath, one.args, { cwd: root, env: { ...environment(mark), EMBERDOOR_TEST_LATE: `${mark}.late`, NODE_OPTIONS: LOADED }, stdio: ['pipe', 'pipe', 'pipe'] });
     const out = [];
     for (const s of [child.stdout, child.stderr]) s.on('data', (d) => out.push(d));
     child.stdin.on('error', () => {}); // a hook may end before it reads all
@@ -181,7 +173,7 @@ async function runAll(list, root) {
 function nothingStarted(answers) {
   const names = (kind) => answers.filter((a) => a[kind]).map((a) => a.name).sort();
   assert.deepEqual(names('started'), [], 'started a program that the repository names');
-  assert.deepEqual(names('late'), [], 'not measured: git did not answer within the limit of Emberdoor, also with nothing beside it');
+  assert.deepEqual(names('late'), [], NOT_MEASURED);
 }
 
 const receipts = (root) => {
@@ -193,7 +185,6 @@ describe('what runs by itself starts no program that the settings of a repositor
   before(() => {
     fs.mkdirSync(HOME);
     fs.writeFileSync(PROGRAM, '#!/bin/sh\necho ran >> "$EMBERDOOR_TEST_MARK"\nexit 1\n', { mode: 0o755 });
-    fs.writeFileSync(WATCH, WATCHES);
     makeTemplate();
   });
   const copy = (i) => {
