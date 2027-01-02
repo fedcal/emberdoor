@@ -30,8 +30,10 @@ const NO_PROGRAM = String.raw`(?=.*\0--no-ext-diff(?:\0|$))(?=.*\0--no-textconv(
 const ASKED_FOR = String.raw`\0--(?:ext|textc|show-si)|%\(?G`;
 /**
  * Forms of these commands that start something which the table does not name: a converter, a signature checker, an editor, a
- * filter, or the hook of a name that is written. Nothing here needs one of them, so none is run, whatever the settings say. Each
- * is compared with the words up to `--`, every one of them after a zero byte. git takes a long option also by its beginning.
+ * filter, or the hook of a name that is written. Nothing here needs one of them. This is a second line: it stops the forms that it
+ * names, and not every spelling that git takes for them. The first line is what the app asks for, the settings of
+ * git-reader.mjs and `STARTS`, so a new call is looked at by a person and tried against a repository that names programs. Each is
+ * compared with the words up to `--`, every one of them after a zero byte.
  */
 export const OTHER_FORMS = Object.freeze({
   'cat-file': /\0--(?:t|filters)/,

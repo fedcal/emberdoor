@@ -1,8 +1,8 @@
 /**
  * Every way in which the settings of a repository can name a program, against everything of Emberdoor that runs by
  * itself: each hook that a plugin registers, and `emberdoor doctor`. And against the commands of `emberdoor delivery` that
- * read this clone; the ones that go to the remote are in git-settings.test.mjs of that plugin. Nothing may start one of
- * those programs.
+ * read this clone; the ones that go to the remote are in git-settings.test.mjs of that plugin. A way that only one script
+ * can meet names that script. Nothing may start one of those programs.
  *
  * The program only writes to the file that EMBERDOOR_TEST_MARK names, another one for each run, so the runs go side by
  * side and the answer says which of them started it. Plain git comes first as a control: where this git does not start
@@ -24,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { correctionKey } from '../lib/corrections.mjs';
 import { LOADED, NOT_MEASURED } from './helpers/late-git.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
+import { ANALYSIS_EN } from './task-playbook-fixtures.mjs';
 import { tenant } from '../../emberdoor-delivery/test/fixtures/project.mjs';
 
 const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -93,10 +94,27 @@ function incomplete(root, remote) {
   config(root, `[core]\n\trepositoryformatversion = 1\n[extensions]\n\tpartialClone = origin\n[remote "origin"]\n\tpromisor = true\n\t${remote}`);
 }
 
+/** The analysis of a task with a merge in its history, in which both sides changed it: three versions on the branch. */
+function mergedAnalysis(root) {
+  fs.mkdirSync(path.join(root, 'docs/tasks/PRE-70'), { recursive: true });
+  fs.appendFileSync(path.join(root, '.gitattributes'), '*.md merge=x\n');
+  const commit = (goal, ...parents) => {
+    fs.writeFileSync(path.join(root, 'docs/tasks/PRE-70/analysis.md'), ANALYSIS_EN.replace('without calling the shop', goal));
+    git(root, 'add', 'docs', '.gitattributes');
+    return git(root, 'commit-tree', git(root, 'write-tree'), '-m', goal, ...parents.flatMap((id) => ['-p', id]));
+  };
+  const first = commit('by phone', git(root, 'rev-parse', 'HEAD'));
+  const [ours, theirs] = [commit('on the page', first), commit('in the app', first)];
+  git(root, 'update-ref', 'refs/heads/analysis/PRE-70', commit('on the page and in the app', ours, theirs));
+  git(root, 'symbolic-ref', 'HEAD', 'refs/heads/analysis/PRE-70');
+}
+
+const PROOFS = { name: 'develop-task proofs', args: [path.join(PLUGINS, 'emberdoor-core', 'skills', 'develop-task', 'scripts', 'proofs.mjs'), 'PRE-70'] };
+
 const STATUS = ['status', '--porcelain'];
 const MERGE = ['merge-tree', '--write-tree', 'main', 'side'];
 const HISTORY = ['log', '-p', '--no-ext-diff', '--no-textconv', '--', FACT];
-/** name, the command of plain git that starts the program, what the repository holds. */
+/** name, the command of plain git that starts the program, what the repository holds, and for a script that is not in EVERYTHING: it, and what it says when it did ask git. */
 const WAYS = [
   ['filter clean', STATUS, (r) => config(r, filter('x', 'clean'))],
   ['filter process', STATUS, (r) => config(r, filter('x', 'process'))],
@@ -125,6 +143,7 @@ const WAYS = [
   ['gpg.program, asked by format.pretty', ['log', '-1'], (r) => { signed(r); config(r, '[format]\n\tpretty = %G?'); }],
   ['remote of a partial clone', ['log', '-1'], (r) => incomplete(r, `url = ${posix(r)}\n\tuploadpack = ${PROGRAM}`)],
   ['core.sshCommand of a partial clone', ['log', '-1'], (r) => { incomplete(r, 'url = ssh://example.invalid/r'); config(r, `[core]\n\tsshCommand = ${PROGRAM}`); }],
+  ['merge program, asked by log.diffMerges', ['log', '-m', '--first-parent', '--raw', '--format='], (r) => { mergedAnalysis(r); config(r, `[log]\n\tdiffMerges = remerge\n[merge "x"]\n\tdriver = ${PROGRAM}`); }, { only: PROOFS, says: /"version": 3\b/ }],
 ];
 
 /** One line of a transcript, and a turn that edited a file and then only said so. */
@@ -220,14 +239,16 @@ describe('what runs by itself starts no program that the settings of a repositor
     assert.match(answers.find((a) => a.name === 'delivery verify-ledger').out, /changed or removed after it was written, by commit/, 'the history of the record was read');
   });
 
-  for (const [i, [name, control, prepare]] of WAYS.entries()) {
+  for (const [i, [name, control, prepare, { only, says } = {}]] of WAYS.entries()) {
     test(name, async (t) => {
       const [plain, root] = [copy(`${i}-plain`), copy(i)];
       for (const one of [plain, root]) { prepare(one); touch(one); }
       const mark = `${plain}-mark`;
       spawnSync('git', control, { cwd: plain, env: environment(mark), stdio: 'ignore' });
       if (!fs.existsSync(mark)) return t.skip('this git does not start it');
-      nothingStarted(await runAll(EVERYTHING, root));
+      const answers = await runAll(only ? [only] : EVERYTHING, root);
+      nothingStarted(answers);
+      if (says) assert.match(answers[0].out, says);
     });
   }
 });

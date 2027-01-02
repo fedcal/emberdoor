@@ -138,7 +138,7 @@ describe('a command that can start what the settings of a repository name is not
     assert.equal(ran(), false);
   });
 
-  /** A form of a command of the table that starts what its row does not name. */
+  /** Forms of a command of the table that start what its row does not name. These are the ones that `OTHER_FORMS` is known to stop: a second line, and no proof that every other spelling is stopped. */
   const OTHER_FORMS = [
     ['cat-file', '--textconv', 'HEAD:a.txt'], ['cat-file', '--filters', 'HEAD:a.txt'], ['commit-tree', '-S', 'HEAD^{tree}'], ['config', '--edit'], ['diff-tree', '-p', '--textconv', 'HEAD^', 'HEAD'],
     ['for-each-ref', '--format=%(signature)', 'refs/heads/signed'], ['grep', '--textconv', '-e', 'two'], ['hash-object', 'a.txt'], ['hash-object', '--stdin', '--path=a.txt'],

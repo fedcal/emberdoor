@@ -10,7 +10,7 @@ import { runProgram } from './program.mjs';
 
 const TIMEOUT_MS = 5_000;
 /** They win over what the project's own configuration says. The list of commits that git keeps beside the objects is not looked at. */
-const OVERRIDES = ['core.commitGraph=false', 'core.fsmonitor=false', 'core.hooksPath=/dev/null', 'diff.autoRefreshIndex=false', 'diff.submodule=short', 'format.pretty=medium', 'log.showSignature=false', 'merge.renormalize=false', 'safe.bareRepository=explicit'];
+const OVERRIDES = ['core.commitGraph=false', 'core.fsmonitor=false', 'core.hooksPath=/dev/null', 'diff.autoRefreshIndex=false', 'diff.submodule=short', 'format.pretty=medium', 'log.diffMerges=separate', 'log.showSignature=false', 'merge.renormalize=false', 'safe.bareRepository=explicit'];
 /** A name under which no file can be: the list of replaced parents, which git would believe, is not read. */
 export const NO_FILE = '/dev/null/?';
 const ENVIRONMENT = Object.freeze({ GIT_ALLOW_PROTOCOL: 'none', GIT_NO_LAZY_FETCH: '1', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: NO_FILE, LC_ALL: 'C' });

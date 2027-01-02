@@ -16,8 +16,8 @@
  * What no setting switches off has a name that the project chooses: a filter, a merge program, a hook
  * named in the settings. `STARTS` says which command can start one. Before such a command git is asked
  * what the project names, and the command is not run where that can start: the error has `named`, the
- * key. A command that is not in the table is not run at all, and neither is a form of one that starts something else
- * (`OTHER_FORMS`). None may fetch: the three commands for a remote run only for `askRemote` (lib/reach-remote.mjs), which
+ * key. A command that is not in the table is not run at all, and neither is a form that `OTHER_FORMS` names.
+ * None may fetch: the three commands for a remote run only for `askRemote` (lib/reach-remote.mjs), which
  * opens a way to it and has rules of its own.
  * Node standard library only.
  */
@@ -31,6 +31,7 @@ const OVERRIDES = [
   'diff.autoRefreshIndex=false', // it writes the index, and that can start a hook
   'diff.submodule=short', // `log -p` would run git in a submodule, with the settings of that one
   'format.pretty=medium', // a format of the project can ask for the signature, and a program checks it
+  'log.diffMerges=separate', // `log -m` takes its form from here, and in one of them git makes the merge again, with its programs
   'log.showSignature=false',
   'merge.renormalize=false', // it would run the filters
   'safe.bareRepository=explicit', // a folder that only looks like a repository is not one
@@ -68,8 +69,10 @@ const NO_PROGRAM = String.raw`(?=.*\0--no-ext-diff(?:\0|$))(?=.*\0--no-textconv(
 const ASKED_FOR = String.raw`\0--(?:ext|textc|show-si)|%\(?G`;
 /**
  * Forms of these commands that start something which the table does not name: a converter, a signature checker, an editor, a
- * filter, or the hook of a name that is written. Nothing here needs one of them, so none is run, whatever the settings say. Each
- * is compared with the words up to `--`, every one of them after a zero byte. git takes a long option also by its beginning.
+ * filter, or the hook of a name that is written. Nothing here needs one of them. This is a second line: it stops the forms that it
+ * names, and not every spelling that git takes for them. The first line is what Emberdoor asks for, `OVERRIDES` and `STARTS`, so a
+ * new call is looked at by a person and tried against a repository that names programs (foreign-settings.test.mjs). Each is
+ * compared with the words up to `--`, every one of them after a zero byte.
  */
 export const OTHER_FORMS = Object.freeze({
   'cat-file': /\0--(?:t|filters)/,
