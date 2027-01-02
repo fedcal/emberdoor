@@ -48,7 +48,7 @@ const QUIET = new Set(['echo', 'printf', 'grep', 'egrep', 'fgrep', 'rg', 'ag', '
 const holdsCommand = (seg, toShell) => {
   if (STARTS.has(seg.name) || (seg.started && seg.others.length > 0)) return true;
   // `command -v git` only names it.
-  return Boolean(seg.behind && !seg.word.startsWith('-')) && (toShell || !(QUIET.has(seg.name) || STARTED.has(seg.name) || seg.name === 'claude'));
+  return Boolean(seg.started || (seg.behind && !seg.word.startsWith('-'))) && (toShell || !(QUIET.has(seg.name) || STARTED.has(seg.name) || seg.name === 'claude'));
 };
 /** `r\m` is `rm` to the shell: read as a path, its program would be `m`. Only for the names that a question is about. */
 function spelledName(seg, pwsh) {

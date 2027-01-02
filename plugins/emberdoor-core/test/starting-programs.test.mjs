@@ -142,7 +142,7 @@ test('a second program that no table knows may start the rest of the words', asy
 });
 
 test('the same behind a word that the shell runs itself', async () => {
-  const all = ['command -p', 'time -p', 'command', 'time', 'noglob', 'nocorrect'].flatMap((p) => Object.entries(ASKED).flatMap(([c, gate]) => [[`${p} uv run ${c}`, gate], [`cd docs; ${p} mise exec -- ${c.replace('rm -r .', 'rm -r ..')}`, gate]]));
+  const all = ['command -p', 'time -p', 'command', 'time', 'noglob', 'nocorrect', 'coproc'].flatMap((p) => Object.entries(ASKED).flatMap(([c, gate]) => [[`${p} uv run ${c}`, gate], [`cd docs; ${p} mise exec -- ${c.replace('rm -r .', 'rm -r ..')}`, gate]]));
   const wrong = await Promise.all(all.map(([c, gate]) => failing([c], (said) => !said.includes(gate))));
   assert.deepEqual(wrong.flat(), []);
   const printed = ['builtin echo', 'builtin -- echo', 'time echo', 'command echo'].map((p) => `${p} git branch -D x | sh`);
