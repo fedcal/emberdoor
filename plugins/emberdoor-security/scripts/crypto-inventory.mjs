@@ -5,7 +5,8 @@
  *   node crypto-inventory.mjs [--root <dir>] [--json]
  *
  * Which names are allowed is written in the register crypto-policy: this script has no opinion and states no date.
- * EXIT CODES: 0 every name is allowed · 1 a name is not allowed, or nobody decided · 2 could not measure: no list, or a file too large.
+ * EXIT CODES: 0 every name is allowed · 1 a name is not allowed, or nobody decided, also when a file was not read · 2 nothing found, and
+ * something not measured: no list, or a file too large. What was not measured is always printed.
  * The inventory is printed in every case. With --json it can be saved, for example as docs/security/crypto-inventory.json.
  */
 import fs from 'node:fs';

@@ -97,12 +97,14 @@ test('a tactic and a group are looked up too', async () => {
   assert.equal((await check(RULE.replace('attack.example-tactic', 'attack.nothing-like-it'))).code, 1);
 });
 
-test('no snapshot exits 2, and what is wrong in a rule is still printed', async () => {
+test('with no snapshot a sound rule is 2, and what is wrong in a rule is still a finding', async () => {
   for (const [name, setup] of [['no register', { copies: null }], ['no rows', { copies: [] }], ['no file', { stix: null }],
     ['expired', { copies: [{ ...COPY, expires: '2026-12-30' }] }], ['no release', { stix: { ...STIX, objects: STIX.objects.slice(1) } }], ['cut', { stix: '{"type":"bundle","obj' }]]) {
     const r = await check(RULE.replace('level: medium', 'level: enormous'), setup);
-    assert.equal(r.code, 2, `${name}: ${r.text}`);
+    assert.equal(r.code, 1, `${name}: ${r.text}`);
     assert.deepEqual(rulesOf(r), ['wrong-value'], name);
+    assert.ok(r.report.unmeasured.length > 0, name);
+    assert.equal((await check(RULE, setup)).code, 2, name);
   }
 });
 
@@ -149,4 +151,15 @@ test('it runs as a program with the same answer, and an unknown option is 2', ()
   const r = start();
   assert.equal(r.status, 0, r.stdout + r.stderr);
   assert.match(r.stdout, /Nothing to correct/);
+});
+
+test('a finding wins over what was not read, and the output names both; a tag an unread copy may hold is no finding', async () => {
+  const bad = await check({ 'rules/one.yml': RULE.replace('level: medium', 'level: enormous'), 'rules/two.yml': 'title: &x y\n' });
+  assert.deepEqual([bad.code, rulesOf(bad)], [1, ['wrong-value']], bad.text);
+  assert.ok(bad.report.unmeasured.some((u) => u.includes('rules/two.yml')), bad.text);
+  const copies = [COPY, { ...COPY, id: 'second', domain: 'mobile', file: 'docs/cut.json' }];
+  const tag = await check({ 'rules/one.yml': RULE.replace('attack.t9001.001', 'attack.t9999'), 'docs/cut.json': '{' }, { copies });
+  assert.equal(tag.code, 2, tag.text);
+  assert.deepEqual(tag.report.findings.filter((f) => f.rule.startsWith('attack-')), [], tag.text);
+  assert.ok(tag.report.unmeasured.some((u) => u.includes('attack.t9999')), tag.text);
 });

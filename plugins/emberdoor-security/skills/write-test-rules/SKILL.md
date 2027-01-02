@@ -69,7 +69,7 @@ past the agreed day, and a closing with a part missing.
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | every part is written; the document or the report is printed | give it to the people it is for |
-| 1 | a part is missing, cannot be read or differs, one line each | ask the person who knows |
+| 1 | a part is missing, cannot be read or differs, one line each | ask the person who knows. Name what could not be read too |
 | 2 | could not tell: no row, an unreadable file, or nothing was recorded | say what is missing. It is not a clean result |
 
 These rows name people, systems and weaknesses: keep them, the document and the report out of git unless the user decides otherwise.

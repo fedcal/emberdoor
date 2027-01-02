@@ -50,6 +50,7 @@ test('the cloud phase needs the rules of the provider, and one that was read her
   const own = { hosting: 'own', provider: undefined, providerNotice: undefined };
   await refused(active('network-scanning', { permissions: [provided(own)] }), 'cloud-tenant', 'network-scanning', [1], 'no provider');
   await refused(active('network-scanning', { permissions: [provided({ provider: 'Example Hosting' })] }), 'cloud-tenant', 'network-scanning', [2], 'provider not read');
+  await refused(active('network-scanning', { permissions: [provided({ provider: 'Example Hosting' })], change: { state: 'cancelled' } }), 'cloud-tenant', 'network-scanning', [1], 'cancelled, and provider not read');
   for (const [name, page] of [['AWS', 'aws.amazon.com'], ['Microsoft Azure', 'microsoft.com'], ['Google Cloud', 'cloud.google.com']]) {
     const { code, text } = await ask(active('network-scanning', { permissions: [provided({ provider: name })] }), 'cloud-tenant', 'network-scanning');
     assert.equal(code, 0, text);

@@ -8,9 +8,9 @@
  * Reads every .yml and .yaml file under the folder (default: rules) and the copy of ATT&CK that the register
  * attack-snapshots names. Offline: it downloads nothing, runs no rule and writes nothing.
  *
- * EXIT CODES: 0 nothing found in any rule · 1 findings, one per line · 2 could not measure: no rule, a file
- * that cannot be read, or no saved copy of ATT&CK that is recorded, whole and not expired. 2 wins over 1 and the findings are
- * still printed. Node standard library only.
+ * EXIT CODES: 0 nothing found in any rule · 1 findings, one per line, also when something else was not read · 2 nothing found, and
+ * something not measured: no rule, a file that cannot be read, or no saved copy of ATT&CK that is recorded, whole and not
+ * expired. What was not read is printed in both cases. Node standard library only.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,7 +61,7 @@ function loadAttack(register, root) {
   return { snapshots, unmeasured };
 }
 
-function judgeFile(file, rel, { snapshots, parseYaml }) {
+function judgeFile(file, rel, { snapshots, whole, parseYaml }) {
   if (fs.statSync(file).size > MAX_RULE) return { unmeasured: [`${rel}: it is larger than a rule file can be`], findings: [], kinds: [] };
   let text;
   try { text = new TextDecoder('utf-8', { fatal: true }).decode(fs.readFileSync(file)); } catch { return { unmeasured: [`${rel}: it is not UTF-8 text`], findings: [], kinds: [] }; }
@@ -75,7 +75,10 @@ function judgeFile(file, rel, { snapshots, parseYaml }) {
       out.kinds.push(kindOf(d.rule));
       // With no copy of ATT&CK the form of the rule is still judged, and its tags are not.
       const judged = judgeRule(snapshots.length ? d.rule : { ...d.rule, tags: undefined }, snapshots);
-      out.findings.push(...judged.map((f) => ({ id: place(i), ...f })));
+      // A tag that is not in the copies that were read may be in the one that was not.
+      const unsure = (f) => !whole && f.rule.startsWith('attack-');
+      out.findings.push(...judged.filter((f) => !unsure(f)).map((f) => ({ id: place(i), ...f })));
+      out.unmeasured.push(...judged.filter(unsure).map((f) => `${place(i)}: ${f.message}, and not every copy could be read`));
     }
   });
   return out;
@@ -93,9 +96,10 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const { files, links } = ruleFiles(folder);
   const rel = (f) => path.relative(root.dir, f).split(path.sep).join('/');
   const { snapshots, unmeasured } = loadAttack(readRegister(kernel, 'attack-snapshots', { root: root.dir, now }), root.dir);
+  const whole = !unmeasured.length;
   if (!files.length) unmeasured.push(`${rel(folder)} holds no .yml or .yaml file`);
   unmeasured.push(...links.map((l) => `${rel(l)}: it is a link, so what is behind it was not read`));
-  const judged = files.map((f) => judgeFile(f, rel(f), { snapshots, parseYaml: kernel.parseYaml }));
+  const judged = files.map((f) => judgeFile(f, rel(f), { snapshots, whole, parseYaml: kernel.parseYaml }));
   const findings = judged.flatMap((j) => j.findings);
   unmeasured.push(...judged.flatMap((j) => j.unmeasured));
   const kinds = judged.flatMap((j) => j.kinds);
@@ -109,7 +113,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
       ...attack.map((a) => `ATT&CK ${a.domain} ${a.version}, released ${a.modified}, from ${a.file}, trusted until ${a.expires}`),
       ...findings.map(findingLine),
       ...unmeasured.map((u) => `could not measure: ${u}`),
-      ['Nothing to correct in the way these rules are written.', 'There is something to correct.', 'COULD NOT MEASURE: this is not a clean answer.'][code],
+      ['Nothing to correct in the way these rules are written.', `There is something to correct.${unmeasured.length ? ' Something else was not measured, see above.' : ''}`, 'COULD NOT MEASURE: this is not a clean answer.'][code],
       BOUNDARY,
     ].map(plain).join('\n'));
   }

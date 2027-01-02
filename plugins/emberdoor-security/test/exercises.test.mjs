@@ -49,9 +49,12 @@ test('an exercise holds the event, the decision, and the step used or an action 
   assert.equal((await ask(held(), 'tabletop')).code, 0);
   const used = { ...DECISION, runbook: 'used', action: undefined, actionOwner: undefined, dueOn: undefined };
   for (const step of ['Block the account', 'Save the memory']) assert.equal((await ask(held({}, [{ ...used, step }]), 'tabletop')).code, 0, step);
-  const cases = [[[{ ...used, step: 'Call the press' }], 'step-not-in-runbook'], [[used], 'used-without-step'], [[{ ...DECISION, action: undefined }], 'missing-without-action'], [[{ ...DECISION, dueOn: '2026-12-20' }], 'action-late'], [[], 'no-decision']];
+  const cases = [[[{ ...used, step: 'Call the press' }], 'step-not-in-runbook'], [[used], 'used-without-step'], [[{ ...DECISION, action: undefined }], 'missing-without-action'], [[{ ...DECISION, dueOn: '2026-12-20' }], 'action-late'], [[{ ...DECISION, exercise: 'ex-0' }], 'no-decision']];
   for (const [decisions, rule] of cases) { const r = await ask(held({}, decisions), 'tabletop'); assert.ok(r.code > 0 && rulesOf(r).includes(rule), `${rule} ${r.text}`); }
   assert.equal((await ask(held({}, [{ ...DECISION, dueOn: '2026-12-20', doneOn: '2026-12-19' }]), 'tabletop')).code, 0);
+  const empty = await ask(held({}, []), 'tabletop');
+  assert.deepEqual([empty.code, rulesOf(empty)], [2, []], 'a register nobody filled in');
+  assert.match(empty.report.unmeasured.join(), /no-decision/);
 });
 
 test('an old exercise is found with its age; no limit and no runbook are not measured', async () => {
@@ -133,4 +136,24 @@ test('a finding nobody compared, a run under no permission, no tolerance and no 
   assert.equal((await live(loop([SEEN], { tolerance: null }))).code, 2);
   assert.equal((await live(loop(null))).code, 2);
   assert.equal((await answer(run, ['--root', root])).code, 2);
+});
+
+test('a finding wins over what was not read, and what only follows from an unread register is no finding', async () => {
+  const old = await ask(held({ heldOn: '2026-01-10' }, [DECISION], { runbook: null }), 'tabletop');
+  assert.deepEqual([old.code, rulesOf(old).includes('exercise-too-old')], [1, true], old.text);
+  assert.match(old.report.unmeasured.join(), /no-runbook/);
+  const hunts = project({ 'log.txt': 'log' }, { hunts: [{ ...HUNT, result: 'found' }, { ...HUNT, id: 'hunt-2', result: 'could-not-search', resultLine: 'The logs were deleted.' }], 'hunt-sources': [WHOLE] });
+  const left = await ask(hunts, 'hunt');
+  assert.deepEqual([left.code, rulesOf(left)], [1, ['found-and-left']], left.text);
+  assert.match(left.report.unmeasured.join(), /hunt-2 could not be searched/);
+
+  const cut = held();
+  fs.writeFileSync(path.join(cut, '.emberdoor/registers/exercise-decisions.json'), '{');
+  const damaged = await ask(cut, 'tabletop');
+  assert.deepEqual([damaged.code, rulesOf(damaged)], [2, []], damaged.text);
+  const risk = loop([{ id: 'pr-1', finding: 'find-1', result: 'not-logged', logLine: 'x', acceptedRisk: 'p-1' }]);
+  fs.writeFileSync(path.join(risk, '.emberdoor/registers/security-programme.json'), '{');
+  const unknown = await live(risk);
+  assert.deepEqual([unknown.code, rulesOf(unknown)], [2, []], unknown.text);
+  assert.match(unknown.report.unmeasured.join(), /p-1/);
 });

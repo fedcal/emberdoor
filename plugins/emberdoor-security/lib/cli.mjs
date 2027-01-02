@@ -2,7 +2,7 @@
  * What the check scripts of this plugin share on the command line. Pure but for the text they return.
  *
  *   options(argv, { values, flags, usage })   { name: value } or { error }; an unknown word is an error, never skipped
- *   codeOf({ findings, unmeasured })          0 clean, 1 found, 2 not measured; 2 wins over 1
+ *   codeOf({ findings, unmeasured })          0 clean, 1 found, 2 nothing found and something not measured
  *   findingLine(f), plain(text)               one line each: a row or a file is data and cannot add lines or move the cursor
  *   rootOf(args)                              the project folder, or { error } when it is not a folder
  */
@@ -29,7 +29,7 @@ export function rootOf({ root }) {
   return fs.statSync(dir, { throwIfNoEntry: false })?.isDirectory() ? { dir } : { error: `${root} is not a folder` };
 }
 
-export const codeOf = ({ findings, unmeasured }) => (unmeasured.length ? 2 : findings.length ? 1 : 0);
+export const codeOf = ({ findings, unmeasured }) => (findings.length ? 1 : unmeasured.length ? 2 : 0);
 /** One line, with what redraws or hides written out: the rule of every report. */
 export const plain = (v) => visibleLine(v);
 export const findingLine = (f) => `${f.id ?? '(whole register)'}  ${f.rule}: ${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}`;

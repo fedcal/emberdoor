@@ -129,3 +129,12 @@ test('it runs as a program in the project, and prints no control character of th
   assert.match(r.stdout, /DIFFERS {2}length/);
   assert.doesNotMatch(r.stdout, /\u001b/);
 });
+
+test('a finding wins over a file nobody could read, and both are printed', () => {
+  const root = setup({ audit: null, policies: POLICIES + LAPS_POLICY });
+  const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'check-windows.mjs'), 'export'], { encoding: 'utf8', cwd: root });
+  assert.equal(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /DIFFERS {2}legacy-laps/);
+  assert.match(r.stdout, /NOT MEASURED {2}auditpol\.csv/);
+  assert.match(r.stdout, /was not measured, see above/);
+});

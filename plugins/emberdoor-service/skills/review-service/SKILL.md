@@ -35,7 +35,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/live-verify.mjs" --service <id>
 
 It sends requests, so it works only when the user wrote `service.liveVerify.enabled` and their own hosts in `service.targets.production`. Never write
 these two keys yourself. An address goes in the register `live-probes`, with no password or key in it. When it answers 1, tell the user, who decides whether
-to go back. When it answers 2, the service was not seen.
+to go back, and name each address that was not measured. When it answers 2, the service was not seen.
 
 ## The same thing broke twice
 
@@ -48,4 +48,4 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/problem-check.mjs"
 
 `fix-did-not-hold` means that the cause came back after the fix: open the problem again and look for another cause.
 
-Exit 0 means nothing to correct, 1 findings, 2 not measured. Never report a 2 as clean.
+Exit 0 means nothing to correct, 1 findings, 2 no finding and something not measured. Beside findings, name what was not measured. Never report a 2 as clean.

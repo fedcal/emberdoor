@@ -4,7 +4,8 @@
 //   node check-first-boot.mjs <user data file> [--json]
 //
 // It reads one file. It creates no server, opens no connection and runs nothing of what the file says. Exit 0 every rule is
-// kept, 1 something is missing or in the wrong order, 2 something could not be read. 2 wins over 1.
+// kept, 1 something is missing or in the wrong order, also when something else could not be read, 2 nothing was found and
+// something could not be read. What could not be read is always printed.
 import fs from 'node:fs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { NotMeasured } from '../lib/export.mjs';
@@ -62,7 +63,8 @@ export async function check(argv, { use = () => {} } = {}) {
     out.unmeasured.push(e instanceof NotMeasured ? e.message : `the check stopped: ${e.message}`);
   }
   const has = (status) => out.results.some((r) => r.status === status);
-  out.code = out.unmeasured.length || has('not-measured') || !out.results.length ? 2 : has('finding') ? 1 : 0;
+  out.partial = out.unmeasured.length > 0 || has('not-measured') || !out.results.length;
+  out.code = has('finding') ? 1 : out.partial ? 2 : 0;
   return out;
 }
 
@@ -73,7 +75,7 @@ function print(out, clean) {
   }
   for (const u of out.unmeasured) line(`NOT MEASURED  ${u}`);
   for (const n of out.notes) line(`Note: ${n}`);
-  line(['The file asks for everything the rules want.', 'Do not use this file yet: something is missing or in the wrong order.', 'COULD NOT MEASURE: this is not a clean answer.'][out.code]);
+  line(['The file asks for everything the rules want.', `Do not use this file yet: something is missing or in the wrong order.${out.partial ? ' Something else was not measured, see above.' : ''}`, 'COULD NOT MEASURE: this is not a clean answer.'][out.code]);
   line(out.boundary);
 }
 

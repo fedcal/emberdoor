@@ -50,8 +50,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-windows.mjs" <export folder>
 | Exit | Say |
 |---|---|
 | 0 | every setting of the policy is kept or accepted. Name the accepted ones, with the person and the day, then the boundary sentence |
-| 1 | each `DIFFERS` line with its reason |
-| 2 | which file or row could not be read. Give the findings too. Never call it clean |
+| 1 | each `DIFFERS` line with its reason, and each `NOT MEASURED` line: what differs is not the whole then |
+| 2 | nothing was found, and a file or a row could not be read: say which. Never call it clean |
 
 `legacy-laps` accepts no exception. Windows LAPS stores the password in Entra ID or in Active Directory, one of the two for each
 device: which one is a decision of whoever runs the domain. Removing the old client before the new policy works leaves a

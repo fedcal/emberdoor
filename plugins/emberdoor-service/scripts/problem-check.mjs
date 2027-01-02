@@ -4,7 +4,8 @@
  *
  *   node problem-check.mjs [--root <dir>] [--json]
  *
- * EXIT CODES: 0 nothing to correct · 1 a repeated cause with no record, a fix that did not hold, a late review · 2 no incident is recorded.
+ * EXIT CODES: 0 nothing to correct · 1 a repeated cause with no record, a fix that did not hold, a late review, also when something
+ * else was not read · 2 nothing found, and something not measured: no incident is recorded, or a file cannot be read.
  */
 import { checkScript, startCheck, wrongIn } from '../lib/check-run.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -23,6 +24,7 @@ export const run = checkScript({
   for (const [k, list] of groups) {
     const mine = problems.rows.filter((p) => key(p) === k);
     const ids = list.map((i) => i.id).join(', ');
+    if (list.length > 1 && !mine.length && begun && problems.unread) { unmeasured.push(`${ids} have one cause, "${list[0].cause}": whether it has a problem record is not known`); continue; }
     if (list.length > 1 && !mine.length) { findings.push({ id: list[0].id, rule: 'repeated-without-record', message: `${ids} have one cause, "${list[0].cause}", and no problem record`, why: 'Each time it is repaired and never ended.' }); continue; }
     for (const p of mine) {
       const after = p.fixedAt ? list.filter((i) => kernel.instant(i.openedAt) > kernel.instant(p.fixedAt)) : [];

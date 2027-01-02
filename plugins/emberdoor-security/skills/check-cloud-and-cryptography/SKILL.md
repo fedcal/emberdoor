@@ -29,7 +29,7 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/cloud-posture.mjs" --file <file>
 
 Exit 0 means that nothing forbidden is **declared in this file**. Never say that the account is safe or that the setting is in effect. A
 rule "compared with nothing" found no resource of its type: ask whether the type is spelled as the file spells it. Exit 2 also comes from
-a value the plan knows only after it is applied, and from one page of a longer list.
+a value the plan knows only after it is applied, and from one page of a longer list. Exit 1 can carry such lines too: name them beside the findings.
 
 ## Cryptography
 

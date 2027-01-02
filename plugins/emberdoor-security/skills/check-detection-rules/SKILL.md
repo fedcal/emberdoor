@@ -32,8 +32,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-detection-rules.mjs" --rules rules
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | nothing found | give the number of rules, the ATT&CK release and the boundary sentence |
-| 1 | findings, one per line | correct each with the user |
-| 2 | could not measure: no rule, no saved release, or a file the reader refuses | name it. Never report the other rules as the whole |
+| 1 | findings, one per line | correct each with the user. A `could not measure` line beside them names what was not read |
+| 2 | nothing was found, and something was not measured: no rule, no saved release, or a file the reader refuses | name it. Never report the other rules as the whole |
 
 | Finding | What to change |
 |---|---|
