@@ -74,8 +74,16 @@ words and injects at most five facts scoring `memoryRetrieval.promptMinScore` (d
 the prompt. Words such as "the" or "for" are left out of the search, a word counts only from its beginning ("map" does
 not match "roadmap"), and a word found in more than five facts counts less as the memory
 grows from 10 facts to 40. So from about 20 facts on, a question whose only telling word is in many facts, and from 25 on in more than
-five, can find nothing; one more word of the fact in the question, or `memory_search`, finds them. Prompts shorter than 12 characters are ignored, and when nothing scores high enough the
-hook exits with no output at all.
+five, can find nothing; one more word of the fact in the question, or `memory_search`, finds them. An identifier of the prompt (such as `file_name.mjs` or `SubagentStop`) held by at most five facts also
+brings a fact that has it only in its text, unless `promptMinScore` was raised above 3. Prompts shorter than 12
+characters are ignored, and when no fact is found the hook exits with no output at all.
+
+A fact found comes either with its text or by its title alone, which should state the rule; `memory_search` has the text.
+Up to 10 facts every one comes with its text. Above that the demand grows in equal steps, and from 40 facts on a fact
+comes with its text in three cases: two different words of the prompt are in it and, weighed by how few facts hold
+them, are unlikely to be there by chance (a larger memory and a longer prompt ask more); an identifier of the prompt
+held by at most five facts is in it; or the prompt leaves at most two words to search for. Between 10 and 40 facts one
+word can still be enough. Which facts are given does not depend on any of this.
 
 The design choice here is restraint: injecting the five best facts is cheap and usually right;
 injecting twenty would cost more than letting the agent call `memory_search` when it needs to.
@@ -161,7 +169,7 @@ It measures two things and compares each with a ceiling:
 | Figure | Ceiling | Measured | Verdict |
 |---|---:|---:|---|
 | **Eager**: names and descriptions of every agent and skill, plus the session-start text, once per session | 5,000 | on 2027-01-02, about 37,000 with all 35 plugins; about 1,370 with `emberdoor-core` alone | **over by about 32,000** with everything enabled; within with the kernel alone |
-| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 158 on 2027-01-01, the mean of 20 fixed prompts against this repository's 59 facts. It was 131 with 45 facts on 2026-12-31 (534 with the scoring of 0.3.7): it grows with the memory | **over by about 8** |
+| **Recall**: what is added to a prompt that no recorded fact answers | 150 | about 107 on 2027-01-02, the mean of 20 fixed prompts against this repository's 59 facts; 9 of them add nothing. With every match given with its text the same facts cost 137; it was 158 on 2027-01-01, before two of them were retitled. It grows with the memory: about 90 with the first 45 of those facts | within |
 
 The exit code is `0` within both ceilings, `1` over one, `2` when a figure could not be measured. By default every
 plugin found is counted; `--enabled` counts only the plugins your settings enable, and `--json` prints the figures as

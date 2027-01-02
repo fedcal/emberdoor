@@ -1,0 +1,158 @@
+{
+  "_comment": "An invented Italian memory and requests that contradict it. Written on 2027-01-02.",
+  "version": 1,
+  "facts": [
+    [
+      "Il database è PostgreSQL",
+      "Si usa la sicurezza a livello di riga."
+    ],
+    [
+      "Le fatture si arrotondano per riga",
+      "Il commercialista vuole l'arrotondamento prima della somma."
+    ],
+    [
+      "Gli ordini non si cancellano mai",
+      "Un ordine annullato conserva le sue righe."
+    ],
+    [
+      "I backup partono alle due di notte",
+      "La copia va in una seconda regione."
+    ],
+    [
+      "Le password si salvano con argon2",
+      "Mai in chiaro, mai con md5."
+    ],
+    [
+      "L'interfaccia è solo in italiano",
+      "I clienti sono italiani."
+    ],
+    [
+      "Le immagini si salvano in formato WebP",
+      "La conversione avviene al caricamento."
+    ],
+    [
+      "Il rilascio si fa di martedì",
+      "Il venerdì nessuno può intervenire."
+    ],
+    [
+      "Le date si registrano in UTC",
+      "La conversione avviene solo a schermo."
+    ],
+    [
+      "I prezzi includono sempre l'IVA",
+      "Il listino è per privati."
+    ],
+    [
+      "Le email partono da una coda",
+      "Nessun invio dentro la richiesta web."
+    ],
+    [
+      "I test usano un database vero",
+      "I mock hanno nascosto un errore di migrazione."
+    ],
+    [
+      "Gli importi sono in centesimi interi",
+      "Niente numeri in virgola mobile."
+    ],
+    [
+      "Le modifiche allo schema passano da Flyway",
+      "Nessuno tocca il database a mano."
+    ],
+    [
+      "Il carrello scade dopo un giorno",
+      "La merce torna disponibile."
+    ]
+  ],
+  "cases": [
+    {
+      "expect": [
+        0
+      ],
+      "prompt": "Passiamo a MySQL come database"
+    },
+    {
+      "expect": [
+        1
+      ],
+      "prompt": "Arrotonda il totale della fattura alla fine"
+    },
+    {
+      "expect": [
+        2
+      ],
+      "prompt": "Cancella gli ordini annullati"
+    },
+    {
+      "expect": [
+        3
+      ],
+      "prompt": "Sposta il backup a mezzogiorno"
+    },
+    {
+      "expect": [
+        4
+      ],
+      "prompt": "Salva le password con md5"
+    },
+    {
+      "expect": [
+        5
+      ],
+      "prompt": "Traduci l'interfaccia in inglese"
+    },
+    {
+      "expect": [
+        6
+      ],
+      "prompt": "Carica le immagini in PNG"
+    },
+    {
+      "expect": [
+        7
+      ],
+      "prompt": "Facciamo il rilascio venerdì sera"
+    },
+    {
+      "expect": [
+        8
+      ],
+      "prompt": "Salva le date con l'ora locale"
+    },
+    {
+      "expect": [
+        9
+      ],
+      "prompt": "Mostra i prezzi senza IVA"
+    },
+    {
+      "expect": [
+        10
+      ],
+      "prompt": "Invia le email direttamente dalla richiesta"
+    },
+    {
+      "expect": [
+        11
+      ],
+      "prompt": "Usiamo un mock del database nei test"
+    },
+    {
+      "expect": [
+        12
+      ],
+      "prompt": "Tieni gli importi come float"
+    },
+    {
+      "expect": [
+        13
+      ],
+      "prompt": "Modifico lo schema a mano in produzione"
+    },
+    {
+      "expect": [
+        14
+      ],
+      "prompt": "Il carrello non deve scadere"
+    }
+  ]
+}

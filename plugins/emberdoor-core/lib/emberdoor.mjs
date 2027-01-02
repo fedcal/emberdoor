@@ -821,7 +821,7 @@ function writeFactLocked(root, fact, today, schemaDir, p, idFloor = 0) {
 }
 
 /** True when `term` occurs in `text` at the start of a word: "test" finds "tests" but not "latest". */
-function startsAWord(text, term) {
+export function startsAWord(text, term) {
   for (let i = text.indexOf(term); i !== -1; i = text.indexOf(term, i + 1)) {
     if (i === 0 || !/[a-z0-9à-ÿ]/.test(text[i - 1])) return true;
   }
@@ -829,9 +829,9 @@ function startsAWord(text, term) {
 }
 
 /** Up to this many facts no term is common: in a young memory most facts are on one subject. */
-const YOUNG_MEMORY_FACTS = 10;
+export const YOUNG_MEMORY_FACTS = 10;
 /** From this many facts on, a common term is discounted in full. */
-const GROWN_MEMORY_FACTS = 40;
+export const GROWN_MEMORY_FACTS = 40;
 
 /**
  * What a term found in `holders` of `facts` facts is worth, from 1 down to almost 0 (found in all of
@@ -853,15 +853,16 @@ function termWeight(holders, facts, limit) {
  *
  * `strict` is for text nobody asked a question with (every prompt a user types): a term counts only
  * at the start of a word, and `termWeight` makes a term count less when many facts contain it.
+ * `known` is the active facts, from a caller that has read them already.
  */
-export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false } = {}) {
+export function searchFacts(root, query, { limit = 8, type = null, minScore = 1, strict = false, known = null } = {}) {
   const terms = String(query || '')
     .toLowerCase()
     .split(/[^a-z0-9à-ÿ_.-]+/)
     .filter((t) => t.length > 2);
   if (!terms.length) return [];
   const found = strict ? startsAWord : (text, term) => text.includes(term);
-  const facts = activeFacts(root).filter((f) => !type || f.type === type).map((f) => ({
+  const facts = (known ?? activeFacts(root)).filter((f) => !type || f.type === type).map((f) => ({
     fact: f,
     title: String(f.title || '').toLowerCase(),
     tags: (Array.isArray(f.tags) ? f.tags : []).join(' ').toLowerCase(),

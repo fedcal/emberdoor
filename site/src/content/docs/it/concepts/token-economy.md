@@ -77,8 +77,18 @@ dell'utente e inietta al massimo cinque fatti con punteggio pari almeno a `memor
 trigger compare nel prompt. Parole come "il" o "per" restano fuori dalla ricerca, una parola conta solo dal suo inizio
 ("map" non trova "roadmap") e una parola presente in più di cinque fatti conta meno man mano
 che la memoria cresce da 10 a 40 fatti. Quindi, da circa 20 fatti in su, una domanda la cui unica parola utile compare in molti fatti, e da 25 in su
-in più di cinque, può non trovare nulla; li trova con un'altra parola del fatto nella domanda, o con `memory_search`. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
-raggiunge la soglia l'hook termina senza produrre alcun output.
+in più di cinque, può non trovare nulla; li trova con un'altra parola del fatto nella domanda, o con `memory_search`. Un identificatore del prompt (come `file_name.mjs` o `SubagentStop`) presente in
+al massimo cinque fatti richiama anche un fatto che lo ha solo nel testo, a meno che `promptMinScore` sia stato alzato
+sopra 3. I prompt più corti di 12 caratteri vengono ignorati, e quando non si trova nessun fatto l'hook termina senza
+produrre alcun output.
+
+Un fatto trovato arriva con il suo testo oppure con il solo titolo, che dovrebbe enunciare la regola; il testo lo dà
+`memory_search`. Fino a 10 fatti arrivano tutti con il testo. Oltre, la richiesta cresce a passi uguali, e da 40 fatti
+in su un fatto arriva con il testo in tre casi: contiene due parole diverse del prompt che, pesate in base a quanto
+pochi fatti le contengono, difficilmente sono lì per caso (una memoria più grande e un prompt più lungo chiedono di
+più); contiene un identificatore del prompt presente in al massimo cinque fatti; oppure nel prompt restano al massimo
+due parole da cercare. Tra 10 e 40 fatti può ancora bastare una parola sola. Quali fatti vengono dati non dipende da
+nulla di tutto questo.
 
 La scelta progettuale qui è la moderazione: iniettare i cinque fatti migliori è economico e di
 solito corretto; iniettarne venti costerebbe più che lasciare all'agente il compito di chiamare
@@ -167,7 +177,7 @@ Misura due cose e confronta ciascuna con un tetto:
 | Cifra | Tetto | Misurata | Esito |
 |---|---:|---:|---|
 | **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-02 circa 37.000 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 32.000** con tutto abilitato; entro il tetto con il solo kernel |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 158 il 2027-01-01, media di 20 prompt fissi sui 59 fatti di questo repository. Erano 131 con 45 fatti il 2026-12-31 (534 con il punteggio di 0.3.7): cresce con la memoria | **oltre di circa 8** |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 107 il 2027-01-02, media di 20 prompt fissi sui 59 fatti di questo repository; 9 non aggiungono nulla. Con ogni corrispondenza data con il testo gli stessi fatti costano 137; erano 158 il 2027-01-01, prima che due di loro cambiassero titolo. Cresce con la memoria: circa 90 con i primi 45 di quei fatti | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa
