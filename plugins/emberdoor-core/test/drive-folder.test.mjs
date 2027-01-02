@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { HERE, READY, WORK, startWindows } from './windows-paths.mjs';
+import { HERE, READY, WORK, real, startWindows } from './windows-paths.mjs';
 
 const lib = (name) => import(new URL(`../lib/${name}.mjs`, import.meta.url).href);
 const { COMMIT, REMOVAL, shellQuestions } = await lib('shell-questions');
@@ -101,6 +101,18 @@ describe('a folder of Windows in each of its spellings', { skip: !READY && 'this
       each(['cd; rm -r .', 'cd && rm -rf home'], asked, []);
       // PowerShell does not read HOME, and `cd` with no folder goes where the system says.
       assert.equal(placedCommands('cd; ls', 'C:/a', { pwsh: true }).at(-1).cwd, os.homedir().replaceAll('\\', '/'));
+    } finally { if (was === undefined) delete process.env.HOME; else process.env.HOME = was; }
+  });
+  test('also when HOME is on a network share', { skip: real && 'asking Windows for a server that is not there takes long' }, () => {
+    const was = process.env.HOME;
+    const proj = '\\\\srv\\u\\p\\proj';
+    const wrong = (homes, commands, wanted) => homes.flatMap((home) => { process.env.HOME = home; return commands.filter((c) => JSON.stringify(shellQuestions(c, { cwd: WORK, roots: [proj], commitLevel: 'ask' }).questions.map((q) => q.gate)) !== JSON.stringify(wanted)).map((c) => `${home}: ${c}`); });
+    const spelled = (p) => [`//srv/u/${p}`, `//srv/u/${p}/`, `\\\\srv\\u\\${p.replaceAll('/', '\\')}`];
+    try {
+      assert.deepEqual(wrong(spelled('p'), ['cd; rm -r .', 'cd && rm -rf proj', "bash -c 'cd; rm -r .'"], [REMOVAL]), []);
+      assert.deepEqual(wrong(spelled('p/proj'), ['cd; rm -r .', 'cd && rm -rf ../proj'], [REMOVAL]), []);
+      assert.deepEqual(wrong(spelled('p'), ['cd; rm -r build', 'cd && rm -rf proj/build'], []), []);
+      assert.deepEqual(wrong([...spelled('other'), '/srv/u/p'], ['cd; rm -r .', 'cd && rm -rf proj'], []), []);
     } finally { if (was === undefined) delete process.env.HOME; else process.env.HOME = was; }
   });
   test('that of another folder is not', () => {

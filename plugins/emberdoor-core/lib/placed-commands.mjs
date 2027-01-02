@@ -153,7 +153,9 @@ function commandsIn(text, start, depth) {
       if (to) { changeDirectory(driveWord(to), state); return; }
       // With no folder it goes home. HOME names it as its shell does: `/c/Users/p` is `C:/Users/p`.
       const home = to === undefined ? homeFolder(state.pwsh ? 'powershell' : 'bash') : null;
-      state.cwd = home === null ? null : resolveAgainst(null, home, state);
+      const named = home === null ? null : resolveAgainst(null, home, state);
+      // `//server/share/p` loses a slash there, and then names no folder of Windows; `//C/p` is a drive.
+      state.cwd = home?.startsWith('//') && !/^[A-Za-z]:/.test(named) ? home : named;
       return;
     }
     if (!seg.name) return;
