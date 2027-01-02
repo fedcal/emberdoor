@@ -107,7 +107,7 @@ describe('a name that no clone has: nothing is started', () => {
   for (const [key, shown] of Object.entries(NAMES)) {
     test(key, () => {
       // git itself refuses some of these with a wrong value, and then the answer is another one.
-      const value = /gpgsign|sslverify|promisor|recurse|sparse/i.test(key) ? 'true' : key === 'protocol.ext.allow' ? 'always' : key === 'ssh.variant' ? 'simple' : w.program;
+      const value = /gpgsign|sslverify|promisor|recurse|sparse|followtags|pull\.ff/i.test(key) ? 'true' : key === 'push.default' ? 'current' : key === 'protocol.ext.allow' ? 'always' : key === 'ssh.variant' ? 'simple' : w.program;
       w.set(key, value);
       refused(w, [shown ?? key.toLowerCase()]);
       git(w.clone, w.home, ['config', '--unset-all', key]);
@@ -229,12 +229,12 @@ describe('the names of the list', () => {
         }
         assert.deepEqual([w.has(), w.at('mine'), w.settings()], [true, git(w.clone, w.home, ['rev-parse', 'HEAD']), before]);
       }
-      // A program in place of the value: git may refuse the value, and starts nothing.
+      // A program in place of the value: git may refuse the value, some versions already at the question, and starts nothing.
       for (const value of [null, '!', 'ext::']) {
         const w = watched();
         w.set(key, value === null ? w.program : `${value}${w.program}`);
         for (const what of CALLS) {
-          assert.equal(ask(w, what).refused, undefined);
+          assert.ok([undefined, 'unread'].includes(ask(w, what).refused?.code));
           run(w.clone, w.home, [what.command, ...(what.options ?? []), what.remote, ...what.refs]);
           assert.deepEqual([w.ran(), w.asked().filter((address) => address !== 'git@github.com')], [false, []], `${value}: ${what.command}`);
         }
