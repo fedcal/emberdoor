@@ -122,6 +122,20 @@ const removeProfile = (dir) => {
   try { fs.rmSync(dir, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }); return true; } catch { return false; }
 };
 
+// What a browser prints when its sandbox is what stops it.
+const SANDBOX_SAID = /sandbox|new namespace/i;
+
+/** Why a start failed, in words. The sandbox is named only when the browser's own output points to it. */
+function notStarted(message, said, sandboxSaid) {
+  const why = said.replace(/\s+/g, ' ').trim().slice(-300);
+  return [
+    `the browser did not start (${message})`,
+    /no answer in \d+ ms$/.test(message) ? ': no answer in time. The first start after switching the computer on can be slow; run it again.' : '.',
+    why ? ` It said: ${why}` : '',
+    sandboxSaid ? ' The sandbox is never switched off; a system that cannot run it (a root user, some containers) cannot be measured here.' : '',
+  ].join('');
+}
+
 /**
  * Start a browser and return `{ client, profile, pid, close }`. `prefix` is put before the switches,
  * so that a test can start a stand-in script with Node.
@@ -133,7 +147,12 @@ export async function launch({ path: binary, prefix = [] }, { timeoutMs = 30_000
     detached: process.platform !== 'win32',
   });
   let stderr = '';
-  child.stderr?.on('data', (d) => { stderr = (stderr + d).slice(-600); });
+  let sandboxSaid = false;
+  // Looked for as it arrives: a long trace after the line about the sandbox pushes it out of what is kept.
+  child.stderr?.on('data', (d) => {
+    sandboxSaid ||= SANDBOX_SAID.test(stderr + d);
+    stderr = (stderr + d).slice(-600);
+  });
   const spawnFailed = new Promise((_, reject) => { child.once('error', (e) => reject(e)); });
   const emergency = () => { killTree(child); removeProfile(profile); };
   const onSignal = (signal) => { emergency(); process.exit(signal === 'SIGINT' ? 130 : 143); };
@@ -161,8 +180,7 @@ export async function launch({ path: binary, prefix = [] }, { timeoutMs = 30_000
     await Promise.race([client.send('Browser.getVersion'), spawnFailed]);
   } catch (e) {
     await close();
-    const why = stderr.replace(/\s+/g, ' ').trim().slice(-300);
-    throw new Error(`the browser did not start (${e.message})${why ? `; it said: ${why}` : ''}. The sandbox is never switched off; a system that cannot run it (a root user, some containers) cannot be measured here.`);
+    throw new Error(notStarted(e.message, stderr, sandboxSaid));
   }
   return { client, profile, pid: child.pid, close };
 }

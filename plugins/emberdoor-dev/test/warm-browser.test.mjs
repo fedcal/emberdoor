@@ -9,8 +9,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import process from 'node:process';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { FIRST_START_MS, warm } from '../../../scripts/warm-browser.mjs';
+import { findBrowser } from '../skills/check-rendered-page/scripts/browser.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-warm-'));
@@ -55,6 +57,18 @@ describe('the browser is started once before the tests', () => {
     const r = await warm({ found: { error: 'no Chromium-family browser found.' } });
     assert.equal(r.code, 0);
     assert.equal(r.text, 'nothing to start: no Chromium-family browser found.');
+  });
+  test('a system with none of the known browsers ends the step with exit 0, and says so', async () => {
+    for (const platform of ['linux', 'darwin', 'win32']) {
+      const r = await warm({ found: findBrowser({ platform, env: { PATH: '/usr/bin', PROGRAMFILES: 'C:' }, exists: () => false }) });
+      assert.equal(r.code, 0, platform);
+      assert.match(r.text, /^nothing to start: no Chromium-family browser found\./, platform);
+    }
+  });
+  test('the step run as a program ends with exit 0 and says so when there is no browser to start', () => {
+    const r = spawnSync(process.execPath, [path.join(ROOT, 'scripts/warm-browser.mjs')], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, EMBERDOOR_BROWSER: path.join(tmp, 'absent') } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /^nothing to start: no browser at /);
   });
   test('the first start may take longer than the limit of the product, which stays as it is', () => {
     assert.equal(FIRST_START_MS, 180_000);
