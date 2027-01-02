@@ -6,7 +6,7 @@ import { spawnSync } from 'node:child_process';
 
 import { createGit } from '../lib/git.mjs';
 import { changedInEach, hunksOf, hunksOfEach } from '../lib/diff.mjs';
-import { createContains } from '../lib/contains.mjs';
+import { createContains, createLook } from '../lib/contains.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
 import { kernel } from './fixtures/kernel.mjs';
@@ -158,5 +158,58 @@ describe('many questions in one process have the answers that each has alone', (
     assert.equal(createContains(git)(nowhere, merged), 'unknown');
     const contains = createContains(git);
     assert.deepEqual([contains(merged, merged), contains(source.write({ 'n.txt': withLines({}) }), merged), contains(source.write({ 'z.txt': 'z\n' }), merged)], ['yes', 'no', 'no']);
+  });
+});
+
+describe('the history is read from the commit that is before all the merges', () => {
+  let p;
+  let source;
+  before(async () => { p = await platform({ tenant: tenant() }); source = sourceClone(p.remote); });
+  after(() => p.close());
+  /** git as it is, and every call of it; `alter` changes what one of them is asked. */
+  const recorded = (alter = (args, more) => more) => {
+    const git = createGit({ root: source.dir, kernel });
+    const calls = [];
+    return { calls, git: (args, more) => { calls.push({ args, input: more?.input }); return git(args, alter(args, more)); } };
+  };
+
+  test('the newer of two changes is asked for first: the older one is found too', () => {
+    source.on('two', 'origin/main');
+    const older = source.write({ 'one.txt': 'one\n' });
+    source.write({ 'aside.txt': 'x\n' });
+    const newer = source.write({ 'two.txt': 'two\n' });
+    const tip = source.write({ 'aside.txt': 'y\n' });
+    const { git, calls } = recorded();
+    assert.equal(createContains(git)(tip, newer, [older]), 'yes');
+    assert.equal(calls.filter(({ args }) => args[0] === 'rev-list').length, 1, 'one reading is enough');
+  });
+
+  test('a git that keeps giving a history in which the merge is missing: could not tell, and it ends', () => {
+    source.on('stops', 'origin/main');
+    const merged = source.write({ 'one.txt': '1\n' });
+    const tips = [2, 3, 4].map((n) => source.write({ 'two.txt': `${n}\n` }));
+    // `^<merge>` in place of `^<merge>^@`: the history stops at the merge, and only its edge is there.
+    const { git, calls } = recorded((args, more) => (args[0] === 'rev-list' ? { ...more, input: more.input.replaceAll('^@', '') } : more));
+    const look = createLook(git);
+    look.expect(() => tips.map((commit) => ({ commit, merged, ofTask: [] })));
+    for (const tip of tips) assert.deepEqual(look(tip, merged), { has: 'unknown', cause: 'clone', files: [] });
+    assert.ok(calls.length < 200, `${calls.length} calls`);
+  });
+
+  test('900 changes of one task: no command line is longer than Windows takes, and the older history is not read', () => {
+    const start = source.run('rev-parse', 'origin/main');
+    const count = 900;
+    const file = (name, text) => `M 100644 inline ${name}\ndata ${text.length}\n${text}\n`;
+    const commit = (n) => `commit refs/heads/many\nmark :${n + 1}\ncommitter t <t@example.org> ${1_700_000_000 + n} +0000\ndata 1\nx\n${n ? '' : `from ${start}\n`}${file(n ? 'aside.txt' : 'own.txt', `${n}\n`)}\n`;
+    const r = spawnSync('git', ['fast-import', '--quiet'], { cwd: source.dir, input: Array.from({ length: count }, (_, n) => commit(n)).join('') });
+    assert.equal(r.status, 0, String(r.stderr));
+    const commits = source.run('rev-list', '--reverse', `${start}..many`).split('\n');
+    assert.equal(commits.length, count);
+    const { git, calls } = recorded();
+    assert.equal(createContains(git)(commits.at(-1), commits[0], commits.slice(1)), 'yes');
+    const longest = Math.max(...calls.map(({ args }) => args.join(' ').length));
+    assert.ok(longest < 30_000, `${longest} characters`);
+    const read = calls.filter(({ args }) => args[0] === 'rev-list');
+    assert.deepEqual(read.map(({ input }) => input.trim().split('\n').at(-1)), [`^${commits[0]}^@`]);
   });
 });

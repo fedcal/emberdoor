@@ -5,7 +5,8 @@
  *     settle(wanted, answer)   [answer(x)] for each of `wanted`. `answer` runs more than once: what it asks below and is not
  *                              known is noted, all of it is asked of git together, and it runs again. While `waits()` is
  *                              true an answer is not final, and what it gives is dropped. When git cannot give the
- *                              history of them all, only the first one is answered, and null is for not even that one
+ *                              history of them all, only the first one is answered, and null is for not even that one.
+ *                              It asks a few times at most: an answer that is still waited for then is one that git cannot give
  *     waits()                  did this answer ask for something that is not known yet? What the others wait for is not meant
  *     isPartial()              does this clone bring files from the network when they are asked for?
  *     hasMerge(commit), hasCommit(commit)     is it here? A merge is also one that `isIn` and `lineTo` look for
@@ -37,15 +38,24 @@ const emptyTree = (id) => createHash(id.length === 40 ? 'sha1' : 'sha256').updat
 function whichAreHere(git, names) {
   const r = git(['cat-file', '--batch-check'], { ...HERE, input: names.map((c) => `${isCommit(c)}\n`).join('') });
   if (!r.ok) return null;
-  const found = text(r).split('\n');
+  const found = lines(r);
+  if (found.length !== names.length) return null;
   return new Map(names.flatMap((c, i) => { const [id, type] = found[i].split(' '); return type === 'commit' ? [[c, id]] : []; }));
 }
 
-/** A commit from which all the merges come, or null. One of them, when there is only one. */
+/** So many names fit on one command line: Windows starts no process with a longer one than 32,767 characters. */
+const ON_ONE_LINE = 400;
+/**
+ * A commit from which all the merges come, or null. One of them, when there is only one. `merge-base` reads no names
+ * from its input, so they go in parts, each with the commit that was found for the ones before.
+ */
 function beforeAll(git, merges) {
-  if (merges.length < 2) return merges[0] ?? null;
-  const r = git(['merge-base', '--octopus', ...merges], HERE);
-  return r.ok ? lines(r)[0] ?? null : null;
+  let found = merges[0] ?? null;
+  for (let i = 1; found && i < merges.length; i += ON_ONE_LINE) {
+    const r = git(['merge-base', '--octopus', found, ...merges.slice(i, i + ON_ONE_LINE)], HERE);
+    found = r.ok ? lines(r)[0] ?? null : null;
+  }
+  return found;
 }
 
 /** The history of `commits` back to `oldest`: Map(id -> { tree, parents, edge }). `edge`: older than that, and only its tree is known. */
@@ -69,6 +79,9 @@ function reached(start, next) {
   for (const at of found) for (const x of next(at)) found.add(x);
   return found;
 }
+
+/** An answer asks for the history, for more of it, for the differences and for the hunks. Four rounds are the most that a story of the tests takes. */
+const ROUNDS = 10;
 
 export function openCommits(git) {
   const diffs = new Map();
@@ -133,9 +146,9 @@ export function openCommits(git) {
     return false;
   };
 
-  /** The answers, or null when git could not give the history. */
+  /** The answers, or null when git could not give the history, or keeps giving one in which the same commits are missing. */
   const answersTo = (wanted, answer) => {
-    for (;;) {
+    for (let round = 0; round < ROUNDS; round += 1) {
       need = noNeeds();
       asked = { merges: new Set(), commits: new Set() };
       let isWhole = true;
@@ -147,8 +160,10 @@ export function openCommits(git) {
       });
       if (isWhole) return answers;
       if (!need.merges.size && !need.commits.size) loadDifferences();
-      else if (!loadHistory()) { ids = new Map(); return null; }
+      else if (!loadHistory()) break;
     }
+    ids = new Map();
+    return null;
   };
 
   /** What is known of a pair, or null while it is not: then it is noted for the next round. */

@@ -16,7 +16,7 @@ export const isThere = ({ mode }) => mode !== NOTHING.mode;
 export const text = (r) => r.out.toString('latin1');
 export const nameOf = (bytes) => Buffer.from(bytes, 'latin1').toString('utf8');
 
-const RAW = ['-r', '-z', '--raw', '--no-abbrev', '--no-ext-diff'];
+const RAW = ['-r', '-z', '--raw', '--no-abbrev', '--no-ext-diff', '--no-textconv'];
 
 const OBJECT = /^[0-9a-f]{40,64}$/;
 
@@ -87,7 +87,8 @@ export function hunksOf(git, from, to) {
 /**
  * For many pairs there is no one command that takes files by id. So two trees are made that hold them, each pair under
  * one name that no project has, and these are compared. The trees are two small objects that nothing names: git
- * removes them when it tidies up. Attributes for every file, `*`, count as they do for a file without a path.
+ * removes them when it tidies up. So a look that adds nothing to the record can still leave two objects in the clone,
+ * and the same comparison makes the same two again. Attributes for every file, `*`, count as they do for a file without a path.
  */
 export function hunksOfEach(git, pairs) {
   const asked = pairs.map(({ from, to }, i) => ({ from, to, name: String(i).padStart(from?.length ?? 0, '0') })).filter((x) => x.from !== x.to && [x.from, x.to].every(isObject));

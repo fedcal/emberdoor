@@ -4,10 +4,12 @@ import { test, describe, afterEach, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
-import { hunksOf } from '../lib/diff.mjs';
+import { changedInEach, hunksOf, hunksOfEach } from '../lib/diff.mjs';
 import { createGit } from '../lib/git.mjs';
+import { openRecord } from '../lib/record-git.mjs';
 import { reconcile } from '../lib/reconcile.mjs';
 import { status } from '../lib/status.mjs';
 import { verifyLedger } from '../lib/verify-ledger.mjs';
@@ -282,15 +284,82 @@ describe('the clone does not say where the record is', () => {
   });
 });
 
-test('comparing two versions of a file starts no filter, no text converter and no other diff program', () => {
-  const root = tempDir();
-  git(root, ['init', '-q']);
-  const m = marker();
-  const save = (body) => { fs.writeFileSync(path.join(root, 'a.txt'), body); git(root, ['add', '.']); return git(root, ['rev-parse', ':a.txt']); };
-  fs.writeFileSync(path.join(root, '.gitattributes'), '* diff=x filter=x\n');
-  const [one, two] = [save('1\n2\n'), save('1\n3\n')];
-  for (const key of ['diff.external', 'diff.x.command', 'diff.x.textconv', 'filter.x.clean', 'filter.x.smudge', 'core.fsmonitor', 'core.pager']) git(root, ['config', key, m.program]);
-  assert.deepEqual(hunksOf(createGit({ root, kernel }), one, two), [{ old: { start: 2, count: 1 }, now: { start: 2, count: 1 } }]);
-  assert.equal(hunksOf(createGit({ root, kernel }), one, 'a.txt'), null);
-  assert.equal(m.ran(), false);
+describe('comparing commits, trees and files starts no filter, no text converter and no other diff program', () => {
+  const KEYS = ['diff.external', 'diff.x.command', 'diff.x.textconv', 'filter.x.clean', 'filter.x.smudge', 'filter.x.process', 'core.fsmonitor', 'core.pager'];
+  /** Two commits with a file that changed, one that moved and one named as the trees of `hunksOfEach` name theirs; then a working tree where every file is another one. */
+  function repository() {
+    const root = tempDir();
+    git(root, ['init', '-q']);
+    const m = marker();
+    const save = (files) => {
+      for (const [name, body] of Object.entries(files)) if (body === null) fs.rmSync(path.join(root, name)); else fs.writeFileSync(path.join(root, name), body);
+      git(root, ['add', '-A']);
+      git(root, ['commit', '-q', '-m', 'x']);
+      return git(root, ['rev-parse', 'HEAD']);
+    };
+    const long = (n) => `${Array.from({ length: 20 }, (_, i) => `line ${i}`).join('\n')}\n${n}\n`;
+    const number = '0'.repeat(40);
+    const one = save({ '.gitattributes': '* diff=x filter=x\n', 'a.txt': '1\n2\n', 'old.txt': long(1), [number]: 'x\n' });
+    const two = save({ 'a.txt': '1\n3\n', 'old.txt': null, 'new.txt': long(2), [number]: 'y\n' });
+    for (const name of ['a.txt', 'new.txt', number]) fs.writeFileSync(path.join(root, name), 'only in the working tree\n');
+    const id = (name) => git(root, ['rev-parse', name]);
+    const calls = [];
+    const own = createGit({ root, kernel, spawn: (program, args, options) => { calls.push(args); return spawnSync(program, args, options); } });
+    return { root, m, one, two, id, number, calls, git: own, set: (key) => git(root, ['config', key, m.program]) };
+  }
+  /** Every way in which lib/diff.mjs and the history of the record compare something, and its right answer. */
+  const WAYS = {
+    'the hunks of two files': (r) => assert.deepEqual(hunksOf(r.git, r.id(`${r.one}:a.txt`), r.id(`${r.two}:a.txt`)), [{ old: { start: 2, count: 1 }, now: { start: 2, count: 1 } }]),
+    'the hunks of many pairs at once': (r) => {
+      const pairs = ['a.txt', r.number].map((n) => ({ from: r.id(`${r.one}:${n}`), to: r.id(`${r.two}:${n}`) }));
+      assert.deepEqual(hunksOfEach(r.git, pairs), [2, 1].map((start) => [{ old: { start, count: 1 }, now: { start, count: 1 } }]));
+    },
+    'what differs between trees, names followed': (r) => {
+      const [found] = changedInEach(r.git, [{ from: r.id(`${r.one}^{tree}`), to: r.id(`${r.two}^{tree}`) }]);
+      assert.deepEqual(found.map((c) => [c.from, c.to, c.after.id]), [[r.number, r.number], ['a.txt', 'a.txt'], ['old.txt', 'new.txt']].map(([a, b]) => [a, b, r.id(`${r.two}:${b}`)]));
+    },
+    'the history of the record': (r) => {
+      const { complete, problems } = openRecord({ git: r.git }).history(r.two);
+      assert.deepEqual([complete, problems.map((x) => x.path)], [true, [r.number, 'a.txt', 'old.txt']]);
+    },
+  };
+
+  for (const [what, compare] of Object.entries(WAYS)) {
+    test(`${what}: nothing is started, and the working tree is not what is compared`, () => {
+      const r = repository();
+      KEYS.forEach(r.set);
+      compare(r);
+      assert.equal(r.m.ran(), false);
+      const diffs = r.calls.filter((args) => args.some((a) => a === 'diff' || a === 'diff-tree'));
+      assert.ok(diffs.length > 0);
+      for (const args of diffs) {
+        assert.ok(['--no-ext-diff', '--no-textconv'].every((flag) => args.includes(flag)), args.join(' '));
+        const operands = args.slice(args.findIndex((a) => a.startsWith('diff')) + 1).filter((a) => !a.startsWith('-'));
+        assert.ok(operands.every((a) => /^[0-9a-f]{40}$/.test(a)), `only ids: ${args.join(' ')}`);
+      }
+    });
+  }
+
+  // Without the two flags git does start them, so the tests above see something.
+  for (const key of ['diff.external', 'diff.x.command', 'diff.x.textconv']) {
+    test(`the control: plain git starts ${key}`, (t) => {
+      const r = repository();
+      r.set(key);
+      spawnSync('git', ['diff', r.id(`${r.one}:a.txt`), r.id(`${r.two}:a.txt`)], { cwd: r.root });
+      if (!r.m.ran()) t.skip('this git does not start it');
+    });
+  }
+
+  test('a path in place of an id is refused before git is started, for one pair and for many', () => {
+    const r = repository();
+    KEYS.forEach(r.set);
+    const from = r.id(`${r.one}:a.txt`);
+    for (const to of ['a.txt', './a.txt', `${r.two}:a.txt`, 'HEAD', '--textconv', null, undefined]) {
+      r.calls.length = 0;
+      assert.equal(hunksOf(r.git, from, to), null);
+      assert.deepEqual(hunksOfEach(r.git, [{ from, to }, { from: to, to: from }]), [null, null]);
+      assert.deepEqual(r.calls, [], String(to));
+    }
+    assert.equal(r.m.ran(), false);
+  });
 });

@@ -333,6 +333,12 @@ describe('the verification receipt reads git without starting a program the proj
   }
 });
 
+/** The arguments of every `diff` and `diff-tree` in a source, with the lists that they take from a constant of the file put in. */
+function diffCallsIn(text) {
+  const lists = Object.fromEntries([...text.matchAll(/^const (\w+) = \[([^\]]*)\];/gm)].map((m) => [m[1], m[2]]));
+  return [...text.matchAll(/\bgit\(\[\s*('diff(?:-tree)?'[^\]]*)\]/g)].map((m) => m[1].replace(/\.\.\.(\w+)/g, (all, name) => lists[name] ?? all));
+}
+
 test('every git call of the plugins goes through lib/safe-git.mjs, and none reads the working tree', () => {
   const plugins = path.join(CORE, '..');
   const sources = fs.readdirSync(plugins, { recursive: true }).map(String)
@@ -341,13 +347,24 @@ test('every git call of the plugins goes through lib/safe-git.mjs, and none read
   for (const f of sources) {
     const text = fs.readFileSync(path.join(plugins, f), 'utf8');
     assert.doesNotMatch(text, /(?:spawn|spawnSync|execFile|execFileSync|exec|execSync|findProgram)\(\s*['"`]git\b/, `${f} starts git itself`);
-    const risky = [...text.matchAll(/\b(?:runGit\(\w+, \[|git\(\[?)\s*'(status|diff|add|checkout|stash|fetch|pull|ls-remote|merge|merge-tree)'/g)].map((m) => m[1]);
-    const allowed = { 'receipt-build.mjs': ['status'], 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'], 'diff.mjs': ['diff'] }[path.basename(f)] ?? [];
+    const risky = [...text.matchAll(/\b(?:runGit\(\w+, \[|git\(\[?)\s*'(status|diff|diff-tree|diff-index|diff-files|add|checkout|stash|fetch|pull|ls-remote|merge|merge-tree)'/g)].map((m) => m[1]);
+    const allowed = { 'receipt-build.mjs': ['status'], 'review-package.mjs': ['status'], 'review-status.mjs': ['merge-tree'], 'diff.mjs': ['diff-tree', 'diff', 'diff-tree'], 'record-git.mjs': ['diff-tree'] }[path.basename(f)] ?? [];
     // git reaches nothing outside the disk (GIT_ALLOW_PROTOCOL=none) except through the one file that asks about the settings and the address.
     if (path.basename(f) !== 'reach-remote.mjs') assert.doesNotMatch(text, /GIT_ALLOW_PROTOCOL/, `${f} opens a way to a remote`);
     assert.deepEqual(risky, allowed, `${f} runs a git command that can start a program`);
+    // `diff` starts a diff program or a converter on its own, `diff-tree` only when it is told to. Nobody tells it, nor `cat-file`.
+    assert.doesNotMatch(text, /'--(?:ext-diff|textconv|filters)'/, `${f} asks git to start a program`);
+    if (/^(diff|record-git)\.mjs$/.test(path.basename(f))) {
+      const calls = diffCallsIn(text);
+      assert.equal(calls.length, allowed.length, `${f}: every diff call was found`);
+      for (const call of calls) for (const flag of ["'--no-ext-diff'", "'--no-textconv'"]) assert.ok(call.includes(flag), `${f}: ${flag} is missing in ${call}`);
+    }
     // Two objects compared by id read no file, so there is no filter to ask about; the plugin's git-settings.test.mjs proves it.
-    if (allowed.includes('diff')) assert.match(text, /OBJECT\.test\(id\)[\s\S]{0,120}\['diff', [^\]]*'--no-ext-diff', '--no-textconv'/, `${f} compares objects only`);
+    if (allowed.includes('diff')) {
+      assert.match(text, /^const OBJECT = \/\^\[0-9a-f\]\{40,64\}\$\/;$/m, `${f}: what an id is`);
+      assert.match(text, /^const isObject = \(id\) => OBJECT\.test\(id\) &&/m, `${f} knows an id from a path`);
+      assert.match(text, /if \(!\[from, to\]\.every\(isObject\)\) return null;\n\s*const r = git\(\['diff', [^\]]*, from, to\]/, `${f} compares objects only, and looks at the ids right before`);
+    } else if (allowed.every((c) => c === 'diff-tree')) continue; // two commits or trees: it reads no file either
     else if (allowed.length) assert.match(text, /if \(namedByProject\(/, `${f} asks first`);
   }
 });
