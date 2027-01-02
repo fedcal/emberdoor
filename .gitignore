@@ -31,3 +31,6 @@ site/.astro/
 
 # Run files of the evals: written through a field allowlist and scanned; added by hand after a look.
 evals/runs/
+
+# The presentation films: fetched from a release before a build (site/scripts/fetch-film.mjs), never committed
+site/public/film/

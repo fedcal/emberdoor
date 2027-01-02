@@ -1,0 +1,14 @@
+{
+  "release": null,
+  "sha256": {},
+  "seconds": 272,
+  "chapters": [
+    { "start": 0, "name": { "it": "Perché", "en": "Why" } },
+    { "start": 40.8, "name": { "it": "Come funziona", "en": "How it works" } },
+    { "start": 65.733, "name": { "it": "Terminale", "en": "Terminal" } },
+    { "start": 133.733, "name": { "it": "L'app", "en": "The app" } },
+    { "start": 181.333, "name": { "it": "Oggi", "en": "Today" } },
+    { "start": 210.8, "name": { "it": "Domani", "en": "Next" } },
+    { "start": 238, "name": { "it": "Provala", "en": "Try it" } }
+  ]
+}

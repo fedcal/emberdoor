@@ -1,0 +1,567 @@
+---
+// The player of the presentation film. The films are not in the repository: scripts/fetch-film.mjs puts them
+// in public/film/ before a build, and with no film there this component renders nothing.
+// preload="none": until a person asks, the only request is the poster; length and size are read at build time,
+// so nothing of the video is needed to show them. Without script the browser's own controls stay.
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+import film from '../data/film.json';
+import { chapterAt, clock, filmFiles, megabytes, parseVtt, SPEEDS } from '../lib/film.mjs';
+import { langOf } from '../lib/nav';
+
+const lang = langOf(Astro.locals.starlightRoute.locale);
+const folder = resolve(process.cwd(), 'public/film');
+const names = (['it', 'en'] as const).map((l) => ({ l, f: filmFiles(l) }));
+const wanted = names.flatMap(({ f }) => [f.video, f.silent, f.poster, f.subtitles.it, f.subtitles.en]);
+const missing = wanted.filter((name) => !existsSync(resolve(folder, name)));
+const shown = missing.length === 0;
+if (!shown && (missing.length < wanted.length || film.release)) {
+  throw new Error(`Film.astro: missing in public/film/: ${missing.join(', ')}`);
+}
+
+const url = (name: string) => `/film/${name}`;
+const films = shown
+  ? Object.fromEntries(names.map(({ l, f }) => [l, {
+      video: url(f.video), silent: url(f.silent), poster: url(f.poster),
+      subtitles: { it: url(f.subtitles.it), en: url(f.subtitles.en) },
+      size: megabytes(statSync(resolve(folder, f.video)).size),
+      silentSize: megabytes(statSync(resolve(folder, f.silent)).size),
+    }]))
+  : undefined;
+const here = films?.[lang];
+const cues = shown ? parseVtt(readFileSync(resolve(folder, filmFiles(lang).subtitles[lang]), 'utf8')) : [];
+const transcript = film.chapters.map((c) => ({ chapter: c, cues: cues.filter((q) => chapterAt(film.chapters, q.start) === c) }));
+
+const s = {
+  en: {
+    title: 'Presentation video', start: 'Play the video', play: 'Play', pause: 'Pause', back: 'Back 10 s', on: 'Forward 10 s',
+    controls: 'Video controls', time: 'Position in the video', of: 'of', musicOff: 'Turn music off', musicOn: 'Turn music on',
+    volume: 'Volume', subtitles: 'Subtitles', off: 'Off', it: 'Italian', en: 'English', speed: 'Speed', language: 'Video language',
+    chapters: 'Chapters', pip: 'Picture in picture', pipOff: 'Leave picture in picture', full: 'Full screen', fullOff: 'Leave full screen',
+    keys: 'Keyboard shortcuts', keysNote: 'They work while the focus is in the player.',
+    download: 'Download the video', silent: 'Download it without music', failed: 'The video could not be played.',
+    failedLink: 'Download the video', noSubtitles: 'The subtitles could not be loaded.', playing: 'Playing', paused: 'Paused',
+    text: 'Description and transcript', description: 'Original music and no voice: all the words are in the picture. The transcript is made from the subtitles.',
+    list: [['Space or K', 'play or pause'], ['Left and right arrows', '5 seconds back or forward'], ['J and L', '10 seconds back or forward'],
+      ['Up and down arrows', 'volume'], ['M', 'music off or on'], ['C', 'next subtitles choice'], ['F', 'full screen'],
+      ['0 to 9', 'jump to that tenth of the video'], ['Home and End', 'start and end']],
+  },
+  it: {
+    title: 'Video di presentazione', start: 'Guarda il video', play: 'Riproduci', pause: 'Pausa', back: 'Indietro 10 s', on: 'Avanti 10 s',
+    controls: 'Comandi del video', time: 'Posizione nel video', of: 'di', musicOff: 'Togli la musica', musicOn: 'Rimetti la musica',
+    volume: 'Volume', subtitles: 'Sottotitoli', off: 'Disattivati', it: 'Italiano', en: 'Inglese', speed: 'Velocità', language: 'Lingua del video',
+    chapters: 'Capitoli', pip: 'Riquadro in sovraimpressione', pipOff: 'Chiudi il riquadro', full: 'Schermo intero', fullOff: 'Esci da schermo intero',
+    keys: 'Scorciatoie da tastiera', keysNote: 'Funzionano mentre il focus è nel player.',
+    download: 'Scarica il video', silent: 'Scaricalo senza musica', failed: 'Non è stato possibile riprodurre il video.',
+    failedLink: 'Scarica il video', noSubtitles: 'Non è stato possibile caricare i sottotitoli.', playing: 'In riproduzione', paused: 'In pausa',
+    text: 'Descrizione e trascrizione', description: 'Musica originale e nessuna voce: tutte le parole sono nell\'immagine. La trascrizione è ricavata dai sottotitoli.',
+    list: [['Spazio o K', 'riproduci o pausa'], ['Frecce sinistra e destra', '5 secondi indietro o avanti'], ['J e L', '10 secondi indietro o avanti'],
+      ['Frecce su e giù', 'volume'], ['M', 'togli o rimetti la musica'], ['C', 'scelta successiva dei sottotitoli'], ['F', 'schermo intero'],
+      ['Da 0 a 9', 'vai a quel decimo del video'], ['Inizio e Fine', 'inizio e fine']],
+  },
+}[lang];
+const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
+---
+
+{
+  shown && here && (
+    <section class="film not-content" id="film" aria-labelledby="film-title">
+      <h2 id="film-title">{s.title}</h2>
+      <div
+        class="film__player"
+        tabindex="-1"
+        data-lang={lang}
+        data-films={JSON.stringify(films)}
+        data-chapters={JSON.stringify(film.chapters)}
+        data-seconds={film.seconds}
+        data-words={JSON.stringify(s)}
+      >
+        <div class="film__picture">
+          <video controls preload="none" playsinline width="1920" height="1080" poster={here.poster} src={here.video} aria-label={s.title}>
+            <track kind="subtitles" srclang="it" label="Italiano" src={here.subtitles.it} />
+            <track kind="subtitles" srclang="en" label="English" src={here.subtitles.en} />
+          </video>
+          <button type="button" class="film__start">
+            <span aria-hidden="true">▶</span> {s.start}
+            <span class="film__facts">{clock(film.seconds)} · <span data-size>{here.size}</span> MB</span>
+          </button>
+        </div>
+        <div class="film__bar" role="group" aria-label={s.controls}>
+          <div class="film__timeline">
+            <div class="film__rail" aria-hidden="true">
+              <span class="film__buffered" />
+              <span class="film__played" />
+              {film.chapters.slice(1).map((c) => <span class="film__mark" style={`left:${share(c.start)}`} />)}
+            </div>
+            <input class="film__time" type="range" min="0" max={film.seconds} step="1" value="0" aria-label={s.time} />
+            <div class="film__names" aria-hidden="true">
+              {film.chapters.map((c, i) => (
+                <span style={`left:${share(c.start)};width:${share((film.chapters[i + 1]?.start ?? film.seconds) - c.start)}`}>{c.name[lang]}</span>
+              ))}
+            </div>
+          </div>
+          <div class="film__row">
+            <button type="button" data-do="toggle">{s.play}</button>
+            <button type="button" data-do="back">{s.back}</button>
+            <button type="button" data-do="forward">{s.on}</button>
+            <p class="film__now"><span data-clock>0:00</span> / {clock(film.seconds)} · <span data-chapter>{film.chapters[0].name[lang]}</span></p>
+          </div>
+          <div class="film__row">
+            <button type="button" data-do="music">{s.musicOff}</button>
+            <label class="film__field film__volume">
+              <span>{s.volume}</span>
+              <input type="range" min="0" max="1" step="0.05" value="1" data-volume />
+            </label>
+            <label class="film__field">
+              <span>{s.subtitles}</span>
+              <select data-subtitles>
+                <option value="off">{s.off}</option>
+                <option value="it">{s.it}</option>
+                <option value="en">{s.en}</option>
+              </select>
+            </label>
+            <label class="film__field">
+              <span>{s.speed}</span>
+              <select data-speed>
+                {SPEEDS.map((v) => <option value={v} selected={v === 1}>{v}×</option>)}
+              </select>
+            </label>
+            <label class="film__field">
+              <span>{s.language}</span>
+              <select data-language>
+                <option value="it" lang="it" selected={lang === 'it'}>Italiano</option>
+                <option value="en" lang="en" selected={lang === 'en'}>English</option>
+              </select>
+            </label>
+            <button type="button" data-do="pip" hidden>{s.pip}</button>
+            <button type="button" data-do="fullscreen">{s.full}</button>
+          </div>
+          <div class="film__row film__more">
+            <details class="film__chapters">
+              <summary>{s.chapters}</summary>
+              <ol>
+                {film.chapters.map((c) => (
+                  <li>
+                    <button type="button" data-at={c.start}>
+                      <span>{clock(c.start)}</span> {c.name[lang]}
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            </details>
+            <details class="film__keys">
+              <summary>{s.keys}</summary>
+              <p>{s.keysNote}</p>
+              <dl>
+                {s.list.map(([key, what]) => (
+                  <div>
+                    <dt>{key}</dt>
+                    <dd>{what}</dd>
+                  </div>
+                ))}
+              </dl>
+            </details>
+          </div>
+        </div>
+        <div role="alert">
+          <p class="film__error" data-error hidden>
+            <span data-message>{s.failed}</span> <a href={here.video} download data-download>{s.failedLink}</a>
+          </p>
+        </div>
+        <p class="sr-only" role="status" data-status />
+        {/* Before the first paint, so that the controls take their place at once and nothing moves. */}
+        <script is:inline>document.currentScript.parentElement.dataset.ready = ''</script>
+      </div>
+      <p class="film__downloads">
+        <a href={here.video} download data-download>{s.download} (<span data-size>{here.size}</span> MB)</a>
+        <a href={here.silent} download data-silent>{s.silent} (<span data-silent-size>{here.silentSize}</span> MB)</a>
+      </p>
+      <details class="film__text">
+        <summary>{s.text}</summary>
+        <p>{s.description}</p>
+        {transcript.map(({ chapter, cues }) => (
+          <div>
+            <h3>{chapter.name[lang]}</h3>
+            <ol>
+              {cues.map((q) => (
+                <li>
+                  <span class="film__at">{clock(q.start)}</span>
+                  <span>{q.lines.map((line) => <span>{line} </span>)}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </details>
+    </section>
+  )
+}
+
+<script>
+  import { player } from '../lib/film-player';
+  document.querySelectorAll<HTMLElement>('.film__player').forEach(player);
+</script>
+
+<style is:global>
+  .film {
+    padding: clamp(0.75rem, 3vw, 2rem);
+    border: 1px solid var(--edge);
+    border-radius: 28px;
+    background: var(--sheet);
+    box-shadow: inset 0 1px 0 var(--shine), 0 40px 90px -56px var(--shade);
+    scroll-margin-top: calc(var(--sl-nav-height) + 1rem);
+  }
+  .film h2 {
+    margin: 0 0 1rem;
+    color: var(--text);
+    font-size: clamp(1.5rem, 1.2rem + 1.5vw, 2.375rem);
+    font-weight: 300;
+    letter-spacing: -0.035em;
+    line-height: 1.15;
+  }
+  .film__player {
+    container-type: inline-size;
+    display: grid;
+    gap: 0.75rem;
+    color: var(--text);
+  }
+  .film__picture {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--r-inner);
+    overflow: hidden;
+    background: #16161b;
+  }
+  .film__picture video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .film :is(button, select, summary, .film__downloads a) {
+    min-height: 2.75rem;
+  }
+  .film :is(button, select) {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--edge-strong);
+    border-radius: var(--r-control);
+    background: var(--sheet-solid);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--sl-text-sm);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .film :is(button:hover, select:hover) {
+    border-color: var(--chosen-edge);
+  }
+  .film [hidden] {
+    display: none;
+  }
+
+  /* On the film's own empty band, under its titles and above its chapter bar. */
+  .film .film__start {
+    display: none;
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    transform: translateX(-50%);
+    align-items: center;
+    gap: 0.625rem;
+    padding-inline: 1.25rem;
+    border-color: var(--call);
+    border-radius: 999px;
+    background: var(--call);
+    color: var(--on-call);
+    font-size: 1rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.7);
+  }
+  .film__facts {
+    font-weight: 400;
+    font-size: var(--sl-text-sm);
+  }
+  [data-ready] .film__start {
+    display: inline-flex;
+  }
+  @container (max-width: 24rem) {
+    .film .film__start {
+      bottom: 4%;
+      padding-inline: 0.875rem;
+      font-size: var(--sl-text-sm);
+    }
+    .film__facts {
+      font-size: var(--sl-text-xs);
+    }
+  }
+
+  .film__bar {
+    display: none;
+    gap: 0.75rem;
+  }
+  [data-ready] .film__bar {
+    display: grid;
+  }
+  .film__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .film__now {
+    margin: 0;
+    font-size: var(--sl-text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+  .film__field {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 2.75rem;
+    font-size: var(--sl-text-sm);
+    color: var(--text-muted);
+  }
+  .film__volume input {
+    width: 7rem;
+    height: 2.75rem;
+    accent-color: var(--call);
+  }
+
+  .film__timeline {
+    position: relative;
+  }
+  .film__rail {
+    position: absolute;
+    inset: 1.1875rem 0.5625rem auto;
+    height: 0.375rem;
+    background: var(--edge-strong);
+  }
+  .film__rail > span {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+  }
+  .film__buffered {
+    background: var(--text-muted);
+    width: 0;
+  }
+  .film__played {
+    background: var(--call);
+    width: 0;
+  }
+  .film__mark {
+    width: 3px;
+    background: var(--sheet-solid);
+  }
+  .film__time {
+    -webkit-appearance: none;
+    appearance: none;
+    position: relative;
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .film__time::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    border: 3px solid var(--text);
+    border-radius: 50%;
+    background: var(--call);
+  }
+  .film__time::-moz-range-thumb {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 3px solid var(--text);
+    border-radius: 50%;
+    background: var(--call);
+  }
+  .film__time::-moz-range-track {
+    background: transparent;
+  }
+  .film__names {
+    display: none;
+    position: relative;
+    height: 1.5rem;
+    margin-inline: 0.5625rem;
+    font-size: var(--sl-text-xs);
+    color: var(--text-muted);
+  }
+  .film__names span {
+    position: absolute;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  @container (min-width: 44rem) {
+    .film__names {
+      display: block;
+    }
+  }
+
+  .film__more {
+    align-items: flex-start;
+  }
+  .film summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    font-size: var(--sl-text-sm);
+    font-weight: 600;
+  }
+  .film summary::before {
+    content: '▸';
+    content: '▸' / '';
+  }
+  .film details[open] > summary::before {
+    content: '▾';
+    content: '▾' / '';
+  }
+  .film__more details {
+    flex: 1 1 14rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--edge);
+    border-radius: var(--r-inner);
+  }
+  .film__chapters ol {
+    display: grid;
+    gap: 0.375rem;
+    margin: 0 0 0.875rem;
+    padding: 0;
+    list-style: none;
+  }
+  .film .film__chapters button {
+    width: 100%;
+    text-align: start;
+    font-variant-numeric: tabular-nums;
+  }
+  .film .film__chapters button[aria-current] {
+    border-color: var(--chosen-edge);
+    border-width: 2px;
+    background: var(--chosen);
+    font-weight: 600;
+  }
+  .film__keys p,
+  .film__keys dl {
+    margin: 0 0 0.75rem;
+    font-size: var(--sl-text-sm);
+  }
+  .film__keys dl div {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.5rem;
+  }
+  .film__keys dt {
+    font-weight: 600;
+  }
+  .film__keys dd {
+    margin: 0;
+  }
+  .film__error {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    border: 2px solid var(--chosen-edge);
+    border-radius: var(--r-inner);
+    background: var(--chosen);
+  }
+  .film__downloads {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.5rem;
+    margin: 0.75rem 0 0;
+    font-size: var(--sl-text-sm);
+  }
+  .film__downloads a {
+    display: inline-flex;
+    align-items: center;
+  }
+  .film__text h3 {
+    margin: 1rem 0 0.375rem;
+    color: var(--text);
+    font-size: 1.0625rem;
+    font-weight: 600;
+  }
+  .film__text ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    max-width: 44rem;
+  }
+  .film__text li {
+    display: flex;
+    gap: 0.75rem;
+    padding-block: 0.25rem;
+  }
+  .film__text p {
+    max-width: var(--measure);
+  }
+  .film__at {
+    flex: none;
+    width: 2.75rem;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Full screen: the controls lie on the picture, and leave it while it plays and nobody needs them. */
+  .film__player:fullscreen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    background: #000;
+  }
+  .film__player:fullscreen .film__picture {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: #000;
+  }
+  .film__player:fullscreen .film__bar {
+    position: absolute;
+    inset: auto 0 0;
+    max-height: 70%;
+    overflow: auto;
+    padding: 0.75rem 1rem;
+    background: var(--sheet-solid);
+    transition: opacity var(--quick);
+  }
+  .film__player:fullscreen.is-idle .film__bar:not(:has(:focus-visible)) {
+    opacity: 0;
+    pointer-events: none;
+  }
+  .film__player:fullscreen.is-idle:not(:has(:focus-visible)) {
+    cursor: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .film__player:fullscreen .film__bar {
+      transition: none;
+    }
+  }
+  :root[data-motion='off'] .film__player:fullscreen .film__bar {
+    transition: none;
+  }
+
+  @media (forced-colors: active) {
+    .film__rail,
+    .film__names {
+      display: none;
+    }
+    .film__time {
+      -webkit-appearance: auto;
+      appearance: auto;
+    }
+  }
+  @media print {
+    .film {
+      display: none;
+    }
+  }
+</style>

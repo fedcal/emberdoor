@@ -8,7 +8,7 @@
     "dev": "astro dev",
     "gen": "node scripts/run-gen.mjs",
     "gen:check": "node scripts/run-gen.mjs --check",
-    "prebuild": "npm run gen",
+    "prebuild": "npm run gen && node scripts/fetch-film.mjs",
     "build": "astro build",
     "postbuild": "node scripts/check-meta.mjs && node scripts/check-header.mjs && node scripts/check-footer.mjs && node scripts/check-notices.mjs && node scripts/make-brand.mjs --publish dist/press/brand-kit.zip",
     "refresh:tests": "node scripts/refresh-test-count.mjs",
