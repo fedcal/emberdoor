@@ -62,7 +62,8 @@ export async function starterOf(project, describe, startProgram) {
   const start = await gitReaderOf(project, describe, startProgram);
   return start && ((where, { silence = 'unreadable', ...options } = {}) => {
     const git = start(where, options);
-    return async (...args) => { const ended = await git(...args); return ended.code === null ? stop(silence) : ended; };
+    const answered = async (...args) => { const ended = await git(...args); return ended.code === null ? stop(silence) : ended; };
+    return answered;
   });
 }
 

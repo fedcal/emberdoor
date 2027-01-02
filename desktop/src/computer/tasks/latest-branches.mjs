@@ -61,7 +61,8 @@ async function fetchAll({ ask, own }, wanted, known) {
 /** From where it was seen a moment ago, or already there: the person can have fetched in the meantime. `to` null takes the note away. */
 async function move(git, { name, from, to }) {
   const ref = `${REMOTE}${name}`;
-  const { code } = await git('update-ref', '--no-deref', ...(to ? [ref, to, from ?? '0'.repeat(to.length)] : ['-d', ref, from]));
+  const { code, reason } = await git('update-ref', '--no-deref', ...(to ? [ref, to, from ?? '0'.repeat(to.length)] : ['-d', ref, from]));
+  if (reason === 'program-named') stop('unreadable');
   if (code !== 0 && await tipOf(git, name) !== to) stop('not-fetched');
 }
 

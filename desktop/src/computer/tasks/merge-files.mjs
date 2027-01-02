@@ -4,6 +4,7 @@
  *
  * `(project, base, head)` answers with the list, or null when git cannot say (a commit that was never fetched, no git).
  */
+import { changedSince } from './changed-files.mjs';
 import { gitReaderOf } from './git-reader.mjs';
 
 export function createMergeFiles(given, { gitProgram } = {}) {
@@ -11,9 +12,8 @@ export function createMergeFiles(given, { gitProgram } = {}) {
     const start = await gitReaderOf(project, given.workbench.describe, gitProgram);
     if (!start) return null;
     const git = start(['-C', project]);
-    const sides = await Promise.all([[base, head], [head, base]].map(([from, to]) => git('diff', '--name-only', '-z', '--no-renames',`${from}...${to}`)));
-    if (sides.some(({ code }) => code !== 0)) return null;
-    const [ours, theirs] = sides.map(({ stdout }) => stdout.split('\0').filter(Boolean));
+    const [ours, theirs] = await Promise.all([changedSince(git, base, head), changedSince(git, head, base)]);
+    if (!ours || !theirs) return null;
     const there = new Set(theirs);
     return ours.filter((file) => there.has(file));
   };

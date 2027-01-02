@@ -7,6 +7,7 @@
  */
 import { checksOf } from '../../core/remote-facts.mjs';
 import { pathsOf } from '../../core/remote-paths.mjs';
+import { changedSince } from './changed-files.mjs';
 import { createGithubCalls } from './github-calls.mjs';
 import { gitReaderOf } from './git-reader.mjs';
 import { ownWriter } from './program.mjs';
@@ -19,12 +20,6 @@ async function headOf(git, key) {
     if (code === 0) return stdout.trim();
   }
   return null;
-}
-
-/** Null when nobody can say since where: the main branch is not named, or git gave no answer. */
-async function changedIn(git, commit) {
-  const { code, stdout } = await git('diff', '--name-only', '-z', '--no-renames', '--relative', `refs/remotes/origin/HEAD...${commit}`);
-  return code === 0 ? stdout.split('\0').filter(Boolean) : null;
 }
 
 /** The text of one file of the commit: null when it is not there, or too long to be read. It throws when git cannot say. */
@@ -49,7 +44,7 @@ export function createTaskWork(given, { startProgram, gitProgram, now = () => ne
       if (inside.code !== 0) return { state: inside.code === null ? 'unreadable' : 'no-repository' };
       const commit = await headOf(git, key);
       if (!commit) return { state: 'absent' };
-      return { state: 'found', commit, changed: await changedIn(git, commit), fileAt: reader(git, commit) };
+      return { state: 'found', commit, changed: await changedSince(git, 'refs/remotes/origin/HEAD', commit, '--relative'), fileAt: reader(git, commit) };
     },
     async checks(repository, commit) {
       const paths = pathsOf(repository);

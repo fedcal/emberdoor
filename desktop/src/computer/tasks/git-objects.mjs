@@ -17,7 +17,8 @@ import { ownWriter } from './program.mjs';
 /** Less than what the rule for "nothing arrived" allows to one call (SETTLED_MS in core/tasks/write-rules.mjs). */
 const PUSH_MS = 60_000;
 const MOST_TEXT = 1024 * 1024;
-const REWRITES = '^(url\\..*\\.(push)?insteadof|http\\.(.*\\.)?extraheader)$';
+/** Compared here and not by git, whose patterns do not match every byte that a name can hold. */
+const REWRITES = /^(?:url\..*\.(?:push)?insteadof|http\.(?:.*\.)?extraheader)$/s;
 
 /** A path inside the repository as git writes it: no way up, nothing of git itself, no character that is not seen. */
 const isPath = (name) => typeof name === 'string' && name.length <= 1000 && !/[\\\p{C}]/u.test(name) && name.split('/').every((part) => part !== '' && part !== '.' && part !== '..' && !/^\.git$/i.test(part));
@@ -138,7 +139,8 @@ async function push({ git, gh, addressOf, protocol }, { project, place, login, b
   // Those of the system stay for the push, because the certificates of Windows are there. One that changes the address stops it.
   const system = { GIT_CONFIG_NOSYSTEM: '0' };
   const answer = await git.inOwn(project, async ({ own }) => {
-    if ((await own(['config', '--get-regexp', REWRITES], { env: system })).code !== 1) return never({ reason: 'not-allowed', detail: 'address-rewritten' });
+    const names = await own(['config', '--list', '--name-only', '-z'], { env: system });
+    if (names.code !== 0 || names.stdout.split('\0').some((name) => REWRITES.test(name))) return never({ reason: 'not-allowed', detail: 'address-rewritten' });
     // A lease alone would also let a branch go back, or take with it commits that nobody was shown.
     const wrong = await whyNotNext(own, from, tip);
     if (wrong) return never(wrong);

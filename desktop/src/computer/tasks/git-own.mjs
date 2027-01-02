@@ -1,18 +1,21 @@
 /**
  * Runs git so that nothing of the project runs with it: in a repository of our own, empty and thrown away afterwards, over the
  * store of objects of the project. The project's settings, hooks, filters and attributes are in its repository, which is not
- * this one, so they are not even read. The person's own settings are left out as well.
+ * this one, so they are not even read. The person's own settings are left out as well. The few steps in the project's own
+ * repository are not taken when its settings name a program that they could start (git-starts.mjs).
  */
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { NO_FILE } from './git-reader.mjs';
+import { namedFor } from './git-starts.mjs';
 import { ownWriter } from './program.mjs';
 
 const LOCAL_MS = 20_000;
 /** git's own name for nothing, on every system: Node's `os.devNull` is `\\.\nul` on Windows, which git does not open. */
 const NOTHING = '/dev/null';
 export const QUIET = {
-  GIT_CONFIG_GLOBAL: NOTHING, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', LC_ALL: 'C',
+  GIT_CONFIG_GLOBAL: NOTHING, GIT_CONFIG_NOSYSTEM: '1', GIT_TERMINAL_PROMPT: '0', GIT_ASKPASS: '', GIT_OPTIONAL_LOCKS: '0', GIT_NO_LAZY_FETCH: '1', GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: NO_FILE, LC_ALL: 'C',
 };
 /** For the few steps in the project's own repository, whose settings are read. */
 export const HOOKS_OFF = Object.freeze(['-c', `core.hooksPath=${NOTHING}`, '-c', 'core.fsmonitor=false']);
@@ -44,7 +47,11 @@ async function storeOf(run, project) {
   return { common, format };
 }
 
-/** `run` answers as runProgram does. `inOwn(project, work)` gives `work` what it needs for our repository, and answers with what it answers. */
+/**
+ * `run` answers as runProgram does. `inOwn(project, work)` gives `work` what it needs for our repository, and answers with what it
+ * answers: `own` and `ask` are for our repository, `theirs` and `askTheirs` for that of the project. `mayRun(args)` stops the work
+ * before it begins, where a later step of `theirs` would not be run.
+ */
 export function createOwnGit(given, startProgram) {
   const git = ownWriter('git', given, startProgram);
   const run = (args, more = {}) => git.start([...NO_LIST, ...args], { timeoutMs: LOCAL_MS, ...more, env: { ...QUIET, ...more.env } });
@@ -57,10 +64,19 @@ export function createOwnGit(given, startProgram) {
     const own = await mkdtemp(path.join(os.tmpdir(), 'emberdoor-git-'));
     const env = { GIT_DIR: own, GIT_OBJECT_DIRECTORY: path.join(store.common, 'objects'), GIT_INDEX_FILE: path.join(own, 'index') };
     const at = (more = {}) => ({ ...more, env: { ...env, ...more.env } });
-    const inProject = (args) => [...HOOKS_OFF, '--git-dir', store.common, ...args];
+    const inProject = (args, more) => run([...HOOKS_OFF, '--git-dir', store.common, ...args], more);
+    async function mayRun(args) {
+      if (await namedFor(args, inProject) !== null) throw new GitFailed('the settings of the project name a program that git could start');
+    }
+    const theirs = async (args, more) => { await mayRun(args); return inProject(args, more); };
+    async function askTheirs(args) {
+      const { code, stdout } = await theirs(args);
+      if (code !== 0) throw new GitFailed('git ended with an error');
+      return stdout;
+    }
     try {
       await must(['init', '--quiet', '--bare', '--template=', `--object-format=${store.format}`, own]);
-      return await work({ own: (args, more) => run(args, at(more)), ask: (args, more) => must(args, at(more)), theirs: (args, more) => run(inProject(args), more), askTheirs: (args) => must(inProject(args)) });
+      return await work({ own: (args, more) => run(args, at(more)), ask: (args, more) => must(args, at(more)), theirs, askTheirs, mayRun });
     } finally { await rm(own, { recursive: true, force: true }).catch(() => {}); }
   }
   async function inOwn(project, work) {

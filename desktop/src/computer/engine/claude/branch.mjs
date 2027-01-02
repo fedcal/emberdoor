@@ -43,11 +43,12 @@ export function createBranch({ describe }) {
     const read = await gitReaderOf(folder, describe);
     if (read === null) throw new Error('git is not on this computer');
     const git = read(['-C', folder], { timeoutMs: TIMEOUT_MS });
-    return async (...args) => {
+    const printed = async (...args) => {
       const { code, stdout } = await git(...args);
       if (code !== 0) throw new Error('git could not read the branch');
       return stdout;
     };
+    return printed;
   }
   const listOf = (text) => text.split('\0').filter(Boolean);
 

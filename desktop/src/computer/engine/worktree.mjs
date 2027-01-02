@@ -118,6 +118,8 @@ async function opened(tools, asked, { top, branch, commit }) {
   if (isNew) await fill(write, from, top);
   if (from !== commit) {
     if (!await isSafeToLeave(tools, { from, to: commit, ref })) stop('apart', top);
+    // Before any file is written: a branch that then stays behind would show all of them as changed.
+    await tools.mayRun(['update-ref']);
     await bringTo(write, { top, from, to: commit });
     if ((await theirs(['update-ref', '--no-deref', ref, commit, from])).code !== 0) stop('git-refused', top);
   }
