@@ -179,7 +179,7 @@ function pushCommit(online, commit) {
 
 /** Why git was not started for the remote, and what a person can do. No address is ever shown. */
 const REFUSED = {
-  settings: ({ names }) => `the files of this repository hold git settings that are not among the ones known to do no harm: ${names.join(', ')}. A setting can start a program or send git somewhere else, so git was not started for the remote. "git config --show-origin --name-only --list" shows where they are: take them out of the repository, or set them for your own account with "git config --global"`,
+  settings: ({ names }) => `the files of this repository hold git settings that are not among the ones known to do no harm: ${names.join(', ')}. A setting can start a program or send git somewhere else, so git was not started for the remote. "git --no-pager config --show-origin --name-only --list" shows where they are: take them out of the repository, or set them for your own account with "git config --global"`,
   address: (_, remote, { name }) => `the remote "${remote}" is not ${name}, which the delivery file names, or its address is not an https or ssh one. The record and the delivery file are read from there and from nowhere else, so nothing was read`,
   unread: (_, remote) => `git could not say which settings this repository has, or which address the remote "${remote}" has`,
 };

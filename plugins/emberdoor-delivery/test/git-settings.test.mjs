@@ -71,7 +71,7 @@ describe('a setting in the files of the repository', () => {
       const root = await delivered();
       const m = marker();
       git(root, ['config', key, key === 'push.gpgSign' ? 'true' : m.program]);
-      await allRefuse(root, new RegExp(`${shown.replaceAll('.', '\\.').replaceAll('*', '\\*')}\\. .*"git config --show-origin --name-only --list".*"git config --global"`));
+      await allRefuse(root, new RegExp(`${shown.replaceAll('.', '\\.').replaceAll('*', '\\*')}\\. .*"git --no-pager config --show-origin --name-only --list".*"git config --global"`));
       assert.deepEqual([m.ran(), conclusions()], [false, ['pending']], 'nothing was started, and what was said is not proven now');
       git(root, ['config', '--unset-all', key]);
       assert.equal((await reconcile(p.ctx(root), { task: 'ORD-142' })).exitCode, 0);
