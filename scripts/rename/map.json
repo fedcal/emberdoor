@@ -30,7 +30,7 @@
     "^evals/perf/results/",
     "^evals/lateral-strike/dataset\\.",
     "^evals/graph/questions\\.v1\\.jsonl$",
-    "^evals/recall/(?:holdout|relevant)\\.v1\\.json$",
+    "^evals/recall/(?:holdout|relevant|facts|precision\\.dev)\\.v1\\.json$",
     "^docs/reviews/m137/[a-z-]+\\.out$",
     "^plugins/[a-z]+-core/data/irrelevant-prompts\\.json$"
   ],
