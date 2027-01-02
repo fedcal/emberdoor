@@ -91,6 +91,11 @@ const VARS = [
     it: 'La cartella di Cargo. Il pacchetto Rust di `emberdoor stacks check` legge lì `config.toml`, per vedere se un\'impostazione nasconde gli avvisi di Clippy. Se manca: `.cargo` nella tua cartella personale.',
   },
   {
+    name: 'HOME', audience: 'runtime',
+    en: 'Your home folder as bash knows it. The shell gates read it to tell which folder `~` and `$HOME` name in a command for bash, also on Windows, where the home folder of the system comes from `USERPROFILE`; PowerShell commands follow the system. Without it: the home folder of the system.',
+    it: 'La tua cartella personale come la conosce bash. I gate di shell la leggono per stabilire quale cartella indicano `~` e `$HOME` in un comando per bash, anche su Windows, dove la cartella personale del sistema viene da `USERPROFILE`; i comandi PowerShell seguono il sistema. Se manca: la cartella personale del sistema.',
+  },
+  {
     name: 'XDG_CONFIG_HOME', audience: 'runtime',
     en: 'The base folder of personal settings on Linux and other systems. The code graph reads `git/ignore` under it, or under `~/.config` when unset, to leave out of the graph the files your own Git ignores.',
     it: 'La cartella base delle impostazioni personali su Linux e altri sistemi. Il grafo del codice vi legge `git/ignore`, o sotto `~/.config` se non è impostata, per lasciare fuori dal grafo i file che il tuo Git ignora.',
