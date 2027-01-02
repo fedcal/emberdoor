@@ -1,5 +1,5 @@
 {
- "source": "a5c5c68171c2015380251a402bb0eb6687fd90da0eb3865ffe0da1d95babc74a",
+ "source": "f07591093c93384d22656fac96a45685f1847c6a38b0cd296c49343f95a516d3",
  "files": [
   {
    "path": "app-icons/macos/app.iconset/icon_16x16.png",
@@ -1760,8 +1760,8 @@
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 18395,
-   "sha256": "494b0e730070af4d304ba67f985043dc98b50164e3ab6599fc121126cef130ff",
+   "bytes": 18392,
+   "sha256": "f96fa5201a1f1513443a844a099f25efed16fe8e1630a583b05d8f5c1c116b41",
    "named": true,
    "approved": "2027-01-01"
   },
