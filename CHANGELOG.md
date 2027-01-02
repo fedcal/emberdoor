@@ -36,6 +36,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
   when the usage was rebuilt, which then moved the other events out of the log.
 - When the description of a register could not be read, the accounting checks also said that the register's file had a
   wrong name. They now give only the real reason.
+- The blur measurement of a page that never finishes loading now ends soon after its time limit.
 
 ## [0.4.1] — 2027-01-02
 
