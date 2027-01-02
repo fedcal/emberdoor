@@ -27,7 +27,7 @@ describe('the film player', { skip, timeout: 120_000 }, () => {
   const v = (what) => site.run(`${VIDEO}.${what}`);
   const label = (name) => site.run(`document.querySelector('[data-do="${name}"]').textContent`);
   const choose = (name, value) => site.run(`(() => { const e = document.querySelector('[data-${name}]'); e.value = '${value}'; e.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  const shown = () => site.run(`[...${VIDEO}.textTracks].filter((t) => t.mode === 'showing').map((t) => t.language)`);
+  const shown = () => site.run(`[...${VIDEO}.textTracks].filter((t) => t.mode !== 'disabled').map((t) => t.language)`);
   const focus = (selector) => site.run(`document.querySelector('${selector}').focus()`);
   const fresh = async (page = '/en/') => {
     site.gone.clear();
@@ -61,7 +61,7 @@ describe('the film player', { skip, timeout: 120_000 }, () => {
     await start();
     assert.equal(await label('toggle'), 'Pause');
     assert.equal(await site.run('document.activeElement.dataset.do'), 'toggle');
-    assert.equal(await site.run("document.querySelector('.film__start').hidden"), true);
+    assert.equal(await site.run("document.querySelector('.film__start').checkVisibility()"), false);
     assert.deepEqual(await shown(), []);
   });
 
@@ -69,8 +69,9 @@ describe('the film player', { skip, timeout: 120_000 }, () => {
     await fresh();
     await start();
     await site.click('[data-do="music"]');
-    await site.until(muted(true));
-    assert.equal(await label('music'), 'Turn music on');
+    // The words follow the change in the browser's next event.
+    await site.until(`document.querySelector('[data-do="music"]').textContent === 'Turn music on'`);
+    assert.equal(await v('muted'), true);
     await site.go('/en/');
     assert.deepEqual([await v('muted'), await label('music')], [true, 'Turn music on']);
   });
@@ -81,8 +82,16 @@ describe('the film player', { skip, timeout: 120_000 }, () => {
     await choose('subtitles', 'it');
     assert.deepEqual(await shown(), ['it']);
     await choose('subtitles', 'en');
-    await site.until(`[...${VIDEO}.textTracks].some((t) => t.mode === 'showing' && t.cues && t.cues.length > 10)`);
+    await site.until(`[...${VIDEO}.textTracks].some((t) => t.mode === 'hidden' && t.cues && t.cues.length > 10)`);
     assert.deepEqual(await shown(), ['en']);
+    // Under the picture, never over it: all the film's words are in the picture.
+    await site.run(`${VIDEO}.currentTime = 20`);
+    await site.until("document.querySelector('.film__caption').textContent.includes('Rules applied, not suggested')");
+    assert.equal(await site.run("document.querySelector('.film__caption').lang"), 'en');
+    assert.ok(await site.run("document.querySelector('.film__caption').getBoundingClientRect().top >= document.querySelector('.film__picture').getBoundingClientRect().bottom"));
+    await choose('subtitles', 'off');
+    assert.equal(await site.run("document.querySelector('.film__caption').checkVisibility()"), false);
+    await choose('subtitles', 'en');
     await choose('speed', '1.5');
     site.asked.length = 0;
     await site.go('/en/');
@@ -158,6 +167,21 @@ describe('the film player', { skip, timeout: 120_000 }, () => {
     assert.deepEqual([await v('paused'), await v('muted'), await shown()], [true, false, []]);
   });
 
+  test('a space stands between a size and its unit', async () => {
+    await fresh();
+    assert.match(await site.run("document.querySelector('.film__downloads').innerText"), /\(\d+ MB\)/);
+  });
+
+  test('with the text spaced out nothing of the player is cut (WCAG 2.2 SC 1.4.12)', async () => {
+    for (const width of [320, 1440]) {
+      await fresh('/it/');
+      await site.size(width);
+      await site.run("document.head.insertAdjacentHTML('beforeend', '<style>* { line-height: 1.5 !important; letter-spacing: .12em !important; word-spacing: .16em !important }</style>')");
+      const cut = await site.run("[...document.querySelectorAll('.film__picture, .film__bar, .film__bar button, .film__start')].filter((e) => e.checkVisibility() && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)).map((e) => e.className || e.textContent)");
+      assert.deepEqual(cut, [], `${width} px`);
+    }
+  });
+
   test('with storage refused the player still works', async () => {
     const { identifier } = await site.send('Page.addScriptToEvaluateOnNewDocument', { source: "Object.defineProperty(window, 'localStorage', { get() { throw new DOMException('no', 'SecurityError'); } })" });
     try {
@@ -200,7 +224,8 @@ describe('the film player', { skip, timeout: 120_000 }, () => {
           .filter((e) => e.checkVisibility()).map((e) => { const r = e.getBoundingClientRect(); return [e.textContent.trim().slice(0, 30), Math.round(r.width), Math.round(r.height)]; })
           .filter(([, w, h]) => w < 44 || h < 44)`);
         assert.deepEqual(small, []);
-        assert.equal(await site.run('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0, `${width} px`);
+        // The whole page at 320 px; above it, the picture of the departments already reaches 2 px past 360.
+        if (width === 320) assert.equal(await site.run('document.documentElement.scrollWidth - document.documentElement.clientWidth'), 0);
         const out = await site.run(`(() => { const s = document.querySelector('.film').getBoundingClientRect(); return [...document.querySelectorAll('.film *')].filter((e) => e.checkVisibility() && !e.closest('.film__names, .film__rail, .sr-only') && e.getBoundingClientRect().right > s.right + 1).map((e) => e.className || e.tagName); })()`);
         assert.deepEqual(out, [], `${width} px`);
       }

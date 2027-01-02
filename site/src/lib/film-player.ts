@@ -76,10 +76,33 @@ export function player(root: HTMLElement) {
     volume.setAttribute('aria-valuetext', `${Math.round(video.volume * 100)}%`);
   }
 
-  // A track that shows is a track that is downloaded: none shows before the video was asked for.
+  // The subtitles are written under the picture, so that they cover none of the film's own words. Where the
+  // picture leaves the page (picture in picture, the iPhone's full screen) the browser draws them itself.
+  let away = false;
+  const caption = $('.film__caption');
+
+  function write() {
+    const track = [...video.textTracks].find((t) => t.mode === 'hidden');
+    const cue = track?.activeCues?.[0] as VTTCue | undefined;
+    caption.hidden = away || !track;
+    caption.lang = track?.language ?? '';
+    caption.textContent = cue ? cue.getCueAsHTML().textContent : '';
+  }
+
+  // A track that is not disabled is a track that is downloaded: none is before the video was asked for.
   function showSubtitles() {
     if (!asked) return;
-    for (const track of video.textTracks) track.mode = track.language === choices.subtitles ? 'showing' : 'disabled';
+    for (const track of video.textTracks) {
+      track.mode = track.language !== choices.subtitles ? 'disabled' : away ? 'showing' : 'hidden';
+      track.oncuechange = write;
+    }
+    write();
+  }
+
+  function leave(gone: boolean) {
+    away = gone;
+    showSubtitles();
+    labels();
   }
 
   function begin() {
@@ -118,6 +141,7 @@ export function player(root: HTMLElement) {
       const track = old.cloneNode() as HTMLTrackElement;
       track.src = film.subtitles[track.srclang as Lang];
       track.addEventListener('error', () => fail(words.noSubtitles));
+      track.addEventListener('load', write);
       old.replaceWith(track);
     });
   }
@@ -221,14 +245,18 @@ export function player(root: HTMLElement) {
   video.addEventListener('timeupdate', draw);
   video.addEventListener('progress', buffered);
   video.addEventListener('error', () => { start.hidden = true; fail(words.failed); });
-  video.addEventListener('enterpictureinpicture', labels);
-  video.addEventListener('leavepictureinpicture', labels);
+  video.addEventListener('seeked', write);
+  video.addEventListener('enterpictureinpicture', () => leave(true));
+  video.addEventListener('leavepictureinpicture', () => leave(false));
+  video.addEventListener('webkitbeginfullscreen', () => leave(true));
   // The iPhone's own full screen has its own subtitle menu: what is chosen there is kept too.
   video.addEventListener('webkitendfullscreen', () => {
     const showing = [...video.textTracks].find((t) => t.mode === 'showing')?.language ?? 'off';
-    if (!SUBTITLES.includes(showing)) return;
-    subtitles.value = showing;
-    keep({ subtitles: showing });
+    if (SUBTITLES.includes(showing)) {
+      subtitles.value = showing;
+      keep({ subtitles: showing });
+    }
+    leave(false);
   });
 
   /** Shows the controls, and in full screen lets them leave again after a while. */

@@ -40,3 +40,15 @@ a workflow publishes the site, and GitHub ignores the file then.
 To change the host, set the domain in the settings **before** the DNS record: a record that points at
 GitHub with no repository claiming it lets somebody else publish there. DNS and the certificate can
 take up to 24 hours each. The runbook `rename-the-product` has the steps and the way back.
+
+## The presentation video
+
+The home page has a player (`src/components/Film.astro`). The films are **not in this repository**: a
+marketplace install clones it, and every version of a video would stay in its history. They are the assets
+of a GitHub release, and `scripts/fetch-film.mjs` (part of `prebuild`) puts them in `public/film/` and
+checks each against the sha256 in `src/data/film.json`. With `release` set to `null` there, and no file in
+`public/film/`, the site is built without the player. The steps to publish them are in the runbook
+`publish-film`.
+
+To try the player with local files, copy them into `public/film/` (ignored by git) under the names
+`filmFiles()` gives in `src/lib/film.mjs`, build, then run `node --test test/film-player.test.mjs` from `site/`.

@@ -86,6 +86,9 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
             <span class="film__facts">{clock(film.seconds)} · <span data-size>{here.size}</span> MB</span>
           </button>
         </div>
+        <div class="film__foot">
+        {/* The chosen subtitles, under the picture: on it they would cover the words of the film. */}
+        <p class="film__caption" hidden />
         <div class="film__bar" role="group" aria-label={s.controls}>
           <div class="film__timeline">
             <div class="film__rail" aria-hidden="true">
@@ -163,6 +166,7 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
             </details>
           </div>
         </div>
+        </div>
         <div role="alert">
           <p class="film__error" data-error hidden>
             <span data-message>{s.failed}</span> <a href={here.video} download data-download>{s.failedLink}</a>
@@ -173,8 +177,8 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
         <script is:inline>document.currentScript.parentElement.dataset.ready = ''</script>
       </div>
       <p class="film__downloads">
-        <a href={here.video} download data-download>{s.download} (<span data-size>{here.size}</span> MB)</a>
-        <a href={here.silent} download data-silent>{s.silent} (<span data-silent-size>{here.silentSize}</span> MB)</a>
+        <a href={here.video} download data-download><span>{s.download} (<span data-size>{here.size}</span> MB)</span></a>
+        <a href={here.silent} download data-silent><span>{s.silent} (<span data-silent-size>{here.silentSize}</span> MB)</span></a>
       </p>
       <details class="film__text">
         <summary>{s.text}</summary>
@@ -275,14 +279,17 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
     color: var(--on-call);
     font-size: 1rem;
     font-weight: 600;
-    white-space: nowrap;
+    width: max-content;
+    max-width: 96%;
+    flex-wrap: wrap;
+    justify-content: center;
     box-shadow: 0 14px 34px -10px rgb(0 0 0 / 0.7);
   }
   .film__facts {
     font-weight: 400;
     font-size: var(--sl-text-sm);
   }
-  [data-ready] .film__start {
+  [data-ready] .film__start:not([hidden]) {
     display: inline-flex;
   }
   @container (max-width: 24rem) {
@@ -296,6 +303,26 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
     }
   }
 
+  .film__foot {
+    display: contents;
+  }
+  .film__caption {
+    margin: 0;
+    min-height: 5.25rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--r-inner);
+    background: #101216;
+    color: #fff;
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    text-align: center;
+    white-space: pre-line;
+  }
+  @media (forced-colors: active) {
+    .film__caption {
+      border: 1px solid CanvasText;
+    }
+  }
   .film__bar {
     display: none;
     gap: 0.75rem;
@@ -332,26 +359,32 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
   .film__timeline {
     position: relative;
   }
+  /* An empty rail with a border; what was played fills it, what is buffered is a thin line at its foot: the two
+     are told apart by their shape, in both themes (WCAG 2.2 SC 1.4.1, 1.4.11). */
   .film__rail {
     position: absolute;
-    inset: 1.1875rem 0.5625rem auto;
-    height: 0.375rem;
-    background: var(--edge-strong);
+    inset: 1.0625rem 0.5625rem auto;
+    height: 0.625rem;
+    box-sizing: border-box;
+    border: 1px solid var(--edge-strong);
   }
   .film__rail > span {
     position: absolute;
     inset-block: 0;
     left: 0;
   }
-  .film__buffered {
-    background: var(--text-muted);
+  .film__rail > .film__buffered {
+    inset-block: auto 0;
+    height: 0.1875rem;
     width: 0;
+    background: var(--edge-strong);
   }
   .film__played {
     background: var(--call);
     width: 0;
   }
-  .film__mark {
+  .film__rail > .film__mark {
+    inset-block: -1px;
     width: 3px;
     background: var(--sheet-solid);
   }
@@ -478,8 +511,8 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
     font-size: var(--sl-text-sm);
   }
   .film__downloads a {
-    display: inline-flex;
-    align-items: center;
+    display: inline-block;
+    line-height: 2.75rem;
   }
   .film__text h3 {
     margin: 1rem 0 0.375rem;
@@ -524,16 +557,30 @@ const share = (seconds: number) => `${(seconds / film.seconds) * 100}%`;
     border-radius: 0;
     background: #000;
   }
-  .film__player:fullscreen .film__bar {
+  .film__player:fullscreen .film__foot {
+    display: flex;
+    flex-direction: column;
     position: absolute;
     inset: auto 0 0;
-    max-height: 70%;
+    max-height: 80%;
+  }
+  .film__player:fullscreen .film__caption {
+    flex: none;
+    min-height: 0;
+    border-radius: 0;
+  }
+  .film__player:fullscreen .film__bar {
+    min-height: 0;
     overflow: auto;
     padding: 0.75rem 1rem;
     background: var(--sheet-solid);
     transition: opacity var(--quick);
   }
+  /* Folded away, not removed: it stays there for the keyboard and for a screen reader. */
   .film__player:fullscreen.is-idle .film__bar:not(:has(:focus-visible)) {
+    max-height: 0;
+    padding-block: 0;
+    overflow: hidden;
     opacity: 0;
     pointer-events: none;
   }
