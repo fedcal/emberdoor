@@ -235,6 +235,7 @@ export const ARGUMENT_ONLY = [
   'plugins/emberdoor-workflow/scripts/review-package.mjs',
   'plugins/emberdoor-workflow/scripts/review-status.mjs',
   'scripts/check-brand-kit.mjs',
+  'scripts/check-mark-contrast.mjs',
   'scripts/check-sarif-schema.mjs',
   'scripts/contributors.mjs',
   'scripts/home-mission-check.mjs',

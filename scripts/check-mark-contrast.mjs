@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { PALETTE } from '../brand/source/palette.mjs';
 import { measureAll, showRatio } from '../plugins/emberdoor-dev/skills/design-tokens/scripts/check-token-contrast.mjs';
 import { THEME } from '../site/scripts/brand/art.mjs';
+import { startedDirectly } from './lib/entry.mjs';
 import { edges, readPng } from './lib/mark-edges.mjs';
 
 const MIN = 3;
@@ -51,7 +52,7 @@ const uncovered = (root) => {
   return Object.keys(PALETTE).filter((theme) => !versions.some((v) => v.on[theme]?.length));
 };
 
-if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (startedDirectly(import.meta.url)) {
   const i = process.argv.indexOf('--root');
   const root = i < 0 ? path.join(path.dirname(fileURLToPath(import.meta.url)), '..') : process.argv[i + 1];
   try {
