@@ -4,7 +4,7 @@ import { MARK, TILE_RADIUS } from '../../../brand/source/marks.mjs';
 
 export const THEME = Object.freeze({
   dark: { tile: S[850], top: S[800], mid: S[850], low: PALETTE.dark['surface-sunken'], rim: [S[500], S[750], S[800]], ink: PALETTE.dark['text-default'], ball: [C[200], C[400], C[500]], stops: [0, 0.4, 1], reach: 2.3, node: C[400], text: PALETTE.dark['text-default'], muted: PALETTE.dark['text-muted'] },
-  light: { tile: S[0], top: S[0], mid: S[50], low: S[200], rim: [S[200], S[300], S[400]], ink: S[900], ball: [C[400], C[500], C[600]], stops: [0, 0.22, 1], reach: 1.6, node: C[500], text: S[900], muted: PALETTE.light['text-muted'] },
+  light: { tile: S[0], top: S[0], mid: S[50], low: S[200], rim: [S[200], S[300], S[400]], ink: S[900], ball: [C[400], C[500], C[600]], stops: [0, 0.12, 1], reach: 1.6, node: C[500], text: S[900], muted: PALETTE.light['text-muted'] },
 });
 const stop = (o, c, a = 1) => `<stop offset="${o}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ''}/>`;
 const lin = (id, [x1, y1, x2, y2], ...s) => `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}">${s.join('')}</linearGradient>`;
