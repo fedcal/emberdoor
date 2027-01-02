@@ -107,6 +107,67 @@ describe('a command that can start what the settings of a repository name is not
   test('a command that is not in the table is not run', () => {
     const dir = repository();
     for (const args of [['add', '-A'], ['commit', '-m', 'x'], ['stash'], ['-c', 'a.b=c', 'checkout', '.'], ['constructor'], []]) for (const run of [askGit, runGit, runGitWhole]) assert.throws(() => run(dir, args), /is not a git command that Emberdoor runs/, args.join(' '));
-    assert.deepEqual(Object.keys(STARTS).filter((c) => STARTS[c].length).sort(), ['diff', 'merge-tree', 'read-tree', 'status', 'update-index', 'update-ref']);
+    assert.deepEqual(Object.keys(STARTS).filter((c) => STARTS[c].length).sort(), ['diff', 'merge-tree', 'read-tree', 'status', 'update-index', 'update-ref', 'write-tree']);
+  });
+
+  /** A repository whose settings name a program for everything that a form below can start, and whether it ran. */
+  function marked() {
+    const dir = repository();
+    const [program, mark] = [path.join(dir, '.git', 'program.sh'), path.join(dir, '.git', 'ran')].map((p) => p.replaceAll('\\', '/'));
+    fs.writeFileSync(program, `#!/bin/sh\necho x >> '${mark}'\nexit 0\n`, { mode: 0o755 });
+    fs.writeFileSync(path.join(dir, '.git', 'info', 'attributes'), 'a.txt filter=x diff=x\n');
+    git(dir, ['update-ref', 'refs/remotes/origin/main', 'HEAD']);
+    git(dir, ['symbolic-ref', 'refs/remotes/origin/HEAD', 'refs/remotes/origin/main']);
+    const [head, ...body] = git(dir, ['cat-file', 'commit', 'HEAD']).split('\n\n');
+    const signed = `${head}\ngpgsig -----BEGIN PGP SIGNATURE-----\n \n x\n -----END PGP SIGNATURE-----\n\n${body.join('\n\n')}\n`;
+    git(dir, ['update-ref', 'refs/heads/signed', git(dir, ['hash-object', '-t', 'commit', '-w', '--stdin'], signed)]);
+    // The list of files is another one than that of the last commit, and a file has another date than in it.
+    git(dir, ['update-index', '--add', '--cacheinfo', `100644,${git(dir, ['hash-object', '-w', '--stdin'], 'new\n')},new.txt`]);
+    fs.utimesSync(path.join(dir, 'a.txt'), new Date(1e12), new Date(1e12));
+    settings(dir, `[filter "x"]\n\tclean = ${program}\n\tsmudge = ${program}\n[diff "x"]\n\ttextconv = ${program}\n[gpg]\n\tprogram = ${program}\n[core]\n\teditor = ${program}\n[remote "origin"]\n\turl = .\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n[hook "x"]\n\tcommand = ${program}\n\tevent = reference-transaction\n\tevent = post-index-change\n`);
+    return { dir, ran: () => fs.existsSync(mark) };
+  }
+  const plainly = (dir, args, input = '') => spawnSync('git', args, { cwd: dir, input, env: { ...plain, ...AS, HOME: dir, USERPROFILE: dir, GIT_OPTIONAL_LOCKS: '0' } });
+
+  test('a list of files that is written as a tree: the hook that git starts for it is not started', (t) => {
+    const control = marked();
+    plainly(control.dir, ['write-tree']);
+    if (!control.ran()) return t.skip('this git does not start it');
+    const { dir, ran } = marked();
+    refused(dir, ['write-tree'], 'hook.x.command');
+    assert.equal(ran(), false);
+  });
+
+  /** A form of a command of the table that starts what its row does not name. */
+  const OTHER_FORMS = [
+    ['cat-file', '--textconv', 'HEAD:a.txt'], ['cat-file', '--filters', 'HEAD:a.txt'], ['commit-tree', '-S', 'HEAD^{tree}'], ['config', '--edit'], ['diff-tree', '-p', '--textconv', 'HEAD^', 'HEAD'],
+    ['for-each-ref', '--format=%(signature)', 'refs/heads/signed'], ['grep', '--textconv', '-e', 'two'], ['hash-object', 'a.txt'], ['hash-object', '--stdin', '--path=a.txt'],
+    ['diff', 'HEAD^', 'HEAD'], ['diff', '--no-ext-diff', 'HEAD^', 'HEAD'], ['diff', '--quiet', 'HEAD^', 'HEAD'],
+    ['log', '-p'], ['log', '-U0'], ['log', '--unified=1'], ['log', '-L1,1:a.txt'], ['log', '-Gtwo'], ['log', '-S', 'two'], ['log', '-c'], ['log', '--cc'], ['log', '--patch-with-stat'], ['log', '--binary'], ['log', '--remerge-diff'], ['log', '--name-only', '-w'], ['log', '--name-only', '--ignore-space-change'], ['log', '-p', '--no-ext-diff'], ['log', '-p', '--no-ext-diff', '--no-textconv', '--textconv'],
+    ['log', '-1', '--format=%G?', 'signed'], ['log', '-1', '--pretty=%h %GS', 'signed'], ['log', '-1', '--show-signature', 'signed'], ['rev-list', '-1', '--format=%G?', 'signed'],
+    ['show', 'HEAD'], ['show', '--textconv', 'HEAD:a.txt'], ['show', '-s', '--format=%G?', 'signed'], ['ls-files', '-m'], ['ls-files', '--modified'], ['ls-files', '-zm'],
+    ['remote', 'rename', 'origin', 'up'], ['remote', 'remove', 'origin'], ['remote', 'set-head', 'origin', '-d'], ['symbolic-ref', 'HEAD', 'refs/heads/side'], ['symbolic-ref', '-d', 'refs/remotes/origin/HEAD'], ['symbolic-ref', '-m', 'why', 'HEAD', 'refs/heads/side'],
+    ['worktree', 'add', '--no-checkout', '-b', 'side', '../NAME-side'], ['worktree', 'add', '--detach', '../NAME-side'],
+  ];
+  for (const form of OTHER_FORMS) {
+    test(`git ${form.join(' ')}: not run`, (t) => {
+      const at = (dir) => form.map((a) => { const b = a.replace('NAME', path.basename(dir)); if (a !== b) made.push(path.join(dir, b)); return b; });
+      const control = marked();
+      plainly(control.dir, at(control.dir));
+      if (!control.ran()) t.diagnostic('this git does not start it'); // an older one; it is refused all the same
+      const { dir, ran } = marked();
+      for (const run of [askGit, runGit, runGitWhole]) assert.throws(() => run(dir, at(dir)), /with these options is not a git command that Emberdoor runs/);
+      assert.equal(ran(), false);
+    });
+  }
+
+  test('what the plugins do run is no other form', () => {
+    const { dir, ran } = marked();
+    for (const args of [
+      ['log', '-m', '--first-parent', '--raw', '--no-renames', '--format=', 'HEAD', '--', 'a.txt', '-p'], ['log', '--all', '--no-ext-diff', '--no-textconv', '-p', '--format=', '--', 'a.txt'], ['log', '-1', '--no-patch', '--format=%h %s'],
+      ['show', 'HEAD:./a.txt'], ['remote'], ['remote', 'get-url', '--all', '--', 'origin'], ['symbolic-ref', '-q', 'HEAD'], ['worktree', 'list', '--porcelain'], ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], ['hash-object', '--no-filters', '--', 'a.txt'],
+      ['config', '--list', '--name-only', '-z'], ['diff-tree', '-r', '-p', '--no-ext-diff', '--no-textconv', 'HEAD^', 'HEAD'], ['grep', '-I', '-l', '-E', '-e', 'two', 'HEAD'], ['cat-file', '-e', 'HEAD:a.txt'], ['rev-list', '--parents', '--format=%T', 'HEAD'],
+    ]) assert.doesNotThrow(() => runGit(dir, args), args.join(' '));
+    assert.equal(ran(), false);
   });
 });

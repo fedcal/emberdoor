@@ -12,7 +12,7 @@
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
  *     mainLine(commit)          { commits, complete }        it and its first parents, the newest first
  *     commit(tip, files)        { status, reason, id }       a commit that adds `files` on top of `tip`
- *     push(commit)              pushed | moved | denied | unknown
+ *     push(commit)              pushed | moved | denied | not-sent | unknown
  *     history(tip)              { complete, problems }       what no file can show: an edit, a removal, a merge
  *     whole(tip)                { files, history }           both of them, with one question less
  *     expect(commits)           commits whose files will be asked for: they are read together
@@ -174,6 +174,7 @@ const MOVED = /\[rejected\]|lock ref|already exists|failed to update ref/;
 function pushCommit(online, commit) {
   const r = online('push', ['--porcelain', '--no-follow-tags', '--no-signed'], [`${commit}:${BRANCH_REF}`]);
   if (r.ok) return 'pushed';
+  if (r.refused) return 'not-sent';
   const line = r.out.toString('utf8').split('\n').find((l) => l.startsWith('!'));
   // No line about the branch: the remote was not reached, or the answer was lost after it was applied.
   if (!line) return 'unknown';

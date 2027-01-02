@@ -16,8 +16,9 @@
  * What no setting switches off has a name that the project chooses: a filter, a merge program, a hook
  * named in the settings. `STARTS` says which command can start one. Before such a command git is asked
  * what the project names, and the command is not run where that can start: the error has `named`, the
- * key. A command that is not in the table is not run at all. None may fetch: the three commands for a
- * remote run only for `askRemote` (lib/reach-remote.mjs), which opens a way to it and has rules of its own.
+ * key. A command that is not in the table is not run at all, and neither is a form of one that starts something else
+ * (`OTHER_FORMS`). None may fetch: the three commands for a remote run only for `askRemote` (lib/reach-remote.mjs), which
+ * opens a way to it and has rules of its own.
  * Node standard library only.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -58,8 +59,40 @@ export const STARTS = Object.freeze({
   'read-tree': [FILTERS, HOOKS],
   'merge-tree': [MERGE_PROGRAMS, HOOKS],
   'update-ref': [HOOKS],
-  ...Object.fromEntries(['cat-file', 'check-ignore', 'commit-tree', 'config', 'diff-tree', 'for-each-ref', 'grep', 'hash-object', 'log', 'ls-files', 'ls-tree', 'merge-base', 'mktree', 'remote', 'rev-list', 'rev-parse', 'show', 'symbolic-ref', 'worktree', 'write-tree'].map((c) => [c, []])),
+  'write-tree': [HOOKS], // it also writes the list of files, when that one is not of the last tree
+  ...Object.fromEntries(['cat-file', 'check-ignore', 'commit-tree', 'config', 'diff-tree', 'for-each-ref', 'grep', 'hash-object', 'log', 'ls-files', 'ls-tree', 'merge-base', 'mktree', 'remote', 'rev-list', 'rev-parse', 'show', 'symbolic-ref', 'worktree'].map((c) => [c, []])),
 });
+
+/** Two options that keep git from every program that shows a difference. */
+const NO_PROGRAM = String.raw`(?=.*\0--no-ext-diff(?:\0|$))(?=.*\0--no-textconv(?:\0|$))`;
+const ASKED_FOR = String.raw`\0--(?:ext|textc|show-si)|%\(?G`;
+/**
+ * Forms of these commands that start something which the table does not name: a converter, a signature checker, an editor, a
+ * filter, or the hook of a name that is written. Nothing here needs one of them, so none is run, whatever the settings say. Each
+ * is compared with the words up to `--`, every one of them after a zero byte. git takes a long option also by its beginning.
+ */
+export const OTHER_FORMS = Object.freeze({
+  'cat-file': /\0--(?:t|filters)/,
+  'commit-tree': /\0(?:-S|--g)/,
+  config: /\0(?:-e(?:\0|$)|--e|edit(?:\0|$))/,
+  diff: new RegExp(String.raw`^(?!${NO_PROGRAM})|${ASKED_FOR}`, 's'),
+  'diff-tree': new RegExp(ASKED_FOR),
+  'for-each-ref': /%\(\*?signature/,
+  grep: /\0(?:-\w*O|--(?:op|textc))/,
+  'hash-object': /^(?!.*\0--no-f(?:\0|$|i))/s,
+  log: new RegExp(String.raw`${ASKED_FOR}|^(?!${NO_PROGRAM}).*\0(?:-\w*[pucwbUGSL]|--(?:pat|bin|cc|u|rem|ig|dd))`, 's'),
+  'ls-files': /\0(?:-\w*m|--m)/,
+  remote: /^(?!(?:\0(?:-v|get-url(?:\0.*)?))?$)/s,
+  'rev-list': /%\(?G/,
+  show: new RegExp(String.raw`${ASKED_FOR}|^(?!${NO_PROGRAM}|.*\0(?:-s|--no-patch)(?:\0|$)|(?:\0-[^\0]*)*\0[^-\0][^\0]*:[^\0]*$)`, 's'),
+  'symbolic-ref': /\0(?:-d|-m|--d)|\0[^-\0][^\0]*\0(?:.*\0)?[^-\0]/s,
+  worktree: /^(?!\0list(?:\0|$))/,
+});
+/** Whether these words after a command ask for one of them. */
+function isOtherForm(command, words) {
+  const end = words.indexOf('--');
+  return Object.hasOwn(OTHER_FORMS, command) && OTHER_FORMS[command].test((end < 0 ? words : words.slice(0, end)).map((word) => `\0${word}`).join(''));
+}
 
 /** For these the caller has to open a way to a remote. Only `askRemote` does, and it has just asked about every setting, hooks among them. */
 const TO_A_REMOTE = new Set(['ls-remote', 'fetch', 'push']);
@@ -92,6 +125,7 @@ function refuseToStart(cwd, args, timeout, { extra, ...given } = {}) {
   const command = args[at];
   if (TO_A_REMOTE.has(command) && opensAWay(extra)) return;
   if (!Object.hasOwn(STARTS, command ?? '')) throw new Error(`${command ?? 'nothing'} is not a git command that Emberdoor runs`);
+  if (isOtherForm(command, args.slice(at + 1))) throw new Error(`${command} with these options is not a git command that Emberdoor runs`);
   if (!STARTS[command].length) return;
   const named = namedByProject(cwd, args.slice(0, at), STARTS[command], timeout, given);
   if (named !== null) throw Object.assign(new Error(`the git settings of this repository name a program (${named}) that \`git ${command}\` can start, so it was not run. If the program is yours, set it for your account with \`git config --global\` and take it out of the settings of this repository`), { named });

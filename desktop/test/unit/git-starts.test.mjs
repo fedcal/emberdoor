@@ -8,7 +8,7 @@ import path from 'node:path';
 import { createWorktrees } from '../../src/computer/engine/worktree.mjs';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { gitReaderOf } from '../../src/computer/tasks/git-reader.mjs';
-import { ONLY_HERE, STARTS } from '../../src/computer/tasks/git-starts.mjs';
+import { ONLY_HERE, OTHER_FORMS, STARTS } from '../../src/computer/tasks/git-starts.mjs';
 import { createMergeFiles } from '../../src/computer/tasks/merge-files.mjs';
 import { runProgram } from '../../src/computer/tasks/program.mjs';
 import { createTaskWork } from '../../src/computer/tasks/task-work.mjs';
@@ -16,7 +16,7 @@ import { inKernel } from '../repository.mjs';
 import { repository } from '../tasks/analysis-repo.mjs';
 import { whole } from '../tasks/analysis-text.mjs';
 
-const { STARTS: OF_THE_FRAMEWORK } = await import(inKernel('lib/safe-git.mjs').href);
+const { STARTS: OF_THE_FRAMEWORK, OTHER_FORMS: FORMS_OF_THE_FRAMEWORK } = await import(inKernel('lib/safe-git.mjs').href);
 const AUTHOR = { name: 'Marta', email: 'marta@example.invalid' };
 const AT = '2026-12-25T10:00:00Z';
 const LFS = '[filter "lfs"]\n\tclean = git-lfs clean -- %f\n\tsmudge = git-lfs smudge -- %f\n\tprocess = git-lfs filter-process\n\trequired = true';
@@ -25,6 +25,8 @@ test('the table is the one of the framework, and what only the app runs is named
   const written = (table) => Object.fromEntries(Object.entries(table).map(([command, patterns]) => [command, patterns.map(String)]).toSorted());
   const shared = Object.fromEntries(Object.entries(STARTS).filter(([command]) => !ONLY_HERE.includes(command)));
   assert.deepEqual(written(shared), written(OF_THE_FRAMEWORK));
+  const forms = (table) => Object.fromEntries(Object.entries(table).map(([command, pattern]) => [command, String(pattern)]).toSorted());
+  assert.deepEqual(forms(OTHER_FORMS), forms(FORMS_OF_THE_FRAMEWORK));
   assert.deepEqual(ONLY_HERE.filter((command) => Object.hasOwn(OF_THE_FRAMEWORK, command)), []);
 });
 
@@ -82,6 +84,17 @@ describe('a program that the settings of the project name', { skip: process.plat
     assert.equal(index, '', 'the files, the list of git and the branch are of one commit');
   });
 
+  test('a list of files that is written as a tree is not written, and nothing was started', async (t) => {
+    const change = async () => { const s = await open(); await writeFile(path.join(s.top, 'b.txt'), 'two\n'); s.git('add', 'b.txt'); await s.plant(); return s; };
+    const plain = await change();
+    plain.git('write-tree');
+    if (!plain.ran()) return t.skip('this git does not start it');
+    const s = await change();
+    const start = await gitReaderOf(s.folder, s.given.workbench.describe);
+    assert.equal((await start(['-C', s.folder])('write-tree')).reason, 'program-named');
+    assert.equal(s.ran(), false);
+  });
+
   test('the one of the person is theirs: nothing is refused', async () => {
     const s = await open();
     await writeFile(path.join(s.home, '.gitconfig'), '[hook "mine"]\n\tcommand = true\n\tevent = reference-transaction\n[filter "lfs"]\n\tclean = cat\n');
@@ -122,6 +135,7 @@ describe('a program that the settings of the project name', { skip: process.plat
     const s = await open();
     const start = await gitReaderOf(s.folder, s.given.workbench.describe);
     await assert.rejects(start(['-C', s.folder])('add', '-A'), /not a git command/);
+    for (const other of [['log', '-p'], ['show', 'HEAD'], ['hash-object', 'README.md'], ['remote', 'remove', 'origin']]) await assert.rejects(start(['-C', s.folder])(...other), /with these options is not a git command/);
     await assert.rejects(start(['-C', s.folder])('fetch', 'origin'), /not a git command/, 'a remote is asked only where a way to it was opened');
   });
 });

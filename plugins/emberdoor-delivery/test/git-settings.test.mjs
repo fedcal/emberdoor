@@ -179,6 +179,23 @@ describe('a program that the settings name, where a git command that the record 
     assert.deepEqual(conclusions(), []);
   });
 
+  test('it arrives when the list of the steps was made: nothing is recorded, and the setting is named', async () => {
+    p = await platform({ releases: { 'r-7': releaseFacts() } });
+    const m = marker();
+    const r = await meanwhile(p.clone(), (args) => args.includes('update-index'), m.program, (ctx) => reconcile(ctx, { release: 'r-7' }));
+    assert.deepEqual([r.exitCode, r.verdict, m.ran()], [2, 'could-not-measure', false], JSON.stringify(r));
+    assert.match(r.reason, new RegExp(`^nothing was recorded: ${NAMES} write-tree\` can start`));
+    assert.deepEqual(p.record(), {});
+  });
+
+  test('it arrives when the commit was made: nothing was sent, and nobody says that the push may have arrived', async () => {
+    p = await platform({ releases: { 'r-7': releaseFacts() } });
+    const m = marker();
+    const r = await meanwhile(p.clone(), (args) => args.includes('commit-tree'), m.program, (ctx) => reconcile(ctx, { release: 'r-7' }));
+    assert.deepEqual([r.exitCode, r.reason, m.ran()], [2, 'the git settings or the address of the remote changed while this ran, so nothing was sent', false], JSON.stringify(r));
+    assert.deepEqual(p.record(), {});
+  });
+
   test('it arrives after the steps are on the remote: that is said, and that this clone did not note them', async () => {
     p = await platform({ releases: { 'r-7': releaseFacts() } });
     const root = p.clone();

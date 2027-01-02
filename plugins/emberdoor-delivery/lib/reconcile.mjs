@@ -169,6 +169,7 @@ async function wantedIn(options, ledger, tenant, review) {
 
 const PUSH_REASON = {
   denied: 'the remote refused the push: a rule covers the branch of the record, or this credential may not write to the repository',
+  'not-sent': 'the git settings or the address of the remote changed while this ran, so nothing was sent',
   unknown: 'the remote did not say whether the push arrived',
   moved: `another run kept moving ${RECORD_BRANCH}`,
 };
@@ -205,7 +206,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     if (made.status !== 'ok') return done(made.status, made.reason);
     pushes += 1;
     const pushed = record.push(made.id);
-    if (pushed === 'denied' || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed], { written: wasWritten(pushed) });
+    if (['denied', 'not-sent'].includes(pushed) || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed], { written: wasWritten(pushed) });
     if (pushed === 'pushed') {
       const noted = record.pushed(made.id, now);
       return done(noted.status, noted.reason ?? null, { at: made.id, written: true });
