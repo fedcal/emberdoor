@@ -128,10 +128,16 @@ jobs:
         # --test-timeout is per test (per file on Node 22): on 2026-12-31 the slowest test measured took 237 s and
         # the slowest file 198 s. It names the test that hangs; the run itself ends at the ceiling of the job.
         # Never add --test-force-exit: it loses results (plugins/emberdoor-core/test/test-time-limit.test.mjs).
+        # This floor is that of the plugins and the repository's scripts. One of their tests loads the app's reader of the
+        # analysis, which pulls dozens of files of desktop/ in: the app measures itself (desktop/package.json,
+        # test:coverage). Naming an exclusion replaces the one Node applies by itself, so the tests are named too.
         if: runner.os == 'Linux'
         run: >
           node --test --experimental-test-coverage
           --test-timeout=600000
+          --test-coverage-exclude='desktop/**'
+          --test-coverage-exclude='**/test/**'
+          --test-coverage-exclude='**/*.test.mjs'
           --test-coverage-lines=96
           --test-coverage-branches=82
           --test-coverage-functions=94
