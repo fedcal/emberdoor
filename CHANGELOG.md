@@ -34,6 +34,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
   not load for them. They now prepare the work and hand back the line to type.
 - A usage log between 5,000,000 bytes and 5 MiB was still read as empty when a file was taken in a second time, and
   when the usage was rebuilt, which then moved the other events out of the log.
+- When the description of a register could not be read, the accounting checks also said that the register's file had a
+  wrong name. They now give only the real reason.
 
 ## [0.4.1] — 2027-01-02
 
