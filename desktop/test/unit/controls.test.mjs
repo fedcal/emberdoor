@@ -21,6 +21,7 @@ import { InterfaceContext } from ${from('../../src/ui/platform.mjs')};
 import { lookFor } from ${from('../../src/ui/theme.mjs')};
 export * from ${from('../../src/ui/loading.jsx')};
 export * from ${from('../../src/ui/controls.jsx')};
+export { default as Home } from ${from('../../src/parts/project/screen.jsx')};
 export { lookFor };
 /** Stands in for the web adapter, which needs a window. */
 const platform = {
@@ -29,7 +30,7 @@ const platform = {
 };
 export const draw = (Piece, props, { motion = false, state = {} } = {}) => {
   const look = lookFor({ dark: false, width: 1280, settings: { density: 'comfortable' }, less: { motion } });
-  return renderToStaticMarkup(createElement(InterfaceContext.Provider, { value: { ...look, platform, t: (key) => key, state } }, createElement(Piece, props)));
+  return renderToStaticMarkup(createElement(InterfaceContext.Provider, { value: { ...look, platform, t: (key) => key, state, session: {} } }, createElement(Piece, props)));
 };
 `;
 
@@ -140,6 +141,14 @@ test('the icon of a button is a little larger than its letters, and the sign of 
   assert.equal(2 * styles.withBusy.paddingHorizontal + CONTROL.busy + CONTROL.iconGap, 2 * CONTROL.side);
   assert.ok(styles.withBusy.paddingHorizontal >= 8, 'the sign does not touch the edge');
   assert.equal(styles.icon.flexShrink, 0, 'an icon is not squeezed when the words take more lines');
+});
+
+test('on Home only the two buttons that the work starts from have an icon', () => {
+  const settings = { language: 'en' };
+  const withIcon = (state) => [...draw('Home', {}, { state: { settings, working: [], ...state } }).matchAll(/<button[^>]*id="([^"]+)"[^>]*>(.*?)<\/button>/g)].filter(([, , inside]) => inside.includes('<svg')).map(([, id]) => id);
+  assert.deepEqual(withIcon({ project: null }), ['choose']);
+  const project = { name: 'payments', path: '/work/payments' };
+  assert.deepEqual(withIcon({ project }), ['run-doctor'], 'the button that changes the folder has none');
 });
 
 test('the bar of a loading is seen on its track and on what is around it (WCAG 2.2, 1.4.11)', () => {

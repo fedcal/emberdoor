@@ -117,6 +117,7 @@ function DoctorResult({ doctor, primary }) {
   );
 }
 
+const RUN = 'M8 5.5l10 6.5-10 6.5z';
 /** What a person can do in any project, so it comes first. It is the main thing to do until nothing in it fails. */
 function Checks({ primary, lead }) {
   const { t, session, state } = useInterface();
@@ -126,7 +127,7 @@ function Checks({ primary, lead }) {
   return (
     <Section id="doctor" lead={lead} title={t('doctor.title')}>
       <Words quiet>{t('doctor.explain')}</Words>
-      <Button id="run-doctor" primary={primary && !isToSetUp} starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
+      <Button id="run-doctor" primary={primary && !isToSetUp} icon={RUN} starts="project.doctor" onPress={session.runDoctor}>{t('doctor.run')}</Button>
       {doctor && <DoctorResult doctor={doctor} primary={primary && isToSetUp} />}
     </Section>
   );
