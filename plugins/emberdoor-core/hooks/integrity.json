@@ -128,7 +128,7 @@
     "lib/shell-run.mjs": "4ea7996180ba3809693ca0aecfd7ceba1cb578b8742dcf37916f47dfd23a62a6",
     "lib/shell-values.mjs": "43912aa49aa5bab5f2920c4985b2b75ae22600b58e329d075c2b03c86efe445e",
     "lib/shell-vars.mjs": "6bd67a887ae5afbf1d13c899ea58183b0017a2e0abc044ac0206c2c6dab53937",
-    "lib/shell-writes.mjs": "4d12542e0db4d706dea8948006a0982d3e535fc3310de4c8cd1c5456ab0ecf47",
+    "lib/shell-writes.mjs": "3a36b0fff9e563f9ce1203e840fb9efa0532faa3d5dc65af910588a7f8a6516f",
     "lib/shown-command.mjs": "43efc310e46f9448acb4a5839f2e7c5a134518c5f30c332b1529169b0bedcc28",
     "lib/signals.mjs": "6557d113c6d3ee6fd0570cf2f31ae3629776dc7f1dd0da1bfa85d13ae5c0ba17",
     "lib/spelled-words.mjs": "6cb5dca5d824a3770843bed90df916d856d9203764e4e724d89a99fed5f7292c",
