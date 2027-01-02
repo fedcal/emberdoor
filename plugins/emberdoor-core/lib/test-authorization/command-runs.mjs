@@ -72,10 +72,10 @@ const IS_INPUT = /^-$|^\/dev\/(?:stdin|fd\/\d+)$/;
 const UNREAD = Object.freeze({ unread: true });
 
 /** By name, with or without the version some packages add to it: nmap-7.95. */
-const lookUp = (word, programs) => { const name = plainName(word); return programs.get(name) ?? programs.get(name.replace(/-\d[\d.]*$/, '')); };
+const lookUp = (word, programs) => { const name = plainName(word); return programs.get(name) ?? (name.includes('-') ? programs.get(name.replace(/-\d[\d.]*$/, '')) : undefined); };
 const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/\$(?=["'])|["'`\\^]/g, '').toLowerCase();
 /** The file of a script says the same name: `python3 sqlmap.py`. */
-const withoutEnding = (word) => word.replace(/\.(?:py|rb|pl|js|php)$/i, '');
+const withoutEnding = (word) => (word.includes('.') ? word.replace(/\.(?:py|rb|pl|js|php)$/i, '') : word);
 const scriptOrProgram = (word, programs) => { const found = lookUp(word, programs); const name = found ? word : withoutEnding(word); return name === word ? found : lookUp(name, programs); };
 /** The ways a name can stand in a text: escapes dropped, or folders, or a blank as in "\nnmap" and `"a "+"nmap"`; quotes dropped as in n''map, or an end as in -c'nmap', or `-S` of env, as in '-Snmap'. */
 const WAYS = [(t) => t, (t) => t.replaceAll('\\', '/'), (t) => t.replace(/(?<![\w-])-[a-zA-Z0]*?S(?=\w)|\\[nrtvf]|["'`+]/g, ' ')];
@@ -126,6 +126,7 @@ const isOwn = (word, spec) => spec.ordinary && spec.reads !== 'none' && withoutE
 const REDIRECTS = /^(\d*|&)[<>]+[|!&-]?$/;
 /** Words without redirections; `fed` is the word after `<<<`, true when the input comes from a file. */
 function withoutRedirections(ws) {
+  if (!ws.some((w) => w.includes('<') || w.includes('>'))) return { words: ws, fed: null };
   // `<( … )` is the path of a file with that output, not an input: `source <(…)`, `BASH_ENV=<(…)`.
   const parts = ws.map((w, i) => (/^(?:[A-Za-z_]\w*=)?<\$\{X\}$/.test(w) && !/^\d*<$/.test(ws[i - 1] ?? '') ? w.replace('<', '') : w)).flatMap((w) => { const at = w.search(/[<>]/); return at > 0 && !/^(\d+|&)$/.test(w.slice(0, at)) ? [w.slice(0, at), w.slice(at)] : [w]; });
   const out = [];
@@ -146,7 +147,7 @@ function split(ws) {
   let at = 0;
   const given = [];
   for (; at < ws.length; at += 1) {
-    if (ws[at] === 'function') at += 1; else if (ASSIGNS.test(ws[at])) given.push(ws[at]); else if (!WORDS_BEFORE.has(ws[at])) break;
+    if (ws[at] === 'function') at += 1; else if (ws[at].includes('=') && ASSIGNS.test(ws[at])) given.push(ws[at]); else if (!WORDS_BEFORE.has(ws[at])) break;
   }
   return { given, words: ws.slice(at) };
 }
@@ -190,6 +191,8 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   const somewhere = everywhere.find((p) => !p.ordinary);
   const vars = pwsh ? new Map() : literals(command);
   const written = writtenFiles(command);
+  // Asked once: this is the whole command, and inGrammar() is called for every text in it.
+  const switchesComments = SWITCHES_COMMENTS.test(command);
   const proxied = [...command.matchAll(/(?:^|[\s;&|("'])(\w+)=(?=\S)/g)].some(([, name]) => /proxy/i.test(name));
 
   /** One text read in several ways: a run that two of them see is one run, and two equal runs that one of them sees are two. */
@@ -228,6 +231,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   };
   /** What will run cannot be read, and a listed program is named: in this text, or anywhere in the command. */
   const unread = (text, why) => {
+    if (text === '' && !somewhere) return; // there is no name in no text
     const named = namedIn(text, programs)[0] ?? somewhere ?? namedAnyhow(text, programs)[0];
     if (!named) return;
     const guess = { program: named.name, category: named.category, targets: [], problem: `${why}, and the command names it: write the command out where it runs`, shown: shownRun(named, null) };
@@ -240,11 +244,11 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const one = from >= 0 && from < to && from === word.lastIndexOf('{') && to === word.lastIndexOf('}') && word[from - 1] !== '$' && word.slice(from, to).includes(',');
     return one ? (shell.expandBraces(word) ?? []).filter(Boolean) : [];
   };
-  const resolve = (word) => word.replace(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g, (all, braced, plain) => {
+  const resolve = (word) => (!word.includes('$') ? word : word.replace(/\$(?:\{([A-Za-z_]\w*)\}|([A-Za-z_]\w*))/g, (all, braced, plain) => {
     const value = braced === 'X' ? all : vars.get(braced ?? plain) ?? all;
     step(value.length); // a long value used many times makes a text longer than the command
     return value;
-  });
+  }));
   const isOpen = (text) => /[$`]/.test(text.replace(HARMLESS, '')) || text.includes(SUBST);
 
   /** Step 2: a text, still marked, that something runs. */
@@ -274,7 +278,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
   };
   /** The ways to read a text in the grammar of the shell it goes to. In one that is not `posix` a `#` may begin a comment, or not. */
   function inGrammar(text, grammar) {
-    if (grammar === 'posix' && !SWITCHES_COMMENTS.test(command)) return asRead(text);
+    if (grammar === 'posix' && !switchesComments) return asRead(text);
     return [...new Set((grammar === 'fish' ? fromFish(text) : [text]).flatMap((way) => [...asRead(way), joinLines(way)]))];
   }
   /** What a program is given on its input, when it runs it. */
@@ -321,7 +325,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const known = resolve(first);
     if (known !== first) { words([...known.trim().split(/\s+/), ...args], depth, input); return; }
     // `{sudo,ls}` are two words.
-    const parted = dialect ? [] : listOf(first);
+    const parted = dialect || !first.includes('{') ? [] : listOf(first);
     if (parted.length) { words([...parted, ...args], depth, input); return; }
     // zsh reads =nmap as the path of nmap.
     const head = unmark(first).replace(/^=(?=\w)/, '');
@@ -335,14 +339,15 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     if (dialect && (first.startsWith('@') || (first.startsWith('$') && (!args.length || PWSH_OPERATOR.test(args[0]))))) return;
     const place = Math.max(first.lastIndexOf('/'), first.lastIndexOf('\\'));
     if (expands(first.slice(place + 1)) && !(dialect && /^\$\{X\}/.test(first))) { unread(ws.map(unmark).join(' '), `${JSON.stringify(head.replaceAll(SUBST, '(...)').slice(0, 60))} stands for a command that is not written out`); return; }
-    if (written.has(head.split('/').at(-1))) { unread('', 'it runs a file that this same command writes'); return; }
+    if (written.size && written.has(head.split('/').at(-1))) { unread('', 'it runs a file that this same command writes'); return; }
     // A backslash parts folders, or it is an escape: `su\do` starts sudo.
-    const names = [...new Set((dialect ? [head] : [head.replaceAll('\\', ''), head]).map(plainName))];
+    const names = dialect || !head.includes('\\') ? [plainName(head)] : [...new Set([head.replaceAll('\\', ''), head].map(plainName))];
     // So it is in an option or a word such as `ex\ec`. And `{-c,'ls a'}` are an option and its value.
     const asReceived = (a) => { const list = /^\{[-+]/.test(a) ? listOf(a) : []; return list.length ? list : [unescaped(a)]; };
-    const received = dialect ? args : args.flatMap(asReceived);
+    const received = dialect || !args.some((a) => a.includes('\\') || a.startsWith('{')) ? args : args.flatMap(asReceived);
+    if (names.length === 1 && received === args) { dispatch(names[0], args, depth, input); return; }
     const ways = names.map((name) => [name, received]);
-    if (received.length !== args.length || received.some((a, i) => a !== args[i])) ways.push([names.at(-1), args]);
+    if (received !== args && (received.length !== args.length || received.some((a, i) => a !== args[i]))) ways.push([names.at(-1), args]);
     readings(ways, ([name, its]) => dispatch(name, its, depth, input));
   }
 
