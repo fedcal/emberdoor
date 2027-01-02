@@ -51,7 +51,7 @@ test('the write check, for every spelling in every place', (t) => {
 
 describe('the other rules', () => {
   const HOW = ['a backslash inside', 'codes, hexadecimal', 'a default value'].map((how) => SPELLINGS[how]);
-  const TO_SHELL = { backticks: PLACES.backticks, 'backticks in quotes': PLACES['backticks in quotes'], 'a text printed to a shell': (c) => `echo '${single(c)}' | sh`, 'one printed by printf': (c) => `printf '%s' '${single(c)}' | sudo bash` };
+  const TO_SHELL = { backticks: PLACES.backticks, 'backticks in quotes': PLACES['backticks in quotes'], 'a text printed to a shell': (c) => `echo '${single(c)}' | sh`, 'one printed with its errors': (c) => `echo '${single(c)}' |& sh`, 'one printed by printf': (c) => `printf '%s' '${single(c)}' | sudo bash` };
   for (const [gate, command] of Object.entries(RULES).filter(([name]) => name !== 'curl-pipe-shell' && name !== 'emberdoor-config-write' && name !== 'protected-path')) {
     test(gate, async () => {
       const [name, rest] = [command.slice(0, command.indexOf(' ')), command.slice(command.indexOf(' ') + 1)];

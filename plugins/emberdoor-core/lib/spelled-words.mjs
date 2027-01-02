@@ -178,6 +178,7 @@ class Speller {
         if (length) this.heredocs.push(heredocAt(cmd, this.i));
         this.copy(length || (cmd[this.i + 2] === '<' ? 3 : 2));
       } else if (ch === '\n') { this.newline(); this.endPipeline(); }
+      else if (ch === '|' && next === '&') this.copy(2); // `|&` is a pipe: its `&` ends no command
       else if (ch === '|' && next === '|') { this.copy(2); this.endPipeline(); }
       else if (ch === '&' && next !== '>' && !'<>'.includes(cmd[this.i - 1] ?? ' ')) { this.copy(next === '&' ? 2 : 1); this.endPipeline(); }
       else if (ch === ';') { this.copy(1); this.endPipeline(); }
