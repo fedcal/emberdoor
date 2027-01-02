@@ -325,9 +325,13 @@ describe('the settings file that is built into git, which the git of Apple gives
     refusedBy(w, gitWith(bin, namesIn(file)));
     const other = installation(path.join(w.dir, 'Other'));
     fs.rmSync(path.dirname(other.file), { recursive: true });
-    fs.symlinkSync(w.clone, path.dirname(other.file));
-    fs.copyFileSync(mine, path.join(w.clone, 'gitconfig'));
-    refusedBy(w, gitWith(other.bin, namesIn(other.file)));
+    for (const to of [w.clone, path.join(w.dir, 'elsewhere')]) {
+      fs.mkdirSync(to, { recursive: true });
+      fs.copyFileSync(mine, path.join(to, 'gitconfig'));
+      fs.symlinkSync(to, path.dirname(other.file));
+      refusedBy(w, gitWith(other.bin, namesIn(other.file)));
+      fs.unlinkSync(path.dirname(other.file));
+    }
   });
 
   test('an installation in the repository, in its .git, or in the repository of a worktree, is the one of nobody', () => {
@@ -347,8 +351,9 @@ describe('the settings file that is built into git, which the git of Apple gives
 
   test('git does not say where it is installed: refused', () => {
     const w = world();
-    const { file } = installation(path.join(w.dir, 'Xcode'));
-    for (const bin of ['', '.', 'usr/libexec/git-core', path.join(w.dir, 'nowhere')]) refusedBy(w, gitWith(bin, namesIn(file)));
+    const { bin: real, file } = installation(path.join(w.dir, 'Xcode'));
+    const relative = path.relative(process.cwd(), real);
+    for (const bin of ['', '.', ...(path.isAbsolute(relative) ? [] : [relative]), path.join(w.dir, 'nowhere')]) refusedBy(w, gitWith(bin, namesIn(file)));
     const fails = (program, args, options) => (args.at(-1) === '--exec-path' ? { status: 1, stdout: Buffer.alloc(0) } : gitWith('', namesIn(file))(program, args, options));
     refusedBy(w, fails);
   });
