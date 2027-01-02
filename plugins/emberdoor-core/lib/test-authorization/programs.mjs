@@ -21,7 +21,13 @@ const COMMON = new Set(['sh', 'bash', 'zsh', 'cmd', 'node', 'python', 'python3',
 
 /** A word that is its own plain name, as nearly all are. */
 const IS_PLAIN = /^[a-z0-9_-]*$/;
-export const plainName = (word) => (IS_PLAIN.test(word) ? String(word) : String(word).replace(/^["']|["']$/g, '').replaceAll('\\', '/').split('/').at(-1).toLowerCase().replace(/\.(exe|cmd|bat|ps1)$/, ''));
+const nameOf = (word) => (IS_PLAIN.test(word) ? String(word) : String(word).replace(/^["']|["']$/g, '').replaceAll('\\', '/').split('/').at(-1).toLowerCase().replace(/\.(exe|cmd|bat|ps1)$/, ''));
+/** The word of a command is asked for twice in a row: as a listed program, and as one that starts another. */
+let last = { word: '', name: '' };
+export const plainName = (word) => {
+  if (word !== last.word) last = { word, name: nameOf(word) };
+  return last.name;
+};
 
 export function readFile(url = new URL('../../data/active-test-programs.json', import.meta.url)) {
   return JSON.parse(fs.readFileSync(url, 'utf8'));

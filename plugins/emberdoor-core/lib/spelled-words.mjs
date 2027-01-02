@@ -69,6 +69,10 @@ class Lines {
   }
 }
 
+/** What is no sign in a word, and none inside "…". */
+const IN_WORD = /[^\\'"$}#<>|&;()`\s]+/y;
+const IN_DOUBLE = /[^\\"$}`]+/y;
+
 class Speller {
   /**
    * `inside`: the one whose heredoc this body is. Both write into one text. `lines` and `base`: the text that the body is a part
@@ -78,6 +82,8 @@ class Speller {
 
   begin() { this.word ??= { from: this.i, value: [], live: false, quoted: false }; return this.word; }
   add(piece, next) { this.begin().value.push(piece); this.i = next; }
+  /** The character here, and those behind it that are no sign, in one piece. */
+  addRun(plain) { plain.lastIndex = this.i + 1; this.add(this.cmd.slice(this.i, plain.test(this.cmd) ? plain.lastIndex : this.i + 1), plain.lastIndex || this.i + 1); }
 
   endWord() {
     const { word } = this;
@@ -139,7 +145,7 @@ class Speller {
       else if (ch === '$' && cmd[this.i + 1] === '{') this.brace();
       else if (ch === '}' && this.braces.length > outer) this.closeBrace();
       else if (ch === '`' || (ch === '$' && cmd[this.i + 1] === '(')) { word.live = true; this.add('', this.endOfOutput()); }
-      else this.add(ch, this.i + 1);
+      else this.addRun(IN_DOUBLE);
     }
     return false;
   }
@@ -233,7 +239,7 @@ class Speller {
       else if (ch === ';') { this.copy(1); this.endPipeline(); }
       else if (ch === '>') { this.keeps ||= !at(NOT_KEPT, cmd, this.i); this.copy(1); }
       else if (/[\s|&()<`]/.test(ch)) this.copy(1);
-      else this.add(ch, this.i + 1);
+      else this.addRun(IN_WORD);
     }
     if (this.i < cmd.length || this.open) { // a quote that is never closed: from this word on the text stays as typed
       if (this.word) { this.out.push(cmd.slice(this.word.from)); this.word = null; }

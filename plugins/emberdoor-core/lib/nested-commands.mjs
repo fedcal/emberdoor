@@ -37,6 +37,10 @@ const IN_BACKTICKS = /\\([\\`$])/g;
 const IN_BACKTICKS_QUOTED = /\\([\\`$"])/g;
 /** The `quote` of a body: no sign closes it. */
 const BODY = '<<';
+/** What no sign stands in is taken in one piece: a piece for each character is memory to collect, and more so in a long text. */
+const PLAIN = /[^\\`$"'()]+/y;
+const QUOTED = /[^\\']+/y;
+const runOf = (signs, cmd, from) => { signs.lastIndex = from; return signs.test(cmd) ? signs.lastIndex : from; };
 /** One reading. `takes`: a backslash in `$'…'` takes the next character. */
 function read(cmd, takes, body, tell = () => {}) {
   step(cmd.length);
@@ -57,6 +61,8 @@ function read(cmd, takes, body, tell = () => {}) {
   for (let i = 0; i < cmd.length; i += 1) {
     const ch = cmd[i];
     const top = stack[stack.length - 1];
+    const plain = runOf(top.quote === "'" || top.quote === "$'" ? QUOTED : PLAIN, cmd, i);
+    if (plain > i) { top.text.push(cmd.slice(i, plain)); i = plain - 1; continue; }
     if (top.quote === "$'" && ch === '\\') {
       top.text.push(cmd.slice(i, i + 2));
       i += 1;

@@ -1,12 +1,13 @@
 /**
  * How the work of the readers grows with the text, counted and not timed: V8 counts how often each part of a function runs, which
- * is the same on a busy machine. What a pattern does inside is not counted there: the last test takes the time of those, with a
- * bound that only a square can miss. The same shapes by time alone: authorization-long.test.mjs.
+ * is the same on a busy machine. What a pattern or a search reads is not in that count, and has one of its own, in characters. What a
+ * pattern reads twice by going back is in neither: the last test takes the time of those, with a bound that only a square can miss. The same shapes by time alone: authorization-long.test.mjs.
  */
 import assert from 'node:assert/strict';
 import { Session } from 'node:inspector/promises';
 import { after, before, test } from 'node:test';
 
+import { countCharacters } from './helpers/read-characters.mjs';
 import { HEREDOC_SHAPES, ONE_LINE, SHAPES } from './long-shapes.mjs';
 
 const session = new Session();
@@ -48,6 +49,26 @@ test('four times the text is not much more than four times the work: the gate of
 
 test('the same for the words as a program receives them, and for the commands with their folders', async () => {
   for (const read of [readers.spelled, readers.placed]) assert.deepEqual(await growing(read, HEREDOC_SHAPES), []);
+});
+
+/** One `pattern.test(command)` for each text inside the command gave 14.9 here, and 6 to 7 in the time of a busy machine. */
+const MOST_CHARACTERS = 4.6;
+test('the characters that patterns and searches read grow as the text does, with both line endings', () => {
+  const found = [];
+  const shapes = Object.entries({ ...SHAPES, ...HEREDOC_SHAPES }).filter(([name]) => !name.endsWith(', CRLF')); // each is read with both endings
+  for (const [name, of] of shapes) for (const ending of ['\n', '\r\n']) for (const reader of Object.hasOwn(HEREDOC_SHAPES, name) ? ['runs', 'spelled'] : ['runs']) {
+    const [small, large] = [16_000, 64_000].map((n) => { const text = of(n).replace(/\r?\n/g, ending); return countCharacters(() => readers[reader](text)) / text.length; });
+    if (4 * large > MOST_CHARACTERS * small) found.push(`${reader}, ${name}, ${JSON.stringify(ending)}: ${(4 * large / small).toFixed(1)} (${small.toFixed(0)}, then ${large.toFixed(0)} for each character)`);
+  }
+  assert.deepEqual(found, []);
+});
+
+test('the count sees a whole text that is searched for each of its lines, and puts the functions back', () => {
+  const [exec, slice] = [RegExp.prototype.exec, String.prototype.slice];
+  const square = (n) => { const text = 'a\n'.repeat(n); return countCharacters(() => text.split('\n').forEach(() => /b/.test(text))); };
+  assert.ok(square(400) > 15 * square(100));
+  assert.throws(() => countCharacters(() => { throw new Error('a'); }), /a/);
+  assert.deepEqual([RegExp.prototype.exec, String.prototype.slice], [exec, slice]);
 });
 
 test('a heredoc may open in every line: no reader comes to the end of the stack', () => {
