@@ -15,7 +15,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CORE, fence, run, SESSION_AI_AGENT } from './lib/b3.mjs';
+import { CORE, fence, forwardSlashes, run, SESSION_AI_AGENT } from './lib/b3.mjs';
 
 const CLI = path.join(CORE, 'bin', 'emberdoor.mjs');
 const base = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-cli-')));
@@ -27,9 +27,9 @@ fs.mkdirSync(home);
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR_)/.test(k)));
 Object.assign(env, { HOME: home, USERPROFILE: home, EMBERDOOR_PROJECT_DIR: proj, NO_COLOR: '1', AI_AGENT: SESSION_AI_AGENT });
 
-const norm = (s) => s
+const norm = (s) => forwardSlashes(s
   .split(proj).join('/home/me/project')
-  .split(base).join('/tmp/emberdoor-docs')
+  .split(base).join('/tmp/emberdoor-docs'))
   .replace(/node runtime v\d+\.\d+\.\d+ on PATH/, 'node runtime vXX.Y.Z on PATH')
   .replace(/^( {9})\S*node(\.exe)? — the gate hooks/m, '$1<path to node> — the gate hooks');
 

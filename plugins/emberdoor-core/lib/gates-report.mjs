@@ -59,9 +59,10 @@ const SHELL_GATES = ['chmod-777', 'command-too-long', 'curl-pipe-shell', 'db-dro
 // The questions of lib/shell-questions.mjs, which hooks/guard-bash.mjs asks.
 const SHELL_QUESTIONS = ['git-commit-default-branch', 'git-discard-work', 'project-folder-removal'];
 // guard-write, connector-gate, stop-verify, the fail-closed path, emberdoor-growth's guard-claims,
+// the question about production of guard-test-authorization (lib/change-question.mjs),
 // and the M95 preflight block shared by the three PreToolUse gates (lib/preflight.mjs).
 const FIXED_GATES = ['connector', 'connector-approver', 'second-state-folder', 'emberdoor-config', 'hooks-off', 'growth-claim-substantiation',
-  'person-decision', 'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
+  'person-decision', 'production-change', 'protected-path', 'read-before-write', 'runtime-unsupported', 'unreadable-input', 'verify-before-claiming'];
 
 /**
  * The built-in gate registry: every id a shipped hook can record as `gate`. A hook script runs on

@@ -1,0 +1,63 @@
+{
+  "_comment": "What each provider writes about security tests on its machines, in our own words. The brief docs/research/security/2026-12-31-cloud-testing-policies.md holds the detail. Pages change: open them again before a test. A provider that is not here was not read.",
+  "providers": [
+    {
+      "id": "aws",
+      "names": [
+        "aws",
+        "amazon web services",
+        "amazon"
+      ],
+      "readOn": "2026-12-31",
+      "pages": [
+        "https://aws.amazon.com/security/penetration-testing/"
+      ],
+      "rules": [
+        "No approval for your own resources in the services on the page's list; for the others, ask AWS first.",
+        "No denial of service, real or simulated, and no flooding.",
+        "No Route 53 zone walking, hijacking or pharming, no takeover of a bucket or a subdomain.",
+        "A form, at least two weeks before, for covert exercises, command and control, simulated phishing and malware tests.",
+        "Report a defect of AWS itself within 24 hours of the end of the test."
+      ]
+    },
+    {
+      "id": "azure",
+      "names": [
+        "azure",
+        "microsoft azure",
+        "microsoft"
+      ],
+      "readOn": "2026-12-31",
+      "pages": [
+        "https://www.microsoft.com/en-us/msrc/pentest-rules-of-engagement",
+        "https://learn.microsoft.com/en-us/azure/security/fundamentals/pen-testing"
+      ],
+      "rules": [
+        "No approval for Azure resources you own; a third party needs the owner's written authorisation.",
+        "No denial of service and no automated test with excessive traffic.",
+        "No credentials that are not yours, also leaked ones, and no tenant or storage account you do not own.",
+        "After a defect in Microsoft's own services is found, stop and report it: nothing further is allowed.",
+        "No phishing of Microsoft's employees, or of anybody through its services."
+      ]
+    },
+    {
+      "id": "google-cloud",
+      "names": [
+        "google cloud",
+        "google cloud platform",
+        "gcp",
+        "google"
+      ],
+      "readOn": "2026-12-31",
+      "pages": [
+        "https://support.google.com/cloud/answer/6262505",
+        "https://cloud.google.com/terms/aup"
+      ],
+      "rules": [
+        "No notice for your own projects, and nothing outside them.",
+        "The Acceptable Use Policy holds: no disruption for others, and no test of the services themselves unless your agreement allows it.",
+        "Report a defect to the Vulnerability Reward Program."
+      ]
+    }
+  ]
+}

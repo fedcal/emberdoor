@@ -302,6 +302,11 @@ export function parseRoadmap(text) {
     const g = phaseOrTrack(h);
     if (g) groups.set(g.key, g.name);
   });
+  // A revision may have several sections, each with a title of its own: the §5.12 table names the whole of it.
+  table.forEach((row) => {
+    const key = `rev:${/^Revision (\w+)\b/.exec(row.title)?.[1].toLowerCase()}`;
+    if (groups.has(key)) groups.set(key, row.title.slice(0, 100));
+  });
   const recognised = new Set(milestones.map((m) => m.line));
   const unmappedHeadings = headings
     .filter((h) => h.level === 4 && !recognised.has(h.line + 1) && !/^\d+\.\d+\.\d+/.test(plainHeading(h.text)))

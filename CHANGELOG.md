@@ -55,6 +55,15 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - `develop-task` leaves `docs/tasks/<key>/proofs.json` with the work: for each condition of the analysis its tests, what a person tries by hand,
   or why there is no proof. The contract is `task-proofs.v1`, incubating, and has no field for a result. `scripts/proofs.mjs` of the skill
   compares the file with the analysis and the files of a commit; it finds the name of a test and never runs it.
+- **Permission before an active security test (M34).** A command that starts a known security testing program is refused unless a planned test, covered by a written permission you recorded, is open now and names every target; each covered run is written down with the id of the permission. It is part of `emberdoor-core` and on by default; for an exercise lab, `testAuthorizationGate` in `.emberdoor/config.json` turns it off with a reason and a day.
+- **A question before a change in production (M117).** List your own commands under `service.changeGate`: when one runs without an agreed change in the register `production-changes`, Claude Code asks you first, and where nobody can answer the command is refused. It is off until you switch it on.
+- **Rules and report of a security test (M35, M36)** in `emberdoor-security`: `write-test-rules` drafts the document two sides sign and later the report, and `run-test-phase` guides one of five phases, only while a permission covers the test. Neither holds commands or attack material.
+- **Work of a security department (M38, M116)** in `emberdoor-security`: `plan-security-programme` puts open risks and serious findings in one order, `check-cloud-and-cryptography` reads a saved plan or export and lists the algorithms your source names, `check-detection-rules` reads Sigma rules, and `rehearse-an-attack` keeps hunts, tabletop exercises and what detection saw. They read saved files and contact nothing.
+- **Deadlines of DORA and of the Cyber Resilience Act (M39)** in the incident record of `emberdoor-security`, each with its article and the day it was read. Noon of the next working day, which some financial entities may use, is not computed.
+- **First boot of a server (M42).** `prepare-first-boot` in `emberdoor-infra` starts from a cloud-init file for Ubuntu or Debian and checks the order of its steps. No server was started with it yet.
+- **Windows policy (M41).** `audit-windows-policy` in `emberdoor-infra` compares four files saved on a Windows server with your own policy and finds the old LAPS. No real export was read yet.
+- **Review of a running service (M117).** `review-service` in `emberdoor-service` reports incidents, times to answer and to restore from a saved tracker export, looks at your own pages after a change when you turned it on, and ties repeated incidents to one permanent fix.
+- The contract `test-authorization.v1`, a written permission for an active security test. There are now 36 contract schemas.
 
 ### Changed
 
@@ -62,6 +71,9 @@ lockstep: one release number, one tag `vX.Y.Z`.
   failures and exited `1`. It now prints one line, `this project is not set up for Emberdoor yet`, as could-not-measure,
   and exits `2`. **A script that tests for exit `1` to find a project without Emberdoor has to test for `2`**; one that
   tests for "not `0`" needs no change. A project that was set up and lost its `config.json` still exits `1`.
+- Every session says which permission for active tests is open and until when, or that this gate is off, since when and why. With neither it says nothing.
+- `emberdoor gates corpus` also measures how often the question before a change in production is asked for nothing, with an example list of commands.
+- `emberdoor register check` answers 1 when it has findings, also when the names of some agents could not be read. It still names what it did not read.
 
 ### Fixed
 
@@ -69,6 +81,21 @@ lockstep: one release number, one tag `vX.Y.Z`.
   `/emberdoor-core:emberdoor-init` for Claude Code, and the full `node … init` command for a terminal.
 - A missing project folder is no longer reported as `FAIL project state directory exists`, and the passed `node` check
   no longer ends with how to recover from a failure.
+- The facts added to a prompt take less room. The same facts are added as before; one whose match may well be chance is now given by its title alone, and an identifier found only in the text of a fact now counts. A prompt unrelated to any recorded fact added about 158 tokens in this repository on 2027-01-01 and now adds about 107: about 30 less from the shorter form, the rest from two facts given clearer titles.
+- A check of a department plugin that was given a file it may not read ended with exit code 1, which means findings.
+  It now answers 2 and names the file.
+- With `CLAUDE_CONFIG_DIR` set, `doctor`, `profile`, the token report, the packs and the status line read your settings
+  from the folder it names, not from `~/.claude`.
+- `release-engineer` and `release-communicator` listed a skill that only a person can start and that Claude Code did
+  not load for them. They now prepare the work and hand back the line to type.
+- A usage log between 5,000,000 bytes and 5 MiB was still read as empty when a file was taken in a second time, and
+  when the usage was rebuilt, which then moved the other events out of the log.
+- When the description of a register could not be read, the accounting checks also said that the register's file had a
+  wrong name. They now give only the real reason.
+- The blur measurement of a page that never finishes loading now ends soon after its time limit.
+- `inventory status` and `inventory build` took a git that failed or ran out of time, when asked for the last commit,
+  for a repository with no commit, and `status` then named every committed file as changed. They now answer 2, could not
+  measure.
 
 ## [0.4.1] — 2027-01-02
 

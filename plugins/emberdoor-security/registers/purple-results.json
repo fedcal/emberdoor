@@ -1,0 +1,93 @@
+{
+  "format": "register.1",
+  "id": "purple-results",
+  "title": "What detection saw of a security test",
+  "purpose": "Was each finding of an authorised test seen by a rule, only written in a log, or not even that?",
+  "boundary": "It compares two records of the past. It starts nothing, and a finding that was detected once may be missed the next time.",
+  "requirements": [
+    "REQ-CONS-TECH-056"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "finding": {
+      "type": "ref",
+      "about": "The finding of the test.",
+      "required": true,
+      "to": "test-findings"
+    },
+    "result": {
+      "type": "choice",
+      "about": "detected: a rule raised an alert. logged-not-detected: a line exists and no rule saw it. not-logged: no line exists.",
+      "required": true,
+      "values": [
+        "detected",
+        "logged-not-detected",
+        "not-logged"
+      ]
+    },
+    "rule": {
+      "type": "text",
+      "about": "For detected: the rule that raised it."
+    },
+    "alert": {
+      "type": "ref",
+      "about": "For detected: the alert.",
+      "to": "alert-queue"
+    },
+    "logLine": {
+      "type": "text",
+      "about": "For logged-not-detected: the line, or where it stands."
+    },
+    "task": {
+      "type": "text",
+      "about": "When it was not detected: the task to detect it."
+    },
+    "acceptedRisk": {
+      "type": "ref",
+      "about": "Or the accepted item of the security programme.",
+      "to": "security-programme"
+    }
+  },
+  "rules": [
+    {
+      "id": "judged-twice",
+      "kind": "unique",
+      "fields": [
+        "finding"
+      ],
+      "why": "One finding has one result."
+    },
+    {
+      "id": "detected-by-nothing",
+      "kind": "need",
+      "when": {
+        "result": "detected"
+      },
+      "fields": [
+        "rule",
+        "alert"
+      ],
+      "why": "Without the rule and the alert it is a belief."
+    },
+    {
+      "id": "logged-nowhere",
+      "kind": "need",
+      "when": {
+        "result": "logged-not-detected"
+      },
+      "fields": [
+        "logLine"
+      ],
+      "why": "Show the line."
+    }
+  ],
+  "example": [
+    {
+      "id": "pr-1",
+      "finding": "find-1",
+      "result": "logged-not-detected",
+      "logLine": "access.log, 12 January 09:14:03, 200 on the order of another customer",
+      "task": "A rule for one session that reads the orders of many customers."
+    }
+  ]
+}

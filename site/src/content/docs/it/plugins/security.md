@@ -6,9 +6,9 @@ sidebar:
 last_reviewed: "2026-12-24"
 ---
 
-`emberdoor-security` è `incubating` e spento di default. Contiene quattro cose: la coda degli allarmi, il triage delle
-vulnerabilità segnalate, il registro di un incidente e il controllo del permesso scritto per un test attivo.
-Non contiene strumenti né skill offensive.
+`emberdoor-security` è `incubating` e spento di default. Contiene la coda degli allarmi, il triage delle
+vulnerabilità segnalate, il registro di un incidente, il permesso per un test attivo con un gate che lo legge, e i registri di un
+reparto di sicurezza. Non contiene strumenti offensivi né exploit.
 
 ## Abilitarlo
 
@@ -211,12 +211,78 @@ rifiutare un bersaglio e non ne approvano mai uno:
 
 L'ora è quella del tuo computer e non c'è un'opzione per giudicare in un altro momento.
 
-Il controllo parte quando lo chiami tu o la skill. Non ferma un comando che qualcuno scrive senza passare di qui. Non dice
+Il controllo parte quando lo chiami tu o la skill. Non dice
 che la firma è autentica, che chi ha firmato ne aveva il diritto o che un test è lecito: il documento lo legge una
 persona, e un avvocato quando serve.
 
 Questi registri nominano persone e dicono dove i sistemi sono deboli: tieni `.emberdoor/registers/` fuori da git, come
 spiega [Registri](/it/reference/registers/).
+
+## Il gate sui test attivi
+
+Il gate fa parte del kernel, `emberdoor-core`: funziona anche con questo plugin spento. Il suo hook legge ogni comando di shell della sessione. Un comando che avvia un programma di test conosciuto è rifiutato, a
+meno che un test pianificato, coperto dal suo permesso, sia iniziato, non sia finito e contenga ogni bersaglio del comando. Ogni esecuzione
+coperta è scritta in `.emberdoor/audit/actions.jsonl` con l'id del permesso. La riga contiene solo le parole del programma di test, con `***` al
+posto di una password, di un cookie, di un'intestazione o di un valore in un indirizzo web.
+
+Giudica ciò che un comando esegue, non ciò che nomina:
+
+1. Trova il programma avviato davvero, dietro gli intermediari che conosce, come `sudo`, `timeout`, `docker run` o `npx`.
+2. Un testo passato a qualcosa che lo esegue, come `sh -c`, `ssh host "…"` o una pipe verso una shell, è letto allo stesso modo. Lo è
+   anche l'input di una shell o di un interprete aperti senza un comando, pure da `sudo -s`, `su`, `wsl`, `docker run -i` o `ssh host`. Una variabile è
+   letta quando lo stesso comando le dà il valore una volta sola. Un testo che non si può leggere è rifiutato se il comando nomina un programma
+   di test.
+3. Un nome che è solo un file, un argomento o un testo non è un motivo per rifiutare: `pytest -k nmap -x` e `npx eslint src/nmap --fix` passano.
+
+Per un programma di test, ciò che il gate non riesce a leggere è rifiutato: un'opzione che non conosce, una variabile, bersagli presi da un file,
+uno script di `nmap` fuori dal suo breve elenco, e un'esecuzione dopo `sleep`, `at` o `watch`. Ogni
+esecuzione di `nuclei` chiede un permesso per `exploitation`, qualunque cosa selezioni, a meno che non aggiorni solo se stesso (`nuclei -update-templates`): la sua documentazione, letta il 31 dicembre 2026
+([esecuzione](https://docs.projectdiscovery.io/opensource/nuclei/running), [FAQ](https://docs.projectdiscovery.io/opensource/nuclei/faq)), non definisce innocuo
+nessun tag, livello di gravità o cartella di modelli. Quindi un cliente che permette solo di guardare non può essere servito con `nuclei`: il
+documento firmato deve permettere `exploitation`, oppure guarda un altro programma.
+
+Un comando che nomina un programma di test è rifiutato anche quando supera i 64.000 caratteri, avvia più di 50 esecuzioni diverse o chiede troppo lavoro
+per essere letto. Il messaggio dice quale dei tre è il motivo. Vale anche quando il permesso c'è: dividi il comando, e scrivi
+un testo lungo in un file con lo strumento Write.
+
+Uno script che ha il nome di un programma di test riceve la stessa risposta sia se è dato al suo interprete sia se è avviato dal suo percorso:
+`python3 sqlmap.py` e `./sqlmap.py`. Quindi anche un tuo script chiamato `tools/hydra.py` è rifiutato, con il motivo: se non è il programma di test, dagli un nome suo; se lo è, scrivi il permesso.
+
+Non ha eccezioni, e `enforcement` non lo cambia. Per un laboratorio di esercizio su una rete isolata, scrivi
+`"testAuthorizationGate": {"disabled": true, "reason": "…", "since": "AAAA-MM-GG"}` in `.emberdoor/config.json`: ogni esecuzione è allora registrata
+con quel motivo, un comando troppo lungo o troppo pesante da leggere riceve una riga che lo dice, nulla è rifiutato finché la riga si può scrivere, e ogni sessione e `emberdoor doctor` dicono che il gate è spento, da quando, e quante esecuzioni sono state registrate.
+
+È una cintura di sicurezza. Non vede:
+
+- un programma rinominato, un file di script o un target di make che ne avvia uno, un nome composto a pezzi, un'immagine o un servizio con
+  un altro nome;
+- un intermediario che non è nel suo elenco, e le parole che un progetto passa a un proprio programma, come `cargo run -- nmap …`;
+- un programma avviato da codice in un linguaggio che non legge, o attraverso una libreria di uno che legge;
+- un programma avviato dall'interno di un altro che ha una propria shell, come `psql` o `less`, o in una nuova finestra di terminale;
+- una differenza fra shell: un testo per un altro sistema, come in `ssh host "…"`, è letto come lo legge `sh`, anche quando là rispondono
+  Windows o `fish`;
+- un programma generico come `curl`, e quello che scrivi fuori da Claude Code;
+- la fine di un'esecuzione: le ore sono giudicate quando il comando parte, e un'esecuzione lunga, o che aspetta in un modo che il gate non
+  conosce, può proseguire oltre;
+- un reindirizzamento che porta un programma coperto su un altro sistema. Le opzioni che lo accendono sono rifiutate, i valori predefiniti non
+  sono noti;
+- un permesso scritto a mano da qualcuno: chi può scrivere nel progetto può scrivere il registro.
+
+## Accordarsi su un test, e farne il rapporto
+
+- `/emberdoor-security:write-test-rules` prepara il documento che le due parti firmano, con ogni sezione dell'Appendice B di NIST
+  SP 800-115. Una bozza non permette nulla. Dopo il test scrive il rapporto, con il comando, l'ora e il sistema di ogni rilievo.
+- `/emberdoor-security:run-test-phase` guida una di cinque fasi: che cosa chiarire, coprire, registrare e quando fermarsi. Non dice nulla finché
+  nessun permesso copre il test. Non contiene comandi né payload.
+
+## Il lavoro del reparto
+
+| Skill | Che cosa fa |
+|---|---|
+| `plan-security-programme` | mette in un solo ordine i rischi di sicurezza aperti e i rilievi gravi di ogni reparto, con una decisione e una persona |
+| `check-cloud-and-cryptography` | confronta un piano o un export salvato con ciò che vieti, ed elenca ogni algoritmo nominato nel codice |
+| `check-detection-rules` | controlla le regole Sigma e le loro etichette ATT&CK con una copia che hai salvato |
+| `rehearse-an-attack` | registra una caccia nei log salvati, un'esercitazione a tavolino (anche come `review.v1`, con un `plan.v1` per i passi mancanti) e che cosa la rilevazione ha visto di un test autorizzato |
 
 ## Agenti
 
@@ -236,23 +302,41 @@ spiega [Registri](/it/reference/registers/).
 | Skill | Invocazione | Esempio |
 |---|---|---|
 | `authorise-security-test` | `/emberdoor-security:authorise-security-test` (nessun argomento) | `/emberdoor-security:authorise-security-test` |
+| `check-cloud-and-cryptography` | `/emberdoor-security:check-cloud-and-cryptography` (nessun argomento) | `/emberdoor-security:check-cloud-and-cryptography` |
+| `check-detection-rules` | `/emberdoor-security:check-detection-rules` (nessun argomento) | `/emberdoor-security:check-detection-rules` |
+| `plan-security-programme` | `/emberdoor-security:plan-security-programme` (nessun argomento) | `/emberdoor-security:plan-security-programme` |
 | `record-incident` | `/emberdoor-security:record-incident [incident-id]` | `/emberdoor-security:record-incident inc-1` |
+| `rehearse-an-attack` | `/emberdoor-security:rehearse-an-attack` (nessun argomento) | `/emberdoor-security:rehearse-an-attack` |
+| `run-test-phase` | `/emberdoor-security:run-test-phase` (nessun argomento) | `/emberdoor-security:run-test-phase` |
 | `triage-alerts` | `/emberdoor-security:triage-alerts` (nessun argomento) | `/emberdoor-security:triage-alerts` |
 | `triage-vulnerabilities` | `/emberdoor-security:triage-vulnerabilities` (nessun argomento) | `/emberdoor-security:triage-vulnerabilities` |
+| `write-test-rules` | `/emberdoor-security:write-test-rules` (nessun argomento) | `/emberdoor-security:write-test-rules` |
 
 | Skill | Quando usarlo | Input → output |
 |---|---|---|
 | `authorise-security-test` | Use before anybody prepares a scan, a penetration test or any test that touches a running system, and when someone asks "may we test this". Without a covered test it stops. It prepares no test, runs none and contacts nothing. Not for reviewing source code or saved files, which need no permission. | signed document, planned test -> test-authorisations and security-tests registers, covered or not with reasons |
+| `check-cloud-and-cryptography` | Use for a cloud posture review, before applying a plan, or when somebody asks which cryptography a project uses. It reads files only, never an account. | saved plan or export, source tree -> forbidden settings, inventory of cryptography, exit codes |
+| `check-detection-rules` | Use when detection rules are written, imported or changed, or when a new ATT&CK release comes out. It reads files only, downloads nothing and runs no rule. Not for judging whether a rule catches what it promises, and not for triaging the alerts it fires. | Sigma rules, saved ATT&CK release -> findings per rule file |
+| `plan-security-programme` | Use when security work is spread over several reviews, when somebody asks what to fix first or which risks we accept, and before a planning meeting. It decides nothing for the user and does not look for new problems. | risk.v1, finding.v1, review.v1 on the blackboard -> register security-programme, ordered list with exit code, plan.v1 |
 | `record-incident` | Use when an account, a machine or data may be in the wrong hands, when somebody asks "do we have to report this", or to put a finished incident in order. It changes no system, sends nothing and never decides whether a notification is due. Not for an outage with no sign of an intruder, and not for the review afterwards, which emberdoor-quality's postmortem does. | what people saw, decided and collected -> incidents, incident-timeline, incident-evidence, evidence-handling and incident-notices registers, gaps and deadlines |
+| `rehearse-an-attack` | Use for threat hunting, incident exercises and purple teaming. It attacks nothing and replays nothing on a system. | saved logs, incident runbook, findings and alerts -> hunt, exercise and detection records with exit codes, review.v1 and plan.v1 of an exercise |
+| `run-test-phase` | Use only when a written permission is recorded and a test is planned under it. A program refuses, and this skill with it, when no permission covers the test now. It gives no commands, payloads or ways to avoid detection. | planned test, phase -> checklist of the phase or a refusal, rows of test-findings |
 | `triage-alerts` | Use when alerts arrive and nobody can tell the ignored ones from the judged ones. Defensive only, it reads saved alerts and logs, changes nothing and probes nothing. Not for writing detection rules or running an incident. | saved alerts -> alert-queue register, escalations as handoffs |
 | `triage-vulnerabilities` | Use when a scanner report, a provider notice or an advisory arrives and nobody can tell which entries matter. It scans nothing, downloads nothing and changes no machine. Not for dependencies of your own code, which emberdoor-dev's supply-chain-guardian triages. | saved vulnerability report, saved KEV and EPSS lists -> vulnerabilities register, three groups, finding.v1 for what can be reached |
+| `write-test-rules` | Use before a penetration test or a red-team exercise is agreed, when somebody asks for rules of engagement, and when a test ends. It signs nothing, permits nothing and runs no test. | answers of the two sides, record of the runs -> test-rules and test-findings registers, document to sign, report |
 
 | Skill | Modello | Effort | Invocata da | Strumenti | Agente dichiarato | Fork |
 |---|---|---|---|---|---|---|
 | `authorise-security-test` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `check-cloud-and-cryptography` | `sonnet` | `low` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `check-detection-rules` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `plan-security-programme` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `mcp:blackboard_write` |  | no |
 | `record-incident` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `rehearse-an-attack` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`, `mcp:blackboard_write` |  | no |
+| `run-test-phase` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)` |  | no |
 | `triage-alerts` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `mcp:blackboard_write`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 | `triage-vulnerabilities` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
+| `write-test-rules` | `sonnet` | `medium` | tu o Claude | Strumenti consentiti: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)` |  | no |
 
 Claude Code legge `agent` insieme a `context: fork`. Dove la colonna Fork dice no, la skill nomina l'agente soltanto nel proprio testo.
 <!-- gen:skills:end -->
@@ -269,6 +353,4 @@ Non afferma mai che un sistema è sicuro, sorvegliato o non compromesso. Un cont
 corretto né che ogni allarme è arrivato in coda. Non scansiona, non prova e non contatta nessuna macchina, e non scrive
 né firma mai un permesso.
 
-Non ci sono ancora: un blocco che ferma un comando offensivo fuori da un permesso scritto, un controllo che la procedura
-di un incidente salvi le prove prima di cancellare, la prova del giorno in cui una copia KEV o EPSS è stata scaricata, le regole di rilevamento, il piano del programma di sicurezza, il controllo della postura cloud, le schede di caccia e
-delle esercitazioni, il ciclo purple e l'inventario crittografico.
+Non ci sono ancora la prova del giorno in cui una copia KEV o EPSS è stata scaricata e regole di rilevamento proprie.

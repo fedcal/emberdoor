@@ -257,7 +257,7 @@ $ emberdoor doctor
   ok   no expired gate overrides still in the file
   ok   no blackboard artifacts to validate (0 checked — nothing was measured)
   ok   no signals on the blackboard (0 read)
-  ok   hook integrity: match (emberdoor-core: 129 files, 22 entries)
+  ok   hook integrity: match (emberdoor-core: 176 files, 27 entries)
   ok   MCP server "emberdoor" answers: 9 tools
          memory_search, memory_write, memory_index, runbook_list, runbook_get, contract_validate, blackboard_write, blackboard_read, token_report
   ok   connector tiers: Tier 1 available through 1 healthy server(s); 0 Tier 2 tool(s), each gated with ask
@@ -1054,7 +1054,7 @@ INVALID against strike.v1: tmp/broken.json is not valid JSON
 [exit 1]
 
 $ emberdoor validate nope.v9 tmp/good.json
-Unknown contract "nope.v9". Available: adr.v1, approval.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, delivery-step.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, handoff.v3, pack.v2, pack.v3, pack.v4, pack.v6, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, task-proofs.v1, task-rules.v1, task-team.v1, tenant.v1, tenant.v2, tracker-item.v1
+Unknown contract "nope.v9". Available: adr.v1, approval.v1, change-impact.v1, check-result.v1, compliance-check.v1, debug.v1, delivery-step.v1, design.v1, environment.v1, estimate.v1, fact.v1, finding.v1, graph.v1, handoff.v1, handoff.v2, handoff.v3, pack.v2, pack.v3, pack.v4, pack.v6, plan.v1, plan.v2, receipt.v1, requirement.v1, review.v1, review.v2, risk.v1, signal.v1, strike.v1, task-proofs.v1, task-rules.v1, task-team.v1, tenant.v1, tenant.v2, test-authorization.v1, tracker-item.v1
 [exit 2]
 
 $ emberdoor validate strike.v1

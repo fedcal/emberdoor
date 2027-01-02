@@ -9,6 +9,7 @@
  * Node standard library only.
  */
 import { step } from './judge-budget.mjs';
+import { longOptions } from './shell-options.mjs';
 
 const PROGRAM = String.raw`(?:\S*\/)?(?:python[\d.]*|node|nodejs|deno|bun|ruby|perl|php)`;
 const IS_PROGRAM = new RegExp(`^${PROGRAM}$`);
@@ -127,8 +128,9 @@ export function startedBy(code) {
 /** The text that a shell in the words of one command is given, when it may start such a program: `sh -c 'python3 -c …'`. */
 export function shellTextIn(words) {
   const at = words.findIndex((w) => SHELL.test(w));
-  const option = at === -1 ? -1 : words.findIndex((w, i) => i > at && /^-[A-Za-z]*c$/.test(w));
-  const text = option === -1 ? '' : words[option + 1] ?? '';
+  const args = at === -1 ? [] : longOptions(words[at].split('/').at(-1), words.slice(at + 1));
+  const option = args.findIndex((w) => /^-[A-Za-z]*c$/.test(w));
+  const text = option === -1 ? '' : args[option + 1] ?? '';
   return /\s/.test(text) && HOLDS_PROGRAM.test(text) ? [text] : [];
 }
 

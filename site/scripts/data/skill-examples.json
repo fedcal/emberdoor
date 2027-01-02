@@ -163,5 +163,14 @@
   "emberdoor-workflow:test-first": "\"quote a field that holds a comma\"",
   "emberdoor-workflow:write-plan": ".emberdoor/blackboard/feat-csv/shape-change.json",
   "emberdoor-delivery:check-delivery": "--online",
+  "emberdoor-infra:prepare-first-boot": "",
+  "emberdoor-security:check-cloud-and-cryptography": "",
+  "emberdoor-security:check-detection-rules": "",
+  "emberdoor-security:plan-security-programme": "",
+  "emberdoor-security:rehearse-an-attack": "",
+  "emberdoor-security:run-test-phase": "",
+  "emberdoor-security:write-test-rules": "",
+  "emberdoor-service:review-service": "",
+  "emberdoor-infra:audit-windows-policy": "exports/srv-files-01",
   "emberdoor-graph:query-project-graph": "impact src/orders.ts"
 }

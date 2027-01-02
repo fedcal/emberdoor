@@ -41,6 +41,28 @@
         "url": "https://www.sec.gov/files/form8-k.pdf",
         "checkedOn": "2026-12-24"
       }
+    },
+    {
+      "id": "dora",
+      "name": "DORA, Regulation (EU) 2022/2554, with the time limits of Delegated Regulation (EU) 2025/301",
+      "about": "financial entities, a major ICT-related incident",
+      "note": "When a limit falls on a weekend day or a bank holiday in the entity's Member State, some entities may submit by noon of the next working day (Article 5(4) to (6)): not computed, so the moment shown can be earlier than the one that binds. An updated intermediate report has no number of its own; the final report counts from the latest one. When the incident is classified as major later than 24 hours after awareness, only the four hours count (Article 5(2)): a person records dora-initial-latest as not applying, with that reason.",
+      "source": {
+        "title": "Commission Delegated Regulation (EU) 2025/301, Article 5, Publications Office of the European Union",
+        "url": "http://publications.europa.eu/resource/celex/32025R0301",
+        "checkedOn": "2026-12-31"
+      }
+    },
+    {
+      "id": "cra",
+      "name": "Cyber Resilience Act, Regulation (EU) 2024/2847",
+      "about": "manufacturers of products with digital elements, an actively exploited vulnerability or a severe incident",
+      "note": "Article 14 applies from 11 September 2026 (Article 71(2)). Notifications go through the single reporting platform of Article 16.",
+      "source": {
+        "title": "Regulation (EU) 2024/2847, Articles 14 and 71, Publications Office of the European Union",
+        "url": "http://publications.europa.eu/resource/celex/32024R2847",
+        "checkedOn": "2026-12-31"
+      }
     }
   ],
   "steps": [
@@ -150,6 +172,136 @@
       },
       "quoted": "within four business days after the registrant determines that it has experienced a material cybersecurity incident",
       "clause": "General Instruction B.1"
+    },
+    {
+      "id": "dora-initial",
+      "regime": "dora",
+      "what": "initial notification, counted from the moment the incident was classified as major",
+      "to": "the competent authority",
+      "clock": "determined",
+      "period": {
+        "amount": 4,
+        "unit": "hours"
+      },
+      "quoted": "within four hours from the classification of the ICT-related incident as a major ICT-related incident",
+      "clause": "Article 5(1)(a)"
+    },
+    {
+      "id": "dora-initial-latest",
+      "regime": "dora",
+      "what": "the same initial notification, counted from awareness",
+      "to": "the competent authority",
+      "clock": "aware",
+      "period": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "quoted": "no later than 24 hours from the moment the financial entity has become aware of the ICT-related incident",
+      "clause": "Article 5(1)(a)"
+    },
+    {
+      "id": "dora-intermediate",
+      "regime": "dora",
+      "what": "intermediate report",
+      "to": "the competent authority",
+      "clock": "sent:dora-initial",
+      "period": {
+        "amount": 72,
+        "unit": "hours"
+      },
+      "quoted": "at the latest within 72 hours from the submission of the initial notification",
+      "clause": "Article 5(1)(b)"
+    },
+    {
+      "id": "dora-final",
+      "regime": "dora",
+      "what": "final report",
+      "to": "the competent authority",
+      "clock": "sent:dora-intermediate",
+      "period": {
+        "amount": 1,
+        "unit": "months"
+      },
+      "quoted": "no later than one month after either the submission of the intermediate report, or, where applicable, after the latest updated intermediate report",
+      "clause": "Article 5(1)(c)"
+    },
+    {
+      "id": "cra-vulnerability-warning",
+      "regime": "cra",
+      "what": "early warning of an actively exploited vulnerability",
+      "to": "the CSIRT designated as coordinator and ENISA",
+      "clock": "aware",
+      "period": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "quoted": "without undue delay and in any event within 24 hours of the manufacturer becoming aware of it",
+      "clause": "Article 14(2)(a)"
+    },
+    {
+      "id": "cra-vulnerability-notification",
+      "regime": "cra",
+      "what": "vulnerability notification",
+      "to": "the CSIRT designated as coordinator and ENISA",
+      "clock": "aware",
+      "period": {
+        "amount": 72,
+        "unit": "hours"
+      },
+      "quoted": "without undue delay and in any event within 72 hours of the manufacturer becoming aware of the actively exploited vulnerability",
+      "clause": "Article 14(2)(b)"
+    },
+    {
+      "id": "cra-vulnerability-final",
+      "regime": "cra",
+      "what": "final report on the vulnerability, counted from the moment a corrective or mitigating measure is available",
+      "to": "the CSIRT designated as coordinator and ENISA",
+      "clock": "determined",
+      "period": {
+        "amount": 14,
+        "unit": "days"
+      },
+      "quoted": "a final report, no later than 14 days after a corrective or mitigating measure is available",
+      "clause": "Article 14(2)(c)"
+    },
+    {
+      "id": "cra-incident-warning",
+      "regime": "cra",
+      "what": "early warning of a severe incident that affects the security of the product",
+      "to": "the CSIRT designated as coordinator and ENISA",
+      "clock": "aware",
+      "period": {
+        "amount": 24,
+        "unit": "hours"
+      },
+      "quoted": "without undue delay and in any event within 24 hours of the manufacturer becoming aware of it",
+      "clause": "Article 14(4)(a)"
+    },
+    {
+      "id": "cra-incident-notification",
+      "regime": "cra",
+      "what": "incident notification",
+      "to": "the CSIRT designated as coordinator and ENISA",
+      "clock": "aware",
+      "period": {
+        "amount": 72,
+        "unit": "hours"
+      },
+      "quoted": "without undue delay and in any event within 72 hours of the manufacturer becoming aware of the incident",
+      "clause": "Article 14(4)(b)"
+    },
+    {
+      "id": "cra-incident-final",
+      "regime": "cra",
+      "what": "final report on the incident",
+      "to": "the CSIRT designated as coordinator and ENISA",
+      "clock": "sent:cra-incident-notification",
+      "period": {
+        "amount": 1,
+        "unit": "months"
+      },
+      "quoted": "a final report, within one month after the submission of the incident notification under point (b)",
+      "clause": "Article 14(4)(c)"
     }
   ]
 }

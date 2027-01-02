@@ -117,6 +117,11 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node }}
+      - name: Start the browser once before the tests, and say how long it took
+        # The first start on a new machine reads hundreds of MiB from its disk. In run 53247566534 three test files
+        # started the first browser of the machine and none was answered within the 30 s of the product.
+        timeout-minutes: 8
+        run: node scripts/warm-browser.mjs
       - name: Unit tests for every plugin, with a coverage floor (Linux legs)
         # The thresholds fail the run on every Linux leg, so coverage cannot regress unnoticed on any
         # Node line. They sit about a point under what the suite currently measures (96.75 line /

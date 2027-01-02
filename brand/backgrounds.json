@@ -1,0 +1,13 @@
+{
+  "note": "The backgrounds each version of the logo may stand on: a theme and its roles in brand/source/palette.mjs. Any other is not allowed until it is added here and measured by scripts/check-mark-contrast.mjs.",
+  "versions": [
+    { "version": "su-scuro", "parts": "words", "ink": "dark.text", "on": { "dark": ["surface-default", "surface-sunken", "surface-raised", "surface-overlay"], "hc-dark": ["surface-default"] } },
+    { "version": "su-chiaro", "parts": "words", "ink": "light.text", "on": { "light": ["surface-default", "surface-sunken", "surface-raised", "surface-overlay"], "hc": ["surface-default"] } },
+    { "version": "bianco", "parts": "symbol and words", "ink": "#ffffff", "on": { "dark": ["surface-default", "surface-sunken", "surface-raised", "surface-overlay"], "hc-dark": ["surface-default"] } },
+    { "version": "nero", "parts": "symbol and words", "ink": "#000000", "on": { "light": ["surface-default", "surface-sunken", "surface-raised", "surface-overlay"], "hc": ["surface-default"] } }
+  ],
+  "pictures": [
+    { "version": "su-scuro", "path": "app-icons/windows/msix/Square44x44Logo.targetsize-256_altform-unplated.png" },
+    { "version": "su-chiaro", "path": "app-icons/windows/msix/Square44x44Logo.targetsize-256_altform-lightunplated.png" }
+  ]
+}

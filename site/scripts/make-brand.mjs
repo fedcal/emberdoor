@@ -30,7 +30,9 @@ const COMMITTED = /^(app-icons|tray|web)\//;
 const SITE = [['web/favicon.svg', 'site/public/favicon.svg'], ['web/favicon.svg', 'site/src/assets/mark.svg'], ['web/icon-180.png', 'site/public/apple-touch-icon.png'], ['web/og-1200x630.png', 'site/public/og.png']];
 /** Pictures the maintainer said yes to, by content: a picture drawn again and different is no longer approved. */
 const yes = JSON.parse(fs.readFileSync(path.join(SOURCE, 'approved.json'), 'utf8'));
-const approved = (f) => (f.group === 'Stampa' ? APPROVED : yes.files[f.path] === f.sha256 ? yes.date : null);
+/** `later` names the pictures that changed after the first yes, under the day of their own. */
+const dayOf = (file) => Object.keys(yes.later ?? {}).filter((day) => yes.later[day].includes(file)).sort().at(-1) ?? yes.date;
+const approved = (f) => (f.group === 'Stampa' ? APPROVED : yes.files[f.path] === f.sha256 ? dayOf(f.path) : null);
 const sha = (data) => crypto.createHash('sha256').update(data).digest('hex');
 const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)])).sort();
 /** The figures of the agents are drawn by the app, and nothing of the kit is made from them. */

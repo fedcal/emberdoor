@@ -80,9 +80,9 @@ describe('the Monitor tool', () => {
     assert.match(await monitor({ ws: { url: 'a' }, command: 'rm -rf x' }), /rm-recursive-force/);
     assert.match(await askHook('guard-bash.mjs', { tool_name: 'Bash', tool_input: { ws: { url: 'a' } } }), /denied/);
   });
-  test('the gate is registered on it, once', () => {
+  test('each of its two gates is registered on it, once', () => {
     const { hooks } = JSON.parse(fs.readFileSync(new URL('../hooks/hooks.json', import.meta.url), 'utf8'));
     const named = hooks.PreToolUse.filter((e) => e.matcher.split('|').includes('Monitor'));
-    assert.deepEqual(named.map((e) => [e.matcher, e.hooks.map((h) => h.args[0].split('/').pop())]), [['Bash|Monitor', ['guard-bash.mjs']]]);
+    assert.deepEqual(named.map((e) => [e.matcher, e.hooks.map((h) => h.args[0].split('/').pop())]), [['Bash|Monitor', ['guard-bash.mjs']], ['Bash|Monitor', ['guard-test-authorization.mjs']]]);
   });
 });

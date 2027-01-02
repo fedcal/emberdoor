@@ -120,7 +120,7 @@ describe('detection', () => {
   test('without git the kernel walks; a repository git cannot list is could-not-measure', () => {
     assert.deepEqual(findStacks(tree({ 'web/go.mod': '', 'node_modules/x/package.json': {} })).found.map((f) => [f.id, f.evidence[0].dir]), [['go', 'web']]);
     const broken = tree({ '.git/HEAD': '', 'deno.json': {} });
-    assert.throws(() => findStacks(broken), /git could not list its files/);
+    assert.throws(() => findStacks(broken), /git could not list the files of the last commit/);
     const r = cli(broken, ['stacks', 'check', 'example', '--plugins-dir', pluginsWith([stackPack()])]);
     assert.deepEqual([r.code, /could not measure/.test(r.err)], [2, true]);
     const init = cli(broken, ['init']);

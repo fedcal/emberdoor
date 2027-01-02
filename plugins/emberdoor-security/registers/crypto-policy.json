@@ -1,0 +1,56 @@
+{
+  "format": "register.1",
+  "id": "crypto-policy",
+  "title": "Cryptography this project allows",
+  "purpose": "Which algorithms, key lengths and protocol versions may this project use, and which not?",
+  "boundary": "The list is the project's own. A clean check says every name found in source and configuration is allowed by it. It does not say the use is right, and it cannot see what a library chooses by itself.",
+  "requirements": [
+    "REQ-CONS-TECH-057"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "algorithm": {
+      "type": "text",
+      "about": "The name as the inventory prints it, for example AES-256-GCM, or a beginning with a star: AES-256*.",
+      "required": true
+    },
+    "verdict": {
+      "type": "choice",
+      "about": "May it be used?",
+      "required": true,
+      "values": [
+        "allowed",
+        "disallowed"
+      ]
+    },
+    "because": {
+      "type": "text",
+      "about": "Why, or which rule of yours says so.",
+      "required": true
+    }
+  },
+  "rules": [
+    {
+      "id": "decided-twice",
+      "kind": "unique",
+      "fields": [
+        "algorithm"
+      ],
+      "why": "One name has one answer."
+    }
+  ],
+  "example": [
+    {
+      "id": "c-1",
+      "algorithm": "AES-256-GCM",
+      "verdict": "allowed",
+      "because": "Encrypts and protects against changes."
+    },
+    {
+      "id": "c-2",
+      "algorithm": "MD5",
+      "verdict": "disallowed",
+      "because": "Two files with the same value can be made."
+    }
+  ]
+}

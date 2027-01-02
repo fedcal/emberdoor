@@ -1,6 +1,6 @@
 ---
 title: Schemi dei contratti
-description: I trentacinque schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
+description: I trentasei schemi JSON versionati con cui gli agenti si passano il lavoro, con i campi obbligatori e un esempio valido per ciascuno.
 sidebar:
   order: 4
 last_reviewed: "2026-12-08"
@@ -31,7 +31,7 @@ Puoi validare qualsiasi cosa in qualsiasi momento:
 node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/blackboard/audit/appsec-reviewer.json
 ```
 
-## I trentacinque contratti
+## I trentasei contratti
 
 | Contratto | Scopo | Produttore tipico |
 |---|---|---|
@@ -56,6 +56,7 @@ node plugins/emberdoor-core/bin/emberdoor.mjs validate finding.v1 .emberdoor/bla
 | `tenant.v2` | In incubazione. `tenant.v1` con ciò che le persone dicono del registro della consegna | una persona; lo legge `emberdoor-delivery` |
 | `environment.v1` | Un ambiente dentro `tenant.v1` | una persona; lo legge `emberdoor-delivery` |
 | `signal.v1` | Una conseguenza per un altro ambito, come domanda a chi ne risponde | qualsiasi agente di un'ondata, con `blackboard_write` sotto `<agente>.signals`; l'orchestratore aggiunge `disposition` |
+| `test-authorization.v1` | Il permesso scritto per un test di sicurezza attivo | il kernel, da una riga del registro `test-authorisations`; letto dal gate dei test attivi |
 | `change-impact.v1` | I file che ogni reparto deve cambiare per una modifica voluta | una persona o un agente; letto da `emberdoor impact check` |
 
 ---
@@ -754,6 +755,39 @@ e un segnale con `basis: "analogy"` non può essere `dispatched`. `emberdoor doc
 }
 ```
 
+## `test-authorization.v1`
+
+Il permesso scritto per un test di sicurezza attivo: chi ha firmato per il proprietario, il documento firmato con la sua impronta, il periodo e le
+ore, che cosa si può provare e che cosa è escluso, i tipi di attività, quando fermarsi, chi chiamare, la risposta di un fornitore e che cosa succede
+ai dati. Una persona scrive una riga del registro `test-authorisations`; il kernel ne ricava questo documento, e una riga che non rispetta il
+contratto non copre nulla. Un documento completo non dimostra che la firma è autentica o che un test è lecito.
+Vedi [il plugin di sicurezza](/it/plugins/security/).
+
+```json
+{
+  "schema": "test-authorization.v1",
+  "producedBy": "the register test-authorisations",
+  "authorizationId": "auth-2027-01",
+  "client": "Example Shop",
+  "authorizer": { "name": "Ada Example", "role": "managing director" },
+  "signedDocument": { "path": "docs/security/authorisation-2027-01.pdf", "sha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef" },
+  "signedOn": "2026-12-20",
+  "window": { "start": "2027-01-11T08:00:00Z", "end": "2027-01-15T17:00:00Z", "timeZone": "Europe/Rome", "allowedHours": "09:00-18:00", "allowedDays": ["mon", "tue"] },
+  "inScope": ["192.0.2.0/28"],
+  "exclude": ["address:192.0.2.10"],
+  "allowedActivities": ["network-scanning"],
+  "haltingCriteria": "A service stops answering.",
+  "contacts": [
+    { "role": "owner", "name": "Ada Example", "reach": "ada@example.com" },
+    { "role": "emergency", "name": "Grace Example", "reach": "oncall@example.com" },
+    { "role": "tester", "name": "Alan Example", "reach": "alan@example.com" }
+  ],
+  "thirdPartyNotices": [],
+  "dataHandling": "Deleted 30 days after the report.",
+  "state": "in-force"
+}
+```
+
 ## `change-impact.v1`
 
 I file che ogni reparto deve cambiare per una modifica voluta: un prezzo, un nuovo mercato, una politica di rimborso. Un percorso parte
@@ -828,6 +862,7 @@ tutti gli schemi della directory; `handoff.v1` resta valido accanto a `handoff.v
 | `task-team.v1` | `schemas/task-team.v1.schema.json` | `schema`, `task`, `analysis`, `changes` | 4 |
 | `tenant.v1` | `schemas/tenant.v1.schema.json` | `schema`, `tenant`, `components`, `environments` | 14 |
 | `tenant.v2` | `schemas/tenant.v2.schema.json` | `schema`, `tenant`, `components`, `environments` | 18 |
+| `test-authorization.v1` | `schemas/test-authorization.v1.schema.json` | `schema`, `producedBy`, `authorizationId`, `client`, `authorizer`, `signedDocument`, `signedOn`, `window`, `inScope`, `exclude`, `allowedActivities`, `haltingCriteria`, `contacts`, `thirdPartyNotices`, `dataHandling`, `state` | 20 |
 | `tracker-item.v1` | `schemas/tracker-item.v1.schema.json` | `schema`, `producedBy`, `provider`, `sourceId`, `title`, `type`, `state`, `nativeState` | 21 |
 <!-- /gen:index -->
 
@@ -1456,6 +1491,33 @@ proprietà aggiuntive rifiutate.
 | `oneEnvironment` | `const true` | no | — |
 | `reconciliations` | `array<object>` | no | items 0–200 |
 | `confirmations` | `array<object>` | no | items 0–200 |
+
+### `test-authorization.v1` campi
+
+proprietà aggiuntive rifiutate.
+
+| Campo | Tipo | Obbligatorio | Vincoli |
+|---|---|---|---|
+| `schema` | `const "test-authorization.v1"` | sì | — |
+| `producedBy` | `string` | sì | length 1–∞ |
+| `authorizationId` | `string` | sì | length 1–∞ |
+| `client` | `string` | sì | length 1–∞ |
+| `authorizer` | `object` | sì | — |
+| `signedDocument` | `object` | sì | — |
+| `signedOn` | `string` | sì | format date |
+| `window` | `object` | sì | — |
+| `inScope` | `array<string>` | sì | items 1–∞ |
+| `exclude` | `array<string>` | sì | — |
+| `addresses` | `object` | no | — |
+| `allowedActivities` | `array<string>` | sì | items 1–∞; items: `network-scanning` \| `web-scanning` \| `credential-testing` \| `exploitation` \| `wireless-testing` \| `post-exploitation` |
+| `prohibited` | `string` | no | — |
+| `haltingCriteria` | `string` | sì | length 1–∞ |
+| `contacts` | `array<object>` | sì | items 3–∞ |
+| `testers` | `array<string>` | no | — |
+| `thirdPartyNotices` | `array<object>` | sì | — |
+| `dataHandling` | `string` | sì | length 1–∞ |
+| `state` | `string` | sì | `in-force` \| `ended` \| `withdrawn` |
+| `withdrawnOn` | `string` | no | format date |
 
 ### `tracker-item.v1` campi
 

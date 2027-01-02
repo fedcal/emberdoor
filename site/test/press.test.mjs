@@ -21,7 +21,7 @@ for (const lang of ['en', 'it']) {
     assert.ok(words(line, lang) <= 25, `line: ${words(line, lang)}`); assert.ok(words(short, lang) >= 40 && words(short, lang) <= 50, `short: ${words(short, lang)}`); assert.ok(words(long, lang) >= 135 && words(long, lang) <= 150, `long: ${words(long, lang)}`);
   });
   test(`${lang}: no name is left to fill and no address is invented`, () => {
-    for (const text of [page, html(sheet(lang, facts), lang)]) { assert.doesNotMatch(text, /\{\w+\}|undefined|\[object/); assert.doesNotMatch(text, /[\w.]+@[\w-]+\.\w|mailto:/); assert.doesNotMatch(text, /[®™]/); }
+    for (const text of [page, html(sheet(lang, facts), lang)]) { assert.doesNotMatch(text, /\{\w+\}|undefined|\[object/); assert.doesNotMatch(text.replaceAll(SUPPLIED.contact[lang], ''), /[\w.]+@[\w-]+\.\w|mailto:/); assert.doesNotMatch(text, /[®™]/); }
   });
   test(`${lang}: the old name is nowhere in the words`, () => {
     const read = html(sheet(lang, facts), lang).replace(/<a href="[^"]*"/g, '<a').replace(/\/plugins\/[\w-]+/g, ''); assert.doesNotMatch(read, formerNames); });

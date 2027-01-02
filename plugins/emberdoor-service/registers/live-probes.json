@@ -1,0 +1,51 @@
+{
+  "format": "register.1",
+  "id": "live-probes",
+  "title": "Pages to look at after a change",
+  "purpose": "Which addresses of our own service must answer after a change, how, and within which time?",
+  "boundary": "One answer at one moment, from this computer. It is no monitoring and no availability figure.",
+  "requirements": [
+    "REQ-CONS-TECH-044"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "service": {
+      "type": "ref",
+      "about": "The service.",
+      "required": true,
+      "to": "services"
+    },
+    "url": {
+      "type": "text",
+      "about": "The full address, with no name, password or key in it.",
+      "required": true,
+      "pattern": "https?://\\S+"
+    },
+    "status": {
+      "type": "number",
+      "about": "The status it must answer, for example 200. A redirection is not followed.",
+      "required": true,
+      "min": 100,
+      "max": 599,
+      "whole": true
+    },
+    "maxMs": {
+      "type": "number",
+      "about": "The most milliseconds until the answer begins.",
+      "required": true,
+      "min": 1,
+      "max": 60000,
+      "whole": true
+    }
+  },
+  "rules": [],
+  "example": [
+    {
+      "id": "home",
+      "service": "shop-web",
+      "url": "https://shop.example.com/",
+      "status": 200,
+      "maxMs": 1500
+    }
+  ]
+}

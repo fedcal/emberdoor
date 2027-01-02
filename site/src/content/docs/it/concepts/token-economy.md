@@ -77,8 +77,18 @@ dell'utente e inietta al massimo cinque fatti con punteggio pari almeno a `memor
 trigger compare nel prompt. Parole come "il" o "per" restano fuori dalla ricerca, una parola conta solo dal suo inizio
 ("map" non trova "roadmap") e una parola presente in più di cinque fatti conta meno man mano
 che la memoria cresce da 10 a 40 fatti. Quindi, da circa 20 fatti in su, una domanda la cui unica parola utile compare in molti fatti, e da 25 in su
-in più di cinque, può non trovare nulla; li trova con un'altra parola del fatto nella domanda, o con `memory_search`. I prompt più corti di 12 caratteri vengono ignorati, e quando nulla
-raggiunge la soglia l'hook termina senza produrre alcun output.
+in più di cinque, può non trovare nulla; li trova con un'altra parola del fatto nella domanda, o con `memory_search`. Un identificatore del prompt (come `file_name.mjs` o `SubagentStop`) presente in
+al massimo cinque fatti richiama anche un fatto che lo ha solo nel testo, a meno che `promptMinScore` sia stato alzato
+sopra 3. I prompt più corti di 12 caratteri vengono ignorati, e quando non si trova nessun fatto l'hook termina senza
+produrre alcun output.
+
+Un fatto trovato arriva con il suo testo oppure con il solo titolo, che dovrebbe enunciare la regola; il testo lo dà
+`memory_search`. Fino a 10 fatti arrivano tutti con il testo. Oltre, la richiesta cresce a passi uguali, e da 40 fatti
+in su un fatto arriva con il testo in tre casi: contiene due parole diverse del prompt che, pesate in base a quanto
+pochi fatti le contengono, difficilmente sono lì per caso (una memoria più grande e un prompt più lungo chiedono di
+più); contiene un identificatore del prompt presente in al massimo cinque fatti; oppure nel prompt restano al massimo
+due parole da cercare. Tra 10 e 40 fatti può ancora bastare una parola sola. Quali fatti vengono dati non dipende da
+nulla di tutto questo.
 
 La scelta progettuale qui è la moderazione: iniettare i cinque fatti migliori è economico e di
 solito corretto; iniettarne venti costerebbe più che lasciare all'agente il compito di chiamare
@@ -164,10 +174,10 @@ emberdoor tokens --budget
 
 Misura due cose e confronta ciascuna con un tetto:
 
-| Cifra | Tetto | Misurata il 2026-12-31 | Esito |
+| Cifra | Tetto | Misurata | Esito |
 |---|---:|---:|---|
-| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-01 circa 36.100 con tutti i 35 plugin; circa 1.590 con il solo `emberdoor-core` | **oltre di circa 31.100** con tutto abilitato; entro il tetto con il solo kernel |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository (534 con il punteggio di 0.3.7) | entro il tetto |
+| **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-02 circa 37.200 con tutti i 35 plugin; circa 1.590 con il solo `emberdoor-core` | **oltre di circa 32.200** con tutto abilitato; entro il tetto con il solo kernel |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 107 il 2027-01-02, media di 20 prompt fissi sui 59 fatti di questo repository; 9 non aggiungono nulla. Con ogni corrispondenza data con il testo gli stessi fatti costano 137; erano 158 il 2027-01-01, prima che due di loro cambiassero titolo. Cresce con la memoria: circa 90 con i primi 45 di quei fatti | entro il tetto |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa
@@ -189,38 +199,38 @@ lì il superamento è un avviso, non un errore.
 | `emberdoor-data` | 1.796 | 1.571 |
 | `emberdoor-quality` | 1.925 | 1.513 |
 | `emberdoor-core` | 1.905 | 1.500 |
+| `emberdoor-security` | 1.635 | 1.304 |
 | `emberdoor-ai` | 1.568 | 1.187 |
 | `emberdoor-oss` | 1.373 | 1.059 |
 | `emberdoor-marketing` | 1.264 | 1.053 |
 | `emberdoor-ops` | 1.273 | 979 |
 | `emberdoor-assurance` | 797 | 659 |
 | `emberdoor-people` | 823 | 639 |
-| `emberdoor-security` | 782 | 626 |
 | `emberdoor-risk` | 698 | 559 |
+| `emberdoor-infra` | 707 | 533 |
 | `emberdoor-accounting` | 496 | 412 |
 | `emberdoor-procurement` | 522 | 400 |
 | `emberdoor-sustainability` | 455 | 362 |
 | `emberdoor-workflow` | 452 | 358 |
 | `emberdoor-sales` | 349 | 298 |
 | `emberdoor-support` | 336 | 285 |
-| `emberdoor-infra` | 369 | 281 |
+| `emberdoor-service` | 321 | 274 |
 | `emberdoor-mobile` | 329 | 260 |
 | `emberdoor-platforms` | 325 | 256 |
 | `emberdoor-deals` | 255 | 214 |
 | `emberdoor-tax` | 244 | 194 |
-| `emberdoor-service` | 193 | 166 |
+| `emberdoor-office` | 183 | 152 |
 | `emberdoor-graph` | 182 | 142 |
 | `emberdoor-games` | 179 | 141 |
 | `emberdoor-standards` | 171 | 138 |
 | `emberdoor-delivery` | 176 | 137 |
-| `emberdoor-office` | 183 | 152 |
-| **Tutti i 35 plugin** | **42.094** | **36.056** |
+| **Tutti i 35 plugin** | **43.413** | **37.094** |
 
-*Metodo.* 2027-01-01, Emberdoor 0.4.1 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
+*Metodo.* 2027-01-02, Emberdoor 0.4.1 più le modifiche non ancora rilasciate, Claude Code 2.1.358 su macOS. La prima colonna è la riga `Always-on` di
 `claude --plugin-dir plugins/<nome> plugin details <nome>`; la seconda conta nomi, `description` e `when_to_use` a quattro
 caratteri per token. Sono entrambe **stime**: i token fatturati di una sessione reale **non sono stati misurati**. Una
 sessione può anche portarne meno: Claude Code [accorcia l'elenco delle skill](https://code.claude.com/docs/en/skills#skill-descriptions-are-cut-short)
-quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. Tutte le cifre della prima colonna sono state lette il 2027-01-01.
+quando supera l'1% della finestra di contesto del modello. Nomi e schemi degli strumenti MCP non sono in nessuna delle due colonne. Tutte le cifre della prima colonna sono state lette il 2027-01-02.
 
 ## Che cosa viene registrato
 

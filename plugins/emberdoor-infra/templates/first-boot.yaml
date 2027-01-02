@@ -1,0 +1,45 @@
+#cloud-config
+# First boot of one Ubuntu server. Read it, change it, check it, then paste it as the user data of a NEW server.
+#   node scripts/check-first-boot.mjs <this file>
+# It holds no key: the provider puts the key you chose into the default user. If yours does not, add the users
+# section of the cloud-init manual with your PUBLIC key before you use this.
+#
+# The order below matters: the port of SSH is let in first, then everything else is closed.
+
+package_update: true
+package_upgrade: true
+packages:
+  - ufw
+  - unattended-upgrades
+
+ssh_pwauth: false
+
+write_files:
+  # The first value sshd reads wins and files are read by name, so 00 comes before the 50-cloud-init.conf of an image.
+  # Some providers install your key for root alone: prohibit-password keeps that door open to the key and to nothing else.
+  # Once you have another user who can log in, write no.
+  - path: /etc/ssh/sshd_config.d/00-first-boot.conf
+    permissions: '0600'
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+      PermitEmptyPasswords no
+  - path: /etc/apt/apt.conf.d/52-first-boot
+    permissions: '0644'
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      Unattended-Upgrade::Allowed-Origins:: "${distro_id}:${distro_codename}-security";
+
+runcmd:
+  - [ufw, allow, 22/tcp]
+  # Open what this server offers, one line each, for example: [ufw, allow, 443/tcp]
+  - [ufw, default, deny, incoming]
+  - [ufw, default, allow, outgoing]
+  - [ufw, --force, enable]
+
+# After everything above: restart only when an update asked for it.
+power_state:
+  mode: reboot
+  condition: test -f /run/reboot-required

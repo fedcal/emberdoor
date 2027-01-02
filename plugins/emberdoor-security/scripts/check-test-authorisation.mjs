@@ -17,7 +17,6 @@
  */
 import path from 'node:path';
 
-import { judge, otherRows, UNCLEAR } from '../lib/authorisation.mjs';
 import { startedDirectly } from '../lib/entry.mjs';
 import { loadKernel, readRegister } from '../lib/kernel.mjs';
 import { printJson, visibleLine } from '../lib/printable.mjs';
@@ -48,28 +47,6 @@ function chosen(rows, id, same) {
   return named.length ? { rows: named } : { error: `no test is named "${id}"` };
 }
 
-/** What the people who run the test must know and respect. It travels with every answer, also with --json. */
-const respectOf = (a) => ({
-  stopWhen: a.haltingCriteria, emergencyContact: a.emergencyContact, emergencyReach: a.emergencyReach, prohibited: a.prohibited ?? null, outOfScope: a.outOfScope ?? [],
-});
-
-function judgeOne(test, { tests, authorisations, now, kernel }) {
-  const same = (a, b) => a !== undefined && kernel.normal(String(a)) === kernel.normal(String(b));
-  const about = (register, id) => register.findings.filter((f) => f.id === null || same(f.id, id) || (id === undefined && !register.rows.some((r) => same(r.id, f.id))))
-    .map((f) => ({ rule: f.rule, message: `${f.field ? `${f.field} ` : ''}${f.message}${f.why ? `. ${f.why}` : ''}` }));
-  const lower = (v) => kernel.normal(String(v)).toLowerCase();
-  const alike = authorisations.rows.filter((r) => r.id !== undefined && lower(r.id) === lower(test.authorisation));
-  const found = alike.filter((r) => same(r.id, test.authorisation));
-  const written = [...about(tests, test.id), ...(found.length ? about(authorisations, test.authorisation) : [])];
-  if (alike.length > 1 && !written.length) written.push({ rule: 'authorisation-ambiguous', message: `two permissions differ only in letter case: ${alike.map((r) => r.id).join(', ')}` });
-  if (test.state !== 'planned') written.push({ rule: 'not-planned', message: `it is recorded as ${kernel.show(test.state)}` });
-  // A row the engine refuses may hold values of any type, so nothing more is computed from it.
-  if (written.length || found.length !== 1) {
-    if (!written.length) written.push({ rule: 'no-authorisation', message: 'it names no recorded permission' });
-    return { id: test.id, authorisation: test.authorisation, reasons: written, notes: [], startsNow: false };
-  }
-  return { id: test.id, authorisation: test.authorisation, startsAt: test.startsAt, endsAt: test.endsAt, respect: respectOf(found[0]), ...judge({ test, authorisation: found[0], ...otherRows(found[0], authorisations.rows), now }, kernel) };
-}
 
 function render({ results, unmeasured, notices, code }) {
   const out = results.flatMap((r) => {
@@ -100,10 +77,10 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const unmeasured = [...new Set([...authorisations.unmeasured.map((u) => `test-authorisations: ${u}`), ...tests.unmeasured.map((u) => `security-tests: ${u}`)])];
   const pick = chosen(tests.rows, args.test, (a, b) => a !== undefined && kernel.normal(String(a)) === kernel.normal(b));
   if (pick.error && !tests.unmeasured.length) unmeasured.push(pick.error);
-  const results = (pick.rows ?? []).map((t) => judgeOne(t, { tests, authorisations, now, kernel }));
-  const unsure = results.some((r) => r.reasons.some((x) => UNCLEAR.has(x.rule)));
+  const results = (pick.rows ?? []).map((t) => kernel.judgePlannedTest(t, { tests, authorisations, now }));
+  const unsure = results.some((r) => r.reasons.some((x) => x.unsure));
   // A permission is not "missing" when the register that would hold it could not be read.
-  const certain = (x) => !UNCLEAR.has(x.rule) && !(x.rule === 'no-authorisation' && authorisations.unmeasured.length);
+  const certain = (x) => !x.unsure && !(x.rule === 'no-authorisation' && authorisations.unmeasured.length);
   const code = results.some((r) => r.reasons.some(certain)) ? 1 : unmeasured.length || unsure ? 2 : 0;
   const report = { code, results, unmeasured, notices: authorisations.notices };
   out(args.json ? printJson({ ...report, results: results.map((r) => ({ ...r, covered: !r.reasons.length && !unmeasured.length })), boundary: BOUNDARY }) : render(report));

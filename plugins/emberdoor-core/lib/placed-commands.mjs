@@ -9,6 +9,7 @@
  * of the home folder. Node standard library only.
  */
 import { step } from './judge-budget.mjs';
+import { longOptions } from './shell-options.mjs';
 import os from 'node:os';
 import { driveFolder, driveWord, folderWord } from './drive-folder.mjs';
 import { textForWindowsShell } from './inner-texts.mjs';
@@ -65,8 +66,9 @@ function received(word, values, state, takes) {
 }
 
 /** The texts that this command runs as commands of their own. */
-function innerTexts(name, args) {
-  if (name === 'eval') return [args.filter((a) => a !== null).join(' ')];
+function innerTexts(name, words) {
+  if (name === 'eval') return [words.filter((a) => a !== null).join(' ')];
+  const args = longOptions(name, words);
   const at = SHELLS.has(name) ? args.findIndex((a) => /^-[A-Za-z]*c$/.test(a ?? '')) : -1;
   return at !== -1 && args[at + 1] ? [args[at + 1]] : [];
 }

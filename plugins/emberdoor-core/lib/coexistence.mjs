@@ -17,6 +17,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ownPlugin, pluginAliases } from './names.mjs';
+import { userSettingsFile } from './renamed-rules.mjs';
 
 /** Agent types the runtime provides without any file on disk. */
 export const BUILT_IN_AGENTS = ['general-purpose', 'Explore', 'Plan', 'statusline-setup', 'claude-code-guide'];
@@ -122,8 +123,8 @@ export function matchersOverlap(a, b) {
   return as.some((x) => bs.some((y) => tokenMatches(x, y) || tokenMatches(y, x)));
 }
 
-const SETTINGS_LAYERS = (home, projectRoot) => [
-  ['user settings', path.join(home, '.claude', 'settings.json')],
+const SETTINGS_LAYERS = (home, projectRoot, env) => [
+  ['user settings', userSettingsFile(env, home)],
   ['project settings', path.join(projectRoot, '.claude', 'settings.json')],
   ['local settings', path.join(projectRoot, '.claude', 'settings.local.json')],
 ];
@@ -132,7 +133,7 @@ const SETTINGS_LAYERS = (home, projectRoot) => [
  * Emberdoor registrations that share an event and an overlapping matcher with another source.
  * @returns {{status, reason?, overlaps: string[], otherPlugins: number, unread: string[]}}
  */
-export function hookOverlaps({ pluginRoot, emberdoorName, inventory, home, projectRoot }) {
+export function hookOverlaps({ pluginRoot, emberdoorName, inventory, home, projectRoot, env = process.env }) {
   const ours = [];
   const own = pluginHooks(pluginRoot);
   for (const r of own.regs || []) ours.push({ ...r, source: emberdoorName });
@@ -150,7 +151,7 @@ export function hookOverlaps({ pluginRoot, emberdoorName, inventory, home, proje
     otherPlugins += 1;
     for (const r of h.regs) others.push({ ...r, source: p.id });
   }
-  for (const [label, file] of SETTINGS_LAYERS(home, projectRoot)) {
+  for (const [label, file] of SETTINGS_LAYERS(home, projectRoot, env)) {
     if (!fs.existsSync(file)) continue;
     const { value, error } = readJson(file);
     if (error) { unread.push(`${label}: ${file} does not parse`); continue; }

@@ -21,7 +21,21 @@
       "readBy": [
         "scripts/check-incident.mjs"
       ],
-      "description": "maxTimelineGapMinutes: how long the timeline of an incident may say nothing. regimes: which notification rules could concern you, from gdpr, nis2 and sec, or none. businessHolidays: the file of days the SEC is closed, needed only when a period is in business days. None has a default."
+      "description": "maxTimelineGapMinutes: how long the timeline of an incident may say nothing. regimes: which notification rules could concern you, from gdpr, nis2, sec, dora and cra, or none. businessHolidays: the file of days the SEC is closed, needed only when a period is in business days. None has a default."
+    },
+    "exercise": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-exercises.mjs"
+      ],
+      "description": "maxAgeDays: how many days old the newest tabletop exercise may be. It has no default."
+    },
+    "purpleLoop": {
+      "type": "object",
+      "readBy": [
+        "scripts/check-exercises.mjs"
+      ],
+      "description": "toleranceMinutes: how many minutes may lie between the command of a test and the alert it raised. It has no default."
     }
   }
 }

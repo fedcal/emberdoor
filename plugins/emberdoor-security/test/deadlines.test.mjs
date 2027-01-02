@@ -186,3 +186,29 @@ test('of two judgements on one step the one that applies is counted, and one by 
     assert.doesNotMatch(r.text, /undefined/);
   }
 });
+
+test('DORA: the initial notification has two limits, and each later report counts from the one before it', () => {
+  const rows = [
+    row('dora-initial', { startedAt: '2026-12-29T11:00:00Z', sentAt: '2026-12-29T14:00:00Z' }), row('dora-initial-latest', { sentAt: '2026-12-29T14:00:00Z' }),
+    row('dora-intermediate', { sentAt: '2026-12-31T10:00:00Z' }), row('dora-final'),
+  ];
+  const r = judge(rows, { regimes: ['dora'], now: '2027-01-02T12:00:00Z' });
+  assert.deepEqual(r.rules, [], r.text);
+  for (const due of ['dora-initial .*due 2026-12-29T15:00:00Z', 'dora-initial-latest .*due 2026-12-30T09:00:00Z', 'dora-intermediate .*due 2027-01-01T14:00:00Z', 'dora-final .*due 2027-01-31T10:00:00Z']) assert.match(r.text, new RegExp(due));
+});
+
+test('Cyber Resilience Act: hours, days and a month, each from its own moment', () => {
+  const r = judge([row('cra-vulnerability-warning'), row('cra-vulnerability-final', { startedAt: '2026-12-30T10:00:00Z' }), row('cra-incident-notification', { sentAt: '2026-12-31T10:00:00Z' }), row('cra-incident-final')], { regimes: ['cra'], now: '2026-12-31T12:00:00Z' });
+  for (const due of ['cra-vulnerability-warning .*due 2026-12-30T09:00:00Z', 'cra-vulnerability-final .*due 2027-01-13T10:00:00Z .*14 days', 'cra-incident-final .*due 2027-01-31T10:00:00Z']) assert.match(r.text, new RegExp(due));
+  assert.ok(r.rules.includes('deadline-missed'), 'the early warning was due the day before');
+});
+
+test('every rule and step has its source, its day and its words, and the register offers exactly these steps', () => {
+  assert.deepEqual(dataProblems(DATA), []);
+  for (const id of ['dora', 'cra']) {
+    assert.ok(dataProblems({ ...DATA, regimes: DATA.regimes.map((r) => (r.id === id ? { ...r, source: { ...r.source, checkedOn: undefined } } : r)) }).length, `${id} without a day`);
+    assert.ok(dataProblems({ ...DATA, regimes: DATA.regimes.map((r) => (r.id === id ? { ...r, source: undefined } : r)) }).length, `${id} without a source`);
+  }
+  const register = JSON.parse(fs.readFileSync(new URL('../registers/incident-notices.json', import.meta.url), 'utf8'));
+  assert.deepEqual(register.fields.step.values, [...DATA.steps.map((s) => s.id), 'other']);
+});

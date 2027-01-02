@@ -2,7 +2,7 @@
 title: Publish an Emberdoor release to GitHub and Pages
 trigger: publish, release, pubblicare, deploy docs, ship emberdoor, tag a version, next release, cut a release, deploy runbook, bump version
 owner: maintainer
-lastVerified: 2026-12-25
+lastVerified: 2027-01-02
 risk: high
 ---
 
@@ -115,7 +115,7 @@ apply the rule. Patch below 10: add one to the patch. Patch is 10: next minor, p
 **Gate 1.** Write `VERSION` down before the bump commit. Renumbering a merged release costs a second
 pull request (trap 5).
 
-At a minor bump (patch 0) the 30 verticals' `emberdoor-core` range is rewritten in the bump commit
+At a minor bump (patch 0) the 34 verticals' `emberdoor-core` range is rewritten in the bump commit
 (`^0.4.0` now, `^0.5.0` at the next minor); step 3 lists the places.
 
 ### 2. Integrate the work into one release branch, in a worktree
@@ -148,9 +148,9 @@ If a sub-agent produced part of the work with `isolation: worktree`, it may have
 
 ### 3. Lockstep bump, in `$REL`
 
-All thirty-one plugins and the marketplace move to `VERSION` in one commit.
+All thirty-five plugins and the marketplace move to `VERSION` in one commit.
 
-1. `version` in each of the 30 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
+1. `version` in each of the 35 `plugins/*/.claude-plugin/plugin.json`, and `metadata.version` in
    `.claude-plugin/marketplace.json`. `grep -n '"version"' plugins/*/.claude-plugin/plugin.json`
    lists them (skip the `emberdoor-core` dependency lines, which hold a range).
 2. **Only at a minor bump:** rewrite every `"version": "^X.Y.0"` range in the verticals'
@@ -211,7 +211,7 @@ Expected, in order:
 - Unit tests: `fail 0`. At 0.3.1 the count was 2669 passing; it only grows. The figure is typed by hand in `README.md`, `README.it.md` and the two `start/why-emberdoor` pages, and `npm run gen` fails until they match `npm run refresh:tests` (found on 0.3.1).
 - `gen-plugin-readmes --check`: exit 0. If it fails, run it without `--check`, commit, run again
   (two test files fail until the READMEs are regenerated).
-- `release-tags --check`: "32 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
+- `release-tags --check`: "35 plugins, marketplace and CHANGELOG agree on X.Y.Z (working tree)".
   Exit 1 names the offending file; exit 2 means nothing could be read.
 - Site: `npm run gen` runs every generator, after `npm ci`; `gen:check` ends clean; the build ends with
   "Complete!". The build runs `check-meta` as part of it; `check:links` is the separate last command and
@@ -303,6 +303,9 @@ on the same branch, and the tag needs a finished, green run.
 Merge commit, never squash and never rebase: the tag must sit on the commit CI built. (The `gh` hint
 about `gh event listen` that follows is noise.)
 
+**CodeQL** is a pull request check that comes from none of the three workflows of step 7. It reports as
+check results and review comments: look within minutes of every push, not only before the merge.
+
 ### 7. Wait for `Validate` on the merge commit
 
 Merging starts three workflows on `main`: `Documentation` (deploys Pages), `Validate`, `Roadmap sync`.
@@ -316,6 +319,11 @@ gh run watch --repo "$REPO" <RUN_ID of Validate>
 
 Use the **full** SHA: a short one makes `gh run list --commit` return an empty list. Expected: `Validate`
 `success`. `Documentation` should also be `success`.
+
+The macOS legs of `Validate` and of the desktop workflow run on the label in the repository variable
+`MAC_RUNNER` (`macos-15` at 0.4.1), except on pull requests from a fork. Read it with `gh variable list`.
+A Mac job cancelled for lack of a machine is run again **only** when it has no steps and no runner
+(trap 3). A cancelled job with steps or a runner is read first.
 
 **Gate 4.** Do not tag until `Validate` is `success` on this exact commit. If a macOS leg was
 cancelled, trap 3; the aggregate check then fails too. Re-run it and wait again. If it is red for a
@@ -364,19 +372,19 @@ Expected: four jobs, all `success`:
 | Job name | What it did |
 |---|---|
 | Tag, manifests and changelog agree | `release-tags.mjs --check --tag`, annotated tag, ancestor of `main`, a successful `Validate` on that commit |
-| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty-one plugins on the same commit |
+| Per-plugin tags | one annotated `<plugin>--vX.Y.Z` tag for each of the thirty-five plugins on the same commit |
 | GitHub release with this version's notes only | the release, notes cut from the `[X.Y.Z]` section; `release-files.json` listed, attested without a key, and attached |
 | Smoke install of the tag in a clean Claude Code config | `marketplace add fedcal/emberdoor#vX.Y.Z`, install `emberdoor-core` and `emberdoor-dev`, both report X.Y.Z |
 
 Then check the results themselves:
 
 ```bash
-git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 30
+git ls-remote --tags origin "*--v$VERSION" | wc -l        # expect 35
 gh release view "$TAG" --repo "$REPO" --json url,name,isDraft --jq '.url'
 ```
 
-**Provenance (ROADMAP M99).** The list of the hook files must be attached and attested by this workflow. Not
-exercised yet: write here what the first release shows.
+**Provenance (ROADMAP M99).** The list of the hook files must be attached and attested by this workflow. Exercised on
+0.4.1: the verification below ended with exit 0. `emberdoor doctor --verify-release` was not run then.
 
 ```bash
 dir=$(mktemp -d) && gh release download "$TAG" --repo "$REPO" --pattern release-files.json --dir "$dir"
@@ -417,7 +425,8 @@ gh run view --repo "$REPO" <RUN_ID> --log | grep -E "WRITES|DRIFT|exceeds"
   ```
 
   Read the log line `WRITES: N (ceiling M)` and `DRIFT ... : 0`. On 0.3.0 it took two runs: 62 writes,
-  then 85 (5 milestone retitles and 80 issue bodies).
+  then 85 (5 milestone retitles and 80 issue bodies). On 0.4.1 the push run applied 57 writes under
+  the ceiling of 300, with no drift.
 
 The push-trigger ceiling is 300 (raised from 60 in 0.3.1): a run that fits applies by itself, and a
 run that does not is re-run by hand with `max_writes`, which takes at most 300. Afterwards, confirm there is nothing left:
@@ -538,7 +547,7 @@ Stop, and do not go on, unless the stated condition holds.
    or pending row (18 pass + 2 skipping at 0.3.0). A watch that ended is not that table.
 4. **Before the tag (step 9):** `Validate` is `success` on the merge commit, and the site URLs of step 8
    return 200.
-5. **Before announcing:** the four `Release` jobs are `success` and 30 per-plugin tags exist.
+5. **Before announcing:** the four `Release` jobs are `success` and 35 per-plugin tags exist.
 
 ## Rollback
 
@@ -777,7 +786,7 @@ A release is done when every box holds:
       and the raw `marketplace.json` on `main` shows `X.Y.Z`.
 - [ ] The annotated tag `vX.Y.Z` is on `origin/main`'s merge commit.
 - [ ] `release.yml` ran four jobs, all `success`.
-- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 30 tags, each on the commit of `vX.Y.Z`.
+- [ ] `git ls-remote --tags origin "*--vX.Y.Z"` lists 35 tags, each on the commit of `vX.Y.Z`.
 - [ ] The GitHub release exists with this version's notes only, and `CHANGELOG.md` matches the tag; its
       new section holds no bullet an earlier section already carries.
 - [ ] The roadmap sync was applied with `DRIFT ... : 0`; a dry run says "Nothing to change".
@@ -790,6 +799,10 @@ A release is done when every box holds:
 
 ## Changelog
 
+- 2027-01-02 - Released 0.4.1 (tag on `8495a9c63`; 0.4.0 was prepared and not published): 35 plugins and 35
+  plugin tags, not 30. The attestation of `release-files.json` verified with exit 0. Roadmap sync: 57 writes,
+  no drift. Added: `MAC_RUNNER=macos-15`, CodeQL as a pull request check outside the three workflows, and when
+  a cancelled Mac job is run again.
 - 2026-12-31 - Local gates of 0.3.9, nothing published: the bare-environment wrapper now links `npm` (trap 44) and
   the capital-letters test no longer counts in coverage (trap 42).
 - 2026-12-25 - Released 0.3.7 (pull request #395, tag on its merge commit `4da9f8a5`): `Validate`, `Documentation`

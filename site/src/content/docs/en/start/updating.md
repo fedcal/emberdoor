@@ -184,10 +184,13 @@ Emberdoor uninstall (dry run: nothing is changed; pass --apply to act), 28 recor
   remove .claude/skills/token-budget/SKILL.md
   drift .claude/skills/runbook/SKILL.md
   edit settings.json: remove SessionStart hook
+  edit settings.json: remove SessionStart hook
   edit settings.json: remove UserPromptSubmit hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
   edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreToolUse hook
+  edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PreSkillShellCommand hook
   edit settings.json: remove PostToolUse hook
   edit settings.json: remove PostToolUse hook

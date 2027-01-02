@@ -1,0 +1,37 @@
+{
+  "format": "register.1",
+  "id": "production-changes",
+  "title": "Changes to production",
+  "purpose": "Which change to a system in production was agreed, by whom, when may it be made, and how is it taken back?",
+  "boundary": "A clean check says each change names its system, its time, its way back and who agreed. It does not say that the way back works, or that the person named really agreed.",
+  "requirements": ["REQ-CONS-TECH-043"],
+  "exampleOn": "2027-01-10",
+  "fields": {
+    "target": { "type": "text", "about": "The system in production, with the same name as in service.changeGate.commands. A change of two systems is two rows.", "required": true },
+    "what": { "type": "text", "about": "What changes.", "required": true },
+    "why": { "type": "text", "about": "Why it is needed.", "required": true },
+    "kind": { "type": "choice", "about": "An emergency is made first and looked at afterwards: it needs a reason, not an agreement.", "required": true, "values": ["planned", "emergency"] },
+    "risk": { "type": "text", "about": "What could go wrong, and who would notice." },
+    "backOut": { "type": "text", "about": "How it is taken back, and until when that is possible." },
+    "opensAt": { "type": "time", "about": "From when it may be made, with its zone.", "required": true },
+    "closesAt": { "type": "time", "about": "Until when it may be made, with its zone.", "required": true },
+    "askedBy": { "type": "person", "about": "Who asks for it.", "required": true },
+    "approvedBy": { "type": "person", "about": "Who agreed to it." },
+    "reason": { "type": "text", "about": "For an emergency: why it cannot wait for an agreement." },
+    "state": { "type": "choice", "about": "Where it stands. Only a change that is agreed, or an open emergency, may be made.", "required": true, "values": ["asked", "agreed", "open", "done", "taken-back", "turned-down"] }
+  },
+  "rules": [
+    { "id": "closes-before-open", "kind": "compare", "field": "closesAt", "is": ">", "than": { "field": "opensAt" }, "why": "Its time ends before it begins." },
+    { "id": "agreed-without-a-way-back", "kind": "need", "when": { "state": "agreed" }, "fields": ["approvedBy", "backOut"], "why": "A change is agreed by a person, who knows how it is taken back." },
+    { "id": "emergency-without-reason", "kind": "need", "when": { "kind": "emergency" }, "fields": ["reason"], "why": "Whoever looks at it afterwards needs to know why it could not wait." },
+    { "id": "open-but-planned", "kind": "forbid", "when": { "state": "open", "kind": "planned" }, "why": "Only an emergency is open without an agreement: a planned change is asked, then agreed." },
+    { "id": "time-over", "kind": "forbid", "when": { "state": ["agreed", "open"], "closesAt": { "past": true } }, "why": "Its time has passed: write whether it was done, taken back or turned down." }
+  ],
+  "example": [
+    {
+      "id": "change-12", "target": "shop", "what": "Version 4.2 of the shop, with the new checkout.", "why": "The old checkout refuses some cards.", "kind": "planned",
+      "risk": "Orders fail: the shop's owner sees it on the order board.", "backOut": "Version 4.1 is started again, until the next change of the database.",
+      "opensAt": "2027-01-12T20:00:00Z", "closesAt": "2027-01-12T22:00:00Z", "askedBy": "Alan Example", "approvedBy": "Ada Example", "state": "agreed"
+    }
+  ]
+}

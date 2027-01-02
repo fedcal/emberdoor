@@ -96,6 +96,11 @@ const VARS = [
     it: 'La cartella base delle impostazioni personali su Linux e altri sistemi. Il grafo del codice vi legge `git/ignore`, o sotto `~/.config` se non è impostata, per lasciare fuori dal grafo i file che il tuo Git ignora.',
   },
   {
+    name: 'HOME', audience: 'runtime',
+    en: 'The folder bash takes as your home, also on Windows. The gate on shell commands reads it to know where `cd` alone, `~` and `$HOME` lead in a command of bash.',
+    it: 'La cartella che bash considera la tua cartella personale, anche su Windows. Il gate sui comandi di shell la legge per sapere dove portano `cd` da solo, `~` e `$HOME` in un comando di bash.',
+  },
+  {
     name: 'CLAUDE_SKILL_DIR', audience: 'runtime',
     en: 'Macro `${CLAUDE_SKILL_DIR}` in skill prose. `scripts/validate-assets.mjs` checks that the file it points at exists. No Emberdoor code reads it as a variable.',
     it: 'Macro `${CLAUDE_SKILL_DIR}` nella prosa delle skill. `scripts/validate-assets.mjs` verifica che il file indicato esista. Nessun codice Emberdoor la legge come variabile.',

@@ -20,7 +20,7 @@ kernel.
 
 | Livello | Plugin | Possiede |
 |---|---|---|
-| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i trentacinque schemi di contratto, il server MCP, la CLI, tutti i sedici hook, tre workflow, tre output style |
+| Kernel | `emberdoor-core` | Lo stato `.emberdoor/`, i trentasei schemi di contratto, il server MCP, la CLI, tutti i diciotto hook, tre workflow, tre output style |
 | Verticale | gli altri 30 | Agenti, skill, registri e script di un dominio. Nessuno schema di contratto e nessuno stato del kernel; solo `emberdoor-growth`, `emberdoor-business` ed `emberdoor-office` aggiungono hook propri: un gate consultivo sulle affermazioni senza evidenza, un registro delle azioni e un registratore di chi lavora. |
 
 `emberdoor-core` ha `defaultEnabled: true`. Ogni verticale ha `defaultEnabled: false` e:
@@ -66,10 +66,10 @@ verticale che fissa il vecchio intervallo continua a funzionare con il vecchio k
 | `emberdoor-growth` | 6 | 7 | Posizionamento e messaggi, lancio e pubblico, narrativa per i finanziatori e loro targeting, reputazione personale, ricerca di collaboratori — più un proprio gate consultivo sulla sostenibilità delle affermazioni |
 | `emberdoor-oss` | 4 | 5 | Governance, processo RFC, triage delle issue, versionamento semantico, advisory di sicurezza, comunicazione dei rilasci |
 | `emberdoor-delivery` | 0 | 1 | In incubazione: un controllo della consegna che le piattaforme dell'utente eseguono |
-| `emberdoor-security` | 1 | 4 | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. |
-| `emberdoor-infra` | 0 | 2 | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. |
+| `emberdoor-security` | 1 | 10 | Sicurezza operativa difensiva: la coda degli allarmi, il triage delle vulnerabilità, il registro di un incidente e il controllo del permesso scritto per un test attivo. |
+| `emberdoor-infra` | 0 | 4 | Server: backup dimostrati da un ripristino provato, e cosa manca su un server Linux. |
 | `emberdoor-standards` | 0 | 1 | Quali file citano ancora un'edizione ritirata di una norma, con un elenco datato con cui confrontarli. |
-| `emberdoor-service` | 1 | 1 | Gestione dei servizi: definizioni di servizio e revisione di prontezza. |
+| `emberdoor-service` | 1 | 2 | Gestione dei servizi: definizioni di servizio e revisione di prontezza. |
 | `emberdoor-platforms` | 2 | 1 | Piattaforme dei fornitori: profilo della piattaforma e registro delle personalizzazioni. |
 | `emberdoor-people` | 1 | 4 | Competenze e ore: che cosa serve a un piano, chi può mostrarlo, che cosa manca. Non valuta mai una persona. |
 | `emberdoor-tax` | 1 | 1 | Fisco: i fatti, i testi datati, le scadenze e le domande da portare al consulente. Non dà pareri fiscali. |
@@ -105,7 +105,7 @@ e gli altri quattro per lavorare.
     - server.mjs Server JSON-RPC su stdio che espone nove strumenti e tre tipi di risorsa
   - .mcp.json Registra il server con il nome `emberdoor`
   - hooks/
-    - hooks.json Sedici script di hook su dodici eventi
+    - hooks.json Diciotto script di hook su tredici eventi
     - session-start.mjs
     - prompt-context.mjs
     - guard-bash.mjs
@@ -121,7 +121,10 @@ e gli altri quattro per lavorare.
     - lateral-inject.mjs
     - strike-check.mjs
     - model-switch.mjs
-  - schemas/ Trentacinque contratti JSON Schema 2020-12, versionati nel nome del file
+    - permission-outcome.mjs
+    - guard-test-authorization.mjs
+    - announce-test-authorization.mjs
+  - schemas/ Trentasei contratti JSON Schema 2020-12, versionati nel nome del file
   - agents/ emberdoor-orchestrator, memory-curator, context-broker, runbook-author
   - skills/ orchestrate, memory, token-budget, runbook, contracts, handoff, emberdoor-init, audit-agent-surface
   - workflows/ feature-delivery.js, audit-sweep.js, compliance-sweep.js
@@ -139,7 +142,7 @@ che ottieni da `emberdoor memory search` a riga di comando e quella che un agent
 Il kernel ha **zero dipendenze a runtime**. Tutto è libreria standard di Node — `node:fs`,
 `node:path`, `node:crypto`, `node:test`. In nessun punto dell'uso di Emberdoor esiste un passo
 `npm install`, incluso il validatore JSON Schema, che implementa solo il
-sottoinsieme di parole chiave usato dai trentacinque contratti.
+sottoinsieme di parole chiave usato dai trentasei contratti.
 
 ## Il repository
 

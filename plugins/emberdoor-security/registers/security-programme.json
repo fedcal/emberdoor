@@ -1,0 +1,168 @@
+{
+  "format": "register.1",
+  "id": "security-programme",
+  "title": "Security programme",
+  "purpose": "In which order are the open security risks and findings of every department handled, by whom, and which are accepted until when?",
+  "boundary": "A clean check says every open item on the blackboard has one place, one decision and one person. It does not say the order is right or that every risk was found.",
+  "requirements": [
+    "REQ-CONS-TECH-050"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "item": {
+      "type": "text",
+      "about": "The id of the risk or finding, as its author wrote it.",
+      "required": true
+    },
+    "from": {
+      "type": "text",
+      "about": "Who wrote it: its producedBy.",
+      "required": true
+    },
+    "rank": {
+      "type": "number",
+      "about": "Its place in the order, 1 first.",
+      "required": true,
+      "min": 1,
+      "whole": true
+    },
+    "decision": {
+      "type": "choice",
+      "about": "fix: remove the cause. mitigate: make it smaller. accept: live with it until a day.",
+      "required": true,
+      "values": [
+        "fix",
+        "mitigate",
+        "accept"
+      ]
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for it.",
+      "required": true
+    },
+    "dueOn": {
+      "type": "date",
+      "about": "For fix and mitigate: by which day."
+    },
+    "acceptedBy": {
+      "type": "person",
+      "about": "For accept: who may accept it, and did."
+    },
+    "acceptedUntil": {
+      "type": "date",
+      "about": "For accept: the last day. Then somebody decides again."
+    },
+    "acceptedBecause": {
+      "type": "text",
+      "about": "For accept: why living with it is better."
+    },
+    "shownBy": {
+      "type": "path",
+      "about": "For a finding that is done and still on the blackboard: the file that shows it is gone."
+    },
+    "rankBecause": {
+      "type": "text",
+      "about": "Why it stands before one with a larger exposure, when it does."
+    },
+    "state": {
+      "type": "choice",
+      "about": "open until it is solved.",
+      "required": true,
+      "values": [
+        "open",
+        "done"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "two-in-one-place",
+      "kind": "unique",
+      "fields": [
+        "rank"
+      ],
+      "when": {
+        "state": "open"
+      },
+      "why": "Two items with one place are not in an order."
+    },
+    {
+      "id": "planned-twice",
+      "kind": "unique",
+      "fields": [
+        "item",
+        "from"
+      ],
+      "why": "One item has one decision."
+    },
+    {
+      "id": "work-without-a-day",
+      "kind": "need",
+      "when": {
+        "state": "open",
+        "decision": [
+          "fix",
+          "mitigate"
+        ]
+      },
+      "fields": [
+        "dueOn"
+      ],
+      "why": "Without a day nobody sees that it is late."
+    },
+    {
+      "id": "accepted-by-nobody",
+      "kind": "need",
+      "when": {
+        "decision": "accept"
+      },
+      "fields": [
+        "acceptedBy",
+        "acceptedUntil",
+        "acceptedBecause"
+      ],
+      "why": "An accepted risk has a person, a reason and an end."
+    },
+    {
+      "id": "acceptance-ended",
+      "kind": "forbid",
+      "when": {
+        "state": "open",
+        "decision": "accept",
+        "acceptedUntil": {
+          "past": true
+        }
+      },
+      "permission": true,
+      "why": "The day until which it was accepted has passed: decide again."
+    },
+    {
+      "id": "late",
+      "kind": "forbid",
+      "when": {
+        "state": "open",
+        "decision": [
+          "fix",
+          "mitigate"
+        ],
+        "dueOn": {
+          "past": true
+        }
+      },
+      "why": "Its day has passed: solve it, or agree on another day."
+    }
+  ],
+  "example": [
+    {
+      "id": "prog-1",
+      "item": "RISK-4",
+      "from": "security-architect",
+      "rank": 1,
+      "decision": "fix",
+      "owner": "Ada Example",
+      "dueOn": "2027-01-31",
+      "state": "open"
+    }
+  ]
+}

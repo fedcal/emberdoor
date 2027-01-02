@@ -20,7 +20,11 @@
     "plugins/emberdoor-economics/lib/kernel.mjs": "the kernel found beside the plugin, for the scripts of the departments",
     "plugins/emberdoor-economics/lib/kernel-live.mjs": "the kernel found on the disk or on PATH, for economics and tax",
     "plugins/emberdoor-procurement/lib/check.mjs": "the library of the department scripts",
-    "plugins/emberdoor-core/lib/secrets.mjs": "the known formats of secrets"
+    "plugins/emberdoor-core/lib/secrets.mjs": "the known formats of secrets",
+    "plugins/emberdoor-core/lib/test-authorization/zones.mjs": "moments and the clock of a place",
+    "plugins/emberdoor-security/lib/cli.mjs": "the options and the answer of a check",
+    "plugins/emberdoor-security/lib/check-run.mjs": "how a check starts, reads and ends",
+    "plugins/emberdoor-infra/lib/yaml-forms.mjs": "forms of YAML a check reads"
   },
   "namesakes": {
     "plugins/emberdoor-accounting/lib/kernel.mjs": "loads more parts of the kernel",
@@ -40,6 +44,15 @@
     "plugins/emberdoor-dev/scripts/jvm/check.mjs": "the checks of the jvm stack",
     "plugins/emberdoor-dev/scripts/node-typescript/check.mjs": "the checks of the node-typescript stack",
     "plugins/emberdoor-dev/scripts/python/check.mjs": "the checks of the python stack",
-    "plugins/emberdoor-dev/scripts/react-next/check.mjs": "the checks of the react-next stack"
+    "plugins/emberdoor-dev/scripts/react-next/check.mjs": "the checks of the react-next stack",
+    "plugins/emberdoor-service/lib/kernel.mjs": "as the one of security, which its tests compare it with",
+    "plugins/emberdoor-core/lib/documents/cli.mjs": "the command emberdoor document",
+    "plugins/emberdoor-core/lib/inventory/cli.mjs": "the command emberdoor inventory",
+    "plugins/emberdoor-core/lib/platform/cli.mjs": "the command emberdoor platform",
+    "plugins/emberdoor-core/lib/scan/cli.mjs": "the command emberdoor scan",
+    "plugins/emberdoor-delivery/lib/cli.mjs": "the commands of a delivery",
+    "plugins/emberdoor-graph/lib/cli.mjs": "the commands of the graph",
+    "plugins/emberdoor-mobile/lib/cli.mjs": "the options of the mobile checks",
+    "plugins/emberdoor-office/lib/cli.mjs": "what the kernel asks of the office"
   }
 }

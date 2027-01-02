@@ -71,6 +71,12 @@ test('the step of the workflow, as written, names the files of its part and ever
   }
 });
 
+test('each part of Windows fits on one command line there', () => {
+  const files = testFiles(REPO);
+  const parts = partsOf(files, config.parts['windows-latest'], config.seconds['windows-latest'], config.otherwise);
+  for (const part of parts) assert.ok(part.join(' ').length < 30_000, `${part.join(' ').length} characters: add a part`);
+});
+
 test('a part that does not exist ends with exit 1 and starts nothing', () => {
   for (const args of [['windows-latest', '9'], ['run', 'windows-latest', '1'], ['windows-latest', '1', '--other']]) {
     const r = spawnSync(process.execPath, ['scripts/test-parts.mjs', ...args], { cwd: REPO, encoding: 'utf8' });

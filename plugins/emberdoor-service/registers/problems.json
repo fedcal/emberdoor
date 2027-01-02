@@ -1,0 +1,94 @@
+{
+  "format": "register.1",
+  "id": "problems",
+  "title": "Problems behind repeated incidents",
+  "purpose": "Which incidents have one cause, how do we live with it, and which permanent fix ends it?",
+  "boundary": "A clean check says each repeated cause has a record and no closed fix failed since. It does not say the cause is the true one.",
+  "requirements": [
+    "REQ-CONS-TECH-045"
+  ],
+  "exampleOn": "2026-12-31",
+  "fields": {
+    "service": {
+      "type": "ref",
+      "about": "The service.",
+      "required": true,
+      "to": "services"
+    },
+    "cause": {
+      "type": "text",
+      "about": "The part that fails, in the words of the incidents.",
+      "required": true
+    },
+    "incidents": {
+      "type": "list",
+      "about": "The incidents it explains.",
+      "required": true,
+      "min": 1,
+      "of": {
+        "type": "ref",
+        "to": "service-incidents"
+      }
+    },
+    "knownError": {
+      "type": "text",
+      "about": "What happens and why, for the person who sees it next.",
+      "required": true
+    },
+    "workaround": {
+      "type": "text",
+      "about": "What to do meanwhile. None is an answer.",
+      "required": true
+    },
+    "fixTask": {
+      "type": "text",
+      "about": "The id of the task of the permanent fix.",
+      "required": true
+    },
+    "owner": {
+      "type": "person",
+      "about": "Who answers for the fix.",
+      "required": true
+    },
+    "reviewBy": {
+      "type": "date",
+      "about": "By which day somebody looks at it again.",
+      "required": true
+    },
+    "fixedAt": {
+      "type": "time",
+      "about": "When the permanent fix was in service. Empty while it is open.",
+      "notFuture": true
+    }
+  },
+  "rules": [
+    {
+      "id": "review-late",
+      "kind": "forbid",
+      "when": {
+        "fixedAt": {
+          "filled": false
+        },
+        "reviewBy": {
+          "past": true
+        }
+      },
+      "why": "The fix is still open and nobody looked again."
+    }
+  ],
+  "example": [
+    {
+      "id": "prob-1",
+      "service": "shop-web",
+      "cause": "session store",
+      "incidents": [
+        "inc-1"
+      ],
+      "knownError": "The store fills up after a sale and refuses new sessions.",
+      "workaround": "Remove expired sessions by the runbook.",
+      "fixTask": "SHOP-41",
+      "owner": "Ada Example",
+      "reviewBy": "2027-01-31"
+    }
+  ]
+}

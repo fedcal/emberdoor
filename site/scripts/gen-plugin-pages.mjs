@@ -11,11 +11,12 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { REPO, DOCS, LOCALES, pluginNames, loadAgents, loadSkills, emitRegion, finish, table, code } from './lib/catalog.mjs';
 import { renderAgents, renderSkills, renderHooks, renderEnable } from './lib/render.mjs';
 
 const KEYS = JSON.parse(fs.readFileSync(path.join(REPO, 'site', 'scripts', 'data', 'config-keys.json'), 'utf8'));
-const { config } = await import(path.join(REPO, 'plugins', 'emberdoor-core', 'lib', 'emberdoor.mjs'));
+const { config } = await import(pathToFileURL(path.join(REPO, 'plugins', 'emberdoor-core', 'lib', 'emberdoor.mjs')).href);
 
 const H = {
   en: { key: 'Key', type: 'Type', def: 'Default', eff: 'Effect', n: (c) => `${c} globs` },

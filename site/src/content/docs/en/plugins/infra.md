@@ -124,16 +124,22 @@ This plugin has no agents.
 | Skill | Invocation | Example |
 |---|---|---|
 | `audit-linux-host` | `/emberdoor-infra:audit-linux-host [export folder]` | `/emberdoor-infra:audit-linux-host host-export` |
+| `audit-windows-policy` | `/emberdoor-infra:audit-windows-policy [export folder]` | `/emberdoor-infra:audit-windows-policy exports/srv-files-01` |
+| `prepare-first-boot` | `/emberdoor-infra:prepare-first-boot` (no arguments) | `/emberdoor-infra:prepare-first-boot` |
 | `prove-backups` | `/emberdoor-infra:prove-backups [system]` | `/emberdoor-infra:prove-backups "orders database"` |
 
 | Skill | Use it when | Input → output |
 |---|---|---|
 | `audit-linux-host` | Use before a server goes live, after changing SSH or the firewall, or when nobody knows how a server was set up. It never connects to a host. Not for Windows Server, Kubernetes or Terraform environments. | output saved on the host -> missing rules with source, date and fix |
+| `audit-windows-policy` | Use before a Windows server goes live, after a change of Group Policy, or when nobody knows how a server was set up. It reads four saved files and never connects to a server. Not for Linux hosts, which audit-linux-host reads, and not for Entra ID or cloud settings. | four files saved on the server, the project's own policy -> settings that differ, legacy LAPS |
+| `prepare-first-boot` | Use when renting a single VPS or writing its user data. It reads a file, creates no server and connects to nothing. Not for a server that already runs, which audit-linux-host reads, and not for environments of several machines, which emberdoor-ops provisions with Terraform or OpenTofu. | questions about one new server -> cloud-init user data, checked before use |
 | `prove-backups` | Use when someone says "we have backups", before a risky migration or upgrade, when a customer or an auditor asks for restore evidence, or when the last restore is old. The log of the backup job, named in jobRecord of the same row, is never accepted as proof. It runs no backup and no restore. Not for recovery objectives of a whole business (emberdoor-risk plan-continuity). | restore records + the owner's answers -> .emberdoor/registers/backups.json, checked |
 
 | Skill | Model | Effort | Invoked by | Tools | Declared agent | Forks |
 |---|---|---|---|---|---|---|
 | `audit-linux-host` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`; Disallowed tools: `mcp__*` |  | no |
+| `audit-windows-policy` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
+| `prepare-first-boot` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob` |  | no |
 | `prove-backups` | `sonnet` | `medium` | you or Claude | Allowed tools: `Read`, `Grep`, `Glob`, `Bash(emberdoor.mjs register show *)`, `Bash(emberdoor.mjs register check *)`, `Bash(emberdoor.mjs register example *)`; Disallowed tools: `mcp__*` |  | no |
 
 Claude Code reads `agent` together with `context: fork`. Where the Forks column says no, the skill only names the agent in its own text.
@@ -164,4 +170,9 @@ This plugin registers no hooks.
 - A clean answer is about these nine rules on the day of the export. It does not say that the host is secure.
 - A clean backup check says the records are there, not that they are true.
 
-Not there yet: Windows Server and Active Directory, a first-boot file for a rented server, and a role agent.
+Two more checks read files only. `/emberdoor-infra:prepare-first-boot` starts from a first-boot file for a rented server and checks the
+order of its steps. `/emberdoor-infra:audit-windows-policy` compares the saved policy of a Windows server with your own list, and finds
+the old LAPS. No server was started with that file and no real Windows export has been read yet. A first-boot step that starts a service with
+`systemctl` passes also when no file defines that service: it can only come from a package, and what it does is not checked.
+
+Not there yet: the rest of Active Directory, and a role agent.

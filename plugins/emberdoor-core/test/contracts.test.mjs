@@ -231,6 +231,14 @@ const VALID = {
     cause: { kind: 'item', ref: 'item/ORD-142' }, actor: { kind: 'engine', run: 'run/77', tenantFileCommit: 'b'.repeat(40) },
     evidence: [{ kind: 'item', ref: 'item/ORD-142', account: { provider: 'jira', accountId: '557058:aa' } }],
   },
+  'test-authorization.v1': {
+    schema: 'test-authorization.v1', producedBy: 'a person', authorizationId: 'auth-1', client: 'Example Shop', authorizer: { name: 'Ada Example', role: 'managing director' },
+    signedDocument: { path: 'docs/permission.pdf', sha256: 'a'.repeat(64) }, signedOn: '2026-12-20',
+    window: { start: '2027-01-11T08:00:00Z', end: '2027-01-15T17:00:00Z', timeZone: 'Europe/Rome', allowedHours: '09:00-18:00', allowedDays: ['mon'] },
+    inScope: ['192.0.2.0/28'], exclude: ['address:192.0.2.10'], allowedActivities: ['network-scanning'], haltingCriteria: 'A service stops answering.',
+    contacts: ['owner', 'emergency', 'tester'].map((role) => ({ role, name: 'Ada Example', reach: 'ada@example.com' })),
+    thirdPartyNotices: [{ party: 'Example Hosting', notice: 'https://example.com/testing-policy' }], dataHandling: 'Deleted after the report.', state: 'in-force',
+  },
   'graph.v1': {
     schema: 'graph.v1', producedBy: 'emberdoor-graph', roots: [{ id: 'root', label: '.' }],
     build: { complete: true, digest: 'a'.repeat(64), extractors: [], skipped: [], extractorErrors: 0, errors: [], unresolved: [], redacted: 0 },
@@ -493,6 +501,16 @@ const INVALID = {
     ['a name beside an account', (d) => ({ ...d, evidence: [{ ...d.evidence[0], account: { provider: 'jira', accountId: '1', name: 'x' } }] }), 'unexpected property "name"'],
     ['a kind of subject nobody defined', (d) => ({ ...d, subject: { kind: 'environment', id: 'x' } }), '#/subject/kind: must be one of'],
     ['a title', (d) => ({ ...d, title: 'x' }), 'unexpected property "title"'],
+  ],
+  'test-authorization.v1': [
+    ...['authorizer', 'signedDocument', 'window', 'inScope', 'exclude', 'allowedActivities', 'haltingCriteria', 'contacts', 'thirdPartyNotices', 'dataHandling'].map((k) => (
+      [`missing ${k}`, (d) => without(d, k), `missing required property "${k}"`])),
+    ['nothing in scope', (d) => ({ ...d, inScope: [] }), 'needs at least 1 items'],
+    ['a window with no end', (d) => ({ ...d, window: without(d.window, 'end') }), 'missing required property "end"'],
+    ['a document with no fingerprint', (d) => ({ ...d, signedDocument: { path: 'a.pdf' } }), 'missing required property "sha256"'],
+    ['an activity nobody listed', (d) => ({ ...d, allowedActivities: ['anything'] }), '#/allowedActivities/0: must be one of'],
+    ['two contacts', (d) => ({ ...d, contacts: d.contacts.slice(1) }), 'needs at least 3 items'],
+    ['unexpected property', (d) => ({ ...d, override: true }), 'unexpected property "override"'],
   ],
   'graph.v1': [
     ['edge without evidence', (d) => ({ ...d, edges: [without(d.edges[0], 'evidence')] }), '#/edges/0: missing required property "evidence"'],
