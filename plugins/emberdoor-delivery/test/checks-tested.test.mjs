@@ -6,6 +6,7 @@ import { cleanTemps } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { at, sha } from './fixtures/history.mjs';
 import { look, withChange } from './fixtures/newer-release.mjs';
+import { beginningsOf } from './fixtures/beginnings.mjs';
 import { RED, say, storyOn } from './fixtures/confirmed.mjs';
 
 const OPEN = sha('new-open-head');
@@ -18,15 +19,17 @@ const taskIn = (report) => report.subjects.find((s) => s.kind === 'task');
 let p;
 let root;
 let s;
-let n = 0;
-before(async () => { p = await platform(); root = p.clone(); });
+let from;
+before(async () => { p = await platform(); root = p.clone(); from = beginningsOf(p, root); });
 after(async () => { await p.close(); cleanTemps(); });
-beforeEach(() => {
-  p.state.checks = {};
+/** Each test has the story to itself: it is copied back for it (fixtures/beginnings.mjs). */
+const story = () => from.key('story', () => {
   say(p);
-  s = storyOn(p, n += 1);
+  const made = storyOn(p, 1);
   git(root, ['fetch', '-q', 'origin']);
+  return made;
 });
+beforeEach(async () => { s = await story(); });
 const ask = (facts = s.facts) => look(p, root, { task: s.id, facts });
 const on = (commit) => p.state.checks[commit]?.conclusion ?? null;
 

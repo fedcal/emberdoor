@@ -5,6 +5,7 @@
  *
  *   const p = await platform({ tenant, tasks: { 'ORD-142': facts }, releases: { 'r-7': facts } })
  *   p.clone()        a clone of the remote      p.ctx(root, more)   the context of a command in it
+ *   p.keep(root)     the remote, that clone and the answers as they are now: the function that it gives puts them back
  *   p.home()         the home of a person whose own git settings open the remote behind its ssh address
  *   p.server.calls   every request made         p.close()
  */
@@ -59,19 +60,35 @@ export function git(cwd, args) {
   return r.stdout.trim();
 }
 
-/** A bare remote whose default branch holds the tenant file. */
+/** One folder in place of another, or of none. */
+function copyOver(from, to) {
+  fs.rmSync(to, { recursive: true, force: true, maxRetries: 5 });
+  fs.cpSync(from, to, { recursive: true });
+}
+
+/** The remotes that were made in this process, by the delivery file that they hold: git makes each once, and the next one is a copy. */
+const made = new Map();
 function remoteWith(tenant) {
+  const key = JSON.stringify(tenant);
+  if (!fs.existsSync(made.get(key) ?? '')) made.set(key, newRemote(tenant));
   const dir = tempDir();
+  for (const part of ['remote.git', 'seed']) copyOver(path.join(made.get(key), part), path.join(dir, part));
+  return path.join(dir, 'remote.git');
+}
+
+/** The folder of a bare remote whose default branch holds the tenant file, and of the repository that it came from. */
+function newRemote(tenant) {
+  const dir = tempDir('emberdoor-remote-');
   const bare = path.join(dir, 'remote.git');
   const work = path.join(dir, 'seed');
-  git(dir, ['init', '-q', '--bare', '-b', 'main', bare]);
-  git(dir, ['init', '-q', '-b', 'main', work]);
+  git(dir, ['init', '-q', '--template=', '--bare', '-b', 'main', bare]);
+  git(dir, ['init', '-q', '--template=', '-b', 'main', work]);
   fs.mkdirSync(path.join(work, '.emberdoor'));
   fs.writeFileSync(path.join(work, '.emberdoor', 'delivery.json'), JSON.stringify(tenant));
   git(work, ['add', '-A']);
   git(work, ['commit', '-q', '-m', 'seed']);
   git(work, ['push', '-q', bare, 'main']);
-  return bare;
+  return dir;
 }
 
 /** Every path is answered from the present state, so a test changes the platform by changing `state`. */
@@ -102,6 +119,9 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
   };
   /** A clone that was made from the folder of the remote gets the address that a real one has. */
   const addressed = (dir) => {
+    // This is asked before every look, and git is started only when the folder of the remote stands in the settings.
+    const settings = path.join(dir, '.git', 'config');
+    if (fs.existsSync(settings) && !fs.readFileSync(settings, 'utf8').includes(path.basename(path.dirname(remote)))) return;
     const has = spawnSync('git', ['config', 'remote.origin.url'], { cwd: dir, encoding: 'utf8', env: { ...cleanEnv(), ...AS } }).stdout?.trim();
     if (![remote, pathToFileURL(remote).href, `file://${remote}`].includes(has)) return;
     git(dir, ['config', 'remote.origin.url', ADDRESS]);
@@ -114,6 +134,18 @@ export async function platform({ tenant = example(), tasks = {}, releases = {} }
       git(path.dirname(dir), ['clone', '-q', remote, dir]);
       addressed(dir);
       return dir;
+    },
+    keep(root) {
+      const places = [remote, path.join(path.dirname(remote), 'seed'), root];
+      const dir = tempDir('emberdoor-kept-');
+      places.forEach((at, i) => copyOver(at, path.join(dir, String(i))));
+      const was = structuredClone({ tasks: state.tasks, releases: state.releases, checks: state.checks });
+      const file = current;
+      return () => {
+        places.forEach((at, i) => copyOver(path.join(dir, String(i)), at));
+        Object.assign(state, structuredClone(was));
+        current = file;
+      };
     },
     ctx: (root, more = {}) => (addressed(root), {
       root, kernel, seams: PASSING, now: time.now,

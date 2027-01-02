@@ -8,6 +8,7 @@ import { cleanTemps } from './fixtures/project.mjs';
 import { platform } from './fixtures/platform.mjs';
 import { releaseFacts, sha } from './fixtures/history.mjs';
 import { resultOf } from './fixtures/results-table.mjs';
+import { beginningsOf } from './fixtures/beginnings.mjs';
 import { lateChangesIn, look, newerFacts, shifted, sourceIn, taskOf, withChange } from './fixtures/newer-release.mjs';
 
 const FIRST = { 'a test failed': { more: { status: 'fail' }, exit: 1 }, 'a result was deleted': { more: {}, exit: 2, deleted: true } };
@@ -29,11 +30,13 @@ let p;
 let root;
 let commits;
 let made;
+let from;
 before(async () => {
   p = await platform();
-  commits = sourceIn(p.remote, rows.length + 1);
+  commits = sourceIn(p.remote, 1);
   made = lateChangesIn(p.remote, commits);
   root = p.clone();
+  from = beginningsOf(p, root);
 });
 after(async () => { await p.close(); cleanTemps(); });
 
@@ -42,25 +45,27 @@ const checksNow = () => Object.values(p.state.checks).map((c) => c.conclusion);
 const production = (more) => resultOf('release', 200, { kind: 'verify', environment: 'production', ...more });
 
 describe('a change of the task that is merged after the newer release', () => {
-  for (const [i, { first, late, looked }] of rows.entries()) {
+  for (const { first, late, looked } of rows) {
     test(`it ${late}; in the first release ${first}; the task was ${looked}`, async () => {
-      const [source, second] = [commits[i + 1], made[i + 1]];
+      const [source, second] = [commits[1], made[1]];
       const [how, was, delivered] = [LATE[late], FIRST[first], looked === LOOKS[1]];
-      const id = `ORD-${7000 + i}`;
-      const name = (r) => `${r}-${7000 + i}`;
+      const id = 'ORD-7000';
+      const name = (r) => `${r}-7000`;
       const old = (edit) => ({ ...releaseFacts(edit), id: name('r-1'), ref: `release/${name('r-1')}`, items: [id], commit: source.merge });
       const facts = { ...taskOf(source), id };
-      p.state.checks = {};
-      await look(p, root, { release: name('r-1'), facts: old() });
-      await look(p, root, { release: name('r-1'), facts: old((f) => { f.tests.push(production(was.more)); }) });
-      if (was.deleted) await look(p, root, { release: name('r-1'), facts: old() });
-      await look(p, root, { release: name('r-2'), facts: newerFacts({ id: name('r-2'), commit: source.later }) });
-      if (delivered) assert.deepEqual([(await look(p, root, { task: id, facts })).exitCode, checksNow()], [0, ['success']]);
+      // All before the late change is the same for each of them: it is played once (fixtures/beginnings.mjs).
+      await from.key(`${first}, ${looked}`, async () => {
+        await look(p, root, { release: name('r-1'), facts: old() });
+        await look(p, root, { release: name('r-1'), facts: old((f) => { f.tests.push(production(was.more)); }) });
+        if (was.deleted) await look(p, root, { release: name('r-1'), facts: old() });
+        await look(p, root, { release: name('r-2'), facts: newerFacts({ id: name('r-2'), commit: source.later }) });
+        if (delivered) assert.deepEqual([(await look(p, root, { task: id, facts })).exitCode, checksNow()], [0, ['success']]);
+      });
       const third = (edit) => shifted(newerFacts({ id: name('r-3'), commit: how.without ? source.later : second, edit }), 200);
       if (how.third) await look(p, root, { release: name('r-3'), facts: third() });
       if (how.third?.status) await look(p, root, { release: name('r-3'), facts: third((f) => { f.tests.push(production(how.third)); }) });
 
-      const now = withChange(facts, how.absent ? sha(`absent-${i}`) : second, how.merged);
+      const now = withChange(facts, how.absent ? sha('absent') : second, how.merged);
       for (const _ of [1, 2]) {
         const report = await look(p, root, { task: id, facts: now });
         const task = taskIn(report);

@@ -13,6 +13,7 @@ import { why } from '../lib/why.mjs';
 import { cleanTemps, tempDir } from './fixtures/project.mjs';
 import { git, platform } from './fixtures/platform.mjs';
 import { person, sha } from './fixtures/history.mjs';
+import { beginningsOf } from './fixtures/beginnings.mjs';
 import { look, withChange } from './fixtures/newer-release.mjs';
 import { APPROVER, RED, inProduction, say, sayElsewhere, storyOn } from './fixtures/confirmed.mjs';
 
@@ -21,29 +22,30 @@ const taskIn = (report) => report.subjects.find((s) => s.kind === 'task');
 
 let p;
 let root;
-let n = 0;
-before(async () => { p = await platform(); root = p.clone(); });
+let from;
+/** Each test has the story to itself: it is copied back for it (fixtures/beginnings.mjs). */
+const n = 1;
+before(async () => { p = await platform(); root = p.clone(); from = beginningsOf(p, root); });
 after(async () => { await p.close(); cleanTemps(); });
 
 /** A task of its own, with its commits in the clone. */
-function newStory() {
-  p.state.checks = {};
+const newStory = () => from.key('story', () => {
   say(p);
-  const s = storyOn(p, n += 1);
+  const s = storyOn(p, n);
   git(root, ['fetch', '-q', 'origin']);
   return s;
-}
+});
 
 /** The first release went wrong, and the newer one is good and holds what another task wrote on the lines. */
-async function begin({ commit = 'rewritten', edit, lostFirst = false } = {}) {
-  const s = newStory();
+const begin = ({ commit = 'rewritten', edit, lostFirst = false } = {}) => from.key(`${commit} ${edit} ${lostFirst}`, async () => {
+  const s = await newStory();
   await look(p, root, s.first());
   await look(p, root, s.first(lostFirst ? (f) => { f.tests.push(inProduction(200)); } : RED));
   if (lostFirst) await look(p, root, s.first());
   await look(p, root, s.newer(2, s.commits[commit]));
   if (edit) await look(p, root, s.newer(2, s.commits[commit], edit));
   return s;
-}
+});
 const ask = (s, facts = s.facts) => look(p, root, { task: s.id, facts });
 const checks = () => [...new Set(Object.values(p.state.checks).map((c) => c.conclusion))];
 /** Two looks that say the same, and the second one adds nothing. */
@@ -254,7 +256,7 @@ describe('how long it counts', () => {
 
   for (const [title, edit, check, words] of [['the behaviour is still there', () => {}, 'success', /: delivered, confirmed by github 1002/], ['it was replaced', REPLACED, 'neutral', /: delivered, then replaced by ORD-150, confirmed by github 1002/]]) {
     test(`a task that the first release had delivered before it went wrong keeps its step, and the words are there: ${title}`, async () => {
-      const s = newStory();
+      const s = await newStory();
       await look(p, root, s.first());
       assert.equal((await ask(s)).exitCode, 0);
       await look(p, root, s.first(RED));
@@ -270,7 +272,7 @@ describe('how long it counts', () => {
 });
 
 test('nothing went wrong, the task has a second change, and another task wrote on a line of the first in between', async () => {
-  const s = newStory();
+  const s = await newStory();
   const { rewritten, second } = s.commits;
   await look(p, root, s.first());
   const facts = withChange(s.facts, second, 300);

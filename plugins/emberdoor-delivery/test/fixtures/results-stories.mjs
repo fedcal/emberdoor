@@ -4,7 +4,8 @@
  *   twoChangeRows()    the same through the command: what it answers and what the checks on the commits say
  *   fromTaskRows()     a result of a release that is live, seen from the task that the release carries
  *   refusedRows()      a result of a task, when the remote refuses the push of the record
- *   tell(p, root, looks, id) -> { report, checks }   one look after another; `checks` are { commit: conclusion }
+ *   tell(p, root, from, row) -> { report, checks }   one look after another; `checks` are { commit: conclusion }, and
+ *                      `from` plays what several rows begin with once (beginnings.mjs)
  *
  * What is expected is computed here from the rule in words, and imports nothing of the code that applies it.
  */
@@ -77,7 +78,7 @@ export function twoChangeRows() {
   const none = 'its commit, and no source tree is known';
   // The task follows the change that was opened last. At 72 the first one had its `success` already.
   const rows = [...product(KINDS, Object.keys(FIRST_ENDS), [none, tree], [15]), ...product(KINDS, ['is still open', 'was merged'], [none], [72])];
-  return rows.map(([what, end, ranOn, opened], n) => {
+  return rows.map(([what, end, ranOn, opened]) => {
     const facts = (edit) => taskFacts((f) => {
       f.changes[0].merged = null;
       f.changes.push(secondChange(Math.max(opened, 65), ranOn, opened));
@@ -90,7 +91,7 @@ export function twoChangeRows() {
     });
     const stands = what !== 'passed' && !holdsFirst(end, 65, ranOn);
     return {
-      id: `ORD-${2000 + n}`,
+      id: 'ORD-2000',
       title: `${what} on the first change, which ${end}, and passed on the second, opened ${opened < 20 ? 'before' : 'after'} it: ${ranOn}`,
       // The first look is at the first change alone, which gets its `success`.
       looks: [SUBJECTS.task.early(), facts((f) => { f.tests.push(result); }), last].map((x) => ({ tasks: x })),
@@ -106,8 +107,8 @@ const FATES = ['there', 'deleted', 'made up'];
 
 export function fromTaskRows() {
   return product(KINDS, FATES, ['merged', 'in_release', 'delivered']).filter(([what, fate]) => what !== 'passed' || fate !== 'made up')
-    .map(([what, fate, before], n) => {
-      const [id, release] = [`ORD-${3000 + n}`, `r-${300 + n}`];
+    .map(([what, fate, before]) => {
+      const [id, release] = ['ORD-3000', 'r-300'];
       const live = (edit) => releaseFacts((f) => { Object.assign(f, { items: [id], ref: `release/${release}` }); edit?.(f); });
       const result = resultOf('release', 200, { ...RESULTS[what], ...PRODUCTION });
       const end = live((f) => {
@@ -158,7 +159,7 @@ export function refusedRows() {
       expected: { exit: good ? 0 : fate === 'made up' ? 2 : exitFor(what, fate), success: good },
     };
   });
-  return [...seen, ...later].map((row, n) => ({ ...row, id: `ORD-${4000 + n}` }));
+  return [...seen, ...later].map((row) => ({ ...row, id: 'ORD-4000' }));
 }
 
 // --- To play them ------------------------------------------------------------------------------------------
@@ -167,16 +168,13 @@ export function refusedRows() {
 export const successes = (checks) => Object.values(checks).filter((c) => c === 'success').length;
 
 /** Every look asks for the task unless it says otherwise; a look that asks for nothing is left out. */
-export async function tell(p, root, { id, release, looks }) {
-  p.state.checks = {};
-  let report = null;
-  for (const { tasks, releases, ask = 'task', refused = false } of looks) {
+export async function tell(p, root, from, { id, release, looks }) {
+  const report = await from.looks(looks, ({ tasks, releases, ask = 'task', refused = false }) => {
     if (tasks) p.state.tasks[id] = { ...tasks, id };
     if (releases) p.state.releases[release] = { ...releases, id: release };
-    if (!ask) continue;
+    if (!ask) return null;
     p.refusePushes(refused);
-    report = await reconcile(p.ctx(root), { [ask]: ask === 'task' ? id : release });
-  }
-  p.refusePushes(false);
+    return reconcile(p.ctx(root), { [ask]: ask === 'task' ? id : release });
+  });
   return { report, checks: Object.fromEntries(Object.entries(p.state.checks).map(([commit, c]) => [commit, c.conclusion])) };
 }

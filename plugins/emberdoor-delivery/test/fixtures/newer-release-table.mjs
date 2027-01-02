@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { renderReconcile } from '../../lib/render.mjs';
 import { cleanTemps } from './project.mjs';
 import { platform } from './platform.mjs';
+import { beginningsOf } from './beginnings.mjs';
 import { look, newerRows, sourceIn } from './newer-release.mjs';
 
 /** The titles need no real commit: the rows are made again when the repository is there. */
@@ -18,21 +19,26 @@ const taskIn = (report) => report.subjects.find((s) => s.kind === 'task');
 export function playRows(what, count, keep) {
   let p;
   let root;
-  let commits;
-  before(async () => { p = await platform(); commits = sourceIn(p.remote, newerRows(() => NAMES).length); root = p.clone(); });
+  let made;
+  let from;
+  before(async () => {
+    p = await platform();
+    const [commits] = sourceIn(p.remote);
+    root = p.clone();
+    made = newerRows(commits);
+    from = beginningsOf(p, root, made.filter(({ title }) => keep(title)).map((row) => row.looks));
+  });
   after(async () => { await p.close(); cleanTemps(); });
   const checksNow = () => Object.values(p.state.checks).map((c) => c.conclusion);
 
   describe(`a newer release, seen from a task whose release went wrong in production: ${what}`, () => {
-    const rows = newerRows(() => NAMES).map(({ title }, n) => ({ title, n })).filter(({ title }) => keep(title));
+    const rows = newerRows(NAMES).map(({ title }, n) => ({ title, n })).filter(({ title }) => keep(title));
     test('the table has every combination', () => assert.equal(rows.length, count));
 
     for (const { title, n } of rows) {
       test(title, async () => {
-        const { id, one, two, looks, expected, exitOfFirst } = newerRows((i) => commits[i + 1])[n];
-        p.state.checks = {};
-        let report = null;
-        for (const l of looks) report = await look(p, root, l);
+        const { id, one, two, looks, expected, exitOfFirst } = made[n];
+        const report = await from.looks(looks, (l) => look(p, root, l));
         const said = JSON.stringify([report, checksNow()]);
         const task = taskIn(report);
         assert.equal(report.exitCode, expected.exit, said);

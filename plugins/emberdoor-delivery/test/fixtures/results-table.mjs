@@ -4,8 +4,8 @@
  * deleted, or made up for by a later complete run.
  *
  *   rowsFor(subject) -> [{ title, story, expected }]
- *   play(p, root, story, id) -> { report, subject, check }   what the last of the looks says. Each story has a
- *                       subject of its own, so all of them can share one platform and one clone
+ *   play(p, root, from, story, id) -> { report, subject, check }   what the last of the looks says. `from` plays what
+ *                       several stories begin with once (beginnings.mjs)
  *
  * `expected` is computed here from the rule in words, and imports nothing of the code that applies it.
  */
@@ -76,17 +76,14 @@ export function rowsFor(kind) {
       expected: expectedOf({ kind, what, named, when, fate }), ref: result.ref,
     });
   }
-  return rows.map((row, n) => ({ ...row, id: s.idOf(n) }));
+  return rows.map((row) => ({ ...row, id: s.idOf(0) }));
 }
 
 /** One look for each entry of `looks`; only what the last one says is given back. */
-export async function play(p, root, { kind, looks }, id) {
-  // Every task has the same commits here, and a check is on a commit.
-  p.state.checks = {};
-  let report = null;
-  for (const facts of looks) {
+export async function play(p, root, from, { kind, looks }, id) {
+  const report = await from.looks(looks, (facts) => {
     p.state[SUBJECTS[kind].list][id] = { ...facts, id };
-    report = await reconcile(p.ctx(root), { [kind]: id });
-  }
+    return reconcile(p.ctx(root), { [kind]: id });
+  });
   return { report, subject: report.subjects.find((s) => s.kind === kind), check: p.state.checks[sha('two')]?.conclusion ?? null };
 }
