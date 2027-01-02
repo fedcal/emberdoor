@@ -50,7 +50,7 @@ Ogni numero è letto dal repository quando la pagina viene generata.
 | Licenza | Apache-2.0 | 2 gennaio 2027 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugin | 35 | 2 gennaio 2027 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
 | Controlli su ciò che fa l’agente | 28 | 2 gennaio 2027 | [elenco dei controlli](/it/reference/gates/) |
-| Test automatici | 14956 superati, 0 falliti, su macOS | 2 gennaio 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
+| Test automatici | 15038 superati, 0 falliti, su macOS | 2 gennaio 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Funziona con | solo Claude Code | 24 dicembre 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | App desktop | Prima anteprima: su Linux dalla [pagina dei rilasci](https://github.com/fedcal/emberdoor/releases), su Windows dal Microsoft Store. Mac più avanti. | 24 dicembre 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |
 
