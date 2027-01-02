@@ -262,6 +262,7 @@ export const NOT_STARTED = {
   'scripts/run-box-tests.mjs': 'starts tests',
   'scripts/sync-lateral-card.mjs': 'writes into the repository',
   'scripts/sync-shared.mjs': 'writes into the repository',
+  'scripts/test-parts.mjs': 'starts tests',
   'scripts/validate-assets.mjs': 'reads the whole repository; takes no text from a command line',
 };
 
