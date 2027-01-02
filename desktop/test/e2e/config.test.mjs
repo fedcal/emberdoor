@@ -121,7 +121,8 @@ describe('a project without the file', () => {
     await s.page.locator('#view-config').click();
     await writeIt();
     await goOn();
-    await status(s, /^The file is written\..*checks/);
+    // Nobody set this project up, and the checks say that in words of their own (core/doctor-output.mjs).
+    await status(s, /^The file is written\..*not set up for Emberdoor yet/);
     assert.equal((await s.page.locator('#status').innerText()).split('\n').filter(Boolean).length, 2, 'the result of the checks stands under it, not in its place');
     const said = s.page.locator('main [data-check]');
     await said.waitFor({ timeout: 70_000 });
