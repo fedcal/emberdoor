@@ -130,3 +130,9 @@ test('a program that only prints or searches, with no shell to read it, asks not
   const all = ['echo', 'printf', 'grep', 'egrep', 'fgrep', 'rg', 'ag', 'cat', 'ls', 'head', 'tail', 'less', 'more'].flatMap((p) => [`timeout 5 ${p} git branch -D x`, `nice ${p} git checkout -- . | cat`, `env A=1 ${p} claude plugin disable emberdoor-core > out.log`]);
   assert.deepEqual(await failing([...all, 'timeout 5 grep -rn git branch -D docs | head', 'nice echo git branch -D x; sh build.sh'], (said) => said !== ''), []);
 });
+
+test('what is printed counts when the shell reads it around a block, an eval or a substitution', async () => {
+  const p = 'timeout 5 echo git branch -D x';
+  const all = [`eval ${p} | sh`, `{ ${p}; } | sh`, `(${p}) | sudo bash`, `for a in b; do ${p}; done | sh`, `bash -c '${p}' | sh`, `eval "$(${p})"`, `sh -c "$(${p})"`, `source <(${p})`, `$(${p})`, `a; \`${p}\``];
+  assert.deepEqual(await failing(all, (said) => !said.includes('`git-discard-work`')), []);
+});
