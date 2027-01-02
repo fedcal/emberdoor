@@ -3,7 +3,7 @@ title: db-drop
 description: "Blocca SQL che elimina database, schema o tabelle, o svuota una tabella."
 sidebar:
   order: 7
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Blocca SQL che elimina database, schema o tabelle, o svuota una tabella.

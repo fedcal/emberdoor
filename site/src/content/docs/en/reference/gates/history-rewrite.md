@@ -3,7 +3,7 @@ title: history-rewrite
 description: "Blocks tools that rewrite the whole repository history."
 sidebar:
   order: 10
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Blocks tools that rewrite the whole repository history.

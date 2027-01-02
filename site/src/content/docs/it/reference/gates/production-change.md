@@ -3,7 +3,7 @@ title: production-change
 description: "Chiede conferma prima di un comando che cambia la tua produzione, come l'ha elencato il progetto, se nessuna modifica concordata lo copre in quel momento."
 sidebar:
   order: 29
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Chiede conferma prima di un comando che cambia la tua produzione, come l'ha elencato il progetto, se nessuna modifica concordata lo copre in quel momento.

@@ -3,7 +3,7 @@ title: guard-test-authorization
 description: "Rifiuta un programma conosciuto per i test di sicurezza se nessun test pianificato, con un permesso scritto, è aperto in quel momento e contiene ogni bersaglio."
 sidebar:
   order: 28
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Rifiuta un programma conosciuto per i test di sicurezza se nessun test pianificato, con un permesso scritto, è aperto in quel momento e contiene ogni bersaglio.

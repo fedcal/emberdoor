@@ -3,7 +3,7 @@ title: production-change
 description: "Asks you before a command that changes your production, as your project has listed it, when no agreed change covers it now."
 sidebar:
   order: 29
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Asks you before a command that changes your production, as your project has listed it, when no agreed change covers it now.

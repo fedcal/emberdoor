@@ -49,7 +49,7 @@ Each figure is read from the repository when this page is made.
 | Latest version of the framework | 0.4.1, before 1.0 | 2 January 2027 | [`CHANGELOG.md`](https://github.com/fedcal/emberdoor/blob/main/CHANGELOG.md) |
 | Licence | Apache-2.0 | 2 January 2027 | [`LICENSE`](https://github.com/fedcal/emberdoor/blob/main/LICENSE) |
 | Plugins | 35 | 1 January 2027 | [`.claude-plugin/marketplace.json`](https://github.com/fedcal/emberdoor/blob/main/.claude-plugin/marketplace.json) |
-| Checks on what the agent does | 28 | 1 January 2027 | [list of the checks](/en/reference/gates/) |
+| Checks on what the agent does | 28 | 2 January 2027 | [list of the checks](/en/reference/gates/) |
 | Automatic tests | 12753 passed, 0 failed, on macOS | 2 January 2027 | [`site/scripts/data/test-count.json`](https://github.com/fedcal/emberdoor/blob/main/site/scripts/data/test-count.json) |
 | Works with | Claude Code only | 24 December 2026 | [`README.md`](https://github.com/fedcal/emberdoor/blob/main/README.md) |
 | Desktop app | First preview: on Linux from the [releases page](https://github.com/fedcal/emberdoor/releases), on Windows from the Microsoft Store. Mac later. | 24 December 2026 | [`desktop/README.md`](https://github.com/fedcal/emberdoor/blob/main/desktop/README.md) |

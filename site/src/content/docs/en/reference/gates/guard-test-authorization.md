@@ -3,7 +3,7 @@ title: guard-test-authorization
 description: "Refuses a command that starts a known security testing program, unless a planned test, covered by a written permission, is open now and holds every target."
 sidebar:
   order: 28
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Refuses a command that starts a known security testing program, unless a planned test, covered by a written permission, is open now and holds every target.
