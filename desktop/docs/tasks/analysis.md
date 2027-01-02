@@ -67,7 +67,7 @@ A row that is not known does not stop the approval: it is shown, and lets nobody
 - When a part of the history is missing, as in a clone with `--depth`, the version is not known: `history-not-read`.
 - **A file can begin with a byte order mark** (U+FEFF), as some editors write it. The mark stays in the file as it is: a correction, a part that goes back and a new version neither add it nor take it away. It is part of the bytes, so of the digest, and an approval lapses when it comes or goes.
   It is no part of the text: no page and no dialog draws it, and where a whole file or its difference is shown one sentence says that it is there, that it came or that it went. When two versions are joined it is no choice: the change of whoever added it or took it away stays.
-  Anywhere else the same character is one that nobody sees, and it is refused. The rule is in `src/core/byte-order-mark.mjs`.
+  Anywhere else the same character is one that nobody sees, and it is refused. The rule is in `src/core/tasks/byte-order-mark.mjs`.
 - The message of the commit has `Task-Text:`, the digest of the text of the task that was read when it was saved.
 
 **A save sends nothing.** Sending is `tasks.writes` with the kind `commit`, one version at a time. A task that is only on this computer is refused before anything is prepared.

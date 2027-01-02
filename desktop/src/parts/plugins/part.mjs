@@ -4,8 +4,8 @@ import words from './words.mjs';
 const look = (kit, use = () => {}) => kit.act('plugins.look', { project: kit.get().project?.path ?? null }, (plugins) => { kit.change({ plugins }); use(plugins); }, 'plugins.looking');
 
 /**
- * The plugins of Claude Code on this computer. It only reads: what changes them is a command that the person copies.
- * It is asked when the page is first shown and when the person asks, never when the app starts.
+ * The plugins of Claude Code on this computer. Looking only reads: what changes them is a command that the person
+ * copies, or that the app runs after a yes. It is asked when the page is first shown and when the person asks, never when the app starts.
  */
 export default definePart({
   id: 'plugins', place: 'main', words, screen: () => import('./screen.jsx'),
