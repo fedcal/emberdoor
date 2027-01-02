@@ -26,9 +26,9 @@ const SYSTEM_DIR = /^\/(?:usr|bin|sbin|opt)\//;
 const GIT_CHANGES = new Set(['submodule', 'sparse-checkout', 'lfs', 'bisect', 'read-tree', 'checkout-index']);
 /** What git does to files it was given by `xargs` or `find`. */
 const GIT_WRITES = new Set(['checkout', 'restore', 'reset', 'clean', 'apply', 'rm', 'mv', ...GIT_CHANGES]);
-/** Commands that run the command after them, and the options of theirs that take a value. */
-const RUNS_ANOTHER = new Set(['timeout', 'gtimeout', 'nice', 'ionice', 'nohup', 'env', 'time', 'stdbuf', 'caffeinate', 'command', 'sudo', 'setsid', 'xargs', 'gxargs']);
-const VALUED = /^-(?:[unkscIPLdEa]|S)$/;
+/** They run the command after them, and the options of theirs that take a value. The programs that only start another one: lib/starting-programs.mjs. */
+const RUNS_ANOTHER = new Set(['xargs', 'gxargs']);
+const VALUED = /^-[unkscIPLdEa]$/;
 /** Their first word is the name of a program, not a subcommand that may only read. */
 const RUNS_NAMED = new Set(['npx', 'bunx', 'pnpx', 'uvx']);
 /** Writers that take their files from `xargs` or `find`, so the line does not name them. */
@@ -56,7 +56,7 @@ function runsScript({ name, args: words }, { piped, fed, script }) {
   return piped || fed;
 }
 
-/** The command that `timeout 5`, `xargs -n 1` or `find … -exec` runs, as words; null when this is none of them. */
+/** The command that `xargs -n 1` or `find … -exec` runs, as words; null when this is none of them. */
 function innerWords({ name, args }) {
   if (name === 'find' || name === 'gfind') {
     const at = args.findIndex((a) => /^-(?:exec|execdir|ok|okdir)$/.test(a));

@@ -78,7 +78,11 @@ const OFF = Object.freeze([
   'push.recurseSubmodules=no',
 ]);
 /** The commands that may be asked for. The option wins also over what `.gitmodules` says of one submodule. */
-const COMMANDS = Object.freeze({ 'ls-remote': [], fetch: ['--no-recurse-submodules'], push: ['--recurse-submodules=no'] });
+const COMMANDS = Object.freeze({
+  'ls-remote': (git, more) => git(['ls-remote', ...more]),
+  fetch: (git, more) => git(['fetch', '--no-recurse-submodules', ...more]),
+  push: (git, more) => git(['push', '--recurse-submodules=no', ...more]),
+});
 
 /** What git and the person's own ssh or credential helper need: where they are, who the person is, and the way out. */
 const ENVIRONMENT = new Set([
@@ -114,11 +118,9 @@ const isInside = (dir, file) => {
  * never one that is in the project. It has to be a file, not a link, and no part of it may lead out of the
  * installation or stand in the repository, in its `.git` or, for a worktree, in the repository that it belongs to.
  */
-function builtInFile(ask, cwd) {
-  const [programs, common] = [['--exec-path'], ['rev-parse', '--path-format=absolute', '--git-common-dir']].map((args) => {
-    const r = ask(args);
-    return r.ok ? r.out.toString('utf8').replace(/\r?\n$/, '') : '';
-  });
+function builtInFile(git, cwd) {
+  const said = (r) => (r.ok ? r.out.toString('utf8').replace(/\r?\n$/, '') : '');
+  const [programs, common] = [said(git(['--exec-path'])), said(git(['rev-parse', '--path-format=absolute', '--git-common-dir']))];
   if (!path.isAbsolute(common)) return undefined;
   if (!path.isAbsolute(programs)) return null;
   const inInstallation = (dir) => path.resolve(dir, '..', '..', 'share', 'git-core', 'gitconfig');
@@ -131,12 +133,12 @@ function builtInFile(ask, cwd) {
 }
 
 /** The kinds of setting that the repository's own files hold and that are not in the list; null when git cannot say. */
-function unknownIn(ask, ofItsHost, cwd) {
-  const r = ask(['config', '--list', '--name-only', '--show-scope', '--show-origin', '--includes', '-z']);
+function unknownIn(git, ofItsHost, cwd) {
+  const r = git(['config', '--list', '--name-only', '--show-scope', '--show-origin', '--includes', '-z']);
   const parts = r.out.toString('utf8').split('\0');
   if (!r.ok || parts.pop() !== '' || parts.length % 3) return null;
   const all = Array.from({ length: parts.length / 3 }, (_, i) => ({ scope: parts[i * 3], origin: parts[i * 3 + 1], name: parts[i * 3 + 2] }));
-  const builtIn = all.some(({ scope }) => scope === 'unknown') ? builtInFile(ask, cwd) : null;
+  const builtIn = all.some(({ scope }) => scope === 'unknown') ? builtInFile(git, cwd) : null;
   if (builtIn === undefined) return null;
   const isBuiltIn = ({ scope, origin }) => scope === 'unknown' && builtIn !== null && origin === `file:${builtIn}`;
   const names = all.filter((s) => !NOT_OF_THE_REPOSITORY.has(s.scope) && !isBuiltIn(s)).map((s) => s.name);
@@ -144,8 +146,8 @@ function unknownIn(ask, ofItsHost, cwd) {
 }
 
 /** Every address that git would fetch from or push to, one in a line; null when git cannot say. An empty line is a part of an address too. */
-function addressesOf(ask, remote) {
-  const found = [[], ['--push']].map((way) => ask(['remote', 'get-url', '--all', ...way, '--', remote]));
+function addressesOf(git, remote) {
+  const found = [git(['remote', 'get-url', '--all', '--', remote]), git(['remote', 'get-url', '--all', '--push', '--', remote])];
   const lists = found.map((r) => (r.ok ? r.out.toString('utf8').split('\n').slice(0, -1) : []));
   return lists.every((l) => l.length) ? lists.flat() : null;
 }
@@ -155,11 +157,12 @@ export function askRemote(cwd, { command, options = [], remote, refs = [] }, { a
   const same = { ...more, env: needed(env), settings: OFF };
   const no = (code, names = []) => ({ ok: false, status: null, out: Buffer.alloc(0), refused: { code, names } });
   const local = (args) => askGit(cwd, args, { ...same, input: '' });
+  const open = (args) => askGit(cwd, args, { ...same, extra: WAYS });
   const unknown = unknownIn(local, ofItsHost, cwd);
   if (!unknown) return no('unread');
   if (unknown.length) return no('settings', unknown);
   const addresses = addressesOf(local, remote);
   if (!addresses) return no('unread');
   if (!addresses.every((a) => accepts(a))) return no('address');
-  return askGit(cwd, [command, ...COMMANDS[command], ...options, remote, ...refs], { ...same, extra: WAYS });
+  return COMMANDS[command](open, [...options, remote, ...refs]);
 }

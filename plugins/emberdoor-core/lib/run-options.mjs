@@ -10,13 +10,14 @@
  *    rule reads it alone. Calls in the code of `python3 -c` and its like: lib/program-calls.mjs. Not seen: text that a program takes from a file.
  *
  * everyCommand() joins the readers of the shell rules: the texts of lib/shell-comments.mjs, the commands inside a
- * command of lib/nested-commands.mjs, the ones in options, and each with its words spelled out
+ * command of lib/nested-commands.mjs (of a PowerShell string: lib/pwsh-scan.mjs), the ones in options, and each with its words spelled out
  * (lib/spelled-words.mjs), each inside the other.
  * Linear in the command's length. Node standard library only.
  */
 import { refuseTooLarge, step } from './judge-budget.mjs';
 import { scan } from './heredoc-data.mjs';
 import { nestedCommands } from './nested-commands.mjs';
+import { commandsInStrings } from './pwsh-scan.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { spelledOut } from './spelled-words.mjs';
 import { codeIn, heredocCode, shellTextIn, startedBy } from './program-calls.mjs';
@@ -218,7 +219,7 @@ function withoutOtherPrograms(text) {
 /**
  * Every text the rules read for one call: `command` under each reading, then the commands inside each, inner
  * ones and those of options, to any depth.
- * `quotedOnly`: without the inner commands that a reader of the whole call finds by itself.
+ * `quotedOnly`: without the inner commands, and the texts for a shell, that a reader of the whole call finds by itself.
  */
 export function everyCommand(command, { pwsh = false, quotedOnly = false } = {}) {
   const typed = shellReadings(command, { pwsh });
@@ -234,9 +235,8 @@ export function everyCommand(command, { pwsh = false, quotedOnly = false } = {})
     budget -= text.length;
     if (budget < 0) refuseTooLarge();
     const read = shell.get(text) ?? text;
-    const inner = pwsh ? [] : nestedCommands(read).filter((n) => !quotedOnly || n.quoted || n.around).map((n) => n.text);
-    // With `quotedOnly` the caller takes quotes off by itself, and needs no more than the default values.
-    const spelled = pwsh ? [] : [{ text: read }, ...nestedCommands(read)].flatMap((n) => spelledOut(n.text, { defaults: quotedOnly, harmless: onlyPrints }));
+    const inner = pwsh ? commandsInStrings(read) : nestedCommands(read).filter((n) => !quotedOnly || n.quoted || n.around).map((n) => n.text);
+    const spelled = pwsh ? [] : [{ text: read }, ...nestedCommands(read)].flatMap((n) => spelledOut(n.text, { own: quotedOnly, harmless: onlyPrints }));
     for (const found of [...inner, ...optionCommands(read), ...spelled]) all.add(found);
   }
   return [...all];

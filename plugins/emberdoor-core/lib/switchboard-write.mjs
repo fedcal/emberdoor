@@ -51,11 +51,10 @@ import { STATE_DIRS } from './names.mjs';
 import { settledNames } from './settled-names.mjs';
 import { clearsClaudeCodeForEmberdoorCli } from './switchboard-cli.mjs';
 import { workOf } from './shell-cuts.mjs';
+import { programAt } from './starting-programs.mjs';
 import { cutsUnknownValue, filledIn, leftByCuts, onlyByCuts, once, valuesOf } from './shell-values.mjs';
 
 export const CD = new Set(['cd', 'pushd', 'chdir', 'set-location', 'sl', 'push-location']);
-const PREFIX = new Set(['sudo', 'command', 'builtin', 'exec', 'nohup', 'time', 'env', 'doas',
-  'coproc', '{', '}', '!', 'then', 'do', 'else', 'elif', 'if', 'while', 'until']);
 export const DEST_LAST = new Set(['cp', 'install', 'ln', 'rsync', 'scp', 'ditto', 'copy-item', 'cpi', 'copy', 'cpp']);
 const ALL_OPERANDS = new Set(['mv', 'tee', 'touch', 'truncate', 'rm', 'unlink', 'shred', 'rmdir', 'mkdir', 'ed', 'red', 'ex',
   'move-item', 'mi', 'move', 'set-content', 'sc', 'add-content', 'ac', 'out-file', 'new-item', 'ni',
@@ -146,8 +145,8 @@ export function decodeAnsiC(body) {
  * are nothing. A `$(` or backtick inside double quotes is recorded: its command is not parsed.
  * `meta` runs parallel to `segments` (ROADMAP M82): the separator that ended each one (`|` for
  * a pipe), the `(` and `)` met since the segment before it, whether it opens with a quoted
- * string, and `rest`, what stands glued behind a `$( … )` that ends it: `.log` in `> $(date).log`.
- * writesSwitchboard() does not read it.
+ * string, `rest`, what stands glued behind a `$( … )` that ends it: `.log` in `> $(date).log`, and `at`, where
+ * the segment begins and ends in `cmd`. writesSwitchboard() does not read it.
  *
  * `dqEscapes` reads a backslash inside double quotes as bash does: `\"`, `\\`, `\$`, `` \` `` and
  * a backslash-newline are escapes, so `"\""` is one string holding a quote. Without it the
@@ -164,10 +163,12 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
   let [quote, started, dqSubst, literal, pre] = [null, false, false, false, ''];
   let [from, script] = [0, false]; // where the open quote began in `cur`; is the word a text for another shell?
   const [meta, opened] = [[], []]; // `opened`: for each `(`, the segment before it when that is a `$(`
+  let begins = 0; // where the segment begins
   const endWord = () => { if (started || cur) { ws.push(cur); script = cur === 'eval' || /^-[A-Za-z]{0,16}c$/.test(cur); } cur = ''; started = false; };
-  const endSegment = (sep = '') => {
+  const endSegment = (sep = '', to = cmd.length) => {
     endWord();
-    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '' }); pre = ''; }
+    if (ws.length) { out.push(ws); meta.push({ end: sep, pre, literal, rest: '', at: [begins, to] }); pre = ''; }
+    begins = to + sep.length;
     if (sep === '(' || sep === ')') pre += sep;
     ws = [];
     script = false;
@@ -204,16 +205,16 @@ export function tokenize(cmd, { dqEscapes = false } = {}) {
     } else if (ch === ';' || ch === '\n' || ch === '(' || ch === ')' || ch === '`') {
       const output = ch === '(' && cur.endsWith('$');
       if (output) cur += SUBST; // `> $(…)/x` keeps a target word
-      endSegment(ch);
+      endSegment(ch, i);
       if (ch === '(') opened.push(output ? meta.length - 1 : -1);
       if (ch === ')') { const at = opened.pop() ?? -1; if (at !== -1) meta[at].rest = GLUED(cmd, i + 1); }
     } else if (ch === '|') {
       if (cmd[i - 1] === '>' || (cmd[i - 1] === '&' && cmd[i - 2] === '>')) cur += ch; // `>|`, `>&|`
-      else if (cmd[i + 1] === '|') { endSegment('||'); i += 1; } else endSegment('|');
+      else if (cmd[i + 1] === '|') { endSegment('||', i); i += 1; } else endSegment('|', i);
     } else if (ch === '&') {
-      if (cmd[i + 1] === '&') { endSegment('&&'); i += 1; }
+      if (cmd[i + 1] === '&') { endSegment('&&', i); i += 1; }
       else if (cmd[i - 1] === '>' || cmd[i - 1] === '<' || cmd[i + 1] === '>') cur += ch;
-      else endSegment('&');
+      else endSegment('&', i);
     } else if (/\s/.test(ch)) {
       endWord();
     } else {
@@ -526,7 +527,14 @@ function cwdPlace(state) {
 export const commandName = (w) => path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, '');
 export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(w);
 
-/** A segment's words split into redirection targets and the command proper. */
+/** What moves the shell, and moves nothing when a child of it runs the word (`nice cd a`). */
+const MOVES = new Set(['cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl', 'push-location', 'pop-location']);
+/**
+ * A segment's words split into redirection targets and the command proper: the program itself, behind the ones that only start
+ * it (lib/starting-programs.mjs). `word`: its name as typed. `others`: the same where an option of theirs is not known, for a rule that asks.
+ * `started`: a child of the shell runs it. A `cd` that a child runs is named so that no rule takes it for one of the shell's.
+ * `stays`: the shell for which a child runs it, where bash and zsh part (lib/starting-programs.mjs): both folders count. `behind`: a word before it starts it.
+ */
 export function parse(ws) {
   step(ws.length);
   const found = [];
@@ -552,15 +560,12 @@ export function parse(ws) {
     }
     rest.push(w);
   }
-  let k = 0;
-  while (k < rest.length && (/^[A-Za-z_][\w]*=/.test(rest[k]) || PREFIX.has(commandName(rest[k])))) {
-    // `coproc NAME { … }`: the word after it is a name when a block follows.
-    k += rest[k] === 'coproc' && rest[k + 2] === '{' ? 2 : 1;
-  }
-  const name = commandName(rest[k] || '');
-  const args = rest.slice(k + 1);
-  const operands = args.filter((a) => !isOption(a) && a !== '--');
-  return { name, args, operands, found };
+  const { words, folder, others, child, stays, behind } = programAt(rest, commandName);
+  const command = ([first = '', ...args], dir, started) => {
+    const name = commandName(first);
+    return { name: started && MOVES.has(name) ? `${name} apart` : name, word: first, args, operands: args.filter((a) => !isOption(a) && a !== '--'), folder: dir, started };
+  };
+  return { ...command(words, folder, child), stays, behind, found, others: others.map((o) => ({ ...command(o.words, o.folder, o.child), found: [], others: [] })) };
 }
 
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */

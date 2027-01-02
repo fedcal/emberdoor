@@ -30,7 +30,7 @@ export function readInventory(root) {
 }
 
 /** Whether the file on the disk is still the blob `id`, with or without the line ends Git rewrites on checkout. */
-function holds(root, file, id) {
+export function holds(root, file, id) {
   let bytes;
   try {
     const full = path.join(root, file);

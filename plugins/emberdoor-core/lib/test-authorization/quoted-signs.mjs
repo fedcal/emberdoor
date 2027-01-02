@@ -22,10 +22,17 @@ const QUOTED_GT = '\uffff';
 const swap = (ch) => { const at = SIGNS.indexOf(ch); return at < 0 ? ch : String.fromCharCode(FIRST + at); };
 const MARKED = new RegExp(`[\\u${FIRST.toString(16)}-\\u${(FIRST + SIGNS.length + ESCAPED.length - 1).toString(16)}${QUOTED_GT}]`, 'g');
 
+/** What stays as it is, outside quotes and between them: taken in one piece. */
+const OUTSIDE = /[^\\$'"]+/y;
+const INSIDE = /[^\\$'"`{*?[<]+/y;
+
 export function markQuoted(text, { dqEscapes = false, pwsh = false } = {}) {
   let out = '';
   let quote = null;
   for (let i = 0; i < text.length; i += 1) {
+    const signs = quote === null ? OUTSIDE : INSIDE;
+    signs.lastIndex = i;
+    if (signs.test(text)) { out += text.slice(i, signs.lastIndex); i = signs.lastIndex; if (i === text.length) break; }
     const ch = text[i];
     if (quote === null) {
       // In PowerShell a backslash is a letter, and the quote behind it opens. Two of them say so to the reader.
@@ -58,6 +65,9 @@ export function markQuoted(text, { dqEscapes = false, pwsh = false } = {}) {
 /** Every sign of a text swapped: a heredoc with a quoted end is handed over as it stands. */
 export const markAll = (text) => [...text].map(swap).join('');
 
-export const unmark = (word) => String(word).replace(MARKED, (ch) => (ch === QUOTED_GT ? '>' : (SIGNS + ESCAPED)[ch.charCodeAt(0) - FIRST]));
+/** Nearly every word is of these signs alone: nothing in it was swapped, and nothing stands for something else. */
+const BARE = /^[\w./:=@%+,-]*$/;
+
+export const unmark = (word) => (BARE.test(word) ? String(word) : String(word).replace(MARKED, (ch) => (ch === QUOTED_GT ? '>' : (SIGNS + ESCAPED)[ch.charCodeAt(0) - FIRST])));
 
 export const expands = (word, pwsh = false) => /[$`{*?[]/.test(word) || word.includes(SUBST) || (pwsh && word.startsWith('@'));

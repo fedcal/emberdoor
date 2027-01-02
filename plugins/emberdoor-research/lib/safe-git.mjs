@@ -13,10 +13,11 @@
  *    graft file of a clone are not used.
  *  - Aliases cannot replace a built-in command, and a pager needs a terminal, which output never is.
  *
- * Callers must not add a command that reads the working tree (`status`, `diff`, `add`) or merges: a
- * filter or a merge program has a name the project chooses, so no setting here switches it off. The
- * few that need one ask `namedByProject` first and do without when it says yes. Nor one that reaches a
- * remote: only `askRemote` (lib/reach-remote.mjs) does that, with rules of its own.
+ * What no setting switches off has a name that the project chooses: a filter, a merge program, a hook
+ * named in the settings. `STARTS` says which command can start one. Before such a command git is asked
+ * what the project names, and the command is not run where that can start: the error has `named`, the
+ * key. A command that is not in the table is not run at all. None may fetch: the three commands for a
+ * remote run only for `askRemote` (lib/reach-remote.mjs), which opens a way to it and has rules of its own.
  * Node standard library only.
  */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -26,6 +27,9 @@ const TIMEOUT_MS = 5000;
 const OVERRIDES = [
   'core.fsmonitor=false',
   'core.hooksPath=/dev/null',
+  'diff.autoRefreshIndex=false', // it writes the index, and that can start a hook
+  'diff.submodule=short', // `log -p` would run git in a submodule, with the settings of that one
+  'format.pretty=medium', // a format of the project can ask for the signature, and a program checks it
   'log.showSignature=false',
   'merge.renormalize=false', // it would run the filters
   'safe.bareRepository=explicit', // a folder that only looks like a repository is not one
@@ -40,20 +44,76 @@ function prepared(cwd, args, extra = {}, { env = process.env, settings = [] } = 
   return [findProgram('git', { avoid: cwd }), ['--no-pager', ...[...OVERRIDES, ...settings].flatMap((s) => ['-c', s]), ...args], { cwd, env: { ...inherited, ...ENVIRONMENT, ...extra }, windowsHide: true }];
 }
 
+// Names of settings as git lists them, one byte to a character: a name can hold any byte.
+// The last one: Git LFS, set for the account, starts the extensions that a repository names.
+const FILTERS = /^(?:filter\..*\.(?:clean|smudge|process)|lfs\.extension\..*)$/s;
+const MERGE_PROGRAMS = /^merge\..*\.driver$/s;
+const HOOKS = /^hook\..*\.(?:command|event)$/s;
+
+/** The git commands that Emberdoor runs, each with the settings that can make it start a program. */
+export const STARTS = Object.freeze({
+  status: [FILTERS, HOOKS],
+  diff: [FILTERS, HOOKS],
+  'update-index': [FILTERS, HOOKS],
+  'read-tree': [FILTERS, HOOKS],
+  'merge-tree': [MERGE_PROGRAMS, HOOKS],
+  'update-ref': [HOOKS],
+  ...Object.fromEntries(['cat-file', 'check-ignore', 'commit-tree', 'config', 'diff-tree', 'for-each-ref', 'grep', 'hash-object', 'log', 'ls-files', 'ls-tree', 'merge-base', 'mktree', 'remote', 'rev-list', 'rev-parse', 'show', 'symbolic-ref', 'worktree', 'write-tree'].map((c) => [c, []])),
+});
+
+/** For these the caller has to open a way to a remote. Only `askRemote` does, and it has just asked about every setting, hooks among them. */
+const TO_A_REMOTE = new Set(['ls-remote', 'fetch', 'push']);
+const opensAWay = (extra) => extra !== undefined && Object.hasOwn(extra, 'GIT_ALLOW_PROTOCOL');
+
+/** The place of the command, after the options of git itself. */
+function commandAt(args) {
+  let i = 0;
+  while (i < args.length && args[i].startsWith('-')) i += args[i] === '-C' || args[i] === '-c' ? 2 : 1;
+  return i;
+}
+
+const THE_PERSONS = new Set(['system', 'global', 'command']);
+
+/** The first setting of the project, and not of the person's account, that matches: as it may be printed, or null. */
+function namedByProject(cwd, options, patterns, timeout, { spawn = spawnSync, ...given } = {}) {
+  const [program, all, how] = prepared(cwd, [...options, 'config', '--show-scope', '-z', '--name-only', '--list'], {}, given);
+  const r = spawn(program, all, { ...how, timeout, maxBuffer: 64 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] });
+  if (r.error || r.status !== 0) throw r.error ?? Object.assign(new Error('git could not say which settings this repository has'), { status: r.status });
+  const fields = r.stdout.toString('latin1').split('\0');
+  if (fields.pop() !== '' || fields.length % 2) return 'settings that cannot be told';
+  const key = fields.find((k, i) => i % 2 === 1 && !THE_PERSONS.has(fields[i - 1]) && patterns.some((p) => p.test(k)));
+  return key === undefined ? null : key.replace(/[^\w.-]/g, '?').slice(0, 80);
+}
+
+/** Throws where the command would start a program that the project names. `given`: what `askGit` starts git with. */
+function refuseToStart(cwd, args, timeout, { extra, ...given } = {}) {
+  if (args.length === 1 && args[0] === '--exec-path') return; // where git is installed: it reads no repository
+  const at = commandAt(args);
+  const command = args[at];
+  if (TO_A_REMOTE.has(command) && opensAWay(extra)) return;
+  if (!Object.hasOwn(STARTS, command ?? '')) throw new Error(`${command ?? 'nothing'} is not a git command that Emberdoor runs`);
+  if (!STARTS[command].length) return;
+  const named = namedByProject(cwd, args.slice(0, at), STARTS[command], timeout, given);
+  if (named !== null) throw Object.assign(new Error(`the git settings of this repository name a program (${named}) that \`git ${command}\` can start, so it was not run. If the program is yours, set it for your account with \`git config --global\` and take it out of the settings of this repository`), { named });
+}
+
 /**
  * One git command for a caller that reads its exit code: `{ ok, status, out }`, `out` as bytes. What git
  * writes on its error stream is not returned, because it can hold an address with a credential.
  * `extra` are variables that this one command needs, `settings` more settings for its command line, and `env` what it
  * inherits in place of what this process has. No `GIT_*` variable of either is passed on.
+ * A command that is not run (`STARTS`) throws, as in `runGit`: that is no answer of git.
  */
 export function askGit(cwd, args, { env, settings, extra = {}, input = '', timeoutMs = TIMEOUT_MS, maxBuffer, spawn = spawnSync } = {}) {
+  refuseToStart(cwd, args, timeoutMs, { env, settings, extra, spawn });
   const [program, all, options] = prepared(cwd, args, { LC_ALL: 'C', GCM_INTERACTIVE: 'never', ...extra }, { env, settings });
   const r = spawn(program, all, { ...options, input, timeout: timeoutMs, ...(maxBuffer ? { maxBuffer } : {}) });
   return { ok: !r.error && r.status === 0, status: r.error ? null : r.status, out: r.stdout ?? Buffer.alloc(0) };
 }
 
-/** The output of one git command run in `cwd`. Throws when git is missing, fails or is too slow. */
+/** The output of one git command run in `cwd`. Throws when git is missing, fails, is too slow or is not run (`STARTS`). */
 export function runGit(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer } = {}) {
+  refuseToStart(cwd, args, timeoutMs);
   const [program, all, options] = prepared(cwd, args);
   return execFileSync(program, all, { ...options, encoding: 'utf8', timeout: timeoutMs, stdio: ['ignore', 'pipe', 'ignore'], ...(maxBuffer ? { maxBuffer } : {}) });
 }
@@ -64,27 +124,9 @@ export function runGit(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer } = {}) {
  * `input` is what the command reads.
  */
 export function runGitWhole(cwd, args, { timeoutMs = TIMEOUT_MS, maxBuffer, input } = {}) {
+  refuseToStart(cwd, args, timeoutMs);
   const [program, all, options] = prepared(cwd, args, { LC_ALL: 'C' });
   const r = spawnSync(program, all, { ...options, timeout: timeoutMs, stdio: [input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'], ...(input === undefined ? {} : { input }), ...(maxBuffer ? { maxBuffer } : {}) });
   if (r.error || r.status !== 0) throw r.error ?? Object.assign(new Error('git failed'), { status: r.status });
   return { output: r.stdout, warnings: r.stderr.toString('utf8').split('\n').filter((line) => line.trim() !== '') };
 }
-
-const THE_PERSONS = new Set(['system', 'global', 'command']);
-
-/**
- * Do the project's own git settings hold a key that matches `pattern`? What the person set for their
- * account does not count. True as well when git cannot say.
- */
-export function namedByProject(cwd, pattern) {
-  try {
-    const out = runGit(cwd, ['config', '--show-scope', '-z', '--get-regexp', pattern]).split('\0');
-    return out.some((scope, i) => i % 2 === 0 && scope !== '' && !THE_PERSONS.has(scope));
-  } catch (err) {
-    return err.status !== 1; // 1: no such key
-  }
-}
-
-/** Patterns for namedByProject: what reading the working tree, or merging, would start. */
-export const FILTERS = '^filter\\..*\\.(clean|smudge|process)$';
-export const MERGE_PROGRAMS = '^merge\\..*\\.driver$';
