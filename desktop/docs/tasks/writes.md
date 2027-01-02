@@ -89,6 +89,7 @@ started goes on; here the whole group ends.
 ## git
 
 A commit is made in an empty repository of the app's own, over the objects of the project. Hooks, filters, attributes and settings of the project are not read there.
+The step that moves a branch or a note is made in the project's own repository, with the question of the plugins first (`src/computer/tasks/git-starts.mjs`): when the project's settings name a program that this step could start, it is not taken, and the answer is `not-allowed`, `git-refused`.
 Two steps touch the project's repository, with hooks off: they see whether the branch is open in a folder, and move that one reference from its expected value. When that branch is only
 another name of a second one, the second one stays where it is. The project's own list of its commits (`commit-graph`) is never believed.
 Under the example both a commit and a write are refused, with the error `example-open`.
