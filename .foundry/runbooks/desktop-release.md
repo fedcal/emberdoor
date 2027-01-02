@@ -162,15 +162,12 @@ certificate, key or password.
    expected. With one signature the workflow `Desktop app` fails on the pull request: do
    not merge it. Installed apps would refuse the list too.
 
-   **First list only: release notes `0.1.0-beta.1`, line 27.** The line "It does not tell you about newer
-   versions yet: look at the releases page." stays until this step is done for the first time and the
-   list is served. Only then, in a pull request, replace it with the wording the maintainer approved on
-   2027-01-01, and change the same line in the notes of the published GitHub release:
-   - EN: "It tells you when a newer version is listed, and downloads nothing: you get it from the releases page."
-   - IT: "Ti avvisa quando nell’elenco c’è una versione nuova, e non scarica nulla: la prendi dalla pagina dei rilasci."
-
-   **When the notes also cover Windows** those two are false for the Store copy, which never looks, and
-   `version.mjs` refuses them. The wording by way of installing (awaiting the maintainer's yes):
+   **First list only: release notes `0.1.0-beta.1`, line 27.** The line "The Linux package does not tell you
+   about newer versions yet: look at the releases page. The Microsoft Store updates the Store copy." stays
+   until this step is done for the first time and the list is served. Only then, in a pull request, replace
+   it with the wording the maintainer approved on 2027-01-02, and change the same line in the notes of the
+   published GitHub release. It names the Linux package because the Store copy never looks; `version.mjs`
+   refuses a sentence that says it of every copy:
    - EN: "The Linux package tells you when a newer version is listed, and downloads nothing: you get it from the releases page. The Microsoft Store updates the Store copy."
    - IT: "Il pacchetto per Linux ti avvisa quando nell’elenco c’è una versione nuova, e non scarica nulla: la prendi dalla pagina dei rilasci. La copia del Microsoft Store la aggiorna lo Store."
 
@@ -186,6 +183,10 @@ certificate, key or password.
    Microsoft says certification takes up to three business days (read 2027-01-01,
    <https://learn.microsoft.com/en-us/windows/apps/publish/publish-your-app/msix/app-certification-process>):
    tag at least a week before a date.
+
+   The description in the Store begins with this sentence (approved 2027-01-02): what the app needs is said first.
+   - EN: "Checks and plugins need Claude Code, Node.js 22 or later and the Emberdoor plugins, none included; without them the app opens a project and fills in its delivery file."
+   - IT: "Controlli e plugin richiedono Claude Code, Node.js 22 o successivo e i plugin di Emberdoor, non inclusi; senza, l’app apre il progetto e compila il file di consegna."
 
 ## Before Windows is in a release
 
@@ -286,3 +287,4 @@ stop the check. Put the date in a calendar at every release: nothing reminds you
 - 2027-01-01 - The Store package trial on GitHub's Windows; step 8 and what has to be true before Windows.
 - 2027-01-02 - Step 6: the sentence by way of installing; the Store trial measures junctions and what programs the app starts leave behind.
 - 2027-01-01 - Step 6 and the definition of done: line 27 of the first notes changes only after the first signed list is served.
+- 2027-01-02 - Step 6: the sentences about newer versions are approved. Step 8: the first sentence of the description in the Store.

@@ -33,9 +33,11 @@ export function ExampleNote() {
   );
 }
 
+const FOLDER = 'M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z';
+/** One of the two buttons that the work starts from: they have an icon, and the others of the page have none, so these stand out. */
 export function OpenProject() {
   const { t, session } = useInterface();
-  return <Section id="no-project" title={t('project.none')}><Words>{t('project.none.explain')}</Words><Button id="choose" primary starts="project.choose" onPress={session.chooseProject}>{t('project.choose')}</Button></Section>;
+  return <Section id="no-project" title={t('project.none')}><Words>{t('project.none.explain')}</Words><Button id="choose" primary icon={FOLDER} starts="project.choose" onPress={session.chooseProject}>{t('project.choose')}</Button></Section>;
 }
 
 /** The pages of the project on its platform. With `primary` the first is the main thing to do. */
