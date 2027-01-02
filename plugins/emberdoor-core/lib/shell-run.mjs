@@ -26,6 +26,7 @@ import { plainLine, GROUP } from './shell-line.mjs';
 import { mayChange } from './tree-change.mjs';
 import { countsATest, scriptOf } from './test-reach.mjs';
 import { projectPlaces, expandPath } from './project-paths.mjs';
+import { homeFolder } from './shell-home.mjs';
 import { shownCommand } from './shown-command.mjs';
 import { shownOutput, mostLines, canPrint, echoed } from './hidden-exit.mjs';
 import { expandNames, settledNames, setsUnseen, assign, inherit } from './shell-vars.mjs';
@@ -285,7 +286,7 @@ const editsInPlace = (seg) => IN_PLACE.has(seg.name) && seg.args.some((a) => /^-
 export function commandEvents(line, ctx = {}) {
   const { data = loadStacks(), profiles = null, checks = null, root = null, shell = 'bash', depth = 0, start = {} } = ctx;
   const places = ctx.places ?? (root ? projectPlaces(root) : null);
-  const home = /(?<![\w$])HOME=/.test(String(line ?? '')) ? null : ctx.home; // `~` is then another place
+  const home = /(?<![\w$])HOME=/.test(String(line ?? '')) ? null : ctx.home === undefined ? homeFolder(shell) : ctx.home; // `~` is then another place
   if (depth > MAX_DEPTH) return Object.assign([{ type: 'write', file: null }], { prints: true });
   const plain = plainLine(String(line ?? '').slice(0, 200_000), { shell });
   let tokenised;

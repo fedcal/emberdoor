@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
+import { commandEvents } from '../lib/shell-run.mjs';
 import { ROOT, STATE, askHook } from './shell-gate-fixture.mjs';
 
 fs.writeFileSync(path.join(ROOT, 'package-lock.json'), '{}');
@@ -84,4 +85,14 @@ test('the removal of the home folder is judged by the same folder', async () => 
   assert.deepEqual(await without(["bash -c 'rm -r ~'"], 'PowerShell', { HOME: ROOT, USERPROFILE: ELSEWHERE }, gone), []);
   // Between "…" the outer shell fills `$HOME` in with its own folder.
   assert.deepEqual(await without(['powershell -c "Remove-Item -Recurse $HOME"'], 'Bash', { HOME: ROOT, USERPROFILE: ELSEWHERE }, gone), []);
+});
+
+test('what ran is placed with the home folder of the shell of the call', (t) => {
+  const was = { home: os.homedir, HOME: process.env.HOME };
+  t.after(() => { os.homedir = was.home; if (was.HOME === undefined) delete process.env.HOME; else process.env.HOME = was.HOME; });
+  os.homedir = () => ROOT;
+  process.env.HOME = ELSEWHERE;
+  const dirs = (shell) => commandEvents('cd ~/docs; npm test', { root: ROOT, cwd: ROOT, shell }).filter((e) => e.type === 'verify').map((e) => e.dir);
+  assert.deepEqual(dirs('powershell'), ['docs']);
+  assert.deepEqual(dirs('bash'), []);
 });

@@ -128,7 +128,7 @@
     "lib/shell-options.mjs": "f300b3f4279c5d6a0f0ce401ff5244b02cd50c91ebfd693734cfc09c5e9a6720",
     "lib/shell-pwsh.mjs": "aad77d1e1470522b4bce2ed52597f9de916b5df11c879ea22c097687aba5b918",
     "lib/shell-questions.mjs": "5a06938958f9a2970ac8a365f506606a889e2c2895bab38e92acec92eeacd703",
-    "lib/shell-run.mjs": "27273ba3d58d4c3acb21f23a3e10a759fb9ac5776204ccfb9a3528ca8629f574",
+    "lib/shell-run.mjs": "438bc51425cc0734bbc05dec08cf4dc8421ec3c5ca09183ba583aef8552e9837",
     "lib/shell-values.mjs": "43912aa49aa5bab5f2920c4985b2b75ae22600b58e329d075c2b03c86efe445e",
     "lib/shell-vars.mjs": "6bd67a887ae5afbf1d13c899ea58183b0017a2e0abc044ac0206c2c6dab53937",
     "lib/shell-writes.mjs": "a5b8ba677aea7bb4d638df53a6155e5ba3f589a083a8bcc35bc213275d316002",
