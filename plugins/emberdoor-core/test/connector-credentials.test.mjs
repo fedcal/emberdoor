@@ -51,7 +51,7 @@ test('the emberdoor command runs the same check, and the skill calls it', () => 
   const r = spawnSync(process.execPath, [path.join(CORE, 'bin', 'emberdoor.mjs'), 'connectors', 'credentials', dir], { encoding: 'utf8' });
   assert.equal(r.status, 1, r.stdout + r.stderr);
   const skill = fs.readFileSync(path.join(CORE, '..', 'emberdoor-dev', 'skills', 'secret-hygiene', 'SKILL.md'), 'utf8');
-  assert.match(skill, /emberdoor connectors credentials/);
+  assert.match(skill, /emberdoor\.mjs connectors credentials/);
 });
 
 test('2 on a link given as the argument: it is not followed, and that is said', (t) => {
