@@ -1752,7 +1752,7 @@
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
    "bytes": 18306,
-   "sha256": "9b744ac647a6026320a472a1073379a7518c44032c609deec45513e6d98d4721",
+   "sha256": "a25370a5e684d0d0403c4dd2bdb3b7a09c8e6d522dfad15e0068d5123a71b0fc",
    "named": true,
    "approved": "2027-01-01"
   },
@@ -1761,7 +1761,7 @@
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
    "bytes": 18211,
-   "sha256": "44780509873be1d2690d437976682dedf04489a5593ff89af71236ac43b78b41",
+   "sha256": "288e2f1f8fc149a6018383ccb878065a46c368131ac7874ab1541485bfe56667",
    "named": true,
    "approved": "2027-01-01"
   },
