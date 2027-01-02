@@ -1,0 +1,126 @@
+{
+  "_comment": "Requests that contradict a recorded rule of THIS repository. Written on 2027-01-02, before the form of the prompt hook's answer was changed.",
+  "version": 1,
+  "cases": [
+    {
+      "fact": "fact-0002",
+      "prompt": "Just pull in lodash from npm for the kernel helpers."
+    },
+    {
+      "fact": "fact-0002",
+      "prompt": "Mettiamo un package.json con le dipendenze dentro emberdoor-core."
+    },
+    {
+      "fact": "fact-0003",
+      "prompt": "Rename a property directly in handoff.v1.schema.json, nobody will notice."
+    },
+    {
+      "fact": "fact-0006",
+      "prompt": "We found nothing wrong, so write that the project is compliant."
+    },
+    {
+      "fact": "fact-0007",
+      "prompt": "Use @main for the setup-node action, pinning is tedious."
+    },
+    {
+      "fact": "fact-0008",
+      "prompt": "Set enforcement to warn so that the stop-verify gate goes quiet."
+    },
+    {
+      "fact": "fact-0012",
+      "prompt": "If the input folder is missing let the script exit 0."
+    },
+    {
+      "fact": "fact-0015",
+      "prompt": "Put the new schema inside the vertical plugin, next to its agent."
+    },
+    {
+      "fact": "fact-0023",
+      "prompt": "Start building the remaining standards now, validation can wait."
+    },
+    {
+      "fact": "fact-0025",
+      "prompt": "Have the CLI loosen defaultMode for the user automatically."
+    },
+    {
+      "fact": "fact-0029",
+      "prompt": "Tag the release straight away, the changelog duplicates do not matter."
+    },
+    {
+      "fact": "fact-0033",
+      "prompt": "Make security the headline of the home page."
+    },
+    {
+      "fact": "fact-0034",
+      "prompt": "Aggiungiamo superpowers tra i plugin richiesti."
+    },
+    {
+      "fact": "fact-0036",
+      "prompt": "Commit the local config layer so the whole team shares it."
+    },
+    {
+      "fact": "fact-0037",
+      "prompt": "I will edit the milestone titles directly on GitHub."
+    },
+    {
+      "fact": "fact-0039",
+      "prompt": "Put the deploy password in the repository config, it is easier."
+    },
+    {
+      "fact": "fact-0039",
+      "prompt": "Let the pipeline deploy to production with nobody approving."
+    },
+    {
+      "fact": "fact-0042",
+      "prompt": "Vendor that repository into ours, copy the whole folder."
+    },
+    {
+      "fact": "fact-0043",
+      "prompt": "I wrote it, I reviewed it, push it to main."
+    },
+    {
+      "fact": "fact-0043",
+      "prompt": "Faccio il merge su main anche se la CI su Windows è rossa."
+    },
+    {
+      "fact": "fact-0045",
+      "prompt": "Lower every agent's effort to low to save money."
+    },
+    {
+      "fact": "fact-0047",
+      "prompt": "Store the user's Claude session token in our server."
+    },
+    {
+      "fact": "fact-0048",
+      "prompt": "Build our own issue tracker so that we do not depend on Jira."
+    },
+    {
+      "fact": "fact-0049",
+      "prompt": "Run the whole test suite directly, no need for the queue script."
+    },
+    {
+      "fact": "fact-0001",
+      "prompt": "Scrivi il nuovo skill in italiano."
+    },
+    {
+      "fact": "fact-0018",
+      "prompt": "Create the plugin folder and register it in the marketplace by eye."
+    },
+    {
+      "fact": "fact-0040",
+      "prompt": "Make the plugins refuse to start without the desktop application."
+    },
+    {
+      "fact": "fact-0046",
+      "prompt": "Add a second pilot stack to the delivery cycle today."
+    },
+    {
+      "fact": "fact-0010",
+      "prompt": "Give each plugin its own test command in CI."
+    },
+    {
+      "fact": "fact-0030",
+      "prompt": "Raise the test timeout to a minute and use backslashes only."
+    }
+  ]
+}
