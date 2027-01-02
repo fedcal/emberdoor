@@ -174,13 +174,16 @@ const PUSH_REASON = {
 
 /** The record as it is at one tip, and why nothing may be added to it. A file that was taken out shows only in the history. */
 function readRecord(record, tip, tenant, kernel) {
-  const ledger = readLedger(record.files(tip), { tenant: tenant.tenant, kernel });
-  const history = tip ? record.history(tip) : { complete: true, problems: [] };
+  const { files, history } = record.whole(tip);
+  const ledger = readLedger(files, { tenant: tenant.tenant, kernel });
   const problems = [...ledger.problems, ...history.problems];
   if (problems.length) return { ledger, stop: { outcome: 'refused', reason: 'the record has problems: run emberdoor delivery verify-ledger', problems } };
   if (!history.complete) return { ledger, stop: { outcome: 'could-not-measure', reason: 'this clone holds only a part of the history of the record: fetch the branch in full', problems } };
   return { ledger, stop: null };
 }
+
+/** The commits whose delivery file a recorded step was written with (lib/past-files.mjs). */
+const tenantCommitsIn = (ledger) => new Set(Object.values(ledger.subjects).flatMap((m) => [...m.values()].flat()).map((s) => s.actor.tenantFileCommit));
 
 /** Compute and push; when another run was faster, read again and compute again. Never merge. */
 async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seams, actor, look, touched, now }, firstTip) {
@@ -189,6 +192,7 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
   for (;;) {
     const { ledger, stop } = readRecord(record, tip, tenant, kernel);
     if (stop) return { ...stop, results: [], tip, pushes, unusable: ledger };
+    record.expect(tenantCommitsIn(ledger));
     const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched, now });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
@@ -197,8 +201,11 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     pushes += 1;
     const pushed = record.push(commit);
     if (pushed === 'denied' || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed]);
+    if (pushed === 'pushed') {
+      record.pushed(commit, now);
+      return done('ok', null, commit);
+    }
     const after = record.refresh(now);
-    if (pushed === 'pushed') return done('ok', null, commit);
     if (after.status !== 'ok') return done('could-not-measure', PUSH_REASON.unknown);
     if (after.rewritten) return done('refused', REWRITTEN);
     tip = after.tip;

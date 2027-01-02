@@ -28,7 +28,8 @@ export function pastFiles({ record, head, kernel }) {
   };
   const kept = new Map();
   const read = (commit) => {
-    const { of, complete } = places();
+    // The newest one needs no history: nothing came after it.
+    const { of, complete } = commit === head ? { of: new Map([[head, 0]]) } : places();
     const name = `commit ${commit.slice(0, 12)}`;
     if (!of.has(commit)) {
       return cannot(complete ? `${name} is not one that the default branch went through`
