@@ -18,6 +18,13 @@ import { resultOf } from './fixtures/results-table.mjs';
 
 /** What a look may start. A look that writes the record has the ones for the commit, the push and the mark as well. */
 const LIMIT = { nothingNew: 9, olderDeliveryFiles: 11, laterReleases: 20, toWrite: 10 };
+/**
+ * The git of Apple has a settings file built in, in a scope that it does not know. Before each call to the remote two
+ * more questions find out whether that file is the one of the installation (emberdoor-core/lib/reach-remote.mjs).
+ */
+const IS_APPLE = /Apple Git/.test(spawnSync('git', ['--version'], { encoding: 'utf8' }).stdout);
+const TO_THE_REMOTE = new Set(['ls-remote', 'fetch', 'push']);
+const moreWithApple = (ran) => (IS_APPLE ? 2 * ran.filter((command) => TO_THE_REMOTE.has(command)).length : 0);
 
 after(cleanTemps);
 
@@ -32,7 +39,7 @@ async function counted(p, root, start) {
   return { ran, report };
 }
 const look = (p, root, options) => counted(p, root, (ctx) => reconcile(ctx, options));
-const atMost = ({ ran, report }, limit) => assert.ok(ran.length > 0 && ran.length <= limit, `${ran.length} git processes, and ${limit} are allowed: ${ran.join(' ')}\n${JSON.stringify(report)}`);
+const atMost = ({ ran, report }, most, limit = most + moreWithApple(ran)) => assert.ok(ran.length > 0 && ran.length <= limit, `${ran.length} git processes, and ${limit} are allowed: ${ran.join(' ')}\n${JSON.stringify(report)}`);
 
 describe('a look at which nothing is new', () => {
   let p;
