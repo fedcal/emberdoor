@@ -101,7 +101,7 @@
     "lib/register-description.mjs": "bedb4479fc56be1b1a50345d5617ccce7bc59e45df43c180c63a681705d9540b",
     "lib/register-rows.mjs": "71f4dd11b2162b4dd95cf813d4edc94b5df0bfc7eb7d39a4a274fb2bac97a30c",
     "lib/register-values.mjs": "bd586e30c1c3003dce162b4c9dc212966c4d5b8b32048cd6b122edb4f9af9421",
-    "lib/registers.mjs": "fc5d48ae89eebb897d4887f4fbb79f26312dcae0dba1577514aad929656df9da",
+    "lib/registers.mjs": "f979529bb4fd328b48f9f8a57c531105e61014d6d551ecc44c203d7c64ab64ec",
     "lib/renamed-rules.mjs": "2083e7096abe3a69350046903683b23c70d964e8b20d6028a0dee91aca73f5d9",
     "lib/reserved-acts.mjs": "5c2205aec68e8881d5d71f818379c3099e7bcb6dfbc0cad2900a61a3bc1dbc55",
     "lib/run-lines.mjs": "f3742d776230d9331336dbb2549c62eb95d9bda814b2748b3c79e65f719b41a1",

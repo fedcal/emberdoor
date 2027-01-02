@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { cleanup, tmpDir } from './scan-helpers.mjs';
+import { cleanup, fewNeighbours, tmpDir } from './scan-helpers.mjs';
 import { project, run, stored, entry, git, ENV } from './inventory-helpers.mjs';
 import { dockerfile, dotenv, yamlBlocks } from '../lib/inventory/env-declare.mjs';
 import { envReads } from '../lib/inventory/env-read.mjs';
@@ -247,7 +247,7 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
   for (const [where, options] of [['with git', {}], ['with git, nothing tracked', { add: false }], ['with no git', { repository: false }]]) {
     for (const [what, closed] of [['file', 'a.js'], ['folder', 'd'], ['project folder', '.']]) {
       test(`a ${what} that cannot be read is not a change, then or now, ${where}`, CLOSED, () => {
-        const root = project({ 'a.js': '1;\n', 'd/b.js': '1;\n', 'd/e/f.js': '1;\n', 'dx.js': '1;\n' }, options);
+        const root = project({ 'a.js': '1;\n', 'd/b.js': '1;\n', 'd/e/f.js': '1;\n', 'dx.js': '1;\n' }, { ...options, ...(closed === '.' ? { base: fewNeighbours() } : {}) });
         const unread = (...args) => {
           fs.chmodSync(path.join(root, closed), closed === '.' ? 0o300 : 0o000);
           try { return run(root, ...args); } finally { fs.chmodSync(path.join(root, closed), 0o755); }
@@ -270,6 +270,36 @@ describe('REQ-ADOPT-006: fresh is said only of what was compared', () => {
         assert.deepEqual([then.code, then.out], [2, ''], then.all);
       });
     }
+  }
+
+  /** `status` and `build` of a project whose git fails at its call number `k`; 0 is never. `calls` is how many there were. */
+  function withGitFailing(root, k, command) {
+    const dir = tmpDir('inventory-git-');
+    const count = path.join(dir, 'count');
+    const real = execFileSync('/bin/sh', ['-c', 'command -v git'], { encoding: 'utf8' }).trim();
+    fs.writeFileSync(path.join(dir, 'git'), `#!/bin/sh\necho x >> '${count}'\n[ "$(wc -l < '${count}' | tr -d ' ')" = ${k} ] && exit 128\nexec '${real}' "$@"\n`, { mode: 0o755 });
+    const r = run(root, command, { PATH: `${dir}${path.delimiter}${process.env.PATH}` });
+    return { ...r, calls: fs.existsSync(count) ? fs.readFileSync(count, 'utf8').split('\n').length - 1 : 0 };
+  }
+
+  for (const [where, options] of [['committed', {}], ['staged', { commit: false }], ['not tracked', { add: false }]]) {
+    test(`git that fails or is cut off at any of its calls is not a change, ${where}`, { skip: !POSIX && 'the stand-in for git is a shell script' }, () => {
+      const root = project({ 'a.js': '1;\n', 'd/b.js': '1;\n' }, options);
+      run(root, 'build');
+      const { calls, code } = withGitFailing(root, 0, 'status');
+      assert.equal(code, 0);
+      assert.ok(calls >= 5, `${calls} calls`);
+      const wrong = [];
+      for (let k = 1; k <= calls; k += 1) {
+        const r = withGitFailing(root, k, 'status');
+        if (r.code === 1 || /^(changed|added|removed) /m.test(r.out)) wrong.push(`status, call ${k}: ${r.all}`);
+        // A build that could not measure writes nothing, so only one that says 0 has to be looked at.
+        if (withGitFailing(root, k, 'build').code !== 0) continue;
+        const after = run(root, 'status');
+        if (after.code !== 0) { wrong.push(`build, call ${k}: ${after.all}`); run(root, 'build'); }
+      }
+      assert.deepEqual(wrong, []);
+    });
   }
 
   test('a file over the limit is a change when its size changed, not when it was only touched', () => {

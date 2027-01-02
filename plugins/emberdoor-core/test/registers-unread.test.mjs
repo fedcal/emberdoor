@@ -129,6 +129,23 @@ test('H3: a description that cannot be used, or a folder of them nobody may open
   assert.equal(shut.code, 2);
 });
 
+test('a finding is the answer also when the names of some agents could not be read, and both are said', { skip: process.platform === 'win32' || process.getuid?.() === 0 }, () => {
+  const s = setup(ob);
+  const agents = path.join(s.plugins, 'two/agents');
+  plugin(s.plugins, 'two');
+  fs.mkdirSync(agents, { recursive: true });
+  const check = (due) => {
+    keep(s, 'obligations', [{ id: 'a', owner: 'Ada', due }]);
+    fs.chmodSync(agents, 0);
+    try { return cli(s, 'check', 'obligations', '--on', ON); } finally { fs.chmodSync(agents, 0o755); }
+  };
+  for (const [due, code] of [['2026-01-01', 1], ['2027-01-01', 2]]) {
+    const r = check(due);
+    assert.equal(r.code, code, r.all);
+    assert.match(r.all, /names of the agents/);
+  }
+});
+
 test('M4: in a sheet that writes 3,5 a point is not guessed', () => {
   const s = setup(ob);
   const check = (v) => { put(s.root, '.emberdoor/registers/obligations.csv', `id;hours\na;${v}`); return cli(s, 'check', 'obligations').code; };
