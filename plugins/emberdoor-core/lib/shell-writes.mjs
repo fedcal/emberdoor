@@ -52,6 +52,7 @@
  * Node standard library only.
  */
 import { step, stepDisk } from './judge-budget.mjs';
+import { longOptions } from './shell-options.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -305,8 +306,9 @@ function readSegment(ws, seg, { meta, bodies, dialect, state, segIn = () => seg 
   if (ECHO.has(name) || (pwsh && PWSH_CONTENT.has(name))) contents.push(args.map(clean).join(' '));
   if (pwsh && meta.literal) contents.push(ws.map(clean).join(' '));
   if (SHELLS.has(name)) {
-    const at = args.findIndex((a) => /^-[A-Za-z]*c$/.test(a));
-    if (at !== -1 && args[at + 1] !== undefined) scripts.push(clean(args[at + 1]));
+    const own = longOptions(name, args, clean);
+    const at = own.findIndex((a) => /^-[A-Za-z]*c$/.test(a));
+    if (at !== -1 && own[at + 1] !== undefined) scripts.push(clean(own[at + 1]));
     else if (!operands.length || operands[0] === '-') scripts.push(...stdin);
   } else if (textForWindowsShell(name, args) !== null) {
     windows.push(clean(textForWindowsShell(name, args)));
@@ -469,7 +471,8 @@ function emptied(t, values) {
 }
 
 /** `sh -c 'rm "$1"' _ FILE`: the text the shell runs, with FILE for each of `$1`, `$@` and `for f; do`; null for another command. */
-function scriptWithArguments({ name, args }, file) {
+function scriptWithArguments({ name, args: words }, file) {
+  const args = longOptions(name, words, clean);
   const at = SHELLS.has(name) ? args.findIndex((a) => /^-[A-Za-z]*c$/.test(a)) : -1;
   if (at === -1 || args[at + 1] === undefined) return null;
   const script = clean(args[at + 1]);
