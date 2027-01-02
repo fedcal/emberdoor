@@ -58,8 +58,22 @@ const TAKES = new Set([...CD, 'git', 'rm', 'mv', 'rmdir', 'rd', 'del', 'erase'])
 const HERE = /^(?:\$PWD\b|\$\{PWD\})(?=[\\/]|$)/;
 
 const OPENS = /(?<!<)<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\n]+)"|\\?([\w.-]+))/g;
-const TO_SHELL = /(?:^|[;&|(]|\s)(?:\S*\/)?(?:ba|z|da|k)?sh\b[^;&|]*$/;
-const PIPED_TO_SHELL = /\|\s*(?:sudo\s+)?(?:\S*\/)?(?:ba|z|da|k)?sh\b/;
+/** In a piece of a line without `;`, `&` and `|`. The folders before a name reach back to the last sign and no further, so nothing is read twice. */
+const A_SHELL = /(?:^|[(\s])(?:[^\s(]*\/)?(?:ba|z|da|k)?sh\b/;
+/** Each `|` with a shell behind it. */
+const PIPED_TO_SHELL = /\|(?=\s*(?:sudo\s+)?(?:[^\s|]*\/)?(?:ba|z|da|k)?sh\b)/g;
+/** Asked of the heredocs of one line, from the first to the last: does a shell read the one that opens at `index`? */
+function readByShell(line) {
+  const lastPipe = [...line.matchAll(PIPED_TO_SHELL)].at(-1)?.index ?? -1;
+  let [from, before] = [0, false]; // what was looked at, and whether a shell stands in the command that goes on there
+  return (index) => {
+    const piece = line.slice(from, index);
+    const ended = Math.max(piece.lastIndexOf(';'), piece.lastIndexOf('&'), piece.lastIndexOf('|'));
+    before = (before && ended === -1) || A_SHELL.test(piece.slice(ended + 1));
+    from = index;
+    return before || lastPipe >= index;
+  };
+}
 /**
  * The text without its heredocs, but for one that a shell reads on the same line. Notes and programs are written with
  * them, and what they hold is no command of this call. One whose end is not found is left as it is.
@@ -74,8 +88,10 @@ export function withoutHeredocs(text) {
     const line = lines[i];
     step(line.length);
     kept.push(line);
+    if (!line.includes('<<')) continue;
+    const toShell = readByShell(line);
     for (const m of line.matchAll(OPENS)) {
-      if (TO_SHELL.test(line.slice(0, m.index)) || PIPED_TO_SHELL.test(line.slice(m.index))) break;
+      if (toShell(m.index)) break;
       const ends = at.get(m[2] ?? m[3] ?? m[4]);
       while (ends?.length && ends[0] <= i) ends.shift();
       if (ends?.length) i = ends[0];

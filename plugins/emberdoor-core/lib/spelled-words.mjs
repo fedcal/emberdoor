@@ -10,7 +10,8 @@
  *   spelledOut(command, { own })         the command in full, and a text for a shell only when it holds a default value:
  *                                        for a reader that opens those texts by itself, and knows which run here
  *
- * One pass over the characters. Node standard library only.
+ * One pass over the characters, also where heredocs stand in the bodies of others: each character is read by the innermost one
+ * only, and the end of a body is looked up. test/reader-work.test.mjs counts it. Node standard library only.
  */
 import { step } from './judge-budget.mjs';
 import { HEREDOC, skipBodies } from './shell-comments.mjs';
@@ -32,8 +33,48 @@ const TAKES_COMMAND = /^(?:.*\/)?(?:(?:ba|da|k|z)?sh|ssh|su|eval)$/;
 /** An apostrophe goes between double quotes: a reader that keeps backslashes (tokenize) gets the same word as one that does not. */
 const quoted = (value) => `'${value.replaceAll("'", `'"'"'`)}'`;
 
+/** What the shell takes out of a body whose end word has no quote. */
+const ESCAPED = /\\([$`\\\n])/g;
+
+/**
+ * Where the heredocs in the bodies of one text end. A body inside a body is a part of the same text, so each line is looked at
+ * once, and not again at every depth.
+ */
+class Lines {
+  constructor(text) { Object.assign(this, { text, places: new Map() }); }
+
+  /** The first line between `from` and `to` that says only `delim`: where the one behind it begins, or `to`. */
+  endOf({ delim, strip }, from, to) {
+    if (!this.places.has(strip)) this.places.set(strip, this.placesOf(strip));
+    const starts = this.places.get(strip).get(delim) ?? [];
+    let [low, high] = [0, starts.length];
+    while (low < high) { const middle = (low + high) >> 1; if (starts[middle] < from) low = middle + 1; else high = middle; }
+    if (low === starts.length || starts[low] >= to) return to;
+    const end = this.text.indexOf('\n', starts[low]);
+    return end === -1 ? to : Math.min(end + 1, to);
+  }
+
+  /** Each line by what it says, and where it begins; `strip`: without the tabs before it. */
+  placesOf(strip) {
+    const { text } = this;
+    const all = new Map();
+    for (let from = 0; from < text.length;) {
+      const nl = text.indexOf('\n', from);
+      const end = nl === -1 ? text.length : nl;
+      const line = strip ? text.slice(from, end).replace(/^\t+/, '') : text.slice(from, end);
+      if (all.has(line)) all.get(line).push(from); else all.set(line, [from]);
+      from = end + 1;
+    }
+    return all;
+  }
+}
+
 class Speller {
-  constructor(cmd, { bodies }) { Object.assign(this, { cmd, bodies, i: 0, out: [], pipelines: [], from: 0, keeps: false, word: null, braces: [], heredocs: [], defaults: false, open: false, starts: false, texts: [], scripts: [] }); }
+  /**
+   * `inside`: the one whose heredoc this body is. Both write into one text. `lines` and `base`: the text that the body is a part
+   * of, and where. `plain`: it holds no backslash that the shell would take out of it.
+   */
+  constructor(cmd, { bodies, lines = new Lines(cmd), base = 0, plain = false, inside = null }) { Object.assign(this, { cmd, bodies, lines, base, plain, inside, i: 0, out: inside?.out ?? [], pipelines: [], from: 0, keeps: false, word: null, braces: [], heredocs: [], waiting: [], defaults: false, open: false, starts: false, texts: [], scripts: inside?.scripts ?? [] }); }
 
   begin() { this.word ??= { from: this.i, value: [], live: false, quoted: false }; return this.word; }
   add(piece, next) { this.begin().value.push(piece); this.i = next; }
@@ -55,10 +96,10 @@ class Speller {
   copy(length) { this.endWord(); this.out.push(this.cmd.slice(this.i, this.i + length)); this.i += length; }
   endPipeline() {
     this.endWord();
-    this.pipelines.push({ typed: this.cmd.slice(this.from, this.i), text: this.out.join(''), keeps: this.keeps });
+    if (!this.inside) { this.pipelines.push({ typed: this.cmd.slice(this.from, this.i), text: this.out.join(''), keeps: this.keeps }); this.out = []; }
     // A text on either side of the shell: `sh -c '…'`, `echo '…' | sh`.
     if (this.starts) this.scripts.push(...this.texts);
-    this.out = []; this.texts = []; this.from = this.i; this.keeps = false; this.starts = false;
+    this.texts = []; this.from = this.i; this.keeps = false; this.starts = false;
   }
 
   /** `${`: a default value goes on as part of the word; anything else is kept as it stands, up to its end. */
@@ -135,24 +176,27 @@ class Speller {
     return end;
   }
 
-  newline() {
-    this.copy(1);
-    if (!this.heredocs.length) return;
-    const { heredocs } = this;
-    this.heredocs = [];
-    for (const heredoc of heredocs) {
-      const end = skipBodies(this.cmd, this.i, [heredoc]);
+  /** The next body that is to be read as a command of its own, before this one goes on. Null when none is left: the line is over. */
+  nextBody() {
+    while (this.waiting.length) {
+      const heredoc = this.waiting.pop();
+      const [from, to] = [this.base + this.i, this.base + this.cmd.length];
+      const end = this.inside ? this.lines.endOf(heredoc, from, to) - this.base : skipBodies(this.cmd, this.i, [heredoc]);
       const typed = this.cmd.slice(this.i, end);
-      // Without quotes on its end word the shell takes these backslashes out before the program gets the body.
-      const body = heredoc.quoted || !this.bodies ? typed : typed.replace(/\\([$`\\\n])/g, (_, c) => (c === '\n' ? '' : c));
-      const inner = this.bodies ? read(body, { bodies: true }) : null;
-      this.out.push(inner?.text ?? body);
-      this.defaults ||= Boolean(inner?.defaults);
-      this.scripts.push(...(inner?.scripts ?? []));
       this.i = end;
+      if (!this.bodies) { this.out.push(typed); continue; }
+      // Without quotes on its end word the shell takes these backslashes out before the program gets the body.
+      const looked = !heredoc.quoted && !this.plain;
+      const body = looked ? typed.replace(ESCAPED, (_, c) => (c === '\n' ? '' : c)) : typed;
+      step(body.length);
+      if (body.length !== typed.length) return new Speller(body, { bodies: true, inside: this });
+      return new Speller(body, { bodies: true, inside: this, lines: this.lines, base: from, plain: this.plain || looked });
     }
+    this.endPipeline();
+    return null;
   }
 
+  /** Reads on, to a body that is to be read first (nextBody) or to the end: null. */
   run() {
     const { cmd } = this;
     while (this.i < cmd.length) {
@@ -177,7 +221,12 @@ class Speller {
         const length = cmd[this.i + 2] === '<' ? 0 : at(HEREDOC, cmd, this.i);
         if (length) this.heredocs.push(heredocAt(cmd, this.i));
         this.copy(length || (cmd[this.i + 2] === '<' ? 3 : 2));
-      } else if (ch === '\n') { this.newline(); this.endPipeline(); }
+      } else if (ch === '\n') {
+        this.copy(1);
+        [this.waiting, this.heredocs] = [this.heredocs.reverse(), []];
+        const body = this.nextBody();
+        if (body) return body;
+      }
       else if (ch === '|' && next === '&') this.copy(2); // `|&` is a pipe: its `&` ends no command
       else if (ch === '|' && next === '|') { this.copy(2); this.endPipeline(); }
       else if (ch === '&' && next !== '>' && !'<>'.includes(cmd[this.i - 1] ?? ' ')) { this.copy(next === '&' ? 2 : 1); this.endPipeline(); }
@@ -191,13 +240,21 @@ class Speller {
       this.i = cmd.length;
     }
     this.endPipeline();
-    return this;
+    return null;
   }
 }
 
 function read(cmd, options) {
   step(cmd.length);
-  const { pipelines, defaults, scripts } = new Speller(cmd, options).run();
+  const whole = new Speller(cmd, options);
+  // A loop, and no call in a call: the stack has an end, and a text may open a heredoc in every line.
+  for (let [reader, body] = [whole, whole.run()]; body || reader.inside;) {
+    if (body) { reader = body; body = reader.run(); continue; }
+    reader.inside.defaults ||= reader.defaults;
+    reader = reader.inside;
+    body = reader.nextBody() ?? reader.run();
+  }
+  const { pipelines, defaults, scripts } = whole;
   return { pipelines, defaults, scripts, text: pipelines.map((p) => p.text).join('') };
 }
 

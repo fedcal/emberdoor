@@ -72,16 +72,27 @@ const IS_INPUT = /^-$|^\/dev\/(?:stdin|fd\/\d+)$/;
 const UNREAD = Object.freeze({ unread: true });
 
 /** By name, with or without the version some packages add to it: nmap-7.95. */
-const lookUp = (word, programs) => programs.get(plainName(word)) ?? programs.get(plainName(word).replace(/-\d[\d.]*$/, ''));
+const lookUp = (word, programs) => { const name = plainName(word); return programs.get(name) ?? programs.get(name.replace(/-\d[\d.]*$/, '')); };
 const bare = (text) => text.replace(/[\\`]\r?\n/g, '').replace(/\$(?=["'])|["'`\\^]/g, '').toLowerCase();
 /** The file of a script says the same name: `python3 sqlmap.py`. */
 const withoutEnding = (word) => word.replace(/\.(?:py|rb|pl|js|php)$/i, '');
-const scriptOrProgram = (word, programs) => lookUp(word, programs) ?? lookUp(withoutEnding(word), programs);
+const scriptOrProgram = (word, programs) => { const found = lookUp(word, programs); const name = found ? word : withoutEnding(word); return name === word ? found : lookUp(name, programs); };
 /** The ways a name can stand in a text: escapes dropped, or folders, or a blank as in "\nnmap" and `"a "+"nmap"`; quotes dropped as in n''map, or an end as in -c'nmap', or `-S` of env, as in '-Snmap'. */
 const WAYS = [(t) => t, (t) => t.replaceAll('\\', '/'), (t) => t.replace(/(?<![\w-])-[a-zA-Z0]*?S(?=\w)|\\[nrtvf]|["'`+]/g, ' ')];
-/** Every listed program named in a text as a word of its own. The one reader of names: for what is read, and for what is too long to be read. */
-const namedIn = (text, programs) => (step(text.length), [...new Set(WAYS.flatMap((way) => bare(way(text)).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))])
+const namesOf = (text, programs) => [...new Set(WAYS.flatMap((way) => bare(way(text)).match(/[a-z0-9][a-z0-9._+-]*/g) ?? []))]
   .map((w) => scriptOrProgram(w, programs)).filter(Boolean);
+/** The names of the last texts that were asked about: one that loses its reader is asked about five times. Each time costs its steps. */
+const KEPT_NAMES = 4;
+let asked = [];
+/** Every listed program named in a text as a word of its own. The one reader of names: for what is read, and for what is too long to be read. */
+function namedIn(text, programs) {
+  step(text.length);
+  const known = asked.find((a) => a.text === text && a.programs === programs);
+  if (known) return known.names;
+  const names = namesOf(text, programs);
+  asked = [{ text, programs, names }, ...asked].slice(0, KEPT_NAMES);
+  return names;
+}
 
 /** The command as typed, and with its words, and those of each command inside it, as the program receives them. How a word can be quoted is known in one place: lib/spelled-words.mjs. */
 const spellings = (command) => [command, ...[{ text: command }, ...nestedCommands(command)].flatMap((n) => spelledOut(n.text))];
@@ -107,7 +118,7 @@ export function wholeNames(command, programs, { asTyped = false } = {}) {
 }
 
 /** The program a word names, read with its backslashes as folders and as escapes. `./sqlmap.py` starts what `python3 sqlmap.py` starts. */
-const programOf = (word, programs) => scriptOrProgram(word, programs) ?? scriptOrProgram(String(word).replaceAll('\\', ''), programs);
+const programOf = (word, programs) => scriptOrProgram(word, programs) ?? (String(word).includes('\\') ? scriptOrProgram(String(word).replaceAll('\\', ''), programs) : undefined);
 /** Some listed names are also ordinary words. In this folder, or as a package or a service, they are somebody's own program.
  * With the ending of a script they are not: `python3 fierce.py` is how some of these are started. */
 const isOwn = (word, spec) => spec.ordinary && spec.reads !== 'none' && withoutEnding(word) === word && /^\.[/\\][^/\\]+$/.test(word);
@@ -243,6 +254,13 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const plain = unmark(text);
     readings(asPwsh ? [shell.withoutPwshComments(plain).text] : inGrammar(plain, grammar), (way) => read(way, depth + 1, { asPwsh, input }));
   }
+  /** Without its comments, also those that are seen only when its lines are joined. With no `#` there are none: that costs its steps, and is not read. */
+  const withoutNotes = (text) => {
+    if (/[#`]/.test(text)) return shell.withoutComments(joinLines(shell.withoutComments(text).text)).text;
+    const joined = joinLines(text);
+    step(text.length + joined.length);
+    return joined;
+  };
   /**
    * A text inside the command is made ready as the command itself was: an apostrophe in a comment, or in a heredoc, opens no quote.
    * Where prepare() loses its way, the text is read without its comments and also as it stands. Where shells differ, in both ways.
@@ -251,7 +269,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     const ready = prepare(text, isListed, texts);
     unended ??= Boolean(ready.lost);
     const other = ready.doubt ? prepare(text, isListed, texts, true) : ready;
-    const ways = ready.lost ? [shell.withoutComments(joinLines(shell.withoutComments(text).text)).text, text] : [ready.text];
+    const ways = ready.lost ? [withoutNotes(text), text] : [ready.text];
     return [...new Set(other.lost ? ways : [...ways, other.text])];
   };
   /** The ways to read a text in the grammar of the shell it goes to. In one that is not `posix` a `#` may begin a comment, or not. */
@@ -599,7 +617,7 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
           if (fed !== null && plain.length === 1 && plain[0] === 'exec') given = mine;
           if (OPENS.has(ws[0])) carried = mine;
           words(plain, depth, mine);
-          previous = outputOf(ws, mine);
+          previous = meta[i]?.end === '|' ? outputOf(ws, mine) : null;
         });
       });
     }
