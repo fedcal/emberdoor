@@ -3,7 +3,7 @@ title: git-clean-force
 description: "Blocks git clean that deletes untracked or ignored files."
 sidebar:
   order: 6
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Blocks `git clean` that deletes untracked or ignored files.

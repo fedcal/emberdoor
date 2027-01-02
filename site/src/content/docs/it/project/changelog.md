@@ -19,6 +19,23 @@ lockstep: un solo numero di rilascio, un solo tag `vX.Y.Z`.
 
 ## [Unreleased]
 
+### Added
+
+- **Permission before an active security test (M34).** A command that starts a known security testing program is refused unless a planned test, covered by a written permission you recorded, is open now and names every target; each covered run is written down with the id of the permission. It is part of `emberdoor-core` and on by default; for an exercise lab, `testAuthorizationGate` in `.emberdoor/config.json` turns it off with a reason and a day.
+- **A question before a change in production (M117).** List your own commands under `service.changeGate`: when one runs without an agreed change in the register `production-changes`, Claude Code asks you first, and where nobody can answer the command is refused. It is off until you switch it on.
+- **Rules and report of a security test (M35, M36)** in `emberdoor-security`: `write-test-rules` drafts the document two sides sign and later the report, and `run-test-phase` guides one of five phases, only while a permission covers the test. Neither holds commands or attack material.
+- **Work of a security department (M38, M116)** in `emberdoor-security`: `plan-security-programme` puts open risks and serious findings in one order, `check-cloud-and-cryptography` reads a saved plan or export and lists the algorithms your source names, `check-detection-rules` reads Sigma rules, and `rehearse-an-attack` keeps hunts, tabletop exercises and what detection saw. They read saved files and contact nothing.
+- **Deadlines of DORA and of the Cyber Resilience Act (M39)** in the incident record of `emberdoor-security`, each with its article and the day it was read. Noon of the next working day, which some financial entities may use, is not computed.
+- **First boot of a server (M42).** `prepare-first-boot` in `emberdoor-infra` starts from a cloud-init file for Ubuntu or Debian and checks the order of its steps. No server was started with it yet.
+- **Windows policy (M41).** `audit-windows-policy` in `emberdoor-infra` compares four files saved on a Windows server with your own policy and finds the old LAPS. No real export was read yet.
+- **Review of a running service (M117).** `review-service` in `emberdoor-service` reports incidents, times to answer and to restore from a saved tracker export, looks at your own pages after a change when you turned it on, and ties repeated incidents to one permanent fix.
+- The contract `test-authorization.v1`, a written permission for an active security test. There are now 29 contract schemas.
+
+### Changed
+
+- Every session says which permission for active tests is open and until when, or that this gate is off, since when and why. With neither it says nothing.
+- `emberdoor gates corpus` also measures how often the question before a change in production is asked for nothing, with an example list of commands.
+
 ## [0.4.1] — 2027-01-02
 
 Version 0.4.0 was prepared and not published; what it held is part of this release.

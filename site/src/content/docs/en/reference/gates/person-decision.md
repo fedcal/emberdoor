@@ -3,7 +3,7 @@ title: person-decision
 description: "Asks you before a shell command runs emberdoor decide, which records your decision, and shows the question and the chosen answer."
 sidebar:
   order: 16
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Asks you before a shell command runs `emberdoor decide`, which records your decision, and shows the question and the chosen answer.
