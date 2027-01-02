@@ -3,6 +3,7 @@ import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { HERE, READY, WORK, startWindows } from './windows-paths.mjs';
 
@@ -12,7 +13,7 @@ const { placedCommands } = await lib('placed-commands');
 const { judgeShellWrites } = await lib('shell-writes');
 const { writesOwnConfig } = await lib('config-write-rule');
 const { settingsHere } = await lib('hooks-off');
-const { ALWAYS_PROTECTED } = await lib('write-rules');
+const { ALWAYS_PROTECTED, FOLD_CASE } = await lib('write-rules');
 const { STATE_DIRS } = await lib('names');
 
 const git = (dir, ...args) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.test', '-c', 'commit.gpgsign=false', ...args], { cwd: dir, stdio: 'ignore' });
@@ -84,6 +85,23 @@ describe('a folder of Windows in each of its spellings', { skip: !READY && 'this
     each([`cmd //c "rd /s /q ${HOME}"`, `cmd.exe /c rd /s /q "${HOME}"`, `cmd /d /c "rmdir /q /s ${inBash()[5]}"`, 'cmd //c "cd .. && rd /s/q home"', 'rd /s /q .', `rmdir /s /q ${inBash()[0]}`], asked, [REMOVAL]);
     each([`bash -c 'rm -rf ${inBash()[0]}'`], (c) => asked(c, { cwd: WORK, pwsh: true }), [REMOVAL]);
     each([`cmd /c rd /s /q ${HOME}`, `cmd /c "rmdir /s /q ${HOME}"`], pwsh(asked), [REMOVAL]);
+  });
+  test('a `cd` with no folder goes home, however HOME spells it', () => {
+    const was = process.env.HOME;
+    // `below` is HOME, in each spelling that a shell of Windows gives it, also with other capitals and a slash at the end.
+    const homes = (below) => [`/${letter.toLowerCase()}${slashed}`, `/${letter}${slashed}`, `/cygdrive/${letter.toLowerCase()}${slashed}`, `//${letter}${slashed}`, `${letter}:${slashed}`, `${letter}:${rest}`, `${letter.toLowerCase()}:${slashed}`, ...(FOLD_CASE ? [`/${letter}${slashed.toUpperCase()}`] : [])]
+      .flatMap((p) => [p + below, `${p}${below}/`]);
+    const wrong = (below, commands, wanted, options) => homes(below).flatMap((home) => { process.env.HOME = home; return commands.filter((c) => JSON.stringify(asked(c, options)) !== JSON.stringify(wanted)).map((c) => `${home}: ${c}`); });
+    try {
+      assert.deepEqual(wrong('', ['cd; rm -r .', 'cd && rm -rf ../home', "bash -c 'cd; rm -r .'", 'cd; cd docs; rm -r ..'], [REMOVAL], { cwd: WORK }), []);
+      // The mirror case: the command starts in the project, and the `cd` leaves it.
+      for (const home of homes('')) { process.env.HOME = home; each(['cd && git commit -m a', 'cd; git commit -m a'], (c) => asked(c, { cwd: `${WORK}\\other` }), [COMMIT]); }
+      assert.deepEqual(wrong('/docs', ['cd; rm -r .', 'cd && rm -rf build'], []), []);
+      process.env.HOME = '/d/elsewhere';
+      each(['cd; rm -r .', 'cd && rm -rf home'], asked, []);
+      // PowerShell does not read HOME, and `cd` with no folder goes where the system says.
+      assert.equal(placedCommands('cd; ls', 'C:/a', { pwsh: true }).at(-1).cwd, os.homedir().replaceAll('\\', '/'));
+    } finally { if (was === undefined) delete process.env.HOME; else process.env.HOME = was; }
   });
   test('that of another folder is not', () => {
     each([...inBash('/docs').map((p) => `rm -r ${p}`), 'rm -r /d/work/home', 'rm -r "D:\\work\\home"', 'rm -r /tmp/x', 'rd /s /q docs', 'rd /s /q', 'rmdir /s /q build', 'cmd //c "rd /s /q build"', 'cmd /c rd /s /q node_modules', `cmd //c "rd ${HOME}"`, 'cmd //c dir', `mv /c/x ${inBash()[0]}`, `echo "rm -r ${HOME}"`], asked, []);

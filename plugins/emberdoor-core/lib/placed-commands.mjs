@@ -15,7 +15,7 @@ import { textForWindowsShell } from './inner-texts.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings, withoutComments } from './shell-comments.mjs';
 import { homeFolder } from './shell-home.mjs';
-import { CD, QUOTED_GT, SUBST, changeDirectory, commandName, parse, toPosix, tokenize } from './switchboard-write.mjs';
+import { CD, QUOTED_GT, SUBST, changeDirectory, commandName, parse, resolveAgainst, toPosix, tokenize } from './switchboard-write.mjs';
 import { filledIn, surelyKnown, valuesOf } from './shell-values.mjs';
 import { WRAPPERS, inEachShell } from './starting-programs.mjs';
 
@@ -150,7 +150,10 @@ function commandsIn(text, start, depth) {
     if (CD.has(seg.name)) {
       if (state.stays(seg)) return;
       const to = args.find((a) => a === null || a === '-' || !/^-./.test(a));
-      if (to) changeDirectory(driveWord(to), state); else state.cwd = to === undefined ? homeFolder(state.pwsh ? 'powershell' : 'bash') : null;
+      if (to) { changeDirectory(driveWord(to), state); return; }
+      // With no folder it goes home. HOME names it as its shell does: `/c/Users/p` is `C:/Users/p`.
+      const home = to === undefined ? homeFolder(state.pwsh ? 'powershell' : 'bash') : null;
+      state.cwd = home === null ? null : resolveAgainst(null, home, state);
       return;
     }
     if (!seg.name) return;
