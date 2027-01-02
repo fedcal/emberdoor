@@ -4,7 +4,7 @@
  * those are given in one line, the title, which states the rule. A fact whose match is unlikely to be
  * chance is given with its text.
  */
-import { activeFacts, startsAWord, PROMPT_CONTEXT_MIN_SCORE, YOUNG_MEMORY_FACTS, GROWN_MEMORY_FACTS } from './emberdoor.mjs';
+import { startsAWord, PROMPT_CONTEXT_MIN_SCORE, YOUNG_MEMORY_FACTS, GROWN_MEMORY_FACTS } from './emberdoor.mjs';
 
 /** An identifier is evidence enough only while at most this many facts hold it. */
 const FEW_FACTS = 5;
@@ -30,8 +30,7 @@ function identifiers(prompt) {
  * `minScore` was raised to make the hook quieter).
  * `searched` is the prompt without its function words.
  */
-export function weighMatches(root, { prompt, searched, found, limit, minScore }) {
-  const facts = activeFacts(root);
+export function weighMatches(facts, { prompt, searched, found, limit, minScore }) {
   const texts = new Map(facts.map((f) => [f.id, textOf(f)]));
   const words = [...new Set(searched.toLowerCase().split(/[^a-z0-9à-ÿ_.-]+/).map(trimmed).filter((w) => w.length > 2))];
   const holders = new Map(words.map((w) => [w, new Set(facts.filter((f) => startsAWord(texts.get(f.id), w)).map((f) => f.id))]));

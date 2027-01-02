@@ -27,7 +27,7 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 ### Fixed
 
-- The facts added to a prompt. A fact is now added only when what it shares with the prompt is unlikely to be chance: two different words weighed by their rarity in the project's memory, one identifier, or a word of a prompt that says little else. A prompt unrelated to any recorded fact added about 158 tokens in this repository, and now adds about 64; a longer question with a single plain word of a fact no longer finds it. `memory_search` is unchanged.
+- The facts added to a prompt take less room. The same facts are added as before; one whose match may well be chance is now given by its title alone, and an identifier found only in the text of a fact now counts. A prompt unrelated to any recorded fact added about 158 tokens in this repository, and now adds about 117.
 - A check of a department plugin that was given a file it may not read ended with exit code 1, which means findings.
   It now answers 2 and names the file.
 - With `CLAUDE_CONFIG_DIR` set, `doctor`, `profile`, the token report, the packs and the status line read your settings

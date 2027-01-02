@@ -3,7 +3,7 @@
  * (hooks/prompt-context.mjs) and by `emberdoor tokens --budget` (lib/token-overhead.mjs), so the
  * figure that is published is computed by the code that runs.
  */
-import { listRunbooks, searchFacts } from './emberdoor.mjs';
+import { activeFacts, listRunbooks, searchFacts } from './emberdoor.mjs';
 import { contentWords } from './function-words.mjs';
 import { weighMatches } from './recall-evidence.mjs';
 
@@ -33,8 +33,9 @@ export function recallText(root, prompt, cfg) {
   // 1), which belongs to the memory_search tool and is already on disk in most projects (#163).
   const limit = Math.min(MAX_FACTS, cfg.memoryRetrieval.maxFacts);
   const searched = contentWords(prompt);
-  const found = searchFacts(root, searched, { limit, minScore: cfg.memoryRetrieval.promptMinScore, strict: true });
-  const facts = weighMatches(root, { prompt, searched, found, limit, minScore: cfg.memoryRetrieval.promptMinScore });
+  const known = activeFacts(root);
+  const found = searchFacts(root, searched, { limit, minScore: cfg.memoryRetrieval.promptMinScore, strict: true, known });
+  const facts = weighMatches(known, { prompt, searched, found, limit, minScore: cfg.memoryRetrieval.promptMinScore });
   const books = matchingRunbooks(root, prompt);
   const factLines = facts.length ? [
     '## Relevant project memory',

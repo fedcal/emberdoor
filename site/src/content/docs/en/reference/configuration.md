@@ -64,7 +64,7 @@ always-loaded memory index. Neither is a model context limit. See [Token account
 
 `maxFacts` caps the hits of the `memory_search` tool (when the call passes no `limit`) and, as
 `min(5, maxFacts)`, the facts the `UserPromptSubmit` hook injects. `minScore` filters `memory_search` hits.
-`promptMinScore` is the score a fact needs before the hook injects it; above 10 facts the hook also asks for [evidence that the match is not chance](/en/concepts/token-economy/#6-targeted-prompt-time-retrieval).
+`promptMinScore` is the score a fact needs before the hook injects it.
 
 :::note[Two thresholds, two keys]
 `minScore` (default `1`) belongs to the `memory_search` tool and `promptMinScore` (default `3`) to
@@ -72,7 +72,7 @@ always-loaded memory index. Neither is a model context limit. See [Token account
 every prompt, so it asks for a stronger match. The hook does not read `minScore`. `emberdoor profile`
 writes the effective configuration to `config.json`, so most files carry `"minScore": 1` that
 nobody chose; a hook that read it would recall at `1` instead of `3`. Lower `promptMinScore` to make
-the hook recall weaker matches (in a memory of up to 10 facts, `0` injects any fact that shares a word with the prompt), raise it
+the hook recall weaker matches (`0` injects any fact that shares a word with the prompt), raise it
 to make it quieter. A value `emberdoor doctor` rejects (a negative number, a string) leaves the default.
 :::
 
