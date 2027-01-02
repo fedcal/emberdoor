@@ -94,11 +94,14 @@ function readFiles(git, entries) {
   return files;
 }
 
+const notDone = (err, what) => ({ status: 'could-not-measure', reason: `${what}: ${err.message}`, ...(err.named ? { named: err.named } : {}) });
 /** What the kernel says when it does not run a command because the settings name a program: the key, and the way out. Any other error goes on. */
 function refusalOf(err, what) {
   if (!err.named) throw err;
-  return { status: 'could-not-measure', reason: `${what}: ${err.message}`, named: err.named };
+  return notDone(err, what);
 }
+/** The remote has answered by now: whatever goes wrong in this clone after that takes nothing away from it. */
+const notNoted = (err, tip) => notDone(err, tip ? 'the record is on the remote, and this clone did not note where it is' : 'the remote has no record yet, and this clone did not note that');
 
 function makeCommit(git, tip, files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'emberdoor-delivery-'));
@@ -218,7 +221,7 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
     fs.writeFileSync(stamp(), `${JSON.stringify({ at: now })}\n`);
   };
   const keep = (tip, now) => {
-    try { move(tip, now); } catch (err) { return refusalOf(err, 'the record is on the remote, and this clone did not note where it is'); }
+    try { move(tip, now); } catch (err) { return notNoted(err, tip); }
     return { status: 'ok' };
   };
   const unreachable = { status: 'could-not-measure', reason: `the remote "${remote}" could not be read` };

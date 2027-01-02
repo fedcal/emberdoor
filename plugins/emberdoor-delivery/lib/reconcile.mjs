@@ -186,7 +186,10 @@ function readRecord(record, tip, tenant, kernel) {
 /** The commits whose delivery file a recorded step was written with (lib/past-files.mjs). */
 const tenantCommitsIn = (ledger) => new Set(Object.values(ledger.subjects).flatMap((m) => [...m.values()].flat()).map((s) => s.actor.tenantFileCommit));
 
-/** Compute and push; when another run was faster, read again and compute again. Never merge. */
+/**
+ * Compute and push; when another run was faster, read again and compute again. Never merge. `written` is whether what this
+ * run adds is on the remote: null when nobody can say. It can be there also when the outcome is not ok.
+ */
 async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, readFacts, review, seams, actor, look, touched, now }, firstTip) {
   let tip = firstTip;
   let pushes = 0;
@@ -196,23 +199,25 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     record.expect(tenantCommitsIn(ledger));
     const results = await plan({ wanted: await wantedIn(options, ledger, tenant, review), ledger, tenant, fileOf: tenantAt, readFacts, review, seams, actor, look, touched, now });
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
-    const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
-    if (!files.length) return done('ok', null);
+    const done = (outcome, reason, { at = tip, written = false } = {}) => ({ outcome, reason, problems: [], results, tip: at, pushes, written });
+    if (!files.length) return done('ok', null, { written: true });
     const made = record.commit(tip, files);
     if (made.status !== 'ok') return done(made.status, made.reason);
     pushes += 1;
     const pushed = record.push(made.id);
-    if (pushed === 'denied' || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed]);
+    if (pushed === 'denied' || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed], { written: wasWritten(pushed) });
     if (pushed === 'pushed') {
       const noted = record.pushed(made.id, now);
-      return done(noted.status, noted.reason ?? null, made.id);
+      return done(noted.status, noted.reason ?? null, { at: made.id, written: true });
     }
     const after = record.refresh(now);
-    if (after.status !== 'ok') return done('could-not-measure', after.named ? after.reason : PUSH_REASON.unknown);
+    if (after.status !== 'ok') return done('could-not-measure', after.named || pushed === 'moved' ? after.reason : PUSH_REASON.unknown, { written: wasWritten(pushed) });
     if (after.rewritten) return done('refused', REWRITTEN);
     tip = after.tip;
   }
 }
+/** After a push that did not go through: false when git said so, null when it said nothing. */
+const wasWritten = (pushed) => (pushed === 'unknown' ? null : false);
 const REWRITTEN = 'the branch of the record was rewritten or removed since this clone last read it: run emberdoor delivery verify-ledger';
 
 const EMPTY = { subjects: { task: new Map(), release: new Map() }, results: { task: new Map(), release: new Map() }, answers: new Map() };
@@ -264,20 +269,22 @@ async function setCheck(adapter, commit, wanted, onlyLower) {
   return written.status === 'ok' ? { status: 'written' } : { status: 'could-not-measure', reason: sentenceOf(written.reason) ?? 'the check could not be written' };
 }
 
-const NOT_RECORDED = 'not proven now: the last run could not write the record';
+/** What a check says when the run did not end well, by what is known of its push. */
+const notProven = (written) => `not proven now: ${{ true: 'the last run wrote the record and could not note it', false: 'the last run could not write the record', null: 'nobody can say whether the last run wrote the record' }[written]}`;
 
 /**
  * The checks on the last commit of every change of a task. The one on the newest change says what the record says,
  * so it is written only when the record is. On the others `success` is never written, and is taken away when it is not
  * proven: each of them can be merged on its own. Once the task was replaced, every one of them says so.
+ * When the record was written and the run still did not end well, no check gets better, and each says what the record says.
  */
-async function writeChecks(adapter, r, recorded, tenant) {
+async function writeChecks(adapter, r, { recorded, written = false }, tenant) {
   if (!r.facts || (recorded && !r.steps.length)) return { status: 'none' };
   // A change into another branch is not the work of the task, so it never gets the word of the record.
   const last = lastOf(r.facts.changes, (c) => countsFor(tenant, c));
   const saidOf = (change, head) => {
     const wanted = r.steps.length ? checkFor(r, { commit: head.commit, merged: Boolean(change.merged && head.at <= change.merged.at) }) : { conclusion: 'pending' };
-    return recorded ? wanted : { ...wanted, summary: NOT_RECORDED };
+    return recorded || (written && r.steps.length) ? wanted : { ...wanted, summary: notProven(written) };
   };
   const done = [];
   const seen = new Set();
@@ -297,7 +304,7 @@ async function withoutRecord(adapter, readFacts, { outcome, reason }, ids, tenan
   for (const id of ids) {
     const { facts = null } = await readFacts('task', id);
     const r = { kind: 'task', id, outcome, reason, facts, steps: [], added: [], results: [], problems: [], unconfirmed: [], canReconcile: null };
-    const check = await writeChecks(adapter, r, false, tenant);
+    const check = await writeChecks(adapter, r, { recorded: false }, tenant);
     if (check.status !== 'none') found.push([r, check]);
   }
   return found;
@@ -357,9 +364,9 @@ export async function reconcile(ctx, options = {}) {
   const recorded = w.outcome === 'ok';
   const subjects = [];
   for (const r of w.results.map((x) => carriedByNobody(x, w.results, tenant))) {
-    const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, recorded, tenant) : { status: 'none' };
+    const check = r.kind === 'task' ? await writeChecks(opened.adapter, r, { recorded, written: w.written }, tenant) : { status: 'none' };
     // What was not written is not shown as the state of the record.
-    subjects.push(shown(recorded ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
+    subjects.push(shown(w.written ? r : { ...r, steps: r.steps.slice(0, r.steps.length - r.added.length), added: [], results: [], confirmed: null, production: [], missing: [] }, check, tenant));
   }
   if (w.unusable) for (const [r, check] of await withoutRecord(opened.adapter, readFacts, w, chosen(options, w.unusable).task, tenant)) subjects.push(shown(r, check, tenant));
   const push = w.pushes ? [{ operation: 'record.push', host: null, method: 'git push', path: `refs/heads/${RECORD_BRANCH}`, attempts: w.pushes, outcome: w.outcome }] : [];
