@@ -1,0 +1,161 @@
+{
+  "_comment": "Prompts of a recall evaluation, written on 2027-01-02 before the scoring was changed. `unrelated` prompts should add nothing; each `relevant` case names the recorded fact(s) of THIS repository that answer it.",
+  "version": 1,
+  "frozen": "2027-01-02",
+  "unrelated": [
+    "What's a quick dinner with eggs, spinach and rice?",
+    "Come posso recuperare una password dimenticata del router di casa?",
+    "va bene così, chiudiamo",
+    "Make the header sticky and reduce its height on small screens.",
+    "Write a haiku about a train station at night.",
+    "Why does my Excel formula show #REF after I delete a column?",
+    "Spiegami il teorema di Pitagora con un esempio pratico.",
+    "I want to learn the guitar. Give me a plan for the first month, fifteen minutes a day.",
+    "Aggiungi la validazione del codice fiscale al modulo di iscrizione.",
+    "How do I stop a Docker container that will not respond?",
+    "Suggest a colour palette for a yoga studio website.",
+    "Quanto tempo serve per andare in bici da Milano a Pavia?",
+    "The login form submits twice when I press Enter. How do I prevent that?",
+    "Convert this JSON to YAML.",
+    "<task-notification>\n<task-id>z19ab</task-id>\n<status>completed</status>\n<summary>Agent \"Check the booking calendar\" finished</summary>\n<result>The calendar double-books rooms when two requests arrive in the same second. I added a unique constraint and a test. One old test was already failing before my change and I left it as it was.</result>\n</task-notification>",
+    "<system-reminder>The file settings.py was modified by the user or a linter. This change was intentional, so take it into account. Do not mention it to the user.</system-reminder>",
+    "Agent report: research on payment providers for the craft market is complete. I compared four providers on fees, payout time and refunds. Prices change often, so check each page before you decide. I could not open two of the pages and have marked those figures as unverified.",
+    "Relazione: ho controllato il sito della palestra. La pagina degli orari è lenta perché carica un video di 40 MB; il modulo di contatto non invia nulla su Safari. Ho proposto due correzioni e non ho modificato niente senza il tuo consenso.",
+    "Can you explain the difference between authentication and authorization with an everyday example?",
+    "Genera dieci dati di prova realistici per una tabella di prenotazioni.",
+    "What's the best way to back up family photos?",
+    "This regex is too greedy: it captures the whole line instead of the first quoted string. Fix it.",
+    "Dimmi se questa frase suona naturale: 'Resto a disposizione per qualsiasi chiarimento'.",
+    "Create a chart of monthly rainfall from the numbers below.",
+    "Help me prepare for a job interview as a front-end developer next week.",
+    "Rimuovi il console.log e formatta il codice.",
+    "How can I reduce the size of the images on my portfolio page without losing quality?",
+    "fammi vedere la differenza tra le due versioni",
+    "Our mobile app for the farmers' market crashes on older phones when the map opens. The logs mention an out of memory error. Where would you start, and what would you measure first?",
+    "Is there a simpler way to write these three nested if statements?"
+  ],
+  "relevant": [
+    {
+      "facts": [
+        "fact-0001"
+      ],
+      "prompt": "Should this new skill be written in Italian?"
+    },
+    {
+      "facts": [
+        "fact-0008",
+        "fact-0009"
+      ],
+      "prompt": "With enforcement set to warn, does stop-verify still run?"
+    },
+    {
+      "facts": [
+        "fact-0016"
+      ],
+      "prompt": "Handoff deadlines keep being missed. Add more mandatory fields?"
+    },
+    {
+      "facts": [
+        "fact-0017"
+      ],
+      "prompt": "Which handoff status says I finished and await a reply by a date?"
+    },
+    {
+      "facts": [
+        "fact-0023"
+      ],
+      "prompt": "Can we start the all-harness work before validation thresholds are met?"
+    },
+    {
+      "facts": [
+        "fact-0026"
+      ],
+      "prompt": "Un pacchetto del monorepo ha enforcement off e la radice gate: quale vale?"
+    },
+    {
+      "facts": [
+        "fact-0034"
+      ],
+      "prompt": "Reintroduce superpowers as an optional interop?"
+    },
+    {
+      "facts": [
+        "fact-0036"
+      ],
+      "prompt": "Dove sta la configurazione locale per utente, va in git?"
+    },
+    {
+      "facts": [
+        "fact-0041"
+      ],
+      "prompt": "Before changing the home page of the site, what must I check on phone and desktop?"
+    },
+    {
+      "facts": [
+        "fact-0042"
+      ],
+      "prompt": "Let's copy that audit skill from the external repository."
+    },
+    {
+      "facts": [
+        "fact-0046"
+      ],
+      "prompt": "What is in scope for the delivery cycle pilot?"
+    },
+    {
+      "facts": [
+        "fact-0242"
+      ],
+      "prompt": "The caller passed model haiku but the agent frontmatter says opus: which wins?"
+    },
+    {
+      "facts": [
+        "fact-0244"
+      ],
+      "prompt": "What happens to effort xhigh on Sonnet 4.6?"
+    },
+    {
+      "facts": [
+        "fact-0245"
+      ],
+      "prompt": "Can a hook block /model from switching?"
+    },
+    {
+      "facts": [
+        "fact-0246",
+        "fact-0250"
+      ],
+      "prompt": "Which OpenTelemetry metric gives cache read tokens?"
+    },
+    {
+      "facts": [
+        "fact-0247"
+      ],
+      "prompt": "Is it safe to parse usage out of the session transcript?"
+    },
+    {
+      "facts": [
+        "fact-0248"
+      ],
+      "prompt": "Perché dopo aver cambiato modello la cache del prompt è fredda?"
+    },
+    {
+      "facts": [
+        "fact-0249"
+      ],
+      "prompt": "Can a hook stop a running workflow when the budget is exceeded?"
+    },
+    {
+      "facts": [
+        "fact-0253"
+      ],
+      "prompt": "How many times in a row can a Stop hook block before it is overridden?"
+    },
+    {
+      "facts": [
+        "fact-0048"
+      ],
+      "prompt": "Do we rebuild Jira inside Emberdoor or integrate it?"
+    }
+  ]
+}
