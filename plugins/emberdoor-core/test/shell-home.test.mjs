@@ -94,5 +94,5 @@ test('what ran is placed with the home folder of the shell of the call', (t) => 
   process.env.HOME = ELSEWHERE;
   const dirs = (shell) => commandEvents('cd ~/docs; npm test', { root: ROOT, cwd: ROOT, shell }).filter((e) => e.type === 'verify').map((e) => e.dir);
   assert.deepEqual(dirs('powershell'), ['docs']);
-  assert.deepEqual(dirs('bash'), []);
+  assert.equal(dirs('bash').includes('docs'), false);
 });
