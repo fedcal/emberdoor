@@ -1,12 +1,12 @@
 ---
 title: guard-test-authorization
-description: "Rifiuta un comando che avvia un programma conosciuto per i test di sicurezza, a meno che un test pianificato, coperto da un permesso scritto, sia aperto in quel momento e contenga ogni bersaglio."
+description: "Rifiuta un programma conosciuto per i test di sicurezza se nessun test pianificato, con un permesso scritto, è aperto in quel momento e contiene ogni bersaglio."
 sidebar:
   order: 28
 last_reviewed: "2027-01-02"
 ---
 
-Rifiuta un comando che avvia un programma conosciuto per i test di sicurezza, a meno che un test pianificato, coperto da un permesso scritto, sia aperto in quel momento e contenga ogni bersaglio.
+Rifiuta un programma conosciuto per i test di sicurezza se nessun test pianificato, con un permesso scritto, è aperto in quel momento e contiene ogni bersaglio.
 
 ## In breve
 
