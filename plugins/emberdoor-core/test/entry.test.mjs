@@ -19,6 +19,7 @@ const STARTED = {
   'plugins/emberdoor-business/scripts/fleet-lint.mjs': ['--no-such-option'],
   'plugins/emberdoor-business/scripts/metric-compute.mjs': [],
   'plugins/emberdoor-pmo/scripts/jira-read.mjs': ['--no-such-option'],
+  'scripts/check-mark-contrast.mjs': ['--no-such-option'],
   'scripts/check-sarif-schema.mjs': ['--no-such-option'],
   'scripts/market-watch.mjs': ['--no-such-option'],
   'scripts/demo/replay.mjs': ['--no-such-option'],

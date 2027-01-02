@@ -120,6 +120,7 @@ async function main(argv) {
 
   const place = path.join(kernel.paths(root).base, 'compliance', 'profile.json');
   const read = projectText(root, place);
+  if (read.unreadable) check.unmeasured(read.error);
   let profile = {};
   try { profile = read.text ? JSON.parse(read.text) : {}; } catch { check.unmeasured('the project profile is not valid JSON'); }
   // The documented file keeps the facts under `facts`; a flat one is read too.

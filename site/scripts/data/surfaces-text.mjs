@@ -10,7 +10,7 @@ export const T = {
       'Each state below is what a page of the vendor said on the date it was read. It is not a test. What Emberdoor has measured itself is in its own column, and a dash means that nothing was measured.',
     ],
     hRules: 'Rules or advice',
-    rulesIntro: 'For the rules to block, two things are needed: plugin hooks load, and the kernel plugin, which ships a top-level `bin/` folder, can be installed. The rules still wait for `emberdoor init` in the project: without a `.emberdoor/` folder every gate is silent.',
+    rulesIntro: 'For the rules to block, two things are needed: plugin hooks load, and the kernel plugin, which ships a top-level `bin/` folder, can be installed. The rules still wait for `emberdoor init` in the project: without a `.emberdoor/` folder every gate is silent, except the one on active security tests.',
     surface: 'Surface', verdict: 'What Emberdoor does there', measuredHead: 'Measured by Emberdoor',
     verdicts: {
       holds: 'Emberdoor\'s rules can block here, by documentation.',
@@ -64,7 +64,7 @@ export const T = {
       'Ogni stato riportato sotto è quello che diceva una pagina del fornitore nel giorno della lettura. Non è il risultato di un test. Quello che Emberdoor ha misurato direttamente sta in una colonna a parte, e un trattino significa che non è stato misurato nulla.',
     ],
     hRules: 'Regole o consigli',
-    rulesIntro: 'Perché le regole blocchino servono due cose: che gli hook dei plugin si carichino e che il plugin del kernel, che contiene una cartella `bin/` al primo livello, si possa installare. Le regole aspettano comunque `emberdoor init` nel progetto: senza la cartella `.emberdoor/` ogni gate tace.',
+    rulesIntro: 'Perché le regole blocchino servono due cose: che gli hook dei plugin si carichino e che il plugin del kernel, che contiene una cartella `bin/` al primo livello, si possa installare. Le regole aspettano comunque `emberdoor init` nel progetto: senza la cartella `.emberdoor/` ogni gate tace, tranne quello sui test di sicurezza attivi.',
     surface: 'Superficie', verdict: 'Che cosa fa Emberdoor lì', measuredHead: 'Misurato da Emberdoor',
     verdicts: {
       holds: 'Qui le regole di Emberdoor possono bloccare, secondo la documentazione.',

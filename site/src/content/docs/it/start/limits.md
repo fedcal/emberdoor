@@ -69,9 +69,11 @@ Generata dalle pagine sotto [Gate](/it/reference/gates/). Una regola con un id d
 | [`git-discard-work`](/it/reference/gates/git-discard-work/) | `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-push-force`](/it/reference/gates/git-push-force/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`git-reset-hard-remote`](/it/reference/gates/git-reset-hard-remote/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
+| [`guard-test-authorization`](/it/reference/gates/guard-test-authorization/) | `guard-test-authorization.mjs` | deny, qualunque sia `enforcement` | nessuno | `testAuthorizationGate: {"disabled": true, "reason": "…"}` |
 | [`history-rewrite`](/it/reference/gates/history-rewrite/) | `guard-bash.mjs` | deny; con `warn` ask (comando iniettato da una skill: deny) | `overrides.json` | `enforcement: "off"` |
 | [`hooks-off`](/it/reference/gates/hooks-off/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
 | [`person-decision`](/it/reference/gates/person-decision/) | `guard-bash.mjs` | ask con `gate` e con `warn` | nessuno | `enforcement: "off"` |
+| [`production-change`](/it/reference/gates/production-change/) | `guard-test-authorization.mjs` | ask, qualunque sia `enforcement` (comando iniettato da una skill: deny) | nessuno | `service.changeGate.enabled: false` (default) |
 | [`project-folder-removal`](/it/reference/gates/project-folder-removal/) | `guard-bash.mjs` | ask con `gate` e con `warn` (comando iniettato da una skill: deny) | nessuno | `enforcement: "off"` |
 | [`protected-path`](/it/reference/gates/protected-path/) | `guard-write.mjs`, `guard-bash.mjs` | ask con `gate` e con `warn` | `overrides.json` | `protectedPaths: []` |
 | [`read-before-write`](/it/reference/gates/read-before-write/) | `guard-write.mjs` | ask con `gate` e con `warn` | `overrides.json` | `readBeforeWrite: false` |

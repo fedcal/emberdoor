@@ -3,7 +3,7 @@ title: Economia dei token
 description: "Sette meccanismi per ridurre il costo di una sessione (risparmio non misurato), ciascuno col codice che lo implementa, e come si calcola la stima."
 sidebar:
   order: 3
-last_reviewed: "2026-12-24"
+last_reviewed: "2027-01-01"
 ---
 
 Il controllo dei costi è un problema di ingegneria con leve misurabili, non un atteggiamento.
@@ -167,7 +167,7 @@ Misura due cose e confronta ciascuna con un tetto:
 | Cifra | Tetto | Misurata | Esito |
 |---|---:|---:|---|
 | **Fissa**: nomi e descrizioni di ogni agente e skill, più il testo di avvio, una volta per sessione | 5.000 | il 2027-01-02 circa 37.000 con tutti i 35 plugin; circa 1.370 con il solo `emberdoor-core` | **oltre di circa 32.000** con tutto abilitato; entro il tetto con il solo kernel |
-| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 131, media di 20 prompt fissi sui 45 fatti di questo repository il 2026-12-31 (534 con il punteggio di 0.3.7) | entro il tetto |
+| **Richiamo**: ciò che si aggiunge a un prompt a cui nessun fatto registrato risponde | 150 | circa 158 il 2027-01-01, media di 20 prompt fissi sui 59 fatti di questo repository. Erano 131 con 45 fatti il 2026-12-31 (534 con il punteggio di 0.3.7): cresce con la memoria | **oltre di circa 8** |
 
 Il codice di uscita è `0` entro entrambi i tetti, `1` oltre uno dei due, `2` quando una cifra non si è potuta misurare. Di
 norma si contano tutti i plugin trovati; `--enabled` conta solo quelli abilitati nelle tue impostazioni e `--json` stampa

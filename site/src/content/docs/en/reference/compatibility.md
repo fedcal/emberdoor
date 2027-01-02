@@ -53,7 +53,7 @@ say so:
   the reason, when a protection that is on is inactive or the version cannot be read. A
   `SessionStart` hook cannot stop a session, so the block acts on the first gated call, not on
   the start itself. `enforcement: "warn"` does not turn the denial into a prompt;
-  `enforcement: "off"` switches it off with every other gate. A person can accept the gap for a
+  `enforcement: "off"` switches it off with the other gates that follow `enforcement`. A person can accept the gap for a
   while with a dated override for `runtime-unsupported` in `.emberdoor/overrides.json`. See
   [Configuration](/en/reference/configuration/).
 

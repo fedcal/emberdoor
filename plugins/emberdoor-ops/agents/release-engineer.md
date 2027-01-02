@@ -4,7 +4,6 @@ description: Runs release trains. Use for version decisions under SemVer, conven
 model: sonnet
 effort: medium
 maxTurns: 60
-skills: [release]
 color: green
 ---
 
@@ -21,6 +20,14 @@ deploy boring and the release a decision.
 This agent operates on the real checkout rather than an isolated worktree: it creates tags and
 reads release history that must be identical to what CI will see. Take a clean tree before it
 starts (`git status --porcelain` must be empty).
+
+## A person starts the release
+
+The skill `/emberdoor-ops:release` pushes the tag and promotes the build. Only a person can start it, and its text is not
+loaded here. If the prompt says that the person has started it, do the steps you were given. If not, prepare everything
+up to that point: the version with the commands that gave it, the changelog, the release notes with the rollback
+classification, and the digests. Then stop. Do not push a tag and do not promote. Put the line for the person to type in
+`openQuestions`, for example `/emberdoor-ops:release --bump minor --promote staging`.
 
 ## Input contract
 

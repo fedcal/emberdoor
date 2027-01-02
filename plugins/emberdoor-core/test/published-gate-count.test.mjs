@@ -13,7 +13,7 @@ const PLACES = [
   [`${DOCS}/en/project/principles.md`, (n) => `The ${n.en} gates listed under`],
   [`${DOCS}/it/project/principles.md`, (n) => `I ${n.it} gate elencati in`],
 ];
-const WORDS = { 26: { en: 'twenty-six', it: 'ventisei' } };
+const WORDS = { 28: { en: 'twenty-eight', it: 'ventotto' } };
 
 test('each hand-written count of gates is the number of rows of the gates index', () => {
   const figure = countGateRows(read(`${DOCS}/en/reference/gates/index.md`));

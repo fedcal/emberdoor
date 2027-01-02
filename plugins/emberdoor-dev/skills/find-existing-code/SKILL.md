@@ -57,7 +57,7 @@ Two lines explain an exit 2, and either may stand next to good candidates:
 - `NOT READ`: lines where the words of the request stand in code whose form the search does not recognise.
   It is not a parser. Open those lines before you say that nothing exists.
 
-When the project has an inventory (`.emberdoor/inventory/inventory.json`, made by `emberdoor inventory build`), its list of
+When the project has an inventory (`.emberdoor/inventory/inventory.json`, made by `emberdoor.mjs inventory build`), its list of
 files is used and the tree is not walked again. `OUT OF DATE` names the files that changed since: a changed one is read as
 it is now, a new one is not searched and the exit code is 2.
 

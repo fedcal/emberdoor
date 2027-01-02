@@ -235,6 +235,7 @@ export const ARGUMENT_ONLY = [
   'plugins/emberdoor-workflow/scripts/review-package.mjs',
   'plugins/emberdoor-workflow/scripts/review-status.mjs',
   'scripts/check-brand-kit.mjs',
+  'scripts/check-mark-contrast.mjs',
   'scripts/check-sarif-schema.mjs',
   'scripts/contributors.mjs',
   'scripts/home-mission-check.mjs',
@@ -265,6 +266,7 @@ export const NOT_STARTED = {
   'scripts/run-box-tests.mjs': 'starts tests',
   'scripts/sync-lateral-card.mjs': 'writes into the repository',
   'scripts/sync-shared.mjs': 'writes into the repository',
+  'scripts/test-parts.mjs': 'starts tests',
   'scripts/validate-assets.mjs': 'reads the whole repository; takes no text from a command line',
 };
 

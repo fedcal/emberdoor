@@ -14,7 +14,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { CORE, REPO, fence, run, SESSION_AI_AGENT } from './lib/b3.mjs';
+import { CORE, REPO, fence, forwardSlashes, run, SESSION_AI_AGENT } from './lib/b3.mjs';
 import { writeFact } from '../../plugins/emberdoor-core/lib/emberdoor.mjs';
 import { claimWithoutTests } from '../../scripts/quickstart-timing.mjs';
 
@@ -27,9 +27,9 @@ const env = (proj) => {
   const e = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(CLAUDE|EMBERDOOR_)/.test(k)));
   return Object.assign(e, { HOME: home, USERPROFILE: home, EMBERDOOR_PROJECT_DIR: proj, NO_COLOR: '1', AI_AGENT: SESSION_AI_AGENT });
 };
-const norm = (proj) => (s) => s
+const norm = (proj) => (s) => forwardSlashes(s
   .split(proj).join('/home/me/acme-api')
-  .split(base).join('/tmp/emberdoor-docs')
+  .split(base).join('/tmp/emberdoor-docs'))
   .replace(/node runtime v\d+\.\d+\.\d+ on PATH/, 'node runtime vXX.Y.Z on PATH')
   .replace(/^( {9})\S*node(\.exe)? — the gate hooks/m, '$1<path to node> — the gate hooks')
   .replace(/\n+$/, '');

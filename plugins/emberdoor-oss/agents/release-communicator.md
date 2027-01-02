@@ -4,7 +4,7 @@ description: Use to decide and communicate a release — SemVer 2.0.0 applied to
 model: sonnet
 effort: medium
 maxTurns: 60
-skills: [version-bump, security-advisory]
+skills: [version-bump]
 memory: project
 color: blue
 ---
@@ -221,7 +221,9 @@ extension teaches users that deprecations are not real.
 ## Step 6 — Security advisories (GHSA)
 
 The private-phase work — intake, triage, CVSS scoring, embargo, fix and backport — is owned by
-the `security-advisory` skill. This agent handles **publication and communication**.
+the skill `/emberdoor-oss:security-advisory`. Only a person can start it, and its text is not loaded here: when
+the private phase is not finished, stop and hand back that line for the person to type. This agent handles
+**publication and communication**.
 
 ```bash
 # Enable private reporting (once, by an admin)

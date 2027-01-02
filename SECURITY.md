@@ -100,11 +100,12 @@ An entry in `.emberdoor/overrides.json` releases only these gates: the nine `gua
 `protected-path`, `read-before-write`, `growth-claim-substantiation` and `runtime-unsupported` (the denial
 that `runtime.unsupported: "block"` turns on for an unchecked Claude Code version). These have no override id:
 credential detection in `guard-write`, `stop-verify`, `subagent-firewall`, `connector-gate`,
-`strike-check`, and the denial of unreadable hook input. Writes to Emberdoor's own configuration
+`strike-check`, `guard-test-authorization`, `production-change`, and the denial of unreadable hook input. Writes to Emberdoor's own configuration
 files are always escalated to you, and no override covers them.
 
 "No override" does not mean "cannot be disabled". Whoever edits `.emberdoor/config.json` can set
-`secretScan: false`, `verifyOnStop: false`, `connectors.gate: false` or `enforcement: "off"`. The
+`secretScan: false`, `verifyOnStop: false`, `connectors.gate: false` or `enforcement: "off"`, and
+`testAuthorizationGate.disabled` with a reason for the gate of active tests, which does not read `enforcement`. The
 gates constrain the agent, not the project owner. See
 [Override or disable a gate](https://emberdoor.federicocalo.dev/en/how-to/override-a-gate/).
 

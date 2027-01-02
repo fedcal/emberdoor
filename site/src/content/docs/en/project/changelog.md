@@ -31,6 +31,24 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 - Every session says which permission for active tests is open and until when, or that this gate is off, since when and why. With neither it says nothing.
 - `emberdoor gates corpus` also measures how often the question before a change in production is asked for nothing, with an example list of commands.
+- `emberdoor register check` answers 1 when it has findings, also when the names of some agents could not be read. It still names what it did not read.
+
+### Fixed
+
+- A check of a department plugin that was given a file it may not read ended with exit code 1, which means findings.
+  It now answers 2 and names the file.
+- With `CLAUDE_CONFIG_DIR` set, `doctor`, `profile`, the token report, the packs and the status line read your settings
+  from the folder it names, not from `~/.claude`.
+- `release-engineer` and `release-communicator` listed a skill that only a person can start and that Claude Code did
+  not load for them. They now prepare the work and hand back the line to type.
+- A usage log between 5,000,000 bytes and 5 MiB was still read as empty when a file was taken in a second time, and
+  when the usage was rebuilt, which then moved the other events out of the log.
+- When the description of a register could not be read, the accounting checks also said that the register's file had a
+  wrong name. They now give only the real reason.
+- The blur measurement of a page that never finishes loading now ends soon after its time limit.
+- `inventory status` and `inventory build` took a git that failed or ran out of time, when asked for the last commit,
+  for a repository with no commit, and `status` then named every committed file as changed. They now answer 2, could not
+  measure.
 
 ## [0.4.1] — 2027-01-02
 

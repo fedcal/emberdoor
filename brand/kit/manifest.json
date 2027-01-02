@@ -1,5 +1,5 @@
 {
- "source": "ba5e11c35a3552e1b86db226410c7209260c6a71a21d88d0fa6c714481d88f6a",
+ "source": "b9d0c7fbd571e7331694c4342ff99309bbb9851587550e55e90b39d3ffd37bae",
  "files": [
   {
    "path": "app-icons/macos/app.iconset/icon_16x16.png",
@@ -603,10 +603,10 @@
    "purpose": "Windows, barra e Start a 36 px, tema chiaro",
    "width": 36,
    "height": 36,
-   "bytes": 1940,
-   "sha256": "e7c048faab04659a74225f27365caf92fa7c0afed773bcfb0f5873f5eb4ba524",
+   "bytes": 1924,
+   "sha256": "2a8b9e7533dd311417c74e9a2bcab517f70da66ee972ce6439d252986dbebc8b",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-40.png",
@@ -636,10 +636,10 @@
    "purpose": "Windows, barra e Start a 40 px, tema chiaro",
    "width": 40,
    "height": 40,
-   "bytes": 2151,
-   "sha256": "457f78bd719163bd9ca71fdcdd61f89f2fb805c96e2d8160e9939dd5109294c4",
+   "bytes": 2142,
+   "sha256": "4c6fea8ca4fe0381878de72cbf8a1d9a51290c058e89180b343a99ea44f3a1cf",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-48.png",
@@ -669,10 +669,10 @@
    "purpose": "Windows, barra e Start a 48 px, tema chiaro",
    "width": 48,
    "height": 48,
-   "bytes": 2625,
-   "sha256": "e0a8a99097afb9e76a3aaf90e0619639c948b5f88bfa82be0b56c984cddfa682",
+   "bytes": 2599,
+   "sha256": "05cbd8f3228389b8594b153fc3e2aabbbf6226d86e77b91eaf1a0902e496e6a0",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-60.png",
@@ -702,10 +702,10 @@
    "purpose": "Windows, barra e Start a 60 px, tema chiaro",
    "width": 60,
    "height": 60,
-   "bytes": 3478,
-   "sha256": "c890efc72f8f93aebb0a37c834ca4d0a364a09ba5dcad25fc56f494fb4bc0e3b",
+   "bytes": 3453,
+   "sha256": "35eb5f22784cf42a9d0b0f14fedafe7560d5a33546e1ed4edb56be206d24245a",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-64.png",
@@ -735,10 +735,10 @@
    "purpose": "Windows, barra e Start a 64 px, tema chiaro",
    "width": 64,
    "height": 64,
-   "bytes": 3668,
-   "sha256": "c96bbd3d6662da3ef86859c1a96cfcb30f37648c8c553f9fed7a45c4aae756b8",
+   "bytes": 3638,
+   "sha256": "9cb2c9d452f48cdfc0ceb0871a8eff1e589cc88c845db6acda09298a9d21c9bb",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-72.png",
@@ -768,10 +768,10 @@
    "purpose": "Windows, barra e Start a 72 px, tema chiaro",
    "width": 72,
    "height": 72,
-   "bytes": 4183,
-   "sha256": "dea6928f57b0906e67b27ac9d000200462e760cdc21bb6fe4eca2f66fbd0b3c3",
+   "bytes": 4136,
+   "sha256": "bccadc91ad3a21c2c609789c878ce9be72bf26af4920535925c97bec7fa3f34d",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-80.png",
@@ -801,10 +801,10 @@
    "purpose": "Windows, barra e Start a 80 px, tema chiaro",
    "width": 80,
    "height": 80,
-   "bytes": 4573,
-   "sha256": "ff81985d217c6f8181140c79d1abe6253d25aea10d00402f10851f6b6356453d",
+   "bytes": 4569,
+   "sha256": "e65765c73c0964c80e7081ba35c1586c235b7a482c3d46838bcc5b1e92d6191d",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-96.png",
@@ -834,10 +834,10 @@
    "purpose": "Windows, barra e Start a 96 px, tema chiaro",
    "width": 96,
    "height": 96,
-   "bytes": 6130,
-   "sha256": "defb7d35a3ab29b2915dbd5497a94418a355b4aa5539ab575d0753ec5f9b3c78",
+   "bytes": 6003,
+   "sha256": "c0de36833ebb2e6ff7c2fd4fa8e97262d2a15c2cc91ed96cc71f65e4b4750356",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/windows/msix/Square44x44Logo.targetsize-256.png",
@@ -867,10 +867,10 @@
    "purpose": "Windows, barra e Start a 256 px, tema chiaro",
    "width": 256,
    "height": 256,
-   "bytes": 17344,
-   "sha256": "720f96302b236d532990bc60894dbc7cf9f1ba26efd9d465472e3ddd30615cb8",
+   "bytes": 16868,
+   "sha256": "544c12dfb535b4fb0061f61ac5edf56186c68a98644cf515310025fab3656d10",
    "named": false,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "app-icons/linux/hicolor/16x16/apps/dev.federicocalo.emberdoor.png",
@@ -1171,11 +1171,11 @@
    "purpose": "Che cosa non fa ancora",
    "width": 1080,
    "height": 1350,
-   "bytes": 170865,
-   "sha256": "40a94ff77544a6d454bb034b1ca94c3a1a333e5aab9d0478e3d2ef25e1de78d2",
+   "bytes": 175603,
+   "sha256": "1c217f4c1f5ef0c347579acd7717b21fa3a2ec0ef9015e7709844ffdfcbf6c4e",
    "named": false,
    "textContrast": 9.4,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "video/closing.png",
@@ -1334,10 +1334,10 @@
    "width": 987,
    "height": 256,
    "bytes": 7833,
-   "sha256": "d7d5e89a2c995ec1678bb6041cbc704c5c6bdb45a8cdbdce08f37759f3522a9e",
+   "sha256": "b25895c66f1c8f343a748b0211b314d0ad51bcbc08d3a643f0450e48d049b5ad",
    "named": true,
    "back": "light",
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/orizzontale-su-chiaro.png",
@@ -1345,11 +1345,11 @@
    "purpose": "Logo, orizzontale, su chiaro",
    "width": 1974,
    "height": 512,
-   "bytes": 62234,
-   "sha256": "1816a2a9ea3b7b7653e203b88bbf28c3109be0b963ba91fbe96f98b9325da14b",
+   "bytes": 61099,
+   "sha256": "2397180e704d9e9caafc7d8379ab6a2846301ce1280bbe70c971836263c6df5f",
    "named": true,
    "back": "light",
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/orizzontale-nero.svg",
@@ -1430,10 +1430,10 @@
    "width": 679,
    "height": 470,
    "bytes": 7780,
-   "sha256": "386c5adbfb03ea5ed36b7cf0cfbb5070a37c7ff97a3b2dc2a41b426558fb8d89",
+   "sha256": "3bfb1907f521ddd7a734cc51cf8c2a8e91c5d84075ba823be8c30222dfc06bc0",
    "named": true,
    "back": "light",
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/verticale-su-chiaro.png",
@@ -1441,11 +1441,11 @@
    "purpose": "Logo, verticale, su chiaro",
    "width": 1358,
    "height": 940,
-   "bytes": 68115,
-   "sha256": "56bcb80e1790b3bf5665d2b1d52e3f59083a4982fe16debf9c4aeef9aca71c50",
+   "bytes": 66753,
+   "sha256": "02cee151377381af21cb62ba8f64b0ac75d2c5d0d21b9398cffca4657c42c4e9",
    "named": true,
    "back": "light",
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/verticale-nero.svg",
@@ -1526,10 +1526,10 @@
    "width": 512,
    "height": 512,
    "bytes": 1989,
-   "sha256": "d55ab569efdc09b0b0987003f8f80cb1898b3dfa4830a800779bdc6a5269bdec",
+   "sha256": "4cf6831de2594ac475fb4661b9fa96962fb550bba5b1ea097328f1c5c2079b02",
    "named": false,
    "back": "light",
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/simbolo-su-chiaro.png",
@@ -1537,11 +1537,11 @@
    "purpose": "Logo, simbolo, su chiaro",
    "width": 1024,
    "height": 1024,
-   "bytes": 73854,
-   "sha256": "c292a6a6363f9c90d78b0a42a0b1f85a059fa400b5cab5da855435e77ca9b922",
+   "bytes": 71764,
+   "sha256": "027b8f727e114a76adac3a5ac28d2042e398311a63b2ac96e28f25b8ae67eded",
    "named": false,
    "back": "light",
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "logo/simbolo-nero.svg",
@@ -1751,19 +1751,19 @@
    "path": "press/scheda-stampa.it.html",
    "group": "Stampa",
    "purpose": "Scheda per la stampa e regole dei loghi, in italiano",
-   "bytes": 17645,
-   "sha256": "b76ed31f125b2451461b11ae55204dd49de9bd45620a07e723f70d7598716795",
+   "bytes": 18306,
+   "sha256": "a25370a5e684d0d0403c4dd2bdb3b7a09c8e6d522dfad15e0068d5123a71b0fc",
    "named": true,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "press/press-sheet.en.html",
    "group": "Stampa",
    "purpose": "La stessa scheda, in inglese",
-   "bytes": 17588,
-   "sha256": "99193bd53338aa7f0cb17b542a3168c6f3209efcd49758d96931965940012f19",
+   "bytes": 18211,
+   "sha256": "288e2f1f8fc149a6018383ccb878065a46c368131ac7874ab1541485bfe56667",
    "named": true,
-   "approved": "2026-12-24"
+   "approved": "2027-01-01"
   },
   {
    "path": "fonts/Sora.ttf",

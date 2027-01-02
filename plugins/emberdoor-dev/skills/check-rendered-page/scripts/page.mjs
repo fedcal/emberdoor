@@ -109,10 +109,14 @@ async function until(done, ms) {
 async function load(client, sessionId, spec, watched, { loadMs, quietMs }) {
   const moved = await client.send('Page.navigate', { url: spec.url }, sessionId, loadMs);
   if (moved.errorText) throw new Error(`the page did not load: ${moved.errorText}`);
-  if (!await until(() => watched.state.loaded, loadMs)) throw new Error(`the page did not finish loading in ${Math.round(loadMs / 1000)} s`);
+  // A run that gave up closes the browser: waiting on would only keep the program from ending.
+  const gone = () => client.isClosed?.() === true;
+  const came = await until(() => watched.state.loaded || gone(), loadMs);
+  if (gone()) throw new Error('the browser closed the connection');
+  if (!came) throw new Error(`the page did not finish loading in ${Math.round(loadMs / 1000)} s`);
   if (watched.state.status >= 400) throw new Error(`the page did not load: HTTP ${watched.state.status}`);
   // Quiet for half a second. A page that is not quiet in time is measured as it is, and the run says so.
-  const quiet = await until(() => watched.state.inflight.size === 0 && Date.now() - watched.state.last > 500, quietMs);
+  const quiet = await until(() => gone() || (watched.state.inflight.size === 0 && Date.now() - watched.state.last > 500), quietMs);
   return quiet ? [] : watched.waiting();
 }
 

@@ -295,7 +295,7 @@ export function checkRegister(id, { root = process.cwd(), on, realDay, file = nu
   const unread = Object.values(d.fields).some((s) => (s.type === 'list' ? s.of : s).type === 'person') ? loaded.agentProblems ?? [] : [];
   return {
     id, file: shown, d, ...r, ...(read.emptyBecause && !read.rows.length ? { emptyBecause: brief(read.emptyBecause) } : {}),
-    ...(unread.length ? { code: 2, unmeasured: [...r.unmeasured, ...unread.map((p) => `the names of the agents in ${brief(p.file)}: ${p.message}`)] } : {}),
+    ...(unread.length ? { code: r.code || 2, unmeasured: [...r.unmeasured, ...unread.map((p) => `the names of the agents in ${brief(p.file)}: ${p.message}`)] } : {}),
   };
 }
 

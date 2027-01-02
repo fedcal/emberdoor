@@ -55,7 +55,7 @@ dicono tre punti:
   scrittura file e MCP, con il motivo, quando una protezione attiva non è in funzione o la
   versione non può essere letta. Un hook `SessionStart` non può fermare una sessione, quindi il
   blocco agisce sulla prima chiamata sottoposta a gate, non sull'avvio. `enforcement: "warn"` non
-  trasforma il diniego in una richiesta; `enforcement: "off"` lo spegne insieme a ogni altro gate.
+  trasforma il diniego in una richiesta; `enforcement: "off"` lo spegne insieme agli altri gate che seguono `enforcement`.
   Una persona può accettare la lacuna per un periodo con un override con scadenza per
   `runtime-unsupported` in `.emberdoor/overrides.json`. Vedi
   [Configurazione](/it/reference/configuration/).

@@ -11,12 +11,16 @@ export const DECISION = {
   'ask-shell': { en: 'ask at `gate` and at `warn` (a skill-injected command: deny)', it: 'ask con `gate` e con `warn` (comando iniettato da una skill: deny)' },
   'ask-commit': { en: 'by `defaultBranchCommit`: ask (default) or deny (a skill-injected command: deny)', it: 'secondo `defaultBranchCommit`: ask (predefinito) o deny (comando iniettato da una skill: deny)' },
   'ask-connector': { en: 'ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver', it: 'ask con `gate` e con `warn`; deny con `scale: enterprise` senza approvatore' },
+  // These two follow a key of their own, not `enforcement`.
+  'own-deny': { en: 'deny, whatever `enforcement` says', it: 'deny, qualunque sia `enforcement`' },
+  'own-ask': { en: 'ask, whatever `enforcement` says (a skill-injected command: deny)', it: 'ask, qualunque sia `enforcement` (comando iniettato da una skill: deny)' },
   stop: { en: 'block at `gate` and at `warn`', it: 'block con `gate` e con `warn`' },
   // strike-check follows its own key, not `enforcement`.
   'stop-strike': { en: 'by `lateralStrike`: `block` blocks, `warn` adds context', it: 'secondo `lateralStrike`: `block` blocca, `warn` aggiunge contesto' },
 };
 
 export const SWITCH = {
+  'guard-test-authorization': '`testAuthorizationGate: {"disabled": true, "reason": "…"}`', 'production-change': '`service.changeGate.enabled: false` (default)',
   'git-commit-default-branch': '`defaultBranchCommit: "off"`',
   'verify-before-claiming': '`verifyOnStop: false`', 'subagent-firewall': '`enforcement: "off"`', 'strike-check': '`lateralStrike: "off"` (default)',
   secrets: '`secretScan: false`', 'read-before-write': '`readBeforeWrite: false`', 'protected-path': '`protectedPaths: []`', connector: '`connectors.gate: false`', 'person-decision': '`enforcement: "off"`',

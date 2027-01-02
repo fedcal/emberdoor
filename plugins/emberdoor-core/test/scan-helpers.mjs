@@ -18,8 +18,19 @@ export function shellEnv(home) {
 const roots = [];
 const modes = new Map();
 
-export function tmpDir(prefix = 'emberdoor-scan-') {
-  const dir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), prefix)));
+/**
+ * Where to put a project that a program must work in while it cannot be read. macOS then finds the name of the folder
+ * by reading every folder above it, each time: in a temporary folder with 170,000 entries one git call took 0.2 s on
+ * an idle machine, and a test of such calls minutes on a busy one. The folder that holds the temporary one is small.
+ */
+export function fewNeighbours() {
+  const up = path.dirname(fs.realpathSync(os.tmpdir()));
+  if (process.platform === 'darwin') try { fs.accessSync(up, fs.constants.W_OK | fs.constants.X_OK); return up; } catch { /* not ours to write in */ }
+  return os.tmpdir();
+}
+
+export function tmpDir(prefix = 'emberdoor-scan-', base = os.tmpdir()) {
+  const dir = fs.realpathSync(fs.mkdtempSync(path.join(base, prefix)));
   roots.push(dir);
   return dir;
 }
