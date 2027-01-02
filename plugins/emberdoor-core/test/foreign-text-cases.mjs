@@ -248,6 +248,7 @@ export const ARGUMENT_ONLY = [
 
 /** Not started: they write into the repository, use the network or start other programs. Read them by eye. */
 export const NOT_STARTED = {
+  'scripts/warm-browser.mjs': 'it takes no argument and starts a browser twice; entry.test.mjs starts it',
   'plugins/emberdoor-core/scripts/fanout.mjs': 'starts agents',
   'scripts/fanout.mjs': 'starts agents',
   'scripts/gen-plugin-readmes.mjs': 'writes the README files',

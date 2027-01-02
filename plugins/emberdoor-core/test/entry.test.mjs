@@ -69,6 +69,7 @@ const STARTED = {
   'site/scripts/check-footer.mjs': ['no-such-folder'],
   'scripts/release-tags.mjs': ['--no-such-option'],
   'scripts/stuck-commands.mjs': ['--no-such-option'],
+  'scripts/warm-browser.mjs': [],
   'plugins/emberdoor-graph/scripts/claims.mjs': ['--root', 'no-such-folder'],
   'plugins/emberdoor-graph/scripts/graph.mjs': ['--no-such-option'],
   'scripts/home-mission-check.mjs': [],
