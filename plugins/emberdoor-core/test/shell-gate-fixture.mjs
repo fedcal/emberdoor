@@ -50,11 +50,13 @@ export async function askWithWork(command, { tool = 'Bash', load = [] } = {}) {
 }
 
 /**
- * The answer to a long command, and whether the hook used less than `limit` ms of processor time: the clock says how
- * busy the machine is as well.
+ * The answer to a long command, and whether the hook judged for less than `limit` ms. The clock says how busy the machine
+ * is as well, and the processor time holds that of the threads that work beside the judgement (memory, compiler): 6.0 s
+ * in the 5.3 s of one test (CI, 2027-01-02). The judgement itself takes no longer than either, so the smaller one counts.
  */
 export async function askInTime(command, limit, { tool = 'Bash' } = {}) {
-  const { said, took } = await askWithWork(command, { tool });
+  const { said, took: work, clock } = await askWithWork(command, { tool });
+  const took = Math.min(work, clock);
   return { said, ok: took > 0 && took <= limit, took };
 }
 

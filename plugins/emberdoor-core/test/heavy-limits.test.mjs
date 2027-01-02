@@ -411,10 +411,16 @@ describe('scripts/heavy.sh at a terminal', { skip: noPython }, () => {
   });
 
   // The shell stays, as a person's does. With `set -m` it gives the queue a group of its own, as at a prompt.
-  const ORPHAN = '(trap "" HUP; sleep 115 </dev/null >/dev/null 2>&1 & echo $! >>"$1/pids"); echo $$ >>"$1/pids"; sleep 116';
-  const under = (mode) => {
+  const LEAVES = (stays = ':') => `(trap "" HUP; sleep 115 </dev/null >/dev/null 2>&1 & echo $! >>"$1/pids"; ${stays}); echo $$ >>"$1/pids"; sleep 116`;
+  // A look that finds the orphan under its parent knows whose it is. So that it has no parent at the first look, the list of
+  // processes is given only once the command has written its own pid, which it does after that parent has ended.
+  const AFTER_ITS_PARENT = '*stat=,time=*) until [ "$(wc -l <"$HEAVY_HOME/pids")" -ge 2 ]; do sleep 0.05; done 2>/dev/null';
+  const under = (mode, { command = LEAVES(), ps = AFTER_ITS_PARENT } = {}) => {
     const q = limits({ HEAVY_LIMIT: '4' });
-    const r = spawnSync('python3', ['-c', PTY, '', 'never', 'bash', '-c', `${mode}; "$@"; c=$?; sleep 1; exit $c`, 'shell', BASH, SCRIPT, 'sh', '-c', ORPHAN, 'orphan', q.home], { env: q.env, encoding: 'utf8', timeout: 40_000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'] });
+    fs.mkdirSync(q.at('bin'));
+    fs.writeFileSync(q.at('bin', 'ps'), `#!/bin/sh\nPATH=\${PATH#*:}\ncase "$*" in ${ps} ;; esac\nexec ps "$@"\n`, { mode: 0o755 });
+    const env = { ...q.env, PATH: `${q.at('bin')}:${q.env.PATH}` };
+    const r = spawnSync('python3', ['-c', PTY, '', 'never', 'bash', '-c', `${mode}; "$@"; c=$?; sleep 1; exit $c`, 'shell', BASH, SCRIPT, 'sh', '-c', command, 'orphan', q.home], { env, encoding: 'utf8', timeout: 40_000, killSignal: 'SIGKILL', stdio: ['ignore', 'pipe', 'pipe'] });
     return { q, code: Number(r.stdout.split('\n')[0]), out: r.stdout + r.stderr };
   };
 
@@ -426,14 +432,26 @@ describe('scripts/heavy.sh at a terminal', { skip: noPython }, () => {
     await r.q.none();
   });
 
-  test('one that another program may have started is named, not stopped and not said to be', () => {
-    const r = under(':');
+  const named = (r) => {
     const [orphan] = r.q.pids();
     assert.equal(r.code, 124, r.out);
-    assert.ok(lives(orphan), 'it was stopped on a guess');
-    assert.match(r.out, new RegExp(`still running, perhaps started by it: ${orphan} \\(sleep 115\\)`));
+    assert.ok(lives(orphan), `it was stopped on a guess: ${r.out}`);
+    assert.match(r.out, new RegExp(`still running, perhaps started by it: ${orphan} \\(sleep 115\\);`));
     assert.doesNotMatch(r.out, /everything it started/);
     process.kill(orphan, 'SIGKILL');
+  };
+  test('one that another program may have started is named, not stopped and not said to be', () => named(under(':')));
+
+  test('one that was seen under its parent is ours, whoever else is there, and ends too', async () => {
+    const r = under(':', { command: LEAVES('until grep -q " $!=" "$1"/heavy-runs/*/tree; do sleep 0.1; done'), ps: 'none)' });
+    assert.equal(r.code, 124, r.out);
+    assert.equal(r.q.pids().length, 2);
+    assert.doesNotMatch(r.out, /still running/);
+    await r.q.none();
+  });
+
+  test('when nobody can say who else is there, nothing is taken for ours, the shell least of all', () => {
+    named(under(':', { ps: `"-axo pid=,ppid=,pgid=") exit 1 ;; ${AFTER_ITS_PARENT}` }));
   });
 
   test('Ctrl-C ends the command', async () => {

@@ -171,7 +171,7 @@ look() {
       } while (more)
       loose = ""
       if (shared != "") for (p in up) {
-        if (group[p] != shared || (p in mine) || p == me || up[p] == shell || index(before, " " p " ")) continue
+        if (group[p] != shared || (p in mine) || p == me || p == shell || up[p] == shell || index(before, " " p " ")) continue
         if ((up[p] in up) && group[up[p]] == shared) continue
         if (alone) mine[p] = 1; else loose = loose " " p
       }
@@ -469,17 +469,18 @@ watch() {
 
 # run COMMAND...: starts it, waits for it and leaves with its code, or with that of what stopped it.
 run() {
-  local code e p why='' own=1
+  local code e p why='' own=1 rows
   # `set -m` gives what is started next a group of its own. Only for that moment: left on, bash hands the
   # terminal to other groups and Ctrl-C does not reach this script. With a terminal the command stays in our
   # group: the system halts a program of any other group that asks something there (sudo, ssh, git).
   if { : </dev/tty; } 2>/dev/null; then
     own=
     shared=$(ps -o pgid= -p $$ 2>/dev/null | tr -d ' ')
-    # Without the processes that this very line starts, which are our children.
-    before=$(ps -axo pid=,ppid=,pgid= 2>/dev/null | awk -v g="$shared" -v me=$$ '
-      $3 == g { up[$1] = $2 } END { for (p in up) if (p != me && up[p] != me && !((up[p] in up) && up[up[p]] == me)) printf "%s ", p }')
-    [ -n "$shared" ] && [ -z "$before" ] && alone=1
+    # Without the processes that this very line starts, which are our children. Not read: then we are not alone.
+    rows=$(ps -axo pid=,ppid=,pgid= 2>/dev/null)
+    before=$(echo "$rows" | awk -v g="$shared" -v me=$$ '
+      $3 == g { up[$1] = $2 } END { for (p in up) if (p != me && up[p] != me && !((up[p] in up) && up[up[p]] == me)) printf "%s ", p }') || rows=
+    [ -n "$shared" ] && [ -n "$rows" ] && [ -z "$before" ] && alone=1
   fi
   [ -n "$own" ] && set -m
   (trap - INT QUIT; exec "$@") <&0 &

@@ -20,7 +20,7 @@ import { bashShapes, many, pwshShapes } from './large-command-shapes.mjs';
 
 after(cleanUp);
 const WRITE = `echo x > ${STATE}/config.json`;
-/** Processor time, so that a busy machine does not fail the test. More than MAX_MS, so it holds on a slow one too. */
+/** Time of the judgement itself (askInTime), so that a busy machine does not fail the test. More than MAX_MS, so it holds on a slow one too. */
 const LIMIT = 6000;
 /** What a hook may take on the clock, from hooks/hooks.json. */
 const HOOK_MS = 15_000;
@@ -71,6 +71,17 @@ describe('the steps end a judgement, not the clock', () => {
       WeakMap.prototype.set = set;
     }
     assert.ok(maps > texts && maps < MAPS_FOR_A_TEXT * texts, `${maps} maps for ${texts} inner texts`);
+  });
+  // `cd a; echo > b; ` again and again is judged in up to 129 folders at each part: 780,000 times a folder before the steps were
+  // over, at about one step each. On a slow runner of CI that took the whole time there is (5.3 s, 2027-01-02).
+  test('a part is counted for each folder it can run in', () => {
+    const where = { policy: { root: ROOT, chain: [ROOT], cfg: { protectedPaths: [] } }, stateRoot: ROOT, cwd: ROOT };
+    const stepsOf = (command) => { startBudget(() => {}, { now: () => 0 }); judgeShellWrites(command, where); return stopBudget(); };
+    const [folders, parts] = [100, 200];
+    const more = (before) => (stepsOf(before + 'echo a; '.repeat(parts * 2)) - stepsOf(before + 'echo a; '.repeat(parts))) / parts;
+    const changes = Array.from({ length: folders }, (_, i) => `cd a${i}; `).join('');
+    const counted = (more(changes) - more('')) / folders;
+    assert.ok(counted >= 4, `${counted} steps for a folder`);
   });
   test('the words of a command are not copied again for each of them', () => {
     const { segments, meta } = tokenize(many('rm a# '));

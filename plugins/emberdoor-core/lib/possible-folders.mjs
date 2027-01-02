@@ -27,6 +27,8 @@ import { CD, changeDirectory } from './switchboard-write.mjs';
 
 /** Folders that count at once beside `cwd`. */
 const MAX_PLACES = 128;
+/** What a part takes for each folder it can run in, beside the letters that are counted where they are read. */
+const FOLDER_STEPS = 10;
 /** Folders that a `pushd` keeps for its `popd`. */
 const MAX_PUSHED = 64;
 const OPENS = new Set(['if', 'while', 'until', 'for', 'select', 'case', '{', 'function', 'foreach']);
@@ -105,6 +107,7 @@ export function enterPart(words, { pre }, before, state, { pwsh, branches }) {
   }
   if (!['&&', '||', '|'].includes(before)) state.list = all(state);
   readLead(words, state, pwsh);
+  step((state.places.length + 1) * FOLDER_STEPS);
 }
 
 const unique = (folders) => [...new Set(folders)];
