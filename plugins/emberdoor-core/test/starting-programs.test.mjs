@@ -62,6 +62,8 @@ test('a folder change in a child leaves the shell where it was', async () => {
   const all = moves.flatMap((p) => ['cd', 'pushd'].map((cd) => `${p} ${cd} docs; rm package-lock.json`));
   assert.deepEqual(await failing(all, (said) => !said.includes('`protected-path`')), []);
   assert.deepEqual(await failing(['nice cd /tmp; rm -r .', 'timeout 5 cd /tmp && rm -r .'], (said) => !said.includes('`project-folder-removal`')), []);
+  // `builtin` takes no option: bash and zsh stop there.
+  assert.deepEqual(await failing(['builtin -p', 'builtin -x'].flatMap((p) => [`${p} cd docs; rm package-lock.json`, `bash -c "${p} cd docs; rm package-lock.json"`]), (said) => !said.includes('`protected-path`')), []);
   assert.deepEqual(await failing(["nice cd /tmp; echo '{\"disableAllHooks\":true}' > .claude/settings.json"], (said) => !said.includes('`hooks-off`')), []);
 });
 
@@ -71,7 +73,7 @@ test('a folder change that the shell itself runs still moves it', async () => {
 });
 
 /** In one of bash and zsh a `cd` behind these moves the shell, in the other it does not. */
-const PARTED = ['command', 'command -p', 'time -p', 'time --', 'noglob', 'nocorrect'];
+const PARTED = ['command', 'command -p', 'builtin --', 'time builtin --', 'time -p', 'time --', 'noglob', 'nocorrect'];
 
 test('where bash and zsh part, the folder before a `cd` and the one after it both count', async () => {
   const each = (put) => PARTED.flatMap(put);
@@ -88,7 +90,7 @@ test('where bash and zsh part, the folder before a `cd` and the one after it bot
 
 test('the shell that a `cd` does not move is told', () => {
   const stays = (text) => { const { started, stays: shell } = parse(text.split(' ')); return started ? 'both' : shell ?? 'none'; };
-  for (const [text, shell] of [['cd a', 'none'], ['builtin cd a', 'none'], ['time cd a', 'none'], ['! cd a', 'none'], ['command cd a', 'zsh'], ['command -p cd a', 'zsh'], ['time -p cd a', 'zsh'], ['time -- cd a', 'zsh'], ['command time -p cd a', 'zsh'], ['noglob cd a', 'bash'], ['nocorrect noglob cd a', 'bash'], ['noglob command cd a', 'both'], ['nice cd a', 'both'], ['/usr/bin/time cd a', 'both'], ['coproc cd a', 'both']]) assert.equal(stays(text), shell, text);
+  for (const [text, shell] of [['cd a', 'none'], ['builtin cd a', 'none'], ['builtin -- cd a', 'zsh'], ['builtin -p cd a', 'both'], ['builtin -x cd a', 'both'], ['time cd a', 'none'], ['! cd a', 'none'], ['command cd a', 'zsh'], ['command -p cd a', 'zsh'], ['time -p cd a', 'zsh'], ['time -- cd a', 'zsh'], ['command time -p cd a', 'zsh'], ['noglob cd a', 'bash'], ['nocorrect noglob cd a', 'bash'], ['noglob command cd a', 'both'], ['nice cd a', 'both'], ['/usr/bin/time cd a', 'both'], ['coproc cd a', 'both']]) assert.equal(stays(text), shell, text);
 });
 
 /** What a second program can be, which the reading of `parse()` does not look behind. */

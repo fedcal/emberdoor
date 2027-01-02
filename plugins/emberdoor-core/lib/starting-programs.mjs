@@ -62,8 +62,8 @@ const SPLIT = /^(?:-[a-zA-Z0]*S|--split-string=?)(.*)$/s;
 function behindOption(place, w) {
   const { words, at } = place;
   const word = words[at];
-  // `time` with an option is another program in zsh.
-  const as = { ...place, w, ...(w === WRAPPERS.get('time') ? stopped(place, 'zsh') : {}) };
+  // `time` with an option is another program in zsh. `builtin --` runs nothing in zsh, and `builtin` with another option nothing in either.
+  const as = { ...place, w, ...(w === WRAPPERS.get('time') ? stopped(place, 'zsh') : w === WRAPPERS.get('builtin') ? (word === '--' ? stopped(place, 'zsh') : { child: true }) : {}) };
   const on = (to, more = {}) => ({ ...as, at: to, ...more });
   if (word === '--') return [on(at + 1 + w.skip, { w: null })];
   const text = w.split ? SPLIT.exec(word)?.[1] : undefined;
