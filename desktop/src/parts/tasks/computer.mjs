@@ -1,7 +1,7 @@
 import { diskOf, isGone } from '../../computer/tasks/folder-identity.mjs';
 import { freeKeys } from '../../computer/tasks/local-key.mjs';
 import { CommandError } from '../../core/command-error.mjs';
-import { each } from '../../core/each.mjs';
+import { each } from '../../core/tasks/each.mjs';
 import { limited } from '../../core/limit.mjs';
 import { inOrder, rowOf } from '../../core/tasks/order.mjs';
 import { stepOf } from '../../core/tasks/step-of.mjs';

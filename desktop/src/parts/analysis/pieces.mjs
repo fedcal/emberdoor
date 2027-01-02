@@ -8,7 +8,7 @@
  *   joined({ language, base, mine, theirs, choices })   what two people changed, put together part by part
  *   writersOf(versions, language)                who wrote a piece as it is now
  */
-import { markOf, withoutMark } from '../../core/byte-order-mark.mjs';
+import { markOf, withoutMark } from '../../core/tasks/byte-order-mark.mjs';
 import { readAnalysis, SECTIONS } from '../../core/tasks/analysis.mjs';
 import { linesOf as readLines } from '../../core/tasks/document/lines.mjs';
 import { cellsOf } from '../../core/tasks/document/table.mjs';

@@ -1,5 +1,5 @@
 /** Who can see the analysis, and the versions that are only on this computer, sent one by one after a look at each. */
-import { marksInDifference } from '../../core/byte-order-mark.mjs';
+import { marksInDifference } from '../../core/tasks/byte-order-mark.mjs';
 import { visible } from '../../core/plain.mjs';
 import { when } from '../../core/when.mjs';
 import { Button, Code, Heading, Message, Row, Stack, Words } from '../../ui/kit.jsx';

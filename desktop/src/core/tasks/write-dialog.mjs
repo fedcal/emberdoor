@@ -5,7 +5,7 @@
  *
  * The texts are in src/parts/task/write-words.mjs. What a platform or a person wrote is a value, never a key.
  */
-import { marksInDifference } from '../byte-order-mark.mjs';
+import { marksInDifference } from './byte-order-mark.mjs';
 import { hidesSomething } from '../plain.mjs';
 import { providerOf } from './write-rules.mjs';
 

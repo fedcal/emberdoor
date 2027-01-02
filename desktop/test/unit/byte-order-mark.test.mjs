@@ -6,7 +6,7 @@ import { after, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAnalysisBranch } from '../../src/computer/tasks/analysis-branch.mjs';
 import { createDigest } from '../../src/computer/tasks/digest.mjs';
-import { markBetween, marksInDifference, withoutMark } from '../../src/core/byte-order-mark.mjs';
+import { markBetween, marksInDifference, withoutMark } from '../../src/core/tasks/byte-order-mark.mjs';
 import { dialogOf } from '../../src/core/tasks/write-dialog.mjs';
 import { joined, withPart } from '../../src/parts/analysis/pieces.mjs';
 import { pageOf } from '../../src/parts/analysis/page.mjs';

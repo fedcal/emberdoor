@@ -9,7 +9,7 @@
  *                                      It is the last real answer: a question that nobody answered takes nothing away. `fresh` is for a press, which
  *                                      always asks again. `lostAsKnown` asks nobody
  */
-import { markBetween, withoutMark } from '../../core/byte-order-mark.mjs';
+import { markBetween, withoutMark } from '../../core/tasks/byte-order-mark.mjs';
 import { changesIn } from '../../core/line-changes.mjs';
 import { branchOf, folderOf, readAnalysis, touchesIn } from '../../core/tasks/analysis.mjs';
 import { isAuthorUnknown, lettingGo, mayApprove, standing, STATED } from '../../core/tasks/may-approve.mjs';

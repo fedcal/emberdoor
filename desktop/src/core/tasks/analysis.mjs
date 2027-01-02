@@ -11,7 +11,7 @@
  * Who approves relies on `missing` and `open`, so what is not understood counts as missing, never as done. The words of the
  * document come from outside: they are compared with closed lists, and decide nothing else.
  */
-import { withoutMark } from '../byte-order-mark.mjs';
+import { withoutMark } from './byte-order-mark.mjs';
 import { hidesSomething, plain } from '../plain.mjs';
 import { linesOf } from './document/lines.mjs';
 import { markdown } from './document/markdown.mjs';

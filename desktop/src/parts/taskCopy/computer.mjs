@@ -3,7 +3,7 @@
  * be had again. After the yes everything is read again, so what appeared meanwhile is not lost without a name.
  */
 import { CommandError } from '../../core/command-error.mjs';
-import { each } from '../../core/each.mjs';
+import { each } from '../../core/tasks/each.mjs';
 import { isNamedIn, lossOf, questionOf } from '../../core/tasks/copy.mjs';
 import { NewerFormat } from '../../services/records.mjs';
 

@@ -2,7 +2,7 @@
  * What the window gets of an analysis that is read (E-13): the document laid out, what it lacks, and who wrote it. It has no address
  * that can be pressed: an analysis is read here, and a link shows where it would lead.
  */
-import { markOf, withoutMark } from '../../core/byte-order-mark.mjs';
+import { markOf, withoutMark } from '../../core/tasks/byte-order-mark.mjs';
 import { visible } from '../../core/plain.mjs';
 import { judged } from '../../core/tasks/analysis-version.mjs';
 import { readDocument } from '../../core/tasks/document/read.mjs';

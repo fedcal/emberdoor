@@ -8,7 +8,7 @@
  *   dropCopied(from, to)   deletes in `from` what `to` has as well, and nothing else
  */
 import { CommandError } from '../../core/command-error.mjs';
-import { each } from '../../core/each.mjs';
+import { each } from '../../core/tasks/each.mjs';
 import { fateOf } from '../../core/tasks/former.mjs';
 import { NewerFormat } from '../records.mjs';
 
