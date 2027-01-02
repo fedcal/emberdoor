@@ -31,6 +31,7 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 - Every session says which permission for active tests is open and until when, or that this gate is off, since when and why. With neither it says nothing.
 - `emberdoor gates corpus` also measures how often the question before a change in production is asked for nothing, with an example list of commands.
+- `emberdoor register check` answers 1 when it has findings, also when the names of some agents could not be read. It still names what it did not read.
 
 ### Fixed
 
@@ -45,6 +46,9 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - When the description of a register could not be read, the accounting checks also said that the register's file had a
   wrong name. They now give only the real reason.
 - The blur measurement of a page that never finishes loading now ends soon after its time limit.
+- `inventory status` and `inventory build` took a git that failed or ran out of time, when asked for the last commit,
+  for a repository with no commit, and `status` then named every committed file as changed. They now answer 2, could not
+  measure.
 
 ## [0.4.1] — 2027-01-02
 

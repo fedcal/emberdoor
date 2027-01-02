@@ -36,3 +36,5 @@ Each page below is generated from `hooks.json`, `guard-bash.mjs`, `lib/secrets.m
 | [`subagent-firewall`](/en/reference/gates/subagent-firewall/) | `subagent-firewall.mjs` | block at `gate` and at `warn` |
 | [`connector`](/en/reference/gates/connector/) | `connector-gate.mjs` | ask at `gate` and at `warn`; deny under `scale: enterprise` without an approver |
 | [`strike-check`](/en/reference/gates/strike-check/) | `strike-check.mjs` | by `lateralStrike`: `block` blocks, `warn` adds context |
+| [`guard-test-authorization`](/en/reference/gates/guard-test-authorization/) | `guard-test-authorization.mjs` | deny, whatever `enforcement` says |
+| [`production-change`](/en/reference/gates/production-change/) | `guard-test-authorization.mjs` | ask, whatever `enforcement` says (a skill-injected command: deny) |
