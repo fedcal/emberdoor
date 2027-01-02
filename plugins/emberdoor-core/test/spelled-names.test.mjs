@@ -68,6 +68,7 @@ test('the shell takes one level of backslashes out of backticks', () => {
 
 test('what is only printed, or read by another program, stays a text', async () => {
   assert.deepEqual(spelledOut("echo 'r\\m -rf x' | cat", { harmless: onlyPrints }), []);
+  assert.deepEqual(spelledOut(`echo 'a "b" c' > docs/a; echo 'd "e" f' | sh`), ['d e f']);
   const all = ["echo 'a \\`b\\` c' > docs/a.md", 'echo "`date +%F`" \'a\\b\'', "printf 'a\\tb\\n' | sort", "echo 'ls \"a b\"' | sh", 'V=`node -p "1"`; echo "$V"', "grep -rn 'c\\p a package-lock.json' docs", "git commit -m 'why c\\p a package-lock.json is asked'", "cp 'a b' docs/c\\ d.txt",
     "ssh host 'sed -i \"s/a/b/\" .github/workflows/ci.yml'", "docker exec c sh -c 'rm \"package-lock.json\"'", "ssh host 'cd /srv && r\\m package-lock.json'", "ssh host <<'E'\n\"rm\" package-lock.json\nE"]; // the last ones write on another machine
   assert.deepEqual(await failing(all, (said) => said !== ''), []);

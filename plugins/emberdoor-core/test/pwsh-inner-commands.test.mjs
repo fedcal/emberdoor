@@ -26,5 +26,6 @@ test('a text that nothing runs asks nothing', async () => {
 test('each command of a string, the outer ones first', () => {
   assert.deepEqual(commandsInStrings('"a $(b "$(c)") `$(d)" \'$(e)\' "$(f \')\')"'), ['b "$(c)"', "f ')'"]);
   assert.deepEqual(commandsInStrings('"$(a "b'), ['a "b']);
+  assert.deepEqual(commandsInStrings('“$(a)” "it’s $(b ’c’)"').sort(), ['a', 'b ’c’', 'b ’c’']); // as typographic quotes, and as signs like any other
   for (const unit of ['"$(a "b")" ', '"$(a ', '"$(a) $(b) ', "$(a '"]) assert.ok(growth((text) => commandsInStrings(text), unit, 24_000, MOST, (n) => unit.repeat(Math.ceil(n / unit.length))) < MOST, `${TIMES} times ${unit}`);
 });

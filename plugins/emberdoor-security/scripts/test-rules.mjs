@@ -7,7 +7,8 @@
  *   --document   print the text the two sides sign, only when every part is written
  *   --report     print the report: each finding with its command, its time and its system, only when all have them
  *
- * EXIT CODES: 0 complete · 1 something is missing or differs, one line each · 2 could not tell.
+ * EXIT CODES: 0 complete · 1 something is missing or differs, one line each, also when something else could not be read ·
+ * 2 nothing found, and something could not be told. What could not be read is always named.
  * It signs nothing, permits nothing and starts nothing.
  */
 import { codeOf, findingLine, options, plain, rootOf } from '../lib/cli.mjs';

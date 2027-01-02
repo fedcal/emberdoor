@@ -6,7 +6,8 @@
 //
 // Run it in the project: the policy is its register windows-policy, the accepted differences its register windows-exceptions.
 // This program opens no connection and runs nothing on any server. Exit 0 every setting of the policy is kept or accepted, 1
-// something differs or legacy LAPS is there, 2 something could not be read, or no policy is recorded. 2 wins over 1.
+// something differs or legacy LAPS is there, also when something else could not be read, 2 nothing was found and something could
+// not be read, or no policy is recorded. What could not be read is always printed.
 import fs from 'node:fs';
 import path from 'node:path';
 import { startedDirectly } from '../lib/entry.mjs';
@@ -75,7 +76,7 @@ export async function check(argv, { now = Date.now(), root = process.cwd(), use 
   } catch (e) {
     out.unmeasured.push(e instanceof NotMeasured ? e.message : `the check stopped: ${e.message}`);
   }
-  out.code = out.unmeasured.length || !out.results.length ? 2 : out.results.some((r) => r.status === 'finding') ? 1 : 0;
+  out.code = out.results.some((r) => r.status === 'finding') ? 1 : out.unmeasured.length || !out.results.length ? 2 : 0;
   return out;
 }
 
@@ -84,7 +85,7 @@ function print(out, clean) {
   if (out.host) line(`Server: ${out.host}`);
   for (const [status, label] of [['finding', 'DIFFERS'], ['kept', 'kept']]) for (const r of out.results.filter((x) => x.status === status)) line(`${label}  ${r.rule}: ${r.message}`);
   for (const u of out.unmeasured) line(`NOT MEASURED  ${u}`);
-  line(['Every setting your policy names is kept or accepted.', 'Something differs from your policy.', 'COULD NOT MEASURE: this is not a clean answer.'][out.code]);
+  line(['Every setting your policy names is kept or accepted.', `Something differs from your policy.${out.unmeasured.length ? ' Something else was not measured, see above.' : ''}`, 'COULD NOT MEASURE: this is not a clean answer.'][out.code]);
   line(out.boundary);
 }
 

@@ -3,7 +3,7 @@ title: read-before-write
 description: "Chiede conferma per la prima scrittura su un file esistente che la sessione non ha letto."
 sidebar:
   order: 20
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Chiede conferma per la prima scrittura su un file esistente che la sessione non ha letto.

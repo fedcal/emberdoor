@@ -25,6 +25,8 @@ const AFTER_INNER = /(?:::=|:?[-=+])/y;
 const NOT_KEPT = />&\d|>\s*\/dev\/null\b/y;
 const at = (re, text, i) => { re.lastIndex = i; return re.exec(text)?.[0].length ?? 0; };
 const heredocAt = (cmd, i) => { HEREDOC.lastIndex = i; const [, strip, delim] = HEREDOC.exec(cmd); return { strip: strip === '-', delim: delim.replace(/['"\\]/g, ''), quoted: /['"\\]/.test(delim) }; };
+/** `C:\tmp\a.txt` is meant as a path of Windows, whatever the shell makes of it: without its backslashes it would name another file. */
+const DRIVE_PATH = /^(?:[\w.-]{1,64}=|-[A-Za-z])?[A-Za-z]:\\/;
 /** Programs that take a text and run it as a command. */
 const TAKES_COMMAND = /^(?:.*\/)?(?:(?:ba|da|k|z)?sh|ssh|su|eval)$/;
 /** An apostrophe goes between double quotes: a reader that keeps backslashes (tokenize) gets the same word as one that does not. */
@@ -45,7 +47,7 @@ class Speller {
     this.starts ||= TAKES_COMMAND.test(value);
     if (!word.live && /\s/.test(value) && /['"\\]|\$\{/.test(value)) this.texts.push(value);
     const whole = typed.length === value.length + 2 && /^['"]/.test(typed) && typed.slice(1, -1) === value;
-    if (word.live || typed === value) this.out.push(typed);
+    if (word.live || typed === value || DRIVE_PATH.test(typed)) this.out.push(typed);
     else if (PLAIN.test(value)) this.out.push(value);
     else if (whole) this.out.push(typed);
     else if (value || word.quoted) this.out.push(quoted(value));

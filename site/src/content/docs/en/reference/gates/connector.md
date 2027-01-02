@@ -3,7 +3,7 @@ title: connector
 description: "Asks you to confirm an MCP tool call classified outward or irreversible; under scale: enterprise it denies without a two-person attestation."
 sidebar:
   order: 26
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Asks you to confirm an MCP tool call classified outward or irreversible; under `scale: enterprise` it denies without a two-person attestation.

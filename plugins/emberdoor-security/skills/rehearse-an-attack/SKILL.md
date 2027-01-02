@@ -19,7 +19,7 @@ The check after each is the same script, with `--what hunt`, `tabletop` or `purp
 node "${CLAUDE_PLUGIN_ROOT}/scripts/check-exercises.mjs" --what <which>
 ```
 
-Exit 0 means nothing to correct, 1 findings, 2 not measured. Never turn a 2 into "nothing found".
+Exit 0 means nothing to correct, 1 findings, 2 no finding and something not measured. Beside findings, name what was not measured. Never turn a 2 into "nothing found".
 
 ## A hunt
 

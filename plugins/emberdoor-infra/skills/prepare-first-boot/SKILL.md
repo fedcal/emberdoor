@@ -41,8 +41,8 @@ node "${CLAUDE_PLUGIN_ROOT}/scripts/check-first-boot.mjs" first-boot.yaml
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | the file asks for everything the rules want | show the note about the key, then the boundary sentence |
-| 1 | something is missing, or a step closes the firewall before SSH is let in | correct the file and check again. Never call it ready |
-| 2 | a line could not be read, or the file is another kind of user data | name the line. A script the check cannot follow may undo everything above it |
+| 1 | something is missing, or a step closes the firewall before SSH is let in | correct the file and check again. Never call it ready. Name each `NOT MEASURED` line too |
+| 2 | nothing was found, and a line could not be read, or the file is another kind of user data | name the line. A script the check cannot follow may undo everything above it |
 
 | Finding | What to change |
 |---|---|

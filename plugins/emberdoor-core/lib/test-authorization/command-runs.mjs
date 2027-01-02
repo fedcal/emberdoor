@@ -24,6 +24,7 @@ import { shownRun, targetsOf } from './program-words.mjs';
 import { plainName } from './programs.mjs';
 import { SUBST, expands, markAll, markQuoted, unmark } from './quoted-signs.mjs';
 import { nestedCommands } from '../nested-commands.mjs';
+import { longOptions } from '../shell-options.mjs';
 import { spelledOut } from '../spelled-words.mjs';
 import { TEXT_AT, literals, prepare, substitutions, writtenFiles } from './shell-text.mjs';
 import { RUNNERS, onlyChecks, valuedOf, AS_USER, BACKTICK_RUNS, CONTAINERS, LANGUAGES, PANES, RUNS_ITS_VALUE, SHELLS, SHELL_TAKES, STARTS_ANOTHER, TEXTS, WRAPPERS, inContainer, inNix, sameAs } from './starters.mjs';
@@ -433,7 +434,8 @@ export function findRuns(command, { pwsh = false } = {}, programs, shell) {
     late -= lateNow ? 1 : 0;
   }
 
-  function shellOf(args, depth, input, opener = null, name = 'sh') {
+  function shellOf(words, depth, input, opener = null, name = 'sh') {
+    const args = opener ? words : longOptions(name, words, unmark);
     const grammar = name === 'fish' ? name : POSIX.test(name) ? 'posix' : 'unsure';
     const values = shellValues(args, name);
     for (let i = 0; i < args.length; i += 1) {

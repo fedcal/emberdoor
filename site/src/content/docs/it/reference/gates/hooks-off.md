@@ -3,7 +3,7 @@ title: hooks-off
 description: "Chiede conferma prima di una modifica alle impostazioni di Claude Code che spegne gli hook o un plugin di Emberdoor."
 sidebar:
   order: 22
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Chiede conferma prima di una modifica alle impostazioni di Claude Code che spegne gli hook o un plugin di Emberdoor.

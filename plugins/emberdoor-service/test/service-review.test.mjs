@@ -211,3 +211,13 @@ test('a fix that did not hold, a late review, and no incident at all', async () 
   const damaged = project({ a: 'x', '.emberdoor/registers/problems.json': '{' }, { 'service-incidents': [I1, I2], services: [SERVICE], landscape: [{ id: 's' }] });
   assert.equal((await ask(problems, ['--root', damaged])).code, 2);
 });
+
+test('a finding wins over what was not read, and the output names both', async () => {
+  const one = await ask(live, ['--root', probed([PROBE, { ...PROBE, id: 'other', url: 'https://other.example.com/' }], ON)], spy({ status: 503, ms: 1 }));
+  assert.deepEqual([one.code, rules(one)], [1, ['other-status']], one.text);
+  assert.match(one.plain, /could not measure: other: target-not-declared/);
+  const cut = project({ a: 'x', '.emberdoor/registers/problems.json': '{' }, { 'service-incidents': [I1, I2], services: [SERVICE], landscape: [{ id: 's' }] });
+  const damaged = await ask(problems, ['--root', cut]);
+  assert.deepEqual([damaged.code, rules(damaged)], [2, []], 'a record may be in the file nobody could read');
+  assert.match(damaged.plain, /i1, i2/);
+});

@@ -23,8 +23,11 @@ export function checkScript({ usage, boundary, values = [], flags = [] }, body) 
     return code;
   };
 }
-/** What is wrong in a register, with the name of the register in front of what could not be measured. */
+/** What is wrong in a register, with the name of the register in front of what could not be measured. What a rule misses in a
+ * register nobody filled in is said there too: it is no finding of its own. */
+const filled = (r) => r.rows.length > 0 || r.emptyBecause !== undefined;
 export const wrongIn = (named) => ({
-  findings: Object.values(named).flatMap((r) => r.findings), unmeasured: Object.entries(named).flatMap(([id, r]) => r.unmeasured.map((u) => `${id}: ${u}`)),
+  findings: Object.values(named).filter(filled).flatMap((r) => r.findings),
+  unmeasured: Object.entries(named).flatMap(([id, r]) => [...r.unmeasured, ...(filled(r) ? [] : r.findings.map(findingLine))].map((u) => `${id}: ${u}`)),
 });
 export const startCheck = (run, argv = process.argv.slice(2)) => run(argv).catch((e) => { console.log(`could not measure: ${plain(e.message)}`); return 2; });

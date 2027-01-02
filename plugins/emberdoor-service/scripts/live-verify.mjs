@@ -8,8 +8,9 @@
  * written in service.targets.production. A name that leads to this computer or to a private network is not asked, unless
  * service.liveVerify.allowPrivate is true. The hosts are printed before the first request. No cookie, no credential, no redirection followed, no body read. Each request is written in
  * .emberdoor/audit/live-verify.jsonl before it is sent, without the part of the address after "?".
- * EXIT CODES: 0 every address answered as expected · 1 another status, or too slow · 2 could not measure: not enabled, a host not
- * declared (nothing is sent to it), or no answer to compare.
+ * EXIT CODES: 0 every address answered as expected · 1 another status, or too slow, also when another address was not
+ * measured · 2 nothing found, and something not measured: not enabled, a host not declared (nothing is sent to it), or no answer to
+ * compare. What was not measured is always printed.
  */
 import http from 'node:http';
 import https from 'node:https';

@@ -12,6 +12,7 @@
  * Limits page says. Node standard library only.
  */
 import { REMOVERS, INTERPRETERS, NOT_FILES } from './shell-edits.mjs';
+import { longOptions } from './shell-options.mjs';
 import { parse, IN_PLACE } from './switchboard-write.mjs';
 
 const SHELLS = new Set(['sh', 'bash', 'zsh', 'dash', 'ksh']);
@@ -40,7 +41,8 @@ function ownOptions(args) {
 }
 
 /** Does this interpreter or shell run a script the gate does not read: a file, a module, or what is fed to it? */
-function runsScript({ name, args }, { piped, fed, script }) {
+function runsScript({ name, args: words }, { piped, fed, script }) {
+  const args = longOptions(name, words);
   const own = ownOptions(args);
   if (own.some((a) => ONLY_READS.has(a))) return false;
   const shell = SHELLS.has(name);

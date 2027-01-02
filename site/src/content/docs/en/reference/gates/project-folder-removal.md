@@ -3,7 +3,7 @@ title: project-folder-removal
 description: "Asks you before a shell command deletes or moves the folder that holds the project and its Emberdoor settings."
 sidebar:
   order: 19
-last_reviewed: "2027-01-01"
+last_reviewed: "2027-01-02"
 ---
 
 Asks you before a shell command deletes or moves the folder that holds the project and its Emberdoor settings.

@@ -4,7 +4,7 @@
  * a register of THIS plugin through it. Node standard library only.
  *
  *   loadKernel({ env })              { checkRegister, readRows, ... } or { error }
- *   readRegister(kernel, id, opts)   { code, findings, unmeasured, rows[], notices[] }
+ *   readRegister(kernel, id, opts)   { code, findings, unmeasured, rows[], unread, notices[] }
  *
  * Search order: beside this plugin (a source tree), then the kernel's command on PATH, which the runtime
  * adds for every enabled plugin. Nothing found is an error, never an empty answer.
@@ -73,5 +73,5 @@ export function readRegister(kernel, id, { root, now = new Date() }) {
   const checked = kernel.checkRegister(id, { root, on: kernel.today(now), loaded });
   const place = kernel.rowsFile(root, id);
   const read = place.file ? kernel.readRows(place.file, d) : {};
-  return { ...checked, rows: read.rows ?? [], notices: kernel.noticesFor(d.regulated) };
+  return { ...checked, rows: read.rows ?? [], unread: !read.rows, notices: kernel.noticesFor(d.regulated) };
 }

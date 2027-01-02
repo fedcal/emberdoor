@@ -5,8 +5,9 @@
  *   node cloud-posture.mjs --file <plan or export .json> [--root <dir>] [--json]
  *
  * The rules are the rows of the register cloud-policy: this script has none of its own. It contacts no provider, and prints no value.
- * EXIT CODES: 0 nothing forbidden is declared · 1 the resource and the rule, one line each · 2 could not measure: no rules, a file it
- * does not know, one page of a longer list, or a value the plan knows only after it is applied.
+ * EXIT CODES: 0 nothing forbidden is declared · 1 the resource and the rule, one line each, also when something else was not
+ * measured · 2 nothing found, and something not measured: no rules, a file it does not know, one page of a longer list, or a value the
+ * plan knows only after it is applied. What was not measured is always printed.
  */
 import fs from 'node:fs';
 import path from 'node:path';

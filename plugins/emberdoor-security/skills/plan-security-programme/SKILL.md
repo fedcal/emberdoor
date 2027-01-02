@@ -33,7 +33,7 @@ license: Apache-2.0
 | Exit | Meaning | What to do |
 |---|---|---|
 | 0 | every open risk and every critical or high finding has a place, a decision and a person | show the list |
-| 1 | something nobody planned, late, accepted for too long or out of order | ask the user about each line |
-| 2 | no artifact, no programme yet, a file that cannot be read, or two versions of one item | say which. With `--wave` the user chooses the wave that counts |
+| 1 | something nobody planned, late, accepted for too long or out of order | ask the user about each line, and name each file that could not be read |
+| 2 | nothing was found, and something is missing: no artifact, no programme yet, a file that cannot be read, or two versions of one item | say which. With `--wave` the user chooses the wave that counts |
 
 The figures are estimates of their authors. The list does not say that every risk was found.

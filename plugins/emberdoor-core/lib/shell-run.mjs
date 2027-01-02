@@ -15,6 +15,7 @@
  * any `--`. Node standard library only.
  */
 import fs from 'node:fs';
+import { longOptions } from './shell-options.mjs';
 import path from 'node:path';
 import { tokenize, parse, writeTargets, toPosix, isAbsolute, CD, IN_PLACE, QUOTED_GT, SUBST } from './switchboard-write.mjs';
 import { loadStacks } from './stack-data.mjs';
@@ -83,15 +84,16 @@ function setFlags(args) {
 /** The line inside `bash -c "…"` and the options it starts with; null when the shell is not run that way. */
 function shellLine(seg) {
   const start = { errexit: false, pipefail: false, construct: false };
-  for (let a = 0; a < seg.args.length; a += 1) {
-    const t = seg.args[a];
+  const args = longOptions(seg.name, seg.args);
+  for (let a = 0; a < args.length; a += 1) {
+    const t = args[a];
     if (/^--(?:norc|noprofile|login|posix)$/.test(t)) continue;
-    if (t === '-o' || t === '+o') { if (seg.args[a + 1] === 'pipefail') start.pipefail = t === '-o'; else if (seg.args[a + 1] === 'errexit') start.errexit = t === '-o'; else start.construct = true; a += 1; continue; }
+    if (t === '-o' || t === '+o') { if (args[a + 1] === 'pipefail') start.pipefail = t === '-o'; else if (args[a + 1] === 'errexit') start.errexit = t === '-o'; else start.construct = true; a += 1; continue; }
     if (!/^-[A-Za-z]+$/.test(t)) return null; // a script comes first: `bash ./x.sh -c …` runs the script
     if (/[^lieuxcvo]/.test(t.slice(1))) start.construct = true; // -n reads without running, and the rest is not known
     if (t.includes('e')) start.errexit = true;
-    if (t.endsWith('o')) { if (seg.args[a + 1] === 'pipefail') start.pipefail = true; else if (seg.args[a + 1] !== 'errexit') start.construct = true; else start.errexit = true; a += 1; continue; }
-    if (t.includes('c')) return typeof seg.args[a + 1] === 'string' ? { line: seg.args[a + 1].replace(new RegExp(QUOTED_GT, 'g'), '>'), start } : null;
+    if (t.endsWith('o')) { if (args[a + 1] === 'pipefail') start.pipefail = true; else if (args[a + 1] !== 'errexit') start.construct = true; else start.errexit = true; a += 1; continue; }
+    if (t.includes('c')) return typeof args[a + 1] === 'string' ? { line: args[a + 1].replace(new RegExp(QUOTED_GT, 'g'), '>'), start } : null;
   }
   return null;
 }
@@ -463,7 +465,7 @@ export function commandEvents(line, ctx = {}) {
         if (SHELLS.has(seg.name)) {
           const inner = depth < 2 ? shellLine(seg) : null;
           if (inner) { enter(inner.line, inner.start); continue; }
-          if (depth >= 2 && seg.args.some((a) => /^-[A-Za-z]*c$/.test(a))) construct = true;
+          if (depth >= 2 && longOptions(seg.name, seg.args).some((a) => /^-[A-Za-z]*c$/.test(a))) construct = true;
         }
         const v = classify(seg, { data, profiles, checks, places, cwd: state.cwd });
         if (v) {

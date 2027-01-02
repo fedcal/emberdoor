@@ -4,7 +4,8 @@
  *
  *   node test-phase.mjs --phase web-api|network|identity|cloud-tenant|post-exploitation --test <row id> [--root <dir>] [--json]
  *
- * EXIT CODES: 0 the test is covered, the phase is printed · 1 refused, with every reason · 2 could not tell, which is a refusal too.
+ * EXIT CODES: 0 the test is covered, the phase is printed · 1 refused, with every reason · 2 refused only because something
+ * could not be told.
  * Nothing about the phase is printed on 1 or 2. It names no tool and no command, starts nothing and contacts nothing.
  */
 import fs from 'node:fs';
@@ -62,7 +63,7 @@ export async function run(argv, { now = new Date(), out = console.log, env = pro
   const provider = data('provider-testing-rules').providers.find((p) => permission?.provider && p.names.includes(kernel.normal(permission.provider).toLowerCase())) ?? null;
   const refused = refusals({ phase, planned, permission, verdict, provider, now, kernel });
   if (refused.length || !permission) {
-    const code = refused.some((r) => r.unsure) || !permission ? 2 : 1;
+    const code = refused.some((r) => !r.unsure) ? 1 : 2;
     out(args.json ? printJson({ code, refused, boundary: BOUNDARY }) : [...refused.map((r) => `${planned.id}  ${r.rule}: ${r.message}`), 'REFUSED: do not go on.', BOUNDARY].map(plain).join('\n'));
     return code;
   }

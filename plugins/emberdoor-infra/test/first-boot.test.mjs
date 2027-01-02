@@ -134,3 +134,13 @@ test('a network that is stopped, a service of its own and an empty password are 
   }
   assert.equal((await read(changed(ENABLE, `${ENABLE}  - [systemctl, enable, --now, fail2ban]\n`))).code, 0);
 });
+
+test('a finding wins over a step nobody could follow, and both are printed', () => {
+  const file = path.join(folder('boot-'), 'user-data.yaml');
+  fs.writeFileSync(file, changed('  mode: reboot', '  mode: poweroff').replace(ENABLE, `${ENABLE}  - iptables -F\n`));
+  const r = spawnSync(process.execPath, [path.join(PLUGIN, 'scripts', 'check-first-boot.mjs'), file], { encoding: 'utf8' });
+  assert.equal(r.status, 1, r.stdout);
+  assert.match(r.stdout, /MISSING {2}restart-after-update/);
+  assert.match(r.stdout, /NOT MEASURED {2}/);
+  assert.match(r.stdout, /was not measured, see above/);
+});

@@ -191,3 +191,17 @@ test('ordinary words, lock files and packages of others are not cryptography of 
   const r = await list({ 'a.py': '# des pommes, nodes-cbc, the DSA of the EU, adversary, https\nrc = 4\n', 'package-lock.json': '{"integrity":"sha512-x"}', 'node_modules/x/i.js': "'md5'", 'notes.md': 'MD5' });
   assert.deepEqual(r.report.inventory, []);
 });
+
+test('a finding wins over what was not read, in the programme, the cloud rules and the inventory', async () => {
+  const half = await ask(board({ 'w1/a.json': [risk('R1', 0.5, 100), risk('R2', 0.5, 900)], 'w1/b.json': '{' }, [row('R1', 1)]));
+  assert.deepEqual([half.code, rulesOf(half)], [1, ['unplanned-risk']], half.text);
+  assert.match(half.report.unmeasured.join(), /w1\/b\.json/);
+  // The row may be about something in the file nobody could read.
+  const maybe = await ask(board({ 'w1/a.json': risk('R1', 0.5, 100), 'w1/b.json': '{' }, [row('R1', 1), row('R7', 2)]));
+  assert.deepEqual([maybe.code, rulesOf(maybe)], [2, []], maybe.text);
+  assert.match(maybe.report.unmeasured.join(), /R7/);
+
+  const open = await look(plan([group('aws_security_group.a', [OPEN])]), [SSH, { ...SSH, id: 'disk', resourceType: 'aws_ebs_volume' }]);
+  assert.equal(open.code, 1, open.text);
+  assert.match(open.report.unmeasured.join(), /disk met no aws_ebs_volume/);
+});
