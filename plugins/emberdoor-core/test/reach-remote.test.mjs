@@ -260,6 +260,139 @@ describe('what actions/checkout leaves behind', () => {
   });
 });
 
+describe('the settings file that is built into git, which the git of Apple gives with the scope "unknown"', () => {
+  /** An installation as git lays it out, in `dir`. */
+  function installation(dir) {
+    const [bin, share] = [path.join(dir, 'usr', 'libexec', 'git-core'), path.join(dir, 'usr', 'share', 'git-core')];
+    for (const d of [bin, share]) fs.mkdirSync(d, { recursive: true });
+    fs.writeFileSync(path.join(share, 'gitconfig'), '[credential]\n\thelper = osxkeychain\n');
+    return { bin, file: path.join(share, 'gitconfig') };
+  }
+  /** git that says it is installed in `bin`, and that found these names, each with its origin, in a scope that it does not know. */
+  const gitWith = (bin, names) => (program, args, options) => {
+    if (args.at(-1) === '--exec-path') return { status: 0, stdout: Buffer.from(`${bin}\n`) };
+    const r = spawnSync(program, args, options);
+    if (!args.includes('--show-scope')) return r;
+    // What the git of this computer has built in, when it is the one of Apple, is not a part of these cases.
+    const width = args.includes('--show-origin') ? 3 : 2;
+    const own = r.stdout.toString().split('\0').slice(0, -1);
+    const known = own.filter((_, i) => own[i - (i % width)] !== 'unknown').map((part) => `${part}\0`).join('');
+    const more = names.map(([origin, name]) => ['unknown', ...(args.includes('--show-origin') ? [origin] : []), name, ''].join('\0')).join('');
+    return { ...r, stdout: Buffer.from(more + known) };
+  };
+  const NAMES = ['credential.helper', 'init.defaultbranch'];
+  const namesIn = (file) => NAMES.map((n) => [`file:${file}`, n]);
+  const refusedBy = (w, spawn, names = NAMES) => {
+    assert.deepEqual([ask(w, FETCH, { spawn }).refused, w.has(), w.ran()], [{ code: 'settings', names }, false, false]);
+  };
+
+  test('it is a file of the installation, so its names are not the ones of the repository', () => {
+    const w = world();
+    const { bin, file } = installation(path.join(w.dir, 'Xcode'));
+    assert.deepEqual([ask(w, FETCH, { spawn: gitWith(bin, namesIn(file)) }).refused, w.has()], [undefined, true]);
+  });
+
+  test('a name of the repository beside it is still refused, and only that one is said', () => {
+    const w = world();
+    const { bin, file } = installation(path.join(w.dir, 'Xcode'));
+    w.set('core.sshCommand', w.program);
+    refusedBy(w, gitWith(bin, namesIn(file)), ['core.sshcommand']);
+  });
+
+  test('every other origin in a scope that git does not know is refused', () => {
+    const w = world();
+    const { bin, file } = installation(path.join(w.dir, 'Xcode'));
+    const beside = path.join(path.dirname(file), 'more.cfg');
+    const copy = installation(path.join(w.clone, 'Xcode')).file;
+    for (const f of [beside, copy]) fs.copyFileSync(file, f);
+    const posixOnly = process.platform === 'win32' ? [] : [`file:${file.replace('/share/', '/share/../share/')}`, `file:${file}/`, `file:/${file}`];
+    for (const origin of [`file:${beside}`, `file:${copy}`, `file:${path.join(w.clone, '.git', 'config')}`, 'file:.git/config', 'file:', '', file, `blob:${file}`, 'command line:', 'standard input:', ...posixOnly]) {
+      refusedBy(w, gitWith(bin, [[origin, 'credential.helper']]), ['credential.helper']);
+    }
+  });
+
+  test('a file of that name that is a link, or is not there, is not the one of the installation', () => {
+    const w = world();
+    const { bin, file } = installation(path.join(w.dir, 'Xcode'));
+    const mine = path.join(w.clone, 'mine.cfg');
+    fs.renameSync(file, mine);
+    refusedBy(w, gitWith(bin, namesIn(file)));
+    fs.mkdirSync(file);
+    refusedBy(w, gitWith(bin, namesIn(file)));
+    if (process.platform === 'win32') return; // a link needs a right there
+    fs.rmdirSync(file);
+    fs.symlinkSync(mine, file);
+    refusedBy(w, gitWith(bin, namesIn(file)));
+    const other = installation(path.join(w.dir, 'Other'));
+    fs.rmSync(path.dirname(other.file), { recursive: true });
+    fs.symlinkSync(w.clone, path.dirname(other.file));
+    fs.copyFileSync(mine, path.join(w.clone, 'gitconfig'));
+    refusedBy(w, gitWith(other.bin, namesIn(other.file)));
+  });
+
+  test('an installation in the repository, in its .git, or in the repository of a worktree, is the one of nobody', () => {
+    for (const at of ['', '.git']) {
+      const w = world();
+      const { bin, file } = installation(path.join(w.clone, at, 'Xcode'));
+      refusedBy(w, gitWith(bin, namesIn(file)));
+    }
+    for (const at of ['', '.git']) {
+      const w = world();
+      const tree = path.join(w.dir, 'tree');
+      git(w.clone, w.home, ['worktree', 'add', '-q', '--detach', tree]);
+      const { bin, file } = installation(path.join(w.clone, at, 'Xcode'));
+      refusedBy({ ...w, clone: tree }, gitWith(bin, namesIn(file)));
+    }
+  });
+
+  test('git does not say where it is installed: refused', () => {
+    const w = world();
+    const { file } = installation(path.join(w.dir, 'Xcode'));
+    for (const bin of ['', '.', 'usr/libexec/git-core', path.join(w.dir, 'nowhere')]) refusedBy(w, gitWith(bin, namesIn(file)));
+    const fails = (program, args, options) => (args.at(-1) === '--exec-path' ? { status: 1, stdout: Buffer.alloc(0) } : gitWith('', namesIn(file))(program, args, options));
+    refusedBy(w, fails);
+  });
+
+  describe('with the git that Apple installs', () => {
+    const APPLE = '/usr/bin/git';
+    const isThere = process.platform === 'darwin' && /Apple Git/.test(spawnSync(APPLE, ['--version'], { encoding: 'utf8' }).stdout ?? '');
+    const before_ = process.env.PATH;
+    before(() => { if (isThere) process.env.PATH = `/usr/bin:/bin:${before_}`; });
+    after(() => { process.env.PATH = before_; });
+    /** Its built-in file, when this version has one. */
+    const builtIn = () => path.resolve(spawnSync(APPLE, ['--exec-path'], { encoding: 'utf8' }).stdout.trim(), '..', '..', 'share', 'git-core', 'gitconfig');
+
+    test('a plain clone is listed, fetched from and pushed to', { skip: !isThere && 'no git of Apple here' }, () => {
+      const w = world();
+      const scopes = spawnSync(APPLE, ['config', '--list', '--show-scope', '--show-origin'], { cwd: w.clone, env: plain, encoding: 'utf8' }).stdout;
+      if (fs.existsSync(builtIn())) assert.match(scopes, /^unknown\tfile:.*\/share\/git-core\/gitconfig\t/m, 'the case is the one that is tested');
+      for (const what of [{ command: 'ls-remote', remote: 'origin' }, FETCH, { command: 'push', remote: 'origin', refs: ['HEAD:refs/heads/mine'] }]) {
+        const r = ask(w, what);
+        assert.deepEqual([r.ok, r.refused], [true, undefined], what.command);
+      }
+      assert.equal(w.has(), true);
+    });
+
+    test('a repository that imitates the file, includes a copy of it, or the file itself: refused', { skip: !isThere && 'no git of Apple here' }, () => {
+      const copied = world();
+      const { file } = installation(path.join(copied.clone, 'Applications', 'Xcode.app', 'Contents', 'Developer'));
+      fs.writeFileSync(file, `[core]\n\tsshCommand = ${copied.program}\n`);
+      copied.set('include.path', file);
+      refusedBy(copied, spawnSync, ['core.sshcommand']);
+      run(copied.clone, copied.home, ['ls-remote', 'origin']);
+      assert.equal(copied.ran(), true, 'plain git starts it');
+      if (!fs.existsSync(builtIn())) return;
+      const itself = world();
+      itself.set('include.path', builtIn());
+      assert.deepEqual(ask(itself).refused, { code: 'settings', names: [...new Set(run(itself.clone, itself.home, ['config', '-f', builtIn(), '--list', '--name-only']).stdout.trim().split('\n'))].sort() });
+      const linked = world();
+      fs.symlinkSync(builtIn(), path.join(linked.clone, 'gitconfig'));
+      linked.set('include.path', '../gitconfig');
+      assert.equal(ask(linked).refused?.code, 'settings');
+    });
+  });
+});
+
 describe('the address', () => {
   /** Hooks in the repository that stands behind an address on this disk. */
   const withHooks = (w, dir) => { fs.mkdirSync(dir, { recursive: true }); for (const h of ['pre-receive', 'update', 'post-receive']) fs.copyFileSync(w.program, path.join(dir, h)); };
@@ -335,7 +468,8 @@ describe('the address', () => {
 
   test('git that cannot list its settings, or lists half of them, is not believed', () => {
     const w = world();
-    for (const out of ['', 'local', 'local\0core.bare', 'local\0core.bare\0local\0']) {
+    const one = 'local\0file:.git/config\0core.bare';
+    for (const out of ['', 'local', 'local\0file:.git/config', one, `${one}\0local\0`, `${one}\0local\0file:.git/config\0`, `${one}\0local\0file:.git/config\0core.filemode`]) {
       const spawn = (program, args, options) => (args.includes('--show-scope') ? { status: out === '' ? 129 : 0, out: null, stdout: Buffer.from(out) } : spawnSync(program, args, options));
       assert.equal(ask(w, FETCH, { spawn }).refused?.code, 'unread', JSON.stringify(out));
     }

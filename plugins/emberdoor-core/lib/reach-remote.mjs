@@ -11,7 +11,9 @@
  * A setting in a repository can start a program or send git to another address, and git learns new ones. So
  * there is no list of bad names here. The names that count are read first, and every one that comes from the
  * files of the repository (`.git/config`, the one of a worktree, and what they include) has to be in a closed
- * list. The settings of the person's own account and of the system stay: they are that person's choice.
+ * list. The settings of the person's own account and of the system stay: they are that person's choice. The git of
+ * Apple has one file more, built into its installation, and gives its settings with the scope `unknown`: that one file
+ * counts as the system's (`builtInFile`). Anything else in a scope that git does not know counts as the repository's.
  *
  *  - Names are read, never values: a value can be a credential. So can a part of a name, which is an
  *    address in `url.<address>.insteadOf`: `names` never shows that part.
@@ -26,6 +28,9 @@
  *    `.git` can still change it: that person can start programs without this.
  * Node standard library only.
  */
+import fs from 'node:fs';
+import path from 'node:path';
+import { projectFolders } from '../scripts/win-spawn.mjs';
 import { askGit } from './safe-git.mjs';
 
 /**
@@ -97,12 +102,44 @@ const kindOf = (name) => {
 
 const isHarmless = (name, ofItsHost) => (kindOf(name) === HEADER ? ofItsHost(name.slice('http.'.length, name.lastIndexOf('.'))) : Object.hasOwn(HARMLESS, kindOf(name)));
 
+const isInside = (dir, file) => {
+  const way = path.relative(dir, file);
+  return way.split(path.sep)[0] !== '..' && !path.isAbsolute(way);
+};
+
+/**
+ * The settings file that is built into the git that runs, `<installation>/share/git-core/gitconfig`; null when that
+ * file cannot be trusted, and undefined when git does not say which repository this is. The place
+ * comes from git itself and from nothing that a repository can write: `GIT_EXEC_PATH` is not handed on, and git is
+ * never one that is in the project. It has to be a file, not a link, and no part of it may lead out of the
+ * installation or stand in the repository, in its `.git` or, for a worktree, in the repository that it belongs to.
+ */
+function builtInFile(ask, cwd) {
+  const [programs, common] = [['--exec-path'], ['rev-parse', '--path-format=absolute', '--git-common-dir']].map((args) => {
+    const r = ask(args);
+    return r.ok ? r.out.toString('utf8').replace(/\r?\n$/, '') : '';
+  });
+  if (!path.isAbsolute(common)) return undefined;
+  if (!path.isAbsolute(programs)) return null;
+  const inInstallation = (dir) => path.resolve(dir, '..', '..', 'share', 'git-core', 'gitconfig');
+  const file = inInstallation(programs);
+  try {
+    const real = fs.realpathSync.native(file);
+    if (!fs.lstatSync(file).isFile() || real !== inInstallation(fs.realpathSync.native(programs))) return null;
+    return projectFolders([cwd, common]).some((dir) => isInside(dir, file) || isInside(dir, real)) ? null : file;
+  } catch { return null; } // not there, or nobody may look
+}
+
 /** The kinds of setting that the repository's own files hold and that are not in the list; null when git cannot say. */
-function unknownIn(ask, ofItsHost) {
-  const r = ask(['config', '--list', '--name-only', '--show-scope', '--includes', '-z']);
+function unknownIn(ask, ofItsHost, cwd) {
+  const r = ask(['config', '--list', '--name-only', '--show-scope', '--show-origin', '--includes', '-z']);
   const parts = r.out.toString('utf8').split('\0');
-  if (!r.ok || parts.pop() !== '' || parts.length % 2) return null;
-  const names = parts.flatMap((scope, i) => (i % 2 || NOT_OF_THE_REPOSITORY.has(scope) ? [] : [parts[i + 1]]));
+  if (!r.ok || parts.pop() !== '' || parts.length % 3) return null;
+  const all = Array.from({ length: parts.length / 3 }, (_, i) => ({ scope: parts[i * 3], origin: parts[i * 3 + 1], name: parts[i * 3 + 2] }));
+  const builtIn = all.some(({ scope }) => scope === 'unknown') ? builtInFile(ask, cwd) : null;
+  if (builtIn === undefined) return null;
+  const isBuiltIn = ({ scope, origin }) => scope === 'unknown' && builtIn !== null && origin === `file:${builtIn}`;
+  const names = all.filter((s) => !NOT_OF_THE_REPOSITORY.has(s.scope) && !isBuiltIn(s)).map((s) => s.name);
   return [...new Set(names.filter((n) => !isHarmless(n, ofItsHost)).map(kindOf))].sort();
 }
 
@@ -118,7 +155,7 @@ export function askRemote(cwd, { command, options = [], remote, refs = [] }, { a
   const same = { ...more, env: needed(env), settings: OFF };
   const no = (code, names = []) => ({ ok: false, status: null, out: Buffer.alloc(0), refused: { code, names } });
   const local = (args) => askGit(cwd, args, { ...same, input: '' });
-  const unknown = unknownIn(local, ofItsHost);
+  const unknown = unknownIn(local, ofItsHost, cwd);
   if (!unknown) return no('unread');
   if (unknown.length) return no('settings', unknown);
   const addresses = addressesOf(local, remote);
