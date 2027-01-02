@@ -1,7 +1,7 @@
 /** What the release workflows may and may not do, read from their text: no YAML library is installed. */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { PACKAGES } from '../../src/core/update/packages.mjs';
 
 const read = (name) => readFileSync(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8').replaceAll('\r\n', '\n');
@@ -110,4 +110,24 @@ test('into a release go only a macOS archive that was signed and the Linux packa
   assert.match(draft, /sha256sum -- \* > \.\.\/SHA256SUMS/);
   assert.match(draft, /\[ "\$CHANNEL" = beta \] && flags\+=\(--prerelease\)/);
   assert.match(draft, /subject-path: desktop\/release\/\*/);
+});
+
+test('every workflow of the app runs only pinned actions', () => {
+  const all = readdirSync(new URL('../../../.github/workflows/', import.meta.url)).filter((name) => /^desktop.*\.yml$/.test(name));
+  assert.ok(all.includes('desktop-store-trial.yml'));
+  for (const name of all) for (const [, line] of read(name).matchAll(/uses: (.+)/g)) {
+    assert.match(line, /^[\w./-]+@[0-9a-f]{40} # v\d+\.\d+\.\d+$/, name);
+  }
+});
+
+test('the trial of the Store package can only read, and gets no secret', () => {
+  const trial = read('desktop-store-trial.yml');
+  assert.match(trial, /^permissions:\n {2}contents: read\n/m);
+  assert.doesNotMatch(trial, /:\s*write(-all)?\b|secrets[.:]|pull_request/);
+});
+
+// A copy marked "direct" would look for updates of its own, which the Store does not allow.
+test('a build for Windows is marked as delivered by the store', () => {
+  assert.match(release, /\n\s+Windows\) node scripts\/release\/mark\.mjs store ;;\n/);
+  assert.deepEqual([...read('desktop-store-trial.yml').matchAll(/mark\.mjs (.+)/g)].map((m) => m[1]), ['store']);
 });
