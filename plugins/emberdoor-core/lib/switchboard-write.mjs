@@ -527,9 +527,12 @@ function cwdPlace(state) {
 export const commandName = (w) => path.posix.basename(toPosix(w)).toLowerCase().replace(/\.exe$/, '');
 export const isOption = (w) => /^-{1,2}[A-Za-z]/.test(w) || /^\/[A-Za-z]$/.test(w);
 
+/** What moves the shell, and moves nothing when a child of it runs the word (`nice cd a`). */
+const MOVES = new Set(['cd', 'chdir', 'pushd', 'popd', 'set-location', 'sl', 'push-location', 'pop-location']);
 /**
  * A segment's words split into redirection targets and the command proper: the program itself, behind the ones that only start
  * it (lib/starting-programs.mjs). `word`: its name as typed. `others`: the same where an option of theirs is not known, for a rule that asks.
+ * `started`: a child of the shell runs it. A `cd` that a child runs is named so that no rule takes it for one of the shell's.
  */
 export function parse(ws) {
   step(ws.length);
@@ -556,9 +559,12 @@ export function parse(ws) {
     }
     rest.push(w);
   }
-  const { words, folder, others } = programAt(rest, commandName);
-  const command = ([first = '', ...args], dir) => ({ name: commandName(first), word: first, args, operands: args.filter((a) => !isOption(a) && a !== '--'), folder: dir });
-  return { ...command(words, folder), found, others: others.map((o) => ({ ...command(o.words, o.folder), found: [], others: [] })) };
+  const { words, folder, others, child } = programAt(rest, commandName);
+  const command = ([first = '', ...args], dir, started) => {
+    const name = commandName(first);
+    return { name: started && MOVES.has(name) ? `${name} apart` : name, word: first, args, operands: args.filter((a) => !isOption(a) && a !== '--'), folder: dir, started };
+  };
+  return { ...command(words, folder, child), found, others: others.map((o) => ({ ...command(o.words, o.folder, o.child), found: [], others: [] })) };
 }
 
 /** Values of `opts` in args: `-o x`, `-ox`, `--output x`, `--output=x`. */

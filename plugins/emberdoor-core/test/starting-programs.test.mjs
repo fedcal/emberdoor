@@ -47,3 +47,25 @@ test('ordinary work behind them asks nothing', async () => {
     "echo 'rm package-lock.json' | bash -c 'cat > out.txt'", "echo 'rm package-lock.json' | wc -l; echo ls | sh", 'npm exec rm package-lock.json --dry-run'];
   assert.deepEqual(await failing(all, (said) => said !== ''), []);
 });
+
+/* ---- a program started as a child cannot move the shell, nor change what it holds */
+
+/** The words a program of the table needs before the command. */
+const NEEDS = { timeout: '5', gtimeout: '5', flock: '/tmp/l', taskset: '1', chrt: '1', faketime: 'yesterday', gosu: 'a', 'su-exec': 'a' };
+const STARTERS = [...WRAPPERS].filter(([, w]) => w.here).map(([name]) => (NEEDS[name] ? `${name} ${NEEDS[name]}` : name));
+/** These run a word of the shell in the shell itself. */
+const IN_SHELL = ['command', 'builtin', 'time', 'noglob', 'nocorrect'];
+
+test('a folder change in a child leaves the shell where it was', async () => {
+  const apart = STARTERS.filter((p) => !IN_SHELL.includes(p));
+  const moves = [...apart, 'sudo -u a', 'env -i', 'nice -n 5', 'nice command', 'coproc', '/usr/bin/time', '\\time', 'nohup time'];
+  const all = moves.flatMap((p) => ['cd', 'pushd'].map((cd) => `${p} ${cd} docs; rm package-lock.json`));
+  assert.deepEqual(await failing(all, (said) => !said.includes('`protected-path`')), []);
+  assert.deepEqual(await failing(['nice cd /tmp; rm -r .', 'timeout 5 cd /tmp && rm -r .'], (said) => !said.includes('`project-folder-removal`')), []);
+  assert.deepEqual(await failing(["nice cd /tmp; echo '{\"disableAllHooks\":true}' > .claude/settings.json"], (said) => !said.includes('`hooks-off`')), []);
+});
+
+test('a folder change that the shell itself runs still moves it', async () => {
+  const all = [...IN_SHELL, 'command -p', 'time -p', '!'].map((p) => `${p} cd docs; rm package-lock.json`);
+  assert.deepEqual(await failing(all, (said) => said !== ''), []);
+});
