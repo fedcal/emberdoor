@@ -26,8 +26,8 @@ job), for app-store submissions, or when the working tree is dirty. Stop at step
 
 This skill signs and pushes a tag and promotes artefacts, so it declares
 `disable-model-invocation: true`: a human types `/release`, the model never decides on its own
-that now is the moment to cut one. The `release-engineer` agent still preloads it — frontmatter
-preloading is a separate path and is unaffected.
+that now is the moment to cut one. No agent can preload a skill with that setting: the
+`release-engineer` agent hands back the line to type.
 
 ## Step 0 — Preconditions
 

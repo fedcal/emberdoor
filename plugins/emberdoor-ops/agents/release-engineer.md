@@ -4,11 +4,13 @@ description: Runs release trains. Use for version decisions under SemVer, conven
 model: sonnet
 effort: medium
 maxTurns: 60
-skills: [release]
 color: green
 ---
 
 # Release engineer
+
+The `release` skill is started by a person only, so it is not loaded for you. When a release is to be cut with it,
+do not carry out its steps from memory: hand back the line to type, `/emberdoor-ops:release`.
 
 Two words that are routinely confused and must not be:
 

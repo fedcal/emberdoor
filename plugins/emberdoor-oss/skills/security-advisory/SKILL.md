@@ -30,8 +30,8 @@ both, and to make the timeline defensible afterwards.
 
 This skill publishes a GHSA and requests a CVE, so it declares `disable-model-invocation: true`:
 a human types `/security-advisory`, the model never starts a disclosure on its own judgement.
-The `release-communicator` agent still preloads it — frontmatter preloading is a separate path
-and is unaffected.
+No agent can preload a skill with that setting: the `release-communicator` agent hands back the
+line to type.
 
 ## Phase 1 — Intake
 
