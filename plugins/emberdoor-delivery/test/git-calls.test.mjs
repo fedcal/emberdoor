@@ -17,10 +17,10 @@ import { CHANGE, newerFacts, shifted, sourceClone, taskOf, withLines } from './f
 import { resultOf } from './fixtures/results-table.mjs';
 
 /**
- * What a look may start. A look that writes the record has the ones for the commit, the push and the mark as well. Three of
- * these are questions: before `read-tree`, `update-index` and `update-ref`, which can start a program, the settings are asked about.
+ * What a look may start. A look that writes the record has the ones for the commit, the push and the mark as well. Four of
+ * these are questions: before `read-tree`, `update-index`, `write-tree` and `update-ref`, which can start a program, the settings are asked about.
  */
-const LIMIT = { nothingNew: 9, olderDeliveryFiles: 11, laterReleases: 20, toWrite: 13 };
+const LIMIT = { nothingNew: 9, olderDeliveryFiles: 11, laterReleases: 20, toWrite: 14 };
 /**
  * The git of Apple has a settings file built in, in a scope that it does not know. Before each call to the remote two
  * more questions find out whether that file is the one of the installation (emberdoor-core/lib/reach-remote.mjs).
