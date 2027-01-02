@@ -75,25 +75,21 @@ function hunksIn(patch) {
 
 const isObject = (id) => OBJECT.test(id) && !/^0+$/.test(id);
 
-export function hunksOf(git, from, to) {
-  if (from === to) return [];
-  // Two objects by id, never a path: so git reads no file of the working tree and runs no filter.
-  if (![from, to].every(isObject)) return null;
-  const r = git(['diff', ...PATCH, '--src-prefix=a/', '--dst-prefix=b/', from, to], HERE);
-  const [hunks = []] = r.ok ? hunksIn(text(r)).values() : [];
-  return hunks.length ? hunks : null;
-}
+export const hunksOf = (git, from, to) => hunksOfEach(git, [{ from, to }])[0];
 
 /**
- * For many pairs there is no one command that takes files by id. So two trees are made that hold them, each pair under
- * one name that no project has, and these are compared. The trees are two small objects that nothing names: git
+ * Files are compared by id, never by path: so git reads no file of the working tree. `git diff` takes two ids, and it can
+ * start a filter all the same, so it does not run where the repository names one, as Git LFS does. `git diff-tree` starts
+ * none, and takes trees. So two trees are made that hold the files, each pair under one name that no project has, and
+ * these are compared. The trees are two small objects that nothing names: git
  * removes them when it tidies up. So a look that adds nothing to the record can still leave two objects in the clone,
  * and the same comparison makes the same two again. Attributes for every file, `*`, count as they do for a file without a path.
  */
 export function hunksOfEach(git, pairs) {
   const asked = pairs.map(({ from, to }, i) => ({ from, to, name: String(i).padStart(from?.length ?? 0, '0') })).filter((x) => x.from !== x.to && [x.from, x.to].every(isObject));
-  const alone = () => pairs.map(({ from, to }) => hunksOf(git, from, to));
-  if (asked.length < 2) return alone();
+  if (!asked.length) return pairs.map(({ from, to }) => (from === to ? [] : null));
+  // One that git cannot read must not take the answer from the others.
+  const alone = () => (pairs.length > 1 ? pairs.map((pair) => hunksOf(git, pair.from, pair.to)) : [null]);
   const trees = [(x) => x.from, (x) => x.to].map((idIn) => asked.map((x) => `100644 blob ${idIn(x)}\t${x.name}\n`).join(''));
   const made = git(['mktree', '--batch'], { ...HERE, input: trees.join('\n') });
   const ids = text(made).split('\n').filter(Boolean);

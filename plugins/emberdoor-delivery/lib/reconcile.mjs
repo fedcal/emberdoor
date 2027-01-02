@@ -198,16 +198,17 @@ async function writeRecord({ record, tenant, fileOf: tenantAt, kernel, options, 
     const files = results.flatMap((r) => [...r.added.map(fileOf), ...r.results.map(resultFileOf)]);
     const done = (outcome, reason, at = tip) => ({ outcome, reason, problems: [], results, tip: at, pushes });
     if (!files.length) return done('ok', null);
-    const commit = record.commit(tip, files);
+    const made = record.commit(tip, files);
+    if (made.status !== 'ok') return done(made.status, made.reason);
     pushes += 1;
-    const pushed = record.push(commit);
+    const pushed = record.push(made.id);
     if (pushed === 'denied' || (pushed !== 'pushed' && pushes >= PUSHES)) return done('could-not-measure', PUSH_REASON[pushed]);
     if (pushed === 'pushed') {
-      record.pushed(commit, now);
-      return done('ok', null, commit);
+      const noted = record.pushed(made.id, now);
+      return done(noted.status, noted.reason ?? null, made.id);
     }
     const after = record.refresh(now);
-    if (after.status !== 'ok') return done('could-not-measure', PUSH_REASON.unknown);
+    if (after.status !== 'ok') return done('could-not-measure', after.named ? after.reason : PUSH_REASON.unknown);
     if (after.rewritten) return done('refused', REWRITTEN);
     tip = after.tip;
   }

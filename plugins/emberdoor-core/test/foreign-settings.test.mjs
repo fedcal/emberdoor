@@ -1,6 +1,8 @@
 /**
  * Every way in which the settings of a repository can name a program, against everything of Emberdoor that runs by
- * itself: each hook that a plugin registers, and `emberdoor doctor`. Nothing may start one of those programs.
+ * itself: each hook that a plugin registers, and `emberdoor doctor`. And against the commands of `emberdoor delivery` that
+ * read this clone; the ones that go to the remote are in git-settings.test.mjs of that plugin. Nothing may start one of
+ * those programs.
  *
  * The program only writes to the file that EMBERDOOR_TEST_MARK names, another one for each run, so the runs go side by
  * side and the answer says which of them started it. Plain git comes first as a control: where this git does not start
@@ -22,6 +24,7 @@ import { fileURLToPath } from 'node:url';
 import { correctionKey } from '../lib/corrections.mjs';
 import { LOADED, NOT_MEASURED } from './helpers/late-git.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
+import { tenant } from '../../emberdoor-delivery/test/fixtures/project.mjs';
 
 const PLUGINS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const posix = (p) => p.replaceAll('\\', '/');
@@ -47,6 +50,7 @@ function makeTemplate() {
   for (const dir of [TEMPLATE, at('sub'), at(FACT)]) git(dir, 'init', '-q', '-b', 'main');
   fs.writeFileSync(at('.gitattributes'), Buffer.from('a.txt filter=x diff=x merge=x\nb.txt filter=a\xffb merge=a\xffb\n', 'latin1'));
   fs.writeFileSync(at('.emberdoor', 'config.json'), '{}');
+  fs.writeFileSync(at('.emberdoor', 'delivery.json'), JSON.stringify(tenant()));
   fs.writeFileSync(at('.emberdoor', 'memory', 'learned.jsonl'), `${JSON.stringify({ words: createHash('sha256').update(correctionKey(SAID)).digest('hex'), fact: 'fact-0001' })}\n`);
   for (const text of ['one\n', 'two\n']) {
     for (const f of ['a.txt', 'b.txt', 'sub/c.txt', `${FACT}/c.txt`]) fs.writeFileSync(at(f), text);
@@ -62,6 +66,10 @@ function makeTemplate() {
   for (const f of ['a.txt', 'b.txt']) fs.writeFileSync(at(f), 'three\n');
   git(TEMPLATE, 'commit', '-q', '-a', '-m', 'side');
   git(TEMPLATE, 'checkout', '-q', 'main');
+  // What the delivery commands take for the record: two commits that hold files only, the second changes what the first wrote.
+  const folder = at('sub');
+  const record = ['HEAD^', 'HEAD'].reduce((parent, commit) => git(folder, 'commit-tree', `${commit}^{tree}`, '-m', 'record', ...(parent ? ['-p', parent] : [])), null);
+  git(TEMPLATE, 'fetch', '-q', '--no-tags', './sub', `+${record}:refs/emberdoor/delivery`);
 }
 
 const config = (dir, text) => fs.appendFileSync(path.join(dir, '.git', 'config'), Buffer.from(`\n${text}\n`, 'latin1'));
@@ -138,6 +146,9 @@ const HOOKS = fs.readdirSync(PLUGINS).filter((p) => fs.existsSync(path.join(PLUG
 });
 const DOCTOR = { name: 'doctor', args: [path.join(PLUGINS, 'emberdoor-core', 'bin', 'emberdoor.mjs'), 'doctor'] };
 
+const DELIVERY = [['status'], ['why', 'ORD-142'], ['verify-ledger'], ['check']].map((args) => ({ name: `delivery ${args[0]}`, args: [DOCTOR.args[0], 'delivery', ...args] }));
+const EVERYTHING = [...HOOKS, DOCTOR, ...DELIVERY];
+
 const inputOf = ({ event, tool, name }, root) => JSON.stringify({
   cwd: root, session_id: createHash('sha256').update(name).digest('hex').slice(0, 12), hook_event_name: event, source: 'startup', prompt: SAID, tool_name: tool,
   tool_input: { command: 'git status', file_path: path.join(root, 'a.txt'), content: 'text', old_string: 'two', new_string: 'text', prompt: 'x', subagent_type: 'x' },
@@ -199,13 +210,14 @@ describe('what runs by itself starts no program that the settings of a repositor
   test('the runs do reach git: a receipt at the end of a turn, and the history in doctor', async () => {
     const root = copy('none');
     fs.writeFileSync(path.join(root, 'a.txt'), 'changed\n');
-    const answers = await runAll([...HOOKS, DOCTOR], root);
+    const answers = await runAll(EVERYTHING, root);
     assert.ok(HOOKS.length >= 20, `${HOOKS.length} hooks`);
     nothingStarted(answers);
     const head = git(root, 'rev-parse', 'HEAD');
     const made = receipts(root).map((r) => [r.git.commit, r.git.changedFiles.includes('a.txt')]);
     assert.deepEqual(made, [[head, true], [head, true]], 'of Stop and of SubagentStop, with what git status says');
     assert.match(answers.find((a) => a.name === 'doctor').out, /learned\.jsonl/, 'doctor looked for the refused rule');
+    assert.match(answers.find((a) => a.name === 'delivery verify-ledger').out, /changed or removed after it was written, by commit/, 'the history of the record was read');
   });
 
   for (const [i, [name, control, prepare]] of WAYS.entries()) {
@@ -215,7 +227,7 @@ describe('what runs by itself starts no program that the settings of a repositor
       const mark = `${plain}-mark`;
       spawnSync('git', control, { cwd: plain, env: environment(mark), stdio: 'ignore' });
       if (!fs.existsSync(mark)) return t.skip('this git does not start it');
-      nothingStarted(await runAll([...HOOKS, DOCTOR], root));
+      nothingStarted(await runAll(EVERYTHING, root));
     });
   }
 });

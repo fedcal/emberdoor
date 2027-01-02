@@ -37,17 +37,19 @@ test('there are copies to run', () => { assert.ok(COPIES.length > 5, String(COPI
 
 for (const copy of COPIES) {
   test(`${path.relative(PLUGINS, copy)} answers as the source does`, async () => {
-    const { askGit, runGit, runGitWhole, namedByProject, FILTERS, MERGE_PROGRAMS } = await import(pathToFileURL(copy).href);
+    const { askGit, runGit, runGitWhole } = await import(pathToFileURL(copy).href);
     const dir = repository();
     const text = ['cat-file', 'blob', 'HEAD:a.txt'];
     const asked = askGit(dir, text);
     assert.deepEqual([asked.ok, asked.status, asked.out.toString()], [true, 0, 'one\n']);
     assert.equal(askGit(dir, ['cat-file', '-e', 'HEAD:nothing']).ok, false);
     assert.equal(runGit(dir, text), 'one\n');
-    const whole = runGitWhole(dir, ['hash-object', '--stdin'], { input: 'one\n' });
+    const whole = runGitWhole(dir, ['hash-object', '--no-filters', '--stdin'], { input: 'one\n' });
     assert.deepEqual([whole.output.toString().trim().length, whole.warnings], [40, []]);
     assert.throws(() => runGitWhole(dir, ['cat-file', 'blob', 'HEAD:nothing']));
-    assert.deepEqual([namedByProject(dir, FILTERS), namedByProject(dir, MERGE_PROGRAMS)], [true, false]);
-    assert.equal(namedByProject(path.join(dir, 'no-such-folder'), FILTERS), true, 'git cannot say, so it counts as named');
+    for (const [name, start] of Object.entries({ askGit, runGit, runGitWhole })) {
+      assert.throws(() => start(dir, ['status', '--porcelain']), (err) => /filter\.theirs\.clean/.test(err.message) && String(err.named) === 'filter.theirs.clean', `${name}: a command that can start the filter`);
+      assert.throws(() => start(path.join(dir, 'no-such-folder'), ['status', '--porcelain']), `${name}: git cannot say what the settings name, so nothing is started`);
+    }
   });
 }

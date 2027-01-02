@@ -7,6 +7,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 
+import { openCommits } from '../lib/commits.mjs';
 import { changedInEach, hunksOf, hunksOfEach } from '../lib/diff.mjs';
 import { createGit } from '../lib/git.mjs';
 import { openRecord } from '../lib/record-git.mjs';
@@ -112,6 +113,109 @@ describe('a setting in the files of the repository', () => {
     for (const hook of ['pre-push', 'reference-transaction', 'post-index-change']) fs.copyFileSync(m.program, path.join(root, '.git', 'hooks', hook));
     const r = await reconcile(p.ctx(root), { release: 'r-7' });
     assert.deepEqual([r.exitCode, r.subjects[0].state, m.ran()], [0, 'live', false], JSON.stringify(r));
+  });
+});
+
+const inConfig = (root, lines) => fs.appendFileSync(path.join(root, '.git', 'config'), Buffer.from(`\n${lines}\n`, 'latin1'));
+/** And the ones that read this clone only. */
+const HERE = { status: (ctx) => status(ctx), why: (ctx) => why(ctx, { key: 'ORD-142' }), 'verify-ledger': (ctx) => verifyLedger(ctx) };
+
+describe('a program that the settings name, where a git command that the record needs could start it', () => {
+  const hook = (name, event) => (program) => `[hook "${name}"]\n\tcommand = ${program}\n\tevent = ${event}`;
+  const filter = (name, key) => (program) => `[filter "${name}"]\n\t${key} = ${program}\n\trequired = true`;
+  const STATUS = ['status', '--porcelain'];
+  const NAMED = {
+    'a hook on a name that is written': [hook('x', 'reference-transaction'), ['update-ref', 'refs/heads/new', 'HEAD'], /hook\.\*\.command, hook\.\*\.event/],
+    'a hook on an index that is written': [hook('x', 'post-index-change'), ['read-tree', 'HEAD'], /hook\.\*\.command, hook\.\*\.event/],
+    'a hook with a name that is not UTF-8': [hook('\xff', 'post-index-change'), ['read-tree', 'HEAD'], /hook\.\*\.command, hook\.\*\.event/],
+    'a filter': [filter('x', 'clean'), STATUS, /filter\.\*\.clean/],
+    'a filter with a name that is not UTF-8': [filter('a\xffb', 'process'), STATUS, /filter\.\*\.process/],
+  };
+  for (const [what, [lines, control, named]] of Object.entries(NAMED)) {
+    test(`${what}: no command of the plugin starts it`, async (t) => {
+      const root = await delivered();
+      fs.writeFileSync(path.join(root, '.gitattributes'), Buffer.from('a.txt filter=x\nb.txt filter=a\xffb\n', 'latin1'));
+      for (const name of ['a.txt', 'b.txt']) fs.writeFileSync(path.join(root, name), 'one\n');
+      git(root, ['add', '.gitattributes', 'a.txt', 'b.txt']);
+      const config = path.join(root, '.git', 'config');
+      const settings = fs.readFileSync(config);
+      const [plain, m] = [marker(), marker()];
+      /** git reads a file again when its date differs from the one in the index. */
+      const plant = ({ program }) => { fs.writeFileSync(config, settings); inConfig(root, lines(program)); for (const name of ['a.txt', 'b.txt']) fs.utimesSync(path.join(root, name), new Date(1e12), new Date(1e12)); };
+      plant(plain);
+      spawnSync('git', control, { cwd: root, stdio: 'ignore' });
+      if (!plain.ran()) return t.skip('this git does not start it');
+      plant(m);
+      await allRefuse(root, named);
+      for (const [name, start] of Object.entries(HERE)) assert.notEqual((await start(p.ctx(root))).verdict, 'could-not-measure', name);
+      assert.equal(m.ran(), false);
+    });
+  }
+
+  /** The setting arrives right after the command that `isMoment` knows, so after the question about the remote: the one before the next command has to see it. */
+  async function meanwhile(root, isMoment, program, work) {
+    let isPlanted = false;
+    const spawn = (file, args, options) => {
+      const r = spawnSync(file, args, options);
+      if (!isPlanted && isMoment(args)) { isPlanted = true; inConfig(root, `[hook "x"]\n\tcommand = ${program}\n\tevent = post-index-change\n\tevent = reference-transaction`); }
+      return r;
+    };
+    const r = await work(p.ctx(root, { spawn }));
+    assert.ok(isPlanted, 'the moment came');
+    return r;
+  }
+  const NAMES = 'the git settings of this repository name a program \\(hook\\.x\\.command\\) that `git';
+
+  test('it arrives before the steps are written: nothing is recorded, the setting is named, and no check says success', async () => {
+    p = await platform({ tasks: { 'ORD-142': taskFacts() }, releases: { 'r-7': releaseFacts() } });
+    const root = p.clone();
+    assert.equal((await reconcile(p.ctx(root), { release: 'r-7' })).exitCode, 0);
+    const m = marker();
+    const before = p.record();
+    const r = await meanwhile(root, (args) => args.includes('ls-remote'), m.program, (ctx) => reconcile(ctx, { task: 'ORD-142' }));
+    assert.deepEqual([r.exitCode, r.verdict, m.ran()], [2, 'could-not-measure', false], JSON.stringify(r));
+    assert.match(r.reason, new RegExp(`^nothing was recorded: ${NAMES} read-tree\` can start`));
+    assert.deepEqual(p.record(), before);
+    assert.deepEqual(conclusions(), []);
+  });
+
+  test('it arrives after the steps are on the remote: that is said, and that this clone did not note them', async () => {
+    p = await platform({ releases: { 'r-7': releaseFacts() } });
+    const root = p.clone();
+    const m = marker();
+    const r = await meanwhile(root, (args) => args.includes('push'), m.program, (ctx) => reconcile(ctx, { release: 'r-7' }));
+    assert.deepEqual([r.exitCode, r.verdict, m.ran()], [2, 'could-not-measure', false], JSON.stringify(r));
+    assert.match(r.reason, new RegExp(`^the record is on the remote, and this clone did not note where it is: ${NAMES} update-ref\` can start`));
+    assert.ok(Object.keys(p.record()).length > 0);
+  });
+
+  test('it arrives while the record is fetched: this clone did not note where it is, and the setting is named', async () => {
+    await delivered();
+    const other = p.clone();
+    git(other, ['update-ref', '-d', 'refs/remotes/origin/emberdoor/delivery']);
+    const m = marker();
+    const r = await meanwhile(other, (args) => args.includes('ls-remote') || args.includes('fetch'), m.program, (ctx) => verifyLedger(ctx, { fetch: true }));
+    assert.deepEqual([r.exitCode, r.verdict, m.ran()], [2, 'could-not-measure', false], JSON.stringify(r));
+    assert.match(r.reason, new RegExp(`^the record is on the remote, and this clone did not note where it is: ${NAMES} update-ref\` can start`));
+  });
+
+  test('Git LFS set in the repository itself: what differs between two files is still told', () => {
+    const root = tempDir();
+    git(root, ['init', '-q']);
+    const ids = ['1\n2\n', '1\n3\n'].map((text) => { fs.writeFileSync(path.join(root, 'a.txt'), text); return git(root, ['hash-object', '-w', 'a.txt']); });
+    inConfig(root, '[filter "lfs"]\n\tclean = git-lfs clean -- %f\n\tprocess = git-lfs filter-process\n\trequired = true');
+    assert.deepEqual(hunksOf(createGit({ root, kernel }), ...ids), [{ old: { start: 2, count: 1 }, now: { start: 2, count: 1 } }]);
+  });
+
+  test('a partial clone is known by its settings, also when a remote has a name that is not UTF-8', () => {
+    for (const lines of ['[remote "\xff"]\n\tpromisor = true', '[extensions]\n\tpartialClone = origin']) {
+      const root = tempDir();
+      git(root, ['init', '-q']);
+      const isPartial = () => openCommits(createGit({ root, kernel })).isPartial();
+      assert.equal(isPartial(), false);
+      inConfig(root, lines);
+      assert.equal(isPartial(), true, lines);
+    }
   });
 });
 
@@ -334,7 +438,7 @@ describe('comparing commits, trees and files starts no filter, no text converter
       assert.ok(diffs.length > 0);
       for (const args of diffs) {
         assert.ok(['--no-ext-diff', '--no-textconv'].every((flag) => args.includes(flag)), args.join(' '));
-        const operands = args.slice(args.findIndex((a) => a.startsWith('diff')) + 1).filter((a) => !a.startsWith('-'));
+        const operands = args.slice(args.findIndex((a) => a === 'diff' || a === 'diff-tree') + 1).filter((a) => !a.startsWith('-'));
         assert.ok(operands.every((a) => /^[0-9a-f]{40}$/.test(a)), `only ids: ${args.join(' ')}`);
       }
     });

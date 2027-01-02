@@ -48,7 +48,7 @@ function second() {
   assert.equal(record.fetchHead().status, 'ok');
   const { status, tip, rewritten } = record.refresh(NOW);
   assert.deepEqual([status, rewritten], ['ok', false]);
-  const commit = record.commit(tip, added);
+  const { id: commit } = record.commit(tip, added);
   assert.equal(record.push(commit), 'pushed');
   record.pushed(commit, NOW);
   assert.equal(mark(), commit);

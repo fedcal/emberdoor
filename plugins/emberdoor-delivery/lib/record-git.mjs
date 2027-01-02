@@ -3,7 +3,7 @@
  *
  *   openRecord({ git, remote, repository }) -> {
  *     remoteState()             { status, tip, head }        what the remote has now; tip null: no record yet
- *     refresh(now)              { status, reason, tip, rewritten }
+ *     refresh(now)              { status, reason, tip, rewritten }   could-not-measure too when this clone may not note the tip
  *     lastSeen()                { tip, fetchedAt }           without the network
  *     unfit()                   null | why nothing is read from this clone
  *     files(tip)                Map(path -> { mode, bytes })
@@ -11,12 +11,12 @@
  *     hasPath(commit, path)     is anything there, whether it can be read as a file or not? null: git cannot say
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
  *     mainLine(commit)          { commits, complete }        it and its first parents, the newest first
- *     commit(tip, files)        the id of a commit that adds `files` on top of `tip`
+ *     commit(tip, files)        { status, reason, id }       a commit that adds `files` on top of `tip`
  *     push(commit)              pushed | moved | denied | unknown
  *     history(tip)              { complete, problems }       what no file can show: an edit, a removal, a merge
  *     whole(tip)                { files, history }           both of them, with one question less
  *     expect(commits)           commits whose files will be asked for: they are read together
- *     pushed(commit, now)       this clone wrote it: it is the last tip seen
+ *     pushed(commit, now)       { status, reason }           this clone wrote it: it is the last tip seen
  *   }
  *
  * One record is for one look, and it asks git as seldom as it can: what the remote says at `fetchHead` also serves the
@@ -92,6 +92,12 @@ function readFiles(git, entries) {
     files.set(e.path, { mode: e.mode, bytes: found[i].bytes });
   }
   return files;
+}
+
+/** What the kernel says when it does not run a command because the settings name a program: the key, and the way out. Any other error goes on. */
+function refusalOf(err, what) {
+  if (!err.named) throw err;
+  return { status: 'could-not-measure', reason: `${what}: ${err.message}`, named: err.named };
 }
 
 function makeCommit(git, tip, files) {
@@ -201,7 +207,7 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
    * From now on `tip` is the last one seen. Another look in this clone may have moved the mark since it was read here, so git
    * is told what it has to be. When it is not, it is read again, and it only ever goes on: never back to what this look knew.
    */
-  const keep = (tip, now) => {
+  const move = (tip, now) => {
     while (tip && tip !== last) {
       const was = last ?? null;
       if (git(['update-ref', SEEN_REF, tip, was ?? '0'.repeat(tip.length)]).ok) { last = tip; break; }
@@ -210,6 +216,10 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
       if (seen() === was || (last && !isBefore(last, tip))) break;
     }
     fs.writeFileSync(stamp(), `${JSON.stringify({ at: now })}\n`);
+  };
+  const keep = (tip, now) => {
+    try { move(tip, now); } catch (err) { return refusalOf(err, 'the record is on the remote, and this clone did not note where it is'); }
+    return { status: 'ok' };
   };
   const unreachable = { status: 'could-not-measure', reason: `the remote "${remote}" could not be read` };
   /** Every way to the remote is this one: the settings and the address are asked for before each call. */
@@ -243,7 +253,8 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
       if (state.tip && !has(state.tip) && !(bring(BRANCH_REF) && has(state.tip))) return unreachable;
       const rewritten = Boolean(before) && before !== state.tip && !(state.tip && isBefore(before, state.tip));
       // The last tip seen is not moved over a rewrite, so every later run still finds it.
-      if (!rewritten) keep(state.tip, now);
+      const kept = rewritten ? { status: 'ok' } : keep(state.tip, now);
+      if (kept.status !== 'ok') return kept;
       return { status: 'ok', tip: state.tip, rewritten };
     },
     lastSeen() {
@@ -281,7 +292,9 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
     },
     fileAt,
     hasPath,
-    commit: (tip, files) => makeCommit(git, tip, files),
+    commit(tip, files) {
+      try { return { status: 'ok', id: makeCommit(git, tip, files) }; } catch (err) { return refusalOf(err, 'nothing was recorded'); }
+    },
     push: (commit) => pushCommit(online, commit),
     history: (tip) => readHistory(git, tip),
     mainLine: (commit) => readMainLine(git, commit),

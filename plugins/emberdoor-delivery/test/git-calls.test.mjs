@@ -16,8 +16,11 @@ import { releaseFacts } from './fixtures/history.mjs';
 import { CHANGE, newerFacts, shifted, sourceClone, taskOf, withLines } from './fixtures/newer-release.mjs';
 import { resultOf } from './fixtures/results-table.mjs';
 
-/** What a look may start. A look that writes the record has the ones for the commit, the push and the mark as well. */
-const LIMIT = { nothingNew: 9, olderDeliveryFiles: 11, laterReleases: 20, toWrite: 10 };
+/**
+ * What a look may start. A look that writes the record has the ones for the commit, the push and the mark as well. Three of
+ * these are questions: before `read-tree`, `update-index` and `update-ref`, which can start a program, the settings are asked about.
+ */
+const LIMIT = { nothingNew: 9, olderDeliveryFiles: 11, laterReleases: 20, toWrite: 13 };
 /**
  * The git of Apple has a settings file built in, in a scope that it does not know. Before each call to the remote two
  * more questions find out whether that file is the one of the installation (emberdoor-core/lib/reach-remote.mjs).
@@ -138,7 +141,15 @@ describe('many questions in one process have the answers that each has alone', (
     source.write(Object.fromEntries(texts.map((t, i) => [`f${i}`, t])));
     const ids = [...texts.map((_, i) => source.run('rev-parse', `HEAD:f${i}`)), '0'.repeat(40), 'f1'];
     const alone = ids.slice(0, texts.length).flatMap((from) => ids.slice(0, texts.length).map((to) => ({ from, to })));
-    const expected = alone.map(({ from, to }) => hunksOf(git, from, to));
+    // What plain git says of the two files. A line of a file never begins with @@ there, because each has a mark before it.
+    const plain = ({ from, to }) => {
+      if (from === to) return [];
+      const out = spawnSync('git', ['diff', '-U0', '--inter-hunk-context=0', '--no-color', '--no-ext-diff', '--no-textconv', '--no-indent-heuristic', '--diff-algorithm=myers', from, to], { cwd: source.dir, encoding: 'latin1' }).stdout;
+      const found = [...out.matchAll(/^@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@/gm)].map(([, a, b = 1, c, d = 1]) => ({ old: { start: Number(a), count: Number(b) }, now: { start: Number(c), count: Number(d) } }));
+      return found.length ? found : null;
+    };
+    const expected = alone.map(plain);
+    assert.deepEqual(alone.map(({ from, to }) => hunksOf(git, from, to)), expected, 'one pair at a time');
     assert.deepEqual(hunksOfEach(git, alone), expected);
     assert.ok(expected.filter((h) => h?.length).length > 30 && expected.includes(null), 'the table has hunks, and files without');
     const withBad = ids.map((to) => ({ from: ids[0], to }));

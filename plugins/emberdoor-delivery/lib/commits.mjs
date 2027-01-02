@@ -30,6 +30,9 @@ import { inBatch, isCommit } from './objects.mjs';
 
 const lines = (r) => text(r).split('\n').filter(Boolean);
 const noNeeds = () => ({ merges: new Set(), commits: new Set(), diffs: new Map(), hunks: new Map() });
+/** Names as git lists them, one byte to a character, and compared here: a name can hold any byte, and a pattern of git does not match each of them. */
+const PARTIAL = /^(?:extensions\.partialclone|remote\..*\.promisor)$/s;
+const namesPartial = (r) => !r.ok || text(r).split('\0').some((name) => PARTIAL.test(name));
 const keyOf = (from, to) => `${from} ${to}`;
 /** The name of a tree with nothing in it, which git knows without having it. */
 const emptyTree = (id) => createHash(id.length === 40 ? 'sha1' : 'sha256').update('tree 0\0').digest('hex');
@@ -180,7 +183,7 @@ export function openCommits(git) {
     settle: (wanted, answer) => answersTo(wanted, answer) ?? (wanted.length > 1 ? answersTo(wanted.slice(0, 1), answer) : null),
     /** A clone that left files out brings each one from the network when it is asked for, and not every git can be told not to. */
     isPartial() {
-      partial ??= git(['config', '--get-regexp', '^(extensions\\.partialclone|remote\\..*\\.promisor)$'], HERE).status !== 1;
+      partial ??= namesPartial(git(['config', '--list', '--name-only', '-z'], HERE));
       return partial;
     },
     hasMerge: (c) => known(c, 'merges'),
