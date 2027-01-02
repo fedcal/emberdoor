@@ -86,12 +86,12 @@ describe('recall in a memory with few facts', () => {
     assert.ok(missed.every((prompt) => projects.some((p) => p.questions.some((q) => q.prompt === prompt && q.expect.length))), 'an irrelevant prompt was answered');
   });
 
-  test('where a question with one telling word goes silent: the limit the token page states', (t) => {
-    const shown = (holders, size) => found(recallFrom(t, [...DATABASE.slice(0, holders), ...FILLER.slice(0, size - holders)])('Tell me about the database'), DATABASE);
-    for (const size of [18, 20]) assert.equal(shown(6, size), SHOWN, `6 of ${size}`);
-    for (const size of [25, 44]) {
-      assert.equal(shown(5, size), 5, `5 of ${size}`);
-      assert.equal(shown(6, size), 0, `6 of ${size}: a known limit. When this finds them, correct the token page`);
+  test('one telling word: enough in a short question, not in a long prompt once the memory has grown', (t) => {
+    // The limit the token page states. A change here changes that sentence.
+    for (const size of [18, 44]) {
+      const recall = recallFrom(t, [...DATABASE, ...FILLER.slice(0, size - DATABASE.length)]);
+      assert.equal(found(recall('Tell me about the database'), DATABASE), SHOWN, `short, ${size}`);
+      assert.equal(found(recall('Yesterday my cousin told a long story about a database at the dentist'), DATABASE), 0, `long, ${size}`);
     }
   });
 

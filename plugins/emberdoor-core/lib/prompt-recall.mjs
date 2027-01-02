@@ -3,8 +3,8 @@
  * (hooks/prompt-context.mjs) and by `emberdoor tokens --budget` (lib/token-overhead.mjs), so the
  * figure that is published is computed by the code that runs.
  */
-import { listRunbooks, searchFacts } from './emberdoor.mjs';
-import { contentWords } from './function-words.mjs';
+import { listRunbooks } from './emberdoor.mjs';
+import { recalledFacts } from './recall-evidence.mjs';
 
 /** The hook says nothing about a prompt shorter than this. */
 export const MIN_PROMPT_CHARS = 12;
@@ -25,7 +25,7 @@ export function recallText(root, prompt, cfg) {
   if (prompt.length < MIN_PROMPT_CHARS) return '';
   // The hook's own threshold, `memoryRetrieval.promptMinScore` (default 3), not `minScore` (default
   // 1), which belongs to the memory_search tool and is already on disk in most projects (#163).
-  const facts = searchFacts(root, contentWords(prompt), { limit: Math.min(MAX_FACTS, cfg.memoryRetrieval.maxFacts), minScore: cfg.memoryRetrieval.promptMinScore, strict: true });
+  const facts = recalledFacts(root, prompt, { limit: Math.min(MAX_FACTS, cfg.memoryRetrieval.maxFacts), minScore: cfg.memoryRetrieval.promptMinScore });
   const books = matchingRunbooks(root, prompt);
   const factLines = facts.length ? [
     '## Relevant project memory',
