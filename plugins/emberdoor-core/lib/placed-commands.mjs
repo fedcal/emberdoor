@@ -25,8 +25,16 @@ export const STARTS = new Set(['xargs', ...[...WRAPPERS].filter(([, w]) => w.her
 const STARTED = new Set(['git', 'rm', 'mv']);
 /** Programs that start another one and are not in the table: looked behind when a program of the table started them. */
 const STARTS_TOO = new Set(['find', 'parallel', 'toybox', 'su']);
-/** May the command stand among the words of `seg`? `timeout 5 rm`, and `timeout 5 watch git …`, where a child runs the second. */
-const holdsCommand = (seg) => STARTS.has(seg.name) || (seg.started && (STARTS_TOO.has(seg.name) || WRAPPERS.has(seg.name)));
+/**
+ * May the command stand among the words of `seg`? `timeout 5 rm`; `timeout 5 watch git …`, where a child runs the second;
+ * and `sudo --odd v git …`, where the word taken for the program may be the value of the option.
+ */
+const holdsCommand = (seg) => STARTS.has(seg.name) || (seg.started && (seg.others.length > 0 || STARTS_TOO.has(seg.name) || WRAPPERS.has(seg.name)));
+/** `r\m` is `rm` to the shell: read as a path, its program would be `m`. Only for the names that a question is about. */
+function spelledName(seg, pwsh) {
+  const name = !pwsh && seg.word.includes('\\') ? commandName(seg.word.replace(/\\([A-Za-z])/g, '$1')) : null;
+  return name !== null && (STARTED.has(name) || name === 'claude') ? name : seg.name;
+}
 const MAX_DEPTH = 3;
 const HOME = /^(?:~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b)(?=[\\/]|$)/i;
 /** Commands whose words name folders. */
@@ -88,7 +96,8 @@ function commandsIn(text, start, depth) {
   segments.forEach((words, i) => {
     step(words.length);
     for (const p of meta[i].pre) { if (p === '(') outer.push(state.cwd); else if (outer.length) state.cwd = outer.pop(); }
-    const seg = parse(words);
+    const read = parse(words);
+    const seg = { ...read, name: spelledName(read, state.pwsh) };
     const holds = holdsCommand(seg);
     const takes = TAKES.has(seg.name) || (holds && seg.args.some((a) => TAKES.has(commandName(a))));
     const args = seg.args.map((a) => received(a, values, state, takes));

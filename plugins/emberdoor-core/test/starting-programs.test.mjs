@@ -105,3 +105,12 @@ test('a program of Windows is known with its ending and its folder', () => {
   for (const word of ['timeout.exe', 'C:\\Windows\\System32\\env.EXE', '/usr/bin/nice']) assert.equal(startsAnother(word), true, word);
   for (const word of ['rm.exe', 'timeout.sh']) assert.equal(startsAnother(word), false, word);
 });
+
+test('behind an option that the table does not know, and behind a program, a name with a backslash', async () => {
+  const branch = ['sudo --odd v git branch -D x', 'nice sudo --odd v git branch -D x', "sh <<'E'\nsudo --odd v git branch -D x\nE"];
+  assert.deepEqual(await failing(branch, (said) => !said.includes('`git-discard-work`')), []);
+  const off = ['sudo --odd v claude plugin disable emberdoor-core', 'echo "$(sudo --odd v direnv exec . \\claude plugin disable emberdoor-core)"', "sh <<'E'\nsudo --odd v claude plugin disable emberdoor-core\nE", '{ sudo --odd v exec claude plugin disable emberdoor-core; }'];
+  assert.deepEqual(await failing(off, (said) => !said.includes('`hooks-off`')), []);
+  const folder = ['nice sudo --odd v rm -r .', 'caffeinate -i r\\m -r ..', 'echo "it\'s" && caffeinate -i r\\m -r ..', 'r\\m -r ..', 'timeout 5 \\rm -r .'];
+  assert.deepEqual(await failing(folder, (said) => !said.includes('`project-folder-removal`')), []);
+});
