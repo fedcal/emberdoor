@@ -221,7 +221,7 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
     const { commit } = await s.save();
     seen.length = 0;
     const objects = createGitObjects({ workbench: { describe: async () => ({ env: {}, searchPath: s.bin, platform: 'linux', home: s.home, files: { isFile: async (file) => /\/(?:gh|git)$/.test(file), isWithin: async () => false } }) }, env: {}, project: { folder: () => s.folder, changing: (act) => act } }, {
-      startProgram: async (file, args, options) => { seen.push({ file, args, env: options.env }); return { code: args.includes('config') ? 1 : 0, stdout: args.includes('rev-parse') ? `${s.folder}/.git\nsha1\n` : args.includes('rev-list') ? `${commit} ${s.head}\n` : '', stderr: '', reason: null, program: 1 }; },
+      startProgram: async (file, args, options) => { seen.push({ file, args, env: options.env }); return { code: 0, stdout: args.includes('config') ? 'core.bare\0' : args.includes('rev-parse') ? `${s.folder}/.git\nsha1\n` : args.includes('rev-list') ? `${commit} ${s.head}\n` : '', stderr: '', reason: null, program: 1 }; },
     });
     await objects.push({ project: s.folder, place: 'example/orders', login: 'octocat', branch: BRANCH, commit, expected: null, base: s.head }, () => {});
     assert.deepEqual(seen.filter((one) => one.file.endsWith('git') && !one.args.includes('core.commitGraph=false')), [], 'no call of git believes the list of the project');
@@ -246,9 +246,11 @@ describe('git without the working folder', { skip: process.platform === 'win32' 
 
   test('an address that the system rewrites stops the push', async () => {
     const s = await project({ startProgram: (file, args, options) => runProgram(file, args, { ...options, env: { ...options.env, ...(options.env.GIT_CONFIG_NOSYSTEM === '0' ? { GIT_CONFIG_SYSTEM: path.join(root, 'rewrites') } : {}) } }) });
-    await writeFile(path.join(root, 'rewrites'), '[url "git@github.com:"]\n\tinsteadOf = https://github.com/\n');
     const { commit } = await s.save();
-    assert.deepEqual(await s.push({ commit }), { arrived: 'never', reason: 'not-allowed', detail: 'address-rewritten' });
+    for (const lines of ['[url "git@github.com:"]\n\tinsteadOf = https://github.com/', '[url "/\xff/"]\n\tpushInsteadOf = https://github.com/', '[http "https://github.com/"]\n\textraHeader = a: b', '[http]\n\textraHeader = a: b']) {
+      await writeFile(path.join(root, 'rewrites'), Buffer.from(`${lines}\n`, 'latin1'));
+      assert.deepEqual(await s.push({ commit }), { arrived: 'never', reason: 'not-allowed', detail: 'address-rewritten' }, lines);
+    }
     assert.equal(s.there(), null);
   });
 
