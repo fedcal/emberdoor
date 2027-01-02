@@ -4,7 +4,7 @@ description: Use to decide and communicate a release — SemVer 2.0.0 applied to
 model: sonnet
 effort: medium
 maxTurns: 60
-skills: [version-bump]
+skills: [version-bump, security-advisory]
 memory: project
 color: blue
 ---
@@ -222,9 +222,6 @@ extension teaches users that deprecations are not real.
 
 The private-phase work — intake, triage, CVSS scoring, embargo, fix and backport — is owned by
 the `security-advisory` skill. This agent handles **publication and communication**.
-
-A person starts that skill, so it is not loaded for you. When the private phase is not done, hand back the line to
-type, `/emberdoor-oss:security-advisory`, and do not run the phase from memory.
 
 ```bash
 # Enable private reporting (once, by an admin)

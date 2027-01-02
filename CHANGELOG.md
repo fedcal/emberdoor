@@ -30,8 +30,6 @@ lockstep: one release number, one tag `vX.Y.Z`.
   It now answers 2 and names the file.
 - With `CLAUDE_CONFIG_DIR` set, `doctor`, `profile`, the token report, the packs and the status line read your settings
   from the folder it names, not from `~/.claude`.
-- `release-engineer` and `release-communicator` listed a skill that only a person can start and that Claude Code did
-  not load for them. They now say so and hand back the line to type.
 
 ## [0.4.1] — 2027-01-02
 
