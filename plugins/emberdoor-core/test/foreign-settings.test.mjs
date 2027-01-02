@@ -5,6 +5,10 @@
  * The program only writes to the file that EMBERDOOR_TEST_MARK names, another one for each run, so the runs go side by
  * side and the answer says which of them started it. Plain git comes first as a control: where this git does not start
  * the program the row is skipped. A hook registered later is in the table by itself.
+ *
+ * Emberdoor gives up on a git that does not answer in time. Such a run started nothing, and says nothing about what git
+ * would have done: it is not measured. It is tried once more with nothing beside it, and a row where git is late again
+ * fails as "not measured", never as "started".
  */
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -13,7 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { execFileSync, spawn, spawnSync } from './bounded-spawn.mjs';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { correctionKey } from '../lib/corrections.mjs';
 import { SUPPORTED_AI_AGENT } from './runtime-fixture.mjs';
@@ -24,6 +28,15 @@ const BASE = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'ember
 after(() => fs.rmSync(BASE, { recursive: true, force: true, maxRetries: 5 }));
 const HOME = path.join(BASE, 'home');
 const PROGRAM = posix(path.join(BASE, 'program.sh'));
+/** Loaded into each run: it writes down a git that was stopped because it took too long. */
+const WATCH = path.join(BASE, 'watch.mjs');
+const WATCHES = `import cp from 'node:child_process'; import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
+const { execFileSync, spawnSync } = cp;
+const late = (program, error) => { if (error?.code === 'ETIMEDOUT' && /git(?:\\.exe)?$/i.test(program)) fs.appendFileSync(process.env.EMBERDOOR_TEST_MARK + '.late', 'late\\n'); };
+cp.execFileSync = (program, ...rest) => { try { return execFileSync(program, ...rest); } catch (error) { late(program, error); throw error; } };
+cp.spawnSync = (program, ...rest) => { const r = spawnSync(program, ...rest); late(program, r.error); return r; };
+syncBuiltinESMExports();
+`;
 const environment = (mark) => ({
   ...Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_|^CLAUDE_|^EMBERDOOR_/i.test(k))),
   HOME, USERPROFILE: HOME, XDG_CONFIG_HOME: HOME, AI_AGENT: SUPPORTED_AI_AGENT, EMBERDOOR_TEST_MARK: posix(mark),
@@ -142,24 +155,33 @@ const inputOf = ({ event, tool, name }, root) => JSON.stringify({
 function run(one, root) {
   const mark = `${root}-${createHash('sha256').update(one.name).digest('hex').slice(0, 12)}`;
   return new Promise((resolve, reject) => {
-    const child = spawn(process.execPath, one.args, { cwd: root, env: environment(mark), stdio: ['pipe', 'pipe', 'pipe'] });
+    fs.rmSync(`${mark}.late`, { force: true });
+    const child = spawn(process.execPath, one.args, { cwd: root, env: { ...environment(mark), NODE_OPTIONS: `--import=${pathToFileURL(WATCH).href}` }, stdio: ['pipe', 'pipe', 'pipe'] });
     const out = [];
     for (const s of [child.stdout, child.stderr]) s.on('data', (d) => out.push(d));
     child.stdin.on('error', () => {}); // a hook may end before it reads all
     child.on('error', reject);
-    child.on('close', (code) => resolve({ name: one.name, code, out: Buffer.concat(out).toString('utf8'), started: fs.existsSync(mark) }));
+    child.on('close', (code) => resolve({ name: one.name, code, out: Buffer.concat(out).toString('utf8'), started: fs.existsSync(mark), late: fs.existsSync(`${mark}.late`) }));
     child.stdin.end(one.event ? inputOf(one, root) : '');
   });
 }
 
-/** At most this many at once: the rows of the table are long and a small machine has few processors. */
-const AT_ONCE = Math.max(2, Math.min(8, os.availableParallelism()));
+/** So many at once: other test files run beside this one, and each git here has to answer in time. */
+const AT_ONCE = Math.max(2, Math.min(4, Math.floor(os.availableParallelism() / 2)));
 async function runAll(list, root) {
   const waiting = [...list];
   const answers = [];
   const worker = async () => { for (let one = waiting.shift(); one; one = waiting.shift()) answers.push(await run(one, root)); };
   await Promise.all(Array.from({ length: AT_ONCE }, worker));
+  // Once more, alone. A program that the first run started has left its mark, which stays.
+  for (const [i, { name, late }] of answers.entries()) if (late) answers[i] = await run(list.find((one) => one.name === name), root);
   return answers;
+}
+/** Two different answers: a program was started, and git was too late to say. */
+function nothingStarted(answers) {
+  const names = (kind) => answers.filter((a) => a[kind]).map((a) => a.name).sort();
+  assert.deepEqual(names('started'), [], 'started a program that the repository names');
+  assert.deepEqual(names('late'), [], 'not measured: git did not answer within the limit of Emberdoor, also with nothing beside it');
 }
 
 const receipts = (root) => {
@@ -171,6 +193,7 @@ describe('what runs by itself starts no program that the settings of a repositor
   before(() => {
     fs.mkdirSync(HOME);
     fs.writeFileSync(PROGRAM, '#!/bin/sh\necho ran >> "$EMBERDOOR_TEST_MARK"\nexit 1\n', { mode: 0o755 });
+    fs.writeFileSync(WATCH, WATCHES);
     makeTemplate();
   });
   const copy = (i) => {
@@ -187,7 +210,7 @@ describe('what runs by itself starts no program that the settings of a repositor
     fs.writeFileSync(path.join(root, 'a.txt'), 'changed\n');
     const answers = await runAll([...HOOKS, DOCTOR], root);
     assert.ok(HOOKS.length >= 20, `${HOOKS.length} hooks`);
-    assert.deepEqual(answers.filter((a) => a.started), []);
+    nothingStarted(answers);
     const head = git(root, 'rev-parse', 'HEAD');
     const made = receipts(root).map((r) => [r.git.commit, r.git.changedFiles.includes('a.txt')]);
     assert.deepEqual(made, [[head, true], [head, true]], 'of Stop and of SubagentStop, with what git status says');
@@ -201,8 +224,7 @@ describe('what runs by itself starts no program that the settings of a repositor
       const mark = `${plain}-mark`;
       spawnSync('git', control, { cwd: plain, env: environment(mark), stdio: 'ignore' });
       if (!fs.existsSync(mark)) return t.skip('this git does not start it');
-      const started = (await runAll([...HOOKS, DOCTOR], root)).filter((a) => a.started).map((a) => a.name);
-      assert.deepEqual(started.sort(), []);
+      nothingStarted(await runAll([...HOOKS, DOCTOR], root));
     });
   }
 });

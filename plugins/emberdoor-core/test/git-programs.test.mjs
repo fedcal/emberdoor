@@ -40,6 +40,9 @@ function environment() {
 const git = (cwd, args, opts = {}) => execFileSync('git', args, { cwd, encoding: 'utf8', env: environment(), stdio: ['pipe', 'pipe', 'ignore'], ...opts }).trim();
 const plainGit = (cwd, args) => spawnSync('git', args, { cwd, env: environment(), stdio: 'ignore' });
 const posix = (p) => p.replaceAll('\\', '/');
+/** Before 2.38 git has no `safe.bareRepository` and no `merge-tree --write-tree`. */
+const [MAJOR, MINOR] = git(HOME, ['version']).match(/\d+/g).map(Number);
+const OLD_GIT = MAJOR < 2 || (MAJOR === 2 && MINOR < 38);
 
 /** A committed project, and a program that says it ran. */
 function project() {
@@ -173,7 +176,8 @@ describe('session start starts no program that .git/config names', () => {
     if (!p.ran()) return t.skip('this git does not start it');
     const said = sessionStart(folder);
     assert.equal(p.ran(), false);
-    assert.doesNotMatch(said, /## Repository/);
+    if (OLD_GIT) t.diagnostic('this git takes the folder for a repository: refusing that needs 2.38');
+    else assert.doesNotMatch(said, /## Repository/);
   });
 });
 
@@ -308,6 +312,7 @@ describe('the review scripts of emberdoor-workflow', () => {
 
   for (const [name, attributes, key] of [['of one kind of file', 'a.txt merge=x\n', 'merge.x.driver'], ['for every file', null, 'merge.all.driver']]) {
     test(`review-status: a merge program ${name}`, (t) => {
+      if (OLD_GIT) return t.skip('this git cannot recompute a merge: it needs 2.38');
       const p = project();
       const text = (first, last) => `${[first, '2', '3', '4', '5', '6', '7', '8', last].join('\n')}\n`;
       const save = (body) => { fs.writeFileSync(path.join(p.root, 'a.txt'), body); p.commit(); return git(p.root, ['rev-parse', 'HEAD']); };
