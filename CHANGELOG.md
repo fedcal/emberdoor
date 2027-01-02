@@ -28,6 +28,8 @@ lockstep: one release number, one tag `vX.Y.Z`.
 
 - A check of a department plugin that was given a file it may not read ended with exit code 1, which means findings.
   It now answers 2 and names the file.
+- With `CLAUDE_CONFIG_DIR` set, `doctor`, `profile`, the token report, the packs and the status line read your settings
+  from the folder it names, not from `~/.claude`.
 
 ## [0.4.1] — 2027-01-02
 

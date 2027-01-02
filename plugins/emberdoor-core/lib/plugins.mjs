@@ -21,6 +21,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ownPlugin, pluginNamed } from './names.mjs';
+import { userSettingsFile } from './renamed-rules.mjs';
 
 const CORE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const MANIFEST = ['.claude-plugin', 'plugin.json'];
@@ -101,9 +102,9 @@ function presentName(name) {
  * `/plugin install` records enablement in the USER file. Later scopes win, and `false` is a
  * disable, not an absence. Moved here from bin/emberdoor.mjs so the pack loader shares it.
  */
-export function enabledPluginNames({ root = process.cwd(), home = os.homedir() } = {}) {
+export function enabledPluginNames({ root = process.cwd(), home = os.homedir(), env = process.env } = {}) {
   const files = [
-    path.join(home, '.claude', 'settings.json'),
+    userSettingsFile(env, home),
     path.join(root, '.claude', 'settings.json'),
     path.join(root, '.claude', 'settings.local.json'),
   ];
