@@ -196,9 +196,19 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
     last = found.get(SEEN_REF)?.id ?? last;
     return (commit) => Boolean(found.get(isCommit(commit)));
   };
-  /** From now on `tip` is the last one seen. */
+  const isBefore = (older, newer) => git(['merge-base', '--is-ancestor', older, newer]).ok;
+  /**
+   * From now on `tip` is the last one seen. Another look in this clone may have moved the mark since it was read here, so git
+   * is told what it has to be. When it is not, it is read again, and it only ever goes on: never back to what this look knew.
+   */
   const keep = (tip, now) => {
-    if (tip && tip !== last) { if (git(['update-ref', SEEN_REF, tip]).ok) last = tip; }
+    while (tip && tip !== last) {
+      const was = last ?? null;
+      if (git(['update-ref', SEEN_REF, tip, was ?? '0'.repeat(tip.length)]).ok) { last = tip; break; }
+      last = undefined;
+      // The same as before: git could not write it. Another one, that is not in the history of `tip`: what the other look saw stands.
+      if (seen() === was || (last && !isBefore(last, tip))) break;
+    }
     fs.writeFileSync(stamp(), `${JSON.stringify({ at: now })}\n`);
   };
   const unreachable = { status: 'could-not-measure', reason: `the remote "${remote}" could not be read` };
@@ -231,7 +241,7 @@ export function openRecord({ git, remote = 'origin', repository = null }) {
       read = null;
       const before = seen();
       if (state.tip && !has(state.tip) && !(bring(BRANCH_REF) && has(state.tip))) return unreachable;
-      const rewritten = Boolean(before) && before !== state.tip && !(state.tip && git(['merge-base', '--is-ancestor', before, state.tip]).ok);
+      const rewritten = Boolean(before) && before !== state.tip && !(state.tip && isBefore(before, state.tip));
       // The last tip seen is not moved over a rewrite, so every later run still finds it.
       if (!rewritten) keep(state.tip, now);
       return { status: 'ok', tip: state.tip, rewritten };
