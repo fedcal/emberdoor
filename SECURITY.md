@@ -81,7 +81,7 @@ them can deny a call or ask before it runs:
 |---|---|---|---|
 | `guard-bash.mjs` | emberdoor-core | `PreToolUse` and `PreSkillShellCommand` (Bash, PowerShell) | Nine destructive-command rules, including writes to Emberdoor's own configuration |
 | `guard-write.mjs` | emberdoor-core | `PreToolUse` (Write, Edit, NotebookEdit) | Credentials in written content, protected paths, first write to a file never read |
-| `guard-test-authorization.mjs` | emberdoor-core | `PreToolUse` (Bash, Monitor, PowerShell) and `PreSkillShellCommand` (Bash, PowerShell) | Programs of an active security test with no permission that covers them; a change in production, when you switch that question on |
+| `guard-test-authorization.mjs` | emberdoor-core | `PreToolUse` (Bash, Monitor, PowerShell) and `PreSkillShellCommand` (Bash, PowerShell) | Commands that start a known security testing program with no permission that covers them; a change in production, when you switch that question on |
 | `connector-gate.mjs` | emberdoor-core | `PreToolUse` (`mcp__.*`) | MCP tools classified outward or irreversible |
 | `subagent-firewall.mjs` | emberdoor-core | `SubagentStop` | Subagent replies over the token budget |
 | `strike-check.mjs` | emberdoor-core | `SubagentStop` | Pilot agents that omit the `STRIKE:` line (off by default) |

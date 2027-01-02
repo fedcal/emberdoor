@@ -20,7 +20,7 @@ Emberdoor is a framework built on Claude. It reproduces the technical, economic,
 </div>
 
 
-Version 0.4.1, pre-1.0, one maintainer.
+Version 0.4.2, pre-1.0, one maintainer.
 
 ## The departments
 

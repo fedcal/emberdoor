@@ -15,6 +15,30 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 
 ## [Unreleased]
 
+## [0.4.2] — 2027-01-02
+
+**0.4.2 closes security problems. We advise you to update.** In a project folder prepared by someone else, with its
+`.git` folder, Emberdoor could start a program named by that folder's git settings (advisory GHSA-fgjf-2xqg-x6ff, high). The
+rules on shell commands did not read some commands as the shell runs them (advisory GHSA-775c-v9cj-8g99, medium). This
+release also adds a check, on by default, that refuses a command starting a known security testing program without a
+permission you recorded.
+
+### Security
+
+- In a project folder prepared by someone else, with its `.git` folder, Emberdoor could start a program named by that
+  folder's git settings. Hooks, `emberdoor doctor`, the review scripts and the check of the reuse note now start none in
+  the cases we tested. Where an answer needs such a program, they name the setting and say what was not measured and how
+  to go on (GHSA-fgjf-2xqg-x6ff, high, fixed in 0.4.2).
+- The rules on shell commands read more of what a command runs: text handed to a shell, changes of folder, the home
+  folder, and the command behind more of the programs that only start another one. Where bash and zsh differ, both
+  folders count (GHSA-775c-v9cj-8g99, medium, fixed in 0.4.2).
+- Some commands that ran before are now asked about or refused, among them a few that only print such words. The rules
+  still do not read every way to write a command.
+- Correction to 0.4.1: its entry said that the rules on shell commands read each word as the program receives it, also
+  inside another command. That was too broad, although it added "in the forms we tested". In 0.4.1, some commands handed
+  to a shell as text, some after a change of folder and some started by another program were not read as they run.
+  0.4.2 reads more of them, not all.
+
 ### Added
 
 - **Permission before an active security test (M34).** A command that starts a known security testing program is refused unless a planned test, covered by a written permission you recorded, is open now and names every target; each covered run is written down with the id of the permission. It is part of `emberdoor-core` and on by default; for an exercise lab, `testAuthorizationGate` in `.emberdoor/config.json` turns it off with a reason and a day.
@@ -50,11 +74,12 @@ cannot lag the file. All plugins and the marketplace move in lockstep: one relea
 - `inventory status` and `inventory build` took a git that failed or ran out of time, when asked for the last commit,
   for a repository with no commit, and `status` then named every committed file as changed. They now answer 2, could not
   measure.
-- Hooks, `emberdoor doctor` and the review scripts read git without starting a program that the project's own settings
-  name. Where an answer needs one, they name the setting, say what was not measured, and how to keep the program.
 - `check-reuse-note.mjs` compares the files itself. A changed file that Git LFS or git-crypt keeps in another form is
   named as not searched, and the other files are still checked.
-- A `cd` behind `builtin` with an option is read as bash and zsh read it.
+- Some very long commands are checked faster.
+- A browser that gives no answer in 30 seconds is now reported as that: the first start after switching the computer on
+  can be slow, so run it again. The sandbox is named only when the browser's own output points to it. The result is
+  still "could not measure" (exit 2), and the limit is the same.
 
 ## [0.4.1] — 2027-01-02
 

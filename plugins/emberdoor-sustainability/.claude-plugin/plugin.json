@@ -2,7 +2,7 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "emberdoor-sustainability",
   "displayName": "Emberdoor Sustainability",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Say which environmental topics matter to you, set targets with a baseline, and compute an emissions inventory from your own data and dated factors.",
   "author": {
     "name": "Federico Calò",
