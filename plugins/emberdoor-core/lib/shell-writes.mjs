@@ -81,7 +81,7 @@ import { homeFolder } from './shell-home.mjs';
 
 /** `~`, `$HOME` or `$PWD` where a path starts: alone, after a redirection, or after `of=`. */
 const STARTS_AT = /^((?:\d*|&)[<>]{1,2}[|!&]?|[\w-]+=)?(~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b|\$PWD\b|\$\{PWD\})(?=[\\/]|$)/;
-const NAMES_HOME = /~|\$\{?HOME\b|USERPROFILE|(?:^|[\s;&|(])cd[ \t]*(?:$|[;&|)\n])/;
+const NAMES_HOME = /~|\$\{?HOME\b|USERPROFILE|(?:^|[\s;&|('"])cd[ \t]*(?:$|[;&|)\n'"])/;
 const SETS_HOME = /(?<![\w$])(?:HOME|USERPROFILE)\s*=/;
 /** Can the text name its folder, perhaps in pieces that quotes or codes keep apart? */
 const namesHere = (text) => /pwd|~\+|Get-Location|\bgl\b/i.test(text.replace(/["'\\]/g, '')) || /\$'/.test(text);
@@ -92,9 +92,11 @@ const hereAs = (text, pwsh) => (pwsh ? text.replace(PWSH_HERE, '$PWD') : text.re
 const SETS_HERE = /(?<![\w$])PWD\s*=/;
 /** `~` and `~/…` with the home folder of the shell in its place, where it is known. */
 const atHome = (word, dialect) => { const home = word === '~' || word.startsWith('~/') ? homeFolder(dialect) : null; return home === null ? word : `${home}${word.slice(1)}`; };
-/** The word with the folder it starts at filled in, where that folder is known. */
+/** `"… $HOME …"`: the shell that hands a text over between these quotes fills its own home folder in. */
+const HANDS_HOME = /"[^"]*\$\{?HOME\b/;
+/** The word with the folder it starts at filled in, where that folder is known. `$env:USERPROFILE` is that of Windows, whoever reads it. */
 const placedWord = (word, home, cwd) => word.replace(STARTS_AT, (all, before = '', name) => {
-  const folder = /PWD/.test(name) ? cwd : home;
+  const folder = /PWD/.test(name) ? cwd : home && /USERPROFILE/.test(name) ? homeFolder('powershell') : home;
   return folder && isAbsolute(folder) ? before + folder : all;
 });
 
@@ -284,8 +286,8 @@ const WALK_STEPS = 300;
  */
 function walkedBefore(cmd, cwd, dialect, depth, out, { dqEscapes }, values, given, pwsh, others, inner) {
   const nothing = !given.size && saysNothing(values);
-  const plain = nothing && !out.home && dialect === 'bash' && !cmd.includes('\\');
-  const key = JSON.stringify([cmd, cwd, dialect, depth, pwsh, inner, out.home, out.placed, out.unsure.size, others.places, others.many, ...(nothing ? [] : [out.idOf(values), out.idOf(given)]), ...(plain ? [] : [dqEscapes, out.folders])]);
+  const plain = nothing && !out.home && !out.twoHomes && dialect === 'bash' && !cmd.includes('\\');
+  const key = JSON.stringify([cmd, cwd, dialect, depth, pwsh, inner, out.home, out.twoHomes && out.reader, out.placed, out.unsure.size, others.places, others.many, ...(nothing ? [] : [out.idOf(values), out.idOf(given)]), ...(plain ? [] : [dqEscapes, out.folders])]);
   if (out.walks.has(key)) return true;
   out.walks.add(key);
   return false;
@@ -303,7 +305,9 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
   step(WALK_STEPS);
   if (!inner && HIDES.test(cmd) && NAMES_CHANGE.test(cmd.replace(/[\\'"`]/g, ''))) collect(typedText, cwd, dialect, depth, out, reading, values, given, pwsh, others, true);
   const { heredocs, segments: typed, meta, hidden } = out.wordsOf[inner ? dialect : reading.dqEscapes ? 'escapes' : 'plain'](cmd);
-  const segments = out.home ? typed.map((ws) => ws.map((w) => (/PWD/.test(w) ? w : placedWord(w, out.home, null)))) : typed;
+  // The home folder of the shell that reads this text; in another shell than the tool's it is filled in on every pass.
+  const home = out.home || (out.twoHomes && out.reader !== out.tool && !out.setsHome) ? homeFolder(out.reader) : null;
+  const segments = home ? typed.map((ws) => ws.map((w) => (/PWD/.test(w) ? w : placedWord(w, home, null)))) : typed;
   // Judged twice for its quotes, a text has words in the reading that is not its shell's that nobody typed.
   const exact = pwsh ? !reading.dqEscapes : reading.dqEscapes || quoteReadings(cmd).length === 1;
   const state = { ...startFolders(cwd, others, out.keep), pwsh, here: out.here, folders: out.folders, exact, known: out.known, unsure: out.unsure, cdMentionedEmberdoor: false, real: new Map(), mentionsSwitchboard: false, madeIn: new Map(), given: new Set(), values: withValues(values, valuesOf(segments, meta, values)) };
@@ -340,6 +344,12 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
   const produced = [];
   let group = null;
   let printed = []; // by the pipeline, up to here
+  /** Reads a text for the shell `shell`, and again with the tool's home folder where that shell may fill `"$HOME"` in first. */
+  const readBy = (shell, read) => {
+    const was = out.reader;
+    for (const reader of new Set([shell, ...(out.twoHomes && out.handsHome && shell !== was ? [was] : [])])) { out.reader = reader; read(); }
+    out.reader = was;
+  };
   /** A text for a shell, of which only what it says in full counts: a name that it does not tell asks nothing, as before. */
   const collectLiteral = (text, startedIn) => {
     if (depth >= MAX_DEPTH) return;
@@ -353,7 +363,7 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
   };
   segments.forEach((words, i) => {
     enterPart(words, meta[i], meta[i - 1]?.end, state, inParts);
-    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], unplaced: [], as: out.home || out.here ? 'placed' : 'typed' }; out.groups.push(group); printed = []; }
+    if (!group || meta[i - 1].end !== '|') { group = { targets: [], contents: [], unplaced: [], as: home || out.here ? 'placed' : 'typed' }; out.groups.push(group); printed = []; }
     const inFolder = (folder) => (out.here ? words.map((w) => placedWord(w, null, folder)) : words);
     const ws = inFolder(state.cwd);
     const seg = parse(ws);
@@ -363,7 +373,7 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
       const next = segments[i + 1] && parse(segments[i + 1]).name;
       const to = (folder) => (out.here ? parse(inFolder(folder)) : seg).operands[0];
       const before = new Map();
-      changeFolder(seg, { to, told: (folder) => told(to(folder), folder, before), before: meta[i - 1]?.end, after: meta[i].end, next, home: pwsh ? null : out.home, isFolder: out.isFolder }, state);
+      changeFolder(seg, { to, told: (folder) => told(to(folder), folder, before), before: meta[i - 1]?.end, after: meta[i].end, next, home: pwsh ? null : home, isFolder: out.isFolder }, state);
       if (seg.operands[0]) noteFolder([seg.operands[0]], state.cwd, state, from);
     }
     noteMade(words, { before: meta[i - 1]?.end, after: meta[i].end }, state);
@@ -393,7 +403,7 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
       group.targets.push(...does.targets.map(([t, c]) => [t, c, true]));
       const text = scriptWithArguments(inner, file);
       if (text !== null && depth >= MAX_DEPTH) out.overflow = true;
-      else if (text !== null) collect(text, from, dialect, depth + 1, out, reading, state.values);
+      else if (text !== null) readBy('bash', () => collect(text, from, dialect, depth + 1, out, reading, state.values));
     }
     group.contents.push(...piece.contents);
     out.created.push(...piece.created);
@@ -408,12 +418,12 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
     const whereTexts = { places: [...state.places, ...startedIn], many: state.many };
     for (const text of piece.windows) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else for (const read of quoteReadings(text)) collect(text, state.cwd, 'powershell', depth + 1, out, read, state.values, files ?? undefined, true, whereTexts);
+      else readBy('powershell', () => { for (const read of quoteReadings(text)) collect(text, state.cwd, 'powershell', depth + 1, out, read, state.values, files ?? undefined, true, whereTexts); });
     }
-    for (const text of new Set(piece.literal)) collectLiteral(text, startedIn);
+    for (const text of new Set(piece.literal)) readBy('bash', () => collectLiteral(text, startedIn));
     for (const script of piece.scripts) {
       if (depth >= MAX_DEPTH) out.overflow = true;
-      else for (const read of new Set([script, ...out.hiddenIn[dialect](script)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, whereTexts);
+      else readBy('bash', () => { for (const read of new Set([script, ...out.hiddenIn[dialect](script)])) collect(read, state.cwd, dialect, depth + 1, out, reading, state.values, files ?? undefined, undefined, whereTexts); });
     }
   });
 }
@@ -640,6 +650,8 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   const found = {
     groups: [], created: [], made: [], notKnown: [], open: [], scripts: [], overflow: false, unplain: false, unsure: new Set(),
     here: false, home: null, // this pass has `$PWD`, or the home folder, filled in
+    // The tool's shell and the one that reads the text being walked; do the two kinds of shell have two home folders?
+    tool: dialect, reader: dialect, twoHomes: homeFolder('bash') !== homeFolder('powershell'), setsHome: SETS_HOME.test(typed), handsHome: HANDS_HOME.test(typed),
     placed: true, // it is the last pass of its text: the one that says which folders are not told
     folders: null, // how a backslash is read in the folders of this pass (folderReadings)
     known: knownFolders([cwd, policy.root, stateRoot, os.tmpdir(), os.homedir()]),

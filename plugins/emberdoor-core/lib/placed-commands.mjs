@@ -87,6 +87,16 @@ function innerTexts(name, words) {
   return at !== -1 && args[at + 1] ? [args[at + 1]] : [];
 }
 
+/**
+ * `text` for a shell, as the one that reads it gets it; and, where the command has `"… $HOME …"` and the two kinds of shell have
+ * two home folders, with the folder of the shell that hands it over, which fills the variable in between these quotes.
+ */
+function handedOver(text, pwsh, state) {
+  const [own, other] = [state.pwsh, pwsh].map((is) => homeFolder(is ? 'powershell' : 'bash'));
+  if (!state.handsHome || own === other || own === null) return [text];
+  return [text, text.replace(/\$\{HOME\}|\$HOME\b/g, () => (/\s/.test(own) ? `'${own}'` : own))];
+}
+
 function commandsIn(text, start, depth) {
   const out = [];
   const { segments, meta } = tokenize(text, { dqEscapes: !start.pwsh });
@@ -111,9 +121,9 @@ function commandsIn(text, start, depth) {
     out.push(from === -1 ? { name: seg.name, args, cwd: state.cwd, pwsh: state.pwsh, ...(holds ? { holds } : {}) } : { name: commandName(args[from]), args: args.slice(from + 1), cwd: state.cwd, pwsh: state.pwsh });
     // Read with its backslashes too: a text between '…' keeps them, and `it\\'s` without one opens a quote that never ends.
     const typed = args.map((a, k) => (a === null ? null : seg.args[k].replaceAll(QUOTED_GT, '>')));
-    if (depth < MAX_DEPTH) for (const inner of new Set([...innerTexts(seg.name, args), ...innerTexts(seg.name, typed)])) out.push(...commandsIn(inner, { ...state, pwsh: false }, depth + 1));
+    if (depth < MAX_DEPTH) for (const inner of new Set([...innerTexts(seg.name, args), ...innerTexts(seg.name, typed)].flatMap((t) => handedOver(t, false, state)))) out.push(...commandsIn(inner, { ...state, pwsh: false }, depth + 1));
     const text = depth < MAX_DEPTH ? textForWindowsShell(seg.name, seg.args) : null;
-    if (text !== null) out.push(...commandsIn(text.replaceAll(QUOTED_GT, '>'), { ...state, pwsh: true }, depth + 1));
+    if (text !== null) for (const inner of handedOver(text.replaceAll(QUOTED_GT, '>'), true, state)) out.push(...commandsIn(inner, { ...state, pwsh: true }, depth + 1));
   });
   return out;
 }
@@ -123,7 +133,7 @@ function commandsIn(text, start, depth) {
  * not known. `folders`: one of folderReadings(). `holds`: its words may be a command that it starts. `pwsh`: does PowerShell or `cmd` run it, where a backslash parts folders and `/c/x` names no drive?
  */
 export function placedCommands(command, cwd, { pwsh = false, folders = null } = {}) {
-  const start = { cwd: cwd ? driveFolder(toPosix(cwd), { pwsh }) : null, pwsh, folders };
+  const start = { cwd: cwd ? driveFolder(toPosix(cwd), { pwsh }) : null, pwsh, folders, handsHome: /"[^"]*\$\{?HOME\b/.test(command) };
   if (pwsh) return commandsIn(shellReadings(command, { pwsh }).at(-1), start, 0);
   const text = withoutComments(withoutHeredocs(command)).text.replaceAll('\\\n', '');
   const quoted = nestedCommands(text).filter((n) => n.quoted).flatMap((n) => commandsIn(n.text, { ...start, cwd: null }, 1));
