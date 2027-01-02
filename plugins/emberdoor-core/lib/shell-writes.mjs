@@ -77,6 +77,7 @@ import { heldTarget, withUnknown } from './held-names.mjs';
 import { stateFiles, walkedCommands } from './walked-files.mjs';
 import { changeFolder, changesFolder, enterPart, leavePart, madeIn, namesIn, noteMade, startFolders } from './possible-folders.mjs';
 import { canEndAsStateFile, endsAsStateFile, folderView, possibleStateFiles, withOutputs } from './state-names.mjs';
+import { homeFolder } from './shell-home.mjs';
 
 /** `~`, `$HOME` or `$PWD` where a path starts: alone, after a redirection, or after `of=`. */
 const STARTS_AT = /^((?:\d*|&)[<>]{1,2}[|!&]?|[\w-]+=)?(~|\$HOME\b|\$\{HOME\}|\$env:USERPROFILE\b|\$PWD\b|\$\{PWD\})(?=[\\/]|$)/;
@@ -89,8 +90,8 @@ const PWSH_HERE = /\$?\([ \t]*(?:\$pwd|\$\{pwd\}|pwd|Get-Location|gl)(?:\.(?:Pat
 const SHELL_HERE = /\$\([ \t]*pwd(?:[ \t]+-[LP])?[ \t]*\)|`pwd(?:[ \t]+-[LP])?`|\$\{PWD(?:%%?\/|:?[-?=][^{}$`]*)\}/g;
 const hereAs = (text, pwsh) => (pwsh ? text.replace(PWSH_HERE, '$PWD') : text.replace(SHELL_HERE, '$PWD').replace(/(^|[\s=<>:])~\+(?=[\/\s;&|)]|$)/g, '$1$PWD'));
 const SETS_HERE = /(?<![\w$])PWD\s*=/;
-// bash goes to HOME, also on Windows, where os.homedir() reads USERPROFILE; PowerShell goes where os.homedir() says.
-function homeFolder(dialect) { try { return toPosix((dialect !== 'powershell' && process.env.HOME) || os.homedir()) || null; } catch { return null; } }
+/** `~` and `~/…` with the home folder of the shell in its place, where it is known. */
+const atHome = (word, dialect) => { const home = word === '~' || word.startsWith('~/') ? homeFolder(dialect) : null; return home === null ? word : `${home}${word.slice(1)}`; };
 /** The word with the folder it starts at filled in, where that folder is known. */
 const placedWord = (word, home, cwd) => word.replace(STARTS_AT, (all, before = '', name) => {
   const folder = /PWD/.test(name) ? cwd : home;
@@ -538,7 +539,7 @@ function spellings(word, dialect) {
  * built only from a substitution, or `{ overflow: true }` when it is too wide to expand.
  */
 function resolveSpelling(spelling, cwd, ctx) {
-  let t = spelling === '~' || spelling.startsWith('~/') ? `${toPosix(os.homedir())}${spelling.slice(1)}` : spelling;
+  let t = atHome(spelling, ctx.dialect);
   let dir = cwd === null ? ctx.fallback : isAbsolute(cwd) ? cwd : path.posix.join(ctx.fallback, cwd || '.');
   t = withSubst(driveWord(t));
   if (t.includes(SUBST)) {
@@ -711,8 +712,7 @@ export function judgeShellWrites(cmd, { policy, stateRoot, cwd = '', dialect = '
   if (!isAlwaysAsked(verdict.protected?.hit)) {
     for (const [word, from] of new Map(found.open.map((o) => [`${o[0]} ${o[1]}`, o])).values()) {
       const dir = from === null ? ctx.fallback : isAbsolute(from) ? from : path.posix.join(ctx.fallback, from || '.');
-      const home = (s) => (s === '~' || s.startsWith('~/') ? `${toPosix(os.homedir())}${s.slice(1)}` : s);
-      const n = spellings(word, dialect).flatMap((s) => possibleStateFiles(home(s), dir, ctx.fallback, view)).map(namesOf).find((x) => isAlwaysAsked(globOf(x)) || ALWAYS_PROTECTED.includes(globOf(x)));
+      const n = spellings(word, dialect).flatMap((s) => possibleStateFiles(atHome(s, dialect), dir, ctx.fallback, view)).map(namesOf).find((x) => isAlwaysAsked(globOf(x)) || ALWAYS_PROTECTED.includes(globOf(x)));
       if (n) { verdict.protected = { rel: n.rel, realRel: n.realRel, hit: globOf(n), possible: true }; break; }
     }
   }

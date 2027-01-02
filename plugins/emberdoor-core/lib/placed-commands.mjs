@@ -10,11 +10,11 @@
  */
 import { step } from './judge-budget.mjs';
 import { longOptions } from './shell-options.mjs';
-import os from 'node:os';
 import { driveFolder, driveWord, folderWord } from './drive-folder.mjs';
 import { textForWindowsShell } from './inner-texts.mjs';
 import { nestedCommands } from './nested-commands.mjs';
 import { shellReadings, withoutComments } from './shell-comments.mjs';
+import { homeFolder } from './shell-home.mjs';
 import { CD, QUOTED_GT, SUBST, changeDirectory, commandName, parse, toPosix, tokenize } from './switchboard-write.mjs';
 import { filledIn, surelyKnown, valuesOf } from './shell-values.mjs';
 import { WRAPPERS } from './starting-programs.mjs';
@@ -62,12 +62,13 @@ export function withoutHeredocs(text) {
 
 /** The word as the program receives it, or null when the text does not say. */
 function received(word, values, state, takes) {
-  const text = word.replaceAll(QUOTED_GT, '>').replace(HOME, () => toPosix(os.homedir())).replace(HERE, (all) => state.cwd ?? all);
+  const home = (all) => homeFolder(state.pwsh || /^\$env:/i.test(all) ? 'powershell' : 'bash') ?? all;
+  const text = word.replaceAll(QUOTED_GT, '>').replace(HOME, home).replace(HERE, (all) => state.cwd ?? all);
   const plain = (t) => { const typed = state.pwsh ? toPosix(t) : t.replace(/\\([\s\S])/g, '$1'); return takes ? folderWord(t, state, typed) : typed; };
   if (!/[$`]/.test(text) && !text.includes(SUBST)) return plain(text);
   if (text.includes(SUBST) || !surelyKnown(text, values)) return null;
   const all = filledIn(text, values);
-  return all.length === 1 ? plain(all[0].replace(HOME, () => toPosix(os.homedir()))) : null;
+  return all.length === 1 ? plain(all[0].replace(HOME, home)) : null;
 }
 
 /** The texts that this command runs as commands of their own. */
@@ -93,7 +94,7 @@ function commandsIn(text, start, depth) {
     const args = seg.args.map((a) => received(a, values, state, takes));
     if (CD.has(seg.name)) {
       const to = args.find((a) => a === null || a === '-' || !/^-./.test(a));
-      if (to) changeDirectory(driveWord(to), state); else state.cwd = to === undefined ? toPosix(os.homedir()) : null;
+      if (to) changeDirectory(driveWord(to), state); else state.cwd = to === undefined ? homeFolder(state.pwsh ? 'powershell' : 'bash') : null;
       return;
     }
     if (!seg.name) return;

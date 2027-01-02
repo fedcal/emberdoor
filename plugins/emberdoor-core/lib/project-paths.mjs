@@ -17,10 +17,10 @@
  * Reads directory entries; writes nothing. Node standard library only.
  */
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
 import { toPosix } from './switchboard-write.mjs';
 import { STATE_DIRS } from './names.mjs';
+import { homeFolder } from './shell-home.mjs';
 
 const MAX_PATH = 4096;
 const MAX_LEVELS = 64;
@@ -34,7 +34,7 @@ const trimmed = (p) => (p.length > 1 && !/^[A-Za-z]:\/$/.test(p) ? p.replace(/\/
 export const isStatePath = (rel) => STATE_DIRS.includes(String(rel).split('/')[0].toLowerCase());
 
 /** `~`, `$HOME`, `$PWD` at the start of a path, filled in; null when another variable remains. */
-export function expandPath(word, { cwd = null, home = os.homedir() } = {}) {
+export function expandPath(word, { cwd = null, home = homeFolder(/^\$env:/i.test(String(word)) ? 'powershell' : 'bash') } = {}) {
   const w = toPosix(String(word ?? '').slice(0, MAX_PATH));
   const swap = (re, dir) => (re.test(w) ? (dir ? `${trimmed(toPosix(dir))}${w.replace(re, '')}` : null) : undefined);
   const out = swap(/^(?:~|\$HOME|\$\{HOME\}|\$env:USERPROFILE)(?=\/|$)/i, home) ?? swap(/^(?:\$PWD|\$\{PWD\})(?=\/|$)/, cwd) ?? w;
