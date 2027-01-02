@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { WRAPPERS, programAt } from '../lib/starting-programs.mjs';
+import { WRAPPERS, programAt, startsAnother } from '../lib/starting-programs.mjs';
 import { WRAPPERS as SAME } from '../lib/test-authorization/starters.mjs';
 import { parse } from '../lib/switchboard-write.mjs';
 import { ROOT, failing } from './shell-gate-fixture.mjs';
@@ -99,4 +99,9 @@ test('a text for a shell runs in the folder that `env -C` and `sudo -D` give', a
     "env --chdir=docs nice sh -c 'echo a > ../package-lock.json'", "env -C docs sh -c \"sh -c 'rm ../package-lock.json'\"", "env -C docs sh -c 'cd .. && rm package-lock.json'"];
   assert.deepEqual(await failing(asked, (said) => !said.includes('`protected-path`')), []);
   assert.deepEqual(await failing([`env -C .claude sh -c 'echo "{\\"disableAllHooks\\":true}" > settings.json'`], (said) => !said.includes('`hooks-off`')), []);
+});
+
+test('a program of Windows is known with its ending and its folder', () => {
+  for (const word of ['timeout.exe', 'C:\\Windows\\System32\\env.EXE', '/usr/bin/nice']) assert.equal(startsAnother(word), true, word);
+  for (const word of ['rm.exe', 'timeout.sh']) assert.equal(startsAnother(word), false, word);
 });

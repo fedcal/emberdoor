@@ -125,7 +125,7 @@ const withHeredocs = (text, heredocs) => text.replace(KEPT, (_, n) => heredocs[n
  * `commands` that run inside it, each with its own inner ones.
  */
 export function partsOf(cmd, { pwsh = false } = {}) {
-  const { text, heredocs } = liftHeredocs(cmd.replaceAll(MARK, ' '));
+  const { text, heredocs } = liftHeredocs(cmd.replaceAll(MARK, ' ').replaceAll(KEPT_END, ' '));
   const again = ({ body, delim, ended }) => `${body}\n${ended ? `${delim}\n` : ''}`;
   const openedIn = (part) => [...part.matchAll(KEPT)].map(([, n]) => heredocs[n]).filter(Boolean);
   /** As it was typed, with the bodies that stand in it: those of a heredoc between quotes. */

@@ -9,6 +9,7 @@ import path from 'node:path';
 import { after, describe, test } from 'node:test';
 
 import { startBudget, stopBudget } from '../lib/judge-budget.mjs';
+import { innerCommands, partsOf } from '../lib/lifted-heredocs.mjs';
 import { nestedCommands } from '../lib/nested-commands.mjs';
 import { gatePolicy } from '../lib/emberdoor.mjs';
 import { judgeShellWrites } from '../lib/shell-writes.mjs';
@@ -82,4 +83,28 @@ test('a long body costs no more than its length asks for', () => {
     const { user } = process.cpuUsage(from);
     assert.ok(user < 4e6, `${name}: ${Math.round(user / 1000)} ms`);
   }
+});
+
+test('the sign that marks where a body ended, typed in a command, stands for no body', () => {
+  const sign = '\uE001';
+  for (const command of [`cd src; echo "$(ls ${sign}9${sign})"`, `cat <<E\n$(ls ${sign}9${sign})\nE`, `cat <<A\nx\nA\necho "$(ls ${sign}0${sign})"`, `echo "$(cat <<E\ny\nE\nls ${sign}9${sign})"`]) {
+    const parts = partsOf(command);
+    const read = [...parts.segments.flatMap((_, i) => parts.hidden(i).commands), ...innerCommands(command)];
+    assert.deepEqual(read.filter((text) => text.includes(sign) || text.includes('x\nA')), [], command);
+  }
+});
+
+describe('a literal text for a shell', () => {
+  /** `command` as the text of `bash -c`, that many times over. */
+  const nested = (command, times) => (times ? nested(`bash -c '${command.replaceAll("'", "'\\''")}'`, times - 1) : command);
+
+  test('asks nothing for a name that it does not tell', () => {
+    all(["eval 'rm \"$D/package-lock.json\"'", "eval 'cd \"$D\" && rm package-lock.json'", "echo 'rm \"$(date)/package-lock.json\"' | sh", "echo 'echo a > \"$D/package-lock.json\"' | sh"], false);
+  });
+
+  test('that holds more shells than are read asks nothing, and the command beside it is judged as ever', () => {
+    const deep = `echo ${JSON.stringify(nested('ls', 4))} | sh`;
+    all([deep], false);
+    all([`${deep}; ${RUN}`], true);
+  });
 });
