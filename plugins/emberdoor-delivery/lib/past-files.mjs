@@ -39,6 +39,7 @@ export function pastFiles({ record, head, kernel }) {
     if (tenant) return { status: 'ok', tenant, place: of.get(commit) };
     return cannot({
       missing: `${name} has no delivery file`, two: `${name} has two delivery files that differ`,
+      unreadable: `git could not read ${file} of ${name}, or a folder that it is in`,
       approvers: `the approvers in ${file} of ${name} cannot be read, so nobody may approve`,
     }[why] ?? `${file} of ${name} is not valid for this version`);
   };

@@ -6,7 +6,8 @@
  *     expect(commits)          commits that will be asked about: the next process brings their files too
  *     has(commit)              is it here, and a commit?
  *     fileAt(commit, file)     Buffer | null
- *     hasPath(commit, file)    is anything there, whether it can be read as a file or not?
+ *     hasPath(commit, file)    is anything there, whether it can be read as a file or not? null: git could not read the folders
+ *                              on the way, and it says `missing` for what is not there and for what it cannot find
  *   }
  *   filesOf(commit), isCommit(commit)   the names that `read` takes for the files of a group in one commit, and for the commit
  *
@@ -19,7 +20,8 @@ import { RULES_NAME, TRACKER_NAME } from './group-files.mjs';
 import { TENANT_NAME } from './tenant.mjs';
 
 const COMMIT = /^[0-9a-f]{40,64}$/;
-const GROUP = STATE_DIRS.flatMap((dir) => [dir, ...[TENANT_NAME, RULES_NAME, TRACKER_NAME].map((name) => `${dir}/${name}`)]);
+/** With the root folder, which says what there is when one of the others cannot be read. */
+const GROUP = ['', ...STATE_DIRS.flatMap((dir) => [dir, ...[TENANT_NAME, RULES_NAME, TRACKER_NAME].map((name) => `${dir}/${name}`)])];
 export const isCommit = (commit) => `${commit}^{commit}`;
 const inCommit = (commit, file) => `${commit}:${file}`;
 export const filesOf = (commit) => [isCommit(commit), ...GROUP.map((file) => inCommit(commit, file))];
@@ -72,6 +74,14 @@ export function openObjects(git) {
     return kept.get(name) ?? null;
   };
   const ofCommit = (commit, file) => one(inCommit(commit, file), [...filesOf(commit), inCommit(commit, file)]);
+  function hasPath(commit, file) {
+    const slash = file.lastIndexOf('/');
+    const parent = file.slice(0, Math.max(slash, 0));
+    const folder = ofCommit(commit, parent);
+    if (folder) return folder.type === 'tree' && namesIn(folder).has(file.slice(slash + 1));
+    // No folder: there is none only when the one above was read and does not name it.
+    return parent !== '' && hasPath(commit, parent) === false ? false : null;
+  }
   return {
     read,
     expect: (commits) => { for (const c of commits) if (COMMIT.test(c)) expected.add(c); },
@@ -80,10 +90,6 @@ export function openObjects(git) {
       const found = ofCommit(commit, file);
       return found?.type === 'blob' ? found.bytes : null;
     },
-    hasPath(commit, file) {
-      const slash = file.lastIndexOf('/');
-      const folder = ofCommit(commit, file.slice(0, slash));
-      return folder?.type === 'tree' && namesIn(folder).has(file.slice(slash + 1));
-    },
+    hasPath,
   };
 }

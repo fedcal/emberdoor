@@ -8,7 +8,7 @@
  *     unfit()                   null | why nothing is read from this clone
  *     files(tip)                Map(path -> { mode, bytes })
  *     fileAt(commit, path)      Buffer | null
- *     hasPath(commit, path)     is anything there, whether it can be read as a file or not?
+ *     hasPath(commit, path)     is anything there, whether it can be read as a file or not? null: git cannot say
  *     fetchHead()               { status, reason, commit }   the tip of the default branch
  *     mainLine(commit)          { commits, complete }        it and its first parents, the newest first
  *     commit(tip, files)        the id of a commit that adds `files` on top of `tip`
@@ -143,18 +143,20 @@ function readHistory(git, tip) {
   const commits = text(must(git(['rev-list', '--parents', tip]), 'read the history')).split('\n').map((l) => l.split(' '));
   const cut = shallowAt(git);
   const problems = commits.filter((c) => c.length > 2).map(([id]) => ({ path: `commit ${id}`, message: 'a merge: the record has one line of history' }));
-  const out = must(git(['diff-tree', '--stdin', '-r', '--root', '--no-renames', '--raw', '--no-abbrev', '-z'], { input: commits.map(([id]) => `${id}\n`).join('') }), 'read the history').out;
-  let commit = null;
+  // `--always` names every commit, also one that changed nothing: git leaves out one that it cannot find, and ends with exit 0.
+  const out = must(git(['diff-tree', '--stdin', '--always', '-r', '--root', '--no-renames', '--raw', '--no-abbrev', '--no-ext-diff', '--no-textconv', '-z'], { input: commits.map(([id]) => `${id}\n`).join('') }), 'read the history').out;
+  const named = [];
   const added = [];
   const parts = words(out);
   for (let i = 0; i < parts.length; i += 1) {
     // A path stands only after the entry that begins with a colon, so a file called like a commit is no commit.
-    if (!parts[i].startsWith(':')) { commit = parts[i].trim(); continue; }
+    if (!parts[i].startsWith(':')) { named.push(parts[i].trim()); continue; }
     const [, mode, , oid, what] = parts[i].split(' ');
     const file = parts[i += 1];
     if (what === 'A') added.push({ mode, oid, path: file });
-    else problems.push({ path: file, message: `changed or removed after it was written, by commit ${commit}` });
+    else problems.push({ path: file, message: `changed or removed after it was written, by commit ${named.at(-1)}` });
   }
+  if (named.length !== commits.length || named.some((id, i) => id !== commits[i][0])) throw new Error('git could not read the history: a commit of the record is missing');
   return { complete: !commits.some(([id]) => cut.includes(id)), problems, added };
 }
 

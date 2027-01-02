@@ -3,6 +3,7 @@
  *
  *   tenantIn(record, commit, kernel) -> { tenant, file } or { tenant: null, why, files, file, at, count }
  *     why   'missing'     no state folder of that commit has one
+ *           'unreadable'  one is there, or may be, and git cannot read it: what the other folder has does not govern alone
  *           'two'         two state folders have one, and they differ: nobody can say which one governs
  *           'approvers'   the list of who may approve cannot be read. That is not "anybody": it is nobody
  *           'problems'    something else is wrong with it
@@ -18,7 +19,7 @@ import { TENANT_NAME, parseTenant, withMap } from './tenant.mjs';
 import { RULES_NAME, TRACKER_NAME, oneOf, rulesFrom, withRules } from './group-files.mjs';
 
 /** A file of the group in one commit, in whichever state folder. */
-const besideIn = (record, commit, name) => oneOf(STATE_DIRS.map((dir) => `${dir}/${name}`).filter((file) => record.hasPath(commit, file))
+const besideIn = (record, commit, name) => oneOf(STATE_DIRS.map((dir) => `${dir}/${name}`).filter((file) => record.hasPath(commit, file) !== false)
   .map((file) => record.fileAt(commit, file)?.toString('utf8') ?? null));
 
 export const mapIn = (record, commit, tenant) => withMap(tenant, besideIn(record, commit, TRACKER_NAME));
@@ -27,9 +28,11 @@ export const mapIn = (record, commit, tenant) => withMap(tenant, besideIn(record
 const isAboutApprovers = (p) => /^environments\.\d+\.approvers(\.|$)/.test(p.path) || (p.path === '' && p.code === 'unknown-key' && p.values.key === 'approvers');
 
 export function tenantIn(record, commit, kernel) {
-  const found = STATE_DIRS.map((dir) => `${dir}/${TENANT_NAME}`)
-    .map((file) => ({ file, bytes: record.fileAt(commit, file) })).filter((f) => f.bytes);
+  const all = STATE_DIRS.map((dir) => `${dir}/${TENANT_NAME}`).map((file) => ({ file, bytes: record.fileAt(commit, file) }));
+  const found = all.filter((f) => f.bytes);
   const no = (why, more = {}) => ({ tenant: null, why, files: found.map((f) => f.file), ...more });
+  const lost = all.find((f) => !f.bytes && record.hasPath(commit, f.file) !== false);
+  if (lost) return no('unreadable', { file: lost.file });
   if (!found.length) return no('missing');
   if (found.some((f) => !f.bytes.equals(found[0].bytes))) return no('two');
   const { file, bytes } = found.at(-1);

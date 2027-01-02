@@ -69,6 +69,7 @@ function tenantOfRemote(record, here, kernel) {
     return { outcome: 'ok', tenant: joined.tenant, commit: head.commit, file };
   }
   if (why === 'missing') return { outcome: 'could-not-measure', reason: `${TENANT_FILE} is not on the default branch of the remote` };
+  if (why === 'unreadable') return { outcome: 'could-not-measure', reason: `git could not read ${file} on the default branch, or a folder that it is in` };
   if (why === 'two') return { outcome: 'could-not-measure', reason: `the default branch has ${files.join(' and ')}, and they differ: keep one` };
   if (why === 'approvers') return { outcome: 'could-not-measure', reason: `${at} in ${file} on the default branch cannot be read, so nobody may approve or confirm: run emberdoor delivery check` };
   return { outcome: 'refused', reason: `${file} on the default branch has ${count} problem(s): run emberdoor delivery check` };
