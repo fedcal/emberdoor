@@ -20,6 +20,7 @@
  *    here-string at the head of a pipeline. Content is tied to the targets of its own pipeline;
  *  - nested shell: the string of `sh -c '…'`, a heredoc or here-string a shell reads as its script, and the text for
  *    PowerShell or `cmd` (lib/inner-texts.mjs) are judged as commands of their own, MAX_DEPTH deep.
+ *  - the body of a heredoc whose end word has no quote: the shell runs the commands in it, whatever program reads it.
  *
  * A target with a variable in it is judged as typed and with every value the command gives the variable
  * (lib/shell-values.mjs).
@@ -64,6 +65,7 @@ import { driveFolder, driveWord, folderReadings, knownFolders } from './drive-fo
 import { newPlaces } from './real-place.mjs';
 import { textForWindowsShell } from './inner-texts.mjs';
 import { plainWord, writesUnplain } from './unplain-writes.mjs';
+import { nestedCommands } from './nested-commands.mjs';
 import { everyCommand } from './run-options.mjs';
 import { shellReadings } from './shell-comments.mjs';
 import { STATE_DIRS } from './names.mjs';
@@ -110,7 +112,13 @@ const mayBeSettings = (t) => GLOB_CHARS.test(t) && ['settings.json', 'settings.l
 const MARK = '\uE000';
 const MARKED = new RegExp(`<<${MARK}\\d+`, 'g');
 const HEREDOC_WORD = new RegExp(`^<<${MARK}(\\d+)$`);
-const HEREDOC_OPEN = /^<<(-?)[ \t]*(?:'([^'\n]*)'|"([^"\n]*)"|\\?([^\s;&|<>()'"`]+))/;
+const HEREDOC_OPEN = /^<<(-?)[ \t]*((?:'[^'\n]*'|"[^"\n]*"|\\.|[^\s;&|<>()'"`\\])+)/;
+// Where a heredoc stood and where its body ended, in a text that gets its heredocs back (innerCommands).
+const KEPT = new RegExp(`<<${MARK}(\\d+)`, 'g');
+const KEPT_END = '\uE001';
+const KEPT_ENDS = new RegExp(`${KEPT_END}(\\d+)${KEPT_END}`, 'g');
+// `$(( 1 << 2 ))`: a shift, and no heredoc.
+const ARITHMETIC = /^\$?\(\((?:[^()\n]|\([^()\n]*\))*\)\)/;
 const HEREDOC_LOOKAHEAD = 256;
 const MAX_DEPTH = 3;
 const MAX_TARGETS = 64;
@@ -123,26 +131,29 @@ const MAX_GLOB_RESULTS = 1024;
 
 /* ------------------------------------------------------------------ heredocs */
 
-/** The lines of one heredoc body starting at `from`, and the index just past its terminator. */
+/** The lines of one heredoc body starting at `from`, the index just past its terminator, and whether it has one. */
 function readBody(cmd, from, { delim, strip }) {
   const lines = [];
   let i = from;
+  let ended = false;
   while (i < cmd.length) {
     const nl = cmd.indexOf('\n', i);
     const end = nl === -1 ? cmd.length : nl;
     const line = strip ? cmd.slice(i, end).replace(/^\t+/, '') : cmd.slice(i, end);
     i = Math.min(end + 1, cmd.length);
-    if (line === delim) break;
+    if (line === delim) { ended = true; break; }
     lines.push(line);
   }
-  return { body: lines.join('\n'), next: i };
+  return { body: lines.join('\n'), next: i, ended };
 }
 
 /**
  * Step over one character that is inside quotes, or opens or closes a quote or a `$( … )`;
  * returns how many characters it consumed, or 0 when `ch` is ordinary command text. `stack`
- * holds the open contexts: `'` and `"` for quotes, `(` for a substitution or a group inside one.
+ * holds the open contexts: `'` and `"` for quotes, `(` for a substitution or a group inside one, IN_BODY for a body that
+ * the shell fills in, and a backtick for a command in it.
  */
+const IN_BODY = 'body';
 function stepQuoting(cmd, i, stack) {
   const ch = cmd[i];
   const top = stack[stack.length - 1];
@@ -154,6 +165,8 @@ function stepQuoting(cmd, i, stack) {
     return 1;
   }
   if (ch === '\\' && i + 1 < cmd.length) return 2;
+  if (ch === '`' && (top === IN_BODY || stack.includes('`'))) { if (top === IN_BODY) stack.push(ch); else while (stack.pop() !== ch); return 1; }
+  if (top === IN_BODY) { if (ch === '$' && cmd[i + 1] === '(') { stack.push('('); return 2; } return 1; }
   if (ch === '"' || ch === "'") { stack.push(ch); return 1; }
   if (ch === '(' && stack.length) { stack.push('('); return 1; }
   if (ch === ')' && top === '(') { stack.pop(); return 1; }
@@ -166,23 +179,28 @@ function stepQuoting(cmd, i, stack) {
  * be handed to the command it feeds. A heredoc inside `"$( … )"` is lifted too: that is how a
  * commit message or a pull-request body is usually passed (`git commit -m "$(cat <<'EOF' …)"`),
  * and its prose must not be read as redirections.
+ *
+ * `heredocs` says of each body how it was opened, whether the shell fills it in (no quote in the end word) and whether it
+ * has an end. `inBody`: `cmd` is such a body itself. `keep`: the text says where each body ended, for withHeredocs().
  */
-function liftHeredocs(cmd) {
+function liftHeredocs(cmd, { inBody = false, keep = false } = {}) {
   const chunks = [];
-  const bodies = [];
-  const stack = [];
+  const heredocs = [];
+  const stack = inBody ? [IN_BODY] : [];
   let pending = [];
   let i = 0;
   step(cmd.length);
   while (i < cmd.length) {
-    const quoted = stepQuoting(cmd, i, stack);
+    const at = stack.at(-1);
+    const counts = at !== "'" && (cmd.startsWith('$((', i) || (at !== '"' && at !== IN_BODY && cmd.startsWith('((', i)));
+    const quoted = (counts && ARITHMETIC.exec(cmd.slice(i, i + HEREDOC_LOOKAHEAD))?.[0].length) || stepQuoting(cmd, i, stack);
     if (quoted) { chunks.push(cmd.slice(i, i + quoted)); i += quoted; continue; }
     const ch = cmd[i];
     if (ch === '<' && cmd[i + 1] === '<' && cmd[i + 2] !== '<' && cmd[i - 1] !== '<') {
       const m = HEREDOC_OPEN.exec(cmd.slice(i, i + HEREDOC_LOOKAHEAD));
       if (m) {
-        chunks.push(` <<${MARK}${bodies.length + pending.length} `);
-        pending.push({ delim: m[2] ?? m[3] ?? m[4], strip: m[1] === '-' });
+        chunks.push(` <<${MARK}${heredocs.length + pending.length} `);
+        pending.push({ typed: m[0], delim: m[2].replace(/\\(.)|['"]/g, '$1'), strip: m[1] === '-', filled: !/['"\\]/.test(m[2]) });
         i += m[0].length;
         continue;
       }
@@ -190,30 +208,37 @@ function liftHeredocs(cmd) {
     if (ch === '\n' && pending.length) {
       i += 1;
       for (const p of pending) {
-        const { body, next } = readBody(cmd, i, p);
-        bodies.push(body);
+        const { body, next, ended } = readBody(cmd, i, p);
+        heredocs.push({ ...p, body, ended });
         i = next;
       }
+      chunks.push('\n', ...(keep ? pending.map((_, n) => `${KEPT_END}${heredocs.length - pending.length + n}${KEPT_END}`) : []));
       pending = [];
-      chunks.push('\n');
       continue;
     }
     chunks.push(ch);
     i += 1;
   }
-  return { text: chunks.join(''), bodies };
+  return { text: chunks.join(''), heredocs };
 }
+
+/** A text with the heredocs that liftHeredocs() took out of it. */
+const withHeredocs = (text, heredocs) => text.replace(KEPT, (_, n) => heredocs[n]?.typed ?? '').replace(KEPT_ENDS, (_, n) => `${heredocs[n].body}\n${heredocs[n].delim}\n`);
+
+/** A shell takes the backslash from these signs when it fills in a body. */
+const filledBody = (body) => body.replace(/\\([\\$`\n])/g, (_, ch) => (ch === '\n' ? '' : ch));
 
 /* ------------------------------------------------------------------ one segment */
 
 const clean = (word) => word.replaceAll(QUOTED_GT, '>');
 
 /** The heredoc bodies and here-strings a segment's words attach to its standard input. */
-function stdinTexts(ws, bodies) {
+function stdinTexts(ws, heredocs) {
   const out = [];
   ws.forEach((w, i) => {
     const m = HEREDOC_WORD.exec(w);
-    if (m) out.push(bodies[Number(m[1])] ?? '');
+    const { body = '', filled = false } = heredocs[m?.[1]] ?? {};
+    if (m) out.push(...new Set([body, filled ? filledBody(body) : body]));
     else if (w.startsWith('<<<')) out.push(clean(w.slice(3) || ws[i + 1] || ''));
   });
   return out;
@@ -293,11 +318,11 @@ function inFolders(name, word, folder, state) {
 }
 
 /** What one segment writes: its targets, the content it supplies, and any shell script it runs. */
-function readSegment(ws, seg, { meta, bodies, dialect, state, segIn = () => seg }) {
+function readSegment(ws, seg, { meta, heredocs, dialect, state, segIn = () => seg }) {
   step(ws.length);
   const { name, args, operands } = seg;
   const pwsh = dialect === 'powershell';
-  const stdin = stdinTexts(ws, bodies);
+  const stdin = stdinTexts(ws, heredocs);
   const scriptArgs = editsInPlace(seg) ? inlineScripts(name, args, operands) : [];
   const contents = scriptArgs.map(clean);
   const scripts = [];
@@ -333,9 +358,9 @@ function readSegment(ws, seg, { meta, bodies, dialect, state, segIn = () => seg 
 
 /** The words of `cmd` in one reading of its quotes, with the heredoc bodies apart. Nobody changes what it returns. */
 function wordsOf(cmd, reading) {
-  const { text, bodies } = liftHeredocs(cmd.replaceAll(MARK, ' '));
+  const { text, heredocs } = liftHeredocs(cmd.replaceAll(MARK, ' '));
   const { segments, meta } = tokenize(text, reading);
-  return { bodies, segments, meta };
+  return { heredocs, segments, meta };
 }
 
 /** What the walk of a text takes beside its letters: the maps of its values. Most inner texts are short, so this is most of their work. */
@@ -363,7 +388,7 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
   const cmd = out.here ? hereAs(typedText, dialect === 'powershell') : typedText;
   if (walkedBefore(cmd, cwd, dialect, depth, out, reading, values, given, pwsh, others)) return;
   step(WALK_STEPS);
-  const { bodies, segments: typed, meta } = out.wordsOf[reading.dqEscapes ? 'escapes' : 'plain'](cmd);
+  const { heredocs, segments: typed, meta } = out.wordsOf[reading.dqEscapes ? 'escapes' : 'plain'](cmd);
   const segments = out.home ? typed.map((ws) => ws.map((w) => (/PWD/.test(w) ? w : placedWord(w, out.home, null)))) : typed;
   // Judged twice for its quotes, a text has words in the reading that is not its shell's that nobody typed.
   const exact = pwsh ? !reading.dqEscapes : reading.dqEscapes || quoteReadings(cmd).length === 1;
@@ -406,7 +431,7 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
       if (seg.operands[0]) noteFolder([seg.operands[0]], state.cwd, state, from);
     }
     noteMade(words, { before: meta[i - 1]?.end, after: meta[i].end }, state);
-    const piece = readSegment(ws, seg, { meta: meta[i], bodies, dialect, state, segIn: out.here ? (folder) => parse(inFolder(folder)) : undefined });
+    const piece = readSegment(ws, seg, { meta: meta[i], heredocs, dialect, state, segIn: out.here ? (folder) => parse(inFolder(folder)) : undefined });
     leavePart(words, meta[i], state, inParts);
     if (state.many && piece.targets.some(([t]) => !isAbsolute(clean(t)) && !DEVICE.test(clean(t)))) out.overflow = true;
     group.targets.push(...piece.targets);
@@ -418,7 +443,7 @@ function collect(typedText, cwd, dialect, depth, out, reading, values = new Map(
     for (const { words, file, cwd: from } of walked.at.get(i) ?? []) {
       const inner = parse(words);
       const own = { ...state, cwd: from, places: [] };
-      const does = readSegment(words, inner, { meta: { literal: false }, bodies: [], dialect, state: own });
+      const does = readSegment(words, inner, { meta: { literal: false }, heredocs: [], dialect, state: own });
       group.targets.push(...does.targets.map(([t, c]) => [t, c, true]));
       const text = scriptWithArguments(inner, file);
       if (text !== null && depth >= MAX_DEPTH) out.overflow = true;
@@ -485,10 +510,23 @@ const notKnown = (t, values) => {
   return !names.length || names.some((n) => n.includes('$'));
 };
 
-/** What the tokenizer does not split off: a command inside "…", one an option starts, the words after a `$(…)`. */
+/**
+ * What the tokenizer does not split off: a command inside "…", one an option starts, the words after a `$(…)`, and what
+ * the shell runs in the body of a heredoc. A body with no end may be none, as after a shift over two lines: then it is the commands below.
+ */
 function hiddenCommands(cmd, pwsh) {
-  const text = liftHeredocs(cmd.replaceAll(MARK, ' ')).text.replace(MARKED, ' ');
-  return everyCommand(text, { pwsh, quotedOnly: true }).filter((t) => t !== text);
+  const { text: lifted, heredocs } = liftHeredocs(cmd.replaceAll(MARK, ' '));
+  const text = lifted.replace(MARKED, ' ');
+  const found = everyCommand(text, { pwsh, quotedOnly: true }).filter((t) => t !== text);
+  const inBodies = heredocs.flatMap((h) => [...(h.ended ? [] : [h.body]), ...(h.filled && !pwsh ? innerCommands(h.body, { inBody: true }) : [])]);
+  return [...new Set([...found, ...(pwsh || !heredocs.length ? [] : innerCommands(cmd)), ...inBodies.flatMap((t) => [t, ...hiddenCommands(t, pwsh)])])];
+}
+
+/** The commands inside a text, each with its heredocs: all of a body, and of another text those in "…" that have one. */
+function innerCommands(cmd, { inBody = false } = {}) {
+  if (!/[`(]/.test(cmd)) return [];
+  const { text, heredocs } = liftHeredocs(cmd.replaceAll(MARK, ' ').replaceAll(KEPT_END, ' '), { inBody, keep: true });
+  return nestedCommands(text, { body: inBody }).slice(0, -1).filter((n) => inBody || (n.quoted && n.text.includes(MARK))).map((n) => withHeredocs(n.text, heredocs));
 }
 
 /* ------------------------------------------------------------------ resolution */

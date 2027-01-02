@@ -69,6 +69,27 @@ describe('a command that only prints or searches', () => {
   });
 });
 
+describe('a text in $quotes, where a backslash takes the next sign', () => {
+  const A = "$'a\\'b'";
+  test('is followed to its end', async () => {
+    const inner = [`echo ${A}"$(@)"`, `echo ${A}"\`@\`"`, `echo ${A} "a $(echo "$(@)")"`, `echo $'\\\\\\'' "$(@)"`, `echo $$'a\\'"$(@)"`, `echo \\$'a\\'"$(@)"`, `echo "$(echo ${A}"$(@)")"`];
+    const all = ['rm-recursive-force', 'git-push-force'].flatMap((gate) => inner.map((c) => ({ gate, command: c.replace('@', () => RULES[gate]) })));
+    assert.deepEqual(await failing(all, (said, { gate }) => !said.includes(`\`${gate}\``)), []);
+  });
+  test('asks nothing about an ordinary one', async () => {
+    const all = ["echo $'it\\'s done'", "git commit -m $'it\\'s (really) done'", "printf '%s' $'a\\'b' \"$(git status)\"", "gh issue create --title $'it\\'s' --body \"$(cat notes.md)\""];
+    assert.deepEqual(await failing(all, (said) => said !== ''), []);
+  });
+  test('is read both ways, as shells differ, and the whole command comes last', () => {
+    const texts = (c) => nestedCommands(c).map((n) => n.text);
+    assert.deepEqual(texts("a $'b' $(c)"), ['c', "a $'b' ${X}"]);
+    assert.deepEqual(texts("a $'b\\'c'"), ["a $'b\\'c'"]);
+    const both = texts("a $'b\\'c'\"$(d)\"");
+    assert.ok(both.includes('d'));
+    assert.equal(both.at(-1), "a $'b\\'c'\"${X}\"");
+  });
+});
+
 test('words that every object has are ordinary names', async () => {
   const words = ['constructor', 'toString', '__proto__', 'valueOf', 'hasOwnProperty'];
   const all = words.flatMap((w) => [`${w} a b`, `${w} a > b`, `git ${w}`, `gh ${w} a`, `cat <<'E' | ${w} a\nx\nE`]);
@@ -80,10 +101,10 @@ test('the reader gives each command once, and stays linear', () => {
   assert.deepEqual(texts('a $(b `c`) "d $(e)" \'$(f)\' <(g)'), ['c', 'b ${X}', 'e', 'g', "a ${X} \"d ${X}\" '$(f)' <${X}"]);
   assert.deepEqual(nestedCommands('a $(b) "$(c)"').map((n) => n.quoted), [false, true, false]);
   assert.deepEqual(texts('a $(b'), ['b', 'a ${X}']);
-  for (const unit of ['$(', '`', '(', ')', '"$(', "'", '\\']) {
+  for (const unit of ['$(', '`', '(', ')', '"$(', "'", '\\', "$'\\'", "$'a\\'b'(c)"]) {
     const from = process.cpuUsage();
     const total = nestedCommands(unit.repeat(Math.floor(100_000 / unit.length))).reduce((n, c) => n + c.text.length, 0);
-    assert.ok(total <= 400_000, `${unit}: ${total}`);
+    assert.ok(total <= 800_000, `${unit}: ${total}`);
     assert.ok(process.cpuUsage(from).user < 3e6, unit);
   }
 });

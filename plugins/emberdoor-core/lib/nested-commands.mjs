@@ -6,16 +6,32 @@
  * nestedCommands() gives every inner command, innermost first, then the outer one, with `${X}` where an
  * inner one stood; `quoted` says that it stands inside "…", at any depth, `around` that others stood in it. Quotes are followed as the shell does: nothing runs inside '…'; `$(` and a backtick
  * run inside "…", a plain parenthesis does not. Every character lands in one result, so the whole is
- * linear. It never fails. It knows no comments: lib/shell-comments.mjs gives it the text without them. Node standard library only.
+ * linear. In `$'…'` a backslash takes the next character in some shells and not in others: where it matters both readings
+ * are given, the one of bash and zsh last. `body`: the text is the body of a heredoc that the shell fills in, where a quote is a
+ * sign like another. It never fails. It knows no comments: lib/shell-comments.mjs gives it the text without them. Node standard library only.
  */
 import { step } from './judge-budget.mjs';
 
-export function nestedCommands(command) {
+export function nestedCommands(command, { body = false } = {}) {
   const cmd = String(command);
+  const plain = read(cmd, false, body);
+  if (!cmd.includes("$'") || !cmd.includes("\\'")) return plain;
+  const last = read(cmd, true, body);
+  const key = ({ text, quoted, around }) => `${quoted} ${around} ${text}`;
+  const given = new Set(last.map(key));
+  return [...plain.filter((n) => !given.has(key(n))), ...last];
+}
+
+/** The `quote` of a body: no sign closes it. */
+const BODY = '<<';
+/** One reading. `takes`: a backslash in `$'…'` takes the next character. */
+function read(cmd, takes, body) {
   step(cmd.length);
+  /** Where the last `$` stood that can open `$'`: not the second one of `$$`, and none behind a backslash. */
+  let dollar = -2;
   const found = [];
   const open = (kind, quoted) => ({ kind, quoted, quote: '', text: [], around: false });
-  const stack = [open('', false)];
+  const stack = [{ ...open('', false), quote: body ? BODY : '' }];
   const close = () => {
     const { text, quoted, around } = stack.pop();
     found.push({ text: text.join(''), quoted, around });
@@ -24,28 +40,34 @@ export function nestedCommands(command) {
   for (let i = 0; i < cmd.length; i += 1) {
     const ch = cmd[i];
     const top = stack[stack.length - 1];
-    if (top.quote === "'") {
+    if (top.quote === "$'" && ch === '\\') {
+      top.text.push(cmd.slice(i, i + 2));
+      i += 1;
+    } else if (top.quote === "'" || top.quote === "$'") {
       if (ch === "'") top.quote = '';
       top.text.push(ch);
     } else if (ch === '\\') {
       top.text.push(cmd.slice(i, i + 2));
       i += 1;
     } else if (ch === '`') {
-      if (top.kind === '`') close(); else stack.push(open('`', top.quoted || top.quote === '"'));
+      if (top.kind === '`') close(); else stack.push(open('`', top.quoted || top.quote !== ''));
     } else if (ch === '$' && cmd[i + 1] === '(') {
-      stack.push(open('(', top.quoted || top.quote === '"'));
+      stack.push(open('(', top.quoted || top.quote !== ''));
       i += 1;
-    } else if (ch === '"') {
+    } else if (ch === '"' && top.quote !== BODY) {
       top.quote = top.quote ? '' : '"';
       top.text.push(ch);
     } else if (!top.quote && ch === "'") {
-      top.quote = "'";
+      top.quote = takes && dollar === i - 1 ? "$'" : "'";
       top.text.push(ch);
     } else if (!top.quote && ch === '(') {
       stack.push(open('(', top.quoted));
     } else if (!top.quote && ch === ')' && top.kind === '(') {
       close();
-    } else top.text.push(ch);
+    } else {
+      if (ch === '$' && dollar !== i - 1) dollar = i;
+      top.text.push(ch);
+    }
   }
   while (stack.length) close();
   return found;
