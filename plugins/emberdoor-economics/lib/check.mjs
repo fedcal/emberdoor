@@ -20,14 +20,20 @@ export function args(argv, { values = [], flags = [] }) {
   return out;
 }
 
+/** A file that is there and may not be read: nothing was measured in it. */
+const noRead = (rel, e) => ({ error: `${rel} cannot be read (${e.code ?? 'error'})`, unreadable: true });
+
 /** The text of a file inside the project, or why it was not read. A link that leads outside is refused. */
 export function projectText(root, rel) {
   let file;
-  try { file = fs.realpathSync(path.resolve(root, rel)); } catch { return { error: `${rel} does not exist` }; }
+  try { file = fs.realpathSync(path.resolve(root, rel)); } catch (e) { return ['ENOENT', 'ENOTDIR'].includes(e.code) ? { error: `${rel} does not exist` } : noRead(rel, e); }
   if (!file.startsWith(fs.realpathSync(root) + path.sep)) return { error: `${rel} is outside the project` };
-  const stat = fs.statSync(file);
-  if (!stat.isFile() || stat.size > MAX_BYTES) return { error: `${rel} is not a file of at most ${MAX_BYTES} bytes` };
-  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  let text;
+  try {
+    const stat = fs.statSync(file);
+    if (!stat.isFile() || stat.size > MAX_BYTES) return { error: `${rel} is not a file of at most ${MAX_BYTES} bytes` };
+    text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  } catch (e) { return noRead(rel, e); }
   return text.trim() ? { text } : { error: `${rel} is empty` };
 }
 
@@ -61,7 +67,8 @@ export const twoWays = (value, comma = false) => !comma && /^-?[1-9]\d{0,2}(\.\d
 export function doubtfulFigures(kernel, root, id, fields) {
   const { file } = kernel.rowsFile(root, id);
   if (!file) return [];
-  const text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+  let text;
+  try { text = fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, ''); } catch (e) { return [noRead(`the register ${id}`, e).error]; }
   const say = (where, field, value) => `${id}${where}: ${field} ${value} can be read two ways. Write it with no separator for the thousands, or with two decimals`;
   if (!/\.csv$/i.test(file)) return fields.flatMap((f) => [...text.matchAll(new RegExp(`"${f}"\\s*:\\s*"?(-?\\d[\\d.]*)`, 'g'))].filter((m) => twoWays(m[1])).map((m) => say('', f, m[1])));
   const head = text.split(/\r?\n|\r/, 1)[0];

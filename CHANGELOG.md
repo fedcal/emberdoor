@@ -24,6 +24,11 @@ lockstep: one release number, one tag `vX.Y.Z`.
 - Every session says which permission for active tests is open and until when, or that this gate is off, since when and why. With neither it says nothing.
 - `emberdoor gates corpus` also measures how often the question before a change in production is asked for nothing, with an example list of commands.
 
+### Fixed
+
+- A check of a department plugin that was given a file it may not read ended with exit code 1, which means findings.
+  It now answers 2 and names the file.
+
 ## [0.4.1] — 2027-01-02
 
 Version 0.4.0 was prepared and not published; what it held is part of this release.
