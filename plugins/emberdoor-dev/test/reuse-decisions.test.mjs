@@ -140,6 +140,59 @@ describe('new code says what it did not reuse', () => {
     assert.equal(r.code, 1, r.out);
     assert.match(r.out, /DatePickerField: DatePicker \(src\/DatePicker\.jsx:1\)/);
   });
+  describe('the changed files are read without the programs of the project', () => {
+    const marker = () => {
+      const dir = fs.mkdtempSync(path.join(tmp, 'marker-')); const at = path.join(dir, 'ran').replaceAll('\\', '/'); const program = path.join(dir, 'program.sh').replaceAll('\\', '/');
+      fs.writeFileSync(program, `#!/bin/sh\necho ran >> '${at}'\ncat\n`, { mode: 0o755 });
+      return { program, ran: () => { const yes = fs.existsSync(at); fs.rmSync(at, { force: true }); return yes; } };
+    };
+    const changed = (attributes) => {
+      const root = repo({ ...start, '.gitattributes': attributes }); git(root, 'checkout', '-qb', 'work');
+      write(root, { 'src/labels.js': `${start['src/labels.js']}export function vatShare(net) { return net; }\n` });
+      return root;
+    };
+    for (const key of ['clean', 'process']) {
+      test(`filter.<name>.${key}: could not measure, and nothing was started`, (t) => {
+        const root = changed('*.js filter=x\n'); const m = marker();
+        git(root, 'config', `filter.x.${key}`, m.program);
+        spawnSync('git', ['-C', root, 'diff', '--name-only', 'main', '--']);
+        if (!m.ran()) return t.skip('this git does not start it');
+        const r = check(root, 'Looked for: vat share\nFound: nothing');
+        assert.equal(m.ran(), false);
+        assert.equal(r.code, 2, r.out);
+        assert.match(r.out, /could not check: .*name a filter program, which is not started/);
+      });
+    }
+    test('a filter in a submodule is not started, and the answer stays', (t) => {
+      const root = repo(start); const sub = path.join(root, 'sub'); const m = marker();
+      write(root, { 'sub/b.txt': 'text\n', 'sub/.gitattributes': 'b.txt filter=y\n' });
+      git(sub, 'init', '-q'); git(sub, 'add', '-A'); git(sub, 'commit', '-qm', 'sub'); git(root, 'add', '-A'); git(root, 'commit', '-qm', 'with a submodule');
+      git(sub, 'config', 'filter.y.clean', m.program);
+      const edit = () => fs.writeFileSync(path.join(sub, 'b.txt'), 'next\n'); edit();
+      spawnSync('git', ['-C', root, 'diff', '--name-only', 'main', '--']);
+      if (!m.ran()) return t.skip('this git does not start it');
+      edit();
+      const r = check(root, 'Found: nothing\nNot searched: the submodule');
+      assert.equal(m.ran(), false);
+      assert.equal(r.code, 0, r.out);
+    });
+    test('converters, diff programs and a file monitor change nothing', () => {
+      const root = changed('*.js diff=x\n'); const m = marker();
+      for (const key of ['diff.x.textconv', 'diff.x.command', 'diff.external', 'core.fsmonitor']) git(root, 'config', key, m.program);
+      m.ran();
+      assert.equal(check(root, 'Added it').code, 1);
+      assert.equal(check(root, 'Looked for: vat share\nFound: nothing').code, 0);
+      assert.equal(m.ran(), false);
+    });
+    test('a filter of the account of the person, as Git LFS installs it, does not stop the check', () => {
+      const root = changed('*.js filter=mine\n'); const home = fs.mkdtempSync(path.join(tmp, 'home-'));
+      fs.writeFileSync(path.join(home, '.gitconfig'), '[filter "mine"]\n\tclean = cat\n\tsmudge = cat\n\trequired = true\n');
+      write(root, { 'note.md': 'Added it' });
+      const r = spawnSync(process.execPath, [path.join(SKILL, 'scripts', 'check-reuse-note.mjs'), '--note', 'note.md'], { cwd: root, encoding: 'utf8', env: { ...process.env, HOME: home, USERPROFILE: home, XDG_CONFIG_HOME: home } });
+      assert.equal(r.status, 1, r.stdout + r.stderr);
+      assert.match(r.stdout, /vatShare/);
+    });
+  });
   test('a base that does not exist, or a folder with no git, is not a pass', () => {
     assert.equal(run('check-reuse-note.mjs', ['--note', 'note.md', '--base', 'nowhere'], added()).code, 2);
     const root = added(); write(root, { 'note.md': 'x' });

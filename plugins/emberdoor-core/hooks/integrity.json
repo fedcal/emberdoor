@@ -59,7 +59,7 @@
     "lib/integrity.mjs": "2754ea0da71160ff5aed5cdbe28ecf5c15495484d700b08c9e89ee510a0b0c60",
     "lib/judge-budget.mjs": "ea77a45e6e4fb852fa90f9b56e294cf70454345e6285888c95bda0133112eea7",
     "lib/lateral.mjs": "153063337d4d8bd4d31c494f3f8b4dff1b8115e0760d40204e61846861ac9788",
-    "lib/learning.mjs": "ee069f49e6605b8936e252454f9d84f9d11fe4660a9135bf5331ac8130e860c5",
+    "lib/learning.mjs": "f9e6f0c80f124bcfe55ce38beeb69b4f896ccadb0685ef05ca0d12b1b093e3fb",
     "lib/mcp-probe.mjs": "f0b2f1a57407aca0e8e01255da5ee42b9f363d8b7319d6d020b992033e1ec716",
     "lib/model-routing.mjs": "d9eb1949bbfb7d6d71a42ebbe502ade76786b891a080a226fb3416cf2e036de0",
     "lib/model-switch-notice.mjs": "a6721c5f6202d8fcc3e5da16bcc01ad4bd77357d025f478399dc94ba3a000a22",
